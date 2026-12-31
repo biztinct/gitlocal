@@ -5519,5 +5519,64 @@
         "captions": []
       }
     }
+  },
+  {
+    "key": "office.cancel-approved-leave",
+    "order": 81,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "wftime"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "timeoff",
+      "tab": "balances"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "leave_change",
+      "groups": [
+        "hr_holidays.group_hr_holidays_user",
+        "hr.group_hr_manager",
+        "om_hr_payroll.group_hr_payroll_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Cancel or shorten approved leave",
+        "seconds": null,
+        "phrases": [
+          "cancel approved leave",
+          "shorten approved leave",
+          "change dates on approved leave"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Hủy hoặc rút ngắn kỳ nghỉ đã duyệt",
+        "seconds": null,
+        "phrases": [
+          "hủy đơn nghỉ đã duyệt",
+          "rút ngắn thời gian nghỉ đã duyệt",
+          "đổi ngày nghỉ phép đã được duyệt"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Batalkan atau perpendek cuti yang sudah disetujui",
+        "seconds": null,
+        "phrases": [
+          "batalkan cuti yang sudah disetujui",
+          "persingkat cuti yang disetujui",
+          "ubah tanggal cuti yang sudah disetujui"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
   }
 ]

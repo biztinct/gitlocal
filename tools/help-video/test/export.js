@@ -244,7 +244,8 @@ test('both exports validate the same recordings before writing any files', (t) =
   assert.equal(run('--prepare-b5').status, 0);
   const draft = read();
   const leave = draft.slice(done.length);
-  assert.equal(leave.length, 10);
+  assert.equal(leave.length, 11);
+  assert.equal(leave.at(-1).key, 'office.cancel-approved-leave');
   assert.deepEqual(draft.slice(0, done.length), done);
   assert.ok(leave.every(row => row.order > 70 && row.langs.en.seconds === null));
   const takes = leave.map(row => fixture(row.key, true));
@@ -274,5 +275,5 @@ test('both exports validate the same recordings before writing any files', (t) =
   assert.deepEqual(read(), finished);
   const mediaLeave = spawnSync('sh', ['export-media.sh', '--b5-only', path.join(tmp, 'leave')], { cwd: tools, encoding: 'utf8' });
   assert.equal(mediaLeave.status, 0, mediaLeave.stderr);
-  assert.match(mediaLeave.stdout, /120 voice and caption files for 10 guides/);
+  assert.match(mediaLeave.stdout, /132 voice and caption files for 11 guides/);
 });

@@ -347,7 +347,7 @@
     }
     .change-acts { display: flex; flex-wrap: wrap; gap: 6px;
         .pbto-btn.bad.ghost { color: #BE123C; } }
-    .pbto-change, .change-acts {
+    .pbto-change.pbto-modal, .change-acts {
         .pbto-btn.ghost { color: var(--ph); }
         .pbto-btn { min-height: 36px; white-space: normal; }
         .pbto-btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
@@ -359,7 +359,7 @@
         .pbto-change.pbto-modal .change-fields { grid-template-columns: minmax(0, 1fr); }
         .pbto-change.pbto-modal input, .pbto-change.pbto-modal textarea,
         .pbto-change.pbto-modal select { font-size: 16px; }
-        .change-acts .pbto-btn, .pbto-change .pbto-btn { min-height: 44px; }
+        .change-acts .pbto-btn, .pbto-change.pbto-modal .pbto-btn { min-height: 44px; }
     }
 }
 

@@ -45,6 +45,6 @@ save_twice() {
     echo "Saved $1"
 }
 restore "hv_office_seeded$suffix"
-app --no-http --stop-after-init -i pb_leave_setup,pb_help_videos -u pb_hub,pb_timeoff,pb_leave_setup,pb_learn,pb_help_videos --i18n-overwrite
+app --no-http --stop-after-init -i pb_leave_setup,pb_help_videos -u pb_hub,pb_me_portal,pb_timeoff,pb_leave_setup,pb_learn,pb_help_videos --i18n-overwrite
 export HV_B5=main
 save_twice "hv_b5_main$suffix"

@@ -90,11 +90,13 @@ class Env(dict):
         self['pb.retro'] = Obj(_detail_model='hr.payroll.retro.adjustment')
         self['pb.proration'] = Obj(_detail_model='hr.payroll.proration.line')
         self['pb.new.hire'] = Obj(_gate=self.check)
-        self['hr.leave'] = Obj(has_access=lambda mode: self.allowed)
+        self['hr.leave'] = Obj(has_access=lambda mode: self.allowed, search=lambda *a, **kw: Obj(ids=[42]))
         self['pb.leave.setup'] = Obj(_can_write=ok)
         self['pb.leave.policy.studio'] = Obj(_can_manage=ok)
         self['pb.holidays'] = Obj(_can_edit=ok)
-        self['pb.timeoff'] = self['pb.close'] = Obj(_require_officer=self.check)
+        self['pb.close'] = Obj(_require_officer=self.check)
+        self['pb.timeoff'] = Obj(_require_officer=self.check, _co_ids=lambda: [7],
+                                 _editable_approved=lambda ids: 42 in ids)
         self['pb.ot.desk'] = Obj(_require_manager=self.check)
         self['pb.time.hub'] = self['hr.shift.planning.grid'] = Obj(_require_officer=self.check)
         self['pb.attendance.flow'] = Obj(_is_officer=lambda: self.allowed)
@@ -219,7 +221,7 @@ class Office(unittest.TestCase):
     def test_new_office_gates_and_private_media(self):
         rows = deepcopy(self.rows)
         new = [row for row in rows.values() if row['order'] > 24]
-        self.assertEqual(len(new), 56)
+        self.assertEqual(len(new), 57)
         self.enterContext(patch.object(v, 'catalogue', return_value=rows))
         for row in new:
             key = row['key']
@@ -252,10 +254,12 @@ class Office(unittest.TestCase):
         allowed = lambda key: v.office_allowed(self.env, self.rows['office.' + key])
         self.env.groups.add('hr_holidays.group_hr_holidays_user')
         self.assertTrue(allowed('add-leave-days'))
+        self.assertTrue(allowed('cancel-approved-leave'))
         self.assertTrue(allowed('refuse-a-leave-request'))
         self.assertFalse(allowed('change-who-approves-leave'))
         self.env['hr.leave'].has_access = lambda mode: mode == 'read'
         self.assertFalse(allowed('apply-leave-for-someone'))
+        self.assertFalse(allowed('cancel-approved-leave'))
         self.assertFalse(allowed('refuse-a-leave-request'))
         self.assertTrue(allowed('check-a-leave-balance'))
         self.env.groups.add('hr_holidays.group_hr_holidays_manager')
@@ -275,9 +279,32 @@ class Office(unittest.TestCase):
         self.assertFalse(allowed('see-who-is-off'))
         self.assertTrue(allowed('approve-several-requests'))
 
+    def test_approved_change_requires_an_editable_request(self):
+        key = 'office.cancel-approved-leave'
+        allowed = lambda: v.office_allowed(self.env, self.rows[key])
+        self.env.groups.add('hr.group_hr_manager')
+        self.assertFalse(allowed())
+        self.env.groups.add('hr_holidays.group_hr_holidays_user')
+        def search(domain, order, limit):
+            self.assertIn(('company_id', 'in', [7]), domain)
+            self.assertIn(('state', '=', 'validate'), domain)
+            self.assertEqual(order, 'id desc')
+            return Obj(ids=[42] if ('id', '<', 43) in domain else list(range(106, 42, -1)))
+        self.env['hr.leave'].search = search
+        self.assertTrue(allowed())
+        with patch.object(routes, '_stream', return_value=206) as stream:
+            self.assertEqual(routes.office_video_media(key, 'en.en.mp4'), 206)
+            self.env['pb.timeoff']._editable_approved = lambda ids: False
+            self.assertFalse(allowed())
+            self.assertEqual(routes.office_video_media(key, 'en.en.mp4'), 404)
+            stream.assert_called_once()
+        del self.env['pb.timeoff']._editable_approved
+        self.assertFalse(allowed())
+
     def test_leave_neighbours_when_the_office_guide_is_hidden(self):
         personal = [r for r in self.rows.values() if r['role'] != 'office']
-        for q in ['apply for leave for someone', 'reject a leave request', 'add leave days',
+        for q in ['cancel approved leave', 'rút ngắn kỳ nghỉ đã duyệt', 'batalkan cuti yang disetujui',
+                  'apply for leave for someone', 'reject a leave request', 'add leave days',
                   'correct an employee leave balance', 'who is off this month', 'change who approves leave']:
             self.assertEqual(v._rank(personal, q, None, 2), [], q)
         self.assertEqual(v._rank(personal, 'check leave balance', None, 1)[0]['key'], 'leave.see-days-left')

@@ -11,7 +11,7 @@ def helpers(lang='en'):
     path = Path(__file__).resolve().parents[1] / 'seed/seed.py'
     tree = ast.parse(path.read_text())
     tree.body = [node for node in tree.body if (
-        isinstance(node, ast.FunctionDef) and node.name in {'seed', 'seed_b5', 'b5_dates', 'expect', 'ensure'}
+        isinstance(node, ast.FunctionDef) and node.name in {'seed', 'seed_b5', 'b5_dates', 'b5_booking', 'monday', 'expect', 'ensure'}
         or isinstance(node, ast.Assign) and getattr(node.targets[0], 'id', '') in {'PEOPLE', 'COMPANY', 'WEEK', 'DAY'})]
     scope = dict(timedelta=timedelta, OFFICE=True, SCREEN=lang, LANGUAGE='en_US' if lang == 'en' else 'vi_VN',
                  os=Row(environ={'HV_B5': 'main', 'HV_PASSWORD': 'fake'}), Command=Row(set=list))
@@ -33,7 +33,8 @@ class Table(list):
         return self
 
     def create(self, values):
-        row = Row(id=len(self) + 1, number_of_days=1, state='confirm', **values)
+        span = (values.get('request_date_to', values['request_date_from']) - values['request_date_from']).days
+        row = Row(id=len(self) + 1, number_of_days=span + 1, state='confirm', **values)
         row.with_user = lambda user: row
         row.sudo = lambda: row
         row.action_approve = lambda: setattr(row, 'state', 'validate')
@@ -71,6 +72,20 @@ class LeaveSeed(unittest.TestCase):
                 self.assertEqual({d.month for d in approved + pending}, {month})
         self.assertEqual([d.day for group in days(date(2027, 1, 1)) for d in group], [5, 19, 8, 22])
 
+    def test_booking_avoids_the_holiday_and_locked_weeks(self):
+        s = helpers()
+        for year in (2026, 2027, 2028):
+            for month in range(1, 13):
+                today = date(year, month, 1)
+                locked = set(s['b5_booking'](today, set()))
+                days = s['b5_booking'](today, locked)
+                self.assertTrue(locked.isdisjoint(days))
+                self.assertEqual([d.weekday() for d in days], [0, 1, 2])
+                self.assertEqual({d.month for d in days}, {month})
+                self.assertNotIn(s['monday'](today) + timedelta(days=23), days)
+        with self.assertRaisesRegex(ValueError, 'No open'):
+            s['b5_booking'](today, {today + timedelta(days=n) for n in range(31)})
+
     def test_same_result_and_ids_across_two_passes(self):
         for today in (date(2026, 12, 31), date(2027, 1, 1), date(2027, 1, 31), date(2028, 2, 29)):
             for lang in ('en', 'vi'):
@@ -81,7 +96,11 @@ class LeaveSeed(unittest.TestCase):
         s = helpers(lang)
         db = DB()
         db.cr = Row(dbname='hv_demo')
-        db.company = Row(id=1, ids=[1], name=s['COMPANY'])
+        db.company = Row(id=1, ids=[1], name=s['COMPANY'], pbme_alerts_on=True)
+        locked = today.replace(day=25)
+        db['pb.wf.lock'] = Row(_locked_dates=lambda company, days: {locked})
+        freeze = db['pb.timesheet.freeze'] = Mock()
+        freeze.sudo.return_value.frozen_map.return_value = {(1, today.replace(day=12)): True}
         db.ref = lambda name: Row(id=name)
         mail = db['ir.mail_server'] = Mock()
         mail.search_count.return_value = 0
@@ -116,14 +135,29 @@ class LeaveSeed(unittest.TestCase):
                 leave=dict(state='approved' if r.state == 'validate' else 'waiting'))
                 for r in leaves if r.employee_id == e.id}) for e in team])
 
-        db['pb.timeoff'] = Row(get_scope=lambda: dict(default_country='VN'), apply_on_behalf=apply,
+        def panel(emp, kind):
+            self.assertEqual((emp, kind), (1, 1))
+            return dict(requests=[dict(id=r.id, change=dict(id=r.id, can_shorten=r.state == 'validate'))
+                                  for r in leaves if r.employee_id == emp])
+
+        def preview(facts, change):
+            booking = leaves.browse(facts['id'])
+            self.assertEqual(change, dict(action='shorten', date_from=str(booking.request_date_from),
+                                          date_to=str(booking.request_date_to - timedelta(days=1))))
+            return dict(after=dict(amount=2), old=9, new=10)
+
+        db['pb.timeoff'] = Row(get_person_panel=panel, preview_approved_change=preview,
+            _check_removed_days=lambda booking, days: self.assertTrue(days.isdisjoint({locked, today.replace(day=12)})),
+            get_scope=lambda: dict(default_country='VN'), apply_on_behalf=apply,
             get_calendar_people=calendar, get_change_form=lambda *a: dict(left=7, refusals={'add': ''}),
             get_holiday_calendar=lambda **k: dict(targets=[1]), get_queue_page=lambda **k: dict(cards=[dict(id=1)]))
         s['find'] = lambda rows, **kw: next((r for r in rows if all(getattr(r, k) == v for k, v in kw.items())), None)
         s['portal_session'] = lambda env, emp: env
         first = s['seed_b5'](db, today, 'main')
         self.assertEqual(first, s['seed_b5'](db, today, 'main'))
-        self.assertEqual((len(grants), len(leaves), first['requests']), (4, 5, [2, 3, 4, 5]))
+        self.assertEqual((len(grants), len(leaves), first['requests']), (4, 6, [2, 3, 4, 5]))
+        self.assertEqual((first['booking'], first['booking_left'], leaves[-1].number_of_days), (6, 9, 3))
+        self.assertEqual(len(first['booking_dates']), 3)
         mail.search.return_value.write.assert_called_with({'active': False})
         grants[0].date_to = jan - timedelta(days=1)
         with self.assertRaisesRegex(ValueError, 'valid practice allowance'):

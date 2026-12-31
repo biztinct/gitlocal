@@ -16,7 +16,7 @@ const { choices, preferencesFor, matchesScreen, Playback, startingGuide, duratio
     });
 
 test("catalogue has only public guide information and supported screen languages", () => {
-    assert.equal(office.length, 60);
+    assert.equal(office.length, 61);
     assert.equal(rows.filter((r) => r.role === "employee").length, 20);
     assert.equal(new Set(rows.map(r => r.key)).size, rows.length);
     assert.doesNotMatch(JSON.stringify(rows), /odoo|@|recordedAt|password|login|\.mp4|run\.json/i);
@@ -54,7 +54,7 @@ test("screen matching distinguishes the two Workforce tabs, the queue and other 
     const match = (...args) => office.filter((g) => matchesScreen(g.screen, ...args)).map(g => g.key);
     assert.deepEqual(match("pb_workforce", "timeoff", "overview"), ["office.approve-leave", "office.apply-leave-for-someone"]);
     assert.deepEqual(match("pb_workforce", "timeoff", "reports"), []);
-    assert.deepEqual(match("pb_workforce", "timeoff", "balances"), ["office.check-a-leave-balance"]);
+    assert.deepEqual(match("pb_workforce", "timeoff", "balances"), ["office.check-a-leave-balance", "office.cancel-approved-leave"]);
     assert.deepEqual(match("pb_workforce", "timeoff", "records"), ["office.add-leave-days", "office.download-leave-records"]);
     assert.deepEqual(match("pb_workforce", "timeoff", "calendar"), ["office.see-who-is-off"]);
     assert.deepEqual(match("pb_leave_set_up"), ["office.add-public-holidays", "office.change-who-approves-leave", "office.add-a-kind-of-leave"]);
@@ -492,7 +492,7 @@ test("the library uses screen areas and always gives unknown screens a heading",
     assert.equal(library.state.error, false);
     const groups = library.state.groups;
     assert.ok(groups.every(group => group.title.trim()));
-    assert.equal(groups.flatMap(group => group.guides).length, 61);
+    assert.equal(groups.flatMap(group => group.guides).length, office.length + 1);
     for (const guide of office) {
         const expected = guide.screen.tag === "pb_pay_hub" ? "Payroll" :
             ["pb_workforce", "pb_leave_set_up", "pb_leave_policies"].includes(guide.screen.tag) ? "Workforce" : guide.screen.tag === "pb_hiring_hub" ? "Hiring" : "People";

@@ -142,3 +142,13 @@ test("all three entry points use server access and the same actions", () => {
     }
     assert.match(read("xml/leave_change.xml"), /t-att-disabled="!canSave"/);
 });
+
+test("Approved leave dialog styles stay out of the balance correction drawer", () => {
+    assert.match(read("xml/leave_change.xml"), /<dialog class="pbto-modal pbto-change"/);
+    assert.match(read("xml/timeoff_records.xml"), /<aside class="pbto-person pbto-change"/);
+    for (const [sheet, scope] of [["pb_timeoff", ".pbto-change.pbto-modal"], ["timeoff_records", ".pbto-person.pbto-change"]]) {
+        const rules = read("scss/" + sheet + ".scss").split("\n").filter(line => /\.pbto-change(?!-)/.test(line));
+        assert.ok(rules.length);
+        for (const rule of rules) assert.doesNotMatch(rule.replaceAll(scope, ""), /\.pbto-change\b/);
+    }
+});

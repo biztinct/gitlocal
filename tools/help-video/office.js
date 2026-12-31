@@ -426,7 +426,8 @@ function pointer(origin) {
     'border-radius:50%;border:2px solid white;background:#162943;box-shadow:0 1px 5px #0009;transform:translate(-50%,-50%)';
   addEventListener('mousemove', event => {
     if (!document.body) return;
-    if (!dot.isConnected) document.body.appendChild(dot);
+    const layer = event.target?.closest?.('dialog.pbto-modal[open]') || document.body;
+    if (dot.parentNode !== layer) layer.appendChild(dot);
     dot.style.left = event.clientX + 'px';
     dot.style.top = event.clientY + 'px';
   }, true);
@@ -434,7 +435,7 @@ function pointer(origin) {
     if (!document.body) return;
     const pulse = dot.cloneNode();
     pulse.style.background = '#E8590C';
-    document.body.appendChild(pulse);
+    (dot.parentNode || document.body).appendChild(pulse);
     pulse.animate([1, 3].map((scale, i) => ({
       transform: `translate(-50%,-50%) scale(${scale})`, opacity: 1 - i,
     })), 400).finished.finally(() => pulse.remove());

@@ -106,7 +106,8 @@ function makeOutline(el, { text, hire }) {
       const r = measure();
       Object.assign(frame.style, { left: r.left - 5 + 'px', top: r.top - 5 + 'px',
         width: r.right - r.left + 10 + 'px', height: r.bottom - r.top + 10 + 'px' });
-      if (!frame.isConnected) document.body.appendChild(frame);
+      // A native modal sits above every body overlay, regardless of z-index.
+      if (!frame.isConnected) (el.closest?.('dialog.pbto-modal[open]') || document.body).appendChild(frame);
     },
     inspect() {
       const r = measure(), f = frame.getBoundingClientRect(), s = getComputedStyle(frame);

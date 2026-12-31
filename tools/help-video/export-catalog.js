@@ -295,6 +295,7 @@ const office = {
   'office.change-who-approves-leave': leaveSetup('pb_leave_set_up', 'leave_setup'),
   'office.add-a-kind-of-leave': leaveSetup('pb_leave_set_up', 'leave_setup'),
   'office.set-leave-rules-for-a-group': leaveSetup('pb_leave_policies', 'leave_policy'),
+  'office.cancel-approved-leave': leaveTab('balances', 'leave_change'),
 };
 
 function leaveTab(tab, rule) {

@@ -204,6 +204,28 @@ def _office_visibility(env):
     return env['pb.sidebar.item'].visibility_for(env.user)
 
 
+def _can_change_approved_leave(env):
+    # Ask the same record-level question as the buttons. A job title or
+    # model permission alone cannot rule out own or still-routed requests.
+    board, leave = env['pb.timeoff'], env['hr.leave']
+    if (not hasattr(board, '_editable_approved') or
+            not env.user.has_group('hr_holidays.group_hr_holidays_user') or
+            not all(leave.has_access(mode) for mode in ('read', 'write'))):
+        return False
+    scope = [('state', '=', 'validate'), ('company_id', 'in', board._co_ids())]
+    domain = scope
+    # Stop on the first eligible batch, without loading the whole leave history.
+    while True:
+        ids = leave.search(domain, order='id desc', limit=64).ids
+        if not ids:
+            return False
+        if board._editable_approved(ids):
+            return True
+        if len(ids) < 64:
+            return False
+        domain = scope + [('id', '<', ids[-1])]
+
+
 def office_allowed(env, row, visibility=None):
     """Use the same door and screen checks for discovery and every media request."""
     if not row or row['role'] != 'office':
@@ -366,8 +388,10 @@ def office_allowed(env, row, visibility=None):
             if rule == 'leave_holiday':
                 return 'pb.holidays' in env and env['pb.holidays']._can_edit()
             return True
-        if rule in ('leave', 'leave_days', 'leave_apply') and 'pb.timeoff' in env:
+        if rule in ('leave', 'leave_days', 'leave_apply', 'leave_change') and 'pb.timeoff' in env:
             env['pb.timeoff']._require_officer()
+            if rule == 'leave_change':
+                return _can_change_approved_leave(env)
             if rule == 'leave_days':
                 return env.user.has_group('hr_holidays.group_hr_holidays_user')
             if rule == 'leave_apply':
@@ -447,6 +471,11 @@ _NEW_HIRE_REQUEST = r'(?:ask for|request) a new hire|butuh karyawan baru'
 # A request on someone else's behalf can contain the complete name of
 # a personal task. Identify it before ranking, even when access hides it.
 _LEAVE_TASKS = {
+    'office.cancel-approved-leave': (
+        _LEAVE + r'|ky nghi|thoi gian nghi|ngay nghi',
+        r'approved|da (?:duoc )?(?:phe )?duyet|disetujui',
+        r'cancel|shorten|trim|change (?:the )?(?:leave )?dates|huy|rut ngan|doi ngay|'
+        r'(?:mem)?batalkan|(?:mem)?persingkat|perpendek|memperpendek|(?:meng)?ubah tanggal'),
     'office.apply-leave-for-someone': (
         _LEAVE + r'|dang ky nghi|nghi thay',
         r'apply|file|request|enter|put in|book|submit|xin|dang ky|nhap|nop|ajukan|mengajukan|buat pengajuan',
@@ -752,9 +781,6 @@ def _rank(rows, text, screen, limit):
     if (_has(query, r'not|don t|dont|never|can t|cannot|won t|khong|jangan|tidak') or
             _has(unicodedata.normalize('NFC', text[:1000].casefold()), 'đừng')):
         return []
-    if _has(query, r'cancel|withdraw|shorten|huy|rut|batalkan|tarik|persingkat') and _has(
-            query, r'approved|da duyet|da duoc duyet|disetujui') and _has(query, _LEAVE):
-        return []
     # A reviewer wants to give a reason. An employee asking why a
     # decision was made needs an answer about their own request.
     query = re.sub(r'(?:reject|refuse|decline) (?:a )?(?:leave )?request and tell (?:the )?employee why$',
@@ -782,6 +808,15 @@ def _rank(rows, text, screen, limit):
             row['key'] == 'office.check-a-leave-balance' for row in rows):
         query = re.sub(r'check (?:a )?leave balance', 'check an employee s leave balance', query)
     leave_tasks = {key for key in _LEAVE_TASKS if _score(key, query)}
+    # A saved approval has its own officer action. Never fall back to a
+    # personal withdrawal, a waiting decision or an approval path edit.
+    if 'office.cancel-approved-leave' in leave_tasks:
+        if _has(query, r'my (?:own |approved |annual |sick )*(?:leave|time off|request)|cua (?:toi|minh)|cuti saya'):
+            return []
+        leave_tasks = {'office.cancel-approved-leave'}
+    elif (_has(query, r'withdraw|rut|tarik') and _has(query, r'approved|da (?:duoc )?duyet|disetujui')
+          and _has(query, _LEAVE)):
+        return []
     if leave_tasks:
         # Do not suggest approval, a personal request or a balance lookup
         # instead of an unavailable correction, export or set-up screen.

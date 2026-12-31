@@ -31,7 +31,7 @@ Set `meta.parked` to a reason to skip a case in full batches. A named run still 
 
 ## Leave guides
 
-Follow the [Leave recording and export instructions](../../docs/handovers/helpvideos/B5_LEAVE_VIDEOS_REPORT.md). Prepare both same-day office copies, then use the Leave seed and `record-b5.sh`. The ten scripts share one starting point per language. Keep the draft catalogue until both pictures and all tracks pass review.
+Follow the [Leave recording and export instructions](../../docs/handovers/helpvideos/B5_LEAVE_VIDEOS_REPORT.md). Prepare both same-day office copies, then use the Leave seed and `record-b5.sh`. The eleven Leave scripts share one starting point per language. Keep the draft catalogue until both pictures and all tracks pass review.
 
 ## Cases
 

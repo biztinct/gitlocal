@@ -15,7 +15,7 @@ const { writeCatalog } = require('../catalog');
 const { minimumMs, screenWords, vtt } = require('../captions');
 
 const keys = caseKeys().filter(key => key.startsWith('office.'));
-assert.equal(keys.length, 60);
+assert.equal(keys.length, 61);
 const { meta } = loadCase('office.add-an-employee');
 const kit = new Kit(meta);
 assert.deepEqual(kit.profile.viewport, { width: 1280, height: 720 });
@@ -261,6 +261,17 @@ async function timing() {
       await desktop.step(title);
       await desktop.tap(target, { keyboard: true });
       assert.deepEqual(log.map(([event]) => event), ['focus', 'outline', 'inspect', 'inspect', 'inspect', 'Enter']);
+
+      // The native Change dates modal is above all body-level outlines.
+      desktop.meta = loadCase('office.cancel-approved-leave').meta;
+      const modalFrames = [];
+      const modal = { appendChild(frame) { frame.isConnected = true; modalFrames.push(frame); } };
+      el.closest = selector => selector === 'dialog.pbto-modal[open]' ? modal : null;
+      target.boundingBox = async () => el.getBoundingClientRect();
+      await desktop.step(title);
+      await desktop.highlight(target, { park: true });
+      assert.equal(modalFrames.length, 1);
+      assert.equal(modalFrames[0].isConnected, false);
 
       // Hiring in Indonesian: the third row fits after focus, but the
       // five-pixel outline would end at y=721 in a 720px recording.
@@ -986,8 +997,8 @@ async function settling() {
 
 function catalog() {
   const active = caseKeys().map(key => loadCase(key).meta).filter(item => !item.parked);
-  assert.equal(active.length, 80);
-  assert.equal(active.flatMap(item => screenLanguages(item)).length, 190);
+  assert.equal(active.length, 81);
+  assert.equal(active.flatMap(item => screenLanguages(item)).length, 192);
   for (const item of active) {
     const wide = item.shape === 'wide' && item.set !== 10;
     assert.deepEqual(screenLanguages(item), wide ? ['en', 'vi'] : cfg.languages);

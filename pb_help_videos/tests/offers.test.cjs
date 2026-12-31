@@ -48,6 +48,7 @@ test("the lesson links point to real lessons and only office recordings", () => 
         "office.ask-for-a-hiring-request": ["hiring"],
         "office.apply-leave-for-someone": ["wftime"],
         "office.check-a-leave-balance": ["wftime"],
+        "office.cancel-approved-leave": ["wftime"],
         "office.see-who-is-off": ["wftime"],
         "office.add-leave-days": ["wftime"],
         "office.refuse-a-leave-request": ["approvals"],

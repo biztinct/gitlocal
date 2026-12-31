@@ -1,6 +1,15 @@
 # Leave help videos · batch 5
 
-**Re-record guides 71 and 78 in English and Vietnamese.** The catalogue contains 70 unchanged guides and 10 drafts. The drafts stay hidden until the recordings pass export and the media is available.
+**Rebuild both Leave snapshots, then record guides 74 and 81 in English and Vietnamese.** Nine of the original ten passed both screens in practice run 2. Keep those passes for this rehearsal. The full batch now has eleven guides. Download leave records stays as an extra guide. The first 70 catalogue rows are unchanged.
+
+## Run 2 fixes · 31 December 2026
+
+- **74 · Add days.** Both [failed takes](B5_RUN2_failures.txt) showed **Take days away** selected. The preview went from seven days to six. The guide now chooses **Add days**, checks the selected button and verifies a one-day increase before saving. It checks the signed change in Lan’s row and reads back her balance.
+- **81 · Cancel or shorten approved leave.** In **Workforce → Time Off → Balances**, open Minh Tran. Note the starting balance. In **Requests**, open **Change dates** for his three approved days. Keep the first two days, check the one-day return, enter a reason and choose **Save dates** once. The guide checks the same request is still approved and both local notifications were queued. It points out **Cancel leave** without pressing it, checks the higher balance and ends on **Leave shortened** with the reason. The history line must not credit a second day.
+- **Two separate forms.** The balance script uses `aside.pbto-person.pbto-change`. The date script uses `dialog.pbto-modal.pbto-change[open]`. The date dialog’s button, focus and phone styles also applied to the balance drawer. They now require the modal class. The recorder draws inside the open dialog so the browser cannot cover the orange outline or pointer with its backdrop.
+- **Access and search.** The new guide appears under **Show me how** on Balances and maps to the Time Off lesson. It requires the normal Workforce and Time Off gates, leave officer membership, read and write rights and at least one approved request that passes the same check as the buttons. The check uses the viewer’s companies and record rules, including restrictions on their own leave and unfinished approvals. It also protects direct media links. A personal withdrawal or a waiting decision stays separate.
+- **Practice example.** Minh has a linked practice account. The seed picks an open Monday through Wednesday in the recording month, skipping the seeded holiday, locked dates and frozen timesheets. It checks the three dates against the product’s lock and pay rules and runs a preview as Hoa. The preview must leave the original three days intact. For 1 January 2027, with no further locks, expect 25–27 January, shortened to 25–26 January, and nine annual days rising to ten. The second seed pass must return the same booking ID, dates and starting balance.
+- **Verification.** The changes below were tested offline. Real saves, notification queues, native dialog outlines, translated screens, sound and playback still need a practice run. See [the remaining checks](B5_NEEDS.md).
 
 ## Run 1 fixes · 31 December 2026
 
@@ -11,9 +20,7 @@ The supplied run log and stills show ten passing takes, six startup timeouts and
 - **Startup.** All six navigation failures were on the first Workforce page. Leave takes now allow 120 seconds for navigation during sign-in and initial loading. The limit returns to 45 seconds before filming. Other batches keep their original limits. No extra page is loaded and no save is retried.
 - **Other eight guides.** The balance correction picker uses buttons. The balance search, refusal reason and setup editors already click inside their fields. Calendar and download use buttons or table cells. The template and field-help review found no second use of the affected picker. See [practice checks](B5_NEEDS.md).
 
-For a same-day retry use the two individual commands below for `office.apply-leave-for-someone` and `office.change-who-approves-leave`. Keep successful takes. Only retry outstanding timeouts after checking the ongoing reruns. Those were **Check a balance** and **See who is off** in Vietnamese, plus **Add days** and **Refuse a request** in both languages. The scripts work with the existing picker. To check the product fix, rebuild both practice snapshots with the updated seed wrapper. Rebuild for a new Vietnam date in any case.
-
-**One substitution.** The back-office queue has no supported way to shorten or cancel approved leave. Guide 76 covers downloading leave records. The refusal guide uses **Approvals** so the reason goes with the decision. See [the screen findings and remaining checks](B5_NEEDS.md).
+Run 2 passed both corrected guides and all six takes that had timed out on startup.
 
 ## Record on the private practice Mac
 
@@ -31,19 +38,19 @@ sh tools/help-video/seed/b5.sh vi &&
 sh tools/help-video/seed/b5.sh serve
 ```
 
-The script refreshes the Hub, Time Off, Leave set-up and Help videos packages on the practice copy. Each language must print two identical complete `HV SEED OK` lines, including IDs, before its snapshot is saved. Expect `hv_b5_main` and `hv_b5_main_vi`. Leave the app running on 127.0.0.1 port 8169. The seed checks the actual database, connection, practice company, staff, officer, permissions, dates, approval seat, calendar entries and remaining allowance. The local mail destination is a closed loopback port.
+The script refreshes the Hub, employee portal, Time Off, Leave set-up, Learn and Help videos packages on the practice copy. Each language must print two identical complete `HV SEED OK` lines, including IDs, before its snapshot is saved. Expect `hv_b5_main` and `hv_b5_main_vi`. Leave the app running on 127.0.0.1 port 8169. The seed checks the actual database, connection, practice company, staff, officer, permissions, dates, approval seat, calendar entries and remaining allowance. The local mail destination is a closed loopback port.
 
 There is one starting point per language. The seed checks the original open-ended grants for Lan, Mai and Minh and never adds another annual grant at New Year. Lan's original 12 annual days cover the three days taken earlier. January 2027 adds approved annual leave for Lan on 5 and 19 January and waiting requests for Mai on 8 and 22 January. The dates move with the month. The seed checks the calendar through Hoa's account. Her assigned sick leave request is on the third Thursday of the next month. Filing annual leave uses Thursday of the next week. The new holiday uses the first Friday in December of the displayed year. All examples reset between takes.
 
-### Terminal two · record all ten
+### Terminal two · record all eleven
 
 ```sh
 sh tools/help-video/record-b5.sh
 ```
 
-The wrapper checks the private login map, uses local packages or the sibling `helpvideos` worktree and stops on a failed guide. Every take restores the right snapshot. Expect 20 pictures, English and Vietnamese only. Each has English, Vietnamese and Indonesian voice and captions. Each story uses the Back office group, role `office`, set 11, wide 1280 × 720 at 1.5 scale, three to six chapters and a 60–120 second recording limit.
+The wrapper checks the private login map, uses local packages or the sibling `helpvideos` worktree and stops on a failed guide. Every take restores the right snapshot. Expect 22 pictures, English and Vietnamese only. Each has English, Vietnamese and Indonesian voice and captions. Each story uses the Back office group, role `office`, set 11, wide 1280 × 720 at 1.5 scale, three to six chapters and a 60–120 second recording limit.
 
-For individual retries after the wrapper has checked the map, run the setup lines below, then only the command you need. Substitute `--lang en` or `--lang vi` to retry one screen. Always reset.
+For this rehearsal, use the three setup lines below, followed by only the `add-leave-days` and `cancel-approved-leave` commands. The full wrapper replaces previous takes. Substitute `--lang en` or `--lang vi` to retry one screen. Always reset.
 
 ```sh
 cd tools/help-video
@@ -59,9 +66,10 @@ node run.js office.add-public-holidays --lang all
 node run.js office.change-who-approves-leave --lang all
 node run.js office.add-a-kind-of-leave --lang all
 node run.js office.set-leave-rules-for-a-group --lang all
+node run.js office.cancel-approved-leave --lang all
 ```
 
-### After reviewing all 20 takes
+### After reviewing all 22 takes
 
 Stop the practice app. From the worktree root use a fresh, empty private destination outside the repository.
 
@@ -73,7 +81,7 @@ node export-catalog.js --b5-only &&
 sh export-media.sh --b5-only "$HOME/help-video-b5-media"
 ```
 
-Expect ten folders with 60 voiced videos and 60 caption files. No previous recordings are needed for this batch export. The draft command `node tools/help-video/export-catalog.js --prepare-b5` has already run. It preserves earlier rows and completed takes.
+Expect eleven folders with 66 voiced videos and 66 caption files. No previous recordings are needed for this batch export. The draft command `node tools/help-video/export-catalog.js --prepare-b5` has already run. It preserves earlier rows and completed takes.
 
 ## What to check in each guide
 
@@ -91,38 +99,42 @@ Every selector below was checked against source only. The full locators are in t
 | 78 · Change approvers | Leave set-up → Kinds of leave → Annual leave. The row saves a new route for that kind. | `.pblk-row`, visible `.pblk-pathsel`, drawer heading and path selector. Reopen and verify manager followed by HR. |
 | 79 · Add a kind | Leave set-up → Kinds of leave → Add a kind. Save Study leave switched off for review. | `.pblk-head-actions`, `.pblk-drawer` names, country, units, route, pay and Save. Check all three names, country, day unit and inactive badge. |
 | 80 · Group rules | Leave policies → Add a policy. Make a full-time group draft without applying it to staff. | `.pblp-home`, named fields for group, country, start date, full-time switch and source, `.pbgs-nav`, `.pbgs-big`, `carry_cap`, `.pbgs-steps`. Revisit and read back 14 days and draft status. |
+| 81 · Cancel or shorten | Time Off → Balances → Minh Tran → Requests → Change dates. Keep two days. | `.sent .change-acts`, dialog dates, preview, reason and Save dates. Read back the new range, **Cancel leave** location, annual balance and `.rec td.history`. |
 
 Open **Leave set-up** from Workforce settings or search. The recorder uses its standalone address `/bizapp/leave-set-up` and `/bizapp/leave-policies` for the policies board. All other guides open `/bizapp/action-pb_workforce` with the relevant section selected. The scripts read named actions from the screen, scroll after focus, avoid marked help labels, move captions above low controls and finish with visible evidence. The recorder still checks outlines at 35% and 85%, errors, branding and unexpected overlays.
 
 ## Product changes
 
-The original batch changed **pb_help_videos** from **19.0.1.7.1** to **19.0.1.8.0**. Run 1 changes **pb_learn** from **19.0.20.13.70** to **19.0.20.13.71**. Leave, approval, payroll and training logic and customer permissions are unchanged.
+Run 2 updates **pb_help_videos** from **19.0.1.8.0** to **19.0.1.8.1** and **pb_timeoff** from **19.0.1.29.1** to **19.0.1.29.2**. The practice upgrade also includes **pb_me_portal 19.0.3.13.1** from the merged [approved leave work](../leavecancel/LEAVECANCEL_REPORT.md) and **pb_learn 19.0.20.13.71** from run 1. This follow-up changes no leave calculation, approval rights or payroll rules.
 
 - **Field help** uses the existing keyboard-accessible help icon inside form labels. A native help button there could receive a click intended for the labelled field. Direct click, Tab, Enter and Space remain available.
 
 - **Learning → Help videos** opens **Help → Help videos**. The optional button attaches to the active Learning header only when the permitted list contains an office video. No training package import or installation is required. It uses the shared ghost button, play icon and existing translations **Video hướng dẫn** and **Video panduan**. Calculated text contrast is 8.75:1 on white and 7.39:1 on hover. The 3 px focus outline has 15.08:1 contrast against white. These are colour calculations, not browser measurements.
-- **Show me how** uses the actual Time Off tab, Approvals header, Leave set-up breadcrumb or embedded Settings heading, and Leave policies breadcrumb. The five Time Off guides link to the existing `wftime` lesson and refusal to `approvals`. The four setup guides have no matching lesson. They appear on their screens and under Workforce in Help.
+- **Show me how** uses the actual Time Off tab, Approvals header, Leave set-up breadcrumb or embedded Settings heading, and Leave policies breadcrumb. The six Time Off guides link to the existing `wftime` lesson and refusal to `approvals`. The four setup guides have no matching lesson. They appear on their screens and under Workforce in Help.
 - The server checks menu and section visibility, the Workforce feature and the relevant screen permissions. Filing needs create access, corrections need the leave officer group, and refusal needs inbox access and leave write access. The actual approval still requires an assigned decision. Setup needs the existing administrator gate, plus holiday edit or policy management rights as applicable. Hidden tasks do not fall back to an unrelated personal guide.
 
 ## Files and offline checks
 
+- Run 2 changes the Help videos version, catalogue, access and matching in `videos.py` and related tests. Time Off changes its version, `static/src/scss/pb_timeoff.scss` and `tests/leave_change.test.mjs`. Recorder changes cover the two case files, `office.js`, `office-cue.js`, `record-b5.sh`, `export-catalog.js`, both READMEs, the Leave seed and tests for recording, seeding and export.
 - Run 1 updates `pb_learn/__manifest__.py`, `static/src/coach/field_info.js` and `tests/js/{field_help.test,mini_dom}.mjs` in Learn. The test DOM now understands the direct child selector used by the picker and hub heading.
 - Recorder changes cover the two cases, `leave-story.js`, `kit.js`, `seed/b5.sh` and `test/{b4-start,b5-leave}.js`. The wrapper includes Learn in the practice upgrade. The example data is unchanged.
 - `pb_help_videos/` changes cover `__manifest__.py`, `data/catalog.json`, `videos.py`, `static/src/office.{js,xml,scss}`, `static/src/office_logic.js`, and `tests/{offers.tsv,offers.test.cjs,office.test.cjs,office_offline.py,test_videos.py}`.
-- `tools/help-video/` adds the ten case files above, `leave-story.js`, `record-b5.sh`, `seed/b5.sh`, `test/b5-leave.js` and `test/b5_seed.py`. Updates cover both READMEs, `seed/seed.py`, `run.js`, `reset.sh`, `kit.js`, `office.js`, `office-cue.js`, `export-catalog.js`, `export-media.sh` and `test/{export,office,phone}.js`. Earlier case files and batch seed functions are untouched.
+- `tools/help-video/` adds the eleven case files above, `leave-story.js`, `record-b5.sh`, `seed/b5.sh`, `test/b5-leave.js` and `test/b5_seed.py`. Updates cover both READMEs, `seed/seed.py`, `run.js`, `reset.sh`, `kit.js`, `office.js`, `office-cue.js`, `export-catalog.js`, `export-media.sh` and `test/{export,office,phone}.js`. Earlier case files and batch seed functions are untouched.
 - The two handover files are this report and [B5_NEEDS.md](B5_NEEDS.md).
 
-**Passed offline** — 67 Python tests, 112 Node tests including eight Learn suites, and five recorder helper suites. The new checks cover label clicks, direct help access, the focused picker, similar leave names, different companies and units, scrolling back to the name and navigation limits before and during filming. These include 910 matching examples, permitted and denied access, Learning link visibility and navigation, both screen languages with valid and stale outcomes, repeated in-memory seeds across New Year, all month boundaries for 2026–28, and a dummy 120-file export. The export test rejects missing or failed takes, unchecked results, branding, incomplete tracks, invalid duration and missing chapters. The first 70 catalogue rows compare equal to the original. Syntax, XML, JSON and whitespace checks passed. Both translation files passed their format checks with existing translator metadata warnings.
+**Passed offline** — 75 Python tests, 128 Node tests including eight Learn suites, and five recorder helper suites. The new checks cover label clicks, direct help access, the focused picker, similar leave names, different companies and units, scrolling back to the name and navigation limits before and during filming. These include 927 matching examples, permitted and denied access, Learning link visibility and navigation, both screen languages with valid and stale outcomes, repeated in-memory seeds across New Year, all month boundaries for 2026–28, and a dummy 132-file Leave export. The export test rejects missing or failed takes, unchecked results, branding, incomplete tracks, invalid duration and missing chapters. The first 70 catalogue rows compare equal to the original. Syntax, XML, JSON and whitespace checks passed. All six translation files passed their format checks with existing translator metadata warnings.
 
 ```sh
 export NODE_PATH="$PWD/../helpvideos/tools/help-video/node_modules"
 python3 -B pb_help_videos/tests/office_offline.py
+python3 -B pb_timeoff/tests/leave_change_offline.py
 python3 -B -m unittest tools/tests/test_backoffice_review.py
 python3 -B -m unittest discover -s tools/help-video/test -p 'b*.py'
 node --test pb_help_videos/tests/*.cjs tools/help-video/test/{b*,export}.js
-node --test pb_learn/tests/js/*.test.mjs
+node --test pb_learn/tests/js/*.test.mjs pb_me_portal/tests/*.test.cjs
 node --test pb_hub/tests/js/*.test.mjs pb_hiring/tests/js/*.test.mjs pb_timeoff/tests/*.test.mjs
 (cd tools/help-video && node test/captions.js && node test/errors.js && node test/phone.js && node test/office.js && node test/voices.js)
+for f in pb_{timeoff,me_portal,help_videos}/i18n/*.po; do msgfmt --check -o /dev/null "$f" || exit 1; done
 git diff --check
 ```
 

@@ -2281,6 +2281,19 @@ def b5_dates(today):
     return [tuesday, tuesday + 2 * WEEK], [friday + WEEK, friday + 3 * WEEK]
 
 
+def b5_booking(today, unavailable):
+    # Prefer the last complete Monday to Wednesday in the recording month.
+    # The ordinary office snapshot has one holiday three weeks from now.
+    first = today.replace(day=1)
+    start = first + (-first.weekday() % 7) * DAY
+    holiday = monday(today) + 3 * WEEK + 2 * DAY
+    for week in reversed(range(5)):
+        days = [start + week * WEEK + n * DAY for n in range(3)]
+        if days[-1].month == today.month and holiday not in days and unavailable.isdisjoint(days):
+            return days
+    raise ValueError('No open three-day practice booking in this month')
+
+
 def seed_b5(db, today, variant):
     expect('Leave database', 'hv_demo', db.cr.dbname)
     expect('Leave copy', True, OFFICE and SCREEN in ('en', 'vi') and variant == 'main')
@@ -2347,6 +2360,35 @@ def seed_b5(db, today, variant):
             leave = db['hr.leave'].browse(filed['id'])
         expect('one waiting day', ('confirm', 1), (leave.state, leave.number_of_days))
         ids.append(leave.id)
+    # Minh has a linked practice account for both local notifications.
+    # Leave Lan's and Mai's existing examples and balances alone.
+    minh = people['minh']
+    expect('practice contact', ('minh@sunrise.example', True),
+           (minh.user_id.login, bool(co.pbme_alerts_on)))
+    month_days = {today.replace(day=1) + i * DAY for i in range(31)}
+    month_days = {day for day in month_days if day.month == today.month}
+    unavailable = set()
+    if 'pb.wf.lock' in db:
+        unavailable.update(db['pb.wf.lock']._locked_dates(co, month_days))
+    if 'pb.timesheet.freeze' in db:
+        frozen = db['pb.timesheet.freeze'].sudo().frozen_map([(minh.id, d) for d in month_days])
+        unavailable.update(d for _, d in frozen)
+    days = b5_booking(today, unavailable)
+    booking = ensure(db['hr.leave'].with_context(leave_fast_create=True),
+                     dict(employee_id=minh.id, holiday_status_id=annual.id,
+                          request_date_from=days[0], request_date_to=days[-1]),
+                     name='Family visit' if SCREEN == 'en' else 'Thăm gia đình')
+    if booking.state != 'validate':
+        booking.with_user(hoa).sudo().action_approve()
+    expect('three approved days', ('validate', 3), (booking.state, booking.number_of_days))
+    board._check_removed_days(booking, set(days))
+    panel = board.get_person_panel(minh.id, annual.id)
+    controls = [r['change'] for r in panel['requests'] if r['id'] == booking.id]
+    expect('one editable booking', True, len(controls) == 1 and bool(controls[0] and controls[0]['can_shorten']))
+    preview = board.preview_approved_change(controls[0], dict(
+        action='shorten', date_from=str(days[0]), date_to=str(days[1])))
+    expect('preview returns one day', (2, 1, 3), (preview['after']['amount'],
+           preview['new'] - preview['old'], booking.number_of_days))
     db.flush_all()
     db.invalidate_all()
     month = today.strftime('%Y-%m')
@@ -2366,7 +2408,8 @@ def seed_b5(db, today, variant):
     return dict(company_id=co.id, officer=hoa.id, today=str(today), grants=grants,
                 employees={k: e.id for k, e in people.items()}, annual=annual.id, sick=sick.id,
                 left=change['left'], refusal=refusal.id, approval=request.id, month=month, requests=ids,
-                dates=list(map(str, approved + pending)), reviewers=paths['both'])
+                dates=list(map(str, approved + pending)), reviewers=paths['both'],
+                booking=booking.id, booking_dates=list(map(str, days)), booking_left=preview['old'])
 
 
 def seed(shell):

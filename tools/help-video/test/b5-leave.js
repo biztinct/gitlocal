@@ -9,7 +9,17 @@ const { cueDuration } = require('../office-cue');
 const { isoDate, nextWeekday, people } = require('../cases/common');
 const rows = require('../../../pb_help_videos/data/catalog.json');
 const cases = caseKeys().map(loadCase).filter(c => c.meta.set === 11);
-assert.equal(cases.length, 10);
+assert.equal(cases.length, 11);
+
+test('the Leave wrapper records each draft once with both screens and the updated practice modules', () => {
+  const read = name => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', name), 'utf8');
+  const wrapper = read('record-b5.sh');
+  const names = wrapper.split('for name in ')[1].split('\ndo')[0].match(/[a-z]+(?:-[a-z]+)+/g);
+  assert.deepEqual(names.map(name => 'office.' + name), rows.filter(r => r.order > 70).map(r => r.key));
+  assert.match(wrapper, /node run\.js "office\.\$name" --lang all/);
+  const upgrades = read('seed/b5.sh').match(/ -u ([a-z_,]+)/)[1].split(',');
+  for (const name of ['pb_timeoff', 'pb_me_portal', 'pb_learn', 'pb_help_videos']) assert.ok(upgrades.includes(name));
+});
 
 async function exercise({ meta, run }, lang, stale) {
   const annual = lang === 'vi' ? 'Nghỉ phép năm' : 'Annual leave';
@@ -26,12 +36,29 @@ async function exercise({ meta, run }, lang, stale) {
   let focused, nameInView = false, activePerson = false;
   const route = { ready_key: 'both', id: 5, name: 'Two checks', steps: ['Manager', 'HR'] };
   const panel = { employee, cards: [kind], requests: [{ id: 3, type: kind, state: 'validate', range: '17' }] };
+  const correction = 'aside.pbto-person.pbto-change';
+  const dialog = 'dialog.pbto-modal.pbto-change[open]';
+  const dateBoxes = dialog + ' .change-fields input[type=date]';
+  const shorten = meta.key === 'office.cancel-approved-leave';
+  const original = { id: 3, can_shorten: true, amount: 3, date_from: month + '-11', date_to: month + '-13' };
+  const preview = { old: 9, new: 10, before_label: '3 days', after_label: '2 days', effect: '+1',
+    after: { ...original, amount: 2, date_to: month + '-12' } };
+  let direction = 'remove', saved = false, sawCancel = false, history;
+  if (shorten) {
+    employee.name = 'Minh Tran';
+    kind.left = 9;
+    values[dateBoxes + ':0'] = original.date_from;
+    values[dateBoxes + ':last'] = original.date_to;
+    panel.requests[0].change = original;
+    panel.requests.unshift({ id: 9, state: 'confirm', type: kind, range: '22' });
+  }
   const edition = () => ({ id: 10, name: values['input[name=name]'], full_time_only: true,
     country_id: 7, annual_days: Number(values['.pbgs-big input']) });
   let elapsed = 0, checks = 0, last, note, holiday;
   const steps = [], chapters = [];
   const idle = () => {};
   function field(s, matches = kinds) {
+    if (s.includes('.pbto-change')) assert.ok(s.startsWith(shorten ? dialog : correction), s);
     return { selector: s, locator: child => field(s + ' ' + child, matches), nth: i => field(s + ':' + i),
       first: () => field(s + ':0'), last: () => field(s + ':last'),
       filter({ has, hasText }) {
@@ -44,6 +71,7 @@ async function exercise({ meta, run }, lang, stale) {
       getAttribute: key => key === 'aria-checked' ? values[s] : '12',
       waitFor() {
         if (s.startsWith('.pblk-row')) assert.deepEqual(matches, [expectedKind]);
+        if (s.includes('button:first-child.on')) assert.equal(direction, 'add');
       },
       scrollIntoViewIfNeeded() {
         if (s.startsWith('.pblk-row ')) nameInView = s === '.pblk-row td:first-child';
@@ -61,8 +89,12 @@ async function exercise({ meta, run }, lang, stale) {
       },
       inputValue: () => s.includes('pblk-link') ? '5' : values[s] ?? '',
       selectOption: value => { values[s] = value.label ?? value; },
-      textContent: () => values[s.replace(' option:checked', '')],
+      textContent: () => s.includes('td.history') ? history : values[s.replace(' option:checked', '')],
       innerText() {
+        if (s.includes('.pv-line')) return direction === 'add' ? 'Left now 7 → after 8' : 'Left now 7 → after 6';
+        if (s.includes('.change-preview b')) return '3 days → 2 days';
+        if (s.includes('.change-preview div:last-child')) return preview.effect;
+        if (s.includes('.ring b')) return saved ? '10' : '9';
         if (s.includes('option:checked')) return 'Two checks (Manager → HR)';
         if (s.includes('.yr b') || s.includes('pbhd-year')) return month.slice(0, 4);
         if (s.includes('.sent')) return '17';
@@ -86,7 +118,19 @@ async function exercise({ meta, run }, lang, stale) {
           cells: { [month + '-17']: { leave: { id: stale ? 4 : 3, state: 'approved' } } } }] };
         case 'get_person_panel': return panel;
         case 'get_change_form': return { employee, kind, left: 7 };
-        case 'change_balance': return result([1, 2, 'add', 1, values['.pbto-change input[type=text]']],
+        case 'preview_approved_change':
+          return result([original, { action: 'shorten', date_from: original.date_from, date_to: values[dateBoxes + ':last'] }], preview);
+        case 'save_approved_change': {
+          assert.equal(saved, false);
+          saved = true;
+          const reason = values[dialog + ' textarea[required]'];
+          assert.ok(reason);
+          history = (lang === 'vi' ? 'Đã rút ngắn thời gian nghỉ' : 'Leave shortened') + ' · 3 → 2 · ' + reason;
+          return result([original, { action: 'shorten', date_from: original.date_from, date_to: values[dateBoxes + ':last'] },
+            reason, preview], { id: 3, state: 'validate', notified: true, alerted: true });
+        }
+        case 'change_balance': return result([1, 2, direction, Number(values[correction + ' input[type=number]']),
+          values[correction + ' input[type=text]']],
           { ok: true, id: 4, left: 8 });
         case 'decide':
           note = values['.pbam-modalbox textarea'];
@@ -111,7 +155,14 @@ async function exercise({ meta, run }, lang, stale) {
           return [{ employee_id: [1, employee.name], request_date_from: date, request_date_to: date,
             number_of_days: stale ? 2 : 1, state: meta.key.includes('refuse') ? 'refuse' : 'confirm' }];
         case 'get_request': return { state: 'rejected', decisions: [{ action: 'reject', reason: stale ? '' : note }] };
-        case 'get_person_panel': return { type_id: 2, record: { rows: [{ effect: true, days: -1, run: stale ? 8 : 7 }] } };
+        case 'get_person_panel':
+          if (shorten) {
+            assert.ok(saved);
+            return { employee, type_id: 2, cards: [{ ...kind, left: stale ? 9 : 10 }],
+              requests: [{ id: 3, days: 2, state: 'validate', range: '11 to 12', change: preview.after }],
+              record: { rows: [{ history: true, effect: false, days: 0, what: history, by: 'Hoa Pham' }] } };
+          }
+          return { type_id: 2, record: { rows: [{ effect: true, days: -1, run: stale ? 8 : 7 }] } };
         case 'get_change_form': return { left: stale ? 7 : 8 };
         case 'get_holiday_calendar': return { view: { holidays: stale ? [] : [holiday] } };
         case 'get_board': return { paths: [route, { ready_key: 'manager', id: 4 }],
@@ -144,6 +195,8 @@ async function exercise({ meta, run }, lang, stale) {
     },
     tap({ selector }, opts) {
       last = 'press';
+      if (selector === correction + ' .seg.wide > button:first-child') direction = 'add';
+      if (shorten) assert.ok(!selector.includes('button.bad'), 'Never cancel the example');
       if (selector.startsWith('.kc button')) {
         assert.equal(selector, `.kc button:has(.kn:text-is("${annual}"))`);
         assert.equal(opts.keyboard, false);
@@ -158,6 +211,11 @@ async function exercise({ meta, run }, lang, stale) {
     },
     highlight({ selector }, opts) {
       last = 'proof';
+      if (selector.endsWith('.change-acts button.bad')) {
+        assert.ok(saved);
+        sawCancel = true;
+      }
+      if (selector.includes('td.history')) assert.ok(sawCancel);
       if (selector.startsWith('.emp-opt')) {
         assert.equal(selector, '.emp-opt[aria-selected="true"]:has(.nm:text-is("Lan Nguyen"))');
         assert.ok(opts.park);
@@ -167,6 +225,7 @@ async function exercise({ meta, run }, lang, stale) {
     async check(label, fn) { checks++; assert.equal(await fn(), true, label); },
   });
   assert.equal(last, 'proof');
+  if (shorten) assert.ok(sawCancel);
   assert.equal(checks, 1);
   assert.equal(brandWord.test(JSON.stringify([meta, steps, chapters, values])), false);
   assert.ok(chapters.length >= 3 && chapters.length <= 6, chapters.length);

@@ -881,9 +881,9 @@ office.add-public-holidays	How do I add a public holiday?
 office.change-who-approves-leave	How do I change who approves leave?
 office.add-a-kind-of-leave	How do I add a new kind of leave?
 office.set-leave-rules-for-a-group	How do I set leave rules for a group of staff?
--	Cancel approved leave
--	Hủy đơn nghỉ phép đã duyệt
--	Batalkan cuti yang sudah disetujui
+office.cancel-approved-leave	Cancel approved leave
+office.cancel-approved-leave	Hủy đơn nghỉ phép đã duyệt
+office.cancel-approved-leave	Batalkan cuti yang sudah disetujui
 -	Who approves leave?
 -	Do not refuse leave
 leave.see-where-your-request-is	Has my leave been approved?
@@ -907,4 +907,21 @@ office.change-who-approves-leave	Bagaimana mengubah siapa yang menyetujui cuti?
 office.add-a-kind-of-leave	Tôi muốn tạo loại nghỉ phép mới
 office.set-leave-rules-for-a-group	Bagaimana membuat kebijakan cuti untuk staf?
 leave.ask-for-days-off	Can I apply for leave for personal reasons?
--	How do I shorten leave that was already approved?
+office.cancel-approved-leave	How do I shorten leave that was already approved?
+office.cancel-approved-leave	How do I cancel or shorten leave that was already approved?
+office.cancel-approved-leave	How can I change the dates of approved annual leave?
+office.cancel-approved-leave	Shorten an employee's approved leave
+office.cancel-approved-leave	Đổi ngày nghỉ phép đã được duyệt cho nhân viên
+office.cancel-approved-leave	Làm sao rút ngắn kỳ nghỉ đã duyệt?
+office.cancel-approved-leave	Hủy đơn nghỉ đã được phê duyệt
+office.cancel-approved-leave	Bagaimana cara mempersingkat cuti yang sudah disetujui?
+office.cancel-approved-leave	Ubah tanggal cuti yang sudah disetujui
+office.cancel-approved-leave	Bisakah saya membatalkan cuti karyawan yang sudah disetujui?
+-	Cancel my approved leave
+-	Hủy đơn nghỉ đã duyệt của tôi
+-	Batalkan cuti saya yang sudah disetujui
+-	Do not cancel approved leave
+leave.withdraw-a-request	Withdraw my pending leave request
+office.approve-leave	Approve an employee's leave request
+office.refuse-a-leave-request	Refuse a waiting leave request
+office.apply-leave-for-someone	Apply for annual leave for a colleague

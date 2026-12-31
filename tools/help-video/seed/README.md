@@ -5,7 +5,7 @@ Export `HV_PASSWORD` privately for the three practice logins. Keep it out of fil
 
 ## Screen languages
 
-The first 24 guides use five copies for 68 recordings. The six N4 guides add four copies for 12 more recordings. The ten Pay guides add four copies for 20 more recordings. The Time and People batches each add two copies for 20 recordings per batch. Hiring adds three copies for 30 more recordings. Leave adds two copies for 20 more recordings. A question, reply, holiday, uploaded handbook, shift name and formula label each have one stored value. The screen language selects the data. All three voices share the same picture.
+The first 24 guides use five copies for 68 recordings. The six N4 guides add four copies for 12 more recordings. The ten Pay guides add four copies for 20 more recordings. The Time and People batches each add two copies for 20 recordings per batch. Hiring adds three copies for 30 more recordings. Leave adds two copies for 22 more recordings. A question, reply, holiday, uploaded handbook, shift name and formula label each have one stored value. The screen language selects the data. All three voices share the same picture.
 
 | Screen | Phone copy | Office copy |
 | --- | --- | --- |
