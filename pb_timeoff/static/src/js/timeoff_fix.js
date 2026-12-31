@@ -151,13 +151,9 @@ export class PbtoHolidayFix extends Component {
         this.state.approved = { facts: b.change, name: b.employee, kind: b.kind, action };
     }
     closeApproved() { this.state.approved = null; }
-    async approvedSaved(result) {
+    async approvedSaved() {
         this.closeApproved();
         this.env.bus.trigger("pb:leave-changed");
-        this.notif.add(result.state === "cancel" ? _t("Leave cancelled.") : _t("Leave dates saved."), { type: "success" });
-        if (!result.notified) {
-            this.notif.add(_t("No email was queued. Please tell the employee."), { type: "warning" });
-        }
         await this.load();
     }
 

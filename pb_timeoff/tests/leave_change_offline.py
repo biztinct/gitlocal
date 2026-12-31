@@ -3,6 +3,7 @@ import ast
 from datetime import date, timedelta
 from itertools import product
 import json
+import os
 from pathlib import Path
 import re
 import runpy
@@ -23,6 +24,31 @@ class TestLeaveChangeOffline(unittest.TestCase):
 
     def day(self, offset):
         return self.first + timedelta(days=offset)
+
+    def test_existing_white_label_seam(self):
+        # Run the actual test and its source readers without importing the server.
+        source = ROOT / 'tests/test_holidays.py'
+        suite = ast.parse(source.read_text())
+        test_name = 'test_no_screen_in_this_module_says_the_engines_name'
+        methods = [node for node in suite.body if isinstance(node, ast.FunctionDef)
+                   and node.name in ('_read', '_code')]
+        cls = next(n for n in suite.body if isinstance(n, ast.ClassDef) and n.name == 'TestHolidaysSeams')
+        methods.append(next(n for n in cls.body if getattr(n, 'name', '') == test_name))
+        scope = dict(os=os, re=re, get_module_path=lambda module: str(ROOT.parent / module))
+        exec(compile(ast.Module(body=methods, type_ignores=[]), str(source), 'exec'), scope)
+        scope[test_name](self)
+
+    def test_only_offer_shortening_if_some_time_can_remain(self):
+        for unit, minimum, longer in [('day', 1, 2), ('half_day', 0.5, 1), ('hour', 1 / 60, 2 / 60)]:
+            self.assertFalse(rules['can_shorten'](unit, minimum))
+            self.assertTrue(rules['can_shorten'](unit, longer))
+        for name, row in [('pb_timeoff', 'q'), ('timeoff_tabs', 'r'), ('timeoff_fix', 'b')]:
+            tree = ElementTree.parse(ROOT / f'static/src/xml/{name}.xml')
+            buttons = {b.get('t-on-click', ''): b for b in tree.iter('button')}
+            shorten, = [b for k, b in buttons.items() if "'shorten'" in k]
+            cancel, = [b for k, b in buttons.items() if "'cancel'" in k and 'Approved(' in k]
+            self.assertEqual(shorten.get('t-if'), row + '.change.can_shorten')
+            self.assertIsNone(cancel.get('t-if'))
 
     def test_all_half_day_subsets_and_extensions(self):
         # Independent oracle in half-day slots, including changes at both ends,
@@ -83,7 +109,6 @@ class TestLeaveChangeOffline(unittest.TestCase):
                     py.add(node.args[0].value)
         py.add('Cancelled')
         js.update(re.findall(r'_t\("([^"]+)"', (ROOT / 'static/src/js/leave_change.js').read_text()))
-        js.update(['Leave dates saved.', 'Leave cancelled.', 'No email was queued. Please tell the employee.'])
         template = ElementTree.parse(ROOT / 'static/src/xml/leave_change.xml')
         js.update(t.strip() for t in template.getroot().itertext() if any(c.isalpha() for c in t))
         mail = ElementTree.parse(ROOT / 'data/mail_template.xml').find(".//record[@id='mail_template_leave_changed']")

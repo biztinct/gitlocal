@@ -2,10 +2,10 @@
 from datetime import datetime, time, timedelta
 
 from odoo import _, api, fields, models
+from odoo import __name__ as _ENGINE_NAME
 from odoo.exceptions import AccessError, UserError
-from odoo.tools.misc import format_date
 
-from .leave_change_rules import removed_dates, snapshot_days
+from .leave_change_rules import can_shorten, removed_dates, snapshot_days
 from .rize_policy import _APPROVED_TRIM
 from .timeoff_request import _Rollback
 
@@ -23,6 +23,8 @@ class LeaveChange(models.Model):
     reason = fields.Char(required=True)
     before = fields.Json(required=True)
     after = fields.Json()
+    mail_id = fields.Many2one('mail.mail', ondelete='set null')
+    alert_id = fields.Many2one('pb.me.alert', ondelete='set null')
 
 
 class ApprovedLeave(models.AbstractModel):
@@ -63,15 +65,18 @@ class ApprovedLeave(models.AbstractModel):
 
     def _approved_facts(self, lv):
         """The limited set of facts the officer saw. No notes or documents."""
+        unit = lv.holiday_status_id.request_unit
+        amount = lv.number_of_hours if lv.request_unit_hours else lv.number_of_days
+        dates = self._range(lv.request_date_from, lv.request_date_to)
         return dict(id=lv.id, employee_id=lv.employee_id.id, type_id=lv.holiday_status_id.id,
-                    unit=lv.holiday_status_id.request_unit,
+                    unit=unit, can_shorten=can_shorten(unit, amount),
                     date_from=lv.request_date_from.isoformat(), date_to=lv.request_date_to.isoformat(),
                     start=lv.request_date_from_period if lv.request_unit_half else 'am',
                     end=lv.request_date_to_period if lv.request_unit_half else 'pm',
                     hour_from=lv._pb_hhmm(lv.request_hour_from) if lv.request_unit_hours else '',
                     hour_to=lv._pb_hhmm(lv.request_hour_to) if lv.request_unit_hours else '',
-                    amount=round(lv.number_of_hours if lv.request_unit_hours else lv.number_of_days, 4),
-                    label=' · '.join(filter(None, [lv._pb_dates_label(), lv._pb_day_part_label()])))
+                    amount=round(amount, 4),
+                    label=' · '.join(filter(None, [dates, lv._pb_day_part_label()])))
 
     def _approved_span(self, lv, change):
         first, last = lv.request_date_from, lv.request_date_to
@@ -148,7 +153,7 @@ class ApprovedLeave(models.AbstractModel):
             ]).mapped('date'))
 
         def labels(dates):
-            return ', '.join(format_date(self.env, d) for d in sorted(dates))
+            return ', '.join(self._fmt(d) for d in sorted(dates))
 
         problems = []
         if locked:
@@ -269,8 +274,8 @@ class ApprovedLeave(models.AbstractModel):
         log = self.env['pb.leave.change'].sudo().create(dict(
             leave_id=lid, employee_id=lv.employee_id.id, company_id=lv.company_id.id,
             leave_type_id=lv.holiday_status_id.id, before=current, after=after, reason=reason))
-        notified = lv._pb_tell_leave_change(log)
-        return dict(id=lid, state=lv.state, notified=notified)
+        lv._pb_tell_leave_change(log)
+        return dict(id=lid, state=lv.state, notified=bool(log.mail_id), alerted=bool(log.alert_id))
 
     @api.model
     def preview_approved_change(self, original, change):
@@ -285,7 +290,7 @@ class ApprovedLeave(models.AbstractModel):
     @api.model
     def save_approved_change(self, original, change, reason, preview):
         reason = reason.strip() if isinstance(reason, str) else ''
-        if 'odoo' in reason.casefold():
+        if _ENGINE_NAME.casefold() in reason.casefold():
             raise UserError(_('Describe why the leave changed without naming the software.'))
         if not reason or len(reason) > 250 or any(ord(c) < 32 and c not in '\r\n\t' for c in reason):
             raise UserError(_('Give a reason in 250 characters or less.'))
@@ -308,7 +313,7 @@ class ApprovedLeave(models.AbstractModel):
 
     def _change_caption(self, facts):
         first, last = fields.Date.to_date(facts['date_from']), fields.Date.to_date(facts['date_to'])
-        dates = ' – '.join(format_date(self.env, d) for d in dict.fromkeys([first, last]))
+        dates = self._range(first, last)
         part = ''
         if facts['unit'] == 'hour':
             part = '%s – %s' % (facts['hour_from'], facts['hour_to'])

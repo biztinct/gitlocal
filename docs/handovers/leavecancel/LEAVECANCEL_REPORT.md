@@ -1,6 +1,6 @@
 # Cancel or shorten approved leave
 
-Implemented locally in `pb_timeoff` **19.0.1.29.0** and `pb_me_portal` **19.0.3.13.0**. The offline tests passed. The upgrade, server tests and Chrome checks are still needed. Nothing was committed, pushed or deployed.
+This follow-up updates `pb_timeoff` to **19.0.1.29.1** and `pb_me_portal` to **19.0.3.13.1**. The owner verified both actions, balances, approval state, the 390 px view and the feature’s server tests on the earlier practice copy at `3bee6bea5`. These fixes are local and uncommitted. Repeat the upgrade, server tests and browser checks on a practice copy.
 
 ## Where to find it
 
@@ -10,7 +10,42 @@ The officer sees the old and new amounts and the effect on the balance before sa
 
 A shorter request stays approved. A cancelled request shows **Cancelled**. The calendar and balances reload. The person’s record and **Leave records → Every entry** show the change, officer, local date and time, and reason. The original booking supplies the balance amount. The history line adds no second credit. The original approval decisions stay in place.
 
-The existing leave email queue sends the employee the decision, dates and reason in their language. The officer sees a warning if no email was queued. The employee alert uses the existing bell and phone settings. The reason stays out of the alert.
+**Change dates** is hidden when there is no shorter booking to keep, including a single whole day on a whole-day kind. **Cancel leave** stays available. Dates follow the person drawer in the reader’s language, including the preview, history, email and bell. Saving closes the dialog before the shared confirmation appears.
+
+## How to check the employee message
+
+The email uses the existing leave template queue. It goes directly to the work address, falling back to the account or work contact. The parent message belongs to the **leave request**, so searching for a message attached to the employee or addressed to a partner can miss it. The bell has its own table. It requires an active employee with an active linked account and company alerts enabled. The alert omits the reason.
+
+After upgrading both modules, make a new change. The save checks each row independently and records its ID. A warning stays visible if either check fails. A closed mail port can prevent delivery, but the queue does not connect to that port when saving.
+
+Run this read-only query on the practice copy. Replace `123` with the leave request ID. Each change has its own row, newest first.
+
+```sql
+SELECT c.id AS change_id, c.create_date, c.leave_id,
+       m.id AS mail_id, m.state AS mail_state, m.email_to,
+       msg.id AS message_id, msg.model, msg.res_id, msg.subject,
+       a.id AS alert_id, a.user_id, a.kind, a.read_at
+FROM pb_leave_change c
+LEFT JOIN mail_mail m ON m.id = c.mail_id
+LEFT JOIN mail_message msg ON msg.id = m.mail_message_id
+LEFT JOIN pb_me_alert a ON a.id = c.alert_id
+WHERE c.leave_id = 123
+ORDER BY c.id DESC;
+```
+
+Expect `outgoing` before a delivery attempt, `hr.leave` and the request ID on the parent message, and `leave_cancel` or `leave_trim` for the employee’s bell. A phone subscription is optional. The links are only recorded for new saves. For the original practice copy, use the following lookups. The bell key identifies the exact change. Match the email by request, recipient, subject and time.
+
+```sql
+SELECT c.id AS change_id, c.create_date, a.id AS alert_id, a.kind, a.user_id
+FROM pb_leave_change c
+LEFT JOIN pb_me_alert a ON a.key = 'leave-change:' || c.id::text
+WHERE c.leave_id = 123 ORDER BY c.id DESC;
+
+SELECT m.id AS mail_id, m.state, m.email_to, msg.id AS message_id, msg.date, msg.subject
+FROM mail_message msg
+LEFT JOIN mail_mail m ON m.mail_message_id = msg.id
+WHERE msg.model = 'hr.leave' AND msg.res_id = 123 ORDER BY msg.id DESC;
+```
 
 ## Access and checks
 
@@ -22,7 +57,7 @@ Only dates losing time are checked. Removing part of a day counts. A retained da
 
 **Pay coverage is limited by the saved evidence.** The check looks for the same employee, company and approved leave ID in the saved inputs of a finished payslip or pay run. It uses the daily leave hours when present. If that request is linked but daily detail is missing, it protects the overlapping dates. Unreadable saved pay details stop the change for review. Imported pay and time-clock totals without a request link cannot reliably show which leave was used. A matching pay period alone does not block a change.
 
-## Changed files
+## Changed files across both rounds
 
 Paths are grouped by folder. Both modules also changed `__manifest__.py`, `i18n/vi_VN.po` and `i18n/id_ID.po`.
 
@@ -43,14 +78,14 @@ Run from the repository root with Node, Python with `polib`, and GNU gettext ava
 
 ```sh
 python3 pb_timeoff/tests/leave_change_offline.py -v
-node --test pb_timeoff/tests/*.test.mjs
+node --test pb_timeoff/tests/*.test.mjs pb_me_portal/tests/*.test.cjs
 for f in pb_timeoff/i18n/*.po pb_me_portal/i18n/*.po; do
     msgfmt --check -o /dev/null "$f" || exit 1
 done
 git diff --check
 ```
 
-All 4 Python checks and 10 JavaScript tests passed. These cover date boundaries, hours, saved pay evidence, translations, the three entry points, stale responses, failed saves and duplicate clicks. All four translation files passed. Changed Python, JavaScript and XML parsed successfully. A temporary offline rendering check compiled nine templates and both style files. Both forms opened and saved against a simulated server.
+All 6 offline Python checks and 18 JavaScript tests passed. The Python checks run the original white-label test unchanged. The tests cover minimum booking lengths, all three entry points, both confirmations, warnings for missing notifications, stale responses, failed saves and duplicate clicks. All four translation files passed. A separate simulated date check used the three languages and both actions. No database or browser was used for this follow-up.
 
 ## Still to verify on an isolated copy
 

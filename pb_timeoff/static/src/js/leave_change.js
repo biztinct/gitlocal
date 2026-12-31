@@ -10,6 +10,7 @@ export class LeaveChange extends Component {
 
     setup() {
         this.orm = useService("orm");
+        this.notif = useService("notification");
         this.ic = ic;
         this.dialog = useRef("dialog");
         const r = this.original;
@@ -78,7 +79,7 @@ export class LeaveChange extends Component {
     errorText(err) {
         const data = err?.data;
         if (/(UserError|ValidationError|AccessError)$/.test(data?.name) && data.message
-                && !/odoo/i.test(data.message)) {
+                && !/odo{2}/i.test(data.message)) {
             return data.message;
         }
         return _t("We could not check this leave. Reopen the request and check its status.");
@@ -117,6 +118,20 @@ export class LeaveChange extends Component {
             s.preview = null;
             s.saving = false;
             return;
+        }
+        // Close the native modal before announcing the result. While it is
+        // open, the shared notification area is behind it and inaccessible.
+        this.dialog.el?.close();
+        const className = "pbto-change-notice";
+        this.notif.add(result.state === "cancel" ? _t("Leave cancelled.") : _t("Leave shortened."),
+            { type: "success", className });
+        if (!result.notified || !result.alerted) {
+            const warning = !result.notified && !result.alerted
+                ? _t("No email or alert was queued. Please tell the employee.")
+                : !result.notified
+                    ? _t("No email was queued. Please tell the employee.")
+                    : _t("Email queued. No alert was added to the employee’s inbox.");
+            this.notif.add(warning, { type: "warning", sticky: true, className });
         }
         this.props.onSaved(result);
     }

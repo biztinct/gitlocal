@@ -6341,15 +6341,15 @@ msgstr "Đã hủy nghỉ phép · %s"
 
 #. module: pb_timeoff
 #. odoo-javascript
-#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
 msgid "Leave cancelled."
 msgstr "Đã hủy nghỉ phép."
 
 #. module: pb_timeoff
 #. odoo-javascript
-#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
-msgid "Leave dates saved."
-msgstr "Đã lưu ngày nghỉ."
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
+msgid "Leave shortened."
+msgstr "Đã rút ngắn thời gian nghỉ."
 
 #. module: pb_timeoff
 #. odoo-python
@@ -6365,8 +6365,7 @@ msgstr "Các ngày đã khóa: %s. Hãy mở lại tuần hoặc ngày đó trư
 
 #. module: pb_timeoff
 #. odoo-javascript
-#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
-#: code:addons/pb_timeoff/static/src/js/timeoff_fix.js:0
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
 msgid "No email was queued. Please tell the employee."
 msgstr "Không có email chờ gửi. Vui lòng báo cho nhân viên."
 
@@ -6465,3 +6464,15 @@ msgstr "Thời gian nghỉ của bạn đã được rút ngắn"
 #: model:mail.template,name:pb_timeoff.mail_template_leave_changed
 msgid "Approved leave change"
 msgstr "Thay đổi đơn nghỉ đã duyệt"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
+msgid "No email or alert was queued. Please tell the employee."
+msgstr "Chưa có email hoặc thông báo nào được tạo. Vui lòng báo cho nhân viên."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
+msgid "Email queued. No alert was added to the employee’s inbox."
+msgstr "Email đang chờ gửi. Hộp thư của nhân viên chưa có thông báo."

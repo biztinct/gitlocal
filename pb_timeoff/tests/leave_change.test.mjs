@@ -15,6 +15,7 @@ function form(action = "shorten", unit = "half_day") {
     const facts = { id: 9, unit, date_from: "2027-02-01", date_to: "2027-02-05", start: "am", end: "pm" };
     view.props = { request: { action, facts } };
     view.setup();
+    view.notif.add = () => {};
     return view;
 }
 
@@ -32,7 +33,7 @@ test("an officer must see the current preview and enter a reason before saving o
         if (method === "preview_approved_change") { return pv; }
         assert.equal(args[2], "Plans changed");
         assert.equal(args[3], pv);
-        return { state: "cancel" };
+        return { state: "cancel", notified: true, alerted: true };
     };
     await v.save();
     await v.check();
@@ -94,6 +95,42 @@ test("failed saves keep the reason, hide technical errors and require a fresh ch
     assert.equal(v.canSave, false);
     assert.doesNotMatch(v.state.error, /odoo/i);
     assert.match(v.state.error, /Reopen/);
+    for (const message of ["ODOO", "oDoO", "prefixOdooBot"]) {
+        assert.match(v.errorText({ data: { name: "ValidationError", message } }), /Reopen/);
+    }
+});
+
+test("a saved change closes the dialog and shows one clear confirmation before refreshing", async () => {
+    for (const [action, state, expected] of [
+        ["cancel", "cancel", "Leave cancelled."], ["shorten", "validate", "Leave shortened."],
+    ]) {
+        for (const [notified, alerted, warning] of [
+            [true, true, null], [false, true, /No email was queued/],
+            [true, false, /No alert/], [false, false, /No email or alert/],
+        ]) {
+            const v = form(action);
+            const events = [];
+            v.dialog.el = { close: () => events.push("closed") };
+            v.props.onSaved = () => events.push("refresh");
+            v.notif.add = (message, options) => events.push({ message, ...options });
+            v.orm.call = async () => ({ state, notified, alerted });
+            v.state.preview = { old: 7, new: 9 };
+            v.state.reason = "Returned early";
+            await v.save();
+            assert.equal(events.shift(), "closed");
+            assert.equal(events.pop(), "refresh");
+            assert.equal(events.length, warning ? 2 : 1);
+            assert.equal(events[0].type, "success");
+            assert.equal(events[0].message, expected);
+            assert.equal(events[0].className, "pbto-change-notice");
+            if (warning) {
+                assert.equal(events[1].type, "warning");
+                assert.equal(events[1].sticky, true);
+                assert.match(events[1].message, warning);
+            }
+        }
+    }
+    assert.match(read("scss/pb_timeoff.scss"), /\.o_notification_manager:has\(\.pbto-change-notice\)/);
 });
 
 test("all three entry points use server access and the same actions", () => {

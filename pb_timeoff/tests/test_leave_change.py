@@ -69,16 +69,33 @@ class TestApprovedLeaveChange(TransactionCase):
         pv = self.to.preview_approved_change(facts, change)
         return self.to.save_approved_change(facts, change, '  Returned early  ', pv)
 
-    def _assert_message(self, lv, kind, subject):
+    def _assert_message(self, lv, kind, subject, result):
+        self.assertTrue(result['notified'])
+        self.assertTrue(result['alerted'])
+        log = self.to._visible_changes(self.emp.ids).filtered(lambda row: row.leave_id == lv)
+        self.assertEqual(len(log), 1)
+        dates = self.to._range(lv.request_date_from, lv.request_date_to)
         alerts = self.env['pb.me.alert'].sudo().search([
             ('user_id', '=', self.staff.id), ('res_id', '=', lv.id), ('kind', '=', kind)])
         self.assertEqual(len(alerts), 1)
+        self.assertEqual(log.alert_id, alerts)
+        self.assertEqual(alerts.key, 'leave-change:%s' % log.id)
         self.assertEqual(alerts.company_id, self.company)
-        self.assertIn(subject, alerts.with_context(lang='en_US')._sentence({}))
+        sentence = alerts.with_context(lang='en_US')._sentence({})
+        self.assertIn(subject, sentence)
+        self.assertIn(dates, sentence)
+        inbox = self._as(self.staff).env['pb.me.alert']._open_inbox()
+        self.assertIn(sentence, [item['text'] for item in inbox['new']])
         mail = self.env['mail.mail'].sudo().search([
             ('model', '=', 'hr.leave'), ('res_id', '=', lv.id), ('subject', '=', subject)])
         self.assertEqual(len(mail), 1)
+        self.assertEqual(log.mail_id, mail)
+        self.assertEqual(mail.state, 'outgoing')
+        self.assertFalse(mail.auto_delete)
+        self.assertEqual((mail.mail_message_id.model, mail.mail_message_id.res_id), ('hr.leave', lv.id))
         self.assertEqual(mail.email_to, self.emp.work_email)
+        self.assertIn(dates, mail.body_html)
+        self.assertIn(log.before['label'], mail.body_html)
         self.assertIn('Returned early', mail.body_html)
         self.assertNotIn('odoo', mail.body_html.lower())
 
@@ -91,6 +108,10 @@ class TestApprovedLeaveChange(TransactionCase):
         self.assertEqual(lv.state, 'validate')
         self.assertTrue(meeting.active)
         self.assertFalse(self.to._visible_changes(self.emp.ids))
+        self.assertFalse(self.env['pb.me.alert'].sudo().search([
+            ('res_model', '=', 'hr.leave'), ('res_id', '=', lv.id), ('kind', '=', 'leave_cancel')]))
+        self.assertFalse(self.env['mail.mail'].sudo().search([
+            ('model', '=', 'hr.leave'), ('res_id', '=', lv.id), ('subject', '=', 'Your leave was cancelled')]))
         result = self.to.save_approved_change(facts, change, 'Returned early', pv)
         self.assertEqual((result['state'], lv.state), ('cancel', 'cancel'))
         self.assertFalse(meeting.active)
@@ -102,11 +123,19 @@ class TestApprovedLeaveChange(TransactionCase):
         self.assertEqual(panel['record']['rows'][-1]['run'], 10)
         with self.assertRaises(AccessError):
             self.to.save_approved_change(facts, change, 'Retry', pv)
-        self._assert_message(lv, 'leave_cancel', 'Your leave was cancelled')
+        self._assert_message(lv, 'leave_cancel', 'Your leave was cancelled', result)
 
     def test_shorten_balance_calendar_and_history(self):
         lv, facts = self._book()
-        self._save(facts, self._trim(1, 3))
+        original = self.to._range(self.monday, self.monday + timedelta(days=4))
+        shorter = self.to._range(self.monday + timedelta(days=1), self.monday + timedelta(days=3))
+        self.assertTrue(facts['can_shorten'])
+        self.assertEqual(facts['label'], original)
+        self.assertNotIn('/', original)
+        change = self._trim(1, 3)
+        pv = self.to.preview_approved_change(facts, change)
+        self.assertEqual(pv['after']['label'], shorter)
+        result = self.to.save_approved_change(facts, change, 'Returned early', pv)
         self.assertEqual((lv.state, lv.number_of_days), ('validate', 3))
         self.assertEqual(lv.request_date_from, self.monday + timedelta(days=1))
         self.assertNotIn(lv.id, [r['id'] for r in self.to.get_calendar_day(day=str(self.monday))['leaves']])
@@ -120,6 +149,8 @@ class TestApprovedLeaveChange(TransactionCase):
         self.assertEqual(panel['record']['rows'][-1]['run'], 7)
         self.assertEqual(self.to._change_left(lv), 7)
         row, = [r for r in panel['record']['rows'] if r.get('history')]
+        self.assertIn(original, row['what'])
+        self.assertIn(shorter, row['what'])
         self.assertIn('Returned early', row['what'])
         self.assertIn(self.officer.name, row['by'])
         self.assertTrue(row['date'])
@@ -129,7 +160,76 @@ class TestApprovedLeaveChange(TransactionCase):
         self.assertIn(row['what'], [item['what'] for item in entries['rows']])
         with self.assertRaises(UserError):
             self.to.preview_approved_change(facts, {'action': 'cancel'})
-        self._assert_message(lv, 'leave_trim', 'Your leave was shortened')
+        self._assert_message(lv, 'leave_trim', 'Your leave was shortened', result)
+
+    def test_dates_follow_the_reader_and_the_employee(self):
+        lv, facts = self._book()
+        for lang in ('vi_VN', 'id_ID'):
+            if not self.env['res.lang']._lang_get(lang):
+                self.env['res.lang']._activate_lang(lang)
+        self.staff.lang = 'vi_VN'
+        self._save(facts, self._trim(0, 1))
+        log = self.to._visible_changes(self.emp.ids)
+        for lang in ('en_US', 'vi_VN', 'id_ID'):
+            reader = self.to.with_context(lang=lang)
+            dates = reader._range(lv.request_date_from, lv.request_date_to)
+            self.assertNotIn('/', dates)
+            self.assertEqual(reader._approved_facts(lv)['label'], dates)
+            self.assertIn(dates, reader._change_summary(log))
+            self.assertIn(dates, log.alert_id.with_context(lang=lang)._sentence({}))
+            if lang == self.staff.lang:
+                self.assertIn(dates, log.mail_id.body_html)
+        # A one-day preview and its email use the same weekday as the drawer.
+        self.staff.lang = 'id_ID'
+        self._save(self.to._approved_facts(lv), self._trim(0, 0))
+        latest = self.to._visible_changes(self.emp.ids)[-1]
+        single = self.to.with_context(lang='id_ID')._range(self.monday, self.monday)
+        self.assertIn(single, latest.mail_id.body_html)
+        self.assertIn(single, latest.alert_id.with_context(lang='id_ID')._sentence({}))
+
+    def test_one_whole_day_can_only_be_cancelled(self):
+        lv, facts = self._book(request_date_to=self.monday)
+        self.assertFalse(facts['can_shorten'])
+        self.assertEqual(self._save(facts, {'action': 'cancel'})['state'], 'cancel')
+        self.assertEqual(lv.state, 'cancel')
+        lv, facts = self._book('half_day', request_date_to=self.monday)
+        self.assertTrue(facts['can_shorten'])
+        self._save(facts, self._trim(0, 0, period_from='am'))
+        self.assertFalse(self.to._approved_facts(lv)['can_shorten'])
+
+    def test_missing_mail_does_not_hide_a_saved_alert(self):
+        lv, facts = self._book()
+        # A truthy sender return value is insufficient without a real row.
+        with patch.object(type(self.env['mail.template']), 'send_mail', return_value=2147483647):
+            result = self._save(facts, self._trim())
+        self.assertFalse(result['notified'])
+        self.assertTrue(result['alerted'])
+        log = self.to._visible_changes(self.emp.ids)
+        self.assertFalse(log.mail_id)
+        self.assertEqual(log.alert_id.res_id, lv.id)
+
+    def test_missing_alert_does_not_hide_a_queued_email(self):
+        lv, facts = self._book()
+        with patch.object(type(self.env['pb.me.alert']), '_queue_alerts', return_value=None):
+            result = self._save(facts, {'action': 'cancel'})
+        self.assertTrue(result['notified'])
+        self.assertFalse(result['alerted'])
+        log = self.to._visible_changes(self.emp.ids)
+        self.assertFalse(log.alert_id)
+        self.assertEqual(log.mail_id.res_id, lv.id)
+
+    def test_no_address_and_alerts_off_still_confirm_the_change(self):
+        lv, facts = self._book()
+        self.company.sudo().pbme_alerts_on = False
+        self.emp.work_email = False
+        self.staff.partner_id.email = False
+        self.emp.work_contact_id.email = False
+        result = self._save(facts, {'action': 'cancel'})
+        self.assertEqual(lv.state, 'cancel')
+        self.assertFalse(result['notified'])
+        self.assertFalse(result['alerted'])
+        log = self.to._visible_changes(self.emp.ids)
+        self.assertFalse(log.mail_id or log.alert_id)
 
     def test_permission_reason_stale_preview_and_no_extension(self):
         lv, facts = self._book()
@@ -143,7 +243,7 @@ class TestApprovedLeaveChange(TransactionCase):
         self.assertFalse(self._as(self.payroll).get_person_panel(self.emp.id)['requests'][0]['change'])
         with self.assertRaises(AccessError):
             self.to.env['pb.leave.change'].search([])
-        for reason in (' ', 'x' * 251, 'odoo', 'Reason\x00'):
+        for reason in (' ', 'x' * 251, 'odoo', 'Mixed oDoO name', 'Reason\x00'):
             with self.assertRaises(UserError):
                 self.to.save_approved_change(facts, change, reason, pv)
         for bad in (self._trim(-1, 1), self._trim(0, 4), self._trim(3, 6), self._trim(3, 2),
@@ -183,6 +283,7 @@ class TestApprovedLeaveChange(TransactionCase):
     def test_hours_and_no_balance(self):
         lv, facts = self._book('hour', False, request_date_to=self.monday,
                                request_hour_from=9, request_hour_to=12)
+        self.assertTrue(facts['can_shorten'])
         pv = self.to.preview_approved_change(facts, self._trim(0, 0, hour_from='10:00', hour_to='12:00'))
         self.assertIsNone(pv['new'])
         self.assertEqual(pv['after']['amount'], 2)

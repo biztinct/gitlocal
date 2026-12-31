@@ -267,7 +267,7 @@
                   </button>
                 </div>
                 <div t-elif="q.change" class="acts change-acts">
-                  <button type="button" class="pbto-btn tiny ghost" t-on-click="() => this.openApproved(q, q.employee.name, 'shorten')">
+                  <button t-if="q.change.can_shorten" type="button" class="pbto-btn tiny ghost" t-on-click="() => this.openApproved(q, q.employee.name, 'shorten')">
                     <span t-out="ic('calendar',14)"/><span>Change dates</span>
                   </button>
                   <button type="button" class="pbto-btn tiny bad ghost" t-on-click="() => this.openApproved(q, q.employee.name, 'cancel')">

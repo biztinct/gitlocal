@@ -77,7 +77,7 @@
                   <div t-if="b.note" class="fx-kv"><span>Note</span><b t-esc="b.note"/></div>
                   <div t-if="b.waiting_for" class="fx-hint"><span t-out="ic('clock', 14)"/><span t-esc="b.waiting_for"/></div>
                   <div t-elif="b.change" class="fx-change">
-                    <button type="button" class="fx-btn ghost" t-att-disabled="state.busy or state.loading"
+                    <button t-if="b.change.can_shorten" type="button" class="fx-btn ghost" t-att-disabled="state.busy or state.loading"
                             t-on-click="() => this.openApproved(b, 'shorten')">
                       <span t-out="ic('calendar', 14)"/><span>Change dates</span>
                     </button>

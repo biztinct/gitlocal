@@ -3,6 +3,13 @@ from datetime import timedelta
 import json
 
 
+def can_shorten(unit, amount):
+    """Keep at least one whole day, one half day or one minute respectively."""
+    if unit == 'hour':
+        return round(amount * 60) > 1
+    return amount > (0.5 if unit == 'half_day' else 1)
+
+
 def removed_dates(first, last, start, end, keep=None):
     """Inclusive request dates, with half-day or hour boundaries within a day.
 

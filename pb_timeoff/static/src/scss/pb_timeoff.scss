@@ -362,3 +362,6 @@
         .change-acts .pbto-btn, .pbto-change .pbto-btn { min-height: 44px; }
     }
 }
+
+// The holiday repair panel stays open at 1450 after the native dialog closes.
+.o_notification_manager:has(.pbto-change-notice) { z-index: 1460; }

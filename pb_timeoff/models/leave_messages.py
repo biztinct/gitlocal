@@ -82,9 +82,10 @@ class HrLeaveMessages(models.Model):
     def _pb_tell_sent_back(self, reason=''):
         """Queue the one email. Never raises: a decision never fails over
         mail."""
-        return self._pb_queue_leave_mail(RETURNED_TEMPLATE)
+        return bool(self._pb_queue_leave_mail(RETURNED_TEMPLATE))
 
     def _pb_queue_leave_mail(self, template_id, **context):
+        """Return the verified outgoing row ID, or False. Never send synchronously."""
         self.ensure_one()
         leave = self.sudo()
         address = leave._pb_employee_address()
@@ -103,8 +104,16 @@ class HrLeaveMessages(models.Model):
                 company = leave.company_id or self.env.company
                 if company.email:
                     values['email_from'] = company.email_formatted
-                return bool(template.sudo().with_context(**context).send_mail(
-                    leave.id, force_send=False, email_values=values))
+                mail_id = template.sudo().with_context(**context).send_mail(
+                    leave.id, force_send=False, email_values=values)
+                mail = (leave.env['mail.mail'].browse(mail_id).exists()
+                        if type(mail_id) is int and mail_id else None)
+                if (mail and mail.mail_message_id and mail.model == leave._name
+                        and mail.res_id == leave.id and mail.email_to == address
+                        and mail.state in ('outgoing', 'sent')):
+                    return mail.id
+                _logger.warning('pb_timeoff: no verified employee mail for %s on %s', template_id, leave.id)
+                return False
         except Exception:  # noqa: BLE001
             _logger.exception('pb_timeoff: could not queue %s for %s', template_id, leave.id)
             return False
@@ -112,9 +121,13 @@ class HrLeaveMessages(models.Model):
     def _pb_tell_leave_change(self, log):
         """One private alert and one queued email. No reason on a lock screen."""
         self.ensure_one()
-        lv = self.sudo().with_context(lang=self._pb_mail_lang())
-        emp = lv.employee_id
+        # Use a clean mail context, independent of tracking flags on the
+        # leave write and any defaults supplied by the officer's screen.
+        emp = self.sudo().employee_id
         user, company = emp.user_id, emp.company_id
+        lv = self.sudo().with_context({}, lang=self._pb_mail_lang(),
+                                      tz=user.tz or company.partner_id.tz or 'UTC',
+                                      allowed_company_ids=[company.id], mail_notify_force_send=False)
         when = log.create_date or fields.Datetime.now()
         alert = None
         if (emp.active and user.active and company.pbme_alerts_on
@@ -128,12 +141,25 @@ class HrLeaveMessages(models.Model):
             with self.env.cr.savepoint():
                 # Save the usual signature, so the scan cannot announce a
                 # shortened request as a fresh approval.
-                lv.env['pb.me.alert']._queue_alerts('leave', [(lv.id, lv.state, alert)])
+                Alert = lv.env['pb.me.alert']
+                Alert._queue_alerts('leave', [(lv.id, lv.state, alert)])
+                if alert:
+                    # The shared scanner tolerates failures on individual
+                    # rows. A successful call alone does not prove delivery.
+                    saved = Alert.search([('key', '=', alert['key']), ('user_id', '=', user.id),
+                                          ('company_id', '=', company.id), ('kind', '=', alert['kind']),
+                                          ('res_model', '=', lv._name), ('res_id', '=', lv.id)], limit=1)
+                    if saved:
+                        log.alert_id = saved.id
+                    else:
+                        _logger.warning('pb_timeoff: no employee alert for change %s', log.id)
         except Exception:  # noqa: BLE001
             _logger.exception('pb_timeoff: could not record alert for %s', lv.id)
         title = (lv.env._('Your leave was shortened') if log.after
                  else lv.env._('Your leave was cancelled'))
-        return lv._pb_queue_leave_mail(
+        mail_id = lv._pb_queue_leave_mail(
             'pb_timeoff.mail_template_leave_changed', change_title=title,
             change_summary=lv.env['pb.timeoff']._change_summary(log),
             change_reason=lv.env._('Reason: %s', log.reason))
+        if mail_id:
+            log.mail_id = mail_id

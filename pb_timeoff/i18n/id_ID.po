@@ -6146,15 +6146,15 @@ msgstr "Cuti dibatalkan · %s"
 
 #. module: pb_timeoff
 #. odoo-javascript
-#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
 msgid "Leave cancelled."
 msgstr "Cuti dibatalkan."
 
 #. module: pb_timeoff
 #. odoo-javascript
-#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
-msgid "Leave dates saved."
-msgstr "Tanggal cuti disimpan."
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
+msgid "Leave shortened."
+msgstr "Cuti diperpendek."
 
 #. module: pb_timeoff
 #. odoo-python
@@ -6170,8 +6170,7 @@ msgstr "Tanggal terkunci: %s. Buka kembali minggu atau hari tersebut terlebih da
 
 #. module: pb_timeoff
 #. odoo-javascript
-#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
-#: code:addons/pb_timeoff/static/src/js/timeoff_fix.js:0
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
 msgid "No email was queued. Please tell the employee."
 msgstr "Email tidak masuk antrean. Beri tahu karyawan."
 
@@ -6270,3 +6269,15 @@ msgstr "Cuti Anda diperpendek"
 #: model:mail.template,name:pb_timeoff.mail_template_leave_changed
 msgid "Approved leave change"
 msgstr "Perubahan cuti yang disetujui"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
+msgid "No email or alert was queued. Please tell the employee."
+msgstr "Email dan pemberitahuan belum masuk antrean. Beri tahu karyawan."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
+msgid "Email queued. No alert was added to the employee’s inbox."
+msgstr "Email masuk antrean. Tidak ada pemberitahuan baru di kotak masuk karyawan."

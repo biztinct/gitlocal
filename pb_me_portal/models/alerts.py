@@ -115,7 +115,11 @@ class EmployeeAlert(models.Model):
         if self.kind == 'test':
             return _("Alerts are on. This is how they will look.")
         label = self.label
-        if self.date_from:
+        if (self.kind in ('leave_cancel', 'leave_trim') and self.date_from
+                and 'pb.timeoff' in self.env):
+            # Render when read, in the recipient's current language.
+            label = self.env['pb.timeoff']._range(self.date_from, self.date_to)
+        elif self.date_from:
             fmt = self.env['pb.me.home'].fmt_date
             label = (format_date(self.env, self.date_from, date_format='MMMM')
                      if self.kind == 'payslip' else fmt(self.date_from))

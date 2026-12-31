@@ -290,10 +290,6 @@ export class PbTimeoff extends Component {
     async approvedSaved(result) {
         const facts = this.state.approved.facts;
         this.closeApproved();
-        this.notif.add(result.state === "cancel" ? _t("Leave cancelled.") : _t("Leave dates saved."), { type: "success" });
-        if (!result.notified) {
-            this.notif.add(_t("No email was queued. Please tell the employee."), { type: "warning" });
-        }
         if (this.state.personId === facts.employee_id) {
             this.state.personLeave = result.id;
             this.state.personType = facts.type_id;
