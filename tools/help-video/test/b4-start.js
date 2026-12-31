@@ -1,4 +1,4 @@
-// Offline regression checks for the first Hiring recording pass.
+// Offline regression checks for Hiring and Leave startup.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -19,7 +19,7 @@ const ask = (method, model = 'pb.hiring') =>
 test('Normal sign-in opens just one backend page and leaves old requests behind', async () => {
   const path = require.resolve('../kit');
   const fromKit = createRequire(path);
-  for (const key of ['open-a-role', 'ask-for-a-hiring-request']) {
+  for (const key of ['open-a-role', 'ask-for-a-hiring-request', 'change-who-approves-leave']) {
     const { meta } = loadCase('office.' + key);
     const page = new EventEmitter();
     const context = Object.assign(new EventEmitter(), {route() {}, addInitScript() {}, newPage: () => page});
@@ -33,7 +33,7 @@ test('Normal sign-in opens just one backend page and leaves old requests behind'
     const info = {uid: 7, db: 'hv_demo', username: meta.login, user_context: {lang: 'id_ID'},
       user_companies: {allowed_companies: {1: {id: 1, name: 'DEMO Sunrise Trading'}}}};
     const visits = [], fields = [];
-    let current;
+    let current, navigationTimeout;
     page.request = { post: async (url, options) => {
       assert.equal(options.maxRedirects, 0);
       visits.push(new URL(url).pathname);
@@ -41,6 +41,7 @@ test('Normal sign-in opens just one backend page and leaves old requests behind'
     }};
     page.context = () => context;
     page.goto = async url => {
+      assert.equal(navigationTimeout, key === 'change-who-approves-leave' ? 120000 : 45000);
       current = new URL(url);
       visits.push(current.pathname);
       if (current.pathname === '/web/login') {
@@ -53,7 +54,8 @@ test('Normal sign-in opens just one backend page and leaves old requests behind'
       }
     };
     page.url = () => current.href;
-    page.setDefaultTimeout = page.setDefaultNavigationTimeout = () => {};
+    page.setDefaultTimeout = ms => assert.equal(ms, 20000);
+    page.setDefaultNavigationTimeout = ms => { navigationTimeout = ms; };
     page.waitForEvent = async () => {};
     page.waitForLoadState = async () => {};
     page.locator = selector => ({
@@ -65,11 +67,15 @@ test('Normal sign-in opens just one backend page and leaves old requests behind'
     page.waitForTimeout = ms => new Promise(resolve => setTimeout(resolve, ms));
     page.evaluate = async () => null;
     kit.moveOfficePointer = kit.brandCheck = async () => {};
-    kit._record = async () => visits.push('ready');
+    kit._record = async () => {
+      assert.equal(navigationTimeout, 45000);
+      visits.push('ready');
+    };
     await kit.start();
     assert.deepEqual(fields, [meta.login, 'test']);
     assert.deepEqual(visits, ['/web/login', '/web/session/get_session_info',
-      '/bizapp/action-pb_hiring_hub', '/web/session/get_session_info', 'ready']);
+      key === 'change-who-approves-leave' ? '/bizapp/leave-set-up' : '/bizapp/action-pb_hiring_hub',
+      '/web/session/get_session_info', 'ready']);
     info.username = 'wrong';
     await assert.rejects(kit.office.open('id'), /practice officer/);
     assert.equal(visits.filter(v => v.startsWith('/bizapp')).length, 1);

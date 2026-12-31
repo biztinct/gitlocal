@@ -15,7 +15,15 @@ async function exercise({ meta, run }, lang, stale) {
   const annual = lang === 'vi' ? 'Nghỉ phép năm' : 'Annual leave';
   const employee = { id: 1, name: 'Lan Nguyen' }, kind = { id: 2, name: annual };
   const date = nextWeekday(4), month = isoDate().slice(0, 7);
-  const values = { '.pbhd-form select': 'public', '.pblk-row .pblk-pathsel:visible': '4' };
+  const pathSelect = '.pblk-row .pblk-path .pblk-pathsel:visible';
+  const values = { '.pbhd-form select': 'public', [pathSelect]: '4' };
+  const company = 'DEMO Sunrise Trading';
+  const wholeDays = lang === 'vi' ? 'Cả ngày' : 'Whole days';
+  const expectedKind = { name: annual, company, unit: wholeDays };
+  const kinds = [expectedKind, { ...expectedKind, name: annual + ' (extra)' },
+    { ...expectedKind, company: 'Every company' }, { ...expectedKind, unit: 'Half days' }];
+  const search = '.emp-pick input';
+  let focused, nameInView = false, activePerson = false;
   const route = { ready_key: 'both', id: 5, name: 'Two checks', steps: ['Manager', 'HR'] };
   const panel = { employee, cards: [kind], requests: [{ id: 3, type: kind, state: 'validate', range: '17' }] };
   const edition = () => ({ id: 10, name: values['input[name=name]'], full_time_only: true,
@@ -23,11 +31,30 @@ async function exercise({ meta, run }, lang, stale) {
   let elapsed = 0, checks = 0, last, note, holiday;
   const steps = [], chapters = [];
   const idle = () => {};
-  function field(s) {
-    return { locator: child => field(s + ' ' + child), nth: i => field(s + ':' + i),
-      first: () => field(s + ':0'), last: () => field(s + ':last'), filter: () => field(s),
-      getAttribute: () => '12', waitFor: idle, scrollIntoViewIfNeeded: idle, evaluate: idle,
-      blur: idle, click: idle, check: () => { values[s] = true; }, isChecked: () => values[s],
+  function field(s, matches = kinds) {
+    return { selector: s, locator: child => field(s + ' ' + child, matches), nth: i => field(s + ':' + i),
+      first: () => field(s + ':0'), last: () => field(s + ':last'),
+      filter({ has, hasText }) {
+        if (s === '.pblk-kind > small') return { company: hasText };
+        if (s !== '.pblk-row') return field(s);
+        return field(s, matches.filter(k => has?.company ? k.company.includes(has.company)
+          : has?.selector === `.pblk-kind > b:text-is("${k.name}")` ||
+            has?.selector === `td:nth-child(3):text-is("${k.unit}")`));
+      },
+      getAttribute: key => key === 'aria-checked' ? values[s] : '12',
+      waitFor() {
+        if (s.startsWith('.pblk-row')) assert.deepEqual(matches, [expectedKind]);
+      },
+      scrollIntoViewIfNeeded() {
+        if (s.startsWith('.pblk-row ')) nameInView = s === '.pblk-row td:first-child';
+      },
+      evaluate: idle,
+      click: () => { focused = s; }, blur: () => { focused = null; },
+      press(key) {
+        assert.deepEqual([s, focused, activePerson, key], [search + ':focus', search, true, 'Enter']);
+        values[search] = employee.name;
+      },
+      check: () => { values[s] = true; }, isChecked: () => values[s],
       isVisible: () => true, fill(value) {
         values[s] = value;
         if (s === '.ap-form input[type=date]:0') values['.ap-form input[type=date]:last'] = value;
@@ -87,8 +114,9 @@ async function exercise({ meta, run }, lang, stale) {
         case 'get_person_panel': return { type_id: 2, record: { rows: [{ effect: true, days: -1, run: stale ? 8 : 7 }] } };
         case 'get_change_form': return { left: stale ? 7 : 8 };
         case 'get_holiday_calendar': return { view: { holidays: stale ? [] : [holiday] } };
-        case 'get_board': return { paths: [route, { ready_key: 'manager', id: 4 }] };
-        case 'get_kind': return { path_id: stale ? 4 : 5, country: 'VN', unit: 'day', state: stale ? 'on' : 'off',
+        case 'get_board': return { paths: [route, { ready_key: 'manager', id: 4 }],
+          options: { units: [{ key: 'day', label: wholeDays }] } };
+        case 'get_kind': return { name: annual, company, path_id: stale ? 4 : 5, country: 'VN', unit: 'day', state: stale ? 'on' : 'off',
           names: Object.fromEntries(languages.map((l, i) => [l, values['.pblk-drawer input[maxlength="80"]:' + i]])) };
         case 'load': return { edition: edition(), status: stale ? 'live' : 'draft' };
         default: assert.fail(method);
@@ -114,7 +142,28 @@ async function exercise({ meta, run }, lang, stale) {
       steps.push(cue);
       elapsed += cueDuration(false, steps.length, elapsed, minimumMs(cue, lang), meta.readingFloor);
     },
-    tap() { last = 'press'; }, highlight() { last = 'proof'; },
+    tap({ selector }, opts) {
+      last = 'press';
+      if (selector.startsWith('.kc button')) {
+        assert.equal(selector, `.kc button:has(.kn:text-is("${annual}"))`);
+        assert.equal(opts.keyboard, false);
+        assert.equal(opts.pointAt.selector, selector + ' .dot');
+        values[selector] = 'true';
+      }
+      if (selector.includes('.pbto-apply .m-f')) assert.equal(opts.keyboard, false);
+      if (selector.startsWith('.pblk-row')) {
+        assert.equal(selector, '.pblk-row td:first-child');
+        assert.ok(nameInView, 'Scroll the name back into view after changing the path');
+      }
+    },
+    highlight({ selector }, opts) {
+      last = 'proof';
+      if (selector.startsWith('.emp-opt')) {
+        assert.equal(selector, '.emp-opt[aria-selected="true"]:has(.nm:text-is("Lan Nguyen"))');
+        assert.ok(opts.park);
+        activePerson = true;
+      }
+    },
     async check(label, fn) { checks++; assert.equal(await fn(), true, label); },
   });
   assert.equal(last, 'proof');

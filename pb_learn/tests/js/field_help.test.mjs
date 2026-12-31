@@ -439,6 +439,24 @@ function t4() {
     const ev3 = doc.fire("click", doc.getElementById("th1"));
     check(!ev3.defaultPrevented && !info.fieldCardOpen(), "a press elsewhere closes the card and is not swallowed");
     layer.stop();
+
+    // A label forwards clicks on non-interactive descendants to its first
+    // labelable control. Model that default action for the Time Off picker.
+    doc.body.innerHTML = '<div class="o_action_manager"><div class="pbto-modal wide"><label class="emp-pick"><span>Employee</span>'
+        + '<input role="combobox"><div role="listbox"><div role="option">Lan Nguyen</div></div></label></div></div>';
+    let opened = 0;
+    info.injectInfo(doc, [{ key: "employee", column: "Employee", target: ":root .pbto-modal.wide .emp-pick > span" }], () => opened++);
+    const picker = doc.querySelector(".emp-pick");
+    const icon = picker.querySelector(".lrn-i");
+    const control = picker.querySelector("button, input");
+    check(control === picker.querySelector("input"), "Employee still labels the search box when help is available");
+    const pick = doc.fire("click", picker.querySelector('[role="option"]'));
+    if (!pick.defaultPrevented) doc.fire("click", control);
+    check(!pick.defaultPrevented && opened === 0, "selecting an employee leaves help closed");
+    check(icon?.getAttribute("role") === "button" && icon.getAttribute("tabindex") === "0",
+          "the help icon stays reachable by Tab");
+    for (const key of ["Enter", " "]) doc.fire("keydown", icon, { key });
+    check(doc.fire("click", icon).defaultPrevented && opened === 3, "Enter, Space and click still open help directly");
 }
 
 // =================================================================== T5

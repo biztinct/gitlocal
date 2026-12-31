@@ -110,7 +110,10 @@ class Kit {
     else if (!this.profile.isMobile) await context.addInitScript(desktopPointer);
     const page = this.page = await context.newPage();
     page.setDefaultTimeout(20000); // a busy machine needs it; real faults still fail
-    page.setDefaultNavigationTimeout(45000); // the first page after a database reset is slow on a busy machine
+    // A freshly restored Leave copy can spend over 45 seconds loading
+    // the first app page. Give only the off-camera startup more time.
+    const navigationTimeout = 45000;
+    page.setDefaultNavigationTimeout(this.meta.set === 11 ? 120000 : navigationTimeout);
     if (this.wide) {
       recordSignIn = false;
       if (![10, 11].includes(this.meta.set)) this.office = new Office(page, this.meta, this.language);
@@ -157,6 +160,7 @@ class Kit {
       // context-wide error watcher still covers sign-in and every probe.
       if ([10, 11].includes(this.meta.set)) this.office = new Office(page, this.meta, this.language);
       await this.office.open(this.lang);
+      if (this.meta.set === 11) page.setDefaultNavigationTimeout(navigationTimeout);
       // Start on the empty part of the top bar, clear of notifications.
       await this.moveOfficePointer(page.locator('body'), { x: 180, y: 22 });
       await this._screenLanguage();

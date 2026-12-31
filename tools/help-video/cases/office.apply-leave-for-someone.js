@@ -7,18 +7,29 @@ const meta = guide('apply-leave-for-someone', 'overview',
     ["ajukan cuti untuk karyawan", "mengajukan cuti atas nama staf", "buat pengajuan cuti untuk orang lain"]));
 
 async function run(kit) {
-  const { at, show, tap, click, fill, annual, action, named } = scene(kit);
+  const { at, show, tap, click, fill, annual, action, lan } = scene(kit);
   const day = require('./common').nextWeekday(4);
   await click('.pbto-hero button.primary', w('In Time Off, choose @ to help a colleague.',
     'Trong Nghỉ phép, chọn @ để giúp đồng nghiệp.', 'Di menu cuti, pilih @ untuk membantu rekan.'),
   w('Choose the employee', 'Chọn nhân viên', 'Pilih karyawan'));
-  await fill('.emp-pick input', 'Lan', w('Start typing the employee’s name.',
-    'Nhập tên nhân viên.', 'Ketik nama karyawan.'));
-  await tap(named('.emp-opt'), w('Check the department, then select Lan Nguyen.',
-    'Kiểm tra phòng ban rồi chọn Lan Nguyen.', 'Periksa bagian lalu pilih Lan Nguyen.'), undefined, { keyboard: false });
-  await tap(named('.kc button', annual), w('Choose annual leave. Check the days available.',
+  const search = '.emp-pick input';
+  await fill(search, 'Lan', w('Start typing the employee’s name.',
+    'Nhập tên nhân viên.', 'Ketik nama karyawan.'), undefined, { keepFocus: true });
+  // Keep the pointer off the label. Enter accepts the highlighted person
+  // through the combobox, even on a practice copy with older field help.
+  const active = at(`.emp-opt[aria-selected="true"]:has(.nm:text-is("${lan}"))`);
+  await show(active, w('Check Lan Nguyen’s department, then press Enter.',
+    'Kiểm tra phòng ban của Lan Nguyen rồi nhấn Enter.', 'Periksa bagian Lan Nguyen, lalu tekan Enter.'));
+  await active.waitFor();
+  await at(search + ':focus').press('Enter');
+  const kind = at(`.kc button:has(.kn:text-is("${annual}"))`);
+  await kind.waitFor();
+  assert.equal(await at(search).inputValue(), lan);
+  await tap(kind, w('Choose annual leave. Check the days available.',
     'Chọn nghỉ phép năm và xem số ngày còn lại.', 'Pilih cuti tahunan dan periksa sisanya.'),
-  w('Check the dates', 'Kiểm tra ngày', 'Periksa tanggal'));
+  w('Check the dates', 'Kiểm tra ngày', 'Periksa tanggal'), { keyboard: false, pointAt: kind.locator('.dot') });
+  await kit.office.settle(kind);
+  assert.equal(await kind.getAttribute('aria-checked'), 'true');
   const dates = at('.ap-form input[type=date]');
   await fill(dates.first(), day, w('Enter the first day Lan wants off.',
     'Nhập ngày đầu tiên Lan muốn nghỉ.', 'Isi hari pertama cuti Lan.'));
@@ -30,9 +41,9 @@ async function run(kit) {
   w('Send and check', 'Gửi và kiểm tra', 'Kirim dan periksa'));
   const result = await action('apply_on_behalf', () => click('.pbto-apply .m-f button.primary:enabled',
     w('Choose @ to send the request for review.', 'Chọn @ để gửi đơn chờ duyệt.', 'Pilih @ untuk mengirim pengajuan.'),
-    undefined, { captionTop: true }), args => args[2] === day && args[3] === day);
+    undefined, { keyboard: false, captionTop: true }), args => args[2] === day && args[3] === day);
   assert.ok(result.ok && result.state === 'confirm');
-  const row = at('.q-card:has(.nm:text-is("Lan Nguyen"))').filter({ hasText: annual });
+  const row = at(`.q-card:has(.nm:text-is("${lan}")):has(.tchip:text-is("${annual}"))`);
   await show(row.locator('.r2 .span'), w('Check the date on Lan’s new request.',
     'Kiểm tra ngày trên đơn mới của Lan.', 'Periksa tanggal pada pengajuan baru Lan.'));
   await show(row.locator('.r2 .st'), w('The request is waiting. A reviewer still needs to decide.',

@@ -56,7 +56,7 @@ function scene(kit) {
   };
   // Enter through the input itself. Keyboard focus on the surrounding
   // dotted term can bring up a Learn card in front of the recording.
-  const fill = async (s, value, text, chapter) => {
+  const fill = async (s, value, text, chapter, { keepFocus = false } = {}) => {
     const field = at(s);
     await field.waitFor();
     await field.scrollIntoViewIfNeeded();
@@ -67,7 +67,7 @@ function scene(kit) {
     await field.click({ position });
     await kit.moveOfficePointer(field, { beside: true });
     await field.fill(value);
-    await field.blur();
+    if (!keepFocus) await field.blur();
     await field.evaluate(revealTarget);
     assert.equal(await field.inputValue(), value);
     if (text) await show(field, text, chapter);

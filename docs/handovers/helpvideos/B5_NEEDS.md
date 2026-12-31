@@ -1,5 +1,11 @@
 # Leave guides · points for practice review
 
+## Run 1 · checks for the next takes
+
+- **Employee help covered the form in both languages.** This can happen to a person using the mouse. With the updated Learn module, click Lan Nguyen's name in the results and check that the leave cards remain clear. Click the Employee label to focus the search box. Then try the help icon directly with the mouse, Tab, Enter and Space. Check that From and To still focus their own dates. The recording uses Enter on the highlighted employee, so a successful take alone cannot verify the mouse fix.
+- **The approval table scrolls sideways.** At 1280 × 720 the right columns can push the leave name out of sight. The guide scrolls back before opening the drawer. Keep the existing table layout. Check the whole name cell and outline, the saved route, and the full reviewer order in both languages. In English, check that the similar half-day row still shows No approval.
+- **Startup timeouts.** Six takes ended before the first caption. Check the separate reruns before repeating any of them. See the [run report](B5_LEAVE_VIDEOS_REPORT.md) for the affected languages and commands.
+
 ## Why one topic changed
 
 **Downloading leave records replaces cancelling or shortening approved leave.** In the back-office Time Off queue, the decision buttons appear only for a waiting request. The person drawer shows approved requests without a control for changing their dates or cancelling them. Personal withdrawal and the standard administrative wizard do not provide the requested back-office walkthrough. No approval, balance or pay rules were changed. A future cancellation guide needs a supported screen with an authorised action and a visible result.
@@ -8,7 +14,7 @@
 
 ## Screen details to review
 
-These observations come from the templates and translations. No live screen was available.
+The following checks come from the templates and translations. The run stills do not show every step.
 
 - The editable holiday calendar is reached through **Leave set-up → Holidays → Change holidays**. The Time Off calendar is for reading. The Vietnamese file for Time Off lacks a direct translation for **Save holiday**. The guide reads the actual button label. Check the displayed language and avoid covering the date or action.
 - The leave setup drawer uses the English name as its saved heading, including on a Vietnamese screen. The guide enters all three names and ends on the status badge. Check the name displayed later in the employee picker before turning a new kind on.

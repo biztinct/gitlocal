@@ -757,10 +757,10 @@ function layOne(doc, header, card, onOpen) {
     if (header.querySelector(`.lrn-i[data-learn-field="${card.key}"]`)) {
         return false;
     }
-    // A label inside a clickable tile (a KPI button) cannot hold a second
-    // <button>: there the (i) is a span with the button role, reachable
-    // by Tab and pressed with Enter or Space.
-    const nested = !!(header.closest && header.closest("button, a, [role='button']"));
+    // A native button inside a label can become its first form control.
+    // Clicking an employee suggestion then activates help instead of the
+    // search box. Use the same keyboard-accessible icon as in clickable tiles.
+    const nested = !!(header.closest && header.closest("label, button, a, [role='button']"));
     const btn = doc.createElement(nested ? "span" : "button");
     if (nested) {
         btn.setAttribute("role", "button");

@@ -80,11 +80,15 @@ function splitChain(sel) {
 }
 
 function matchChain(el, sel) {
-    const parts = splitChain(sel).map(parseCompound);
+    const parts = splitChain(sel).map(part => part === ">" ? part : parseCompound(part));
     if (!matchCompound(el, parts[parts.length - 1])) { return false; }
     let n = el.parentElement;
     for (let i = parts.length - 2; i >= 0; i -= 1) {
-        while (n && !matchCompound(n, parts[i])) { n = n.parentElement; }
+        if (parts[i] === ">") {
+            if (!matchCompound(n, parts[--i])) { return false; }
+        } else {
+            while (n && !matchCompound(n, parts[i])) { n = n.parentElement; }
+        }
         if (!n) { return false; }
         n = n.parentElement;
     }

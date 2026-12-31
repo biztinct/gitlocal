@@ -1,6 +1,17 @@
 # Leave help videos · batch 5
 
-**Ten scripts are ready for a practice run.** The catalogue contains 70 unchanged guides and 10 drafts. The drafts have no duration or tracks and stay hidden until the recordings pass export and the media is available. No app, database, browser, recorder or speech engine was run. No commit, push or deployment was made.
+**Re-record guides 71 and 78 in English and Vietnamese.** The catalogue contains 70 unchanged guides and 10 drafts. The drafts stay hidden until the recordings pass export and the media is available.
+
+## Run 1 fixes · 31 December 2026
+
+The supplied run log and stills show ten passing takes, six startup timeouts and four failed walkthroughs. The changes below passed offline checks. The practice app, database, recordings and playback were unavailable for this review.
+
+- **71 · Apply for someone.** Clicking a result under Employee could also activate the help button inside the label. Learn now keeps the search box as the label's control. The guide keeps focus in that box, outlines the highlighted Lan Nguyen result and presses Enter. It uses the Time and Hiring pointer approach for the leave card, dates and File leave. It checks the selected person and kind before filing. All overlay checks still run, including the check for a card that appeared briefly.
+- **78 · Change approvers.** The English search matched two rows. The guide now matches the exact translated name, practice company and whole-day unit. It checks the current manager route and uses the desktop selector on that one row. After saving, it scrolls back from the right-hand columns to the name before reopening the drawer. It checks the saved kind, company, unit and route, then the visible order of reviewers.
+- **Startup.** All six navigation failures were on the first Workforce page. Leave takes now allow 120 seconds for navigation during sign-in and initial loading. The limit returns to 45 seconds before filming. Other batches keep their original limits. No extra page is loaded and no save is retried.
+- **Other eight guides.** The balance correction picker uses buttons. The balance search, refusal reason and setup editors already click inside their fields. Calendar and download use buttons or table cells. The template and field-help review found no second use of the affected picker. See [practice checks](B5_NEEDS.md).
+
+For a same-day retry use the two individual commands below for `office.apply-leave-for-someone` and `office.change-who-approves-leave`. Keep successful takes. Only retry outstanding timeouts after checking the ongoing reruns. Those were **Check a balance** and **See who is off** in Vietnamese, plus **Add days** and **Refuse a request** in both languages. The scripts work with the existing picker. To check the product fix, rebuild both practice snapshots with the updated seed wrapper. Rebuild for a new Vietnam date in any case.
 
 **One substitution.** The back-office queue has no supported way to shorten or cancel approved leave. Guide 76 covers downloading leave records. The refusal guide uses **Approvals** so the reason goes with the decision. See [the screen findings and remaining checks](B5_NEEDS.md).
 
@@ -85,7 +96,9 @@ Open **Leave set-up** from Workforce settings or search. The recorder uses its s
 
 ## Product changes
 
-Only **pb_help_videos** changed, from **19.0.1.7.1** to **19.0.1.8.0**. No changes to leave, approval, payroll or training logic. No customer roles or permissions were changed.
+The original batch changed **pb_help_videos** from **19.0.1.7.1** to **19.0.1.8.0**. Run 1 changes **pb_learn** from **19.0.20.13.70** to **19.0.20.13.71**. Leave, approval, payroll and training logic and customer permissions are unchanged.
+
+- **Field help** uses the existing keyboard-accessible help icon inside form labels. A native help button there could receive a click intended for the labelled field. Direct click, Tab, Enter and Space remain available.
 
 - **Learning → Help videos** opens **Help → Help videos**. The optional button attaches to the active Learning header only when the permitted list contains an office video. No training package import or installation is required. It uses the shared ghost button, play icon and existing translations **Video hướng dẫn** and **Video panduan**. Calculated text contrast is 8.75:1 on white and 7.39:1 on hover. The 3 px focus outline has 15.08:1 contrast against white. These are colour calculations, not browser measurements.
 - **Show me how** uses the actual Time Off tab, Approvals header, Leave set-up breadcrumb or embedded Settings heading, and Leave policies breadcrumb. The five Time Off guides link to the existing `wftime` lesson and refusal to `approvals`. The four setup guides have no matching lesson. They appear on their screens and under Workforce in Help.
@@ -93,11 +106,13 @@ Only **pb_help_videos** changed, from **19.0.1.7.1** to **19.0.1.8.0**. No chang
 
 ## Files and offline checks
 
+- Run 1 updates `pb_learn/__manifest__.py`, `static/src/coach/field_info.js` and `tests/js/{field_help.test,mini_dom}.mjs` in Learn. The test DOM now understands the direct child selector used by the picker and hub heading.
+- Recorder changes cover the two cases, `leave-story.js`, `kit.js`, `seed/b5.sh` and `test/{b4-start,b5-leave}.js`. The wrapper includes Learn in the practice upgrade. The example data is unchanged.
 - `pb_help_videos/` changes cover `__manifest__.py`, `data/catalog.json`, `videos.py`, `static/src/office.{js,xml,scss}`, `static/src/office_logic.js`, and `tests/{offers.tsv,offers.test.cjs,office.test.cjs,office_offline.py,test_videos.py}`.
 - `tools/help-video/` adds the ten case files above, `leave-story.js`, `record-b5.sh`, `seed/b5.sh`, `test/b5-leave.js` and `test/b5_seed.py`. Updates cover both READMEs, `seed/seed.py`, `run.js`, `reset.sh`, `kit.js`, `office.js`, `office-cue.js`, `export-catalog.js`, `export-media.sh` and `test/{export,office,phone}.js`. Earlier case files and batch seed functions are untouched.
 - The two handover files are this report and [B5_NEEDS.md](B5_NEEDS.md).
 
-**Passed offline** — 67 Python tests, 104 Node tests and five recorder helper suites. These include 910 matching examples, permitted and denied access, Learning link visibility and navigation, both screen languages with valid and stale outcomes, repeated in-memory seeds across New Year, all month boundaries for 2026–28, and a dummy 120-file export. The export test rejects missing or failed takes, unchecked results, branding, incomplete tracks, invalid duration and missing chapters. The first 70 catalogue rows compare equal to the original. Syntax, XML, JSON and whitespace checks passed. Both translation files passed their format checks with existing translator metadata warnings.
+**Passed offline** — 67 Python tests, 112 Node tests including eight Learn suites, and five recorder helper suites. The new checks cover label clicks, direct help access, the focused picker, similar leave names, different companies and units, scrolling back to the name and navigation limits before and during filming. These include 910 matching examples, permitted and denied access, Learning link visibility and navigation, both screen languages with valid and stale outcomes, repeated in-memory seeds across New Year, all month boundaries for 2026–28, and a dummy 120-file export. The export test rejects missing or failed takes, unchecked results, branding, incomplete tracks, invalid duration and missing chapters. The first 70 catalogue rows compare equal to the original. Syntax, XML, JSON and whitespace checks passed. Both translation files passed their format checks with existing translator metadata warnings.
 
 ```sh
 export NODE_PATH="$PWD/../helpvideos/tools/help-video/node_modules"
@@ -105,6 +120,7 @@ python3 -B pb_help_videos/tests/office_offline.py
 python3 -B -m unittest tools/tests/test_backoffice_review.py
 python3 -B -m unittest discover -s tools/help-video/test -p 'b*.py'
 node --test pb_help_videos/tests/*.cjs tools/help-video/test/{b*,export}.js
+node --test pb_learn/tests/js/*.test.mjs
 node --test pb_hub/tests/js/*.test.mjs pb_hiring/tests/js/*.test.mjs pb_timeoff/tests/*.test.mjs
 (cd tools/help-video && node test/captions.js && node test/errors.js && node test/phone.js && node test/office.js && node test/voices.js)
 git diff --check
