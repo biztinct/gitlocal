@@ -59,6 +59,23 @@ const scope=w.document.querySelector('[aria-label="Candidates Edit scope"]');sco
 c.state.studioRoleSearch='Missing';await tick();assert(w.document.body.textContent.includes('No roles match'));c.state.studioRoleSearch='';
 button('Review & submit').click();await tick();assert(w.document.body.textContent.includes('Review policy changes'));button('Close').click();await tick();
 c.setLens('reviews');await tick();assert(w.document.body.textContent.includes('No requests in this view'));c.setLens('studio_history');await tick();assert(w.document.body.textContent.includes('No Studio changes yet'));c.setLens('screens');await tick();assert(w.document.body.textContent.includes('See it as'));c.toggleSim();await tick();assert(w.document.querySelector('[placeholder="Start typing a name"]'));c.toggleSim();await tick();
+// A menu with no current role holders used to offer a second shortcut to assign people.
+const gate = {id:5, name:'Client Set-up Viewer', holders:0, archived:false};
+const item = {id:12, label:'Client set-up', active:true, gates:[gate], can_manage:true,
+    audience:{direct:[gate], included:[]}, levels:[gate], children:[], options:[],
+    who:{rows:[], total:0}, seen_by:0};
+c.state.screens = {can_manage:true, sections:[{id:1, label:'System', items:[item]}]};
+c.state.screen = item;
+c.state.screenId = item.id;
+await tick();
+const pane = w.document.querySelector('.pbva-scrdetail');
+assert(pane.textContent.includes('Roles that can open this menu'));
+assert(pane.textContent.includes('Who sees it today'));
+assert(pane.textContent.includes('Nobody holds this yet.'));
+assert(button('Let another role in'));
+assert(button('Take it off'));
+assert(!button('Give access to a person'));
+assert(!button('Give this role to somebody'));
 c.setLens('studio_people');await tick();assert.equal(c.state.lens,'people');
 const originalCall=svc.call;let releaseOld;svc.call=async(m,method,args)=>method==='studio_person'&&args[1]===7?new Promise(resolve=>{releaseOld=resolve;}):originalCall(m,method,args);const oldRead=c.loadPassport(7);await c.loadPassport(8);releaseOld({...user,id:7});await oldRead;assert.equal(c.state.personId,8);assert.equal(c.state.studioPerson.id,8);svc.call=originalCall;
 c.state.board.can_manage=false;await c.loadPassport(user.id+1);await tick();assert(c.passport.restricted_preview);assert(button('Assign profile'));assert(!button('Give a role'));assert(!button('Manage screen visibility'));
