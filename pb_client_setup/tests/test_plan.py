@@ -243,3 +243,45 @@ class TestClientWelcome(HttpCase):
         doc = self.url_open('/client-setup/requirements.docx')
         self.assertEqual(doc.status_code, 200)
         self.assertTrue(doc.content.startswith(b'PK'))
+
+
+@tagged('post_install', '-at_install')
+class TestMenuAccess(TransactionCase):
+    def test_setup_roles(self):
+        from datetime import timedelta
+        from odoo import fields
+        from odoo.addons.biz_access.models.pb_access_request import ENGINE_APPLY
+
+        staff = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Sample staff', 'login': token_urlsafe(12),
+            'group_ids': [Command.set([self.env.ref('base.group_user').id])]})
+        plan = self.env['pb.cs.plan'].with_user(staff)
+        access = self.env['pb.access']
+        item = self.env.ref('pb_client_setup.item_setup_plan')
+        viewer = self.env.ref('pb_client_setup.role_cs_viewer')
+        manager = self.env.ref('pb_client_setup.role_cs_manager')
+        with self.assertRaises(AccessError):
+            plan.read_plan()
+        with self.assertRaises(AccessError):
+            access.with_user(staff).give_menu_access(item.id, viewer.id, viewer.revision, staff.id, 'Review')
+        for revision, reason in [(viewer.revision, ' '), (viewer.revision + 1, 'Review')]:
+            with self.assertRaises(UserError):
+                access.give_menu_access(item.id, viewer.id, revision, staff.id, reason)
+        apply = access.with_context(**{ENGINE_APPLY: True})._menu_assignment
+        apply(item.id, viewer.id, viewer.revision, staff.id, 'Review', False, approved=True)
+        self.assertEqual(set(plan.read_plan()), {'readonly', 'company', 'topics'})
+        with self.assertRaises(AccessError):
+            plan.change_plan('mode', value='analyst')
+        apply(item.id, manager.id, manager.revision, staff.id, 'Implementation',
+              str(fields.Date.today()), approved=True)
+        self.assertFalse(staff.has_group('base.group_system'))
+        self.assertTrue(plan._can_manage_plan())
+        self.assertIn('people', plan.read_plan())
+        with self.assertRaises(AccessError):
+            plan._review_plan(changing=True)
+        row = access._assignments(manager, staff)
+        self.assertEqual(row.last_day, fields.Date.today())
+        row.write({'last_day': fields.Date.today() - timedelta(days=1)})
+        row._expire_menu_roles()
+        self.assertFalse(plan._can_manage_plan())
+        self.assertTrue(plan.read_plan()['readonly'])

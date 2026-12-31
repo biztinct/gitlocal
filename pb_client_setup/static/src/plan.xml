@@ -12,14 +12,24 @@
     <div class="pbim pbgs cs-plan">
       <div class="pbgs-top">
         <span class="pbgs-crumb"><t t-out="icon('building')"/><b t-if="state.plan" t-esc="state.plan.company"/> · <t t-if="state.preview">Getting set up</t><t t-else="">Set-up plan</t></span>
-        <div class="cs-controls" role="group" aria-label="View">
+        <div t-if="!state.plan?.readonly" class="cs-controls" role="group" aria-label="View">
           <button class="pbgs-btn" t-att-aria-pressed="(!state.preview) ? 'true' : 'false'" t-on-click="() => state.preview = false">Administrator's plan</button>
           <button class="pbgs-btn" t-att-aria-pressed="(state.preview) ? 'true' : 'false'" t-on-click="() => state.preview = true">Client's welcome page</button>
         </div>
       </div>
-      <t t-if="state.plan and !state.preview" t-call="pb_client_setup.Journey"><t t-set="journey" t-value="state.plan.journey"/></t>
+      <t t-if="state.plan and !state.plan.readonly and !state.preview" t-call="pb_client_setup.Journey"><t t-set="journey" t-value="state.plan.journey"/></t>
       <div t-if="state.error" class="pbgs-card pbgs-pad" role="alert"><span t-esc="state.error"/> <button class="pbgs-btn" t-on-click="() => this.load()">Try again</button></div>
       <t t-if="!state.plan"><p t-if="state.busy" role="status" class="pbgs-pad">Opening your plan…</p></t>
+      <main t-elif="state.plan.readonly" class="pbgs-stage">
+        <section class="pbgs-card pbgs-pad pbgs-col">
+          <h1>Set-up topics</h1>
+          <p>You can view this plan. Ask a Client Set-up Manager to make changes.</p>
+          <p t-if="!state.plan.topics.length">No topics yet.</p>
+          <div t-foreach="state.plan.topics" t-as="topic" t-key="topic.id">
+            <b t-esc="topic.name"/> · <span t-esc="topic.owner || 'Unassigned'"/>
+          </div>
+        </section>
+      </main>
       <iframe t-elif="state.preview" class="cs-preview" src="/client-setup/preview" title="Client's welcome page"/>
       <div t-else="" class="pbgs-work cs-work">
         <main class="pbgs-stage"><section t-if="state.plan.live" class="pbgs-card pbgs-pad pbgs-col">

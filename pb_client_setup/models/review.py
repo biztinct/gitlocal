@@ -126,7 +126,8 @@ class Review(models.Model):
         if user.share or not user.has_group('base.group_user'):
             raise AccessError(self.env._('You cannot open this review.'))
         plan = self.sudo().with_context(active_test=True).search([('company_id', '=', self.env.company.id)], limit=1)
-        if not user.has_group('base.group_system'):
+        if not user.has_group('base.group_system') and not (
+                self._can_manage_plan() and (not changing or returning)):
             if (not plan or plan.mode != 'analyst' or plan.analyst_id.id != user.id
                     or (changing and not returning)):
                 raise AccessError(self.env._('Only a platform administrator can update settings.'))

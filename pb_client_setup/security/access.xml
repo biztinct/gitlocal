@@ -1,4 +1,38 @@
 <odoo>
+    <record id="group_cs_viewer" model="res.groups">
+        <field name="name">Client Set-up Viewer</field>
+    </record>
+    <data noupdate="1">
+        <record id="ability_cs_viewer" model="pb.role.ability">
+            <field name="technical_key">client-setup-viewer</field>
+            <field name="name">Client Set-up Viewer</field>
+            <field name="description">See the set-up topics and who handles each one. Cannot change the plan or open private replies.</field>
+            <field name="group_ids" eval="[Command.link(ref('group_cs_viewer'))]"/>
+        </record>
+        <record id="role_cs_viewer" model="pb.role.profile">
+            <field name="name">Client Set-up Viewer</field>
+            <field name="description">See the set-up topics and who handles each one. Cannot change the plan or open private replies.</field>
+            <field name="ability_ids" eval="[Command.link(ref('ability_cs_viewer'))]"/>
+        </record>
+    </data>
+
+    <record id="group_cs_manager" model="res.groups">
+        <field name="name">Client Set-up Manager</field>
+    </record>
+    <data noupdate="1">
+        <record id="ability_cs_manager" model="pb.role.ability">
+            <field name="technical_key">client-setup-manager</field>
+            <field name="name">Client Set-up Manager</field>
+            <field name="description">Manage the plan, invite contacts and review replies in your companies. Settings still require their own permissions.</field>
+            <field name="group_ids" eval="[Command.link(ref('group_cs_manager'))]"/>
+        </record>
+        <record id="role_cs_manager" model="pb.role.profile">
+            <field name="name">Client Set-up Manager</field>
+            <field name="description">Manage the plan, invite contacts and review replies in your companies. Settings still require their own permissions.</field>
+            <field name="ability_ids" eval="[Command.link(ref('ability_cs_manager'))]"/>
+        </record>
+    </data>
+
     <record id="group_cs_client" model="res.groups">
         <field name="name">Client set-up contact</field>
     </record>

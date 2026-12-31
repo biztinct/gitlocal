@@ -21,3 +21,4 @@ from . import studio_models
 from . import studio_service
 from . import studio_policy
 from . import studio_adoption
+from . import menu_grant

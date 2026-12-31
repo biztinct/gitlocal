@@ -1698,6 +1698,19 @@ export class PbAccessBoard extends Component {
     }
 
     /** "Give this role to somebody" straight from a gate nobody can pass. */
+    giveMenuAccess() {
+        const screen = this.state.screen;
+        this.state.granting = { menu: screen, mode: "grant", profile: null, until: "" };
+        this.state.grantTarget = { id: 0, name: "" };
+        this.state.grantReason = "";
+        this.state.people = [];
+    }
+
+    chooseMenuLevel(ev) {
+        const g = this.state.granting;
+        g.profile = g.menu.levels.find(level => level.id === Number(ev.target.value)) || null;
+    }
+
     giveGateRole(gate) {
         this.state.granting = {
             profile: { id: gate.id, name: gate.name,
@@ -1917,15 +1930,17 @@ export class PbAccessBoard extends Component {
         this.state.grantTarget = { id: 0, name: term };
         if (!term || term.length < 2) { this.state.people = []; return; }
         try {
-            this.state.people = await this.orm.call(
-                "pb.access", "user_options", [term]);
+            const matches = await this.orm.call("pb.access", "user_options", [term]);
+            if (!this.state.grantTarget.id && this.state.grantTarget.name === term) {
+                this.state.people = matches;
+            }
         } catch (e) {
             this.state.people = [];
         }
     }
 
     pickPerson(person) {
-        this.state.grantTarget = { id: person.id, name: person.name };
+        this.state.grantTarget = { id: person.id, name: person.name, login: person.login };
         this.state.people = [];
     }
 
@@ -1956,7 +1971,11 @@ export class PbAccessBoard extends Component {
         try {
             let method;
             let args;
-            if (passportGrant && g.copyMode) {
+            if (g.menu) {
+                method = "give_menu_access";
+                args = [g.menu.id, g.profile.id, g.profile.revision, this.state.grantTarget.id,
+                        this.state.grantReason, g.until || false];
+            } else if (passportGrant && g.copyMode) {
                 method = "copy_roles";
                 args = [g.copySource.id, this.state.grantTarget.id,
                         this.state.grantReason];
@@ -1986,6 +2005,9 @@ export class PbAccessBoard extends Component {
                     : undefined,
             });
             await this.reload();
+            if (g.menu && this.state.screenId === g.menu.id) {
+                await this.loadScreen(g.menu.id);
+            }
         } catch (e) {
             this.notif.add(this._msg(e, _t("That could not be done.")),
                            { type: "danger" });

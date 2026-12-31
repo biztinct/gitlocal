@@ -137,10 +137,21 @@ class SetupPlan(models.Model):
                 raise ValidationError(self.env._('Choose a member of staff who can work in this company.'))
 
     @api.model
+    def _can_manage_plan(self):
+        user = self.env.user
+        return user.has_group('base.group_system') or (
+            not user.share and user.has_group('base.group_user')
+            and user.has_group('pb_client_setup.group_cs_manager'))
+
+    @api.model
     def _admin_plan(self, *, edit=False):
-        if not self.env.user.has_group('base.group_system'):
-            raise AccessError(self.env._('Only a platform administrator can change the plan.'))
+        if not self._can_manage_plan():
+            raise AccessError(self.env._('Ask a Client Set-up Manager to open this plan.'))
+        # Validate the caller's company before elevating only the plan operation.
+        # No generic write ACL on plans, contacts, answers or settings.
         company = self.env.company
+        if not self.env.user.has_group('base.group_system'):
+            self = self.with_context({'allowed_company_ids': [company.id], 'lang': self.env.lang}).sudo()
         plan = self.search([('company_id', '=', company.id)], limit=1)
         if edit and self._is_live():
             raise UserError(self.env._('Make changes to live settings in Settings.'))
@@ -214,12 +225,20 @@ class SetupPlan(models.Model):
 
     @api.model
     def read_plan(self):
+        user = self.env.user
+        if not self._can_manage_plan() and not user.share and user.has_group('pb_client_setup.group_cs_viewer'):
+            company = self.env.company
+            plan = self.sudo().search([('company_id', '=', company.id)], limit=1)
+            topics = [{'id': row.id, 'name': row.area_id.name, 'enabled': True,
+                       'owner': (plan.analyst_id if plan.mode == 'analyst' else row.owner_id).name or '',
+                       'questions': []} for row in plan.area_ids if row.enabled]
+            return {'company': company.name, 'readonly': True, 'topics': topics}
         plan = self._admin_plan()
         return plan._snapshot()
 
     def _journey(self, stage, person=None):
         steps = []
-        if not person and self.env.user.has_group('base.group_system'):
+        if not person and self._can_manage_plan():
             steps.append(('plan', self.env._('Plan'), '/bizapp/client-setup-plan'))
         steps.extend([
             ('answers', self.env._('My answers') if person else self.env._('Answers'), '/client-setup/answers'),
@@ -269,8 +288,8 @@ class SetupPlan(models.Model):
         elif action == 'remind' and plan._is_live():
             plan._remind_people()
         elif action == 'include_question':
-            question = self.env['pb.cs.question'].search([('id', '=', key), ('area_id', 'in', plan.area_ids.area_id.ids)], limit=1)
-            if not question or question not in self.env['pb.cs.question']._in_plan(plan, plan.area_ids.area_id):
+            question = plan.env['pb.cs.question'].search([('id', '=', key), ('area_id', 'in', plan.area_ids.area_id.ids)], limit=1)
+            if not question or question not in plan.env['pb.cs.question']._in_plan(plan, plan.area_ids.area_id):
                 raise UserError(self.env._('This question is not on the plan.'))
             plan.omitted_ids = [Command.unlink(key) if value else Command.link(key)]
         elif action == 'mode' and value in ('client', 'analyst'):
@@ -290,7 +309,7 @@ class SetupPlan(models.Model):
             email = email_normalize(value or '')
             if not name or not email:
                 raise UserError(self.env._('Enter a name and a valid work email.'))
-            person = self.env['pb.cs.contact'].create({'plan_id': plan.id, 'name': name, 'email': email})
+            person = plan.env['pb.cs.contact'].create({'plan_id': plan.id, 'name': name, 'email': email})
             if not plan.main_contact_id:
                 plan.main_contact_id = person
         else:
@@ -321,7 +340,7 @@ class SetupPlan(models.Model):
                 self.env._('Please help set up Payobook for %(company)s. These are your topics:', company=plan.company_id.name),
                 Markup('').join(Markup('<li>%s</li>') % t['name'] for t in welcome['topics']),
                 link, self.env._('Choose a password and open your welcome page'))
-            self.env['mail.mail'].sudo().create({'subject': self.env._('Your Payobook set-up invitation'),
+            plan.env['mail.mail'].sudo().create({'subject': self.env._('Your Payobook set-up invitation'),
                                                  'body_html': body, 'email_to': contact.email, 'auto_delete': True})
             contact.invited_at = fields.Datetime.now()
         if plan.mode == 'analyst' and plan.analyst_id != plan.notified_analyst_id:
