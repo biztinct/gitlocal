@@ -150,6 +150,10 @@ class PbTimeoffRecords(models.AbstractModel):
         country's own and the shared ones that its people use (Balances'
         rule), counted kinds first."""
         kinds = self._country_kinds(code, emp_domain)
+        # A cancelled booking can be the last one of a shared kind.
+        history = self._visible_changes(employee_domain=emp_domain)
+        if history:
+            kinds |= self._kinds_for_country(code) & history.leave_type_id
         return kinds.filtered('requires_allocation') + kinds.filtered(lambda t: not t.requires_allocation)
 
     @api.model
@@ -393,6 +397,7 @@ class PbTimeoffRecords(models.AbstractModel):
                 'employee': cards.get(eid) or {'id': eid, 'name': ''},
                 'date': fields.Date.to_string(d), 'date_label': labels[d],
                 'what': row['what'], 'days': _r(row['days'] * m, 2), 'effect': row['effect'],
+                'history': row.get('history', False),
                 'run': _r(row['run'] * m, 2) if row.get('run') is not None else None,
                 'by': row['by'],
             })
@@ -434,7 +439,7 @@ class PbTimeoffRecords(models.AbstractModel):
                   'days': r['days'] if r['effect'] else None, 'run': r['run'], 'by': r['by'] or ''}
                  for r in ent['rows'][:_DOWNLOAD_CAP]]
         for r, src in zip(rows2, ent['rows']):
-            if not src['effect']:
+            if not src['effect'] and not src['history']:
                 r['what'] = '%s (%s)' % (r['what'], _('still waiting'))
         try:
             blob = _xlsx_book([(_('Year summary'), cols1, rows1, [c['key'] for c in cols1]),
@@ -499,13 +504,16 @@ class PbTimeoffRecords(models.AbstractModel):
                               kind=lt.name, name=emp.name)
         elif not mine:
             out['remove'] = _('%(name)s has no days of %(kind)s to take away.', name=emp.name, kind=lt.name)
-        user_emp = self.env.user.employee_ids.filtered(lambda e: e.id == emp.id)
-        choice = user_emp and self.env['biz.approval.engine']._local_choice(emp.company_id, 'balance')
-        if user_emp and (choice == 'deny' or (not choice and not self.env.user.has_group('base.group_system'))):
+        if self._own_balance_denied(emp):
             own = _('You cannot change your own balance. Ask another time off officer.')
             out['add'] = out['add'] or own
             out['remove'] = out['remove'] or own
         return out
+
+    def _own_balance_denied(self, emp):
+        user_emp = self.env.user.employee_ids.filtered(lambda e: e.id == emp.id)
+        choice = user_emp and self.env['biz.approval.engine']._local_choice(emp.company_id, 'balance')
+        return user_emp and (choice == 'deny' or (not choice and not self.env.user.has_group('base.group_system')))
 
     def _change_room(self, emp, lt, today):
         """Days that can be taken away today: never more than the balance,

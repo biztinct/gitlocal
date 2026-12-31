@@ -10,6 +10,7 @@ from odoo.tools.misc import hmac
 
 ICONS = {
     'payslip': 'banknote', 'leave_ok': 'umbrella', 'leave_no': 'umbrella', 'leave_back': 'umbrella',
+    'leave_cancel': 'umbrella', 'leave_trim': 'umbrella',
     'request_ok': 'check-circle', 'request_no': 'file-text', 'approval': 'users',
     'shift': 'clock', 'notice': 'bell', 'test': 'bell',
 }
@@ -114,7 +115,11 @@ class EmployeeAlert(models.Model):
         if self.kind == 'test':
             return _("Alerts are on. This is how they will look.")
         label = self.label
-        if self.date_from:
+        if (self.kind in ('leave_cancel', 'leave_trim') and self.date_from
+                and 'pb.timeoff' in self.env):
+            # Render when read, in the recipient's current language.
+            label = self.env['pb.timeoff']._range(self.date_from, self.date_to)
+        elif self.date_from:
             fmt = self.env['pb.me.home'].fmt_date
             label = (format_date(self.env, self.date_from, date_format='MMMM')
                      if self.kind == 'payslip' else fmt(self.date_from))
@@ -122,6 +127,10 @@ class EmployeeAlert(models.Model):
                 label += ' – ' + fmt(self.date_to)
         if self.kind == 'payslip':
             return _("Your payslip for %s is ready", label)
+        if self.kind == 'leave_cancel':
+            return _("Your leave was cancelled (%s)", label)
+        if self.kind == 'leave_trim':
+            return _("Your leave was shortened. Your new dates are %s.", label)
         if self.kind == 'leave_ok':
             return _("Your leave was approved (%s)", label)
         if self.kind == 'leave_back':

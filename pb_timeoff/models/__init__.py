@@ -80,3 +80,4 @@ from . import report_request
 
 from . import advance_booking
 from . import year_close
+from . import leave_change

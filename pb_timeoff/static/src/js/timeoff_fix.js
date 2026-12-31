@@ -21,6 +21,7 @@
 import { Component, onMounted, onWillStart, onWillUnmount, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
+import { LeaveChange } from "@pb_timeoff/js/leave_change";
 import { ic } from "@pb_timeoff/js/pbto_icons";
 
 const HMODEL = "pb.holidays";
@@ -38,6 +39,7 @@ export function blockedPayload(e) {
 
 export class PbtoHolidayFix extends Component {
     static template = "pb_timeoff.HolidayFix";
+    static components = { LeaveChange };
     static props = {
         // {country, calendarId, calendarIds?, key, name, label}
         target: { type: Object },
@@ -54,13 +56,13 @@ export class PbtoHolidayFix extends Component {
         this.ic = ic;
         this.state = useState({
             loading: true, error: "", data: null, busy: 0,
-            reasons: {}, open: {}, notes: {}, told: false,
+            reasons: {}, open: {}, notes: {}, told: false, approved: null,
         });
         this._seq = 0;
         this._onKey = (ev) => {
             // the page (or the shell) handles Escape first: listen on window,
             // capture phase (ledger G24)
-            if (ev.key === "Escape") {
+            if (ev.key === "Escape" && !this.state.approved) {
                 ev.stopPropagation();
                 ev.preventDefault();
                 this.close();
@@ -143,6 +145,16 @@ export class PbtoHolidayFix extends Component {
         } finally {
             this.state.busy = 0;
         }
+    }
+
+    openApproved(b, action) {
+        this.state.approved = { facts: b.change, name: b.employee, kind: b.kind, action };
+    }
+    closeApproved() { this.state.approved = null; }
+    async approvedSaved() {
+        this.closeApproved();
+        this.env.bus.trigger("pb:leave-changed");
+        await this.load();
     }
 
     async refuse(b) {

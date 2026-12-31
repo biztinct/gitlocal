@@ -321,3 +321,47 @@
     border-top: 1px solid var(--pbim-line, #dfe5ec);
     font-weight: 600;
 }
+
+.pbto {
+    .pbto-change.pbto-modal {
+        border: 0; padding: 0; width: 480px; margin: auto; color: var(--ink);
+        font: inherit; overflow: auto; max-height: 90vh; max-height: 90dvh;
+        overflow-wrap: anywhere;
+        &::backdrop { background: rgba(16,12,40,.45); }
+        .m-b p { color: #475569; }
+        label { display: grid; gap: 5px; min-width: 0; font-size: 13px; font-weight: 600; }
+        input, textarea, select { min-width: 0; font-weight: 400; border-color: #788598; }
+        .change-fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+        .change-preview { background: var(--soft); padding: 12px; border-radius: var(--r-sm);
+            b { color: var(--ph); font-size: 16px; } }
+        .change-error { display: grid; justify-items: start; gap: 8px; color: #9F1239; }
+        .m-f { flex-wrap: wrap; }
+        .pbto-btn.bad { background: #BE123C; }
+        .pbto-btn[disabled] { opacity: 1; background: #E2E8F0; color: #475569; }
+    }
+    .pbto-person .db > * { flex-shrink: 0; min-width: 0; }
+    .pbto-person .sent { flex-wrap: wrap; overflow-wrap: anywhere;
+        .mid small { color: #475569; }
+        .st.cancel { background: #E2E8F0; color: #334155; }
+        .change-acts { flex-basis: 100%; }
+    }
+    .change-acts { display: flex; flex-wrap: wrap; gap: 6px;
+        .pbto-btn.bad.ghost { color: #BE123C; } }
+    .pbto-change, .change-acts {
+        .pbto-btn.ghost { color: var(--ph); }
+        .pbto-btn { min-height: 36px; white-space: normal; }
+        .pbto-btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+            outline: 3px solid var(--ph); outline-offset: 2px; }
+    }
+    .pbto-person .rec td.history, .rec-grid.entries td.what.history {
+        white-space: normal; overflow-wrap: anywhere; min-width: 180px; color: #475569; }
+    @media (max-width: 480px) {
+        .pbto-change.pbto-modal .change-fields { grid-template-columns: minmax(0, 1fr); }
+        .pbto-change.pbto-modal input, .pbto-change.pbto-modal textarea,
+        .pbto-change.pbto-modal select { font-size: 16px; }
+        .change-acts .pbto-btn, .pbto-change .pbto-btn { min-height: 44px; }
+    }
+}
+
+// The holiday repair panel stays open at 1450 after the native dialog closes.
+.o_notification_manager:has(.pbto-change-notice) { z-index: 1460; }

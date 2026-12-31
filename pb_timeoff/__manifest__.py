@@ -92,7 +92,7 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
     # (`/my/leave-calendar`): who is away among people with the same country
     # of work and company; name and dates of APPROVED leave only. No field,
     # no data, no migration.
-    'version': '19.0.1.28.3',
+    'version': '19.0.1.29.1',
     'category': 'Human Resources/Time Off',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -146,9 +146,11 @@ om_hr_payroll.group_hr_payroll_manager). No ESS/self-service (Phase I).
             'pb_timeoff/static/src/js/timeoff_fix.js',
             'pb_timeoff/static/src/js/timeoff_holidays.js',
             'pb_timeoff/static/src/js/timeoff_records.js',
+            'pb_timeoff/static/src/js/leave_change.js',
             'pb_timeoff/static/src/js/pb_timeoff.js',
             'pb_timeoff/static/src/js/pb_holidays.js',
             'pb_timeoff/static/src/js/timeoff_palette.js',
+            'pb_timeoff/static/src/xml/leave_change.xml',
             'pb_timeoff/static/src/xml/pb_timeoff.xml',
             'pb_timeoff/static/src/xml/pb_holidays.xml',
             'pb_timeoff/static/src/xml/timeoff_tabs.xml',

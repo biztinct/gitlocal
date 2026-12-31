@@ -353,6 +353,8 @@ export class PbtoPersonPanel extends Component {
         // TIMEOFF2 P5: open on this kind (Leave records, Reports)
         typeId: { optional: true },
         blocked: { type: Boolean, optional: true },
+        leaveId: { optional: true },
+        onApproved: { type: Function },
         onClose: { type: Function },
         onApply: { type: Function },
     };
@@ -375,9 +377,10 @@ export class PbtoPersonPanel extends Component {
             if (next.employeeId !== this.props.employeeId) {
                 this.state.typeId = next.typeId || false;
                 this.state.onDate = false;
-                this.load(next.employeeId);
+                this.load(next.employeeId, next.leaveId);
             } else if (next.refreshKey !== this.props.refreshKey) {
-                this.load(next.employeeId);
+                if (next.leaveId && next.typeId) { this.state.typeId = next.typeId; }
+                this.load(next.employeeId, next.leaveId);
             }
         });
         onMounted(() => {
@@ -387,13 +390,13 @@ export class PbtoPersonPanel extends Component {
         onWillUnmount(() => window.removeEventListener("keydown", this._key, true));
     }
 
-    async load(employeeId = this.props.employeeId) {
+    async load(employeeId = this.props.employeeId, leaveId = this.props.leaveId) {
         const seq = ++this._seq;
         this.state.loading = !this.state.data;
         this.state.error = "";
         try {
             const d = await this.orm.call(MODEL, "get_person_panel", [employeeId], {
-                type_id: this.state.typeId || false, on_date: this.state.onDate || false,
+                leave_id: leaveId || false, type_id: this.state.typeId || false, on_date: this.state.onDate || false,
             });
             if (seq !== this._seq) { return; }
             this.state.data = d;
@@ -455,6 +458,7 @@ export class PbtoPersonPanel extends Component {
         return (st.days > 0 ? "+" : "") + fmtN(st.days, this.d.unit);
     }
     recDays(r) {
+        if (r.history) { return "–"; }
         if (!r.effect) { return `(${fmtN(r.days, this.d.unit)})`; }
         return (r.days > 0 ? "+" : "") + fmtN(r.days, this.d.unit);
     }

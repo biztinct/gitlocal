@@ -266,7 +266,8 @@ class TestTimeoff2P7(TransactionCase):
         self.assertIn('but only 2 days left.', b['sentence'])
         self.assertIn('To allow the holiday TF2P7 Missing on', b['reason_default'])
         self.assertTrue(b['state_label'])
-        self.assertTrue(b['can_refuse'])
+        self.assertFalse(b['can_refuse'])
+        self.assertEqual(b['change']['id'], lv.id)
         self.assertFalse(b['waiting_for'])
         # exactness, with the same check the review runs
         self.assertFalse(self._refused(lv, b['short_by']), 'short_by lets it through')

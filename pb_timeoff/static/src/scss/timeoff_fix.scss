@@ -98,3 +98,9 @@
     &.is-fixed { background: #E3F2E9; color: #1F5C3A; }
     .pbhd-fix { align-self: flex-start; }
 }
+
+.pbtofx .fx-change {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    .fx-btn.ghost { color: var(--fx-ph); min-height: 40px; }
+    .fx-btn:focus-visible { outline: 3px solid var(--fx-ph); outline-offset: 2px; }
+}

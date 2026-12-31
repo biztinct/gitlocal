@@ -374,6 +374,7 @@ class PbAccessDelegation(models.Model):
     def cron_auto_revert(self):
         """The job. `limit=None` — R76: the cap that is right for a screen is a
         bug in a job."""
+        self.env['pb.role.assignment']._expire_menu_roles()
         return self.run_auto_revert(limit=None)
 
     @api.model

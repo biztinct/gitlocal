@@ -17,6 +17,7 @@ import { useFilterKit } from "@pb_filter_kit/js/filter_kit";
 import { PbFilterLayout } from "@pb_filter_kit/js/filter_components";
 import { setPlaceSub } from "@pb_hub/js/hub_place";
 import { PbtoBalances, PbtoPersonPanel, PbtoScopeLine } from "@pb_timeoff/js/timeoff_tabs";
+import { LeaveChange } from "@pb_timeoff/js/leave_change";
 import { PbtoCalendar } from "@pb_timeoff/js/timeoff_calendar";
 import { PbtoHolidays, PbtoNextHolidays } from "@pb_timeoff/js/timeoff_holidays";
 import { PbtoRecords, PbtoReports } from "@pb_timeoff/js/timeoff_records";
@@ -79,7 +80,7 @@ function cleanScope(raw) {
 
 export class PbTimeoff extends Component {
     static template = "pb_timeoff.PbTimeoff";
-    static components = { PbFilterLayout, PbtoScopeLine, PbtoBalances, PbtoPersonPanel, PbtoCalendar,
+    static components = { LeaveChange, PbFilterLayout, PbtoScopeLine, PbtoBalances, PbtoPersonPanel, PbtoCalendar,
                           PbtoHolidays, PbtoNextHolidays, PbtoRecords, PbtoReports };
     static props = {
         action: { type: Object, optional: true },
@@ -134,6 +135,8 @@ export class PbTimeoff extends Component {
             scope: cleanScope(recall("pbto:scope", EMPTY_SCOPE)),
             scopeInfo: { countries: [], departments: [] },
             personId: 0,
+            personLeave: false,
+            approved: null,
             personType: false,
             refreshKey: 0,
             // TIMEOFF2 P5: Overview's fourth quiet number (read after the rest)
@@ -158,6 +161,10 @@ export class PbTimeoff extends Component {
             // TIMEOFF2 P1: the shared line narrows the panel's counts too
             ctx: this._kitCtx(this.state.scope),
             defer: true,
+        });
+        useBus(this.env.bus, "pb:leave-changed", () => {
+            this._overviewStale = true;
+            this.state.refreshKey += 1;
         });
         useBus(this.env.bus, "pb:approvals-changed", (event) => {
             // Decisions made here already refresh the queue and totals.
@@ -276,7 +283,27 @@ export class PbTimeoff extends Component {
     }
 
     // ------------------------------------------------------------- person panel
-    openPerson(employee, el, typeId) {
+    openApproved(row, name, action) {
+        this.state.approved = { facts: row.change, name, kind: row.type.name, action };
+    }
+    closeApproved() { this.state.approved = null; }
+    async approvedSaved(result) {
+        const facts = this.state.approved.facts;
+        this.closeApproved();
+        if (this.state.personId === facts.employee_id) {
+            this.state.personLeave = result.id;
+            this.state.personType = facts.type_id;
+        }
+        this.state.refreshKey += 1;
+        if (this.state.tab === "overview") {
+            await Promise.all([this.load(), this.kit.refresh()]);
+        } else {
+            this._overviewStale = true;
+        }
+    }
+
+    openPerson(employee, el, typeId, leaveId) {
+        this.state.personLeave = Number(leaveId) || false;
         this._opener = el || document.activeElement;
         // TIMEOFF2 P5: Leave records / Reports open the panel on their kind
         this.state.personType = Number(typeId) || false;

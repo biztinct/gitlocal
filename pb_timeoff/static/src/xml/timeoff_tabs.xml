@@ -223,7 +223,7 @@
             <span><t t-esc="worksIn"/><t t-if="d.country and d.country.from_company"> <span class="note">Country taken from the company.</span></t></span>
           </div>
 
-          <div t-if="!(d.cards or []).length" class="pbto-empty small">
+          <div t-if="!(d.cards or []).length and !d.type_id" class="pbto-empty small">
             <span class="i" t-out="ic('umbrella', 26)"/>
             <div class="t">No leave on record yet</div>
             <div class="s">Nothing has been given or taken for this person.</div>
@@ -256,14 +256,14 @@
             <section class="pbto-panel">
               <div class="panel-h"><div class="ttl"><span t-out="ic('calendar', 16)"/> Balance on a date</div></div>
               <div class="pad">
-                <div t-if="counted.length" class="frow">
+                <div t-if="d.kinds.length" class="frow">
                   <label class="f"><span>Kind of leave</span>
                     <select class="inp" t-on-change="onType">
-                      <option t-foreach="counted" t-as="k" t-key="k.id" t-att-value="k.id"
+                      <option t-foreach="d.kinds" t-as="k" t-key="k.id" t-att-value="k.id"
                               t-att-selected="k.id === state.typeId" t-esc="k.name"/>
                     </select>
                   </label>
-                  <label class="f"><span>On this date</span>
+                  <label t-if="pj.counted" class="f"><span>On this date</span>
                     <input class="inp" type="date" t-att-value="state.onDate" t-att-min="d.min_date" t-att-max="d.max_date"
                            t-on-change="onDate"/>
                   </label>
@@ -291,8 +291,16 @@
                 <div class="s">Requests show here once they are made.</div>
               </div>
               <div t-foreach="d.requests or []" t-as="r" t-key="r.id" class="sent">
-                <div class="mid"><b t-esc="r.range"/> · <t t-esc="fmtN(r.days)"/> d<small t-esc="r.type.name"/></div>
+                <div class="mid"><b t-esc="r.range"/> · <t t-esc="r.duration"/><small t-esc="r.type.name"/><small t-if="r.part" t-esc="r.part"/></div>
                 <span t-attf-class="st {{ r.state }}" t-esc="r.state_label"/>
+                <div class="change-acts" t-if="r.change">
+                  <button t-if="r.change.can_shorten" type="button" class="pbto-btn tiny ghost" t-on-click="() => props.onApproved(r, emp.name, 'shorten')">
+                    <span t-out="ic('calendar',14)"/><span>Change dates</span>
+                  </button>
+                  <button type="button" class="pbto-btn tiny bad ghost" t-on-click="() => props.onApproved(r, emp.name, 'cancel')">
+                    <span t-out="ic('calendarOff',14)"/><span>Cancel leave</span>
+                  </button>
+                </div>
               </div>
             </section>
           </div>
@@ -312,7 +320,7 @@
                   <tr t-if="!rec.rows.length"><td colspan="5" class="sub">No entries yet.</td></tr>
                   <tr t-foreach="rec.rows" t-as="r" t-key="r_index" t-attf-class="{{ r.earlier ? 'earlier' : '' }} {{ r.effect ? '' : 'noeff' }}">
                     <td class="num" t-esc="r.date_label"/>
-                    <td t-esc="r.what"/>
+                    <td t-att-class="{history: r.history}" t-esc="r.what"/>
                     <td t-attf-class="r num {{ r.effect and r.days &lt; 0 ? 'neg' : '' }} {{ r.effect and r.days &gt; 0 ? 'pos' : '' }}" t-esc="recDays(r)"/>
                     <td class="r num"><b t-esc="rec.counted ? fmtN(r.run, d.unit) : '–'"/></td>
                     <td class="sub" t-esc="r.by"/>

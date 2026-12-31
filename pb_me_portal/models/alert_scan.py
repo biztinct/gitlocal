@@ -305,6 +305,10 @@ class AlertScan(models.Model):
         pending = prepare(records)
         if not pending:
             return
+        self._queue_alerts(source, pending)
+
+    @api.model
+    def _queue_alerts(self, source, pending):
         alerts = [vals for _, _, vals in pending if vals]
         if alerts:
             devices = self.env['pb.me.push.device'].sudo().search([

@@ -30,3 +30,4 @@ from . import test_timeoff2_p5
 from . import test_timeoff2_p7
 # PORTAL3 P2: the employee's Leave calendar
 from . import test_portal3_leave_calendar
+from . import test_leave_change

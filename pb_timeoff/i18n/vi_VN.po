@@ -6230,3 +6230,249 @@ msgstr "Nghỉ ốm"
 #: code:addons/pb_timeoff/models/hr_leave_approval.py:0
 msgid "Unpaid leave"
 msgstr "Nghỉ không lương"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Already used in finished pay: %s. Ask payroll to review the pay first."
+msgstr "Đã tính lương xong cho các ngày %s. Hãy nhờ bộ phận tiền lương kiểm tra trước."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
+msgid "Cancel leave"
+msgstr "Hủy nghỉ phép"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Cancelled"
+msgstr "Đã hủy"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
+msgid "Change dates"
+msgstr "Đổi ngày nghỉ"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Check again"
+msgstr "Kiểm tra lại"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Checking dates and balance…"
+msgstr "Đang kiểm tra ngày và số phép còn lại…"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Choose the time to keep to see the change."
+msgstr "Chọn thời gian nghỉ muốn giữ để xem thay đổi."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Describe why the leave changed without naming the software."
+msgstr "Hãy nêu lý do thay đổi ngày nghỉ mà không ghi tên phần mềm."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "End time"
+msgstr "Giờ kết thúc"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "First day to keep"
+msgstr "Ngày nghỉ đầu tiên muốn giữ"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Give a reason in 250 characters or less."
+msgstr "Nhập lý do trong tối đa 250 ký tự."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Go back"
+msgstr "Quay lại"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Keep a shorter part of the approved leave. For other dates, make a new request."
+msgstr "Chỉ giữ lại một phần thời gian nghỉ đã duyệt. Nếu muốn nghỉ vào ngày khác, hãy tạo đơn mới."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Keep part of this leave. For longer leave or different dates, make a new request."
+msgstr "Giữ lại một phần thời gian nghỉ này. Nếu muốn nghỉ lâu hơn hoặc đổi sang ngày khác, hãy tạo đơn mới."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Keep some working time and remove at least part of a working day."
+msgstr "Hãy giữ lại một phần thời gian nghỉ và giảm ít nhất một phần của ngày làm việc."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Last day to keep"
+msgstr "Ngày nghỉ cuối cùng muốn giữ"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Leave cancelled · %s"
+msgstr "Đã hủy nghỉ phép · %s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
+msgid "Leave cancelled."
+msgstr "Đã hủy nghỉ phép."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
+msgid "Leave shortened."
+msgstr "Đã rút ngắn thời gian nghỉ."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Leave shortened · %(before)s → %(after)s"
+msgstr "Đã rút ngắn thời gian nghỉ · %(before)s → %(after)s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Locked dates: %s. Reopen the week or day first."
+msgstr "Các ngày đã khóa: %s. Hãy mở lại tuần hoặc ngày đó trước."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
+msgid "No email was queued. Please tell the employee."
+msgstr "Không có email chờ gửi. Vui lòng báo cho nhân viên."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Part to keep"
+msgstr "Phần ngày nghỉ muốn giữ"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Reason for the employee"
+msgstr "Lý do gửi cho nhân viên"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_messages.py:0
+msgid "Reason: %s"
+msgstr "Lý do: %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Returned to %(kind)s: %(amount)s"
+msgstr "Hoàn lại vào %(kind)s: %(amount)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Save dates"
+msgstr "Lưu ngày nghỉ"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Start time"
+msgstr "Giờ bắt đầu"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "The balance would go down. Check the leave record before making this change."
+msgstr "Số phép còn lại sẽ giảm. Hãy kiểm tra lịch sử nghỉ phép trước khi thay đổi."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "The current balance stays the same."
+msgstr "Số phép hiện còn không đổi."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "The saved pay details could not be checked. Ask payroll to review them first."
+msgstr "Không thể kiểm tra dữ liệu lương đã lưu. Hãy nhờ bộ phận tiền lương kiểm tra trước."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "This leave has no balance."
+msgstr "Loại nghỉ này không tính vào số phép."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "This leave or its balance changed. Open the request again to check it."
+msgstr "Đơn nghỉ hoặc số phép còn lại đã thay đổi. Hãy mở lại đơn để kiểm tra."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
+msgid "We could not check this leave. Reopen the request and check its status."
+msgstr "Không thể kiểm tra đơn nghỉ này. Hãy mở lại đơn và kiểm tra trạng thái."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "You cannot change this request. Check that it is approved and you have access."
+msgstr "Bạn không thể sửa đơn này. Hãy kiểm tra xem đơn đã được duyệt và bạn có quyền sửa hay chưa."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_messages.py:0
+msgid "Your leave was cancelled"
+msgstr "Kỳ nghỉ của bạn đã bị hủy"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_messages.py:0
+msgid "Your leave was shortened"
+msgstr "Thời gian nghỉ của bạn đã được rút ngắn"
+
+#. module: pb_timeoff
+#: model:ir.model,name:pb_timeoff.model_pb_leave_change
+#: model:mail.template,name:pb_timeoff.mail_template_leave_changed
+msgid "Approved leave change"
+msgstr "Thay đổi đơn nghỉ đã duyệt"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
+msgid "No email or alert was queued. Please tell the employee."
+msgstr "Chưa có email hoặc thông báo nào được tạo. Vui lòng báo cho nhân viên."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
+msgid "Email queued. No alert was added to the employee’s inbox."
+msgstr "Email đang chờ gửi. Hộp thư của nhân viên chưa có thông báo."

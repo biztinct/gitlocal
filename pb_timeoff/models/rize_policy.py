@@ -1112,6 +1112,11 @@ class LeavePolicyType(models.Model):
                     raise ValidationError(info['error'])
 
 
+# Identity, never a boolean supplied through a request context. Only the
+# officer operation may trim the dates while retaining the approved facts.
+_APPROVED_TRIM = object()
+
+
 class LeavePolicyRequest(models.Model):
     _inherit = 'hr.leave'
 
@@ -1155,7 +1160,11 @@ class LeavePolicyRequest(models.Model):
     def write(self, vals):
         if 'pb_policy_rule_id' in vals or 'pb_policy_exception_by' in vals or 'pb_policy_exception_at' in vals:
             raise AccessError(_('Policy references and exception audit fields cannot be changed directly.'))
-        if 'state' in vals:
+        trimming = (self.env.context.get('_pb_trim') is _APPROVED_TRIM
+                    and set(vals) <= {'request_date_from', 'request_date_to',
+                                     'request_date_from_period', 'request_date_to_period',
+                                     'request_hour_from', 'request_hour_to'})
+        if 'state' in vals or trimming:
             for employee_id, type_id in sorted({(l.employee_id.id, l.holiday_status_id.id) for l in self if l.pb_policy_rule_id}):
                 self.env.cr.execute('SELECT pg_advisory_xact_lock(hashtext(%s))',
                                     ['pb.leave.balance:%s:%s' % (employee_id, type_id)])
@@ -1164,6 +1173,10 @@ class LeavePolicyRequest(models.Model):
                         ('employee_id', '=', leave.employee_id.id), ('leave_type_id', '=', leave.holiday_status_id.id),
                         ('closed_on', '>=', leave.request_date_from)]):
                     raise UserError(_('Leave used by a completed terminal settlement cannot be changed without a reviewed reversal.'))
+        if trimming:
+            # Preserve the original edition, evidence and exception. Settlement
+            # checks above and normal validity/attendance hooks still run.
+            return super().write(vals)
         substantive = {'request_date_from', 'request_date_to', 'date_from', 'date_to', 'holiday_status_id', 'employee_id',
                        'pb_policy_event_date', 'pb_policy_event_key', 'pb_policy_child_birth_date',
                        'pb_policy_surviving_children', 'pb_policy_children_in_birth', 'pb_policy_expected_delivery',

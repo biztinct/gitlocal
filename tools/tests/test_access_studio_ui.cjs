@@ -1,14 +1,18 @@
 const fs=require('fs'),assert=require('assert/strict'),{JSDOM}=require(process.env.STUDIO_NODE_MODULES ? process.env.STUDIO_NODE_MODULES + '/jsdom' : 'jsdom');
 const dom=new JSDOM('<html><body><div id="app"></div></body></html>',{runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window;
 const read=p=>fs.readFileSync(p,'utf8');w.eval(read('web/static/lib/owl/owl.js'));const o=w.owl;
-const reg={category:()=>({add:()=>{},getAll:()=>[]})};
+const registrations = new Map();
+const reg = {category: name => ({
+    add: (key, value) => registrations.set(name + '/' + key, value),
+    getAll: () => [],
+})};
 const patch=w.Function(read('web/static/src/core/utils/patch.js').replaceAll('export ','')+';return patch;')();
 class Dummy extends o.Component{};Dummy.template=o.xml`<div/>`;Dummy.props=['*'];
 const user={id:2,name:'Review owner',login:'owner@example.invalid',in_module:true,in_company:true,kind:'staff',avatar:'/avatar',is_me:true,assignments:[{id:41,profile:'Recruiting team',review_date:'2027-01-25',revision:1,origin:'manual'}],extras:[{id:51,role:'Interviewer cover',date_end:'2026-11-15'}]};
 const data={workspace:'hiring',workspaces:[{key:'hiring',label:'Hiring'},{key:'people',label:'People'}],can_manage:true,central_owner:true,company:'Example company',focuses:[{key:'people.records',workspace:'people',label:'Employees & records'},{key:'people.lifecycle',workspace:'lifecycle',label:'Joiners & leavers'},{key:'people.planning',workspace:'money',label:'Pay & planning'}],profiles:[{id:10,name:'Recruiting team',active:true,role_ids:[5],roles:['Recruiter'],members:1,revision:1}],people:[user],owner_people:[user],due_reviews:[],roles:[{id:5,name:'Recruiter',workspace:'hiring',allowed:true},{id:6,name:'Payroll viewer',workspace:'payroll',allowed:true}],role_ids:[5],requests:[],history:[],resources:[{key:'hr.applicant',label:'Candidates',fields:[{key:'partner_name',label:'Name',required:true},{key:'salary_expected',label:'Salary expected',sensitive:true}],department:true,states:[],owner_label:'Recruiter'}],departments:[],owners:[]};
-const calls=[];const svc={call:async(m,method,args)=>{calls.push({method,args});if(method==='get_board')return{can_manage:true,me:user,profiles:[],areas:[],mine:[],delegations:[],kpis:{}};if(method==='studio_data')return structuredClone(data);if(method==='studio_person')return structuredClone({...user,id:args[1],is_me:args[1]===user.id});if(method==='passport')return{header:{...user,id:args[0],is_me:args[0]===user.id,role_count:1,sees_x:1,of_y:1,locked_n:0},roles:[],rail:[{key:'main',items:[{id:1,label:'Home',state:'on'}]}],equivalent_roles:[],can_manage:true,any_gated:true};if(method==='surface_access')return{};if(method==='studio_role_policy')return{id:5,name:'Recruiter',revision:1,people:[],profiles:[],policy:{}};if(method==='studio_explain')return{allowed:false,sources:[],company:'Example company',note:'Application rules apply'};if(method==='people')return[];if(method==='screens')return{sections:[],rows:[]};return{message:'Submitted',sections:[],rows:[]}},add:()=>{},doAction:()=>{}};
+const calls=[];const svc={call:async(m,method,args)=>{calls.push({method,args});if(method==='get_board')return{can_manage:true,me:user,profiles:[],areas:[],mine:[],delegations:[],kpis:{}};if(method==='studio_data')return structuredClone(data);if(method==='studio_person')return structuredClone({...user,id:args[1],is_me:args[1]===user.id});if(method==='passport')return{header:{...user,id:args[0],is_me:args[0]===user.id,role_count:1,sees_x:1,of_y:1,locked_n:0},roles:[],rail:[{key:'main',items:[{id:1,label:'Home',state:'on'}]}],equivalent_roles:[],can_manage:true,any_gated:true};if(method==='surface_access')return{};if(method==='studio_role_policy')return{id:5,name:'Recruiter',revision:1,people:[],profiles:[],policy:{}};if(method==='studio_explain')return{allowed:false,sources:[],company:'Example company',note:'Application rules apply'};if(method==='people')return[];if(method==='screens_board')return{sections:[],rows:[]};return{message:'Submitted',sections:[],rows:[]}},add:()=>{},doAction:()=>{}};
 const source=read('biz_access/static/src/js/access_board.js').replace(/^import .*;$/gm,'').replaceAll('export ','');
-const C=w.Function('Component','useState','onWillStart','useExternalListener','useService','registry','_t','deserializeDateTime','formatDateTime','ic','HubBackChip','hubBack','PbMiniRail','railIcon',source+';return PbAccessBoard;')(o.Component,o.useState,o.onWillStart,o.useExternalListener,()=>svc,reg,s=>s,s=>s,s=>s,()=>o.markup(''),Dummy,()=>null,Dummy,()=>o.markup(''));
+const C=w.Function('Component','useRef','useState','onWillStart','useExternalListener','useService','registry','_t','deserializeDateTime','formatDateTime','ic','HubBackChip','hubBack','PbMiniRail','railIcon',source+';return PbAccessBoard;')(o.Component,o.useRef,o.useState,o.onWillStart,o.useExternalListener,()=>svc,reg,s=>s,s=>s,s=>s,()=>o.markup(''),Dummy,()=>null,Dummy,()=>o.markup(''));
 const extension=read('biz_access/static/src/js/access_studio.js').replace(/^import .*;$/gm,'');
 const navigation=[];
 w.Function('patch','registry','_t','PbAccessBoard','useEffect','onWillUnmount','openHub',extension)(patch,reg,s=>s,C,o.useEffect,o.onWillUnmount,(_,target)=>navigation.push(target));
@@ -30,7 +34,15 @@ const templates=new w.XMLSerializer().serializeToString(merged);
 const app=new o.App(C,{templates,props:{},env:{bus:{trigger:()=>{}}}});
 const tick=()=>new Promise(r=>setTimeout(r,50));
 const button=text=>[...w.document.querySelectorAll('button')].find(b=>b.textContent.trim()===text);
-(async()=>{const c=await app.mount(w.document.getElementById('app'));assert(w.document.body.textContent.includes('Access Studio'));assert(button('Explain access'));assert.equal(c.state.lens,'people');assert(w.document.querySelector('.pbva-passport'));assert(button('Review assignment'));assert(button('Revoke grant'));assert(button('Their history'));assert(button('Give a role'));assert(button('Manage screen visibility'));assert(!button('People & full menu passports'));c.state.workspace='people';await tick();assert.equal(w.document.querySelector('[aria-label="Access category"]').value,'people');c.state.workspace='hiring';await tick();
+// The local tabs are deliberately limited. Only the full Studio has shared administration.
+const tabLabels = () => [...w.document.querySelectorAll('.pbva-bar [role="tab"]')]
+    .map(tab => tab.textContent.trim());
+const localTabs = ['People & assignments', 'Profiles', 'Roles', 'Delegation'];
+const centralTabs = ['People & assignments', 'Profiles', 'Roles & permissions', 'Screens',
+    'Requests & reviews', 'Delegation', 'History'];
+(async()=>{const c=await app.mount(w.document.getElementById('app'));
+assert.deepEqual(tabLabels(), centralTabs);
+assert(w.document.body.textContent.includes('Access Studio'));assert(button('Explain access'));assert.equal(c.state.lens,'people');assert(w.document.querySelector('.pbva-passport'));assert(button('Review assignment'));assert(button('Revoke grant'));assert(button('Their history'));assert(button('Give a role'));assert(button('Manage screen visibility'));assert(!button('People & full menu passports'));c.state.workspace='people';await tick();assert.equal(w.document.querySelector('[aria-label="Access category"]').value,'people');c.state.workspace='hiring';await tick();
 button('Explain access').click();await tick();assert(w.document.querySelector('[role=dialog]'));assert(w.document.body.textContent.includes('Not allowed by current access'));button('See their full menu').click();await tick();assert.equal(c.state.lens,'people');assert.equal(c.state.personId,user.id);assert(!w.document.querySelector('[role=dialog]'));
 button('Review assignment').click();await tick();assert.equal(c.state.studioDialog.form.id,41);button('Close').click();await tick();
 const assign=[...w.document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Assign profile'&&!b.disabled);assign.click();await tick();assert.deepEqual(Array.from(c.state.studioDialog.form.users),[user.id]);button('Close').click();await tick();
@@ -51,12 +63,55 @@ c.setLens('studio_people');await tick();assert.equal(c.state.lens,'people');
 const originalCall=svc.call;let releaseOld;svc.call=async(m,method,args)=>method==='studio_person'&&args[1]===7?new Promise(resolve=>{releaseOld=resolve;}):originalCall(m,method,args);const oldRead=c.loadPassport(7);await c.loadPassport(8);releaseOld({...user,id:7});await oldRead;assert.equal(c.state.personId,8);assert.equal(c.state.studioPerson.id,8);svc.call=originalCall;
 c.state.board.can_manage=false;await c.loadPassport(user.id+1);await tick();assert(c.passport.restricted_preview);assert(button('Assign profile'));assert(!button('Give a role'));assert(!button('Manage screen visibility'));
 app.destroy();const embedded=new o.App(C,{templates,props:{embedded:true,workspace:'hiring'},env:{bus:{trigger:()=>{}}}});await embedded.mount(w.document.getElementById('app'));assert(w.document.querySelector('.pbva-passport'));assert(!w.document.querySelector('h2.pbva-h'));assert(button('Review assignment'));assert(button('Assign profile'));embedded.destroy();
-const focused=new o.App(C,{templates,props:{embedded:true,workspace:'people',focus:'people.records',hub:{label:'People',xmlid:'pb_people_hub.action_pb_people_hub'}},env:{bus:{trigger:()=>{}}}});
+// Mount the actual People registration so a lost focus prop also fails this test.
+const peopleAccess = registrations.get('pb_people_hub_lens/access_studio');
+assert.equal(peopleAccess.key, 'access');
+const focused = new o.App(peopleAccess.Component, {
+    templates, props: peopleAccess.props, env: {bus:{trigger:()=>{}}},
+});
 const local=await focused.mount(w.document.getElementById('app'));
 assert(button('Joiners & leavers'));assert(button('Pay & planning'));assert(!w.document.querySelector('[aria-label="Access category"]'));
 assert(button('Open Access Studio'));assert(!button('Give a role'));assert(!button('Add a person'));assert(!button('Who holds what'));
-assert(!w.document.querySelector('[role=tab][data-key=screens]'));
+assert.deepEqual(tabLabels(), localTabs);
+assert.equal(local.passport.can_manage, false);
+assert(!button('Category owners'));
+for (const [label, lens] of [
+    ['Open Access Studio', 'people'],
+    ['Manage screen visibility', 'screens'],
+    ['Requests & reviews', 'reviews'],
+    ['History', 'studio_history'],
+]) {
+    const before = navigation.length;
+    button(label).click();
+    await tick();
+    assert.equal(navigation.length, before + 1, label);
+    const next = navigation.at(-1);
+    assert.equal(next.xmlid, 'biz_access.action_pb_access_board');
+    assert.equal(next.lens, lens);
+    assert.equal(next.context.pb_access_workspace, 'people');
+    assert.equal(next.back.xmlid, 'pb_people_hub.action_pb_people_hub');
+    assert.equal(next.back.lens, 'access');
+    assert.equal(local.state.lens, 'people');
+    assert.deepEqual(tabLabels(), localTabs);
+}
+// Being able to open Studio never supplies the missing manager permission.
+local.state.board.can_manage = false;
+local.state.studio.can_manage = false;
+local.state.studio.central_owner = false;
+await tick();
+assert.deepEqual(tabLabels(), localTabs);
+assert(!button('Manage screen visibility'));
+assert(!button('Give a role'));
+assert(!button('Assign profile'));
+button('Open Access Studio').click();
+await tick();
+assert.equal(navigation.at(-1).xmlid, 'biz_access.action_pb_access_board');
+assert.equal(navigation.at(-1).lens, 'people');
+assert.equal(local.canManage, false);
+assert.equal(local.studioCanManage, false);
+local.state.board.can_manage = true;
 button('Pay & planning').click();await tick();
+assert.deepEqual(tabLabels(), localTabs);
 assert.equal(local.state.workspace,'money');assert.equal(local.state.studioFocus,'people.planning');
 assert(calls.some(call=>call.method==='studio_data'&&call.args[0]==='money'&&call.args[3]==='people.planning'));
 assert(calls.some(call=>call.method==='studio_person'&&call.args[0]==='money'&&call.args[2]==='people.planning'));
@@ -68,4 +123,4 @@ local.setLens('reviews');assert.equal(navigation.at(-1).lens,'reviews');assert.e
 focused.destroy();
 const centralReview=new o.App(C,{templates,props:{action:{context:{pb_lens:'reviews',pb_access_workspace:'money'}}},env:{bus:{trigger:()=>{}}}});
 const review=await centralReview.mount(w.document.getElementById('app'));assert.equal(review.state.lens,'reviews');assert.equal(review.state.workspace,'money');centralReview.destroy();
-w.close();console.log('PASS mounted full inherited Access Studio: people, explain drawer, profile editor, policy fields, review, history, preserved screens and preview control');})().catch(e=>{console.error(e);process.exitCode=1});
+w.close();console.log('PASS four People access tabs, seven Studio tabs, central navigation and manager controls. Access Studio: people, explain drawer, profile editor, policy fields, review, history, preserved screens and preview control');})().catch(e=>{console.error(e);process.exitCode=1});

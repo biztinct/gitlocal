@@ -2100,3 +2100,15 @@ msgstr "Buka peta"
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
 msgid "Addresses"
 msgstr "Alamat"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Your leave was cancelled (%s)"
+msgstr "Cuti Anda dibatalkan (%s)"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Your leave was shortened. Your new dates are %s."
+msgstr "Cuti Anda diperpendek. Tanggal cuti Anda sekarang %s."

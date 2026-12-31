@@ -2525,3 +2525,15 @@ msgstr "Mở bản đồ"
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
 msgid "Addresses"
 msgstr "Địa chỉ"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Your leave was cancelled (%s)"
+msgstr "Kỳ nghỉ của bạn đã bị hủy (%s)"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/alerts.py:0
+msgid "Your leave was shortened. Your new dates are %s."
+msgstr "Thời gian nghỉ của bạn đã được rút ngắn. Thời gian nghỉ mới là %s."

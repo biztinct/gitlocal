@@ -796,6 +796,7 @@ class PbTimeoff(models.AbstractModel):
         cards = [su._leave_card(lv) for lv in leaves]
         # TIMEOFF2 P2: what is left and who else is off, for the requests
         # still waiting — one batch for the page (R14), an additive key
+        self._approved_controls(cards)
         ctx = su._queue_ctx(leaves)
         for card in cards:
             card['ctx'] = ctx.get(card['id']) or False
@@ -819,6 +820,10 @@ class PbTimeoff(models.AbstractModel):
         leave = self.env['hr.leave'].browse(int(leave_id)).exists()
         if not leave:
             raise UserError(_("This leave request no longer exists."))
+        if leave.state not in _QUEUE_STATES:
+            if leave.sudo()._leave_open_request():
+                raise UserError(self._pb_waiting_for(leave))
+            raise UserError(_('This request is no longer waiting for approval.'))
         if action == 'refuse' and not (note and note.strip()):
             raise UserError(_("A reason is required to refuse a leave request."))
         try:

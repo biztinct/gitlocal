@@ -221,7 +221,7 @@ export class LeaveMonth extends Component {
     async press(r, ev) {
         if (this.officer) {
             if (this.props.onPerson) {
-                this.props.onPerson({ id: r.employee_id, name: r.name }, ev && ev.currentTarget);
+                this.props.onPerson({ id: r.employee_id, name: r.name }, ev && ev.currentTarget, false, r.id);
             }
             return;
         }

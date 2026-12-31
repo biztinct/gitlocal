@@ -226,7 +226,11 @@ class PbAccessRequest(models.Model):
         data = self.instruction()
         Access = self.env['pb.access'].with_context(**{ENGINE_APPLY: True})
         if self.kind == 'grant':
-            if data.get('profile_ids'):
+            if data.get('item_id'):
+                answer = Access._menu_assignment(
+                    data['item_id'], data['profile_id'], data['revision'], data['user_id'],
+                    data['reason'], data['until'], approved=True)
+            elif data.get('profile_ids'):
                 answer = Access.grant_many(
                     data.get('profile_ids'), data.get('user_id'),
                     data.get('reason'))
