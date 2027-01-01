@@ -1007,11 +1007,6 @@
                           Nobody holds this yet.
                         </small>
                       </span>
-                      <button t-if="dt.can_manage and !ga.holders and !ga.archived"
-                              class="pbva-linkbtn"
-                              t-on-click="() => this.giveGateRole(ga)">
-                        Give this role to somebody
-                      </button>
                       <button t-if="dt.can_manage" class="pbva-linkbtn"
                               t-att-disabled="state.busy"
                               t-on-click="() => this.toggleGate(ga)">
@@ -1022,9 +1017,6 @@
                 </details>
                 <!-- ========================= add a role ========================= -->
                 <div t-if="dt.can_manage" class="pbva-scradd">
-                  <button t-if="dt.levels?.length" class="pbim-btn primary"
-                          t-on-click="giveMenuAccess">Give access to a person</button>
-                  <p t-elif="!access.everyone and !access.off" class="pbva-hint">No available role opens this menu. Check the menu and its parent before assigning access.</p>
                   <button class="pbim-btn ghost" t-on-click="togglePicker">
                     <t t-out="ic('plus',14)"/>
                     <t t-if="state.picking">Never mind</t>
@@ -1555,7 +1547,6 @@
           <h3 t-if="state.granting.mode === 'remove'">Take this role away</h3>
           <h3 t-elif="state.granting.person"
               t-esc="'Give a role to ' + state.granting.person.name"/>
-          <h3 t-elif="state.granting.menu">Give access to a person</h3>
           <h3 t-else="">Give this role to somebody</h3>
           <button class="pbim-btn ghost" t-on-click="closeGrant">
             <t t-out="ic('x',16)"/>
@@ -1565,15 +1556,6 @@
           <!-- THE SENTENCE BEFORE THE BUTTON, ALWAYS. Coming from a person's
                passport the role is not chosen yet, so the list IS the sentences
                — and the one that is picked stays on screen above the button. -->
-          <t t-if="state.granting.menu">
-            <b t-esc="state.granting.menu.label"/>
-            <p class="pbva-hint">This gives the whole role, including any other screens it opens. Existing permissions stay in place. The role applies across this login’s companies.</p>
-            <label class="pbva-lbl" for="pb-menu-level">Permission level</label>
-            <select id="pb-menu-level" class="pbva-in" t-on-change="chooseMenuLevel">
-              <option value="">Choose a role</option>
-              <option t-foreach="state.granting.menu.levels" t-as="level" t-key="level.id" t-att-value="level.id" t-esc="level.name"/>
-            </select>
-          </t>
           <div t-if="state.granting.profile and !state.granting.person" class="pbva-what">
             <h4 t-esc="state.granting.profile.name"/>
             <p t-esc="state.granting.profile.description"/>
@@ -1657,8 +1639,7 @@
             <label class="pbva-lbl">Who is it for</label>
             <input class="pbva-in" t-att-value="state.grantTarget.name"
                    t-on-input="onPersonSearch"
-                   placeholder="Type a name or login" aria-label="Name or login"/>
-            <small t-if="state.granting.menu and state.grantTarget.id" t-esc="state.grantTarget.login"/>
+                   placeholder="Start typing a name"/>
             <div t-if="state.people.length" class="pbva-picker">
               <button t-foreach="state.people" t-as="pp" t-key="pp.id"
                       class="pbva-pick" t-on-click="() => this.pickPerson(pp)">
@@ -1673,13 +1654,8 @@
             </p>
           </t>
 
-          <t t-if="state.granting.menu">
-            <label class="pbva-lbl" for="pb-menu-end">Last day of access (optional)</label>
-            <input type="date" class="pbva-in" id="pb-menu-end" t-model="state.granting.until"/>
-            <p class="pbva-hint">The daily check removes this role after the last day. Leave blank for ongoing access.</p>
-          </t>
-          <label class="pbva-lbl" for="pb-grant-why">Why</label>
-          <textarea id="pb-grant-why" class="pbva-in pbva-area" rows="2"
+          <label class="pbva-lbl">Why</label>
+          <textarea class="pbva-in pbva-area" rows="2"
                     t-on-input="onGrantReason"
                     placeholder="It goes in the history and cannot be deleted."
                     t-esc="state.grantReason"/>
@@ -1687,8 +1663,8 @@
         <div class="pbva-modal-f">
           <button class="pbim-btn ghost" t-on-click="closeGrant">Cancel</button>
           <button class="pbim-btn primary" t-on-click="confirmGrant"
-                  t-att-disabled="state.busy or (state.granting.menu and (!state.grantTarget.id or !state.grantReason.trim())) or (state.granting.person and state.granting.copyMode and (!state.granting.copySource or !state.granting.copyRoles.length)) or (state.granting.person and !state.granting.copyMode and !state.granting.selectedIds.length) or (!state.granting.person and !state.granting.profile)"
-                  t-esc="state.granting.menu ? 'Give access' : state.granting.mode === 'remove' ? 'Take it away' : (state.granting.copyMode ? 'Copy roles' : (state.granting.person ? 'Give selected roles' : 'Give it to them'))"/>
+                  t-att-disabled="state.busy or (state.granting.person and state.granting.copyMode and (!state.granting.copySource or !state.granting.copyRoles.length)) or (state.granting.person and !state.granting.copyMode and !state.granting.selectedIds.length) or (!state.granting.person and !state.granting.profile)"
+                  t-esc="state.granting.mode === 'remove' ? 'Take it away' : (state.granting.copyMode ? 'Copy roles' : (state.granting.person ? 'Give selected roles' : 'Give it to them'))"/>
         </div>
       </div>
       </div>

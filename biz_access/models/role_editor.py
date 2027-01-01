@@ -52,7 +52,7 @@ class RoleEditor(models.AbstractModel):
                 'pb_access_baseline': sorted(base),
                 'pb_access_projected': sorted(set(user.pb_access_projected or []) | transferred),
             })
-        vals = {'active': True, 'reason': reason, 'origin': origin, 'last_day': False}
+        vals = {'active': True, 'reason': reason, 'origin': origin}
         if row:
             row.write(vals)
         else:
