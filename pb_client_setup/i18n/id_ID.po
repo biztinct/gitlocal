@@ -32815,8 +32815,8 @@ msgstr "Catatan · Selesai"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.xml:0
-msgid "No total deductions column in this file"
-msgstr "Tidak ada kolom total potongan di file ini"
+msgid "Not in this file"
+msgstr "Tidak ada di file ini"
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -34076,6 +34076,12 @@ msgstr "Persentase"
 #: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Signed off again. The pay scheme did not need to change."
 msgstr "Sudah disetujui lagi. Skema gaji tidak perlu diubah."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Signed off again. We saved a new draft pay scheme. The older one is still there."
+msgstr "Sudah disetujui lagi. Kami menyimpan draf skema gaji baru. Draf lama masih ada."
 
 #. module: pb_client_setup
 #. odoo-javascript
