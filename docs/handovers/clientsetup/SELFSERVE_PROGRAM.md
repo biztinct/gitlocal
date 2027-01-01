@@ -159,7 +159,7 @@ newest-first; holiday timesheet lines are system-owned; an unchecked filled answ
    administrator's screens were not checked at 390 px.
 8. Until stage 2 the second band ("Usual choice ready") shows under "Your answers".
 
-## 8. Stage 2 — built and checked (2 January 2027)
+## 8. Stage 2 — built, checked, RELEASED (2 January 2027, 3:49 am Sydney)
 
 Built by Codex (gpt-6.3-astra, high; the same session for the whole stage, ten send-backs),
 checked by seven independent Claude reviews (Opus; five of them security reviews of "client
@@ -207,3 +207,21 @@ smallest amount when the opened question is only just out of sight.
 6. Stage 3 (pay from the client's files): the reader and number matcher exist in their own
    worktree (139 tests, four stress tests); `SELFSERVE_S3_ADDENDUM_1.md` adds the "Check what we
    read" step and the person match. Stage 4: `SELFSERVE_S4_FACTS.md`, `SELFSERVE_S4_HANDOVER.md`.
+
+### 8.x Release record (2 January 2027)
+
+- Server clone check 03:37–03:46 Sydney (clone of p0clone at `8e008aeda`, removed by hand after the
+  check; the clean-up tool's register/finish steps refused it again, deploy note written): upgrade
+  zero errors, 122 tests passed there, `web.assets_backend` and `pb_client_setup.assets_welcome`
+  build with no style error. (`pb_client_setup.assets_editor` reports an undefined `$zindex-modal`
+  when its CSS is built; the page loads that bundle with `t-css="false"`, so the CSS is never
+  built for a user. Unchanged by stage 2.)
+- Released 03:46–03:49 Sydney, risky tier, `pbrel-20270101-164640-93370` at `cf09dd45a`, RESULT OK
+  on six databases, 156 s down, 172 s total. Versions `pb_client_setup` 19.0.20.0.12 (six),
+  `pb_tenants` 19.0.2.5.7 (payobook).
+- `pb_client_setup.client_apply` is set on no database. Stage 2b (the switched-on design) is
+  `SELFSERVE_S2_SENDBACK_11.md`; it needs a sixth security review and the owner's yes before the
+  parameter is set anywhere.
+- Stage 3 continues on branch `selfserve-s3b` (worktree `selfserve-s2`), which starts from the
+  released stage 2 code plus the stand-alone pay-file reader (`ac11ec642`).
+
