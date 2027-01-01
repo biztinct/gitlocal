@@ -1,5 +1,6 @@
 /** @odoo-module **/
 import { Component, onWillDestroy, onWillStart, useRef, useState } from "@odoo/owl";
+import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
@@ -13,9 +14,13 @@ export class PayReview extends Component {
     setup() {
         this.orm = useService("orm");
         this.icon = gsIcon;
+        this.dialog = useService("dialog");
+        this.action = useService("action");
+        this.steps = [_t("Files"), _t("Columns"), _t("Draft pay scheme"), _t("Check against your files"), _t("Sign-off")];
+        this.reasons = [_t("Not an employee"), _t("Left the company"), _t("A total or note row"), _t("Other")];
         this.top = useRef("top");
         this.state = useState({data: null, busy: false, error: "", dirty: false, edit: {},
-            picker: null, notes: {}, trial: null, search: "", query: "", limits: {}, notice: ""});
+            step: 0, leaving: null, reason: "", extra: "", bulk: {}, exclusions: {}, picker: null, notes: {}, trial: null, search: "", query: "", limits: {}, notice: ""});
         this.labels = {
             include: n => _t("Row %s — This is a person", n),
             exclude: n => _t("Row %s — Not a person", n),
@@ -30,11 +35,11 @@ export class PayReview extends Component {
             decimal: c => _t("Column %s — Decimal mark", c),
         };
         this.status = {
-            converted: _t("Rule found"), waiting: _t("Rule found · needs your OK"), accepted: _t("Accepted suggestion"),
+            converted: _t("We found the rule"), waiting: _t("We found a possible rule"), accepted: _t("You agreed"),
             needs: _t("We could not work out the rule"), detail: _t("About the person (name, department…)"), left: _t("Left out"),
         };
         this.payRoles = {
-            earning: _t("Adds to pay"), deduction: _t("Taken from pay"), employer_cost: _t("Employer cost"),
+            earning: _t("Adds to pay"), deduction: _t("Taken from pay"), employer_cost: _t("Paid by the employer"),
             net: _t("Net pay"), info: _t("Information only"),
         };
         this.total = _t("Total");
@@ -55,6 +60,21 @@ export class PayReview extends Component {
 
     get available() {
         return this.reading.columns.filter(c => c.use !== "private" && !c.source_sheet);
+    }
+
+    get columnRules() {
+        const page = this.state.data;
+        return Object.fromEntries((page?.draft?.items || []).flatMap(entry => {
+            const col = entry.sources?.[page.month];
+            return col ? [[col, entry]] : [];
+        }));
+    }
+
+    showRule(key) {
+        this.state.step = 2;
+        const el = this.top.el.closest("main").querySelector("#pay-rule-" + key);
+        el?.focus();
+        el?.scrollIntoView({block:"start"});
     }
 
     get pairs() {
@@ -115,6 +135,7 @@ export class PayReview extends Component {
 
     pick(p) {
         this.state.query = "";
+        this.state.leaving = null;
         this.state.picker = p.row;
     }
 
@@ -150,6 +171,7 @@ export class PayReview extends Component {
         this.state.names = [r?.names || ""].flat().join(", ");
         this.state.dirty = false;
         this.state.picker = null;
+        this.state.leaving = null;
         this.state.error = "";
     }
 
@@ -171,8 +193,55 @@ export class PayReview extends Component {
             action === "read" ? _t("Read again?") : _t("Continue?")].join("\n") : "";
     }
 
-    undo() {
-        if (window.confirm(_t("Undo your unsaved changes?"))) this.reset();
+    ask(body, confirmLabel = _t("Continue")) {
+        return new Promise(resolve => this.dialog.add(ConfirmationDialog, {
+            body, confirmLabel, confirm: () => resolve(true), cancel: () => resolve(false),
+        }, {onClose: () => resolve(false)}));
+    }
+
+    async undo() {
+        if (await this.ask(_t("Undo your unsaved changes?"))) this.reset();
+    }
+
+    go(step) {
+        const el = this.top.el?.closest("main").querySelector("#pay-step-" + step);
+        if (el) {
+            this.state.step = step;
+            el.focus();
+            el.scrollIntoView({block: "start"});
+        }
+    }
+
+    get progress() {
+        const months = this.state.data?.replay?.months || [];
+        return months.reduce((a, m) => ({checked: a.checked + m.checked, total: a.total + m.total}),
+            {checked: 0, total: 0});
+    }
+
+    rule(entry) {
+        if (entry.constant != null) return _t("%s for everyone", this.amount(entry.constant));
+        if (entry.periods?.length > 1) {
+            return entry.periods.map((p, index) => {
+                if (index) return _t("%s from %s", p.words, this.month(p.month));
+                const [y,m] = entry.periods[1].month.split("-").map(Number);
+                return _t("%s until %s", p.words, this.month((m === 1 ? y-1 : y) + "-" + (m === 1 ? 12 : m-1)));
+            }).join(", ");
+        }
+        return entry.words;
+    }
+
+    async sign() {
+        const data = this.state.data;
+        const again = !!data.draft.signed;
+        const label = again ? _t("Sign off again") : _t("Sign off this pay scheme");
+        if (await this.ask(_t("We will save one new draft pay scheme with the latest rates. We will leave earlier schemes, people and pay runs alone. Your team decides when to switch it on."), label)) {
+            await this.load(again ? "sign_again" : "sign", {token:data.draft.token, run:data.replay.id});
+        }
+    }
+
+    openScheme() {
+        return this.action.doAction({type:"ir.actions.client", tag:"pb_formula_studio",
+            params:{config_id:this.state.data.draft.signed.id, open_settings:1}});
     }
 
     async replay(action, params = {}) {
@@ -184,6 +253,7 @@ export class PayReview extends Component {
         let offset = params.offset || 0;
         let matched = 0;
         let failed = false;
+        let stalled = 0;
         try {
             while (!this.closed) {
                 const data = s.data;
@@ -194,17 +264,27 @@ export class PayReview extends Component {
                 if (this.closed) return;
                 data.draft = response.draft;
                 const r = response.replay;
+                if (r.lost) {
+                    if (!await this.ask(_t("We cannot keep %s notes because the person, month or file amounts changed. Remove these notes and check again?", r.lost))) break;
+                    params = {run:r.id, discard:r.lost};
+                    continue;
+                }
                 if (action === "try_fix") {
                     const t = r.trial;
                     matched += t.matched;
                     failed ||= t.failed;
+                    stalled = t.next === offset ? stalled + 1 : 0;
+                    if (stalled > 1) throw new Error();
                     offset = t.next;
                     s.trial = {id: params.cause, matched, failed, checked: offset, total: t.total};
                     if (offset >= t.total) break;
                 } else {
+                    const previous = this.progress.checked;
                     data.replay = r;
+                    stalled = !r.done && !r.grouping && previous === this.progress.checked ? stalled + 1 : 0;
+                    if (stalled > 1) throw new Error();
                     if (r.restarted) s.notice = _t("The draft changed. We started the check again.");
-                    if (action === "use_fix") {
+                    if (action === "use_fix" || ["restore", "exclude", "recheck"].includes(action) && !r.done) {
                         action = "replay";
                         params = {};
                         offset = 0;
@@ -220,15 +300,22 @@ export class PayReview extends Component {
     }
 
     leave(row) {
-        const note = window.prompt(_t("Why should we leave this row out?"));
-        if (note?.trim()) return this.load("match", {decisions: {[row]: 0}, note});
+        this.state.picker = null;
+        this.state.leaving = row;
+        this.state.reason = this.reasons[0];
+        this.state.extra = "";
+    }
+
+    saveLeave(row) {
+        const note = this.state.reason === this.reasons[3] ? this.state.extra.trim() : this.state.reason;
+        if (note) return this.load("match", {decisions:{[row]:0}, note});
     }
 
     async load(action, params = {}) {
         const s = this.state;
         if (s.busy) return;
         const warning = this.willClear(action, params);
-        if (warning && !window.confirm(warning)) return;
+        if (warning && !await this.ask(warning)) return;
         s.busy = true;
         s.error = s.notice = "";
         s.trial = null;
@@ -246,6 +333,9 @@ export class PayReview extends Component {
             s.error = error.data?.message || _t("We could not open the file. Try again.");
         } finally {
             s.busy = false;
+            if (!s.error && s.data?.replay?.id && !s.data.replay.done && !s.data.replay.stale) {
+                this.replay("replay");
+            }
             if (s.error || ["open", "sheet", "read"].includes(action)) this.top.el?.focus();
         }
     }

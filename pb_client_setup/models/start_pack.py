@@ -77,6 +77,14 @@ class SetupUpload(models.Model):
         reading = self.env['pb.cs.pay.read'].sudo().search([('upload_id', '=', self.id)])
         return bool(reading.confirmed_by or reading.decisions)
 
+    def _pay_note_count(self):
+        self.ensure_one()
+        run = self.env['pb.cs.pay.replay'].sudo().search([('plan_id', '=', self.plan_id.id)])
+        if not run or not any(v[0] == self.id for v in run.draft_id.sources or []):
+            return 0
+        return sum(len(l.notes or {}) or 1 for l in run.line_ids.filtered('note')) + sum(
+            len(v['notes']) for v in (run.carried or {}).values())
+
     def _in_pay_draft(self):
         self.ensure_one()
         drafts = self.env['pb.cs.pay.draft'].sudo().search([('plan_id', '=', self.plan_id.id)])
@@ -93,6 +101,9 @@ class SetupUpload(models.Model):
                 if plan.pay_draft_id and plan.pay_draft_id in removed:
                     plan.pay_draft_id = (drafts - removed).filtered(lambda d: d.plan_id == plan).sorted('id')[-1:]
             removed.unlink()
+            for plan in uploads.plan_id:
+                for upload in uploads.filtered(lambda u: u.plan_id == plan):
+                    withdraw_answers(plan, upload, unchecked_only=True)
             uploads.env['pb.cs.pay.read'].search([('upload_id', 'in', uploads.ids)]).unlink()
 
     def unlink(self):
@@ -355,6 +366,7 @@ class StartPack(models.Model):
             upload._drop_readings()
             upload.write(dict(attachment_id=False, state='removed', current=False, revision=revision + 1))
             original.unlink()
+            plan._fill_pay()
             return True
         if upload.kind != 'people' or action not in ('confirm', 'undo'):
             raise UserError(self.env._('Choose a people file.'))
@@ -498,6 +510,7 @@ class StartPack(models.Model):
         questions = assigned.filtered(lambda q: q.id not in later).sorted(lambda q: q._answer_order())
         basics = questions.filtered(lambda q: q.fill_source == 'basics')
         answers = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
+        pay_fills = answers.filtered(lambda a: a.fill_upload_id.kind == 'pay').question_id
         answered = answers.filtered(lambda a: a.state == 'answered' and not a._start_unchecked()).question_id
         paths = routes(questions)
         pending_table = bool(paths) and not plan._routes_done(paths, {a.question_id.id: a for a in answers})
@@ -551,7 +564,7 @@ class StartPack(models.Model):
             kinds={key: counts[model] for key, model in MODELS.items()},
             handbooks=plan.env['pb.cs.source'].search_count(plan._library(person) + [('kind', '=', 'files')]),
             filled=len(answers.filtered(lambda a: a.fill_upload_id and not a._start_withdrawn()
-                                        and a.question_id._answer_band()[0] == 'files')),
-            fillable=len(assigned.filtered(lambda q: q._answer_band()[0] == 'files')),
+                                        and (a.question_id in pay_fills or a.question_id._answer_band()[0] == 'files'))),
+            fillable=len(assigned.filtered(lambda q: q._answer_band()[0] == 'files') | pay_fills),
             needed=len((questions - answered - paths).filtered(lambda q: q.band != 'later')) + int(pending_table),
             optional=len(questions.filtered(lambda q: q.band == 'later')))

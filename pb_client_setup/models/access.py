@@ -464,6 +464,7 @@ class Routing(models.AbstractModel):
         if path == '/client-setup/answers/apply' and method == 'POST':
             return
         if path in ('/client-setup/start', '/client-setup/start/template', '/client-setup/start/file',
+                    '/client-setup/pay',
                     '/client-setup/start/upload', '/client-setup/start/check',
                     '/client-setup/follow-up', '/client-setup/answers', '/client-setup/answers/save', '/client-setup/answers/file',
                     '/client-setup/answers/departments', '/client-setup/answers/pass',

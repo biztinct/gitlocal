@@ -20,7 +20,19 @@ def source_values(account, month, person):
             if i['kind'] != 'fixed' and i['sources'].get(month) in cells}
 
 
-def compare(account, month, row, expected, results, errors, comparison):
+def tolerance(item, comparison, rounding):
+    kind = item.get('number_format', 'currency')
+    if kind == 'hours':
+        kind = 'percentage'
+    limit = comparison.default_tolerance(kind)
+    return min(limit, rounding) if kind == 'currency' else limit
+
+
+def compare(account, month, row, expected, results, errors, comparison, local,
+            signed_rule, rounding=1):
+    """local contains rule results on the file's own inputs, by column key.
+    Keep actual results for the payroll totals and isolated results for diagnosis.
+    """
     rules = columns(account)
     letters = {i['letter']: k for k,i in rules.items()}
     deps = {k:{letters[d] for d in i['deps']} for k,i in rules.items()}
@@ -47,24 +59,41 @@ def compare(account, month, row, expected, results, errors, comparison):
             parts = {own}
         groups[total] = parts
         deps[total] = parts
-        vals = [amounts.get(k, 0) for k in parts]
-        amounts[total] = sum(map(abs, vals)) if total == 'deductions' else sum(vals)
-    net = next((k for k,i in rules.items() if i['role'] == 'net' and
-                i['column_type'] != 'input' and month in i['sources']), None)
-    deps['net'] = {net} if net else {'gross', 'deductions'}
-    amounts['net'] = amounts.get(net, 0) if net else amounts['gross'] - amounts['deductions']
+    gross, _, net = (roles.get(k) for k in TOTALS)
+    net_rule = next((k for k,i in rules.items() if i['role'] == 'net' and
+                    i['column_type'] != 'input' and month in i['sources']), None)
+    deps['net'] = {net_rule} if net_rule else {'gross', 'deductions'}
+    parts = groups['deductions']
+    file_parts = [expected.get(k, 0) for k in parts]
+    signed = signed_rule(expected.get(gross, 0), expected.get(net, 0),
+                         sum(file_parts), sum(map(abs, file_parts)), bool(parts),
+                         gross in expected, net in expected)
+
+    def deductions(values):
+        vals = [values.get(k, 0) for k in parts]
+        return sum(vals) if signed else sum(map(abs, vals))
+
+    amounts['gross'] = sum(amounts.get(k, 0) for k in groups['gross'])
+    amounts['deductions'] = deductions(amounts)
+    amounts['net'] = amounts.get(net_rule, 0) if net_rule else amounts['gross'] - amounts['deductions']
     for name in TOTALS:
         key = roles.get(name)
         if key in expected:
-            wanted[name] = abs(expected[key]) if name == 'deductions' else expected[key]
+            wanted[name] = abs(expected[key]) if name == 'deductions' and not signed else expected[key]
         elif key:
             failures.add(key)
-        elif name == 'deductions' and groups[name] and groups[name] <= expected.keys():
-            wanted[name] = sum(abs(expected[k]) for k in groups[name])
-        elif name == 'deductions' and roles.get('gross') in expected and roles.get('net') in expected:
-            wanted[name] = expected[roles['gross']] - expected[roles['net']]
-        # Never manufacture a missing file gross or net from the same
-        # arithmetic used on the rebuilt side. Leave that check open.
+        elif name == 'deductions' and parts and parts <= expected.keys():
+            wanted[name] = deductions(expected)
+        elif name == 'deductions' and gross in expected and net in expected:
+            wanted[name] = expected[gross] - expected[net]
+    # A total backed by one calculated column already has a check on that
+    # column. Other totals must reconcile independently with the file parts.
+    file_inputs = dict(amounts, **expected)
+    isolated = dict(amounts, **local)
+    isolated['gross'] = sum(file_inputs[k] for k in groups['gross'] if k in file_inputs)
+    isolated['deductions'] = deductions(file_inputs)
+    isolated['net'] = (file_inputs.get(net_rule, 0) if net_rule else
+                       wanted.get('gross', isolated['gross']) - wanted.get('deductions', isolated['deductions']))
     blocked = set(failures)
     while True:
         more = {k for k, inputs in deps.items() if inputs & blocked} - blocked
@@ -72,35 +101,32 @@ def compare(account, month, row, expected, results, errors, comparison):
             break
         blocked.update(more)
     pairs = {k:[v, amounts[k]] for k,v in wanted.items() if k not in blocked}
-    tol = comparison.default_tolerance('currency')
-    diffs = {d['code'] for d in comparison.compare_values(
-        {k:v[0] for k,v in pairs.items()}, amounts, {'*':tol})}
-    # A difference can cross intermediate columns that happen to round to
-    # the right value. Fold the whole dependency chain, not just one hop.
-    downstream = set()
-    while True:
-        more = {k for k, inputs in deps.items() if inputs & (diffs | downstream)} - downstream
-        if not more:
-            break
-        downstream.update(more)
-    roots = sorted(diffs - downstream)
+    limits = {k:tolerance(rules.get(k, {}), comparison, rounding) for k in pairs}
+    targets = {k:v[0] for k,v in pairs.items()}
+    diffs = comparison.compare_values(targets, amounts, limits)
+    roots = {d['code'] for d in comparison.compare_values(targets, isolated, limits)}
+    # A missing upstream check must never leave an unexplained difference
+    # with no way for the reviewer to inspect it.
+    if diffs and not roots:
+        roots.update(d['code'] for d in diffs)
+    # Do not require two notes for one total that is also a formula column.
+    for name, key in roles.items():
+        if name in roots and key in roots and isolated[name] == isolated[key] and targets[name] == targets[key]:
+            roots.remove(name)
     complete = set(TOTALS) <= pairs.keys()
-    return dict(pairs=pairs, roots=roots, errors=sorted(failures),
-                matched=complete and not (diffs or failures), complete=complete)
+    return dict(pairs=pairs, isolated={k:[a, isolated[k]] for k,a in targets.items()
+                                       if isolated[k] != amounts[k]}, roots=sorted(roots),
+                errors=sorted(failures), matched=complete and not (roots or diffs or failures), complete=complete)
 
 
 def checklist(rows, months, unreviewed, errors, complete):
-    people, matches, exceptions = set(), set(), set()
-    for person, state, noted in rows:
-        people.add(person)
-        if state == 'match':
-            matches.add(person)
-        if state == 'exception' and noted:
-            exceptions.add(person)
-    left = people - matches - exceptions
-    return dict(people=len(people), matched=len(matches), exceptions=len(exceptions - matches),
-                left=len(left), unreviewed=unreviewed, rules_ok=not errors, totals_ok=complete,
-                months=months, ready=bool(months and people and complete and not (errors or left or unreviewed)))
+    matches = sum(state == 'match' for _,state,_ in rows)
+    exceptions = sum(state == 'exception' and bool(note) for _,state,note in rows)
+    left = [p for p,s,n in rows if s != 'match' and not (s == 'exception' and n)]
+    return dict(people=len(rows), matched=matches, exceptions=exceptions,
+                left=len(left), leftPeople=len(set(left)), unreviewed=unreviewed,
+                rules_ok=not errors, totals_ok=complete, months=months,
+                ready=bool(months and rows and complete and not (errors or left or unreviewed)))
 
 
 def fixes(item, lines, fit, scheme, account):
@@ -110,13 +136,14 @@ def fixes(item, lines, fit, scheme, account):
     if not expr or item.get('bands'):
         return None
     pairs = [line['pairs'][key] for line in lines if key in line['pairs']]
-    gaps = [b-a for a,b in pairs if abs(b-a) > fit._default_tolerance('currency')]
+    limit = item.get('tolerance', fit._default_tolerance('currency'))
+    gaps = [b-a for a,b in pairs if abs(b-a) > limit]
     if not gaps:
         return None
-    if max(map(abs, gaps)) < 1000 and max(sum(v>0 for v in gaps), sum(v<0 for v in gaps)) >= .75*len(gaps):
+    if max(map(abs, gaps)) < 1000:
         for digits in (2, 0, -1, -2, -3):
             for mode, fn in (('nearest','ROUND'), ('up','ROUNDUP'), ('down','ROUNDDOWN')):
-                if all(abs(fit._ROUND[mode](b, digits)-a) <= 1 for a,b in pairs):
+                if all(abs(fit._ROUND[mode](b, digits)-a) <= limit for a,b in pairs):
                     return dict(kind='round', mode=mode, unit=10**-digits,
                                 formula='=%s(%s,%s)' % (fn, expr[1:], digits), deps=item['deps'])
     letters = {k:i['letter'] for k,i in columns(account).items()}
@@ -126,7 +153,7 @@ def fixes(item, lines, fit, scheme, account):
     rows = [dict(values=l['source'], month=l['month'], person=l['employee']) for l in lines if key in l['source']]
     answer = fit.suggest_rule(rows, key, columns=drivers, seconds=.4).get('suggestion')
     if answer and answer['kind'] in ('cap', 'floor'):
-        flags = list(fit.matching_rows(answer, rows, key))
+        flags = list(fit.matching_rows(answer, rows, key, limit=limit))
         if all(flags) and scheme._evidence(rows, flags):
             return dict(kind='limit', formula=scheme.suggestion_formula(answer, letters),
                         deps=[letters[k] for k in answer['columns']])
@@ -139,10 +166,11 @@ def causes(key, lines, account, fit, scheme):
     regular = []
     for line in lines:
         typed = line['row'] in item.get('typed_rows', {}).get(line['month'], ())
-        if not typed and not line['partial']:
+        different = line['row'] in item.get('different_rows', {}).get(line['month'], ())
+        if not typed and not different and not line['partial']:
             regular.append(line)
         if key in line['roots']:
-            buckets['typed' if typed else 'partial' if line['partial'] else 'unknown'].append(line)
+            buckets['typed' if typed else 'different' if different else 'partial' if line['partial'] else 'unknown'].append(line)
     for kind, members in buckets.items():
         fix = fixes(item, regular, fit, scheme, account) if kind == 'unknown' and item else None
         def size(line):
@@ -155,4 +183,5 @@ def causes(key, lines, account, fit, scheme):
         yield dict(component=key, kind=fix['kind'] if fix else kind, fix=fix,
                    members=[l['id'] for l in sorted(members, key=size, reverse=True)],
                    people=len({l['employee'] for l in members}), months=sorted({l['month'] for l in members}),
+                   gap_range=[min(map(size, members)), max(map(size, members))] if len({l['employee'] for l in members}) > 1 else [],
                    typical=median(map(size, members)) if len({l['employee'] for l in members}) > 1 else None)

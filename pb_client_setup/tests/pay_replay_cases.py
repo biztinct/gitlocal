@@ -1,6 +1,16 @@
 """Invented checks of the plain comparison and grouping code."""
 from pathlib import Path
 import unittest
+import ast
+import re
+
+
+# The product helper is pure, but the rest of its module loads the server.
+money = Path(__file__).resolve().parents[2] / 'pb_payruns/models/payslip_money.py'
+fn = next(n for n in ast.parse(money.read_text()).body if isinstance(n, ast.FunctionDef)
+          and n.name == 'uses_signed_deductions')
+exec(compile(ast.Module([fn], []), str(money), 'exec'))
+
 from pay_scheme_cases import source, scheme, build_component_code, load, pay_fit
 from sample_engine.formula_engine import comparison
 
@@ -24,7 +34,9 @@ class ReplayCases(unittest.TestCase):
         for label, amount in [('Tax',gap), ('Taken',gap), ('Net pay',-gap)]:
             engine[self.items[self.labels[label]]['code']] += amount
         result = check.compare(self.items, month, p['row'], saved, engine,
-                               [self.labels['Tax']] if error else [], comparison)
+                               [self.labels['Tax']] if error else [], comparison,
+                               {self.labels[label]:saved[self.labels[label]] for label in ('Taken','Net pay')},
+                               uses_signed_deductions)
         return dict(result, id=index, employee=index, row=p['row'], partial=False, month=month, source=saved)
 
     def test_sample_month_and_engine_tolerance(self):
@@ -84,12 +96,76 @@ class ReplayCases(unittest.TestCase):
         self.assertEqual(cause['kind'], 'limit')
         self.assertIn('MIN(', cause['fix']['formula'])
 
-    def test_checklist_at_least_one_month_and_every_gate(self):
+    def test_checklist_every_person_month_and_every_gate(self):
         rows = [(1,'match',False),(1,'differs',False),(2,'exception',True)]
+        wrong = check.checklist(rows,2,0,[],True)
+        self.assertFalse(wrong['ready'])
+        self.assertEqual(wrong['left'],1)
+        rows[1] = (1,'match',False)
         good = check.checklist(rows,2,0,[],True)
         self.assertTrue(good['ready'])
-        self.assertEqual((good['people'],good['matched'],good['exceptions']), (2,1,1))
+        self.assertEqual((good['people'],good['matched'],good['exceptions']), (3,2,1))
         for args in [(rows,0,0,[],True),(rows,1,1,[],True),(rows,1,0,['A'],True),
                      (rows,1,0,[],False),(rows+[(3,'exception',False)],1,0,[],True),
                      (rows+[(3,'differs',False)],1,0,[],True),([],1,0,[],True)]:
             self.assertFalse(check.checklist(*args)['ready'])
+
+    def test_mixed_rounding_and_outliers(self):
+        key = self.labels['Tax']
+        for count in (12,40):
+            for unit in (10,100,1000):
+                lines = [self.line(i%12, 3) for i in range(count)]
+                for i,l in enumerate(lines):
+                    l.update(employee=i,row=i+2)
+                    l['pairs'][key] = [unit*(i+1), unit*(i+1)+(-1)**i*.3*unit]
+                self.items[key]['different_rows'] = {lines[0]['month']:[2]}
+                self.items[key]['typed_rows'] = {lines[0]['month']:[3]}
+                for l in lines[:2]:
+                    l['pairs'][key] = [1,10530]
+                separate, typed, regular = check.causes(key,lines,self.items,pay_fit,scheme)
+                self.assertEqual((separate['kind'],typed['kind']),('different','typed'))
+                self.assertEqual(regular['fix']['unit'],unit)
+                self.assertEqual(regular['fix']['mode'],'nearest')
+
+    def test_refund_and_independent_net(self):
+        keys = self.labels
+        def compare(tax,net,own_net):
+            target = self.line()['source']
+            target.update({keys['Gross pay']:400,keys['Tax']:-50,keys['Taken']:-50,keys['Net pay']:450})
+            for k,i in self.items.items():
+                if i['role']=='deduction' and k != keys['Tax']:
+                    target[k]=0
+            actual = {self.items[k]['code']:v for k,v in target.items()}
+            for label,value in [('Tax',tax),('Taken',tax),('Net pay',net)]:
+                actual[self.items[keys[label]]['code']] = value
+            return check.compare(self.items,self.file['month'],2,target,actual,[],comparison,
+                {keys['Taken']:-50,keys['Net pay']:own_net},uses_signed_deductions)
+        self.assertTrue(compare(-50,450,450)['matched'])
+        self.assertEqual(set(compare(20150,859250,879450)['roots']),{keys['Tax'],keys['Net pay']})
+
+    def test_tolerances(self):
+        for fmt,limit in [('currency',.01),('integer',0),('hours',.0001),('percentage',.0001)]:
+            self.assertEqual(check.tolerance({'number_format':fmt},comparison,.01),limit)
+
+    def test_styles_keep_css_units_away_from_sass_math(self):
+        css = (Path(__file__).resolve().parents[1]/'static/src/setup.scss').read_text()
+        css = re.sub(r'unquote\("[^"]*"\)', '', css)
+        self.assertNotRegex(css,r'(?<![\w-])(?:min|max|clamp)\(')
+
+    def test_a_cent_currency_and_a_percentage_never_use_a_whole_unit(self):
+        month = self.file['month']
+        source = self.line()['source']
+        key = self.labels['Tax']
+        expected = {self.items[k]['code']:v for k,v in source.items()}
+        for kind, gap in [('currency',.95),('percentage',.001),('hours',.01),('integer',.001)]:
+            self.items[key]['number_format'] = kind
+            values = dict(expected)
+            values[self.items[key]['code']] += gap
+            result = check.compare(self.items,month,2,source,values,[],comparison,{},uses_signed_deductions,.01)
+            self.assertFalse(result['matched'])
+            self.assertEqual(result['roots'],[key])
+
+    def test_tighter_limit_for_a_proposed_fix(self):
+        answer = dict(kind='rate', columns=['basic'], rate=.1)
+        rows = [dict(values={'basic':20000,'tax':2000.95})]
+        self.assertEqual(list(pay_fit.matching_rows(answer, rows, 'tax',limit=.01)), [False])

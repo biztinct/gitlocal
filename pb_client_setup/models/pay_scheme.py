@@ -22,7 +22,20 @@ def normal(label):
 
 def number(value):
     decimal = Decimal(str(value))
-    return str(int(decimal)) if decimal == decimal.to_integral() else format(decimal, 'f')
+    return str(int(decimal)) if decimal == decimal.to_integral() else format(decimal, 'f').rstrip('0')
+
+
+def value_kind(col):
+    label = normal(col['label'])
+    if col.get('number_format') in ('hours', 'integer', 'percentage'):
+        return col['number_format']
+    if '%' in label or re.search(r'\b(rate|percent|percentage|tỷ lệ|persen|tarif)\b', label):
+        return 'percentage'
+    if re.search(r'\b(hours?|giờ|jam|days?|ngày|hari)\b', label):
+        return 'hours'
+    if re.search(r'\b(count|headcount|số lượng|jumlah)\b', label):
+        return 'integer'
+    return 'currency'
 
 
 def heading_role(label, total=None):
@@ -67,7 +80,7 @@ def align(sources):
                 state = {'pay': 'converted', 'detail': 'detail'}.get(use, 'left')
                 items[key] = dict(key=key, label=c['label'], state=state, kind=kind, month=month,
                                   sources={}, typed_rows={}, different_rows={}, role=heading_role(c['label'], totals.get(col)),
-                                  total=totals.get(col), changed=[], detail=False)
+                                  number_format=value_kind(c), total=totals.get(col), changed=[], detail=False)
             item = items[key]
             item['sources'][month] = col
             if use == 'pay':
@@ -274,9 +287,10 @@ def prepare(sources, start, code_builder, fixed_name, check_time=lambda: None):
                     k = 'f' + str(len(fixed_keys) + 1)
                     fixed_keys[address] = k
                     items[k] = dict(key=k, label=label, address=cell['cell'], external=bool(cell.get('sheet')), state='converted',
-                                    kind='fixed', value=cell['value'], month=src['month'], sources={},
+                                    kind='fixed', monthly={}, value=cell['value'], month=src['month'], sources={},
                                     typed_rows={}, role='info', changed=[], detail=False)
                 fixed = items[fixed_keys[address]]
+                fixed['monthly'][src['month']] = cell['value']
                 fixed['sources'][src['month']] = token
                 if fixed['value'] != cell['value'] and src['month'] not in fixed['changed']:
                     fixed['changed'].append(src['month'])
@@ -445,11 +459,11 @@ def suggest(items, rows, fit, deadline=None):
             item.update(state='waiting', suggestion=dict(proposal, **evidence))
 
 
-def rule_words(item, account, tr):
+def rule_words(item, account, tr, display=number):
     """Render only checked expressions. Never substitute names into executable code."""
     letters = {i['letter']: i for i in account.values() if 'letter' in i}
     if 'value' in item:
-        return number(item['value'])
+        return display(item['value'])
     if not item.get('formula'):
         return ''
     if item.get('bands'):
@@ -478,7 +492,7 @@ def rule_words(item, account, tr):
                     how = {'ROUND': tr('rounded to'), 'ROUNDUP': tr('rounded up to'),
                            'ROUNDDOWN': tr('rounded down to')}[f]
                     unit = tr('whole numbers') if digits == '0' else (
-                        number(10 ** -int(digits)) if re.fullmatch(r'-?\d', digits) else tr('%s decimal places') % digits)
+                        display(10 ** -int(digits)) if re.fullmatch(r'-?\d', digits) else tr('%s decimal places') % digits)
                     parts.append('%s, %s %s' % (a[0], how, unit))
                 elif f == 'IF' and len(a) == 3:
                     parts.append(tr('If %s, use %s, otherwise use %s') % tuple(a))
@@ -502,8 +516,8 @@ def rule_words(item, account, tr):
             for rate, base in ((left, right), (right, left)):
                 raw = rate.strip('()')
                 if re.fullmatch(r'(?:0?\.\d+|\d+(?:\.\d+)?%)', raw):
-                    percent = raw if raw.endswith('%') else number(Decimal(raw)*100)+'%'
+                    percent = display(Decimal(raw[:-1]) if raw.endswith('%') else Decimal(raw)*100)+'%'
                     return tr('%s of %s') % (percent, base)
-        return result
+        return re.sub(r'(?<![\w.])\d+(?:\.\d+)?(?![\w.])', lambda m: display(m[0]), result)
     except (KeyError, IndexError, ValueError, RecursionError):
         return tr('Check this rule with the formula team.')

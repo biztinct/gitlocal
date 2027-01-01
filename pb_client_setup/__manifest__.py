@@ -4,7 +4,7 @@
     'version': '19.0.21.0.0',
     'license': 'LGPL-3',
     'depends': ['pb_settings', 'pb_guided_studio', 'auth_signup', 'pb_sidebar', 'biz_access', 'pb_doc_studio', 'pb_payroll_ai_insights',
-                'pb_hr_payroll_formula', 'pb_blueprint'],
+                'pb_hr_payroll_formula', 'pb_blueprint', 'pb_payruns', 'pb_import_wizard', 'pb_import_advanced'],
     'data': [
         'security/access.xml',
         'security/ir.model.access.csv',

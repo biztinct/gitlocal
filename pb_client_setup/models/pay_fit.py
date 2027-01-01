@@ -546,12 +546,14 @@ def _confirm(rule, pairs, months, labels, tolerance, end):
     return rule
 
 
-def matching_rows(rule, rows, target):
+def matching_rows(rule, rows, target, *, limit=None):
     """Yield only match flags, using the same tolerance and rounding as _confirm."""
     values = sorted(r["values"][target] for r in rows if target in r["values"])
     if not values:
         return
     tolerance = _tolerance(values, _default_tolerance("currency"))
+    if limit is not None:
+        tolerance = min(limit, tolerance)
     rounding = rule.get("rounding")
     for row in rows:
         expected = row["values"].get(target)
