@@ -32,3 +32,17 @@ release ON for payobook, rize and boustead, OFF elsewhere. Route unchanged: Fabl
 Local tests: 61 Odoo tests (`/pb_payai_reports`), 0 failed; node screen tests pass.
 
 Known limits are kept in the orchestrator's private notes, not in this public repository.
+
+## R7 — "Explain this chart" in the PayAI chat (1 Jan 2027, route Fable + Codex)
+
+| # | Task | Who (model, effort) | Checked by | Result |
+|---|---|---|---|---|
+| 1 | Server side: chart → fact sheet, closed-by-default cleaner for chart text, company record on the chart, answer pairing rules, routing, tests (`reports/insights.py`, `report_planner.explain(chart=True)`, `report_store.rpc_explain_chart`) — kept by the orchestrator: what leaves the site | Fable | gpt-6.3-astra high, read-only, four new agents | Four review rounds. Rounds 1–3 found leaks and wrong pairings; answered by making the rules simpler and stricter (no whole-column figures in several-column tables, dates-only numbers, people words never safe, charts without a company record refused). Round 4: company rules hold, privacy holds bar two small gaps (closed), more pairing cases (closed). Review stopped there by the orchestrator. |
+| 2 | Screen: button and panel under chat charts, typed request, message ids, vi + id wording, tests (R7_EXPLAIN_CHART_SCREEN.md) | Codex gpt-6.2-sol medium | Opus medium (new agent) | One blocker (numeric ids broke "Show again" in the helper drawer), three smaller points |
+| 3 | Round 1 fixes (R7_ROUND1_FIXES.md) | same Codex session | node tests; browser walk | All done |
+| 4 | Browser walk on the local copy with a stand-in AI, 1920 px | Sonnet medium | — | A–J pass: button states, panel, real names on screen and none sent, reload keeps the panel, typed request, drawer and floating chat, no console errors, no brand word. Found: chat rows could swap after a reload (fixed: order by time then id), panel opened below the fold (fixed: scrolls into view). Phone width not checked. |
+| 5 | Server clone check (p0clone copy, no outside AI call) | orchestrator | — | Upgrade 0 errors, versions right, sign-in 200 en/vi, scripts and styles build with the new parts, explain refused cleanly without an AI connection, an employee's name not on the fact sheet. Clone removed. |
+
+Local tests: 66 Odoo tests (`/pb_payai_reports`) 0 failed; 19 node screen tests pass; static tests pass. In the wider run (275 tests with `/pb_payroll_ai_insights` and the chart tests) one older test fails, unrelated to this change: `TestEgressSeams.test_04e` (voice consent wording missing from the catalogue).
+
+Known limits are kept in the orchestrator's private notes, not in this public repository.
