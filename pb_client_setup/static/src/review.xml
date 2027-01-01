@@ -28,7 +28,7 @@
                 <p t-if="file.removed_by">Removed by <t t-esc="file.removed_by"/> · <t t-esc="file.removed_at"/></p>
               </div>
               <button t-if="file.pay_review" class="pbgs-btn pbgs-btn--sm"
-                      t-on-click="() => this.action.doAction('pb_client_setup.action_pay_review', {additionalContext: {pay_upload: file.id}})">Check what we read</button>
+                      t-on-click="() => this.action.doAction('pb_client_setup.action_pay_review', {additionalContext: {pay_upload: file.id}})">Pay from your files</button>
               <button t-if="file.undo" class="pbgs-btn pbgs-btn--sm" t-att-disabled="state.busy"
                       t-on-click="() => this.undoStartFile(file)">Remove what this file created</button>
             </div>

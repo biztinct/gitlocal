@@ -54,7 +54,8 @@ separator for ambiguous text such as 950.000. A column overrides the file.
 Unambiguous grouping and decimal separators are detected from the value.
 number_format "number" forces numeric reading even under a detail heading.
 "hours" also converts signed h:mm text to decimal hours (7:30 becomes 7.5).
-Either format implies use "pay". Currency words or signs of up to four
+"percentage" marks a rate. Numeric cells keep their stored value. Text such as 8% becomes 0.08.
+All three formats imply use "pay". Currency words or signs of up to four
 characters at either end are allowed. Blanks and dashes give no amount. To use a private column as pay, detail, key,
 name or total, set show_private to true on that column as well. This emits
 a warning. False or absent gives a problem if the choice would reveal it.
@@ -82,7 +83,7 @@ net arithmetic differs. total_candidates maps roles to lists of possible
 letters. Duplicate headings need a choice or a unique arithmetic match.
 
 Each column has column, label, hidden and kind. A numeric column may
-also have number_format (percentage, hours or integer) from the sheet. detail/private have identity.
+also have number_format (percentage or hours) from a strict majority of numeric person cells, or an explicit hours or percentage correction. detail/private have identity.
 Private values are omitted. Pay kinds are typed, same (value), formula, mixed,
 text, empty or unchecked on timeout. filled counts occupied person cells.
 Formula metadata includes formula (original Excel, private literals masked),
@@ -345,7 +346,7 @@ def _number(value, decimal=None, fmt=None, *, currency=False):
         duration = re.fullmatch(r"(-?)(\d{1,6}):([0-5]\d)", value.strip())
         if duration:
             return (-1 if duration[1] else 1) * (int(duration[2]) + int(duration[3])/60)
-    s = _clean(value, currency or fmt in ("number", "hours"))
+    s = _clean(value, currency or fmt in ("number", "hours", "percentage"))
     percent = s.endswith("%")
     if percent:
         s = s[:-1]
@@ -418,7 +419,7 @@ class _Sheet:
         self.hidden = set()
         self.hidden_sheet = False
         self.display = {}
-        self.formats = defaultdict(Counter)
+        self.formats = defaultdict(dict)
         self.hidden_rows = set()
         self.merges = []
         self.names = {}
@@ -450,11 +451,9 @@ class _Sheet:
                 self.display[row, j] = (mask[1] or "") + str(value).zfill(len(mask[2]))
         if type(value) in (int, float) and fmt:
             if '%' in fmt:
-                self.formats[j]['percentage'] += 1
+                self.formats[j][row] = 'percentage'
             elif re.search(r'\[?h+\]?:mm', fmt, re.I):
-                self.formats[j]['hours'] += 1
-            elif fmt == '0':
-                self.formats[j]['integer'] += 1
+                self.formats[j][row] = 'hours'
         self.grid.setdefault(row, {})[j] = value
         self.filled.add(j)
         if len(self.filled) > 300:
@@ -833,7 +832,7 @@ def _corrections(value):
                 if (not isinstance(spec, dict) or not spec or spec.keys() - {"use", "label", "show_private", "number_format", "decimal_mark"} or
                         ("show_private" in spec and type(spec["show_private"]) is not bool) or
                         ("decimal_mark" in spec and spec["decimal_mark"] not in (".", ",")) or
-                        ("number_format" in spec and spec["number_format"] not in ("number", "hours")) or
+                        ("number_format" in spec and spec["number_format"] not in ("number", "hours", "percentage")) or
                         ("label" in spec and "use" not in spec) or
                         ("use" in spec and spec["use"] not in ("pay", "detail", "private", "leave_out")) or
                         ("label" in spec and (not isinstance(spec["label"], str) or not spec["label"].strip()))):
@@ -1285,11 +1284,6 @@ def _people(tab, cols, last, bottom, changes, warnings, end, progress):
     detail = {j: c["identity"] for j, c in cols.items() if c.get("kind")=="detail" and
               c.get("identity") not in ("sequence", "related")}
     pay = {j: c["column"] for j, c in cols.items() if "identity" not in c}
-    for j in pay:
-        if j in tab.formats:
-            cols[j]['number_format'] = tab.formats[j].most_common(1)[0][0]
-        if formats[j] == "hours":
-            cols[j]['number_format'] = "hours"
     names = _name_columns(detail, cols, changes)
     merged = {}
     for a,b,c,d in tab.merges:
@@ -1442,6 +1436,14 @@ def _people(tab, cols, last, bottom, changes, warnings, end, progress):
         people.append(record)
         group.update(numbers)
         sums.update(numbers)
+    for j, letter in pay.items():
+        if formats[j] in ('hours', 'percentage'):
+            cols[j]['number_format'] = formats[j]
+        elif j in tab.formats and not formats[j]:
+            votes = Counter(tab.formats[j].get(p['row']) for p in people if letter in p['values'])
+            for kind, count in votes.items():
+                if kind and count * 2 > sum(votes.values()) and count > 1:
+                    cols[j]['number_format'] = kind
     return people, unassigned, excluded, decimals
 
 

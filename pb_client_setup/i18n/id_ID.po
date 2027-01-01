@@ -2022,6 +2022,8 @@ msgstr "Anda tidak memiliki pertanyaan untuk dijawab dalam rencana ini."
 #: code:addons/pb_client_setup/models/approval_page.py:0
 #: code:addons/pb_client_setup/models/client_apply.py:0
 #: code:addons/pb_client_setup/models/plan.py:0
+#: code:addons/pb_client_setup/models/pay_client.py:0
+#: code:addons/pb_client_setup/controllers/welcome.py:0
 msgid "Your analyst is filling in this plan."
 msgstr "Pendamping Anda sedang mengisi rencana ini."
 
@@ -21241,6 +21243,8 @@ msgstr "Departemen sebelumnya"
 #. odoo-python
 #: code:addons/pb_client_setup/models/roster_people.py:0
 #, python-format
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
 msgid "%s people"
 msgstr "%s orang"
 
@@ -28539,6 +28543,8 @@ msgstr "Ada di file Anda, tanpa perubahan"
 #: code:addons/pb_client_setup/models/start_pack.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
 #: code:addons/pb_client_setup/models/pay_read.py:0
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
 msgid "1 person"
 msgstr "1 orang"
 
@@ -31454,6 +31460,7 @@ msgstr "Total potongan"
 #. odoo-python
 #: code:addons/pb_client_setup/models/pay_replay.py:0
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "Net pay"
 msgstr "Gaji bersih"
 
@@ -31500,17 +31507,6 @@ msgstr "Tambahkan file gaji terdahulu di Paket awal terlebih dahulu."
 #: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Save the month for this file in Start pack first."
 msgstr "Simpan bulan untuk file ini di Paket awal terlebih dahulu."
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/pay_review.xml:0
-#: code:addons/pb_client_setup/static/src/review.xml:0
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
-#: code:addons/pb_client_setup/static/src/plan.xml:0
-#: model:ir.actions.client,name:pb_client_setup.action_pay_review
-#: model:pb.sidebar.item,name:pb_client_setup.item_pay_review
-msgid "Check what we read"
-msgstr "Periksa hasil pembacaan"
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -32130,6 +32126,7 @@ msgstr "Data karyawan"
 #: code:addons/pb_client_setup/models/pay_client.py:0
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "Adds to pay"
 msgstr "Menambah gaji"
 
@@ -32150,6 +32147,7 @@ msgstr "Biaya perusahaan"
 #: code:addons/pb_client_setup/models/pay_client.py:0
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "Information only"
 msgstr "Hanya informasi"
 
@@ -32700,6 +32698,8 @@ msgstr "Aturan ditemukan · perlu persetujuan Anda"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "We could not work out the rule"
 msgstr "Kami belum dapat menentukan aturannya"
 
@@ -32716,6 +32716,7 @@ msgstr "Tentang orang tersebut (nama, bagian…)"
 #: code:addons/pb_client_setup/models/pay_client.py:0
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "Taken from pay"
 msgstr "Dipotong dari gaji"
 
@@ -33362,6 +33363,7 @@ msgstr "Lainnya"
 #. odoo-python
 #: code:addons/pb_client_setup/models/pay_client.py:0
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "Paid by the employer"
 msgstr "Dibayar perusahaan"
 
@@ -33374,6 +33376,11 @@ msgstr "File gaji"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.xml:0
+#: code:addons/pb_client_setup/static/src/review.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model:ir.actions.client,name:pb_client_setup.action_pay_review
+#: model:pb.sidebar.item,name:pb_client_setup.item_pay_review
 msgid "Pay from your files"
 msgstr "Gaji dari file Anda"
 
@@ -33525,6 +33532,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_client_setup/models/pay_client.py:0
 #: code:addons/pb_client_setup/static/src/pay_review.xml:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "Typed each month"
 msgstr "Diketik setiap bulan"
 
@@ -33562,6 +33570,8 @@ msgstr "Perubahan belum tersimpan. Buka kembali halaman ini."
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "We found a possible rule"
 msgstr "Kami menemukan aturan yang mungkin sesuai"
 
@@ -33742,3 +33752,367 @@ msgstr "Kolom %s"
 #: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Rules to check"
 msgstr "Aturan yang perlu diperiksa"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_client.py:0
+msgid ""
+"1 person has a typed amount for “%(label)s” in %(month)s. Is that on "
+"purpose?"
+msgstr ""
+"Ada 1 orang dengan jumlah yang diketik untuk “%(label)s” pada %(month)s. "
+"Apakah ini disengaja?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_client.py:0
+msgid ""
+"%(count)s people have typed amounts for “%(label)s” in %(month)s. Is that on"
+" purpose?"
+msgstr ""
+"Ada %(count)s orang dengan jumlah yang diketik untuk “%(label)s” pada "
+"%(month)s. Apakah ini disengaja?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_client.py:0
+msgid "%(month)s · %(count)s matched to staff. Check pay again."
+msgstr ""
+"%(month)s · %(count)s orang cocok dengan daftar staf. Periksa kembali gaji."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_client.py:0
+msgid "%(matches)s of %(total)s people match or have a note for %(month)s."
+msgstr ""
+"Untuk %(month)s, data %(matches)s dari %(total)s orang cocok atau sudah "
+"diberi catatan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "From %(start)s · %(rate)s%%"
+msgstr "Mulai %(start)s · %(rate)s%%"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "Your file used a different rule that month."
+msgstr "File Anda menggunakan aturan lain pada bulan itu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_replay.py:0
+msgid ""
+"This file has too many columns to check in one go. Leave out the columns you"
+" do not need."
+msgstr ""
+"File ini memiliki terlalu banyak kolom untuk diperiksa sekaligus. Lewati "
+"kolom yang tidak diperlukan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_scheme.py:0
+msgid "%s times %s"
+msgstr "%s kali %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_sign.py:0
+msgid "Check which columns this month uses."
+msgstr "Periksa kolom yang digunakan bulan ini."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "This pay scheme uses the rules of %s."
+msgstr "Skema gaji ini menggunakan aturan bulan %s."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid ""
+"We will save one new draft pay scheme. We will leave earlier schemes, people"
+" and pay runs alone. Your team decides when to switch it on."
+msgstr ""
+"Kami akan menyimpan satu draf skema gaji baru. Skema sebelumnya, data staf "
+"dan proses gaji tetap sama. Tim Anda menentukan kapan skema mulai digunakan."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "· Pay from your files"
+msgstr "· Gaji dari file Anda"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Example: 3, 4. Clear a box to let us choose."
+msgstr "Contoh: 3, 4. Kosongkan kotak agar kami yang memilih."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "A total of other columns"
+msgstr "Jumlah dari kolom lain"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid ""
+"We check each month with its own rates. The pay scheme uses the newest month"
+" in the check."
+msgstr ""
+"Kami memeriksa setiap bulan dengan tarifnya sendiri. Skema gaji menggunakan "
+"bulan terbaru dalam pemeriksaan."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "The differences changed. Check these exceptions again. ·"
+msgstr "Selisih berubah. Periksa kembali pengecualian ini. ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "1 person in"
+msgstr "1 orang dalam"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Save the note"
+msgstr "Simpan catatan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Change the note"
+msgstr "Ubah catatan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Remove the exception"
+msgstr "Hapus pengecualian"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "· From"
+msgstr "· Mulai"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "· Your payroll formula team can open it in the pay scheme screen."
+msgstr "· Tim rumus gaji Anda dapat membukanya di layar skema gaji."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_pay
+msgid "Thanks. Your Payobook team can see your answer."
+msgstr "Terima kasih. Tim Payobook Anda dapat melihat jawaban Anda."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_pay
+msgid ""
+"Your pay scheme is signed off. Your team switches it on when you are ready "
+"to run pay."
+msgstr ""
+"Skema gaji Anda sudah disetujui. Tim Anda akan mengaktifkannya saat Anda "
+"siap memproses gaji."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_pay
+msgid "· Settled by your Payobook team"
+msgstr "· Sudah diselesaikan oleh tim Payobook Anda"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 row matched"
+msgstr "1 baris cocok"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s rows matched"
+msgstr "%s baris cocok"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 month checked"
+msgstr "1 bulan sudah diperiksa"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s months checked"
+msgstr "%s bulan sudah diperiksa"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 person checked"
+msgstr "1 orang sudah diperiksa"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 person to check"
+msgstr "1 orang perlu diperiksa"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Checked %s of %s people"
+msgstr "Sudah memeriksa %s dari %s orang"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 person matches"
+msgstr "Gaji 1 orang cocok"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 person does not match"
+msgstr "Gaji 1 orang tidak cocok"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Matches %s of %s people"
+msgstr "Cocok untuk %s dari %s orang"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 person has a note"
+msgstr "1 orang memiliki catatan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 person to look at"
+msgstr "1 orang perlu ditinjau"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s of %s people match"
+msgstr "Gaji %s dari %s orang cocok"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 note"
+msgstr "1 catatan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s notes"
+msgstr "%s catatan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s of %s people match or have a note"
+msgstr "%s dari %s orang memiliki gaji yang cocok atau ada catatan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Rounded from %s"
+msgstr "Dibulatkan mulai %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "From %s"
+msgstr "Mulai %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Rounded until %s"
+msgstr "Dibulatkan sampai %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Until %s"
+msgstr "Sampai %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s had typed amounts in %s. They match the rule."
+msgstr "Pada %s, jumlah di kolom %s diketik langsung. Jumlahnya sesuai dengan aturan."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "We will keep the same pay scheme if the rules and month are unchanged. Otherwise we will save a new draft."
+msgstr "Jika aturan dan bulan tetap sama, kami akan memakai skema gaji yang sama. Jika ada perubahan, kami akan menyimpan draf baru."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "We cannot keep 1 note because the person, month or file amounts changed. Remove this note and check again?"
+msgstr "Kami tidak dapat menyimpan 1 catatan karena orang, bulan, atau jumlah dalam file berubah. Hapus catatan ini dan periksa lagi?"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "A rate"
+msgstr "Persentase"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Signed off again. The pay scheme did not need to change."
+msgstr "Sudah disetujui lagi. Skema gaji tidak perlu diubah."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "The difference changed after a rule change. Please check the note again."
+msgstr "Selisih berubah setelah aturan diubah. Periksa kembali catatan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_replay.py:0
+msgid "Your file used typed amounts that month."
+msgstr "Jumlah untuk bulan itu diketik langsung dalam file Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_client.py:0
+msgid "1 person has a note for %s."
+msgstr "1 orang memiliki catatan untuk %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_client.py:0
+msgid "1 person matches for %s."
+msgstr "Gaji 1 orang cocok untuk %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_client.py:0
+msgid "1 person still needs a check for %s."
+msgstr "1 orang masih perlu diperiksa untuk %s."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_pay
+msgid "Your Payobook team is reading your pay files."
+msgstr "Tim Payobook Anda sedang membaca file gaji Anda."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_pay
+msgid "1 question for you"
+msgstr "1 pertanyaan untuk Anda"
