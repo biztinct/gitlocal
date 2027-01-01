@@ -373,8 +373,10 @@ class TestInsights(TestReportStore):
         # a head count month after month does not add up; pay month after month does
         months = ['Jan 2026', 'Feb 2026']
         for label, when in (('Headcount', months), ('Employee Count', months), ('Headcount', ['31 Jan 2026', '28 Feb 2026']),
-                            ('Headcount', ['2026Q1', '2026Q2']), ('Headcount', ['01/26', '02/26']), ('Headcount', ['Mon', 'Tue'])):
-            stock = chart_document({'data': {'labels': when, 'datasets': [{'label': label, 'data': [100, 101]}]}})
+                            ('Headcount', ['2026Q1', '2026Q2']), ('Headcount', ['01/26', '02/26']), ('Headcount', ['Mon', 'Tue']),
+                            (['Headcount', 'by month'], ['Apr', 'May'])):
+            stock = chart_document({'data': {'labels': when, 'datasets': [{'label': label if isinstance(label, str) else 'Sales', 'data': [100, 101]}]},
+                                    'options': {'plugins': {'title': {'text': label}}}})
             self.assertNotIn('x_t1c1sum', fact_sheet(stock, fmt, lambda d, i: '').facts)
         flow = chart_document({'data': {'labels': months, 'datasets': [{'label': 'Gross pay', 'data': [1, 2]}]}})
         sheet = fact_sheet(flow, fmt, lambda d, i: '')
@@ -393,10 +395,18 @@ class TestInsights(TestReportStore):
             {'label': 'Gross', 'data': [70, 110]}]}}), fmt, lambda d, i: '')
         good = ['{{fig:x_t1c1}} totals {{fig:x_t1c1sum}}.', '{{fig:x_t1c1}} averages {{fig:x_t1c1avg}}.',
                 'The total for {{fig:x_t1c1}} is {{fig:x_t1c1sum}}.',
-                '{{fig:x_t1r1}} is at {{fig:x_t1r1c1}}, of a total of {{fig:x_t1c1sum}}.']
+                '{{fig:x_t1r1}} is at {{fig:x_t1r1c1}}, of a total of {{fig:x_t1c1sum}}.',
+                '{{fig:x_t1r1}} is at {{fig:x_t1r1c1}}, against {{fig:x_t1r2}} at {{fig:x_t1r2c1}}.',
+                'The total is {{fig:x_t1c1sum}} and the average is {{fig:x_t1c1avg}}.',
+                'The highest value, {{fig:x_t1r2c1}}, is for {{fig:x_t1r2}}.']
         wrong = ['{{fig:x_t1c1}} totals {{fig:x_t1c1avg}}.', '{{fig:x_t1c1}} averages {{fig:x_t1c1sum}}.',
                  'The total for {{fig:x_t1c1}} is {{fig:x_t1c1avg}}.', 'Tổng của {{fig:x_t1c1}} là {{fig:x_t1c1avg}}.',
-                 '{{fig:x_t1c1}} totals {{fig:x_t1c1sum}} for {{fig:x_t1r1}}.']
+                 '{{fig:x_t1c1}} totals {{fig:x_t1c1sum}} for {{fig:x_t1r1}}.',
+                 'The total and average are {{fig:x_t1c1avg}} and {{fig:x_t1c1sum}}.',
+                 'The amount is {{fig:x_t1c1sum}} on average.',
+                 '{{fig:x_t1r1}} has {{fig:x_t1r1c1}}. It is {{fig:x_t1r1c1}} for {{fig:x_t1r2}} with a share of {{fig:x_t1r2c1pct}}.',
+                 'The total is {{fig:x_t1c1sum}} for {{fig:x_t1r1}}. Its share is {{fig:x_t1r1c1pct}}.',
+                 '{{fig:x_t1r1}} is at {{fig:x_t1r1c1}}. West is at {{fig:x_t1r1c1}}.']
         for text in good + wrong:
             kept, _refused = check_items({'insights': [{'kind': 'finding', 'text': text}]}, one.facts, one.row_names)
             self.assertEqual(bool(kept), text in good, text)
@@ -412,6 +422,9 @@ class TestInsights(TestReportStore):
                      {'data': {'labels': ['a', 'b'], 'datasets': [{'data': [0.00001, 2]}]}},
                      {'data': {'labels': ['a', 'b'], 'datasets': [{'data': [0.00011, -0.0001]}]}},
                      {'data': {'labels': ['a', 'b'], 'datasets': [{'data': [1, 10 ** 320]}]}},
+                     {'data': {'labels': ['a', 'b', 'c'], 'datasets': [{'data': [36, None, 92]}]}},
+                     {'data': {'labels': ['a'], 'datasets': [{'label': 'x' * 200 + 'Net', 'data': [1]},
+                                                              {'label': 'x' * 200 + 'Gross', 'data': [2]}]}},
                      {'data': {'labels': ['a'], 'datasets': [{'label': ['Gross'], 'data': [1]}, {'label': ['Net'], 'data': [2]}]}},
                      {'data': {'labels': ['a'], 'datasets': [{'label': 'Pay', 'data': [1]}, {'label': 'pay', 'data': [2]}]}},
                      {'data': {'labels': ['a'], 'datasets': [ok] * 8}},
@@ -430,7 +443,7 @@ class TestInsights(TestReportStore):
                           ('Sales 123', 'Sales …'), ('Staff 42', 'Staff …'), ('Staff 2025', 'Staff …'),
                           ('Top 10 departments', 'Top … departments'), ('Staff 12/34/56/78', 'Staff …/…/…/…'),
                           ('Staff 12_34_56_78', 'Staff …_…_…_…'), ('Pay for "bao chi"@pay.net', '… … "… …"@….…'),
-                          ('bao!@pay.net', '…!@….…'), ('²²²²', '…')):
+                          ('bao!@pay.net', '…!@….…'), ('²²²²', '…'), ('57%', '…%'), ('$74.19', '$….…'), ('87.34', '….…')):
             self.assertEqual(strict(text), out)
         # a word of somebody's name or sign-in is never an ordinary word
         for text, out in (('Staff 73 in June', 'Staff … in June'), ('Pay for 73 per week', 'Pay for … per week'),

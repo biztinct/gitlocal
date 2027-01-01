@@ -144,7 +144,7 @@ class ReportPageHygiene(unittest.TestCase):
             'a', 'button', 'TABLE', 'title', 'role', 'tabindex', 'aria-label', 'Enter', 'Escape',
             'change', 'keydown', 'pointerdown', '(max-width: 600px)', '[data-fig], [data-ds]',
             '[aria-expanded=true]', 'sheetTitle', '.brk-chart, .brk-scroll', 'region',
-            'explainButton', 'insightsTitle', 'finding', 'unusual', 'check', 'nearest',
+            'explainButton', 'insightsTitle', 'finding', 'unusual', 'check', 'nearest', 'smooth', '.par-chart-explanation',
             'payai_report', 'report', '[data-par-chart-id="${chart.id}"]',
         }
         for path in self.src.glob('*.js'):

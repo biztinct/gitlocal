@@ -201,7 +201,7 @@ def _row_label(sheet, fid, columns, cells):
     sheet.facts[fid] = {'real': real, 'sent': sent}
     for _key, cell in parts:
         if str(cell).rstrip(' *') not in sheet._plain:       # "Other" is an ordinary word
-            sheet.row_names.update(n for n in (fold(str(cell)), fold(sheet.scrub(cell))) if len(n) >= 4)
+            sheet.row_names.update(n for n in (fold(str(cell)), fold(sheet.scrub(cell))) if len(n) >= 3)
     return '{{fig:%s}} "%s"' % (fid, sent.replace('"', "'"))
 
 
@@ -368,6 +368,18 @@ def _owners_match(text, facts):
                                      for t_at, fid in tokens for w in [_WHOLE.fullmatch(fid)]):
                     continue
                 return False
+    # "<a value> for <B>": a value handed to a row by a word of belonging must be that row's own
+    for at, table, row in rows:
+        lead = text[:at]
+        if not _BELONGS.search(fold(_TOKEN.sub(' ', lead[-24:]))):
+            continue
+        value = [(t_at, fid) for t_at, fid in tokens if t_at < at and (_CELL.fullmatch(fid) or _WHOLE.fullmatch(fid))]
+        # nothing but words between that value and the row (no other name, no full stop)
+        if value and not re.search(r'[.;:!?]', _TOKEN.sub('', text[value[-1][0]:at])) and not any(
+                value[-1][0] < t_at < at for t_at, _fid in tokens):
+            cell = _CELL.fullmatch(value[-1][1])
+            if not cell or cell.group(1) != table or cell.group(2) != row:
+                return False
     for at, fid in tokens:
         whole = _WHOLE.fullmatch(fid)
         if not whole:
@@ -384,9 +396,16 @@ def _owners_match(text, facts):
         # the words since the value before this one (names of rows and columns are in between)
         start = max([t_at for t_at, other in tokens
                      if t_at < at and (_CELL.fullmatch(other) or _WHOLE.fullmatch(other))] or [0])
-        said = fold(_TOKEN.sub(' ', text[start:at]))
+        # — and the few words right after it ("<the total> on average"), up to the next figure,
+        # comma or "and"
+        here = _TOKEN.match(text, at)
+        after = text[here.end():] if here else ''
+        nxt = _TOKEN.search(after)
+        after = after[:nxt.start()] if nxt else after
+        after = ' '.join(re.split(r'[,;.:]| and | va | dan ', ' %s ' % fold(after))[0].split()[:4])
+        said = fold(_TOKEN.sub(' ', text[start:at])) + ' | ' + after
         total, mean = bool(_SAYS_TOTAL.search(said)), bool(_SAYS_MEAN.search(said))
-        if (fid.endswith('avg') and total and not mean) or (fid.endswith('sum') and mean and not total):
+        if (fid.endswith('avg') and total) or (fid.endswith('sum') and mean):
             return False
         before = [(r_at, row) for r_at, table, row in rows if table == whole.group(1) and r_at < at]
         if before and not any(c[1] == whole.group(1) and c[2] == before[-1][1] and before[-1][0] < c[0] < at
@@ -395,6 +414,7 @@ def _owners_match(text, facts):
     return True
 
 
+_BELONGS = re.compile(r'(?<![a-z])(?:for|of|in|at|to|by|from|cho|cua|tai|o|trong|untuk|di|pada|milik|dari|oleh) *$')
 _SAYS_TOTAL = re.compile(r'(?<![a-z])(?:total|totals|totalled|totaled|sum|sums|add up|adds up|altogether|in all|tong|tong cong|jumlah|berjumlah)(?![a-z])')
 _SAYS_MEAN = re.compile(r'(?<![a-z])(?:average|averages|averaged|mean|typical|trung binh|rata|rata rata)(?![a-z])')
 _LINK = re.compile(r'[^\W\d_]\.[^\W\d_]{2,}|://|@')
@@ -539,21 +559,22 @@ def chart_document(chart, lang='en_US'):
     options = chart.get('options') if isinstance(chart.get('options'), dict) else {}
     plugins = options.get('plugins') if isinstance(options.get('plugins'), dict) else {}
     title = plugins.get('title') if isinstance(plugins.get('title'), dict) else {}
-    title = title.get('text') if isinstance(title.get('text'), str) else ''
+    title = title.get('text')
+    if isinstance(title, list) and all(isinstance(part, str) for part in title):
+        title = ' '.join(title)                              # a title written on two lines
+    title = ' '.join(title.split()) if isinstance(title, str) else ''
     title = (title or (chart.get('title') if isinstance(chart.get('title'), str) else '') or 'Chart')[:200]
     columns, series, seen = [{'key': 'label', 'type': 'text', 'label': ''}], [], set()
     for n, one in enumerate(sets):
         values = one.get('data')
         if not isinstance(values, list) or len(values) != len(names):
             return None
-        values = [None if v is None else _number(v) for v in values]
-        if any(v is None and raw is not None for v, raw in zip(values, one.get('data'))):
-            return None                                      # an {x, y} point, a text, not a number
-        if not any(v is not None for v in values):
-            return None
+        values = [_number(v) for v in values]
+        if any(v is None for v in values):
+            return None                                      # a gap, an {x, y} point, a text: not a number
         if any(v is not None and (abs(v) > 10 ** 15 or v.normalize().as_tuple().exponent < -4) for v in values):
             return None                                      # would not read true: too long, or too fine
-        name = ' '.join(one['label'].split()) if isinstance(one.get('label'), str) else ''
+        name = ' '.join(one['label'].split())[:200] if isinstance(one.get('label'), str) else ''
         if len(sets) > 1 and (not name or fold(name) in seen):
             return None                                      # two data sets nobody can tell apart
         seen.add(fold(name))
@@ -563,6 +584,8 @@ def chart_document(chart, lang='en_US'):
                         'label': (name or title)[:200]})
         series.append(values)
     rows = [[name] + [None if s[i] is None else float(s[i]) for s in series] for i, name in enumerate(names)]
+    if len(sets) > 1 and fold(title) in seen:
+        title = 'Chart'                                      # the title is not one of the data sets
     words = fold(' '.join([title] + [c['label'] for c in columns]))
     # a count of people adds up across departments, never across points in time: with any
     # label that holds a number or a time word, it gets no total
@@ -620,7 +643,9 @@ def strict_cleaner(clean, known=(), words=(), people=()):
         # a date label is NOTHING but time words and date numbers: "Staff 73 in June" is not one
         numbers = [c for c in chunks if c.isascii() and c.isdigit()]
         dated = not personal and (bool(_DATE.fullmatch(text.strip())) or bool(_BAND.fullmatch(text.strip())) or (
-            len(numbers) <= 2 and all(c in _TIME_WORDS or _TIME_CODE.fullmatch(c) or (
+            len(numbers) <= 2 and not re.search(r'[$€£¥₫%#]|\d[.,]\d', text)
+            and any(c in _TIME_WORDS or _TIME_CODE.fullmatch(c) for c in chunks)
+            and all(c in _TIME_WORDS or _TIME_CODE.fullmatch(c) or (
                 c.isascii() and c.isdigit() and (len(c) <= 2 or (len(c) == 4 and 1900 <= int(c) <= 2100)))
                 for c in chunks)))
 
