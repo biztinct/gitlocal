@@ -211,3 +211,9 @@ msgstr "Rekrutmen"
 #: code:addons/pb_help_videos/static/src/office.js:0
 msgid "Set-up"
 msgstr "Pengaturan"
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "Across areas"
+msgstr "Lintas bagian"

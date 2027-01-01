@@ -311,4 +311,40 @@ test('both exports validate the same recordings before writing any files', (t) =
   const mediaSetup = spawnSync('sh', ['export-media.sh', '--b6-only', path.join(tmp, 'setup')], { cwd: tools, encoding: 'utf8' });
   assert.equal(mediaSetup.status, 0, mediaSetup.stderr);
   assert.match(mediaSetup.stdout, /120 voice and caption files for 10 guides/);
+
+  assert.equal(run('--prepare-b7').status, 0);
+  const preparedAcross = read();
+  const across = preparedAcross.slice(completed.length);
+  assert.equal(across.length, 10);
+  assert.deepEqual(preparedAcross.slice(0, completed.length), completed);
+  assert.ok(across.every(row => row.order > 91 && !row.langs.en.seconds));
+  const examples = across.map(row => fixture(row.key, true));
+  saveRuns(examples.slice(1));
+  assert.notEqual(run('--b7-only').status, 0);
+  saveRuns(examples);
+  const vi = path.join(out, across[0].key, 'vi', 'run.json');
+  const validAcross = JSON.parse(fs.readFileSync(vi));
+  for (const bad of [{ seconds: 59 }, { seconds: 121 }, { passed: false }, { unchecked: ['target'] },
+    { chapters: [] }, { brandHits: ['bad'] }, { voices: {} }, { captions: ['vi'] }]) {
+    fs.writeFileSync(vi, JSON.stringify({ ...validAcross, ...bad }));
+    assert.notEqual(run('--b7-only').status, 0);
+    assert.deepEqual(read(), preparedAcross);
+  }
+  fs.writeFileSync(vi, JSON.stringify(validAcross));
+  assert.equal(run('--b7-only').status, 0);
+  const finalRows = read();
+  assert.deepEqual(finalRows.slice(0, completed.length), completed);
+  for (const row of finalRows.slice(completed.length)) {
+    assert.deepEqual(row.langs.id.voices, []);
+    for (const code of ['en', 'vi']) {
+      assert.deepEqual(row.langs[code].voices, codes);
+      assert.deepEqual(row.langs[code].captions, codes);
+    }
+  }
+  assert.equal(run('--prepare-b7').status, 0);
+  assert.deepEqual(read(), finalRows);
+  const mediaAcross = spawnSync('sh', ['export-media.sh', '--b7-only', path.join(tmp, 'across')],
+    { cwd: tools, encoding: 'utf8' });
+  assert.equal(mediaAcross.status, 0, mediaAcross.stderr);
+  assert.match(mediaAcross.stdout, /120 voice and caption files for 10 guides/);
 });

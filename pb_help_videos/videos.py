@@ -334,6 +334,17 @@ def office_allowed(env, row, visibility=None):
         if rule in ('access_manage', 'access_cover', 'route_setup', 'company_setup', 'shift_setup',
                     'scheme_setup', 'insurance_setup', 'document_setup', 'bank_setup'):
             return _setup_allowed(env, row, visibility)
+        if rule == 'payai_report':
+            # Full chat is a client action, not a sidebar item. The report
+            # service checks its own role in the caller's environment.
+            if 'pb.payai.report' not in env:
+                return False
+            if 'locked_actions' not in visibility:
+                visibility['locked_actions'] = _locked_actions(env)
+            if visibility['locked_actions'].intersection((access['menu'], row['screen']['tag'])):
+                return False
+            env['pb.payai.report']._gate()
+            return True
         # A hidden Workforce item is not a lock. Leave still needs a menu
         # that actually opens Time Off, plus the normal action checks.
         leave_rule = rule in ('leave', 'leave_days', 'leave_apply', 'leave_change',
@@ -351,6 +362,31 @@ def office_allowed(env, row, visibility=None):
             env['pb.timeoff']._require_officer()
             if state == 'hidden' and not _timeoff_menu_available(env):
                 return False
+        if rule in ('inbox', 'expense_inbox'):
+            # Like the Inbox tab, require no payroll role. The engine decides
+            # which requests a person can see and whose turn it is to act.
+            return ('pb.approval.inbox' in env and 'biz.approval.request' in env and
+                    env['biz.approval.request'].has_access('read') and
+                    (rule == 'inbox' or 'pb.expense.claim' in env))
+        if rule == 'hr_answer':
+            return 'pb.ask.hr' in env and env['pb.ask.hr']._can_act()
+        if rule == 'wall_publish':
+            return ('pb.wall.post' in env and env.user.has_group('pb_hr_comm.group_comm_user')
+                    and env['pb.hr.comm.post'].has_access('create'))
+        if rule in ('report_builder', 'audit', 'filings'):
+            feature = 'insights' if rule == 'report_builder' else 'compliance'
+            if 'pb.tenancy' in env and not env['pb.tenancy'].feature_state(feature)[0]:
+                return False
+            if rule == 'report_builder':
+                return ('pb.report.builder' in env and env['pb.report.builder'].can_open()
+                        and env['pb.report.definition'].has_access('create'))
+            if not any(env.ref(g, raise_if_not_found=False) and env.user.has_group(g) for g in access['groups']):
+                return False
+            if rule == 'audit':
+                env['pb.audit.console']._require_manager()
+                return True
+            env['pb.filing.flow']._require_officer()
+            return 'pb.govt.reports' in env
         if rule == 'runs':
             return 'pb.payruns' in env and env['hr.payslip.run'].has_access('read')
         if rule == 'submit':
@@ -649,7 +685,41 @@ _SETUP_TASKS = {
         r'bank|ngan hang', r'format|layout|columns?|set up|dinh dang|mau tep|thiet lap|tata letak|atur'),
 }
 
+_INBOX = r'inbox|hop thu|kotak masuk'
+_INBOX_BATCH = _INBOX + r'|trips?|chuyen cong tac|perjalanan|requests? in one go'
+_MANY = (r'several|multiple|many|at once|together|bulk|one go|selected|nhieu|cung luc|hang loat|'
+         r'da chon|beberapa|sekaligus|massal|banyak')
+_SPECIFIC_REQUEST = (r'leave|overtime|time requests?|expenses?|pay runs?|payroll|nghi phep|tang ca|cham cong|'
+                     r'chi phi|dot luong|cuti|lembur|absensi|klaim|penggajian')
+
 _TASKS = {
+    'office.approve-from-the-inbox': (
+        _INBOX, r'approve|send (?:.* )?back|return|duyet|tra lai|gui tra|setujui|menyetujui|mengembalikan|kembalikan'),
+    'office.approve-several-from-the-inbox': (
+        _INBOX_BATCH, _MANY,
+        r'approve|duyet|setujui|menyetujui|persetujuan'),
+    'office.prepare-a-government-report': (
+        r'government|statutory|nha nuoc|theo luat|bao hiem xa hoi|pemerintah|wajib',
+        r'reports?|filings?|bao cao|laporan', r'prepare|create|make|monthly|lap|chuan bi|tao|thang|siapkan|buat|bulanan'),
+    'office.download-the-payroll-report': (
+        r'payroll|pay run|bang luong|bao cao luong|laporan gaji|penggajian',
+        r'reports?|results|bao cao|ket qua|laporan|hasil', r'download|export|tai|xuat|(?:meng)?unduh|(?:meng)?ekspor'),
+    'office.build-your-own-report': (
+        r'reports?|bao cao|laporan', r'custom|own|builder|columns?|filters?|tuy chinh|tu tao|cot|loc|sendiri|khusus|kolom|filter'),
+    'office.ask-payai-for-a-report': (r'payai|pay ai', r'reports?|charts?|graphs?|bao cao|bieu do|laporan|grafik|bagan'),
+    'office.answer-an-hr-question': (
+        r'answer|reply|respond|tra loi|phan hoi|(?:men)?jawab|(?:mem)?balas',
+        r'hr|employee questions?|employee s questions?|nhan su|cau hoi cua nhan vien|pertanyaan karyawan'),
+    'office.send-an-announcement': (
+        r'announcements?|company notices?|staff notices?|thong bao|dang tin|pengumuman',
+        r'send|publish|post|create|gui|dang|mengirim|kirim|buat|terbitkan'),
+    'office.check-an-expense-claim': (
+        r'expense (?:claims?|requests?)|expenses?|yeu cau hoan (?:tien|chi phi)|chi phi|klaim (?:biaya|pengeluaran)',
+        r'check|review|approve|kiem tra|duyet|periksa|cek|tinjau|setujui|menyetujui'),
+    'office.see-who-changed-something': (
+        r'who (?:has )?(?:changed|edited|updated)|audit (?:trail|history|log)s?|change history|history of changes|'
+        r'ai da (?:sua|doi|thay doi)|lich su (?:chinh sua|thay doi)|nhat ky thay doi|'
+        r'siapa (?:yang )?mengubah|riwayat perubahan|jejak audit|log audit',),
     **_SETUP_TASKS,
     **_LEAVE_TASKS,
     'office.open-a-role': (r'open|create|mo|tao|(?:mem)?buka|buat', r'role|vacancy|position|vi tri|posisi|lowongan'),
@@ -796,6 +866,17 @@ _TASKS = {
 _GENERIC = {'leave.ask-for-days-off', 'time.clock-in-and-out'}
 _PERSONAL = r'my|mine|cua toi|cua minh|toi muon tu|saya sendiri|milik saya'
 _EXCLUDE = {
+    'office.approve-from-the-inbox': _MANY + '|' + _SPECIFIC_REQUEST,
+    'office.approve-several-from-the-inbox': _SPECIFIC_REQUEST,
+    'office.ask-payai-for-a-report': r'org(?:ani[sz]ation(?:al)?)? charts?|so do to chuc|struktur organisasi',
+    'office.build-your-own-report': r'payai|pay ai|government|statutory|pemerintah|nha nuoc|direct reports?',
+    'office.download-the-payroll-report': r'payai|pay ai|bank|payslips?|phieu luong|slip gaji|government|statutory',
+    'office.prepare-a-government-report': r'payai|pay ai',
+    'answers.ask-hr': r'answer (?:an? |the )?(?:employee|hr)|(?<!the )(?<!a )reply (?:in|to)|respond to|'
+                      r'(?<!cau )tra loi|phan hoi|(?:men)?jawab|(?:mem)?balas',
+    'office.answer-an-hr-question': r'my questions?|from hr|read (?:the |an? )?(?:answer|reply)|cua toi|tu nhan su|doc cau tra loi|cau tra loi cua|pertanyaan saya|dari hr',
+    'office.check-an-expense-claim': _MANY + r'|my (?:own )?expenses?|cua toi|saya|submit|apply|ajukan|gui yeu cau',
+    'answers.see-your-requests': r'kiem tra yeu cau hoan (?:chi phi|tien)',
     'start.sign-in-and-home': r'(?:change|update|edit|doi|sua|cap nhat|(?:meng)?ubah|ganti) .*'
                               r'(?:sign in|login|dang nhap|email masuk|nama pengguna)',
     'office.change-who-approves-something': _LEAVE + r'|nghi',
@@ -833,7 +914,7 @@ _EXCLUDE = {
     'office.check-a-leave-balance': r'my (?:annual )?leave|cua toi|cuti saya',
     'office.refuse-a-leave-request': r'my (?:annual )?leave|cua toi|cuti saya',
     'office.ask-overtime-for-someone': r'approve|reject|duyet|tu choi|tolak|setujui',
-    'office.approve-several-requests': r'pay runs?|payroll|bank|dot luong|penggajian',
+    'office.approve-several-requests': r'pay runs?|payroll|bank|dot luong|penggajian|expenses?|chi phi|klaim',
     'office.reopen-a-locked-week': r'my timesheet|cua toi|saya sendiri',
     'office.make-a-shift-pattern': r'delete|remove|xoa|hapus',
     'office.copy-last-weeks-shifts': r'my shifts|my roster|cua toi|jadwal saya',
@@ -942,6 +1023,8 @@ def _rank(rows, text, screen, limit):
                    r'how much does|how much did payroll|who approved|how many people|'
                    r'quyen loi|duoc huong|berhak|jatah cuti'):
         return []
+    if _has(query, _INBOX_BATCH) and not _has(query, _SPECIFIC_REQUEST):
+        rows = [row for row in rows if row['key'] != 'office.approve-several-requests']
     # Changing an approval path is distinct from asking who approves.
     # Suppress only competing actions. An unavailable editor must not redirect
     # to submitting a pay run or viewing a roster, or hide unrelated guides.

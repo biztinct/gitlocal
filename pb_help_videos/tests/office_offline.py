@@ -220,6 +220,63 @@ class Office(unittest.TestCase):
             (folder / name).write_bytes(b'file')
         return folder
 
+    def test_across_areas_permissions_and_direct_links(self):
+        rows = deepcopy(self.rows)
+        self.enterContext(patch.object(v, 'catalogue', return_value=rows))
+        self.enterContext(patch.object(routes, '_stream', return_value=206))
+        self.enterContext(patch.object(v, 'is_employee', return_value=False))
+        batch = [r for r in rows.values() if 92 <= r['order'] <= 101]
+        self.assertEqual(len(batch), 10)
+        env = self.env
+        env.update({
+            'pb.expense.claim': Obj(), 'pb.wall.post': Obj(), 'pb.govt.reports': Obj(),
+            'pb.hr.comm.post': Obj(has_access=lambda mode: env.allowed and mode == 'create'),
+            'pb.ask.hr': Obj(_can_act=lambda: env.allowed),
+            'pb.payai.report': Obj(_gate=env.check),
+            'pb.filing.flow': Obj(_require_officer=env.check),
+            'pb.audit.console': Obj(_require_manager=env.check),
+            'pb.report.builder': Obj(can_open=lambda: env.allowed),
+            'pb.report.definition': Obj(has_access=lambda mode: env.allowed and mode == 'create'),
+        })
+        for row in batch:
+            row['langs']['en']['seconds'] = 80
+            self.put(row['key'], 'en.en.mp4', 'en.id.vtt')
+        for row in batch:
+            key, rule = row['key'], row['access']['rule']
+            with self.subTest(key=key):
+                env.groups.clear()
+                for group in row['access'].get('groups') or ['base.group_user']:
+                    env.groups.add(group)
+                    self.assertTrue(v.office_allowed(env, row))
+                    self.assertIn(key, [r['key'] for r in v._office_videos(env, row['screen'])])
+                    self.assertEqual(routes.office_video_media(key, 'en.id.vtt'), 206)
+                    self.assertEqual([r['key'] for r in self.model.offer(row['langs']['en']['title'])], [key])
+                    env.groups.clear()
+                if rule in ('wall_publish', 'filings', 'audit'):
+                    self.assertEqual(routes.office_video_media(key, 'en.en.mp4'), 404)
+                env.groups.update(row['access'].get('groups', ()))
+                env.allowed = False
+                self.assertFalse(v.office_allowed(env, row))
+                self.assertEqual(routes.office_video_media(key, 'en.en.mp4'), 404)
+                env.allowed = True
+                env.portal_only = True
+                self.assertFalse(v.office_allowed(env, row))
+                env.portal_only = False
+                env.visibility['items'][1] = 'locked'
+                env.sidebar = [{'restricted': True, 'items': [{'action_tag': row['screen']['tag']}]}]
+                self.assertFalse(v.office_allowed(env, row))
+                env.sidebar = []
+                env.visibility['items'][1] = 'on'
+                if rule in ('report_builder', 'filings', 'audit'):
+                    env['pb.tenancy'] = Obj(feature_state=lambda name: (False, ''))
+                    self.assertFalse(v.office_allowed(env, row))
+                    del env['pb.tenancy']
+        del env['pb.expense.claim']
+        self.assertFalse(v.office_allowed(env, rows['office.check-an-expense-claim']))
+        self.assertTrue(v.office_allowed(env, rows['office.approve-from-the-inbox']))
+        del env['pb.payai.report']
+        self.assertFalse(v.office_allowed(env, rows['office.ask-payai-for-a-report']))
+
     def test_setup_permissions_search_and_private_media(self):
         rows = deepcopy(self.rows)
         self.enterContext(patch.object(v, 'catalogue', return_value=rows))

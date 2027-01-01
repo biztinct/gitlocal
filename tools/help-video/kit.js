@@ -101,7 +101,7 @@ class Kit {
     // in its new headless mode: meta.browser.channel = 'chromium'.
     this.browser = await chromium.launch(this.meta.browser?.channel ? { channel: this.meta.browser.channel } : {});
     const context = await this.browser.newContext(this.contextOptions(base));
-    if ([10, 11, 12].includes(this.meta.set)) {
+    if ([10, 11, 12, 13].includes(this.meta.set)) {
       await context.route('**/*', route => new URL(route.request().url()).origin === base.origin
         ? route.continue() : route.abort('blockedbyclient'));
     }
@@ -116,14 +116,14 @@ class Kit {
     page.setDefaultNavigationTimeout(this.meta.set >= 11 ? 120000 : navigationTimeout);
     if (this.wide) {
       recordSignIn = false;
-      if (![10, 11, 12].includes(this.meta.set)) this.office = new Office(page, this.meta, this.language);
+      if (![10, 11, 12, 13].includes(this.meta.set)) this.office = new Office(page, this.meta, this.language);
     }
     const home = this.wide ? '/bizapp' : this.language.prefix + '/my/home';
     const login = new URL('/web/login', base);
     login.searchParams.set('db', 'hv_demo');
     // Normal off-camera form sign-in, then a local response with no scripts.
     // Don't boot the whole backend twice and interrupt the first page's workers.
-    login.searchParams.set('redirect', [10, 11, 12].includes(this.meta.set) ? '/web/health' : home);
+    login.searchParams.set('redirect', [10, 11, 12, 13].includes(this.meta.set) ? '/web/health' : home);
     await page.goto(login.href);
     const user = page.locator('#login');
     const secret = page.locator('#password[type="password"]');
@@ -158,7 +158,7 @@ class Kit {
     if (this.wide) {
       // For Hiring and Leave, track the task document from its first request. The
       // context-wide error watcher still covers sign-in and every probe.
-      if ([10, 11, 12].includes(this.meta.set)) this.office = new Office(page, this.meta, this.language);
+      if ([10, 11, 12, 13].includes(this.meta.set)) this.office = new Office(page, this.meta, this.language);
       await this.office.open(this.lang);
       if (this.meta.set >= 11) page.setDefaultNavigationTimeout(navigationTimeout);
       // Start on the empty part of the top bar, clear of notifications.

@@ -1,0 +1,46 @@
+const { guide, assert, w, inbox, inboxReady, cardFor, requestId } = require('../across-story');
+
+module.exports = guide('approve-several-from-the-inbox', 'home', 'approvals', inboxReady,
+  w('Approve several requests in the Inbox', 'Duyệt nhiều yêu cầu trong Hộp thư', 'Setujui beberapa permintaan di Kotak Masuk'),
+  w(['approve several requests in my inbox', 'bulk approve in the inbox', 'approve trips together'],
+    ['duyệt hàng loạt trong hộp thư', 'duyệt nhiều yêu cầu trong hộp thư', 'duyệt nhiều chuyến công tác'],
+    ['setujui beberapa permintaan di kotak masuk', 'persetujuan massal di kotak masuk', 'setujui beberapa perjalanan sekaligus']),
+  { 1: w('Review two trips', 'Xem hai chuyến đi', 'Tinjau dua perjalanan'),
+    4: w('Select the trips', 'Chọn chuyến đi', 'Pilih perjalanan'),
+    7: w('Confirm the count', 'Xác nhận số lượng', 'Pastikan jumlahnya') }, [
+    w('Find Minh’s trip to Hue. Check the dates first.', 'Tìm chuyến đi Huế của Minh. Kiểm tra ngày đi và về.', 'Cari perjalanan Minh ke Hue. Periksa tanggalnya.'),
+    w('Check the second trip too. This one is to Hanoi.', 'Kiểm tra cả chuyến đi thứ hai, đến Hà Nội.', 'Periksa juga perjalanan kedua, ke Hanoi.'),
+    w('This claim needs its own decision. Its box is grey.', 'Khoản chi này phải duyệt riêng. Ô chọn có màu xám.', 'Klaim ini perlu keputusan tersendiri. Kotaknya abu-abu.'),
+    w('Tick the trip to Hue once you have checked it.', 'Đánh dấu chuyến đi Huế sau khi kiểm tra.', 'Centang perjalanan ke Hue setelah diperiksa.'),
+    w('Tick the trip to Hanoi as well.', 'Đánh dấu cả chuyến đi Hà Nội.', 'Centang juga perjalanan ke Hanoi.'),
+    w('Check the count. Only two requests should be selected.', 'Kiểm tra số lượng. Chỉ chọn hai yêu cầu.', 'Periksa jumlahnya. Hanya dua permintaan yang dipilih.'),
+    w('Choose @ to review your choice.', 'Chọn @ để kiểm tra lựa chọn.', 'Pilih @ untuk meninjau pilihan.'),
+    w('Both decisions will carry your name.', 'Cả hai quyết định đều ghi tên bạn.', 'Kedua keputusan akan mencantumkan nama Anda.'),
+    w('Choose @ to approve your part of both trips.', 'Chọn @ để duyệt bước của bạn cho cả hai chuyến.', 'Pilih @ untuk menyetujui tahap Anda pada kedua perjalanan.'),
+    w('Both trips have left your queue. The claim is still waiting.', 'Cả hai chuyến đã rời hàng chờ của bạn. Khoản chi vẫn chờ duyệt.', 'Kedua perjalanan keluar dari antrean Anda. Klaim masih menunggu.'),
+  ], async ({ at, office, show, tap, click, check }) => {
+    const trips = ['Hue', 'Hanoi'].map(city => cardFor(at, city));
+    const ids = [];
+    for (const card of trips) {
+      ids.push(await requestId(office, card, 'pb.business.trip'));
+      await show(card.locator('.pbam-reqt').filter({ hasText: 'Minh Tran' }));
+    }
+    const claim = cardFor(at, 'Lan Nguyen').filter({ has: at('input.pbam-pick-in:disabled') });
+    await requestId(office, claim, 'pb.expense.claim');
+    await show(claim.locator('.pbam-pick'));
+    for (const card of trips) await tap(card.locator('input:enabled'), { keyboard: false });
+    assert.equal(await at('.pbam-req--sel').count(), 2);
+    await show('.pbam-tray-cnt');
+    const summary = await office.action(inbox, 'bulk_summary', () => click('.pbam-tray-bar button.primary'));
+    assert.deepEqual([summary.count, summary.confirm], [2, 0]);
+    await show('.pbam-tray-note');
+    const answer = await office.action(inbox, 'decide_many', () => click('.pbam-tray-confirm button.primary'));
+    assert.deepEqual([answer.done, answer.failed], [2, 0]);
+    assert.deepEqual(answer.results.map(r => r.id).sort(), ids.sort());
+    for (const card of trips) await card.waitFor({ state: 'hidden' });
+    await show(claim.locator('.pbam-reqt'));
+    await check('Both trips advanced and the expense stayed open', async () => {
+      const saved = await Promise.all(ids.map(id => office.call(inbox, 'get_request', [id])));
+      return saved.every(d => !d.mine && d.decisions.some(r => r.action === 'approve' && r.who === 'Hoa Pham')) && await claim.isVisible();
+    });
+  });

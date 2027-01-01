@@ -6,7 +6,7 @@ Pin the app to `hv_demo` with its database filter. Keep practice logins and pass
 ## Before a recording session (read this)
 
 - **Seed and snapshot on the same day you record.** Follow the private database commands below. The shared Postgres copy of `hv_seeded` is stale and unused.
-- The default `resetCmd` runs `reset.sh` before each case and language. It restores `hv_demo` from the matching phone or office snapshot for the screen language. [Prepare the five original snapshots](seed/README.md#screen-languages), [the four N4 copies](../../docs/handovers/helpvideos/N4_SIX_OFFICE_VIDEOS_REPORT.md), [the four Pay copies](../../docs/handovers/helpvideos/B1_PAY_VIDEOS_REPORT.md), [the two Time copies](../../docs/handovers/helpvideos/B2_TIME_VIDEOS_REPORT.md), [the two People copies](../../docs/handovers/helpvideos/B3_PEOPLE_VIDEOS_REPORT.md), [the three Hiring copies](../../docs/handovers/helpvideos/B4_HIRING_VIDEOS_REPORT.md), [both Leave copies](../../docs/handovers/helpvideos/B5_LEAVE_VIDEOS_REPORT.md) and [both Set-up copies](../../docs/handovers/helpvideos/B6_SETUP_VIDEOS_REPORT.md) before running `all`. The policy case uses `pdftotext` and `pdftoppm` from Poppler to check and film the actual guide. Allow several minutes on a busy Mac.
+- The default `resetCmd` runs `reset.sh` before each case and language. It restores `hv_demo` from the matching phone or office snapshot for the screen language. [Prepare the five original snapshots](seed/README.md#screen-languages), [the four N4 copies](../../docs/handovers/helpvideos/N4_SIX_OFFICE_VIDEOS_REPORT.md), [the four Pay copies](../../docs/handovers/helpvideos/B1_PAY_VIDEOS_REPORT.md), [the two Time copies](../../docs/handovers/helpvideos/B2_TIME_VIDEOS_REPORT.md), [the two People copies](../../docs/handovers/helpvideos/B3_PEOPLE_VIDEOS_REPORT.md), [the three Hiring copies](../../docs/handovers/helpvideos/B4_HIRING_VIDEOS_REPORT.md), [both Leave copies](../../docs/handovers/helpvideos/B5_LEAVE_VIDEOS_REPORT.md), [both Set-up copies](../../docs/handovers/helpvideos/B6_SETUP_VIDEOS_REPORT.md) and [both Across areas copies](../../docs/handovers/helpvideos/B7_ACROSS_AREAS_VIDEOS_REPORT.md) before running `all`. The policy case uses `pdftotext` and `pdftoppm` from Poppler to check and film the actual guide. Allow several minutes on a busy Mac.
 - Use `--no-reset` only for a quick phone retry when the starting data is still correct. Office runs require a fresh copy.
 - `time.fix-a-clock-time` cannot be recorded on a Monday in Vietnam. Home counts only this week and the missing day is last Friday.
 - `HV_NO_PDF_MAKER=1` lets the payslip case finish after a 422 response without a PDF maker. The PDF check remains **unchecked** in both JSON files. Record again with a PDF maker before publishing.
@@ -36,6 +36,10 @@ Follow the [Leave recording and export instructions](../../docs/handovers/helpvi
 ## Set-up guides
 
 Follow the [Set-up recording and export instructions](../../docs/handovers/helpvideos/B6_SETUP_VIDEOS_REPORT.md). Build the two practice copies with `seed/b6.sh` from the repository root as shown there. Each guide starts with a fresh copy. Run `sh record-b6.sh` here, then review the 20 takes before exporting with `--b6-only`. Keep recordings and the login map private.
+
+## Across areas guides
+
+Follow the [batch 7 instructions](../../docs/handovers/helpvideos/B7_ACROSS_AREAS_VIDEOS_REPORT.md). Use the two private B7 copies with AI and email off. Run `sh record-b7.sh` here. Review all 20 takes before using `--b7-only` for the catalogue and media.
 
 ## Cases
 

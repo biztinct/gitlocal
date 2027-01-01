@@ -1,0 +1,216 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.more_link
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.library
+#: code:addons/pb_help_videos/static/src/office.js:0
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "Help videos"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.row
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "Show me how"
+msgstr ""
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.directory
+msgid "Search videos"
+msgstr ""
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.directory
+msgid "No videos found. Try another word."
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "More for this page"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "This video could not play. Please try again."
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "Voice"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "Captions"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "Off"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "The screens in this video are in English."
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "The screens in this video are in Vietnamese."
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "The screens in this video are in Indonesian."
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-python
+#: code:addons/pb_help_videos/videos.py:0
+msgid "Get an answer"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-python
+#: code:addons/pb_help_videos/videos.py:0
+msgid "Leave"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-python
+#: code:addons/pb_help_videos/videos.py:0
+msgid "Pay"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-python
+#: code:addons/pb_help_videos/videos.py:0
+msgid "Start here"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-python
+#: code:addons/pb_help_videos/videos.py:0
+msgid "Time"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "This video is not available."
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "Payroll"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "People"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "Workforce"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "Loading videos…"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "We could not load the videos."
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "Try again"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "There are no videos for you yet."
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "These captions could not load. Try another language."
+msgstr ""
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.page_help
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "All help videos"
+msgstr ""
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "Back to list"
+msgstr ""
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.page_help
+msgid "<span>All help videos</span>"
+msgstr ""
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "<span>Back to list</span>"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "Hiring"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "Set-up"
+msgstr ""
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "Across areas"
+msgstr ""

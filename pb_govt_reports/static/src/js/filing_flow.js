@@ -97,7 +97,7 @@ export class PbFilingFlow extends Component {
             const asked = this.state.asked;
             this.state.asked = "";
             if (asked && (this.state.cat.filings || []).some((f) => f.key === asked)) {
-                await this.pickFiling(asked);
+                await this.pickFiling(asked, ctx.pb_filing_period);
             }
         });
     }
@@ -154,7 +154,7 @@ export class PbFilingFlow extends Component {
     }
 
     /** A CLICK handler: creates the transient and moves to Scope. */
-    async pickFiling(key) {
+    async pickFiling(key, period = null) {
         const c = this.cat;
         // Re-entering the SAME filing keeps its transient and its values: the
         // point of saving on Back is that coming forward finds them again.
@@ -166,6 +166,11 @@ export class PbFilingFlow extends Component {
             const d = await this.orm.call(MODEL, "scope", [c.country_code, key]);
             this.state.scope = d;
             this.state.form = { ...d.values };
+            // Only the initial board selection overrides the latest payroll month.
+            if (d.period_kind === "range" && period?.from && period?.to) {
+                this.state.form.date_from = period.from;
+                this.state.form.date_to = period.to;
+            }
             this.state.result = null;
             this.state.step = "scope";
         });

@@ -10,6 +10,9 @@ function officeStorage(origin, workforceLens, meta = {}) {
     'hub_pay', 'payruns', 'newhire',
     'hub_workforce', 'wftoday', 'wftimeoff', 'wfclose',
   ];
+  if (meta.set === 13) screens.push('approvals', 'askhr', 'announcements', 'hub_compliance',
+    'govreports', 'filing', 'compliancemore', 'audit', 'hub_insights', 'insights', 'reportbuilder',
+    'results', 'afterrun', 'payai');
   if (meta.set === 12) screens.push('access', 'matrix', 'builder', 'docstudio', 'docdesigner',
     'formula', 'statutory', 'schemes', 'workforcesetup', 'settings', 'hub_settings');
   if (meta.set === 11) screens.push('wftime', 'leavesetup', 'approvals');
@@ -159,7 +162,7 @@ class Office {
     this.requestVersion = 0;
     page.on('request', request => {
       if (['document', 'xhr', 'fetch', 'script', 'stylesheet', 'font', 'image'].includes(request.resourceType())) {
-        if ([10, 11, 12].includes(meta.set) && hiringBackground.has(new URL(request.url()).pathname)) return;
+        if ([10, 11, 12, 13].includes(meta.set) && hiringBackground.has(new URL(request.url()).pathname)) return;
         this.requestVersion++;
         this.pending.add(request);
       }
@@ -173,7 +176,7 @@ class Office {
     const response = await this.page.request.post(new URL(path, cfg.base).href, {
       data: { jsonrpc: '2.0', method: 'call', params, id: 1 }, maxRedirects: 0,
     }).catch(error => {
-      if (![10, 11, 12].includes(this.meta.set)) throw error;
+      if (![10, 11, 12, 13].includes(this.meta.set)) throw error;
       // Transport errors may carry private session headers in the call log.
       const reason = error.message.match(/ECONNREFUSED|ECONNRESET|ETIMEDOUT/)?.[0] || 'connection error';
       throw new Error(`Practice app request failed at ${path} (${reason})`);
@@ -324,7 +327,7 @@ class Office {
       }
       await this.page.waitForTimeout(65);
     }
-    const detail = [10, 11, 12].includes(this.meta.set) && this.pending.size
+    const detail = [10, 11, 12, 13].includes(this.meta.set) && this.pending.size
       ? ' ' + [...this.pending].map(requestLabel).join(', ') : '';
     throw new Error(`Screen did not settle at ${target} (${this.pending.size} requests pending)${detail}`);
   }

@@ -1,0 +1,42 @@
+const { guide, assert, w } = require('../across-story');
+
+module.exports = guide('ask-payai-for-a-report', null, '', '.payai-full-input',
+  w('Ask PayAI for a report or chart', 'Yêu cầu PayAI lập báo cáo hoặc biểu đồ', 'Minta laporan atau grafik dari PayAI'),
+  w(['ask PayAI for a report', 'ask PayAI for charts', 'create reports with PayAI'],
+    ['nhờ PayAI lập báo cáo', 'vẽ biểu đồ bằng PayAI', 'yêu cầu PayAI tạo biểu đồ'],
+    ['minta laporan dari PayAI', 'buat grafik dengan PayAI', 'minta PayAI membuat laporan']),
+  { 1: w('Write the question', 'Viết câu hỏi', 'Tulis pertanyaan'),
+    4: w('Read the report', 'Đọc báo cáo', 'Baca laporan'),
+    7: w('Find it again', 'Tìm lại báo cáo', 'Cari kembali') }, [
+    w('Open the full PayAI chat. This example works with AI off.', 'Mở trò chuyện PayAI toàn màn hình. Ví dụ này vẫn chạy khi tắt AI.', 'Buka obrolan penuh PayAI. Contoh ini bisa berjalan tanpa AI.'),
+    w('Ask for a report. Say what to count and how to group it.', 'Yêu cầu báo cáo. Nêu rõ cần đếm gì và chia theo nhóm nào.', 'Minta laporan. Sebutkan apa yang dihitung dan kelompoknya.'),
+    w('Send the question with the arrow.', 'Bấm mũi tên để gửi câu hỏi.', 'Kirim pertanyaan dengan tombol panah.'),
+    w('Check the title of the new report.', 'Kiểm tra tiêu đề báo cáo mới.', 'Periksa judul laporan baru.'),
+    w('Read the figures for each department.', 'Đọc số liệu của từng phòng ban.', 'Baca angka untuk setiap departemen.'),
+    w('Choose @ to see the file types.', 'Chọn @ để xem các loại tệp.', 'Pilih @ untuk melihat jenis berkas.'),
+    w('You can take a copy in Excel. Leave it here for now.', 'Bạn có thể tải bản Excel. Lần này chỉ xem.', 'Anda bisa mengunduh salinan Excel. Kali ini cukup lihat.'),
+    w('Choose @ to see reports you have saved.', 'Chọn @ để xem các báo cáo đã lưu.', 'Pilih @ untuk melihat laporan tersimpan.'),
+    w('Open the newest report again.', 'Mở lại báo cáo mới nhất.', 'Buka lagi laporan terbaru.'),
+    w('The same report opens with the department figures.', 'Báo cáo đã mở lại với số liệu theo phòng ban.', 'Laporan yang sama terbuka dengan angka per departemen.'),
+  ], async ({ at, lang, office, show, fill, tap, click, check }) => {
+    const question = lang === 'vi' ? 'Báo cáo số nhân viên theo phòng ban' : 'Report on headcount by department';
+    const model = 'pb.payai.report';
+    assert.equal(await office.call(model, 'rpc_is_report', [question]), true);
+    await show('.payai-full-header h2');
+    await fill('.payai-full-input', question);
+    const report = await office.action(model, 'rpc_ask', () => tap('.payai-full-send-btn'), args => args[0] === question);
+    assert.ok(report.ok && report.report_id && !report.hidden);
+    const title = at('.par-content .brk-title').first();
+    await show(title);
+    const text = await title.innerText();
+    const sales = at('.par-content table').getByText(/^(Sales|Kinh doanh)$/i).first();
+    await show(sales);
+    await click('.par-controls .payai-btn--primary');
+    await show('.par-menu button:text-is("Excel")');
+    await click('.par-controls button.payai-btn--ghost:not(.par-back)');
+    const opened = await office.action(model, 'rpc_open', () => tap(at('.par-mine button').first()));
+    assert.equal(opened.report_id, report.report_id);
+    await show(sales);
+    await check('Reopened the report saved for this person', async () =>
+      !!text && (await title.innerText()) === text && await sales.isVisible() && !await at('.par-note[role=alert]').count());
+  });

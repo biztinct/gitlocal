@@ -120,7 +120,7 @@ export class PbGovtReports extends Component {
             if (this.isCovered) {
                 openHub(this.action, {
                     tag: "pb_filing_flow",
-                    context: { pb_filing: key, pb_country: d.country_code },
+                    context: { pb_filing: key, pb_country: d.country_code, pb_filing_period: this.range },
                     // A back door to wherever the board itself was opened from,
                     // so a hub lens does not lose its hub on the way out.
                     back: this.back || { label: _t("Government Reports"),

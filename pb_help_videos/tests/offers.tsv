@@ -1055,3 +1055,180 @@ office.make-a-shift-pattern	How do I create a new shift rotation?
 -	Edit company vehicle details
 -	Cập nhật thông tin xe công ty
 -	Ubah detail mobil perusahaan
+office.approve-from-the-inbox	Approve or send back a request in the Inbox
+office.approve-from-the-inbox	approve a request in my inbox
+office.approve-from-the-inbox	send a request back from the inbox
+office.approve-from-the-inbox	approve from the inbox
+office.approve-from-the-inbox	Duyệt hoặc trả lại yêu cầu trong Hộp thư
+office.approve-from-the-inbox	duyệt yêu cầu trong hộp thư
+office.approve-from-the-inbox	gửi trả yêu cầu trong hộp thư
+office.approve-from-the-inbox	trả lại yêu cầu từ hộp thư
+office.approve-from-the-inbox	Setujui atau kembalikan permintaan di Kotak Masuk
+office.approve-from-the-inbox	setujui permintaan di kotak masuk
+office.approve-from-the-inbox	kembalikan permintaan dari kotak masuk
+office.approve-from-the-inbox	menyetujui dari kotak masuk
+office.approve-several-from-the-inbox	Approve several requests in the Inbox
+office.approve-several-from-the-inbox	approve several requests in my inbox
+office.approve-several-from-the-inbox	bulk approve in the inbox
+office.approve-several-from-the-inbox	approve trips together
+office.approve-several-from-the-inbox	Duyệt nhiều yêu cầu trong Hộp thư
+office.approve-several-from-the-inbox	duyệt hàng loạt trong hộp thư
+office.approve-several-from-the-inbox	duyệt nhiều yêu cầu trong hộp thư
+office.approve-several-from-the-inbox	duyệt nhiều chuyến công tác
+office.approve-several-from-the-inbox	Setujui beberapa permintaan di Kotak Masuk
+office.approve-several-from-the-inbox	setujui beberapa permintaan di kotak masuk
+office.approve-several-from-the-inbox	persetujuan massal di kotak masuk
+office.approve-several-from-the-inbox	setujui beberapa perjalanan sekaligus
+office.prepare-a-government-report	Prepare a monthly government report
+office.prepare-a-government-report	prepare a government report
+office.prepare-a-government-report	prepare statutory reports
+office.prepare-a-government-report	monthly government filing
+office.prepare-a-government-report	Lập báo cáo tháng cho cơ quan nhà nước
+office.prepare-a-government-report	lập báo cáo nhà nước
+office.prepare-a-government-report	chuẩn bị báo cáo theo luật
+office.prepare-a-government-report	lập báo cáo bảo hiểm xã hội
+office.prepare-a-government-report	Siapkan laporan bulanan untuk pemerintah
+office.prepare-a-government-report	siapkan laporan pemerintah
+office.prepare-a-government-report	buat laporan wajib
+office.prepare-a-government-report	laporan bulanan pemerintah
+office.download-the-payroll-report	Download the monthly payroll report
+office.download-the-payroll-report	download a payroll report
+office.download-the-payroll-report	export monthly payroll reports
+office.download-the-payroll-report	download the pay report
+office.download-the-payroll-report	Tải báo cáo lương tháng
+office.download-the-payroll-report	tải báo cáo lương
+office.download-the-payroll-report	xuất báo cáo tiền lương
+office.download-the-payroll-report	tải bảng lương tháng
+office.download-the-payroll-report	Unduh laporan gaji bulanan
+office.download-the-payroll-report	unduh laporan gaji
+office.download-the-payroll-report	ekspor laporan penggajian
+office.download-the-payroll-report	unduh laporan penggajian bulanan
+office.build-your-own-report	Build and save your own report
+office.build-your-own-report	build my own report
+office.build-your-own-report	create custom reports
+office.build-your-own-report	choose report columns
+office.build-your-own-report	Tự tạo và lưu báo cáo
+office.build-your-own-report	tự tạo báo cáo
+office.build-your-own-report	tạo báo cáo tùy chỉnh
+office.build-your-own-report	chọn cột báo cáo
+office.build-your-own-report	Buat dan simpan laporan sendiri
+office.build-your-own-report	buat laporan sendiri
+office.build-your-own-report	buat laporan khusus
+office.build-your-own-report	pilih kolom laporan
+office.ask-payai-for-a-report	Ask PayAI for a report or chart
+office.ask-payai-for-a-report	ask PayAI for a report
+office.ask-payai-for-a-report	ask PayAI for charts
+office.ask-payai-for-a-report	create reports with PayAI
+office.ask-payai-for-a-report	Yêu cầu PayAI lập báo cáo hoặc biểu đồ
+office.ask-payai-for-a-report	nhờ PayAI lập báo cáo
+office.ask-payai-for-a-report	vẽ biểu đồ bằng PayAI
+office.ask-payai-for-a-report	yêu cầu PayAI tạo biểu đồ
+office.ask-payai-for-a-report	Minta laporan atau grafik dari PayAI
+office.ask-payai-for-a-report	minta laporan dari PayAI
+office.ask-payai-for-a-report	buat grafik dengan PayAI
+office.ask-payai-for-a-report	minta PayAI membuat laporan
+office.answer-an-hr-question	Answer an employee’s question in Ask HR
+office.answer-an-hr-question	answer an HR question
+office.answer-an-hr-question	reply in Ask HR
+office.answer-an-hr-question	answer employee questions
+office.answer-an-hr-question	Trả lời nhân viên trong Hỏi nhân sự
+office.answer-an-hr-question	trả lời câu hỏi nhân sự
+office.answer-an-hr-question	phản hồi trong Hỏi nhân sự
+office.answer-an-hr-question	trả lời câu hỏi của nhân viên
+office.answer-an-hr-question	Jawab pertanyaan karyawan di Tanya HR
+office.answer-an-hr-question	jawab pertanyaan karyawan
+office.answer-an-hr-question	balas pertanyaan HR
+office.answer-an-hr-question	menjawab di Tanya HR
+office.send-an-announcement	Post an announcement for staff
+office.send-an-announcement	send an announcement
+office.send-an-announcement	publish staff announcements
+office.send-an-announcement	post a company notice
+office.send-an-announcement	Đăng thông báo cho nhân viên
+office.send-an-announcement	gửi thông báo cho nhân viên
+office.send-an-announcement	đăng thông báo công ty
+office.send-an-announcement	đăng tin cho nhân viên
+office.send-an-announcement	Kirim pengumuman untuk karyawan
+office.send-an-announcement	kirim pengumuman
+office.send-an-announcement	buat pengumuman staf
+office.send-an-announcement	terbitkan pengumuman perusahaan
+office.check-an-expense-claim	Check and approve an expense claim
+office.check-an-expense-claim	check an expense claim
+office.check-an-expense-claim	approve expenses
+office.check-an-expense-claim	review expense claims
+office.check-an-expense-claim	Kiểm tra và duyệt yêu cầu hoàn chi phí
+office.check-an-expense-claim	kiểm tra yêu cầu hoàn chi phí
+office.check-an-expense-claim	duyệt chi phí
+office.check-an-expense-claim	duyệt đề nghị thanh toán chi phí
+office.check-an-expense-claim	Periksa dan setujui klaim biaya
+office.check-an-expense-claim	periksa klaim biaya
+office.check-an-expense-claim	setujui klaim pengeluaran
+office.check-an-expense-claim	menyetujui klaim biaya
+office.see-who-changed-something	See who changed a record
+office.see-who-changed-something	see who changed something
+office.see-who-changed-something	check the audit trail
+office.see-who-changed-something	view change history
+office.see-who-changed-something	Xem ai đã sửa hồ sơ
+office.see-who-changed-something	xem ai đã thay đổi
+office.see-who-changed-something	xem lịch sử chỉnh sửa
+office.see-who-changed-something	kiểm tra nhật ký thay đổi
+office.see-who-changed-something	Lihat siapa yang mengubah data
+office.see-who-changed-something	lihat siapa yang mengubah data
+office.see-who-changed-something	cek riwayat perubahan
+office.see-who-changed-something	lihat jejak audit
+office.approve-from-the-inbox	How do I approve a request, or send it back, from my Inbox?
+office.approve-from-the-inbox	How do I return requests from the inbox?
+office.approve-from-the-inbox	Làm sao trả lại một yêu cầu từ hộp thư?
+office.approve-from-the-inbox	Bagaimana cara mengembalikan permintaan dari kotak masuk?
+office.approve-several-from-the-inbox	How can I approve multiple requests at once from my inbox?
+office.approve-several-from-the-inbox	Duyệt nhiều yêu cầu trong hộp thư cùng lúc thế nào?
+office.approve-several-from-the-inbox	Setujui permintaan sekaligus dari kotak masuk
+office.approve-several-requests	How do I approve several time requests from the Inbox?
+office.approve-several-requests	Duyệt nhiều đơn nghỉ phép trong hộp thư
+office.approve-several-requests	Setujui beberapa permintaan cuti di kotak masuk
+office.prepare-a-government-report	How do I prepare a statutory report for the month?
+office.prepare-a-government-report	Làm sao lập báo cáo tháng cho nhà nước?
+office.prepare-a-government-report	Bagaimana cara buat laporan pemerintah?
+office.download-the-payroll-report	How do I download payroll reports for a month?
+office.download-the-payroll-report	Tải báo cáo lương của tháng ở đâu?
+office.download-the-payroll-report	Bagaimana cara mengunduh laporan penggajian?
+office.build-your-own-report	How do I build my own reports with filters?
+office.build-your-own-report	Tôi muốn tự tạo báo cáo và chọn cột
+office.build-your-own-report	Bagaimana membuat laporan sendiri dan memilih kolom?
+office.ask-payai-for-a-report	How do I ask PayAI for a chart?
+office.ask-payai-for-a-report	How do I make custom reports with PayAI?
+office.ask-payai-for-a-report	PayAI tạo báo cáo theo phòng ban thế nào?
+office.ask-payai-for-a-report	Bagaimana membuat grafik dari PayAI?
+office.answer-an-hr-question	How do I answer an employee's HR questions in Ask HR?
+office.answer-an-hr-question	How do I reply to an employee question?
+office.answer-an-hr-question	Trả lời câu hỏi trong Hỏi nhân sự thế nào?
+office.answer-an-hr-question	Bagaimana membalas pertanyaan karyawan di Tanya HR?
+answers.ask-hr	How do I read a reply from HR in Ask HR?
+answers.ask-hr	Đọc câu trả lời của nhân sự ở đâu?
+answers.ask-hr	Bagaimana membaca jawaban HR?
+office.send-an-announcement	How do I send announcements to staff?
+office.send-an-announcement	Đăng thông báo mới cho cả công ty
+office.send-an-announcement	Bagaimana cara mengirim pengumuman kepada staf?
+office.check-an-expense-claim	How can I approve an expense claim in the Inbox?
+office.check-an-expense-claim	How do I review expenses?
+office.check-an-expense-claim	Kiểm tra và duyệt chi phí trong hộp thư
+office.check-an-expense-claim	Bagaimana cara menyetujui klaim biaya di kotak masuk?
+office.see-who-changed-something	How do I see who changed something?
+office.see-who-changed-something	Show me the audit logs
+office.see-who-changed-something	Làm sao xem ai đã sửa chức danh?
+office.see-who-changed-something	Siapa yang mengubah jabatan ini?
+office.see-who-reports-to-whom	How do I view my direct reports?
+office.see-who-reports-to-whom	Ai báo cáo cho ai trong nhóm?
+office.see-who-reports-to-whom	Bagaimana melihat bawahan langsung?
+-	How do I submit an expense claim?
+-	Tôi muốn gửi yêu cầu hoàn chi phí
+-	Bagaimana cara mengajukan klaim biaya saya?
+-	Who approved the requests in my inbox?
+office.approve-several-from-the-inbox	How do I approve several requests in one go?
+office.approve-several-requests	How do I approve several time requests in one go?
+answers.ask-hr	How do I read the reply in Ask HR?
+office.see-who-reports-to-whom	How do I ask PayAI for an org chart?
+office.see-who-reports-to-whom	Xem sơ đồ tổ chức bằng PayAI
+office.see-who-reports-to-whom	Lihat struktur organisasi di PayAI
+-	Can I approve expense claims together?
+-	Duyệt nhiều yêu cầu chi phí cùng lúc
+-	Setujui beberapa klaim biaya sekaligus

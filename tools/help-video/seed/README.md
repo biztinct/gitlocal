@@ -5,7 +5,7 @@ Export `HV_PASSWORD` privately for the three practice logins. Keep it out of fil
 
 ## Screen languages
 
-The first 24 guides use five copies for 68 recordings. The six N4 guides add four copies for 12 more recordings. The ten Pay guides add four copies for 20 more recordings. The Time and People batches each add two copies for 20 recordings per batch. Hiring adds three copies for 30 more recordings. Leave adds two copies for 22 more recordings. Set-up adds two copies for 20 more recordings. A question, reply, holiday, uploaded handbook, shift name and formula label each have one stored value. The screen language selects the data. All three voices share the same picture.
+The first 24 guides use five copies for 68 recordings. The six N4 guides add four copies for 12 more recordings. The ten Pay guides add four copies for 20 more recordings. The Time and People batches each add two copies for 20 recordings per batch. Hiring adds three copies for 30 more recordings. Leave adds two copies for 22 more recordings. Set-up and Across areas each add two copies for 20 recordings per batch. A question, reply, holiday, uploaded handbook, shift name and formula label each have one stored value. The screen language selects the data. All three voices share the same picture.
 
 | Screen | Phone copy | Office copy |
 | --- | --- | --- |
@@ -27,6 +27,8 @@ The first 24 guides use five copies for 68 recordings. The six N4 guides add fou
 10. For [Leave](../../../docs/handovers/helpvideos/B5_LEAVE_VIDEOS_REPORT.md), use today’s English and Vietnamese office copies. With the practice app stopped, run `sh tools/help-video/seed/b5.sh en` then `sh tools/help-video/seed/b5.sh vi`. Each checks two passes before saving. Run `sh tools/help-video/seed/b5.sh serve`, then `sh tools/help-video/record-b5.sh` in a second terminal.
 
 11. For [Set-up](../../../docs/handovers/helpvideos/B6_SETUP_VIDEOS_REPORT.md), stop the practice app. From the repository root run `sh tools/help-video/seed/b6.sh en` and then `sh tools/help-video/seed/b6.sh vi`. Each starts with the matching office copy and checks two passes before saving `hv_b6_main` or `hv_b6_main_vi`. Start `sh tools/help-video/seed/b6.sh serve` and run `sh tools/help-video/record-b6.sh` in another terminal. The password-link button is shown only. Keep mail, scheduled jobs and external connections off.
+
+12. For [Across areas](#across-areas-practice-copies), prepare both office copies for the same day and keep all outside connections off.
 
 Set the two variables before the seed command each time. Substitute the exact destination name from the table in both snapshot commands. Use `dropdb --if-exists` for a new name. Never overwrite the English phone copy with office data. Keep the same practice file store for `hv_demo` across restores, including each uploaded handbook.
 
@@ -99,3 +101,12 @@ Keep the phone copies unchanged. Finish the remaining languages before starting 
 - Five shifts await confirmation next week. Last week has 40 planned hours and 40 clock hours, or 32 on Monday. Each normal day has punches from 08:00 to 12:00 and 13:00 to 17:00. The last working day before today has no punches. Today has none either. Tuesday to Friday have 14 shifts across the three weeks because today is off the roster. Other days have 15. Monday’s shift gives Home its one gap while the fix uses Friday. Overtime starts empty with a manager route.
 
 P1 imports approved leave without new approvals or backdating checks. The contract starts open. Fixed payslip lines and direct `done` status avoid payroll processing. Earlier shifts use the acknowledgment method with a simulated time before work.
+
+## Across areas practice copies
+
+Start with today's two untouched office copies. Stop the practice app. From the repository root, run
+`sh tools/help-video/seed/b7.sh en` and `sh tools/help-video/seed/b7.sh vi`. Each command checks two seed
+passes before saving `hv_b7_main` or `hv_b7_main_vi`. Only then run `sh tools/help-video/seed/b7.sh serve`.
+Use [the B7 instructions](../../../docs/handovers/helpvideos/B7_ACROSS_AREAS_VIDEOS_REPORT.md) for the private
+login, recording and checks. Keep the reset on. These copies contain practice submissions, a staff question
+and a position change. They have no active AI connection and cannot deliver email.

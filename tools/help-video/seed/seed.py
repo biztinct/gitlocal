@@ -2513,6 +2513,132 @@ def seed_b6(db, today, variant):
                 layout=csv[0]['id'], access_route=board._roles_route_live(), today=str(today))
 
 
+def b7_inbox(db, office, people, today):
+    """Create genuine submissions. Never set a decision or a bulk permission."""
+    from reportlab.pdfgen import canvas
+
+    co = db.company
+    lan, minh = people['lan'], people['minh']
+    if minh.parent_id != people['hoa']:
+        minh.parent_id = people['hoa']
+    if lan.expense_manager_id.id != office.uid:
+        lan.expense_manager_id = office.uid
+    trips = portal_session(db, minh)['pb.business.trip'].sudo()
+    requests = []
+
+    def waiting(record, bulk):
+        record.invalidate_recordset()
+        request = record.approval_request_id.with_env(office).sudo()
+        request.ensure_one()
+        box = office['pb.approval.inbox']
+        card = box.get_request(request.id)
+        expect('waiting for Hoa', ('pending', True, bulk),
+               (card['state'], card['mine'], box._can_bulk(request)[0]))
+        requests.append(request.id)
+
+    for week, city in enumerate(('Hue', 'Hanoi'), start=2):
+        start = monday(today) + week * WEEK
+        trip = ensure(trips, dict(employee_id=minh.id, destination_city=city, company_id=co.id),
+                      destination_country_id=co.country_id.id, date_from=start, date_to=start + DAY,
+                      purpose='Meet the sales team' if SCREEN == 'en' else 'Gặp nhóm kinh doanh')
+        if trip.state == 'draft':
+            trip.action_submit()
+        waiting(trip, True)
+
+    product = ensure(db['product.product'], dict(default_code='HV7TAXI', company_id=co.id),
+                     name='Taxi', can_be_expensed=True, standard_price=0.0)
+    expenses = portal_session(db, lan)['pb.me.expense']
+    claim = find(db['pb.expense.claim'], company_id=co.id, employee_id=lan.id)
+    if not claim:
+        buffer = io.BytesIO()
+        receipt = canvas.Canvas(buffer, invariant=1)
+        receipt.drawString(55, 760, 'Sunrise Taxi   /   Lan Nguyen   /   ' + str(today))
+        receipt.drawString(55, 730, 'VND 150,000')
+        receipt.save()
+        claim = expenses.new_claim(lan, ('taxi.pdf', buffer.getvalue(), 'application/pdf'),
+                                   150000, product.id, today, 'Taxi')
+    if claim.state == 'draft':
+        claim = expenses.send(claim)
+    waiting(claim, False)
+    return requests
+
+
+def b7_history(office, lan):
+    # The employee vault already watches job_title on hr.version. Make
+    # the edit as Hoa, then read it through the same console as the film.
+    def events():
+        page = office['pb.audit.console'].get_stream({'text': lan.name})
+        return [r['key'] for r in page['rows'] if r['old'] == 'Sales assistant'
+                and r['new'] == 'Sales representative' and r['actor']['name'] == 'Hoa Pham'
+                and r['employee'] and r['employee']['name'] == lan.name]
+
+    ids = events()
+    if not ids:
+        employee = lan.with_env(office)
+        employee.write({'job_title': 'Sales assistant'})
+        employee.write({'job_title': 'Sales representative'})
+        office.flush_all()
+        ids = events()
+    expect('position history', (1, 'Sales representative'), (len(ids), lan.job_title))
+    return ids[0]
+
+
+def seed_b7(db, today, variant):
+    expect('Across areas database', 'hv_demo', db.cr.dbname)
+    expect('Across areas copy', True, OFFICE and SCREEN in ('en', 'vi') and variant == 'main')
+    co = db.company
+    expect('practice company', COMPANY, co.name)
+    staff = db['hr.employee'].search([('company_id', '=', co.id)])
+    expect('practice staff only', sorted(name for name, _ in PEOPLE.values()), sorted(staff.mapped('name')))
+    people = {k: find(db['hr.employee'], company_id=co.id, name=name) for k, (name, _) in PEOPLE.items()}
+    for key, emp in people.items():
+        login = key + '@sunrise.example'
+        expect('practice recipient', True, emp.work_email in (False, login))
+        if emp.user_id:
+            expect('practice login', (login, co.ids), (emp.user_id.login, emp.user_id.company_ids.ids))
+            expect('practice address', True, emp.user_id.email in (False, login))
+    servers = db['ir.mail_server']
+    servers.search([('active', '=', True)]).write({'active': False})
+    expect('mail servers', 0, servers.search_count([('active', '=', True)]))
+    # The chat also checks other companies when this one has no connection.
+    db['payroll.ai.config'].search([('is_active', '=', True)]).write({'is_active': False})
+    expect('no chat connection', False, bool(db['payroll.ai.config'].get_active_config()))
+    signoff = db['ir.config_parameter'].get_param('pb_hr_comm.signoff', '0')
+    expect('practice wall publishes directly', False, str(signoff).strip().lower() in ('1', 'true', 'yes', 'on'))
+    hoa = people['hoa'].user_id
+    expect('practice officer', ('hoa@sunrise.example', LANGUAGE), (hoa.login, hoa.lang))
+    groups = [db.ref(g).id for g in ('om_hr_payroll.group_hr_payroll_manager',
+              'pb_hr_govt.group_pb_hr_govt_user', 'pb_payroll_ai_insights.group_payai_user',
+              'pb_hr_comm.group_comm_user')]
+    extra = sorted(set(groups) - set(hoa.group_ids.ids))
+    if extra:
+        hoa.write({'group_ids': [Command.link(g) for g in extra]})
+    office = portal_session(db, people['hoa'])
+    expect('ordinary officer', False, office.user.has_group('base.group_system'))
+    expect('no report provider', False, bool(office['pb.payai.report.planner']._provider()))
+    catalogue = office['pb.payai.report.engine'].catalogue_for_asker()
+    for question in ('Report on headcount by department', 'Báo cáo số nhân viên theo phòng ban'):
+        expect('local report question', True, office['pb.payai.report'].rpc_is_report(question))
+        plan, method, _ = office['pb.payai.report.planner'].plan_for(question, catalogue, today)
+        expect('built with local rules', (True, 'rules'), (bool(plan), method))
+    expect('can build reports', True, office['pb.report.builder'].can_open())
+    expect('can reply', True, office['pb.ask.hr']._can_act())
+    office['pb.filing.flow']._require_officer()
+    for model in ('pb.filing.proposal', 'pb.business.trip', 'pb.expense.claim'):
+        db[model]._approval_seed_default(co)
+    run = find(db['hr.payslip.run'], pb_prepared_uid=hoa.id, date_start=today.replace(day=1))
+    expect('current practice run', 3, office['pb.payrun.results'].get_grid(run.id, {})['row_count'])
+    lan = people['lan']
+    ticket = ensure(portal_session(db, lan)['pb.ask.hr.ticket'].sudo(),
+                    dict(company_id=co.id, employee_id=lan.id, category='equipment'), user_id=hoa.id,
+                    name='Where can I collect my staff card?' if SCREEN == 'en' else 'Tôi nhận thẻ nhân viên ở đâu?',
+                    description='<p>I will be at the office on Monday.</p>' if SCREEN == 'en'
+                    else '<p>Thứ Hai tôi sẽ đến văn phòng.</p>')
+    requests = b7_inbox(db, office, people, today)
+    return dict(batch='b7', screen=SCREEN, today=str(today), run=run.id, ticket=ticket.id,
+                requests=requests, event=b7_history(office, lan))
+
+
 def seed(shell):
     expect('practice database', 'hv_demo', shell.cr.dbname)
     if not os.environ.get('HV_PASSWORD', '').strip():
@@ -2530,9 +2656,10 @@ def seed(shell):
     hiring_batch = os.environ.get('HV_B4')
     leave_batch = os.environ.get('HV_B5')
     setup_batch = os.environ.get('HV_B6')
-    if sum(map(bool, (batch, variant, time_batch, people_batch, hiring_batch, leave_batch, setup_batch))) > 1:
+    across_batch = os.environ.get('HV_B7')
+    if sum(map(bool, (batch, variant, time_batch, people_batch, hiring_batch, leave_batch, setup_batch, across_batch))) > 1:
         raise ValueError('Choose one practice batch')
-    if variant or batch or time_batch or people_batch or hiring_batch or leave_batch or setup_batch:
+    if variant or batch or time_batch or people_batch or hiring_batch or leave_batch or setup_batch or across_batch:
         shell.cr.execute('SELECT inet_server_port()')
         expect('private practice port', 5544, shell.cr.fetchone()[0])
     today = datetime.now(ZONE).date()
@@ -2542,6 +2669,8 @@ def seed(shell):
     enable_languages(admin)
     app_name = brand_recording_site(admin)
     db = admin(context=dict(context, allowed_company_ids=company.ids))
+    if across_batch:
+        return seed_b7(db, today, across_batch)
     if setup_batch:
         return seed_b6(db, today, setup_batch)
     if leave_batch:

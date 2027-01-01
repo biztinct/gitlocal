@@ -18,7 +18,8 @@ async function record({ meta, run }, lang, options) {
   const [program, ...args] = cfg.resetCmd || [];
   if (meta.shape === 'wide') {
     if (!program || options['no-reset']) throw new Error('Every office run needs a fresh practice copy');
-    if (meta.set === 12) args.push("--b6-main");
+    if (meta.set === 13) args.push("--b7-main");
+    else if (meta.set === 12) args.push("--b6-main");
     else if (meta.set === 11) args.push("--b5-main");
     else if (meta.set === 10) args.push("--b4-main");
     else if (meta.set === 9) args.push("--b3-main");

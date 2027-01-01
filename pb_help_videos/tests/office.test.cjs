@@ -16,7 +16,7 @@ const { choices, preferencesFor, matchesScreen, Playback, startingGuide, duratio
     });
 
 test("catalogue has only public guide information and supported screen languages", () => {
-    assert.equal(office.length, 71);
+    assert.equal(office.length, 81);
     assert.equal(rows.filter((r) => r.role === "employee").length, 20);
     assert.equal(new Set(rows.map(r => r.key)).size, rows.length);
     assert.doesNotMatch(JSON.stringify(rows), /odoo|@|recordedAt|password|login|\.mp4|run\.json/i);
@@ -27,7 +27,7 @@ test("catalogue has only public guide information and supported screen languages
             assert.equal(text.title, meta.title[code]);
             assert.deepEqual(text.phrases, meta.ask[code]);
             if (text.seconds === null) {
-                assert.equal(meta.set, row.order > 81 ? 12 : row.order > 70 ? 11 : row.order > 60 ? 10 : row.order > 50 ? 9 : row.order > 40 ? 8 : row.order > 30 ? 7 : 6);
+                assert.equal(meta.set, row.order > 91 ? 13 : row.order > 81 ? 12 : row.order > 70 ? 11 : row.order > 60 ? 10 : row.order > 50 ? 9 : row.order > 40 ? 8 : row.order > 30 ? 7 : 6);
                 assert.deepEqual([text.voices, text.captions], [[], []]);
                 continue;
             }
@@ -234,7 +234,7 @@ test("Pay, Time, People and Hiring guides share the compact hint, translated too
     assert.match(template, /<button [^>]*class="[^"]*pbhvo-hint pbhvo-compact"/);
     const source = read("pb_help_videos/static/src/office.js");
     const hint = source.slice(source.indexOf("const payHeader"), source.lastIndexOf("registry.category"));
-    const library = office.filter(row => ["pb_pay_hub", "pb_workforce"].includes(row.screen.tag) || (row.order > 50 && row.order <= 81));
+    const library = office.filter(row => ["pb_pay_hub", "pb_workforce"].includes(row.screen.tag) || (row.order > 50 && row.order <= 81) || (row.order > 91 && row.screen.tag !== "payai_chat_full"));
     for (const row of library) {
         const { tag, lens = "", tab = "" } = row.screen;
         // Exercise both a single authorised guide and the shared chooser.
@@ -494,7 +494,7 @@ test("the library uses screen areas and always gives unknown screens a heading",
     assert.ok(groups.every(group => group.title.trim()));
     assert.equal(groups.flatMap(group => group.guides).length, office.length + 1);
     for (const guide of office) {
-        const expected = guide.order > 81 ? "Set-up" : guide.screen.tag === "pb_pay_hub" ? "Payroll" :
+        const expected = guide.screen.tag === "pb_pay_hub" ? "Payroll" : guide.order > 91 ? "Across areas" : guide.order > 81 ? "Set-up" :
             ["pb_workforce", "pb_leave_set_up", "pb_leave_policies"].includes(guide.screen.tag) ? "Workforce" : guide.screen.tag === "pb_hiring_hub" ? "Hiring" : "People";
         assert.equal(groups.find(group => group.guides.includes(guide)).title, expected, guide.key);
     }
@@ -794,7 +794,7 @@ test("Set-up hints follow the actual editor, including embedded views and a rest
         pb_formula_studio: ".pbfs-cfgsw .cs-head", pb_statutory: ".sta-board .ppl-head-actions",
         pb_doc_studio: ".pbds-hero, .pbds-dz-top", pb_bank_layouts: ".pbbl-hero",
     };
-    const guides = office.filter(row => row.order > 81);
+    const guides = office.filter(row => row.order > 81 && row.order <= 91);
     for (const [key, target] of Object.entries(targets)) {
         const hosts = [[key, ""], ["pb_settings_hub", ""], ["pb_pay_hub", "workspace_settings"]];
         if (key === "pb_access_board") hosts.push(["pb_people_hub", "access"]);
@@ -825,5 +825,51 @@ test("Set-up hints follow the actual editor, including embedded views and a rest
             cleanup();
             assert.equal(button.isConnected, false);
         }
+    }
+});
+
+test("full PayAI chat mounts one compact hint and removes its wrapper when the screen changes", async () => {
+    const js = read("pb_help_videos/static/src/office.js");
+    const hint = js.slice(js.indexOf("const payHeader"), js.lastIndexOf("registry.category"));
+    const expected = office.filter(row => row.access.rule === "payai_report");
+    assert.equal(expected.length, 1);
+    const tag = "payai_chat_full";
+    let cleanup, refresh, shown, attached, count = 0;
+    const header = { append(el) { attached = el; el.isConnected = true; count++; } };
+    const root = { querySelector: s => s === ".payai-full-header" ? header : null };
+    const services = { action: { currentController: { action: { tag } } },
+        pb_help_videos: { list: async () => office, show: guides => { shown = guides; } } };
+    vm.runInNewContext(hint + "\nnew ScreenHint().setup()", {
+        Component: class { env = {}; }, xml() {}, ic() {}, matchesScreen,
+        hubPlace: { ready: false, subs: {} },
+        useService: name => services[name], useState: x => x, useBus() {},
+        useEffect: (fn, deps) => { cleanup = fn(...deps()); },
+        document: { querySelector: () => root,
+            createElement: () => ({ append(child) { this.child = child; }, remove() { this.isConnected = false; } }) },
+        renderToElement: () => ({ querySelector: () => ({ textContent: "Xem hướng dẫn" }),
+            addEventListener(_, fn) { this.click = fn; } }),
+        MutationObserver: class { constructor(fn) { refresh = fn; } observe() {} disconnect() {} },
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    refresh();
+    assert.equal(count, 1);
+    assert.equal(attached.className, "pbim pbhvo-chat");
+    assert.equal(attached.child.title, "Xem hướng dẫn");
+    attached.child.click();
+    assert.deepEqual(shown, expected);
+    cleanup();
+    assert.equal(attached.isConnected, false);
+    const css = read("pb_help_videos/static/src/office.scss");
+    assert.match(css, /\.payai-full-header:has\(> \.pbhvo-chat\)[^}]*minmax\(0, 1fr\) auto/);
+    assert.match(css, /\.pbim \.pbim-btn\.pbhvo-compact \{[^}]*width: 44px;[^}]*height: 44px;/);
+});
+
+test("the Across areas label has a web reference in the template and both languages", () => {
+    for (const [file, title] of [["pb_help_videos.pot", ""], ["vi_VN.po", "Nhiều mục"], ["id_ID.po", "Lintas bagian"]]) {
+        const entries = read("pb_help_videos/i18n/" + file).split(/\n\s*\n/).filter(b => b.includes('msgid "Across areas"'));
+        assert.equal(entries.length, 1);
+        assert.ok(entries[0].includes("#. odoo-javascript"));
+        assert.ok(entries[0].includes("#: code:addons/pb_help_videos/static/src/office.js:"));
+        assert.ok(entries[0].includes("msgstr " + JSON.stringify(title)));
     }
 });

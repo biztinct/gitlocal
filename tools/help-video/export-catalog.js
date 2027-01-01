@@ -306,7 +306,40 @@ const office = {
   'office.update-an-insurance-rate': setup('pb_statutory', 'insurance_setup', ['statutory']),
   'office.change-a-letters-wording': setup('pb_doc_studio', 'document_setup', ['docstudio']),
   'office.set-up-the-bank-file': setup('pb_bank_layouts', 'bank_setup', []),
+  'office.approve-from-the-inbox': home('approvals', 'inbox', ['approvals']),
+  'office.approve-several-from-the-inbox': home('approvals', 'inbox', ['approvals']),
+  'office.prepare-a-government-report': compliance('filings', ['govreports'], [
+    'pb_hr_payroll_base.group_payroll_base_officer', 'pb_hr_payroll_base.group_payroll_base_manager',
+    'pb_hr_govt.group_pb_hr_govt_user']),
+  'office.download-the-payroll-report': {
+    learn: ['afterrun'], group: 'Back office', screen: { tag: 'pb_pay_hub', lens: 'results' },
+    access: { menu: 'pb_payhub.item_pay_run', rule: 'results' },
+  },
+  'office.build-your-own-report': {
+    learn: ['reportbuilder'], group: 'Back office', screen: { tag: 'pb_insights_hub', lens: 'report_builder' },
+    access: { menu: 'pb_insights_hub.item_insights', rule: 'report_builder' },
+  },
+  'office.ask-payai-for-a-report': {
+    learn: [], group: 'Back office', screen: { tag: 'payai_chat_full' },
+    access: { menu: 'pb_payroll_ai_insights.action_payai_chat_full', rule: 'payai_report',
+      groups: ['pb_payroll_ai_insights.group_payai_user'] },
+  },
+  'office.answer-an-hr-question': home('askhr', 'hr_answer', []),
+  'office.send-an-announcement': home('coming_up', 'wall_publish', [], ['pb_hr_comm.group_comm_user']),
+  'office.check-an-expense-claim': home('approvals', 'expense_inbox', ['approvals']),
+  'office.see-who-changed-something': compliance('audit', ['compliancemore'],
+    ['om_hr_payroll.group_hr_payroll_manager', 'base.group_system']),
 };
+
+function home(lens, rule, learn, groups = ['base.group_user']) {
+  return { learn, group: 'Back office', screen: { tag: 'pb_home_hub', lens },
+    access: { menu: 'pb_home_hub.item_home', rule, groups } };
+}
+
+function compliance(lens, learn, groups) {
+  return { learn, group: 'Back office', screen: { tag: 'pb_compliance_hub', lens },
+    access: { menu: 'pb_compliance_hub.item_compliance', rule: lens, groups } };
+}
 
 function setup(tag, rule, learn) {
   // Search opens these actions directly, even when the Settings cog is hidden.
@@ -347,7 +380,8 @@ const b3 = Object.keys(office).filter(key => loadCase(key).meta.set === 9);
 const b4 = Object.keys(office).filter(key => loadCase(key).meta.set === 10);
 const b5 = Object.keys(office).filter(key => loadCase(key).meta.set === 11);
 const b6 = Object.keys(office).filter(key => loadCase(key).meta.set === 12);
-const checkedOffice = new Set([...n4, ...b1, ...b2, ...b3, ...b4, ...b5, ...b6]);
+const b7 = Object.keys(office).filter(key => loadCase(key).meta.set === 13);
+const checkedOffice = new Set([...n4, ...b1, ...b2, ...b3, ...b4, ...b5, ...b6, ...b7]);
 
 // This is also the priority for each page's "Show me how" button. Add new
 // employee guides here deliberately instead of falling back to filename order.
@@ -524,6 +558,7 @@ function mergeBatch(keys, rows, prepare, files = []) {
 }
 
 const mergeN4 = (...args) => mergeBatch(n4, ...args);
+const mergeB7 = (...args) => mergeBatch(b7, ...args);
 const mergeB6 = (...args) => mergeBatch(b6, ...args);
 const mergeB5 = (...args) => mergeBatch(b5, ...args);
 const mergeB4 = (...args) => mergeBatch(b4, ...args);
@@ -535,6 +570,7 @@ if (require.main === module) {
   const mode = process.argv[2];
   const read = () => JSON.parse(fs.readFileSync(destination, 'utf8'));
   const catalog = mode === '--lessons-only' ? refreshLessons(read())
+    : ['--prepare-b7', '--b7-only'].includes(mode) ? mergeB7(read(), mode === '--prepare-b7')
     : ['--prepare-b6', '--b6-only'].includes(mode) ? mergeB6(read(), mode === '--prepare-b6')
     : ['--prepare-b5', '--b5-only'].includes(mode) ? mergeB5(read(), mode === '--prepare-b5')
     : ['--prepare-b4', '--b4-only'].includes(mode) ? mergeB4(read(), mode === '--prepare-b4')
@@ -548,4 +584,4 @@ if (require.main === module) {
   console.log(`Wrote ${catalog.length} videos to pb_help_videos/data/catalog.json`);
 }
 
-module.exports = { guideCases, languages, recording, buildCatalog, mergeN4, mergeB1, mergeB2, mergeB3, mergeB4, mergeB5, mergeB6 };
+module.exports = { guideCases, languages, recording, buildCatalog, mergeN4, mergeB1, mergeB2, mergeB3, mergeB4, mergeB5, mergeB6, mergeB7 };

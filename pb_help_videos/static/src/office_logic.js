@@ -119,6 +119,10 @@ export class Playback {
 // the screen where the person actually does the work.
 export function officeArea(guide) {
     switch (guide.screen?.tag) {
+        case "pb_home_hub":
+        case "pb_compliance_hub":
+        case "pb_insights_hub":
+        case "payai_chat_full": return "Across areas";
         case "pb_access_board":
         case "pb_approval_matrix":
         case "pb_company_profile":

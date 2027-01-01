@@ -6465,5 +6465,555 @@
         "captions": []
       }
     }
+  },
+  {
+    "key": "office.approve-from-the-inbox",
+    "order": 92,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "approvals"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_home_hub",
+      "lens": "approvals"
+    },
+    "access": {
+      "menu": "pb_home_hub.item_home",
+      "rule": "inbox",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Approve or send back a request in the Inbox",
+        "seconds": null,
+        "phrases": [
+          "approve a request in my inbox",
+          "send a request back from the inbox",
+          "approve from the inbox"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Duyệt hoặc trả lại yêu cầu trong Hộp thư",
+        "seconds": null,
+        "phrases": [
+          "duyệt yêu cầu trong hộp thư",
+          "gửi trả yêu cầu trong hộp thư",
+          "trả lại yêu cầu từ hộp thư"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Setujui atau kembalikan permintaan di Kotak Masuk",
+        "seconds": null,
+        "phrases": [
+          "setujui permintaan di kotak masuk",
+          "kembalikan permintaan dari kotak masuk",
+          "menyetujui dari kotak masuk"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.approve-several-from-the-inbox",
+    "order": 93,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "approvals"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_home_hub",
+      "lens": "approvals"
+    },
+    "access": {
+      "menu": "pb_home_hub.item_home",
+      "rule": "inbox",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Approve several requests in the Inbox",
+        "seconds": null,
+        "phrases": [
+          "approve several requests in my inbox",
+          "bulk approve in the inbox",
+          "approve trips together"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Duyệt nhiều yêu cầu trong Hộp thư",
+        "seconds": null,
+        "phrases": [
+          "duyệt hàng loạt trong hộp thư",
+          "duyệt nhiều yêu cầu trong hộp thư",
+          "duyệt nhiều chuyến công tác"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Setujui beberapa permintaan di Kotak Masuk",
+        "seconds": null,
+        "phrases": [
+          "setujui beberapa permintaan di kotak masuk",
+          "persetujuan massal di kotak masuk",
+          "setujui beberapa perjalanan sekaligus"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.prepare-a-government-report",
+    "order": 94,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "govreports"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_compliance_hub",
+      "lens": "filings"
+    },
+    "access": {
+      "menu": "pb_compliance_hub.item_compliance",
+      "rule": "filings",
+      "groups": [
+        "pb_hr_payroll_base.group_payroll_base_officer",
+        "pb_hr_payroll_base.group_payroll_base_manager",
+        "pb_hr_govt.group_pb_hr_govt_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Prepare a monthly government report",
+        "seconds": null,
+        "phrases": [
+          "prepare a government report",
+          "prepare statutory reports",
+          "monthly government filing"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Lập báo cáo tháng cho cơ quan nhà nước",
+        "seconds": null,
+        "phrases": [
+          "lập báo cáo nhà nước",
+          "chuẩn bị báo cáo theo luật",
+          "lập báo cáo bảo hiểm xã hội"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Siapkan laporan bulanan untuk pemerintah",
+        "seconds": null,
+        "phrases": [
+          "siapkan laporan pemerintah",
+          "buat laporan wajib",
+          "laporan bulanan pemerintah"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.download-the-payroll-report",
+    "order": 95,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "afterrun"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_pay_hub",
+      "lens": "results"
+    },
+    "access": {
+      "menu": "pb_payhub.item_pay_run",
+      "rule": "results"
+    },
+    "langs": {
+      "en": {
+        "title": "Download the monthly payroll report",
+        "seconds": null,
+        "phrases": [
+          "download a payroll report",
+          "export monthly payroll reports",
+          "download the pay report"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Tải báo cáo lương tháng",
+        "seconds": null,
+        "phrases": [
+          "tải báo cáo lương",
+          "xuất báo cáo tiền lương",
+          "tải bảng lương tháng"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Unduh laporan gaji bulanan",
+        "seconds": null,
+        "phrases": [
+          "unduh laporan gaji",
+          "ekspor laporan penggajian",
+          "unduh laporan penggajian bulanan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.build-your-own-report",
+    "order": 96,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "reportbuilder"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_insights_hub",
+      "lens": "report_builder"
+    },
+    "access": {
+      "menu": "pb_insights_hub.item_insights",
+      "rule": "report_builder"
+    },
+    "langs": {
+      "en": {
+        "title": "Build and save your own report",
+        "seconds": null,
+        "phrases": [
+          "build my own report",
+          "create custom reports",
+          "choose report columns"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Tự tạo và lưu báo cáo",
+        "seconds": null,
+        "phrases": [
+          "tự tạo báo cáo",
+          "tạo báo cáo tùy chỉnh",
+          "chọn cột báo cáo"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Buat dan simpan laporan sendiri",
+        "seconds": null,
+        "phrases": [
+          "buat laporan sendiri",
+          "buat laporan khusus",
+          "pilih kolom laporan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.ask-payai-for-a-report",
+    "order": 97,
+    "role": "office",
+    "shape": "wide",
+    "learn": [],
+    "group": "Back office",
+    "screen": {
+      "tag": "payai_chat_full"
+    },
+    "access": {
+      "menu": "pb_payroll_ai_insights.action_payai_chat_full",
+      "rule": "payai_report",
+      "groups": [
+        "pb_payroll_ai_insights.group_payai_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Ask PayAI for a report or chart",
+        "seconds": null,
+        "phrases": [
+          "ask PayAI for a report",
+          "ask PayAI for charts",
+          "create reports with PayAI"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Yêu cầu PayAI lập báo cáo hoặc biểu đồ",
+        "seconds": null,
+        "phrases": [
+          "nhờ PayAI lập báo cáo",
+          "vẽ biểu đồ bằng PayAI",
+          "yêu cầu PayAI tạo biểu đồ"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Minta laporan atau grafik dari PayAI",
+        "seconds": null,
+        "phrases": [
+          "minta laporan dari PayAI",
+          "buat grafik dengan PayAI",
+          "minta PayAI membuat laporan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.answer-an-hr-question",
+    "order": 98,
+    "role": "office",
+    "shape": "wide",
+    "learn": [],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_home_hub",
+      "lens": "askhr"
+    },
+    "access": {
+      "menu": "pb_home_hub.item_home",
+      "rule": "hr_answer",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Answer an employee’s question in Ask HR",
+        "seconds": null,
+        "phrases": [
+          "answer an HR question",
+          "reply in Ask HR",
+          "answer employee questions"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Trả lời nhân viên trong Hỏi nhân sự",
+        "seconds": null,
+        "phrases": [
+          "trả lời câu hỏi nhân sự",
+          "phản hồi trong Hỏi nhân sự",
+          "trả lời câu hỏi của nhân viên"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Jawab pertanyaan karyawan di Tanya HR",
+        "seconds": null,
+        "phrases": [
+          "jawab pertanyaan karyawan",
+          "balas pertanyaan HR",
+          "menjawab di Tanya HR"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.send-an-announcement",
+    "order": 99,
+    "role": "office",
+    "shape": "wide",
+    "learn": [],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_home_hub",
+      "lens": "coming_up"
+    },
+    "access": {
+      "menu": "pb_home_hub.item_home",
+      "rule": "wall_publish",
+      "groups": [
+        "pb_hr_comm.group_comm_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Post an announcement for staff",
+        "seconds": null,
+        "phrases": [
+          "send an announcement",
+          "publish staff announcements",
+          "post a company notice"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Đăng thông báo cho nhân viên",
+        "seconds": null,
+        "phrases": [
+          "gửi thông báo cho nhân viên",
+          "đăng thông báo công ty",
+          "đăng tin cho nhân viên"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Kirim pengumuman untuk karyawan",
+        "seconds": null,
+        "phrases": [
+          "kirim pengumuman",
+          "buat pengumuman staf",
+          "terbitkan pengumuman perusahaan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.check-an-expense-claim",
+    "order": 100,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "approvals"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_home_hub",
+      "lens": "approvals"
+    },
+    "access": {
+      "menu": "pb_home_hub.item_home",
+      "rule": "expense_inbox",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Check and approve an expense claim",
+        "seconds": null,
+        "phrases": [
+          "check an expense claim",
+          "approve expenses",
+          "review expense claims"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Kiểm tra và duyệt yêu cầu hoàn chi phí",
+        "seconds": null,
+        "phrases": [
+          "kiểm tra yêu cầu hoàn chi phí",
+          "duyệt chi phí",
+          "duyệt đề nghị thanh toán chi phí"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Periksa dan setujui klaim biaya",
+        "seconds": null,
+        "phrases": [
+          "periksa klaim biaya",
+          "setujui klaim pengeluaran",
+          "menyetujui klaim biaya"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.see-who-changed-something",
+    "order": 101,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "compliancemore"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_compliance_hub",
+      "lens": "audit"
+    },
+    "access": {
+      "menu": "pb_compliance_hub.item_compliance",
+      "rule": "audit",
+      "groups": [
+        "om_hr_payroll.group_hr_payroll_manager",
+        "base.group_system"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "See who changed a record",
+        "seconds": null,
+        "phrases": [
+          "see who changed something",
+          "check the audit trail",
+          "view change history"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Xem ai đã sửa hồ sơ",
+        "seconds": null,
+        "phrases": [
+          "xem ai đã thay đổi",
+          "xem lịch sử chỉnh sửa",
+          "kiểm tra nhật ký thay đổi"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Lihat siapa yang mengubah data",
+        "seconds": null,
+        "phrases": [
+          "lihat siapa yang mengubah data",
+          "cek riwayat perubahan",
+          "lihat jejak audit"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
   }
 ]

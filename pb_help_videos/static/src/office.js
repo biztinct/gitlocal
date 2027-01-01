@@ -143,7 +143,8 @@ class Library extends Component {
         this.state.loading = true;
         this.state.error = false;
         try {
-            const names = { Payroll: _t("Payroll"), People: _t("People"), Workforce: _t("Workforce"), Hiring: _t("Hiring"), "Set-up": _t("Set-up") };
+            const names = { Payroll: _t("Payroll"), People: _t("People"), Workforce: _t("Workforce"), Hiring: _t("Hiring"), "Set-up": _t("Set-up"),
+                "Across areas": _t("Across areas") };
             const groups = new Map();
             for (const guide of await this.videos.list()) {
                 const area = officeArea(guide);
@@ -206,6 +207,10 @@ const setupSlots = {
     pb_bank_layouts: ".pbbl-hero",
 };
 const headers = {
+    pb_home_hub: { approvals: payHeader, askhr: payHeader, coming_up: payHeader },
+    pb_compliance_hub: { filings: payHeader, audit: payHeader },
+    pb_insights_hub: { report_builder: payHeader },
+    payai_chat_full: { "": ".payai-full-header" },
     pb_holidays: { "": holidayTools },
     pb_timeoff: { timeoff: ".pbto-hero .hero-tools" },
     pb_leave_set_up: { "": ".pblsu .pbgs-crumb" },
@@ -292,6 +297,12 @@ class ScreenHint extends Component {
                     button.addEventListener("click", () => learning
                         ? openHub(actions, { xmlid: "pb_learn.action_learn_hub", lens: "help_videos" })
                         : videos.show(current));
+                    if (tag === "payai_chat_full") {
+                        const wrap = document.createElement("div");
+                        wrap.className = "pbim pbhvo-chat";
+                        wrap.append(button);
+                        button = wrap;
+                    }
                     header.append(button);
                 };
                 observer = new MutationObserver(attach);

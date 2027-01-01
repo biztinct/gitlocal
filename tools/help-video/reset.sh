@@ -6,6 +6,9 @@ unset PGHOSTADDR PGSERVICE PGDATABASE PGUSER
 export PGHOST=127.0.0.1 PGPORT=5544
 snapshot=hv_seeded
 case "${1-}" in
+  --b7-main)
+    case "${HV_SCREEN:-en}" in en|vi) ;; *) echo 'Across areas uses English or Vietnamese screens.' >&2; exit 1 ;; esac
+    snapshot=hv_b7_main ;;
   --b6-main)
     case "${HV_SCREEN:-en}" in en|vi) ;; *) echo 'Set-up uses English or Vietnamese screens.' >&2; exit 1 ;; esac
     snapshot=hv_b6_main ;;

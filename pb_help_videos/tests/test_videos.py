@@ -31,6 +31,7 @@ class TestCatalogue(BaseCase):
                            ('id_ID', 'Tampilan di video ini menggunakan bahasa Indonesia.')]:
             bundle = code_translations.get_web_translations('pb_help_videos', lang)
             messages = {m['id']: m['string'] for m in bundle['messages']}
+            self.assertEqual(messages['Across areas'], 'Nhiều mục' if lang == 'vi_VN' else 'Lintas bagian')
             self.assertEqual(messages['The screens in this video are in Indonesian.'], text)
 
     def test_catalogue(self):
@@ -131,6 +132,16 @@ class TestCatalogue(BaseCase):
             "office.update-an-insurance-rate": ["statutory"],
             "office.change-a-letters-wording": ["docstudio"],
             "office.set-up-the-bank-file": [],
+            'office.approve-from-the-inbox': ['approvals'],
+            'office.approve-several-from-the-inbox': ['approvals'],
+            'office.prepare-a-government-report': ['govreports'],
+            'office.download-the-payroll-report': ['afterrun'],
+            'office.build-your-own-report': ['reportbuilder'],
+            'office.ask-payai-for-a-report': [],
+            'office.answer-an-hr-question': [],
+            'office.send-an-announcement': [],
+            'office.check-an-expense-claim': ['approvals'],
+            'office.see-who-changed-something': ['compliancemore'],
             'office.see-who-is-off': ['wftime'],
             'office.add-leave-days': ['wftime'],
             'office.refuse-a-leave-request': ['approvals'],
