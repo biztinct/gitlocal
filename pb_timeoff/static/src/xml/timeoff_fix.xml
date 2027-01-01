@@ -86,9 +86,6 @@
                       <span t-out="ic('calendarOff', 14)"/><span>Cancel leave</span>
                     </button>
                   </div>
-                  <div t-elif="b.change_hint" class="fx-hint">
-                    <span t-out="ic('info', 14)"/><span t-esc="b.change_hint"/>
-                  </div>
                   <t t-elif="b.can_refuse">
                     <label class="fx-lab" t-att-for="'fxn' + b.leave_id">Reason for refusing</label>
                     <textarea class="fx-in" rows="2" t-att-id="'fxn' + b.leave_id" t-on-input="(ev) => this.onNote(b, ev)"><t t-esc="state.notes[b.leave_id] or ''"/></textarea>
@@ -98,6 +95,9 @@
                     </button>
                   </t>
                   <div t-elif="b.state !== 'validate'" class="fx-hint"><span t-out="ic('info', 14)"/><span>You cannot refuse this request.</span></div>
+                  <div t-if="b.change_hint" class="fx-hint">
+                    <span t-out="ic('info', 14)"/><span t-esc="b.change_hint"/>
+                  </div>
                 </div>
               </div>
             </section>

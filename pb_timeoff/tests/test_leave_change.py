@@ -340,6 +340,32 @@ class TestApprovedLeaveChange(TransactionCase):
         self._save(facts, {'action': 'cancel'})
         self.assertEqual(lv.state, 'cancel')
 
+    def test_finished_period_ending_sunday_does_not_charge_the_weekend(self):
+        # Thursday to Tuesday. Keep both paid work days, remove next week's
+        # two days and the intervening weekend at the end of the pay period.
+        day = lambda offset: self.monday + timedelta(days=offset)
+        lv, facts = self._book(request_date_from=day(3), request_date_to=day(8))
+        self.assertEqual(lv.number_of_days, 4)
+        self._slip(0, 6)
+        with self.assertRaises(UserError) as refused:
+            self.to.preview_approved_change(facts, {'action': 'cancel'})
+        self.assertEqual(str(refused.exception),
+                         'Already used in finished pay: %s, %s. Ask payroll to review the pay first.'
+                         % (self.to._fmt(day(3)), self.to._fmt(day(4))))
+        self._save(facts, self._trim(3, 4))
+        self.assertEqual((lv.request_date_to, lv.number_of_days), (day(4), 2))
+
+    def test_pay_covering_only_a_public_holiday_allows_cancel(self):
+        calendar = self.company.resource_calendar_id
+        holiday = self.monday + timedelta(days=2)
+        self.env['pb.holidays'].sudo()._create_row(
+            self.company, calendar, 'Day off', holiday, holiday, calendars=calendar)
+        lv, facts = self._book()
+        self.assertEqual(lv.number_of_days, 4)
+        self._slip(2, 2)
+        self._save(facts, {'action': 'cancel'})
+        self.assertEqual(lv.state, 'cancel')
+
     def test_finished_pay_only_on_kept_days_allows_trim_at_both_ends(self):
         lv, facts = self._book()
         self._slip(1, 3)
@@ -357,18 +383,20 @@ class TestApprovedLeaveChange(TransactionCase):
         self._save(facts, self._trim(0, 2))
         self.assertEqual(lv.number_of_days, 3)
 
-    def test_finished_run_excludes_draft_and_rejected_slips(self):
+    def test_finished_run_includes_draft_but_excludes_rejected_slips(self):
         lv, facts = self._book()
         run = self.env['hr.payslip.run'].sudo().with_company(self.company).create({
             'name': 'Finished period', 'date_start': self.monday,
             'date_end': self.monday + timedelta(days=4), 'state': 'done'})
-        self._slip(0, 0, state='draft', run=run)
-        self._slip(1, 1, state='cancel', run=run)
+        self._slip(0, 0, state='cancel', run=run)
+        self._slip(1, 1, state='draft', run=run)
         self._slip(2, 2, state='verify', run=run)
         self.assertEqual(self.to._finished_leave_days(lv, {self.monday + timedelta(days=i) for i in range(5)}),
-                         {self.monday + timedelta(days=2)})
-        self._save(facts, self._trim(2, 4))
-        self.assertEqual(lv.number_of_days, 3)
+                         {self.monday + timedelta(days=i) for i in (1, 2)})
+        with self.assertRaisesRegex(UserError, 'finished pay'):
+            self.to.preview_approved_change(facts, self._trim(2, 4))
+        self._save(facts, self._trim(1, 4))
+        self.assertEqual(lv.number_of_days, 4)
 
     def test_finished_pay_and_half_day_edges(self):
         lv, facts = self._book('half_day', request_date_from_period='pm')

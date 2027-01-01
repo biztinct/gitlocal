@@ -8,7 +8,7 @@ import re
 import runpy
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 from xml.etree import ElementTree
 
 import polib
@@ -91,9 +91,56 @@ class TestLeaveChangeOffline(unittest.TestCase):
             with self.assertRaises(ValueError):
                 removed_dates(*hours, (self.first, self.first, a, b))
 
+    def _leave(self, first, last, working):
+        employee = Mock(id=13, is_flexible=False)
+        employee.with_context.return_value = employee
+        employee._list_work_time_per_day.return_value = {13: [(self.day(i), 8) for i in working]}
+        leave = Mock(id=12, employee_id=employee, company_id=SimpleNamespace(id=5),
+                     request_date_from=self.day(first), request_date_to=self.day(last))
+        leave.holiday_status_id.include_public_holidays_in_duration = False
+        leave.sudo.return_value = leave
+        work_time = model_method('workflow_lines', '_pb_leave_work_time')
+        leave._pb_leave_work_time = lambda: work_time(leave)
+        return leave
+
+    def test_paid_january_weekend_and_personal_schedule(self):
+        check = model_method('leave_change', '_finished_leave_days')
+        jan = SimpleNamespace(date_from=date(2027, 1, 1), date_to=self.day(-1))
+        slips = SimpleNamespace(_fields={}, sudo=lambda: slips, search_fetch=Mock(return_value=[jan]))
+        board = SimpleNamespace(env={'hr.payslip': slips})
+        cancel = removed_dates(self.day(-4), self.day(1), 0, 1)
+        trim = removed_dates(self.day(-4), self.day(1), 0, 1, (self.day(-4), self.day(-3), 0, 1))
+        leave = self._leave(-4, 1, [-4, -3, 0, 1])
+        self.assertEqual(check(board, leave, trim), set())
+        leave.employee_id.with_context.assert_called_once_with(compute_leaves=True)
+        args = leave.employee_id._list_work_time_per_day.call_args.kwargs
+        self.assertIs(args['calendar'], leave.resource_calendar_id)
+        self.assertIn(('holiday_id', '!=', leave.id), args['domain'])
+        self.assertEqual(check(board, leave, cancel), {self.day(-4), self.day(-3)})
+        # A different employee works Saturday and has Friday off.
+        other = self._leave(-4, 1, [-4, -2, 0, 1])
+        self.assertEqual(check(board, other, trim), {self.day(-2)})
+        self.assertEqual(check(board, other, cancel), {self.day(-4), self.day(-2)})
+        slips.search_fetch.reset_mock()
+        self.assertEqual(check(board, other, {self.day(-3)}), set())
+        slips.search_fetch.assert_not_called()
+
+    def test_pay_uses_no_workflow_placeholders_or_row_limit(self):
+        check = model_method('leave_change', '_finished_leave_days')
+        slip = SimpleNamespace(date_from=self.first, date_to=self.day(300))
+        slips = SimpleNamespace(_fields={}, sudo=lambda: slips, search_fetch=Mock(return_value=[slip]))
+        board = SimpleNamespace(env={'hr.payslip': slips})
+        self.assertEqual(check(board, self._leave(0, 1, []), {self.first}), set())
+        slips.search_fetch.assert_not_called()
+        self.assertEqual(check(board, self._leave(0, 300, range(301)), {self.day(300)}), {self.day(300)})
+        leave = self._leave(0, 0, [])
+        leave.employee_id.is_flexible = True
+        leave.number_of_hours = 0.5
+        self.assertEqual(check(board, leave, {self.first}), {self.first})
+
     def test_finished_pay_uses_one_scoped_lookup_and_only_removed_dates(self):
         check = model_method('leave_change', '_finished_leave_days')
-        leave = SimpleNamespace(employee_id=SimpleNamespace(id=13), company_id=SimpleNamespace(id=5))
+        leave = self._leave(0, 9, range(10))
         # Both ends are removed. The middle period is inside the query range
         # but entirely retained. The overlapping periods must not duplicate days.
         removed = removed_dates(self.first, self.day(9), 0, 1, (self.day(2), self.day(7), 0, 1))
@@ -107,14 +154,14 @@ class TestLeaveChangeOffline(unittest.TestCase):
             ('employee_id', '=', 13), ('company_id', '=', 5),
             ('date_from', '<=', self.day(9)), ('date_to', '>=', self.first),
             '|', ('state', 'in', ('done', 'paid')), '&',
-            ('state', 'not in', ('draft', 'cancel', 'cancelled', 'rejected')),
+            ('state', 'not in', ('cancel', 'cancelled', 'rejected')),
             ('payslip_run_id.state', 'in', ('done', 'close')),
         ], ['date_from', 'date_to'])
 
     def test_without_payroll_or_without_the_pay_run_extension(self):
         check = model_method('leave_change', '_finished_leave_days')
         board = SimpleNamespace(env={})
-        leave = SimpleNamespace(employee_id=SimpleNamespace(id=13), company_id=SimpleNamespace(id=5))
+        leave = self._leave(0, 0, [0])
         self.assertEqual(check(board, leave, {self.first}), set())
         slip = SimpleNamespace(date_from=self.first, date_to=self.first)
         slips = SimpleNamespace(_fields={}, sudo=lambda: slips, search_fetch=Mock(return_value=[slip]))
@@ -186,12 +233,42 @@ class TestLeaveChangeOffline(unittest.TestCase):
             self.assertIn(afternoon, dates(board, dict(facts, start='pm')))
             self.assertEqual(dates(board, dict(facts, end='pm')), '1–2')
 
+    def test_open_approval_on_approved_leave_keeps_waiting_message(self):
+        decide = model_method('holiday_blockers', '_who_decides')
+        wait = model_method('timeoff_request', '_pb_waiting_for')
+        act = model_method('pb_timeoff', 'act')
+        act.__globals__.update(_QUEUE_STATES=('confirm', 'validate1'), UserError=ValueError)
+        env = MagicMock(uid=31)
+        board = Mock(env=env)
+        board._pb_names.return_value = 'Sam'
+        board._pb_waiting_for = lambda lv: wait(board, lv)
+        leave = MagicMock(state='validate')
+        leaves = Mock()
+        leaves.browse.return_value.exists.return_value = leave
+        env.__getitem__.side_effect = {'pb.timeoff': board, 'hr.leave': leaves}.__getitem__
+        request = leave.sudo.return_value._leave_open_request.return_value
+        step = request.step_ids.filtered.return_value.sorted.return_value[:1]
+        users = step.seat_ids.filtered.return_value.mapped.return_value
+        users.ids = [21]
+        can_refuse, sentence = decide(SimpleNamespace(env=env), leave)
+        self.assertFalse(can_refuse)
+        self.assertIn('Sam, not for you', sentence)
+        with self.assertRaises(ValueError) as refused:
+            act(board, 12, 'refuse', 'Plans changed')
+        self.assertEqual(str(refused.exception), sentence)
+        users.ids = [31]
+        self.assertEqual(decide(SimpleNamespace(env=env), leave), (False, ''))
+        leave.state = 'confirm'
+        self.assertEqual(decide(SimpleNamespace(env=env), leave), (True, ''))
+
     def test_holiday_blocker_explains_only_unavailable_approved_actions(self):
         board = SimpleNamespace(sudo=lambda flag: board, _open_approval_ids=lambda ids: {2},
                                 _own_balance_denied=lambda employee: employee == 1)
         hr = SimpleNamespace(sudo=lambda: hr, browse=lambda i: i)
+        leave = Mock(state='validate')
+        leave.sudo.return_value._leave_open_request.return_value = False
         self.assertEqual(model_method('holiday_blockers', '_who_decides')(
-            SimpleNamespace(env={'pb.timeoff': board}), SimpleNamespace(state='validate')), (False, ''))
+            SimpleNamespace(env={'pb.timeoff': board}), leave), (False, ''))
         cards = [dict(state='validate', id=i, employee_id=i, change=i == 4) for i in range(1, 5)]
         cards.append(dict(state='confirm', can_refuse=True))
         model_method('holiday_blockers', '_explain_approved')(
@@ -201,7 +278,9 @@ class TestLeaveChangeOffline(unittest.TestCase):
             self.assertIn('Time Off officer', card['change_hint'])
         self.assertNotIn('change_hint', cards[3])
         self.assertEqual(cards[4], dict(state='confirm', can_refuse=True))
-        self.assertIn('t-esc="b.change_hint"', (ROOT / 'static/src/xml/timeoff_fix.xml').read_text())
+        template = ElementTree.parse(ROOT / 'static/src/xml/timeoff_fix.xml')
+        for field in ('waiting_for', 'change_hint'):
+            self.assertIsNotNone(template.find(f'.//div[@t-if="b.{field}"]/span[@t-esc="b.{field}"]'))
 
     def test_catalogues_and_templates(self):
         py, js = set(), set()

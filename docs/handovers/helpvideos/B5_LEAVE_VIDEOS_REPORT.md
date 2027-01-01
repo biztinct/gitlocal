@@ -194,3 +194,28 @@ node run.js office.add-a-kind-of-leave --lang all
 ```
 
 No changes were committed, pushed or deployed. No screenshots or recordings were created.
+
+## Second fix round · 1 January 2027
+
+All five changes are in the worktree. This updates the earlier notes about approval help and finished pay. No recording, script or catalogue entry changed.
+
+1. **Waiting for another approver — done.** The earlier check stopped at Approved before looking for an open approval step. **Fix this → Open the request** now shows the same waiting sentence that **Refuse** returns when the step belongs to someone else. It also explains why the approved leave cannot be edited. No Refuse button is offered for approved leave. The original server regression test is unchanged.
+2. **Days covered by finished pay — done.** Both **Change dates** and **Cancel leave** check only removed days that counted towards the employee’s leave. The check uses their working hours and the leave type’s public holiday setting. In the January example, keeping 28–29 January is allowed. Cancelling lists only those two paid workdays. The separate lock checks are unchanged.
+3. **Draft slips — done.** A finished run (`done` or `close`) covers draft slips too. Cancelled and rejected slips are excluded. A draft slip outside a finished run still allows the change. See [the leave change report](../leavecancel/LEAVECANCEL_REPORT.md).
+4. **Approve a leave request — done.** The recording opens **Time Off → Overview**. The Time Off entry in search and the Workforce lens both accept a leave officer without an attendance role. The officer check also accepts that role. The approval guide now follows the same menu rule as the eleven Leave guides.
+5. **Hidden Workforce menu — done.** If a role hides the Workforce entry, an officer can still get the guides through the Time Off entry in search or an available standalone Time Off menu. With neither entry, the guides, suggestions and direct media links are withheld. Employee-only and hiring-only restrictions, explicit locks, the Workforce feature and each action’s checks still apply. Screen permissions did not change.
+
+### Files and versions
+
+| Module | Version | Files |
+| --- | --- | --- |
+| `pb_timeoff` | `19.0.1.29.5` | `__manifest__.py`, `models/holiday_blockers.py`, `models/leave_change.py`, `models/workflow_lines.py`, `static/src/xml/timeoff_fix.xml`, `tests/leave_change_offline.py`, `tests/test_leave_change.py` |
+| `pb_help_videos` | `19.0.1.8.3` | `__manifest__.py`, `videos.py`, `tests/office_offline.py` |
+
+Both handover reports were updated. The existing English, Vietnamese and Indonesian wording is reused.
+
+### Checks
+
+Passed offline — 91 Python tests, 136 Node tests and five recorder helper suites. The waiting-message check exercised the refusal and compared its exact text. A separate check passed 540 pay-period combinations. Python, XML, translation format, shell syntax and whitespace checks passed. Existing translation header warnings remain.
+
+The practice app and database were unavailable, so the server tests and Chrome checks remain open. Run the unchanged `TestTimeoff2P7.test_t4_a_request_waiting_for_someone_else_says_so` and the `leavecancel` tests on the practice copy. No commit, push or deployment was made.

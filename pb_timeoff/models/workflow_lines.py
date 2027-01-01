@@ -41,8 +41,8 @@ class HrLeaveWorkflowLines(models.Model):
         }]
         return caps
 
-    def _pb_request_days(self):
-        """[(date, hours)] of this request, oldest first."""
+    def _pb_leave_work_time(self):
+        """Work intervals used by leave duration, without display limits or placeholder rows."""
         self.ensure_one()
         leave = self.sudo()
         start, end = leave.request_date_from, leave.request_date_to or leave.request_date_from
@@ -50,15 +50,29 @@ class HrLeaveWorkflowLines(models.Model):
             return []
         employee = leave.employee_id
         calendar = leave.resource_calendar_id or employee.resource_calendar_id or leave.company_id.resource_calendar_id
-        if employee and calendar and leave.date_from and leave.date_to:
+        if employee and leave.date_from and leave.date_to:
+            # Like _get_durations, use real hours for a flexible employee's
+            # single day, which may fall outside the calendar's virtual hours.
+            if start == end and employee.is_flexible:
+                return [(start, leave.number_of_hours)] if leave.number_of_hours else []
             domain = [('time_type', '=', 'leave'), ('company_id', 'in', [leave.company_id.id or employee.company_id.id]),
                       '|', ('holiday_id', '=', False), ('holiday_id', '!=', leave.id)]
             keep_holidays = bool(leave.holiday_status_id.include_public_holidays_in_duration)
             per_day = employee.with_context(compute_leaves=not keep_holidays)._list_work_time_per_day(
                 leave.date_from, leave.date_to, calendar=calendar, domain=domain).get(employee.id) or []
-            days = [(d, h) for d, h in per_day if start <= d <= end]
-            if days:
-                return days[:MAX_LINES]
+            return [(d, h) for d, h in per_day if start <= d <= end]
+        return []
+
+    def _pb_request_days(self):
+        """[(date, hours)] of this request, oldest first."""
+        days = self._pb_leave_work_time()
+        if days:
+            return days[:MAX_LINES]
+        leave = self.sudo()
+        start = leave.request_date_from
+        end = leave.request_date_to or start
+        if not start:
+            return []
         out, day = [], start
         while day <= end and len(out) < MAX_LINES:
             out.append((day, 0.0))

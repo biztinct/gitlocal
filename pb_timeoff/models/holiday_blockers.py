@@ -271,16 +271,21 @@ class PbHolidaysBlockers(models.AbstractModel):
         request on the approval route whose open step is someone else's says
         so in P3's words (ruling A17); otherwise stock's own rights."""
         TO = self.env['pb.timeoff']
-        if leave.state not in ('confirm', 'validate1'):
+        approved = leave.state == 'validate'
+        if not approved and leave.state not in ('confirm', 'validate1'):
             return False, ''
-        if TO._pb_routed(leave):
+        # An open approval can outlive the change to Approved. Show the same
+        # waiting message as act(), without offering Refuse on approved leave.
+        if approved or TO._pb_routed(leave):
             request = leave.sudo()._leave_open_request()
             if request:
                 step = request.step_ids.filtered(lambda s: s.status == 'active').sorted('sequence')[:1]
                 users = step.seat_ids.filtered(lambda s: s.status == 'open').mapped('acting_user_id')
                 if self.env.uid in users.ids:
-                    return True, ''
+                    return not approved, ''
                 return False, TO._pb_waiting_for(leave)
+        if approved:
+            return False, ''
         user = self.env.user
         return bool(user.has_group(_HOLIDAYS_USER) or user.has_group('base.group_system')), ''
 

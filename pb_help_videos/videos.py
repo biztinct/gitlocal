@@ -204,6 +204,32 @@ def _office_visibility(env):
     return env['pb.sidebar.item'].visibility_for(env.user)
 
 
+def _timeoff_menu_available(env):
+    """Other ways into Time Off when the Workforce sidebar item is hidden."""
+    user = env.user
+    if ('pb.hiring' in env and user.has_group('pb_hiring.group_hiring_only')
+            and not user.has_group('base.group_system')):
+        return False
+    # The search menu's wf_timeoff entry opens the Time Off lens directly.
+    # Both check these groups independently of the sidebar's role settings.
+    groups = ('hr_holidays.group_hr_holidays_user', 'hr.group_hr_manager',
+              'om_hr_payroll.group_hr_payroll_manager')
+    if (any(user.has_group(group) for group in groups)
+            and env.ref('pb_mission.action_pb_workforce', raise_if_not_found=False)):
+        return True
+
+    # The standalone Time Off action also survives. Count it only if the
+    # person's actual menu offers it, including any parent and section gates.
+    def opens_timeoff(item):
+        return not item.get('restricted') and (
+            item.get('action_tag') == 'pb_timeoff'
+            or item.get('action_xmlid') == 'pb_timeoff.action_pb_timeoff'
+            or any(opens_timeoff(child) for child in item.get('children', ())))
+
+    return any(opens_timeoff(item) for section in env['pb.sidebar.item'].get_sidebar_data()
+               if not section.get('restricted') for item in section['items'])
+
+
 def _can_change_approved_leave(env):
     # Ask the same record-level question as the buttons. A job title or
     # model permission alone cannot rule out own or still-routed requests.
@@ -240,14 +266,13 @@ def office_allowed(env, row, visibility=None):
         if not item:
             return False
         rule = access['rule']
-        # Workforce's menu is attendance-only. The Leave screens also open
-        # directly. Keep explicit locks, tenant switches and action checks.
+        # A hidden Workforce item is not a lock. Leave still needs a menu
+        # that actually opens Time Off, plus the normal action checks.
         leave_rule = rule in ('leave', 'leave_days', 'leave_apply', 'leave_change',
                               'leave_refuse', 'leave_setup', 'leave_policy', 'leave_holiday')
-        leave_guide = leave_rule and row['key'] != 'office.approve-leave'
         state = visibility['items'].get(item.id)
         if (visibility['sections'].get(item.sudo().section_id.id) != 'on'
-                or (state != 'on' and not (leave_guide and state == 'hidden'))):
+                or (state != 'on' and not (leave_rule and state == 'hidden'))):
             return False
         if (row['screen']['tag'] in ('pb_workforce', 'pb_leave_set_up', 'pb_leave_policies') and 'pb.tenancy' in env
                 and not env['pb.tenancy'].feature_state('workforce')[0]):
@@ -256,6 +281,8 @@ def office_allowed(env, row, visibility=None):
             if 'pb.timeoff' not in env:
                 return False
             env['pb.timeoff']._require_officer()
+            if state == 'hidden' and not _timeoff_menu_available(env):
+                return False
         if rule == 'runs':
             return 'pb.payruns' in env and env['hr.payslip.run'].has_access('read')
         if rule == 'submit':
@@ -302,7 +329,7 @@ def office_allowed(env, row, visibility=None):
                     env['biz.approval.request'].has_access('read'))
         # Tab and action groups can be narrower than the underlying model.
         if not (any(env.user.has_group(g) for g in access.get('groups', ()))
-                or (leave_guide and env.user.has_group('base.group_system'))):
+                or (leave_rule and env.user.has_group('base.group_system'))):
             return False
         if rule in ('recruit', 'add_candidate', 'move_candidate', 'raise_request'):
             if 'pb.hiring' not in env or ('pb.tenancy' in env and not env['pb.tenancy'].feature_state('lifecycle')[0]):

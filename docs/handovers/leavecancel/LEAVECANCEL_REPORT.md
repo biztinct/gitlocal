@@ -105,11 +105,11 @@ Use a private test database with outgoing mail, integrations and scheduled jobs 
 
 **Refuse the change if any date losing leave falls inside finished pay for the same employee and company.** This replaces the earlier rule about saved leave evidence. The payslip's first and last dates both count. A leave link, a saved payroll snapshot and recorded leave hours are no longer required.
 
-A payslip counts when its state is `done` or `paid`, or its pay run is `done` or `close`. A draft, cancelled or rejected slip never counts, even in a finished run. The base payroll module uses `cancel` for a rejected slip. Without pay runs, the check uses the slip's own status. Without payslips, the other leave locks still apply.
+A payslip counts when its state is `done` or `paid`, or its pay run is `done` or `close`. A finished run covers **even a draft slip**. Cancelled and rejected slips never count. The base payroll module uses `cancel` for a rejected slip. Without pay runs, the check uses the slip's own status. Without payslips, the other leave locks still apply.
 
 For example, shortening 2–4 November to 2–3 November checks only 4 November. Removing part of a day also checks that date. Keeping the paid days in the middle of a request is allowed. The previous day's overnight shift can still affect the separate lock checks.
 
-Preview and Save each make one search for overlapping payslips, reading only their dates. Save checks again before changing the request. The dialog names the affected dates, asks the officer to contact payroll and disables Save. The existing English, Vietnamese and Indonesian messages are unchanged.
+Preview and Save each make at most one search for overlapping payslips, reading only their dates. Save checks again before changing the request. The dialog names the affected dates, asks the officer to contact payroll and disables Save. The existing English, Vietnamese and Indonesian messages are unchanged.
 
 ### Files and version
 
@@ -123,3 +123,11 @@ Preview and Save each make one search for overlapping payslips, reading only the
 **Passed offline** — 87 Python tests, 136 Node tests and five recorder helper suites. These include the 11 checks in `leave_change_offline.py`. A separate simulation checked 1,080 combinations of slip and run status, dates, employee and company. A dialog simulation confirmed that a refusal on preview or save shows the message and disables Save. Python syntax, translation format and whitespace checks passed. Unchanged translation files still have some missing header details.
 
 **Still to run on the practice copy** — The app and database were unavailable. The server tests now create payslips without leave links. They cover pay finishing between preview and save for both actions, unchanged leave, balance, calendar meeting and history after refusal, draft and rejected slips, a finished run, another employee, and paid days kept during shortening. The existing half-day test now uses a real payslip fixture. Run the server tests above and check the rendered dialog in Chrome after upgrading. No commit, push or deployment was made.
+
+## Second check · 1 January 2027 · pb_timeoff 19.0.1.29.5
+
+**Change dates** and **Cancel leave** check only the days being removed that counted towards the employee’s leave. The check uses the same working hours and holiday setting as the request. It ignores the request’s own absence when reading the calendar. A weekend shift counts for someone scheduled to work it. A public holiday that cost no leave does not count. The workflow display limit and empty rows have no effect on pay checks. The separate shift, timesheet and work-entry locks still check the full span.
+
+For example, take Thursday 28 January to Tuesday 2 February with January pay finished and Saturday and Sunday off. Keeping Thursday and Friday returns two February days and is allowed. Cancelling the whole request lists only 28 and 29 January. A draft slip in a finished run protects those two days too. A draft slip outside a finished run does not.
+
+The changes are in `models/workflow_lines.py`, `models/leave_change.py` and the module manifest. All 14 tests in `tests/leave_change_offline.py` passed. A separate offline check passed 540 combinations of payslip status, run status, employee, company and date. The new and revised server cases in `tests/test_leave_change.py` cover a pay period ending on Sunday, a public holiday and draft and rejected slips in a finished run. They still need a practice database.

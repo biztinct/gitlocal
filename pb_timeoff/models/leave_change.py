@@ -119,13 +119,18 @@ class ApprovedLeave(models.AbstractModel):
         """Return only removed dates inside this employee's finished pay periods."""
         if not days or 'hr.payslip' not in self.env:
             return set()
+        # The removed span also covers days off. Only protect time actually
+        # charged to this leave. Shift and work-entry locks use the full span.
+        days = days.intersection(day for day, hours in lv._pb_leave_work_time() if hours > 0)
+        if not days:
+            return set()
         Slip = self.env['hr.payslip'].sudo()
         finished = [('state', 'in', ('done', 'paid'))]
         if 'hr.payslip.run' in self.env and 'payslip_run_id' in Slip._fields:
-            # A finished run also counts, but cannot make a draft or rejected
-            # slip count. The base payroll module calls rejection "cancel".
+            # A finished run covers even draft slips. Only cancelled or
+            # rejected slips are excluded (base payroll uses "cancel").
             finished = ['|', *finished, '&',
-                        ('state', 'not in', ('draft', 'cancel', 'cancelled', 'rejected')),
+                        ('state', 'not in', ('cancel', 'cancelled', 'rejected')),
                         ('payslip_run_id.state', 'in', ('done', 'close'))]
         # Fetch just the period boundaries once. A trim can remove both ends
         # with fully retained days between them. No leave link is required.

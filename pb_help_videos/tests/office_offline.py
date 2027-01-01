@@ -53,7 +53,9 @@ class Env(dict):
         self.user = Obj(id=self.uid, _is_internal=lambda: self.internal, _pb_portal_only=lambda: self.portal_only,
                         has_group=self.groups.__contains__)
         self.visibility = {'items': {1: 'on'}, 'sections': {2: 'on'}}
-        self['pb.sidebar.item'] = Obj(visibility_for=lambda user: self.visibility)
+        self.sidebar = []
+        self['pb.sidebar.item'] = Obj(visibility_for=lambda user: self.visibility,
+                                      get_sidebar_data=lambda: self.sidebar)
         for name in ('hr.employee', 'hr.overtime.request', 'biz.approval.request'):
             self[name] = Obj(has_access=lambda mode: self.allowed)
         ok = lambda: self.allowed
@@ -256,25 +258,60 @@ class Office(unittest.TestCase):
         self.env.groups.update(('hr_holidays.group_hr_holidays_user', 'hr_holidays.group_hr_holidays_manager'))
         batch = [r for r in self.rows.values() if 71 <= r['order'] <= 81]
         self.assertEqual(len(batch), 11)
+        batch.append(self.rows[LEAVE])
         for row in batch:
             self.put(row['key'], 'en.en.mp4')
         visible = lambda: {r['key'] for r in self.model.office_guides()}
         self.assertEqual(visible(), {r['key'] for r in batch})
-        self.assertFalse(v.office_allowed(self.env, self.rows[LEAVE]))
+        self.assertTrue(v.office_allowed(self.env, self.rows[LEAVE]))
         self.assertFalse(v.office_allowed(self.env, self.rows['office.approve-several-requests']))
         key = 'office.check-a-leave-balance'
         with patch.object(routes, '_stream', return_value=206):
             self.assertEqual(routes.office_video_media(key, 'en.en.mp4'), 206)
+            self.assertEqual(routes.office_video_media(LEAVE, 'en.en.mp4'), 206)
             with patch.object(self.env['pb.timeoff'], '_require_officer', side_effect=PermissionError):
                 self.assertFalse(visible())
                 self.assertEqual(routes.office_video_media(key, 'en.en.mp4'), 404)
         self.env.groups.clear()
         self.env.groups.add('base.group_system')
+        self.assertFalse(visible())  # Officer rights alone do not open the lens.
+        self.env.sidebar = [{'items': [{'action_tag': 'pb_timeoff'}]}]
         self.assertIn(key, visible())
         self.assertNotIn('office.add-leave-days', visible())
         self.assertNotIn('office.cancel-approved-leave', visible())
         self.env.portal_only = True
         self.assertFalse(visible())
+
+    def test_role_hidden_workforce_requires_another_time_off_menu(self):
+        self.env.visibility['items'][1] = 'hidden'
+        self.env.groups.update(('hr_attendance.group_hr_attendance_manager',
+                                'hr_holidays.group_hr_holidays_user'))
+        self.put(LEAVE, 'en.en.mp4')
+        self.assertTrue(self.model.office_guides())  # Search opens the lens.
+        self.env.groups.add('pb_hiring.group_hiring_only')
+        self.assertFalse(self.model.office_guides())
+        self.env.groups.remove('pb_hiring.group_hiring_only')
+        self.env['pb.tenancy'] = Obj(feature_state=lambda key: (False, 'hidden'))
+        self.assertFalse(self.model.office_guides())
+        del self.env['pb.tenancy']
+        ref = self.env.ref
+        def no_lens(name, **kwargs):
+            return None if name == 'pb_mission.action_pb_workforce' else ref(name, **kwargs)
+        with patch.object(self.env, 'ref', side_effect=no_lens):
+            self.assertFalse(self.model.office_guides())
+            self.assertFalse(self.model.offer('How do I approve leave?'))
+            self.assertEqual(routes.office_video_media(LEAVE, 'en.en.mp4'), 404)
+            child = {'action_xmlid': 'pb_timeoff.action_pb_timeoff'}
+            parent = {'children': [child]}
+            section = {'items': [parent]}
+            self.env.sidebar = [section]
+            self.assertTrue(self.model.office_guides())
+            for entry in (section, parent, child):
+                entry['restricted'] = True
+                self.assertFalse(self.model.office_guides())
+                entry['restricted'] = False
+            self.env.visibility['items'][1] = 'locked'
+            self.assertFalse(self.model.office_guides())
 
     def test_leave_screens_and_write_rights(self):
         allowed = lambda key: v.office_allowed(self.env, self.rows['office.' + key])
@@ -561,8 +598,8 @@ class Office(unittest.TestCase):
         self.assertEqual(len(self.model._offer(self.env.user, question, role='office', limit=1)), 1)
         self.assertFalse(self.model._offer(self.env.user, question, role='office', limit=0))
         self.env.visibility['items'][1] = 'hidden'
-        self.assertFalse(self.model.offer('How do I approve leave?', screen))
-        self.assertFalse(self.model.office_guides())
+        self.assertEqual(self.model.offer('How do I approve leave?', screen)[0]['key'], LEAVE)
+        self.assertEqual([r['key'] for r in self.model.office_guides()], [LEAVE])
         self.put(EMP, 'en.en.mp4')
         self.env.internal = False
         with patch.object(v, 'is_employee', return_value=True), patch.object(
@@ -586,7 +623,8 @@ class Office(unittest.TestCase):
         for bucket, key in [('items', 1), ('sections', 2)]:
             for state in ('hidden', 'locked'):
                 self.env.visibility[bucket][key] = state
-                self.assertFalse(self.model.office_guides())
+                expected = [LEAVE] if bucket == 'items' and state == 'hidden' else []
+                self.assertEqual([r['key'] for r in self.model.office_guides()], expected)
             self.env.visibility[bucket][key] = 'on'
         del self.env['pb.new.hire']
         self.assertFalse(v.office_allowed(self.env, self.rows[HIRE]))
