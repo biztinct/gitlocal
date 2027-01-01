@@ -216,7 +216,7 @@
                   </details>
                 </div>
               </form>
-              <a t-if="pay and plan._can_review_pay()" class="cs-link" href="/bizapp/client-setup-pay">Check what we read</a>
+              <a t-if="pay and plan._can_review_pay()" class="cs-link" href="/bizapp/client-setup-pay">Pay from your files</a>
               <t t-if="len(pay) &lt; 6" t-call="pb_client_setup.start_upload"><t t-set="kind" t-value="'pay'"/><t t-set="accept" t-value="'.xlsx,.xls,.csv,.pdf'"/></t>
             </section>
             <section id="handbook" class="pbgs-card pbgs-pad pbgs-col">

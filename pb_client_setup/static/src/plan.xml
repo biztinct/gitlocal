@@ -206,10 +206,10 @@
             <div t-foreach="state.plan.people.filter(p => p.sent)" t-as="p" t-key="p.id"><t t-esc="p.name"/> · Invitation sent</div>
           </section>
           <section t-if="state.plan.pay_files?.length" class="pbgs-card pbgs-col pbgs-pad">
-            <h3>Check what we read</h3>
+            <h3>Pay from your files</h3>
             <div t-foreach="state.plan.pay_files" t-as="file" t-key="file.id" class="pbgs-col">
               <b t-esc="file.name"/><small t-esc="file.status"/>
-              <button class="pbgs-btn pbgs-btn--sm" t-on-click="() => this.openPay(file.id)">Check what we read</button>
+              <button class="pbgs-btn pbgs-btn--sm" t-on-click="() => this.openPay(file.id)">Pay from your files</button>
             </div>
           </section>
           <a class="pbgs-btn pbgs-btn--out" href="/client-setup/requirements">Requirements</a>

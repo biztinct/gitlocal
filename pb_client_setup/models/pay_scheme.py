@@ -25,17 +25,23 @@ def number(value):
     return str(int(decimal)) if decimal == decimal.to_integral() else format(decimal, 'f').rstrip('0')
 
 
-def value_kind(col):
+def value_kind(col, total=None):
+    # Explicit choices survive later role changes. A monetary role always
+    # wins over clues in the heading or in the workbook's cell styles.
+    if col.get('manual_format') in ('hours', 'percentage'):
+        return col['manual_format']
+    role = col.get('role') or heading_role(col['label'], total)
+    if total or col.get('total') or col.get('is_sum') or role in ('earning','deduction','net','employer_cost'):
+        return 'currency'
     label = normal(col['label'])
-    if col.get('number_format') in ('hours', 'integer', 'percentage'):
-        return col['number_format']
     if '%' in label or re.search(r'\b(rate|percent|percentage|tỷ lệ|persen|tarif)\b', label):
         return 'percentage'
     if re.search(r'\b(hours?|giờ|jam|days?|ngày|hari)\b', label):
         return 'hours'
     if re.search(r'\b(count|headcount|số lượng|jumlah)\b', label):
         return 'integer'
-    return 'currency'
+    style = col.get('cell_format', col.get('number_format'))
+    return style if style in ('hours', 'percentage') else 'currency'
 
 
 def heading_role(label, total=None):
@@ -43,6 +49,10 @@ def heading_role(label, total=None):
         return {'gross': 'earning', 'net': 'net', 'deductions': 'deduction',
                 'employer_cost': 'employer_cost'}[total]
     label = normal(label)
+    # Unit headings describe an input. A percentage beside an amount
+    # (such as Insurance 8%) does not make it a rate.
+    if re.search(r'\b(?:hours?|days?)(?: worked)?$|\b(?:rate|tỷ lệ|tarif)\s*%$', label):
+        return 'info'
     for role, words in [
         ('employer_cost', r'employer|company cost|công ty đóng|doanh nghiệp|pemberi kerja|perusahaan'),
         ('deduction', r'deductions?|withheld|tax|insurance|khấu trừ|thuế|bảo hiểm|potongan|pajak|bpjs'),
@@ -80,7 +90,11 @@ def align(sources):
                 state = {'pay': 'converted', 'detail': 'detail'}.get(use, 'left')
                 items[key] = dict(key=key, label=c['label'], state=state, kind=kind, month=month,
                                   sources={}, typed_rows={}, different_rows={}, role=heading_role(c['label'], totals.get(col)),
-                                  number_format=value_kind(c), total=totals.get(col), changed=[], detail=False)
+                                  number_format=value_kind(c, totals.get(col)), total=totals.get(col), changed=[], detail=False)
+                if c.get('manual_format'):
+                    items[key]['manual_format'] = c['manual_format']
+                if c.get('number_format'):
+                    items[key]['cell_format'] = c['number_format']
             item = items[key]
             item['sources'][month] = col
             if use == 'pay':
@@ -249,6 +263,9 @@ def arithmetic_roles(items):
                 (item.get('is_sum') or re.search(r'\b(total|tổng)\b', normal(item.get('label',''))))):
             item.update(role='info', is_sum=True)
 
+    for item in lookup.values():
+        item['number_format'] = value_kind(item)
+
 
 def supported(col, source):
     """Never let selecting one person promote a minority formula."""
@@ -347,7 +364,10 @@ def prepare(sources, start, code_builder, fixed_name, check_time=lambda: None):
                         item.update(formula=expression, deps=deps)
                     elif expression != item.get('formula') or bands != item.get('bands'):
                         item['changed'].append(src['month'])
-                    used = set(col['formula_rows']) if expression == item.get('formula') and bands == item.get('bands') else set()
+                        if item.get('formula'):
+                            item.setdefault('variants', {})[src['month']] = dict(
+                                formula=expression, deps=deps, bands=bands)
+                    used = set(col['formula_rows'])
                     for person in src['rows']:
                         pid = src.get('matches', {}).get(str(person['row']), person['key'])
                         evidence[key].append((pid, person['row'] in used, src['month']))
@@ -357,12 +377,18 @@ def prepare(sources, start, code_builder, fixed_name, check_time=lambda: None):
                         item['failed_shape'] = shape
                     elif item.get('failed_shape') != shape:
                         item['changed'].append(src['month'])
+                        item.setdefault('unavailable', []).append(src['month'])
             elif not main and item['kind'] in ('formula', 'mixed'):
-                item['changed'].append(src['month'])
+                # Pasted values are evidence against the shared rule. A
+                # genuinely unsupported formula is handled separately above.
+                item.setdefault('typed_months', []).append(src['month'])
             elif not main and item['kind'] == 'same' and kind != 'same':
                 item['changed'].append(src['month'])
     graph = {i['letter']: i['deps'] for i in rules}
     for item in rules:
+        if item['kind'] in ('formula', 'mixed'):
+            # Older saved drafts did not distinguish pasted and unusable months.
+            item.setdefault('typed_months', [])
         if item['kind'] == 'same':
             # Only the evidence check below may propose a shared amount.
             item['kind'] = 'typed'
@@ -377,10 +403,52 @@ def prepare(sources, start, code_builder, fixed_name, check_time=lambda: None):
             item.pop('formula', None)
             item.pop('evidence', None)
             item.pop('bands', None)
-    # Do not retain a value used only by a rejected or older formula.
-    used = {dep for i in rules for dep in i['deps']}
+            item.pop('variants', None)
+    for src in sources:
+        month = src['month']
+        local = for_month(items, month)
+        graph = {i['letter']:i['deps'] for i in local.values() if 'letter' in i}
+        for item in rules:
+            if month in item.get('variants', {}) and item['letter'] in ancestors(item['letter'], graph):
+                item['variants'].pop(month)
+                item.setdefault('unavailable', []).append(month)
+    used = dependencies(rules)
     items = {k:i for k,i in items.items() if i['kind'] != 'fixed' or i['letter'] in used}
     return items, rows
+
+
+def dependencies(items):
+    return {d for i in items for rule in [i, *i.get('variants', {}).values()] for d in rule['deps']}
+
+
+def for_month(account, month):
+    # Return independent top-level dictionaries. Never change the stored account.
+    local = {}
+    for key, item in account.items():
+        current = dict(item, **item.get('variants', {}).get(month, {}))
+        if 'letter' in item:
+            current['number_format'] = value_kind(current)
+        if month in item.get('monthly', {}):
+            current['value'] = item['monthly'][month]
+        if month in item.get('unavailable', ()):
+            current.update(state='needs', reason='month')
+        local[key] = current
+    return local
+
+
+def apply_fix(item, fix):
+    # Materialise only the differences from the newest rule. An earlier
+    # exact month (or an excluded one) must survive an accepted change.
+    rules = {m:dict(formula=item['formula'], deps=item['deps'], bands=item.get('bands'))
+             for m in item['sources']}
+    rules.update(item.get('variants', {}))
+    for m in fix['months']:
+        rules[m] = dict(formula=fix['formula'], deps=fix['deps'], bands=None)
+    current = rules[item['month']]
+    item.update(current, state='accepted', evidence=fix['evidence'])
+    item['variants'] = {m:r for m,r in rules.items() if r != current}
+    item['changed'] = sorted(set(item['variants']) | set(item.get('unavailable', ())))
+    item.pop('suggestion', None)
 
 
 MIN_PEOPLE = 10
@@ -471,6 +539,20 @@ def rule_words(item, account, tr, display=number):
     tokens = Tokenizer(item['formula']).items
     pos = 0
 
+    def product(parts):
+        text = ''.join(parts)
+        if text.count(' × ') != 1 or any(op in text for op in (' + ', ' − ', ' ÷ ')):
+            return text
+        left, right = text.split(' × ')
+        for rate, base in ((left, right), (right, left)):
+            raw = rate.strip('()')
+            if re.fullmatch(r'(?:0?\.\d+|\d+(?:\.\d+)?%)', raw):
+                percent = number(Decimal(raw[:-1]) if raw.endswith('%') else Decimal(raw)*100)+'%'
+                return tr('%s of %s') % (percent, base)
+            if re.fullmatch(r'[1-9]\d*(?:\.\d+)?', raw):
+                return tr('%s times %s') % (raw, base)
+        return text
+
     def group():
         nonlocal pos
         args, parts = [], []
@@ -478,7 +560,7 @@ def rule_words(item, account, tr, display=number):
             t = tokens[pos]
             pos += 1
             if t.type == 'SEP' or t.subtype == 'CLOSE':
-                args.append(''.join(parts))
+                args.append(product(parts))
                 parts = []
                 if t.subtype == 'CLOSE':
                     return args
@@ -507,17 +589,10 @@ def rule_words(item, account, tr, display=number):
                 parts.append(number(ref['value']) if ref['kind'] == 'fixed' else ref['label'])
             else:
                 parts.append({'+': ' + ', '-': ' − ', '*': ' × ', '/': ' ÷ '}.get(t.value, t.value))
-        return [''.join(parts)]
+        return [product(parts)]
 
     try:
         result = group()[0]
-        if result.count(' × ') == 1 and ' + ' not in result and ' − ' not in result:
-            left, right = result.split(' × ')
-            for rate, base in ((left, right), (right, left)):
-                raw = rate.strip('()')
-                if re.fullmatch(r'(?:0?\.\d+|\d+(?:\.\d+)?%)', raw):
-                    percent = display(Decimal(raw[:-1]) if raw.endswith('%') else Decimal(raw)*100)+'%'
-                    return tr('%s of %s') % (percent, base)
         return re.sub(r'(?<![\w.])\d+(?:\.\d+)?(?![\w.])', lambda m: display(m[0]), result)
     except (KeyError, IndexError, ValueError, RecursionError):
         return tr('Check this rule with the formula team.')

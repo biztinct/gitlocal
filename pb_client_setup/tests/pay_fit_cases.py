@@ -1,6 +1,8 @@
 """From this directory run python3 -m unittest pay_fit_cases."""
 import json
 import random
+from itertools import count
+from unittest.mock import patch
 import unittest
 from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP, ROUND_UP
 from importlib.util import module_from_spec, spec_from_file_location
@@ -9,6 +11,10 @@ from pathlib import Path
 spec = spec_from_file_location("pay_fit", Path(__file__).resolve().parents[1] / "models/pay_fit.py")
 pay_fit = module_from_spec(spec)
 spec.loader.exec_module(pay_fit)
+# Advance on each budget check, independent of processor load. The scheme
+# tests share this clock because they pass absolute deadlines to the fitter.
+_ticks = count()
+pay_fit.monotonic = lambda: next(_ticks) / 10_000_000
 suggest_rule = pay_fit.suggest_rule
 
 
@@ -208,7 +214,8 @@ class ReviewCases(unittest.TestCase):
     def test_b19_budget_and_duplicate_inputs(self):
         for case in ("duplicate", "mostly_zero"):
             rows = self.sample(case, 5000)
-            result = suggest_rule(rows, "Y", seconds=0.01)
+            with patch.object(pay_fit, "monotonic", count().__next__):
+                result = suggest_rule(rows, "Y", seconds=0.01)
             self.assertEqual(result["status"], "not searched: out of time")
             self.assertIsNone(result["suggestion"])
             self.assertTrue(result["problems"])

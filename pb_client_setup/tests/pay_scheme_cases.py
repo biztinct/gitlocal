@@ -11,6 +11,7 @@ from pay_fit_cases import noisy, pay_fit, suggest_rule
 from pay_reader_cases import load, make_sample, read
 
 scheme = load(Path('pb_client_setup/models/pay_scheme.py'))
+scheme.monotonic = pay_fit.monotonic
 # Load the product's plain modules without initialising the server package.
 root = Path(__file__).resolve().parents[2] / 'pb_hr_payroll_formula'
 for part in ('', 'models', 'formula_engine'):
@@ -36,6 +37,39 @@ def prepare(*sources):
 
 
 class PaySchemeCases(unittest.TestCase):
+    def test_money_role_beats_units_unless_the_reviewer_chose_them(self):
+        for label in ('Insurance 8%', 'Overtime 150%', 'Overtime rate', 'Lương làm thêm giờ',
+                      'Jumlah gaji', 'Jumlah potongan'):
+            with self.subTest(label=label):
+                self.assertEqual(scheme.value_kind(dict(label=label, number_format='percentage')), 'currency')
+                for role in ('earning','deduction','net','employer_cost'):
+                    item = dict(label=label, role=role, cell_format='hours')
+                    self.assertEqual(scheme.value_kind(item), 'currency')
+                    for choice in ('hours','percentage'):
+                        self.assertEqual(scheme.value_kind(dict(item,manual_format=choice)),choice)
+                self.assertEqual(scheme.value_kind(dict(label=label,role='info',is_sum=True)), 'currency')
+        for label, kind in [('Overtime hours','hours'),('Tax rate %','percentage')]:
+            self.assertEqual(scheme.heading_role(label),'info')
+            self.assertEqual(scheme.value_kind(dict(label=label)),kind)
+
+    def test_money_formats_and_majority_of_person_cells(self):
+        for ordinary, odd in [('0','0'),('#,##0','0'),('#,##0','0%')]:
+            book = Workbook()
+            tab = book.active
+            tab.append(['Staff number','Basic pay','Tax','Other','Share'])
+            for i in range(2,14):
+                tab.append(['P%d' % i, i*100, i*10, i*2, i/100])
+                for j in (2,3,4):
+                    tab.cell(i,j).number_format = odd if i == 2 else ordinary
+                tab.cell(i,5).number_format = '0%' if i < 9 else 'General'
+            raw = BytesIO()
+            book.save(raw)
+            result = read(raw.getvalue(), 'Money.xlsx')
+            kinds = {c['label']:scheme.value_kind(c) for c in result['columns']}
+            self.assertEqual([kinds[k] for k in ('Basic pay','Tax','Other','Share')],
+                             ['currency','currency','currency','percentage'])
+        self.assertEqual(scheme.value_kind(dict(label='Tax',number_format='percentage')), 'currency')
+
     def test_invented_paysheet_through_reader_and_engine_checker(self):
         items, rows = prepare(source())
         self.assertEqual(len(rows), 10)
@@ -103,10 +137,12 @@ class PaySchemeCases(unittest.TestCase):
 
     def test_arithmetic_roles_and_groups(self):
         items = {k: dict(letter=k, role='info', kind='typed') for k in 'ABCDE'}
+        items['A'].update(label='Rate %',number_format='percentage')
         items['C'].update(total='gross', formula='=SUM(A,B)', role='earning')
         items['E'].update(total='net', formula='=C-D', role='net')
         scheme.arithmetic_roles(items)
         self.assertEqual([i['role'] for i in items.values()], ['earning']*2 + ['info', 'deduction', 'net'])
+        self.assertEqual(items['A']['number_format'], 'currency')
         self.assertEqual(items['B']['counted_in'], 'C')
         self.assertEqual(scheme.heading_role('Employer cost / Insurance'), 'employer_cost')
         self.assertEqual(scheme.heading_role('Potongan / Lain'), 'deduction')
@@ -131,6 +167,13 @@ class PaySchemeCases(unittest.TestCase):
         rate = items['Rate from table']
         self.assertTrue(rate['formula'].startswith('=BRACKET('))
         self.assertEqual(rate['bands'], [(0, .1), (100, .2)])
+        older = source(month='2026-04')
+        older['columns'][8]['relative'] = expression
+        older['raw'] = lambda: table(200, 20)
+        items, _ = prepare(d, older)
+        old = scheme.for_month(items, '2026-04')
+        self.assertEqual(old['Rate from table']['bands'], [(0,.1),(200,.2)])
+        self.assertEqual(items['Rate from table']['bands'], [(0,.1),(100,.2)])
         for raw in (table(100, 11), table(0, 0), table(-1, 0)):
             with self.assertRaises(scheme.NeedsRule):
                 scheme.brackets(expression, raw, {'B': 'A'}, [1, 20])
@@ -241,4 +284,7 @@ class PaySchemeCases(unittest.TestCase):
         self.assertEqual(scheme.rule_words(items['Net pay'], items, str), 'Gross pay − Taken')
         self.assertEqual(scheme.rule_words(items['Taken'], items, str), 'Tax + Insurance')
         self.assertEqual(scheme.rule_words(dict(formula='=ROUND(A,0)'), items, str), 'Basic pay, rounded to whole numbers')
+        self.assertEqual(scheme.rule_words(dict(formula='=ROUND(B*0.1,0)'), items, str),
+                         '10% of Gross pay, rounded to whole numbers')
+        self.assertEqual(scheme.rule_words(dict(formula='=A*1.5'), items, str), '1.5 times Basic pay')
         self.assertEqual(items['Tax']['evidence'], dict(people=12, matched_people=12, months=1))

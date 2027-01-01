@@ -28,6 +28,7 @@ class PayQuestion(models.Model):
     answer = fields.Char()
     answered_by = fields.Many2one('pb.cs.contact', ondelete='set null')
     answered_at = fields.Datetime()
+    change = fields.Json()
     _one = models.Constraint('UNIQUE(draft_id, identity)', 'This question is already on the page.')
 
 
@@ -38,7 +39,7 @@ class ClientPay(models.Model):
         self._pay_questions()
         self._fill_pay()
 
-    def _pay_questions(self, display=False):
+    def _pay_questions(self, display=False, settled=None):
         draft = self.pay_draft_id
         if not draft:
             return
@@ -52,7 +53,9 @@ class ClientPay(models.Model):
             question = existing.pop(identity, None)
             if display:
                 if question and not question.answer:
-                    translated.append(dict(id=question.id, text=text, choices=choices))
+                    translated.append(dict(id=question.id, text=text, choices=choices,
+                        settled=kind == 'typed' and all((month, row, item['sources'][month]) in (settled or ())
+                                                       for row in evidence)))
             elif not question:
                 model.create(dict(draft_id=draft.id, identity=identity, component=key, kind=kind,
                                   month=month, text=text, choices=choices))
@@ -68,7 +71,10 @@ class ClientPay(models.Model):
             if item['state'] in ('waiting', 'needs'):
                 proposal = item.get('suggestion')
                 choices = {}
-                if proposal:
+                if proposal and (proposal['kind'] != 'constant' or (
+                        proposal.get('people', 0) >= pay_scheme.MIN_PEOPLE
+                        and proposal.get('matched_people') == proposal['people']
+                        and proposal.get('matched') == proposal.get('total') and proposal.get('unmatched') == 0)):
                     expr = pay_scheme.suggestion_formula(proposal, letters)
                     words = draft._words(dict(item, formula=expr), draft.account)
                     choices['accept'] = self.env._('%s — yes, that is right', words)
@@ -79,8 +85,11 @@ class ClientPay(models.Model):
             for month, rows in item.get('typed_rows', {}).items():
                 if rows:
                     when = format_date(self.env, date.fromisoformat(month+'-01'), date_format='MMMM y')
-                    ask('typed', self.env._('Typed amounts for “%(label)s” in %(month)s · %(count)s. Is that on purpose?',
-                        label=label, month=when, count=len(rows)),
+                    text = (self.env._('1 person has a typed amount for “%(label)s” in %(month)s. Is that on purpose?',
+                                       label=label, month=when) if len(rows) == 1 else
+                            self.env._('%(count)s people have typed amounts for “%(label)s” in %(month)s. Is that on purpose?',
+                                       label=label, month=when, count=len(rows)))
+                    ask('typed', text,
                         dict(yes=self.env._('Yes, we meant to do this'), no=self.env._('No, please check it')),
                         month, rows)
         if display:
@@ -96,7 +105,9 @@ class ClientPay(models.Model):
                 or self.company_id != self.env.user.company_id or self._is_live()):
             raise AccessError(self.env._('This page is not available.'))
         owner = self.area_ids.filtered(lambda a: a.enabled and a.area_id == self.env.ref('pb_client_setup.area_pay'))
-        allowed = contact == self.main_contact_id or contact in owner.owner_id
+        if question and self.mode != 'client':
+            raise AccessError(self.env._('Your analyst is filling in this plan.'))
+        allowed = contact == self.main_contact_id or (self.mode == 'client' and contact in owner.owner_id)
         if people and not allowed:
             raise AccessError(self.env._('Only the main contact and the payroll contact can see these amounts.'))
         draft = self.pay_draft_id
@@ -108,27 +119,53 @@ class ClientPay(models.Model):
         if not draft or not page.get('items'):
             if question:
                 raise UserError(self.env._('The draft changed. Check it again.'))
-            return None
-        questions = self._pay_questions(display=True)
+            remaining = self._pay_sources()
+            if not remaining and not self.env['pb.cs.upload'].search_count([
+                    ('plan_id', '=', self.id), ('kind', '=', 'pay'), ('current', '=', True), ('state', '=', 'kept')]):
+                return None
+            return dict(allowed=False, people=[], opened=False, questions=[], settled=[], signed=False,
+                        reading=True, counts=[format_date(self.env, r.upload_id.pay_month, date_format='MMMM y')
+                                              for r in remaining])
+        review = self._replay_page(page)
+        signed = bool(page['signed'] and not page['signed']['changed'])
+        settled = set()
+        if review and review.get('done'):
+            run = self.env['pb.cs.pay.replay'].browse(review['id'])
+            settled = {(l.month, l.row, ref) for l in run.line_ids.filtered('note') for ref in (l.notes or {})}
+        asks = self._pay_questions(display=True, settled=settled) if self.mode == 'client' else []
+        questions = [q for q in asks if not q['settled'] and not signed]
         if question:
             selected = next((q for q in questions if q['id'] == question), None)
             if not selected or not isinstance(answer, str) or answer not in selected['choices']:
                 raise AccessError(self.env._('This question is not available.'))
             ask = self.env['pb.cs.pay.ask'].browse(question)
+            change = {}
             if ask.kind != 'typed' and answer != 'discuss':
                 action = 'role' if ask.kind == 'role' else answer
+                before = draft.account[ask.component]
                 self._draft_page(action, page['token'], ask.component, answer)
-            ask.write(dict(answer=ask.choices[answer], answered_by=contact.id, answered_at=fields.Datetime.now()))
+                after = draft.account[ask.component]
+                change = dict(column=before['label'], old=draft._choice(before, action),
+                              new=draft._choice(after, action))
+            ask.write(dict(answer=ask.choices[answer], answered_by=contact.id,
+                           answered_at=fields.Datetime.now(), change=change))
             self._pay_follow_up()
-            return self._pay_contact(contact)
-        review = self._replay_page(page)
+            return dict(self._pay_contact(contact), saved=True)
         counts, details = [], []
         if review and review.get('done'):
             for m in review['months']:
                 if not m.get('excluded'):
-                    counts.append(self.env._('%(matches)s of %(total)s people match for %(month)s.',
-                        matches=m['matched'], total=m['total'], month=format_date(self.env,
-                            date.fromisoformat(m['month']+'-01'), date_format='MMMM y')))
+                    values = dict(matches=m['matched'] + m['notes'], total=m['total'], month=format_date(
+                        self.env, date.fromisoformat(m['month']+'-01'), date_format='MMMM y'))
+                    if m['total'] == 1:
+                        month = values['month']
+                        counts.append(self.env._('1 person has a note for %s.', month) if m['notes'] else
+                                      self.env._('1 person matches for %s.', month) if m['matched'] else
+                                      self.env._('1 person still needs a check for %s.', month))
+                        continue
+                    counts.append(self.env._('%(matches)s of %(total)s people match or have a note for %(month)s.',
+                                            **values) if m['notes'] else
+                                  self.env._('%(matches)s of %(total)s people match for %(month)s.', **values))
             if people:
                 run = self.env['pb.cs.pay.replay'].browse(review['id'])
                 for cause in run.cause_ids:
@@ -145,8 +182,8 @@ class ClientPay(models.Model):
                             column=item.get('label') or dict(gross=self.env._('Gross pay'),
                                 deductions=self.env._('Total deductions'), net=self.env._('Net pay'))[cause.component],
                             file=pair[0], rebuilt=pair[1]))
-        return dict(counts=counts, allowed=allowed, people=details, opened=people,
-                    questions=questions)
+        return dict(counts=counts, reading=not (review and review.get('done')), allowed=allowed, people=details, opened=people,
+                    questions=questions, signed=signed, settled=[q['text'] for q in asks if q['settled']])
 
     def _fill_pay(self):
         """Use checked headings and shared rules only. Respect Start empty and edits."""

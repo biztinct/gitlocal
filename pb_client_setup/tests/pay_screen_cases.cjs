@@ -23,16 +23,23 @@ const data = {
         causes:[{id:3,column:"Tax",kind:"round",months:["2026-05"],people:5,fix:"Rounded"}]},
 };
 w.useService = () => ({call: async (_m,_a,_b,args) => { calls.push(args); return data; }});
-w._t = (msg, arg) => msg.replace("%s", arg);
+w._t = (msg, ...args) => msg.replace(/%s/g, () => args.shift());
 w.gsIcon = () => "";
 w.user = {lang:"en_US"};
-w.eval("const { Component, onWillDestroy, onWillStart, useRef, useState } = owl;\n" +
+w.eval("const { Component, onMounted, onWillDestroy, onWillStart, useRef, useState } = owl;\n" +
     read("../static/src/pay_review.js").replace(/^import .*$/gm,"").replace("export class","class")
         .replace(/^registry.*$/m,"window.PayReview = PayReview;"));
 const templates = read("../static/src/pay_review.xml");
 const el = s => w.document.querySelector(s);
 const tick = () => new Promise(resolve => w.setTimeout(resolve, 60));
 (async () => {
+    const wizard = read("../../pb_import_wizard/static/src/js/import_wizard.js");
+    const picker = wizard.slice(wizard.indexOf("const pick ="),wizard.indexOf("const cfg = pick("));
+    const pick = w.eval("(() => {" + picker + " return pick; })()");
+    const configs = [{id:1,state:"active"}, {id:2,state:"draft"}, {id:3,company:2,state:"testing"}];
+    assert.equal(pick(configs,2),2);
+    assert.equal(pick(configs,3),3);
+    assert.equal(pick(configs,0),1);
     const app = new w.owl.App(w.PayReview,{templates});
     const page = await app.mount(w.document.body);
     assert.equal(el("h1").textContent, "Pay from your files");
@@ -97,6 +104,42 @@ const tick = () => new Promise(resolve => w.setTimeout(resolve, 60));
     replay.checklist = {ready:false, left:2, leftPeople:2, leftMonths:1, months:2, exceptions:0};
     await tick();
     assert.match(w.document.body.textContent,/2 people in 1 month/);
+    replay.checklist.leftPeople = 1;
+    await tick();
+    assert.match(w.document.body.textContent,/1 person in 1 month/);
+    replay.causes = [{id:7,kind:"typed",column:"Tax",months:["2026-12"],people:1,remaining:0,
+        saved:[{key:"saved",text:"Agreed amount",who:"Reviewer",when:"Today",count:1}]}];
+    await tick();
+    assert.match(w.document.body.textContent,/Agreed amount.*Reviewer.*Today · 1 person/);
+    replay.months[0].typedMatches = ["Tax"];
+    replay.months[1].notes = 1;
+    replay.checklist.months = 1;
+    replay.dropped = 1;
+    await tick();
+    assert.match(w.document.body.textContent,/October 2026 had typed amounts in Tax. They match the rule/);
+    assert.match(w.document.body.textContent,/12 of 13 people match or have a note · 1 note\b/);
+    assert.match(w.document.body.textContent,/1 month checked/);
+    assert.match(w.document.body.textContent,/The difference changed after a rule change/);
+    assert.doesNotMatch(w.document.body.textContent,/\b1 (notes|months|people)\b/);
+    assert.equal(page.monthResult({total:1,matched:1}),"1 person matches");
+    assert.equal(page.checked(0,1),"1 person to check");
+    assert.equal(page.fixPeriod({kind:"round",untilMonth:"2026-10"},false),"Rounded until October 2026");
+    assert.equal(page.fixPeriod({kind:"round",fromMonth:"2026-12"},true),"Rounded from December 2026");
+    assert.doesNotMatch(w.document.body.textContent,/Keep these as exceptions/);
+    const button = text => [...w.document.querySelectorAll("button")].find(b => b.textContent === text);
+    assert.ok(button("Remove the exception"));
+    button("Change the note").click();
+    await tick();
+    assert.equal(page.state.noteText,"Agreed amount");
+    assert.ok(button("Save the note"));
+    for (let n=0;n<5;n++) el("#pay-step-"+n).getBoundingClientRect = () => ({top:(n-3)*200});
+    w.document.dispatchEvent(new w.Event("scroll"));
+    await tick();
+    assert.equal(page.state.step,3);
+    let target;
+    el("#pay-step-2").scrollIntoView = () => {target=2;};
+    w.document.querySelectorAll("nav button")[2].click();
+    assert.equal(target,2);
     assert.doesNotMatch(w.document.body.textContent,/All checks passed|Sign off this pay scheme/);
     replay.months[1].notes = 2;
     replay.months[1].left = 0;
@@ -106,12 +149,45 @@ const tick = () => new Promise(resolve => w.setTimeout(resolve, 60));
     assert.match(w.document.body.textContent,/Exceptions with a reason · 2/);
     await page.sign();
     assert.match(warnings.at(-1),/one new draft pay scheme/);
+    assert.match(warnings.at(-1),/December 2026/);
+    replay.months[1].excluded = "Old rates";
+    await page.sign();
+    assert.match(warnings.at(-1),/October 2026/);
+    page.state.data.draft.signed = {name:"Sample scheme",id:false,who:"Reviewer",when:"Today"};
+    await tick();
+    assert.doesNotMatch(w.document.body.textContent,/Open the pay scheme/);
+    assert.match(w.document.body.textContent,/Your payroll formula team can open it/);
+    page.state.data.reused = true;
+    page.state.data.draft.signed.id = 7;
+    await tick();
+    assert.ok(button("Open the pay scheme"));
+    assert.match(w.document.body.textContent,/Signed off again. The pay scheme did not need to change/);
     page.leave(7);
     await tick();
     assert.match(w.document.body.textContent,/A total or note row/);
     assert.equal(page.rule({constant:800000}),"800,000 for everyone");
     assert.doesNotMatch(read("../static/src/pay_review.js"),/window[.](alert|confirm|prompt)/);
     app.destroy();
+    // Mount the actual action wrapper with the framework's lazy component.
+    // Only bundle delivery is replaced. The view still receives the action props.
+    const registered = {};
+    w.registry = {category: name => ({
+        add: (key, value) => { registered[name + key] = value; },
+        get: key => registered[name + key],
+    })};
+    w.loadBundle = async bundle => {
+        assert.equal(bundle, "pb_client_setup.assets_pay_review");
+        registered["lazy_componentspb_client_setup.pay_review"] = w.PayReview;
+    };
+    const lazy = read("../../web/static/src/core/assets.js").match(/export class LazyComponent[\s\S]*?\n}/)[0];
+    w.eval("const {Component,xml,onWillStart} = owl;\n" + lazy.replace("export class","class") +
+        read("../static/src/plan.js").slice(read("../static/src/plan.js").indexOf("class PayReviewAction")));
+    const wrapper = new w.owl.App(registered["actionspb_client_setup.pay_review"],
+        {templates,props:{action:{context:{pay_upload:1}}}});
+    await wrapper.mount(w.document.body);
+    assert.equal(calls.at(-1).item,1);
+    assert.equal(el("h1").textContent,"Pay from your files");
+    wrapper.destroy();
     w.close();
     console.log("Pay review component checks passed");
 })().catch(e => {console.error(e); w.close(); process.exitCode=1;});

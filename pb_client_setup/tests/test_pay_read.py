@@ -1,7 +1,7 @@
 """Pay reading, private storage and company boundaries. All data is invented."""
 from datetime import date, datetime
 from unittest.mock import patch
-from ..models import pay_draft, pay_replay
+from ..models import pay_draft, pay_replay, pay_sign
 from io import BytesIO
 import json
 from secrets import token_urlsafe
@@ -642,6 +642,8 @@ class TestPayRead(HttpCase):
         sheet.append(['Staff number','Basic pay','Allowance','Gross pay','Tax','Insurance','Total deductions','Net pay'])
         other = book.create_sheet('Extra')
         other.append(['Name','Amount'])
+        if case == 'fixed_salary':
+            other['B1'] = 11000000
         if case == 'rate':
             other['B1'] = .08 if month == '2026-10' else .085
         if case == 'wide':
@@ -651,9 +653,18 @@ class TestPayRead(HttpCase):
         for i in range(2, count+2):
             if not existing and (matched is None or i < 2+matched):
                 self._employee('Person %s' % i, 'PAY%s' % i)
-            basic = i*1000+30
+            basic = 100 if case == 'equal' and i == 2 else i*1000+30
+            if case == 'mix' and i == 4:
+                basic = 4000  # The rounded rule still gives 410 for this person.
+            if case == 'corrected' and i == 4:
+                basic += 500
+            if case == 'fixed_salary' and i == 2:
+                basic = 11000000
             gross = basic+100
             expression = '=B%d+C%d' % (i,i)
+            if case == 'fixed_salary':
+                gross += other['B1'].value
+                expression += '+Extra!$B$1'
             other.append(['Private person %s' % i, 1234567+i])
             if case == 'individual' or case == 'one' and i == 2:
                 expression = '=B%d+%d' % (i,1234567+i)
@@ -662,9 +673,13 @@ class TestPayRead(HttpCase):
                 expression = '=B%d*0+Extra!$B$%d' % (i,i)
                 gross = 1234567+i
             tax_rule, tax = '=D%d*10%%' % i, gross/10
-            if case in ('round', 'mix'):
+            if case == 'pasted_diff' and i == 4:
+                tax += 30
+            if case in ('unsupported_tax','pasted_fit'):
+                tax_rule, tax = '=SUBTOTAL(9,B%d)*10%%' % i, basic/10
+            if case in ('round', 'mix', 'mix_changed'):
                 tax = round(tax,-1)
-            if case in ('typed','mix','two') and i == 4:
+            if case in ('typed','mix','mix_changed','two') and i == 4:
                 tax_rule = tax = 4321
             if case == 'error':
                 tax_rule, tax = '=D%d/0' % i, 0
@@ -673,15 +688,24 @@ class TestPayRead(HttpCase):
             if case == 'rate':
                 insurance = basic * other['B1'].value
                 insurance_rule = '=B%d*Extra!$B$1' % i
+            if case == 'inline' and month == '2026-12':
+                insurance = basic*.085
+                insurance_rule = '=B%d*8.5%%' % i
             if case == 'refund':
                 tax_rule, tax = '=-D%d*10%%' % i, -gross/10
             sheet.append(['PAY%s' % i, basic, 100, expression, tax_rule, insurance_rule,
                           '=E%d+F%d' % (i,i), '=D%d-G%d' % (i,i)])
+            if case == 'formats':
+                sheet.cell(i,2).number_format = '0'
+                sheet.cell(i,5).number_format = '0%' if i == 2 else '#,##0'
+                sheet.cell(i,6).number_format = '0' if i == 2 else '#,##0'
             if case == 'wide':
                 for j in range(9,81):
                     sheet.cell(i,j,i*j + j*j)
             for col, v in zip('DEFGH', [gross,tax,insurance,tax+insurance,gross-tax-insurance]):
-                if col != 'E' or isinstance(tax_rule,str):
+                if case.startswith('pasted'):
+                    sheet[col+str(i)] = v
+                elif col != 'E' or isinstance(tax_rule,str):
                     saved[col+str(i)] = v + (880000 if case == "two" and i == 4 and col == "H" else 0)
         raw, output = BytesIO(), BytesIO()
         book.save(raw)
@@ -917,6 +941,42 @@ class TestPayRead(HttpCase):
         self.assertIn('We removed the file and the draft',self.url_open(START+'/check',data=values).text)
         self.assertFalse(self.plan.pay_draft_id)
 
+    def _with_pasted_month(self, older='pasted', newest='clean'):
+        self._pay_book(older, count=14, month='2026-10')
+        u = self._pay_book(newest, count=14, month='2026-12', existing=True)
+        self._draft(u,'build')
+        return u
+
+    def test_pasted_month_matches_newest_rules(self):
+        u = self._with_pasted_month()
+        result = self._finish(u)
+        self.assertEqual([m['matched'] for m in result['months']], [14,14])
+        self.assertTrue(result['checklist']['ready'])
+        self.assertFalse(result['months'][0]['typedMatches'])
+        self.assertEqual(result['months'][1]['typedMatches'].count('Tax'), 1)
+
+    def test_pasted_month_matches_accepted_rule(self):
+        u = self._with_pasted_month('pasted_fit','unsupported_tax')
+        tax = self._item('Tax')
+        self.assertEqual(tax['suggestion']['matched_people'],14)
+        self._draft(u,'accept',key=tax['key'])
+        result = self._finish(u)
+        self.assertEqual([m['matched'] for m in result['months']], [14,14])
+        self.assertIn('Tax',result['months'][1]['typedMatches'])
+        self.assertTrue(result['checklist']['ready'])
+
+    def test_pasted_difference_accepts_a_note(self):
+        u = self._with_pasted_month('pasted_diff')
+        result = self._finish(u)
+        self.assertEqual([m['matched'] for m in result['months']], [14,13])
+        self.assertNotIn('Tax',result['months'][1]['typedMatches'])
+        cause, = result['causes']
+        self.assertEqual(cause['reason'], 'Your file used typed amounts that month.')
+        detail, = self._piece(u,'cause',cause=cause['id'])['details']
+        self.assertFalse(detail['failed'])
+        run = self._piece(u,'exception',cause=cause['id'],line=detail['id'],note='Checked separately')
+        self.assertTrue(run['checklist']['ready'])
+
     def test_two_typed_months_replay_after_accepting_rules(self):
         for n in range(12):
             self._employee('Person %s' % n, 'PP%s' % n)
@@ -976,7 +1036,56 @@ class TestPayRead(HttpCase):
         self.assertEqual(warning['lost'], 1)
         self.assertTrue(self.env['pb.cs.pay.replay'].sudo().browse(warning['id']).exists())
         self.manager.pay_review(u.id,u.revision,'replay',token=self._draft(u)['token'],run=warning['id'],discard=1)
+        # Copy builds from the file again. Its original rounding gap is back.
+        fresh = self._finish(u)
+        self.assertFalse(fresh['checklist']['ready'])
+        cause, = fresh['causes']
+        self.assertEqual(cause['kind'],'round')
+        self._piece(u,'use_fix',cause=cause['id'])
         self.assertTrue(self._finish(u)['checklist']['ready'])
+
+    def test_fix_changes_typed_difference_and_drops_the_note(self):
+        u = self._pay_book('mix_changed')
+        self._draft(u,'build')
+        causes = {c['kind']:c['id'] for c in self._finish(u)['causes']}
+        self._piece(u,'bulk',cause=causes['typed'],note='Check this amount')
+        self._piece(u,'use_fix',cause=causes['round'])
+        result = self._finish(u)
+        self.assertEqual(result['dropped'],1)
+        self.assertEqual(result['checklist']['left'],1)
+        self.assertFalse(result['checklist']['ready'])
+        self.assertFalse(result['causes'][0]['saved'])
+
+    def test_role_change_drops_a_changed_deduction_gap(self):
+        u = self._pay_book()
+        self._draft(u,'build')
+        self._draft(u,'role',key=self._item('Tax')['key'],role='employer_cost')
+        cause = next(c for c in self._finish(u)['causes'] if c['column'] == 'Total deductions')
+        detail = self._piece(u,'cause',cause=cause['id'])['details'][0]
+        self._piece(u,'exception',cause=cause['id'],line=detail['id'],note='Old total')
+        self._draft(u,'role',key=self._item('Tax')['key'],role='deduction')
+        self._draft(u,'role',key=self._item('Insurance')['key'],role='employer_cost')
+        result = self._finish(u)
+        self.assertEqual(result['dropped'],1)
+        self.assertFalse(result['checklist']['ready'])
+
+    def test_saved_note_can_be_changed_and_removed(self):
+        u = self._pay_book('typed')
+        self._draft(u,'build')
+        cause, = self._finish(u)['causes']
+        result = self._piece(u,'bulk',cause=cause['id'],note='Checked')
+        card, = result['causes']
+        self.assertEqual(card['remaining'],0)
+        self.assertNotIn('details',result)
+        saved, = card['saved']
+        self.assertEqual(saved['who'],self.manager.env.user.name)
+        self.assertTrue(saved['when'])
+        changed = self._piece(u,'edit_note',cause=cause['id'],line=saved['key'],note='Agreed')
+        saved, = changed['causes'][0]['saved']
+        self.assertEqual(saved['text'],'Agreed')
+        result = self._piece(u,'remove_note',cause=cause['id'],line=saved['key'])
+        self.assertEqual(result['causes'][0]['remaining'],1)
+        self.assertFalse(result['checklist']['ready'])
 
     def test_note_no_longer_needed(self):
         u = self._pay_book('round')
@@ -1017,6 +1126,59 @@ class TestPayRead(HttpCase):
         constants = self.plan.pay_scheme_id.rule_ids.filtered(lambda r: r.column_type == 'constant')
         self.assertEqual(constants.mapped('constant_value'),[.085])
 
+    def test_sign_uses_older_fixed_rate_and_rejects_a_stale_confirmation(self):
+        self._pay_book('rate',month='2026-10')
+        u = self._pay_book('rate',month='2026-12',existing=True)
+        self._draft(u,'build')
+        self._finish(u)
+        self._piece(u,'exclude',month='2026-12',note='Leave out the new rates')
+        self._finish(u)
+        with self.assertRaises(UserError):
+            self._piece(u,'sign',month='2026-12')
+        self._piece(u,'sign',month='2026-10')
+        config = self.plan.pay_scheme_id
+        self.assertIn('October 2026',config.name)
+        self.assertEqual(config.rule_ids.filtered(lambda r:r.column_type=='constant').mapped('constant_value'),[.08])
+
+    def test_monthly_inline_rules_and_sign_older_month(self):
+        self._pay_book('inline', month='2026-10')
+        u = self._pay_book('inline', month='2026-12', existing=True)
+        page = self._draft(u,'build')
+        periods = next(i['periods'] for i in page['items'] if i['label']=='Insurance')
+        self.assertEqual([p['words'] for p in periods],['8% of Basic pay','8.5% of Basic pay'])
+        self.assertEqual(self._finish(u)['checklist']['matched'],24)
+        self._piece(u,'exclude',month='2026-12',note='Old rates only')
+        self._finish(u)
+        self._piece(u,'sign')
+        scheme = self.plan.pay_scheme_id
+        self.assertIn('October 2026',scheme.name)
+        self.assertIn('8%',scheme.rule_ids.filtered(lambda r:r.name=='Insurance').excel_formula)
+
+    def test_round_only_from_december(self):
+        self._pay_book(month='2026-10')
+        u = self._pay_book('round', month='2026-12', existing=True)
+        self._draft(u,'build')
+        cause, = self._finish(u)['causes']
+        self.assertEqual(cause['fromMonth'],'2026-12')
+        self._piece(u,'use_fix',cause=cause['id'])
+        self.assertEqual(self._finish(u)['checklist']['matched'],24)
+        self._piece(u,'exclude',month='2026-12',note='Older check')
+        self._finish(u)
+        self._piece(u,'sign')
+        self.assertNotIn('ROUND',self.plan.pay_scheme_id.rule_ids.filtered(lambda r:r.name=='Tax').excel_formula)
+
+    def test_round_only_until_october(self):
+        self._pay_book('round',month='2026-10')
+        u = self._pay_book(month='2026-12',existing=True)
+        self._draft(u,'build')
+        cause, = self._finish(u)['causes']
+        self.assertEqual(cause['untilMonth'],'2026-10')
+        self.assertFalse(cause['fromMonth'])
+        self._piece(u,'use_fix',cause=cause['id'])
+        self.assertEqual(self._finish(u)['checklist']['matched'],24)
+        self._piece(u,'sign')
+        self.assertNotIn('ROUND',self.plan.pay_scheme_id.rule_ids.filtered(lambda r:r.name=='Tax').excel_formula)
+
     def test_signed_refund(self):
         u = self._pay_book('refund')
         self._draft(u,'build')
@@ -1031,18 +1193,20 @@ class TestPayRead(HttpCase):
         with patch.object(type(self.plan),'_lock_for_change',side_effect=AssertionError('Locked plan')):
             with patch.object(pay_replay,'SECONDS',0):
                 empty = self._piece(u)
-                self.assertEqual(empty['months'][0]['checked'],0)
+                self.assertEqual(empty['months'][0]['checked'],1)
             start = monotonic()
             part = self._piece(u)
             self.assertLess(monotonic()-start,pay_replay.SECONDS)
             self.assertGreater(part['months'][0]['checked'],0)
 
-    def test_trial_deadline_includes_build(self):
+    def test_trial_always_checks_one_after_build(self):
         u = self._pay_book('round')
         self._draft(u,'build')
         cause, = self._finish(u)['causes']
         with patch.object(pay_replay,'SECONDS',0):
-            self.assertEqual(self._piece(u,'try_fix',cause=cause['id'])['trial']['next'],0)
+            self.assertEqual(self._piece(u,'try_fix',cause=cause['id'])['trial']['next'],1)
+        with patch.object(pay_replay,'BUILD_SECONDS',0), self.assertRaisesRegex(UserError,'too many columns'):
+            self._piece(u,'try_fix',cause=cause['id'])
         self.assertEqual(self._piece(u,'try_fix',cause=cause['id'])['trial']['next'],12)
 
     def test_partial_first_start_last_end(self):
@@ -1055,6 +1219,100 @@ class TestPayRead(HttpCase):
                                     (date(2026,3,1),date(2026,5,30),True)):
             emp = Employee(first_contract_date=first,contract_date_start=date(2026,5,6),contract_date_end=end)
             self.assertEqual(pay_replay._partial(emp,'2026-05'), partial)
+
+    def _same_import_choices(self, wizard, requested=None):
+        original = super(pay_sign.PayrollImport, wizard).get_defaults()['configs']
+        choices = wizard.get_defaults()['configs']
+        self.assertCountEqual(choices, original)
+        active = wizard.env['hr.formula.config'].search([('company_id','=',wizard.env.company.id),
+                                                       ('state','=','active')])
+        self.assertEqual(choices,sorted(original,key=lambda c:c['id'] not in active.ids))
+        if requested:
+            self.assertIn(requested, [c['id'] for c in choices])
+
+    def test_import_keeps_both_companies_and_named_drafts(self):
+        env = self.plan.sudo().with_context(allowed_company_ids=[self.company.id,self.env.company.id]).env
+        env['hr.formula.config'].create(dict(
+            company_id=self.company.id, name='In use', country_code='VN', state='active'))
+        for company in (self.company, self.env.company):
+            scheme = env['hr.formula.config'].with_company(company).create(dict(
+                company_id=company.id, name='Sample pay', country_code='VN', sequence=1, cycle_type='regular'))
+            self._same_import_choices(env['pb.import.wizard'], scheme.id)
+
+    def _contact_card(self):
+        contact = self.plan.main_contact_id.with_user(self.client.env.user).sudo().with_company(self.company)
+        return contact.plan_id._pay_contact(contact)
+
+    def test_corrected_file_refreshes_sign_off_without_another_scheme(self):
+        u = self._pay_book(month='2026-12')
+        self._draft(u,'build')
+        self._finish(u)
+        self._piece(u,'sign')
+        scheme = self.plan.pay_scheme_id
+        before = self.plan.pay_signed_summary
+        self.client.start_pack_action(u.id,u.revision,'remove_pay')
+        u = self._pay_book('corrected', month='2026-12', existing=True)
+        page = self._draft(u,'build')
+        run = self._finish(u)
+        self.assertTrue(page['signed']['changed'])
+        self.assertFalse(self._contact_card()['signed'])
+        counts = self._engine_counts()
+        result = self.manager.pay_review(u.id,u.revision,'sign_again',token=page['token'],run=run['id'])
+        self.assertTrue(result['reused'])
+        self.assertFalse(result['draft']['signed']['changed'])
+        self.assertEqual(self.plan.pay_scheme_id,scheme)
+        self.assertEqual(self._engine_counts(),counts)
+        current = self.plan.pay_signed_summary
+        self.assertNotEqual(current['sources'],before['sources'])
+        self.assertEqual(current['history'][-1]['sources'],before['sources'])
+        self.assertEqual(current['checklist'],run['checklist'])
+        self.assertTrue(self._contact_card()['signed'])
+
+    def test_different_rate_in_replacement_file_makes_a_new_draft(self):
+        u = self._pay_book(month='2026-12')
+        self._draft(u,'build')
+        self._finish(u)
+        self._piece(u,'sign')
+        original = self.plan.pay_scheme_id
+        self.client.start_pack_action(u.id,u.revision,'remove_pay')
+        u = self._pay_book('inline',month='2026-12',existing=True)
+        self._draft(u,'build')
+        self._finish(u)
+        self._piece(u,'sign_again')
+        self.assertNotEqual(original,self.plan.pay_scheme_id)
+        self.assertEqual((original.state,self.plan.pay_scheme_id.state), ('draft','draft'))
+        self.assertIn('8.5%',self.plan.pay_scheme_id.rule_ids.filtered(lambda r:r.name=='Insurance').excel_formula)
+
+    def test_removing_note_invalidates_sign_off(self):
+        self._pay_book('typed',month='2026-04')
+        u = self._pay_book('typed',existing=True)
+        self._draft(u,'build')
+        cause, = self._finish(u)['causes']
+        result = self._piece(u,'bulk',cause=cause['id'],note='Checked')
+        group, = result['causes'][0]['saved']
+        self.assertEqual(result['checklist']['exceptions'],2)
+        self.assertEqual(group['count'],1)
+        self._piece(u,'sign')
+        self.assertTrue(self._contact_card()['signed'])
+        response = self.manager.pay_review(u.id,u.revision,'remove_note',token=self._draft(u)['token'],
+            run=result['id'],cause=cause['id'],line=group['key'])
+        self.assertTrue(response['draft']['signed']['changed'])
+        self.assertFalse(response['replay']['checklist']['ready'])
+        self.assertFalse(self._contact_card()['signed'])
+
+    def test_including_another_clean_month_requires_signing_again(self):
+        self._pay_book(month='2026-10')
+        u = self._pay_book(month='2026-12',existing=True)
+        self._draft(u,'build')
+        self._finish(u)
+        self._piece(u,'exclude',month='2026-10',note='Older month')
+        self._finish(u)
+        self._piece(u,'sign')
+        self.assertTrue(self._contact_card()['signed'])
+        self._piece(u,'restore',month='2026-10')
+        self.assertTrue(self._finish(u)['checklist']['ready'])
+        self.assertTrue(self._draft(u)['signed']['changed'])
+        self.assertFalse(self._contact_card()['signed'])
 
     def test_sign_only_once_and_no_side_effects(self):
         u = self._pay_book('typed')
@@ -1087,9 +1345,14 @@ class TestPayRead(HttpCase):
             with self.assertRaises(UserError):
                 self._piece(u,action)
         service = self.plan.with_company(self.company).sudo().env
-        for model in ('pb.import.multisheet.wizard','pb.import.formula.wizard'):
-            self.assertNotEqual(service[model].get_defaults()['default_config_id'],scheme.id)
-        self.assertNotIn(scheme.id,[c['id'] for c in service['pb.import.wizard'].get_defaults()['configs']])
+        from odoo.addons.pb_import_advanced.models.formula_wizard import PbFormulaWizard
+        from odoo.addons.pb_import_advanced.models.multisheet_wizard import PbMultisheetWizard
+        for parent in (PbFormulaWizard, PbMultisheetWizard):
+            wizard = service[parent._name]
+            self.assertEqual(wizard.get_defaults(), parent.get_defaults(wizard))
+        formula = service['pb.import.formula.wizard']
+        self.assertEqual(formula.get_defaults(scheme.id), PbFormulaWizard.get_defaults(formula,scheme.id))
+        self._same_import_choices(service['pb.import.wizard'])
         if 'hr.full.final.generate.wizard' in service:
             self.assertNotEqual(service['hr.full.final.generate.wizard']._default_formula_config(),scheme)
         old = scheme.read(['write_date','state','rule_ids'])
@@ -1107,6 +1370,48 @@ class TestPayRead(HttpCase):
         self.plan.unlink()
         self.assertEqual(len((second|scheme).exists()),2)
 
+    def test_second_sign_request_with_the_same_page_is_refused(self):
+        # The test server serves one request at a time on one cursor, so two truly
+        # simultaneous requests cannot be made here. pay_review locks the plan and the
+        # draft row before _sign_pay reads the sign-off, so a second request waits and
+        # then meets exactly this state: the same page sent again after a sign-off.
+        u = self._pay_book()
+        page = self._draft(u,'build')
+        run = self._finish(u)
+        self._pay_login(self.manager)
+        before = self._engine_counts()['hr_formula_config']
+        args = dict(item=u.id, revision=u.revision, token=page['token'], run=run['id'], action='sign')
+
+        def send(n):
+            body = json.dumps(dict(jsonrpc='2.0', method='call', id=n, params=dict(
+                model='pb.cs.plan', method='pay_review', args=[], kwargs=args)))
+            return self.url_open('/web/dataset/call_kw/pb.cs.plan/pay_review', data=body,
+                                 headers={'Content-Type':'application/json'}).json()
+
+        replies = [send(1), send(2)]
+        self.assertIn('result', replies[0])
+        self.assertIn('already signed off', replies[1]['error']['data']['message'])
+        self.assertEqual(self._engine_counts()['hr_formula_config'],before+1)
+
+    def test_formula_team_can_open_edit_and_version(self):
+        u = self._pay_book()
+        self._draft(u,'build')
+        self._finish(u)
+        self._piece(u,'sign')
+        config = self.plan.pay_scheme_id
+        actor = self.manager.env.user
+        actor.sudo().write({'group_ids':[Command.link(self.env.ref('pb_hr_payroll_formula.group_formula_manager').id)]})
+        self.assertEqual(self._draft(u)['signed']['id'],config.id)
+        studio = self.manager.env['pb.formula.studio']
+        self.assertFalse(studio.get_studio_data(config.id).get('empty'))
+        rule = config.rule_ids.filtered(lambda r:r.name == 'Tax')
+        old = rule.excel_formula
+        revised = '=ROUND(%s,0)' % old[1:]
+        self.assertTrue(studio.save_formula(rule.id,revised)['ok'])
+        history = studio.get_rule_history(rule.id)
+        self.assertEqual(history['current']['excel_formula'],revised)
+        self.assertEqual(history['versions'][0]['excel_formula'],old)
+
     def test_live_sign_off_refused(self):
         u = self._pay_book()
         page = self._draft(u,'build')
@@ -1122,6 +1427,125 @@ class TestPayRead(HttpCase):
         self.url_open('/web/login', data=dict(login=actor.env.user.login,password=self.password,
             csrf_token=login.xpath('//input[@name="csrf_token"]/@value')[0],redirect='/client-setup'))
 
+    def test_money_stays_money_through_sign_off(self):
+        u = self._pay_book('formats',count=40)
+        self._draft(u,'build')
+        self.assertEqual(self._finish(u)['checklist']['matched'],40)
+        self._piece(u,'sign')
+        for rule in self.plan.pay_scheme_id.rule_ids:
+            self.assertEqual(rule.number_format,'currency',rule.name)
+
+    def test_signed_scheme_product_totals(self):
+        u = self._pay_book()
+        self._draft(u,'build')
+        self._finish(u)
+        self._piece(u,'sign')
+        config = self.plan.pay_scheme_id.with_company(self.company)
+        inputs = {r.code: {'Basic pay':2030,'Allowance':100}[r.name]
+                  for r in config.rule_ids if r.column_type == 'input'}
+        values = pay_replay._evaluate_config_overlay(config, inputs, {}, {})
+        self.assertTrue(all(config.rule_ids.mapped('component_type')))
+        # Copy the pay engine's line fields into an in-memory slip only.
+        slip = config.env['hr.payslip'].new(dict(company_id=self.company.id, line_ids=[
+            Command.create(dict(code=r.code,name=r.name,amount=values[r.code],quantity=1,rate=100,
+                component_type=r.component_type,component_detail=r.net_role_detail,pay_role=r.net_role))
+            for r in config.rule_ids]))
+        totals = slip.line_ids.pb_pay_totals()
+        for key,amount in dict(gross=2130,deductions=375.4,net=1754.6).items():
+            self.assertAlmostEqual(totals[key],amount,places=2)
+
+    def test_fixed_allowance_can_equal_one_basic_salary(self):
+        u = self._pay_book('fixed_salary')
+        self._draft(u,'build')
+        self.assertTrue(self._finish(u)['checklist']['ready'])
+        self._piece(u,'sign')
+        self.assertIn(11000000.0,self.plan.pay_scheme_id.rule_ids.mapped('constant_value'))
+
+    def test_same_allowance_as_one_salary(self):
+        u = self._pay_book('equal')
+        self._draft(u,'build')
+        if self._item('Allowance')['state'] == 'waiting':
+            self._draft(u,'accept',key=self._item('Allowance')['key'])
+        self.assertTrue(self._finish(u)['checklist']['ready'])
+        self._piece(u,'sign')
+        self.assertIn(100,self.plan.pay_scheme_id.rule_ids.mapped('constant_value'))
+
+    def test_analyst_mode_removes_pay_owner_access(self):
+        u = self._pay_book('typed')
+        self._draft(u,'build')
+        self._finish(u)
+        owner = self.plan.area_ids.filtered(lambda a: a.area_id == self.env.ref('pb_client_setup.area_pay'))
+        contact = self.env['pb.cs.contact'].search([('user_id','=',self.helper.env.uid)]).with_user(
+            self.helper.env.user).sudo().with_company(self.company)
+        owner.owner_id = contact
+        plan = contact.plan_id
+        question = plan._pay_contact(contact,people=True)['questions'][0]['id']
+        self.plan.mode = 'analyst'
+        self.assertFalse(plan._pay_contact(contact)['questions'])
+        with self.assertRaises(AccessError):
+            plan._pay_contact(contact,people=True)
+        with self.assertRaisesRegex(AccessError,'Your analyst'):
+            plan._pay_contact(contact,question=question,answer='yes')
+
+    def test_contact_waits_for_the_team_until_a_check_exists(self):
+        u = self._pay_book()
+        self.assertTrue(self._contact_card()['reading'])
+        self.assertNotIn('Check pay again', str(self._contact_card()))
+        self._draft(u,'build')
+        self.assertTrue(self._contact_card()['reading'])
+        self._finish(u)
+        card = self._contact_card()
+        self.assertFalse(card['reading'])
+        self.assertIn('12 of 12 people match',card['counts'][0])
+
+    def test_contact_only_sees_unanimous_shared_amounts_with_ten_matches(self):
+        lines = ['Staff number,Allowance']
+        for n in range(20):
+            self._employee('Person %s' % n, 'SH%s' % n)
+            lines.append('SH%s,%s' % (n,800000 if n != 19 else 900000))
+        for count, month in [(9,'2026-04'), (10,'2026-05'), (20,'2026-06')]:
+            u, _ = self._save(('\n'.join(lines[:count+1])+'\n').encode(), 'Shared.csv', month)
+            self._act(u,'confirm')
+            self._draft(u,'build')
+            card = self._contact_card()
+            accepted = [q['choices']['accept'] for q in card['questions'] if 'accept' in q['choices']]
+            if count == 10:
+                self.assertEqual(self._item('Allowance')['suggestion']['matched_people'],10)
+                self.assertIn('800,000',str(accepted))
+            else:
+                self.assertFalse(accepted)
+                self.assertNotIn('800000',str(card).replace(',',''))
+                self.assertNotIn('900000',str(card).replace(',',''))
+
+    def test_contact_settlement_and_signed_file_removed(self):
+        older = self._pay_book(month='2026-04')
+        u = self._pay_book('typed',existing=True)
+        self._draft(u,'build')
+        result = self._finish(u)
+        contact = self.plan.main_contact_id.with_user(self.client.env.user).sudo().with_company(self.company)
+        plan = contact.plan_id
+        question = next(q for q in plan._pay_contact(contact)['questions'] if 'yes' in q['choices'])
+        self._piece(u,'bulk',cause=result['causes'][0]['id'],note='Private reason')
+        card = plan._pay_contact(contact)
+        self.assertIn(question['text'],card['settled'])
+        self.assertNotIn('Private reason',json.dumps(card))
+        self.assertIn('12 of 12 people match or have a note',card['counts'][0])
+        with self.assertRaises(AccessError):
+            plan._pay_contact(contact,question=question['id'],answer='yes')
+        self._piece(u,'sign')
+        scheme = self.plan.pay_scheme_id
+        self.assertTrue(plan._pay_contact(contact)['signed'])
+        signed = self.admin.pay_review(u.id)['draft']['signed']
+        self.assertEqual(bool(signed['id']),scheme.with_user(self.admin.env.user).has_access('read'))
+        self.assertEqual(signed['name'],scheme.name)
+        self.client.start_pack_action(u.id,u.revision,'remove_pay')
+        self.assertTrue(self._draft(older)['signed']['changed'])
+        self.assertTrue(scheme.exists())
+        card = plan._pay_contact(contact)
+        self.assertFalse(card['signed'])
+        self.assertEqual(len(card['counts']),1)
+        self.assertIn('April 2026',card['counts'][0])
+
     def test_pay_card_people_scoped_and_answer_without_reload(self):
         u = self._pay_book('typed')
         self._draft(u,'build')
@@ -1129,6 +1553,7 @@ class TestPayRead(HttpCase):
         self._pay_login(self.helper)
         page = self.url_open('/client-setup')
         self.assertIn('11 of 12 people match for May 2026',page.text)
+        self.assertIn('1 person has a typed amount',page.text)
         self.assertNotIn('4321',page.text)
         self.assertNotIn('Person 4',page.text)
         self.assertEqual(self.url_open('/client-setup/pay?people=1').status_code,403)
@@ -1140,6 +1565,7 @@ class TestPayRead(HttpCase):
                               headers={'X-Pay-Card':'1'})
         self.assertEqual(reply.status_code,200)
         self.assertIn('id="client-pay"',reply.text)
+        self.assertIn('Thanks. Your Payobook team can see your answer.',reply.text)
         self.assertNotIn('Person 4',reply.text)
         ask.invalidate_recordset()
         self.assertTrue(ask.answered_by and ask.answered_at)
@@ -1174,10 +1600,16 @@ class TestPayRead(HttpCase):
             self.assertTrue(q.answer)
             with self.assertRaises(AccessError):
                 plan._pay_contact(contact,question=q.id,answer=value)
+        changes = self._draft(u)['answers']
+        self.assertEqual({a['change']['column'] for a in changes},{'Fuel','Meal allowance'})
+        self.assertTrue(all(a['who'] and a['when'] and a['change']['old'] != a['change']['new'] for a in changes))
         self.assertEqual(self._item('Fuel')['role'],'earning')
         self.assertEqual(self._item('Meal allowance')['value'],300)
         saved = self.env['pb.cs.answer'].sudo().search([('plan_id','=',self.plan.id),('fill_upload_id','=',u.id)])
-        self.assertEqual(set(saved.question_id.mapped('bank_key')),{'PY-06','PY-07','PY-08','PY-13','NS-12'})
+        retired = self.env.ref('pb_client_setup.q_ns_12')
+        self.assertEqual(retired.retired_into.bank_key, 'PY-13')
+        self.assertNotIn(retired, self.plan._plan_questions())
+        self.assertEqual(set(saved.question_id.mapped('bank_key')),{'PY-06','PY-07','PY-08','PY-13'})
         self.assertTrue(all(a._start_unchecked() for a in saved))
         self.assertNotIn('Person ',json.dumps(saved.mapped('value')))
         kept = saved.filtered(lambda a: a.question_id.bank_key == 'PY-06')

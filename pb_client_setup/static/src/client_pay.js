@@ -12,7 +12,16 @@ async function refreshPayCard(event) {
             method: link ? "GET" : "POST", body: link ? null : new FormData(event.target),
             headers: {"X-Pay-Card": "1"}, cache: "no-store",
         });
-        const next = new DOMParser().parseFromString(await response.text(), "text/html").querySelector("#client-pay");
+        const text = await response.text();
+        if (response.status === 403 && response.headers.get("Content-Type")?.startsWith("text/plain")) {
+            card.ariaBusy = "false";
+            const message = document.createElement("p");
+            message.setAttribute("role", "alert");
+            message.textContent = text;
+            card.replaceChildren(message);
+            return;
+        }
+        const next = new DOMParser().parseFromString(text, "text/html").querySelector("#client-pay");
         if (!response.ok || !next) throw new Error();
         card.replaceWith(next);
         next.focus();
