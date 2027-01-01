@@ -26,6 +26,50 @@ class PayReaderCases(unittest.TestCase):
         self.cols = {c["column"]: c for c in result["columns"]}
         return result
 
+    def test_excluded_preview_only_uses_person_columns(self):
+        data = b"Staff number,Name,Pay,Bank account\nA,May,51,97462183514\nB,Bea,62,87161234234\nTotal,,113,78615921345\n"
+        result = read(data, "pay.csv")
+        self.assertEqual(result["review"]["row_labels"], {"4": "Total"})
+        self.assertNotIn("78615921345", json.dumps(result))
+
+    def test_csv_with_zero_byte_is_not_safe_to_store(self):
+        result = read(b"Name,Pay\nAlex\x00Cole,510\nBea,410\n", "pay.csv")
+        self.assertEqual(result["state"], "problems")
+        self.assertIn("UTF-8", result["problems"][0])
+        self.assertFalse(result["rows"] or result["review"])
+
+    def test_dense_sheet_stops_before_cell_loading(self):
+        from io import BytesIO
+        from zipfile import ZipFile, ZIP_DEFLATED
+        data = BytesIO()
+        with ZipFile(data, "w", ZIP_DEFLATED) as book:
+            book.writestr("xl/worksheets/sheet1.xml", b"<worksheet><sheetData>" +
+                          b"<row><c><v>1</v></c><c><v>51</v></c></row>" * 50000 +
+                          b"</sheetData></worksheet>")
+        with patch.object(reader, "load_workbook", side_effect=AssertionError):
+            r = read(data.getvalue(), "pay.xlsx")
+        self.assertIn("5,000", r["problems"][0])
+
+    def test_total_evidence_even_when_equal_and_no_false_total_note(self):
+        r = read(b"Staff number,Name,Gross pay,Tax,Net pay\nA,May,100,10,90\n,Bea,120,5,115\nTotal,,220,15,205\n", "pay.csv")
+        self.assertEqual(r["review"]["file_totals"]["C"], {"rows": [4], "value": 220})
+        self.assertFalse(any("may be a total" in w for w in r["warnings"]))
+
+    def test_net_difference_only_gives_the_row_and_column(self):
+        data = (b"Staff number,Name,Gross pay,Total deductions,Net pay\n"
+                b"A,May,9831,1181,7416\nB,Bea,6243,1232,5011\n")
+        result = read(data, "pay.csv")
+        self.assertEqual(result["review"]["net_differences"], [{"row": 2, "column": "E"}])
+        self.assertIn("row 2", " ".join(result["warnings"]))
+        for amount in (9831, 1181, 8650, 7416, 6243, 1232, 5011):
+            self.assertNotIn(str(amount), json.dumps([result["review"], result["warnings"]]).replace(",", ""))
+
+    def test_one_contributor_is_not_a_public_total(self):
+        for second in (b"", b"B,Bea,0\n", b"B,Bea,\n"):
+            result = read(b"Staff number,Name,Pay\nA,May,5137\n" + second + b"Total,,5137\n", "pay.csv")
+            self.assertEqual(result["state"], "read")
+            self.assertNotIn("5137", json.dumps([result["review"], result["warnings"]]).replace(",", ""))
+
     def test_one_heading_and_kinds(self):
         r = self.sample("plain")
         self.assertEqual(r["heading_rows"], [1])

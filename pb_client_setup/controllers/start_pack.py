@@ -95,6 +95,8 @@ class StartPack(http.Controller):
                     mapping = {name: kw.get('column_%s' % i, '') for i, name in enumerate(upload._ordered_columns())}
                     merge = [self._integer(v) for v in request.httprequest.form.getlist('merge')]
                     service._start_rematch(item, revision, mapping, merge)
+                elif action == 'pay_month':
+                    service._start_pay_month(item, revision, kw.get('month'))
                 elif action in ('confirm', 'remove_pay'):
                     if not service.start_pack_action(item, revision, action):
                         return self._page(status=409)
@@ -104,4 +106,4 @@ class StartPack(http.Controller):
             return self._page(str(error), 403)
         except UserError as error:
             return self._page(str(error), 409)
-        return request.redirect('/client-setup/start#' + ('pay' if action == 'remove_pay' else 'people'), 303)
+        return request.redirect('/client-setup/start#' + ('pay' if action in ('remove_pay', 'pay_month') else 'people'), 303)

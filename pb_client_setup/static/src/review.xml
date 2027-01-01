@@ -21,12 +21,14 @@
           <section t-if="state.data.uploads?.length" class="pbgs-card pbgs-pad pbgs-col cs-start-review">
             <h2>Start pack</h2>
             <div class="cs-row" t-foreach="state.data.uploads" t-as="file" t-key="file.id">
-              <div><a class="cs-link" t-att-href="file.url" t-esc="file.name"/> · <t t-esc="file.status"/>
+              <div><a t-if="file.url" class="cs-link" t-att-href="file.url" t-esc="file.name"/><span t-else="" t-esc="file.name"/> · <t t-esc="file.status"/>
                 <p t-if="file.by">Confirmed by <t t-esc="file.by"/> · <t t-esc="file.at"/></p>
                 <p t-if="file.counts">Created · <t t-esc="file.counts"/></p>
                 <p t-if="file.result" role="status" t-esc="file.result"/>
                 <p t-if="file.removed_by">Removed by <t t-esc="file.removed_by"/> · <t t-esc="file.removed_at"/></p>
               </div>
+              <button t-if="file.pay_review" class="pbgs-btn pbgs-btn--sm"
+                      t-on-click="() => this.action.doAction('pb_client_setup.action_pay_review', {additionalContext: {pay_upload: file.id}})">Check what we read</button>
               <button t-if="file.undo" class="pbgs-btn pbgs-btn--sm" t-att-disabled="state.busy"
                       t-on-click="() => this.undoStartFile(file)">Remove what this file created</button>
             </div>

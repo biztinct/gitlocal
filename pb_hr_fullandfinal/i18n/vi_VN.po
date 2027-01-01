@@ -790,3 +790,10 @@ msgstr "Mở Đợt lương › Quyết toán để kiểm tra."
 #: code:addons/pb_hr_fullandfinal/models/payroll_import_batch.py:0
 msgid "Final settlements could not be worked out"
 msgstr "Không tính được các khoản quyết toán"
+
+#. module: pb_hr_fullandfinal
+#. odoo-python
+#: code:addons/pb_hr_fullandfinal/models/full_and_final.py:0
+#: code:addons/pb_hr_fullandfinal/wizards/full_and_final_wizard.py:0
+msgid "Choose an active pay scheme for the final settlement."
+msgstr "Chọn phương án lương đang áp dụng để quyết toán khi nghỉ việc."

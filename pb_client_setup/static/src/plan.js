@@ -9,6 +9,10 @@ export class SetupPlan extends Component {
     static template = "pb_client_setup.Plan";
     static props = ["*"];
 
+    openPay(item) {
+        return this.action.doAction("pb_client_setup.action_pay_review", {additionalContext: {pay_upload: item}});
+    }
+
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");

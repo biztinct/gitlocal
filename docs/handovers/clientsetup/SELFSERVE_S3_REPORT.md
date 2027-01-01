@@ -191,3 +191,126 @@ Single runs excluding sample generation
 - Matcher, 60 targets × 5,000 people — **2.29 s** varied, **4.73 s** mostly zero, **2.28 s** duplicate inputs. All 60 targets received a verdict in each run.
 
 No commit, push, deployment, database or screen changes.
+
+## Task 1 (database and screens)
+
+Version `19.0.21.0.0` adds the pay month, a private reading and the administrator’s **Check what we read** page. Saving a new month reads the kept file locally. The page shows notes, people, excluded rows, columns and totals. A partial reading can be corrected. No pay data goes to an AI service. This task creates no schemes, payslips, employee records or links to schemes.
+
+### Routes and access
+
+- Existing `/client-setup/start` and POST `/client-setup/start/check` now support `pay_month`. No new HTTP controller route. Contacts see counts and problems within their usual file scope. Before the month is set, the sender can still download their own original. Once set, contacts cannot download it.
+- **Check pay files** at `/bizapp/client-setup-pay` calls `pb.cs.plan.pay_review`. Only `base.group_system` and `pb_hr_payroll_base.group_payroll_base_manager` can open it, in the selected company. Live sites close both screens. Private columns show headings only.
+- `pb.cs.upload.pay_month` stores the first day, unique among current files for a plan. New `pb.cs.pay.read` keeps one reading per upload. Person rows go into a private attachment without text indexing. No general access to the model. Removing a file removes its reading.
+
+### Decisions
+
+- Corrections keep the author and time separately per sheet. Reading again or switching sheets clears confirmation and person choices. Confirmation records who and when.
+- Match active employees by staff number, badge or source reference. Use a unique exact name only without a number. Conflicts stay open. A reviewer can pick someone, leave a row out, undo a choice or check matches again.
+- Excluded previews use only staff and name fields. CSV files with zero bytes need saving as UTF-8.
+
+### Checks
+
+- From `pb_client_setup/tests`, `python3 -m unittest pay_reader_cases` ran 107 tests in 10.378s, OK. `python3 -m unittest pay_fit_cases` ran 34 tests in 28.357s, OK.
+- Passed Python compilation, XML and translation parsing, translation format checks, JavaScript syntax, offline template compilation and isolated matching and choice checks.
+- Unrun here: module upgrade, database and HTTP tests, asset build, browser workflows, layout, contrast and keyboard checks. No commit, push or deployment.
+
+### Files changed
+
+Under `pb_client_setup/`
+
+- `__manifest__.py`, `controllers/start_pack.py`
+- `models/__init__.py`, `models/start_pack.py`, `models/pay_read.py`, `models/pay_reader.py`, `models/pay_words.py`
+- `views/start_pack.xml`, `views/plan.xml`
+- `static/src/start_pay.js`, `static/src/pay_review.js`, `static/src/pay_review.xml`, `static/src/review.xml`, `static/src/setup.scss`
+- `i18n/vi_VN.po`, `i18n/id_ID.po`
+- `tests/__init__.py`, `tests/pay_reader_cases.py`, `tests/test_pay_read.py`
+
+Also `docs/handovers/clientsetup/SELFSERVE_S3_REPORT.md`.
+
+## Send-back 5
+
+- M1–M3. Safe heading changes keep private columns hidden. Number matches with a different name need a decision before confirmation. Reviewers can search matched pairs, replace a match, leave a row out or undo. Matching by name ignores case, repeated spaces and differences in Unicode spelling. Accents still matter. Former staff count when checking uniqueness and need an explicit choice.
+- M4–M7. Remove deletes the workbook and private reading together. A streaming check runs before locking the plan. It allows room for titles and department totals. Other usable sheets can still be read. A generated 8,113,929-byte workbook with 50,000 rows and 20 columns was refused in 0.045 seconds with 54.7 MB peak process memory. Added row and column labels for screen readers, two-company tests and direct download tests for staff, managers and contacts.
+- W1–W5. **Check what we read** shows the three main totals, column sums, file totals and differences. Missing formula results get saving instructions. Reviewers see who checked a file and when. Contacts see the check status without staff names, amounts or review notes. Individual notes appear with relevant choices. The pay step explains which files it can read.
+- W6–W11. Updated hints, headings, month names, total labels, keyboard access and links from the plan and empty page. Person choices show staff number, department and job when available. The light theme text token against white gives 17.26 to 1 by calculation. Rendered contrast still needs checking.
+
+Files under `pb_client_setup/`
+
+- `models/pay_read.py`, `models/pay_reader.py`, `models/plan.py`, `models/start_pack.py`
+- `static/src/pay_review.js`, `static/src/pay_review.xml`, `static/src/plan.js`, `static/src/plan.xml`, `static/src/setup.scss`
+- `views/plan.xml`, `views/start_pack.xml`, `i18n/vi_VN.po`, `i18n/id_ID.po`
+- `tests/pay_reader_cases.py`, `tests/test_pay_read.py`
+
+## Task 2
+
+Administrators and Payroll Managers can use **Build draft** on **Check what we read**. Only current, confirmed months with matched rows qualify. If any rows are unmatched or left out, the reader checks the column types and formulas again using just the matches. Changes to the staff list that affect matches require another check.
+
+The page accounts for each column. Reviewers see different months, hand entries, missing rules and suggestions with match counts. They can choose a pay role or accept a suggestion. A suggestion alone changes no rule. **Build again** replaces an untouched draft. After edits it asks before making a second draft and keeps the first.
+
+### Storage and decisions
+
+- `pb.cs.plan.pay_draft_id` links to private `pb.cs.pay.draft`. Fields are `plan_id`, `config_id`, `sources`, `account`, `fingerprint`, `revision`, `reviewed`, `built_by` and `built_at`. The account keeps source columns by month, rule links, typed row numbers, pay roles and evidence.
+- `pay_review` adds build, copy, role and accept. Plan methods are `_pay_sources`, `_verified_rows`, `_source_data` and `_draft_page`. Draft methods are `_build`, `_changed`, `_change` and `_summary`. No new route.
+- The engine stores a draft `hr.formula.config` with `cs_pay_private`, standard rules and rate tables. Record rules limit access. `_check_pay_draft_state` blocks activation. The rule converter suppresses debug output for private conversions.
+- Repeated headings match in order within the same source and use. Newest formulas win. Only proven progressive tables become brackets. A simple rate lookup stays an input. The number search has 20 seconds overall and up to five per column.
+- Task 3 still needs replay, differences, trial changes and sign-off. No pay runs or staff assignments were made.
+
+Additional files under `pb_client_setup/` are `models/__init__.py`, `models/pay_draft.py`, `models/pay_scheme.py`, `security/access.xml` and `tests/pay_scheme_cases.py`. Both sections share the review, translation and database test files above and this report.
+
+### Checks for both sections
+
+From `pb_client_setup/tests`
+
+```text
+python3 -m unittest pay_reader_cases
+Ran 109 tests in 10.145s
+OK
+python3 -m unittest pay_fit_cases
+Ran 34 tests in 28.606s
+OK
+python3 -m unittest pay_scheme_cases
+Ran 8 tests in 0.713s
+OK
+```
+
+- Passed Python compilation, XML parsing, access expression syntax and model references, translation parsing and format checks, JavaScript syntax, offline template compilation, sample converter and display checks, and whitespace checks.
+- No database or browser in this sandbox. Did not run the upgrade, 21 database and HTTP tests, neighbouring suites, asset build, browser workflow, keyboard, screen reader, responsive layout or rendered contrast checks. Version stays `19.0.21.0.0`. No commit, push or deployment.
+
+## Send-back 6
+
+This replaces the Task 2 storage design above. **Build draft** saves only private `pb.cs.pay.draft` data. Its `account` holds column order, codes, labels, kinds, sources, inputs, roles, formulas, shared values, brackets and evidence. Review, acceptance, rebuilding and making a second draft use that data. Removing a file clears every draft using it. Deleting the plan also removes the uploads, readings and their attachments.
+
+- Removed the engine link, flag, constraint, converter override and eight access rules. Dropped `pb_scheme_map`. Kept `pb_hr_payroll_formula` for codes and conversion checks, and `pb_blueprint` for existing calendar, payday and setup actions.
+- `_engine_scheme()` creates temporary records on the same database connection for conversion only. Tracking and mail are disabled. The savepoint rolls back on success or error, then clears cached records.
+- Suggestions need ten different matching people in one month. A shared amount must agree across every available month, with no missing amounts. A literal or fixed cell alone gets the same check. The page counts people once across months. It hides individual gaps and totals with only one contributor.
+- Final settlements require an active scheme. Client setup stays at `19.0.21.0.0`. Final settlements moves to `19.0.1.4.4`.
+
+### Future sign-off
+
+Only an administrator or Payroll Manager should press **Create pay scheme**. Recheck company, permissions, file revisions, matches, draft fingerprint, evidence and replay results. Prevent duplicate creation. Create one ordinary `hr.formula.config` in draft state in the plan’s company. Show it in the usual scheme screens. Activation must pass the usual checks there. No replay or sign-off built.
+
+### Checks
+
+From `pb_client_setup/tests`
+
+```text
+python3 -m unittest pay_reader_cases
+Ran 111 tests in 10.274s
+OK
+python3 -m unittest pay_fit_cases
+Ran 34 tests in 30.111s
+OK
+python3 -m unittest pay_scheme_cases
+Ran 13 tests in 0.776s
+OK
+```
+
+- Passed Python compilation, XML parsing, translation parsing and format checks, review JavaScript syntax and whitespace checks.
+- No database or browser here. Did not run the upgrade, 26 reading and draft tests, settlement or neighbouring suites, asset build, browser walk, layout or accessibility checks. Database tests cover table counts after successful and failed checks, clone, branch, variant, cleanup, evidence, privacy and active schemes. The earlier 204 passes cover the previous snapshot only. Test from released stage 2. No migration of earlier experimental drafts was attempted.
+- No commit, push or deployment.
+
+### Files changed this round
+
+- `pb_client_setup/` — `__manifest__.py`, `security/access.xml` (restored), `models/{pay_draft,pay_fit,pay_read,pay_reader,pay_scheme,pay_words,start_pack}.py`, `static/src/pay_review.xml`, `i18n/{id_ID,vi_VN}.po`, `tests/{pay_reader_cases,pay_scheme_cases,test_pay_read}.py`
+- `pb_hr_fullandfinal/` — `__manifest__.py`, `models/full_and_final.py`, `wizards/full_and_final_wizard.py`, `tests/test_ready_to_check.py`, `i18n/{id_ID,vi_VN}.po`
+- `docs/handovers/clientsetup/SELFSERVE_S3_REPORT.md`

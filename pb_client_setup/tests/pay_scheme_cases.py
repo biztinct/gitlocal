@@ -1,0 +1,212 @@
+"""Run python3 -m unittest pay_scheme_cases here. No database or server."""
+from io import BytesIO
+from pathlib import Path
+import sys
+from types import ModuleType
+import unittest
+
+from openpyxl import Workbook
+
+from pay_fit_cases import noisy, pay_fit, suggest_rule
+from pay_reader_cases import load, make_sample, read
+
+scheme = load(Path('pb_client_setup/models/pay_scheme.py'))
+# Load the product's plain modules without initialising the server package.
+root = Path(__file__).resolve().parents[2] / 'pb_hr_payroll_formula'
+for part in ('', 'models', 'formula_engine'):
+    name = ('sample_engine.' + part).rstrip('.')
+    package = ModuleType(name)
+    package.__path__ = [str(root / part)]
+    sys.modules[name] = package
+
+from sample_engine.models.component_code import build_component_code
+from sample_engine.formula_engine.validator import FormulaValidator
+
+
+def source(case='formulas', month='2026-05'):
+    data, name = make_sample(case)
+    result = read(data, name)
+    assert result['state'] == 'read', result['problems']
+    return dict(result, raw=lambda: data, month=month, review=result['review']['columns'])
+
+
+def prepare(*sources):
+    data, rows = scheme.prepare(sources, 0, build_component_code, 'Fixed amount')
+    return {i['label']: i for i in data.values()}, rows
+
+
+class PaySchemeCases(unittest.TestCase):
+    def test_invented_paysheet_through_reader_and_engine_checker(self):
+        items, rows = prepare(source())
+        self.assertEqual(len(rows), 10)
+        self.assertEqual(items['Staff no']['state'], 'detail')
+        self.assertEqual(items['Basic']['kind'], 'typed')
+        self.assertEqual(items['Meal']['kind'], 'typed')
+        self.assertNotIn('value', items['Meal'])
+        self.assertEqual(items['Rate']['value'], 0.08)
+        self.assertEqual(items['Cap']['value'], 36000)
+        expected = {'Insurance': '=MIN(A,K)*L', 'Tax': '=IF(A<20000,0,IF(A<40000,A*10%,A*20%))',
+                    'Allowances': '=SUM(B,C)', 'Rounded': '=ROUND(A,-3)', 'Bonus': '=A*L'}
+        mapping = {i['letter']: i['code'] for i in items.values() if 'letter' in i}
+        for label, formula in expected.items():
+            self.assertEqual(items[label]['formula'], formula)
+            self.assertEqual(FormulaValidator().validate_formula(formula, mapping), (True, ''))
+        for label in ('Rate from table', 'Memo'):
+            self.assertEqual(items[label]['state'], 'needs')
+            self.assertEqual(items[label]['reason'], 'lookup')
+
+    def test_month_difference_and_manual_rows(self):
+        newest, older = source('mixed'), source(month='2026-03')
+        older['columns'][5]['relative'] = '=B*0.11'
+        items, rows = prepare(newest, older)
+        self.assertEqual(len(rows), 20)
+        self.assertEqual(items['Insurance']['changed'], ['2026-03'])
+        self.assertEqual(items['Insurance']['formula'], '=MIN(A,K)*L')
+        self.assertEqual(items['Tax']['typed_rows'], {'2026-05': [4, 7, 12]})
+        self.assertFalse(items['Tax']['changed'])
+
+    def test_frozen_letters_reordered_columns_and_duplicate_vietnamese_codes(self):
+        new, old = source(), source(month='2026-04')
+        for d in (new, old):
+            for col in d['columns'][2:4]:
+                col['label'] = 'Phụ cấp đi lại'
+        old['columns'][1]['column'] = old['review'][1]['column'] = 'X'
+        for col in old['columns']:
+            if col.get('relative') == '=B*FIXED_B1':
+                col['relative'] = '=X*FIXED_B1'
+        data, _ = scheme.prepare([new, old], 26, build_component_code, 'Fixed')
+        codes = [i['code'] for i in data.values() if 'letter' in i]
+        self.assertEqual(len(codes), len(set(codes)))
+        for code in codes:
+            self.assertRegex(code, '^[A-Z][A-Z0-9]{2,11}$')
+        self.assertTrue(any(c.startswith('PHUCAP') for c in codes))
+        bonus = next(i for i in data.values() if i['label'] == 'Bonus')
+        self.assertFalse(bonus['changed'])
+        self.assertEqual(bonus['formula'], '=AA*AL')
+
+    def test_unavailable_keys_text_and_cycles(self):
+        for expression in ('=B&"x"', '=A[-1]', '=VLOOKUP(B,Tab,2,1)', '=SUM(A:D)', '=Book!F'):
+            with self.assertRaises(scheme.NeedsRule):
+                scheme.translate(expression, {'B': 'A'}, {})
+        d = source()
+        d['columns'][4]['relative'] = '=F'
+        d['columns'][5]['relative'] = '=E'
+        items, _ = prepare(d)
+        self.assertEqual(items['Allowances']['reason'], 'cycle')
+        self.assertEqual(items['Insurance']['reason'], 'cycle')
+
+    def test_inputs_on_another_sheet(self):
+        items, _ = prepare(source('linked'))
+        self.assertEqual(items['Amount']['formula'], '=A*E')
+        self.assertEqual(items['Hours']['sources'], {'2026-05': 'Work hours!B'})
+
+    def test_arithmetic_roles_and_groups(self):
+        items = {k: dict(letter=k, role='info', kind='typed') for k in 'ABCDE'}
+        items['C'].update(total='gross', formula='=SUM(A,B)', role='earning')
+        items['E'].update(total='net', formula='=C-D', role='net')
+        scheme.arithmetic_roles(items)
+        self.assertEqual([i['role'] for i in items.values()], ['earning']*3 + ['deduction', 'net'])
+        self.assertTrue(items['B']['detail'])
+        self.assertEqual(scheme.heading_role('Employer cost / Insurance'), 'employer_cost')
+        self.assertEqual(scheme.heading_role('Potongan / Lain'), 'deduction')
+        self.assertEqual(scheme.heading_role('Phụ cấp / Đi lại'), 'earning')
+        self.assertEqual(scheme.heading_role('Other'), 'info')
+
+    def test_only_proven_progressive_lookups(self):
+        def table(lower, offset):
+            b = Workbook()
+            b.active.title = 'Rates'
+            b.active.append(['From', 'Rate', 'Less'])
+            b.active.append([0, .1, 0])
+            b.active.append([lower, .2, offset])
+            stream = BytesIO()
+            b.save(stream)
+            return stream.getvalue()
+        expression = '=B*VLOOKUP(B,Rates!$A$2:$C$3,2,TRUE)-VLOOKUP(B,Rates!$A$2:$C$3,3,TRUE)'
+        d = source()
+        d['columns'][8]['relative'] = expression
+        d['raw'] = lambda: table(100, 10)
+        items, _ = prepare(d)
+        rate = items['Rate from table']
+        self.assertTrue(rate['formula'].startswith('=BRACKET('))
+        self.assertEqual(rate['bands'], [(0, .1), (100, .2)])
+        for raw in (table(100, 11), table(0, 0), table(-1, 0)):
+            with self.assertRaises(scheme.NeedsRule):
+                scheme.brackets(expression, raw, {'B': 'A'}, [1, 20])
+
+    def test_number_suggestions_write_only_checked_syntax(self):
+        for fn, expected in [(lambda x: 51, '=51'), (lambda x: x, '=A'),
+                             (lambda x: x*.08, '=(0.08)*A'),
+                             (lambda x: min(x, 36000)*.08, '=(0.08)*MIN(A,36000)'),
+                             (lambda x: max(x-14000, 0)*.1, '=(0.1)*MAX(0,A-(14000))')]:
+            s = suggest_rule(noisy(fn), 'Y')['suggestion']
+            formula = scheme.suggestion_formula(s, {'B': 'A'})
+            self.assertEqual(formula, expected)
+            self.assertTrue(FormulaValidator().validate_formula(formula, {'A': 'BASICPAY'})[0])
+        for mode, name in [('nearest', 'ROUND'), ('down', 'ROUNDDOWN'), ('up', 'ROUNDUP')]:
+            s = dict(kind='sum', columns=['x','y'], signs=[1,-1], rounding=dict(mode=mode, unit=100))
+            self.assertEqual(scheme.suggestion_formula(s, {'x': 'A', 'y': 'B'}), '='+name+'(A-B,-2)')
+
+    def _proposals(self, months):
+        sources = []
+        for index, amounts in enumerate(months):
+            data = 'Staff number,Basic pay,Tax,Meal\n'
+            for n, meal in enumerate(amounts):
+                pay = 12500 + (n + 40*index)*2500
+                data += f'OW{n},{pay},{pay//10},{meal}\n'
+            r = read(data.encode(), 'pay.csv')
+            self.assertEqual(r['state'], 'read')
+            sources.append(dict(r, month=str(index), review=r['review']['columns']))
+        items, rows = scheme.prepare(sources, 0, build_component_code, 'Fixed')
+        scheme.suggest(items, rows, pay_fit)
+        return {i['label']: i for i in items.values()}
+
+    def test_ten_distinct_people_in_one_month_for_every_suggestion(self):
+        for sizes in ((1,), (2,), (9,), (6, 6), (9, 9, 9, 9)):
+            items = self._proposals([[5137]*n for n in sizes])
+            self.assertEqual(items['Meal']['too_few'], max(sizes))
+            self.assertEqual(items['Meal']['kind'], 'typed')
+            self.assertNotIn('5137', str(items))
+            self.assertFalse(any('suggestion' in i for i in items.values()))
+
+    def test_shared_amount_needs_acceptance_and_evidence_counts_people_once(self):
+        for n in (10, 12):
+            items = self._proposals([[5137]*n, [5137]*n])
+            for name, kind in [('Tax', 'rate'), ('Meal', 'constant')]:
+                item = items[name]
+                self.assertEqual(item['state'], 'waiting')
+                self.assertNotIn('value', item)
+                suggestion = item['suggestion']
+                self.assertEqual(suggestion['kind'], kind)
+                self.assertEqual((suggestion['matched_people'], suggestion['people'], suggestion['months']),
+                                 (n, n, 2))
+
+    def test_constant_refused_even_if_95_percent_agree(self):
+        for months in ([[5137]*19+[6123]], [[5137]*20, [5234]], [[5137]*12, [5141]*12]):
+            meal = self._proposals(months)['Meal']
+            self.assertNotIn('value', meal)
+            self.assertNotEqual(meal.get('suggestion', {}).get('kind'), 'constant')
+
+    def test_person_row_cannot_be_a_fixed_rate_or_a_literal_rule(self):
+        d = source()
+        c = d['columns'][5]
+        c.update(relative='=B*FIXED_B3', fixed={'FIXED_B3': {'value': 5137, 'cell': 'B3'}})
+        d['columns'][6]['relative'] = '=5813'
+        items, _ = prepare(d)
+        for key in ('Insurance', 'Tax'):
+            self.assertEqual(items[key]['state'], 'needs')
+            self.assertNotIn('formula', items[key])
+        self.assertNotIn('5137', str(items))
+        self.assertNotIn('5813', str(items))
+
+    def test_fixed_cell_alone_needs_the_same_evidence_as_a_typed_amount(self):
+        d = source()
+        d['rows'] = d['rows'][:1]
+        d['columns'][5].update(relative='=FIXED_D1', fixed={
+            'FIXED_D1': {'value': 5137, 'cell': 'D1', 'label': 'One amount'}})
+        items, rows = scheme.prepare([d], 0, build_component_code, 'Fixed amount')
+        scheme.suggest(items, rows, pay_fit)
+        insurance = next(i for i in items.values() if i['label'] == 'Insurance')
+        self.assertNotIn('formula', insurance)
+        self.assertNotIn('suggestion', insurance)
+        self.assertNotIn('5137', str(items))

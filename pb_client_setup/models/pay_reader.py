@@ -2,7 +2,8 @@
 
 read_pay_file(data, filename, sheet=None, *, corrections=None, seconds=45)
 returns a JSON-friendly dictionary. All rows are 1-based and columns are Excel
-letters, including for CSV. Linked input keys also include their source sheet.
+letters, including for CSV. CSV must be UTF-8 without zero bytes. Linked input keys
+also include their source sheet.
 No file, choice or state is kept between calls.
 
 State and access
@@ -12,7 +13,7 @@ replay, even when partial rows are returned), or "not_read" (unsupported).
 problems and warnings are lists of English sentences. Warnings never block a
 reading. Top-level warnings group similar issues into one message with a count
 and an example (largest gap for totals). review.warnings lists the individual
-notices. They can contain sheet names, labels, keys and amounts. Only problems and
+notices. They can contain sheet names, labels and totals, never a person’s pay. Only problems and
 counts are suitable for ordinary contacts. Keep everything else private.
 On failure without a table, review and corrections are empty dictionaries.
 An unexpected row error returns state "problems" with the headings, columns,
@@ -119,12 +120,17 @@ corrected, and these lists:
 * excluded_rows [{row, reason, corrected?, end_row?}] accounts for rows after
   the headings through the last filled row. Blank runs use inclusive end_row.
   The table stops at 1,000 consecutive blank rows and warns about the next cell.
+* row_labels maps excluded row numbers (strings) to a short preview from
+  staff and name columns only, when present. Never show this to contacts.
 * first_people and last_people contain up to three {row, key, name} each.
+* file_totals maps pay column letters to {rows, value} for the selected
+  total or combined department totals, including totals that agree. A
+  single contributor's amount is excluded from totals and cross_foot.
 * cross_foot lists differences as {row, column, sheet_total, people_total,
   rows?}. For combined department totals rows lists all sources and row is
   the last. Compare within 1 for whole money or 0.01 otherwise, allowing
   0.001% of the total and half a unit per person for whole sheet totals.
-* net_differences lists {row, expected, net} where gross less the absolute
+* net_differences lists {row, column} where gross less the absolute
   deduction differs from net. People missing any of these amounts are skipped.
 * headcounts lists {row, source, expected, people} for mismatches, where
   source is sequence or headcount. Restarting sequences are skipped.
@@ -447,6 +453,9 @@ class _Sheet:
 
 
 def _csv_sheet(data, end):
+    # A zero byte often indicates UTF-16. It cannot be stored in JSONB.
+    if b"\x00" in data:
+        raise _Problem("Save the file as CSV in UTF-8 and upload it again.")
     text = data.decode("utf-8-sig")
     tab = _Sheet("CSV")
     lines = text.splitlines()[:100]
@@ -578,10 +587,47 @@ def _isolate_broken_sheets(data, end):
     return output.getvalue(), broken
 
 
+_TOO_MANY = "Use no more than 5,000 people on each sheet."
+
+
+def _dense_sheet(archive, path):
+    # Count populated lines, never the last styled cell. Allow a heading,
+    # gaps and a subtotal for every person before the early safety stop.
+    if archive.getinfo(path).file_size < 300000:
+        return False
+    count = 0
+    with archive.open(path) as stream:
+        tail = b""
+        while chunk := stream.read(256 * 1024):
+            # Leave very large sparse XML to the unpacked-size guard.
+            if stream.tell() > 100 * 1024**2:
+                return False
+            lines = (tail + chunk).split(b"</row>")
+            tail = lines.pop()[-65536:]
+            count += sum(b"<v" in line or b"<is" in line or b"<f" in line for line in lines)
+            if count > 10100:
+                return True
+    return False
+
+
+def oversized_pay_file(data, name):
+    """Cheap refusal before the plan lock. Other sheets may still be useful."""
+    if name.lower().endswith(".xlsx"):
+        try:
+            with ZipFile(BytesIO(data)) as book:
+                sheets = [p for p in book.namelist() if re.fullmatch(r"xl/worksheets/[^/]+\.xml", p)]
+                return bool(sheets) and all(_dense_sheet(book, path) for path in sheets)
+        except Exception:
+            return False  # the normal reader handles damaged files
+    return False
+
+
 def _sheets(data, csv_file, stack, end, selected):
     if csv_file:
         yield _csv_sheet(data, end)
         return
+    if oversized_pay_file(data, "pay.xlsx"):
+        raise _Problem(_TOO_MANY)
     with ZipFile(BytesIO(data)) as archive:
         if sum(f.file_size for f in archive.infolist()) > 100 * 1024**2:
             raise _Problem(_SEPARATE)
@@ -631,6 +677,13 @@ def _sheets(data, csv_file, stack, end, selected):
     for ws in book.worksheets:
         if selected is not None and ws.title != selected:
             continue
+        if fast and len(book.worksheets) > 1:
+            with ZipFile(BytesIO(data)) as archive:
+                if _dense_sheet(archive, ws._worksheet_path):
+                    issue = _Problem(_TOO_MANY)
+                    issue.sheet = ws.title
+                    yield issue
+                    continue
         if getattr(ws, "_worksheet_path", None) in broken:
             issue = _Problem("This sheet is damaged. Save a new copy and try again.")
             issue.sheet = ws.title
@@ -1355,9 +1408,10 @@ def _people(tab, cols, last, bottom, changes, warnings, end, progress):
         if reason:
             excluded[i] = reason
             continue
-        if not override and (summary or agrees or incomplete or (labelled and not sequence and not both) or
+        if not override and (summary or agrees or (incomplete and not details.get("name")) or (labelled and not sequence and not both) or
                              label in ("adjustment", "adjustments")):
-            warnings.add(f"Row {i} '{key}' may be a total, not a person. Check it.")
+            hint = " Adjustment." if label in ("adjustment", "adjustments") else ""
+            warnings.add(f"Row {i} may be a total, not a person.{hint} Check it.")
         if (people and i > people[-1]["row"]+1 and
                 any(excluded.get(r) not in ("total", "subtotal", "summary", "repeated heading", "group line")
                     for r in range(people[-1]["row"]+1, i))):
@@ -1732,13 +1786,25 @@ def _money(n):
     return f"{n:,.2f}".rstrip("0").rstrip(".")
 
 
+def public_total(values):
+    """A lone amount plus blanks or zeros still identifies one person's pay."""
+    if len(values) < 2 or sum(bool(v) for v in values) == 1:
+        return None
+    return math.fsum(values)
+
+
 def _cross_foot(tab, cols, rows, excluded, decimals, review, warnings):
+    review["file_totals"] = {}
     totals = [i for i, why in excluded.items() if why in ("total", "subtotal")]
     if not totals:
         return
     usable = {j:c for j,c in cols.items() if "identity" not in c and c["kind"] not in ("empty", "text")
               and not re.search(r"\b(?:avg|average|days?|rates?|percent|standard days|trung binh|ty gia)\b", _words(c["label"]))}
-    sums = {j:math.fsum(p["values"].get(c["column"], 0) for p in rows) for j,c in usable.items()}
+    totals_by_column = {c["column"]: public_total([p["values"][c["column"]] for p in rows
+                                                  if c["column"] in p["values"]])
+                        for c in cols.values() if c["kind"] in ("typed", "formula", "mixed", "same")}
+    usable = {j:c for j,c in usable.items() if totals_by_column.get(c["column"]) is not None}
+    sums = {j:totals_by_column[c["column"]] for j,c in usable.items()}
     amounts = {i:{j:n for j in usable if (n := _number(tab.grid[i].get(j), decimals.get(j), currency=True)) is not None}
                for i in totals}
     # Each department total closes a non-empty block of people. Consecutive
@@ -1763,6 +1829,12 @@ def _cross_foot(tab, cols, rows, excluded, decimals, review, warnings):
     if not choices:
         return
     source, numbers = max(choices, key=rank)
+    for j, c in cols.items():
+        if totals_by_column.get(c["column"]) is None:
+            continue
+        values = [_number(tab.grid[i].get(j), decimals.get(j), currency=True) for i in source]
+        if all(v is not None for v in values):
+            review["file_totals"][c["column"]] = dict(rows=source, value=math.fsum(values))
     gaps = review["cross_foot"]
     for j, n in numbers.items():
         if not _matches(n, sums[j], len(rows)):
@@ -1811,6 +1883,8 @@ def _review(tab, heading, cols, rows, excluded, decimals, changes, warnings, pro
         item = {k: c[k] for k in ("column", "label", "original_label", "identity", "hidden", "corrected", "total",
                                   "possible_total", "different_rows") if k in c}
         review["columns"].append(dict(item, kind=kind, use=use, reason=reason))
+    preview_columns = [j for j, role in identities.items() if role in ("staff", "name", "first", "middle", "last")]
+    review["row_labels"] = {}
     previous = last
     for i in sorted(tab.grid):
         if i <= last:
@@ -1826,6 +1900,9 @@ def _review(tab, heading, cols, rows, excluded, decimals, changes, warnings, pro
             if str(i) in changes.get("rows", {}):
                 item["corrected"] = True
             review["excluded_rows"].append(item)
+            label = " ".join(_display(tab.grid[i][j]) for j in preview_columns if tab.grid[i].get(j) is not None)
+            if label.strip():
+                review["row_labels"][str(i)] = label.strip()[:160]
 
     def preview(group):
         return [dict(row=p["row"], key=p["key"], name=p["details"].get("name")) for p in group]
@@ -1855,7 +1932,7 @@ def _review(tab, heading, cols, rows, excluded, decimals, changes, warnings, pro
             headcount("sequence", *seq[-1])
     for i, raw in tab.grid.items():
         for j, v in raw.items():
-            if isinstance(v, str) and (match := _HEADCOUNT.fullmatch(_words(v))):
+            if i not in kept and isinstance(v, str) and (match := _HEADCOUNT.fullmatch(_words(v))):
                 expected = int(match[1]) if match[1] else next((_number(value) for k,value in raw.items()
                                                             if k > j and _number(value) is not None), None)
                 headcount("headcount", i, expected)
@@ -1980,14 +2057,14 @@ def _table(tab, end, changes=None):
             worst = max(differences, key=lambda r: abs(r["net"]-r["expected"]))
             noun = "person" if len(differences)==1 else "people"
             warnings.add(f"Gross pay minus deductions does not match net pay for {len(differences)} {noun}. "
-                         f"The biggest gap is on row {worst['row']}, {_money(worst['expected'])} against {_money(worst['net'])}.")
+                         f"The biggest gap is on row {worst['row']} in column {n}.")
     for c in cols.values():
         if "total" in c and totals.get(c["total"]) != c["column"]:
             c["possible_total"] = c.pop("total")
         c.setdefault("kind", "unchecked")
     heading = changes.get("heading_rows", list(range(first, last+1)))
     review = _review(tab, heading, cols, rows, excluded, decimals, changes, warnings, problems)
-    review["net_differences"] = differences
+    review["net_differences"] = [dict(row=gap["row"], column=totals["net"]) for gap in differences]
     review["number_errors"] = []
     for letter, spec in changes.get("columns", {}).items():
         if spec.get("number_format") != "number":
