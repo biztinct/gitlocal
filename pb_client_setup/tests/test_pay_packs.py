@@ -22,7 +22,8 @@ class TestPayPacks(TimePackCase, TransactionCase):
         cls.env['res.users'].browse(cls.service.env.uid).write({
             'group_ids': [Command.link(cls.env.ref(g).id) for g in groups if cls.env.ref(g, False)]})
         user = cls.env['res.users'].with_context(no_reset_password=True).create({
-            'name': 'Payroll contact', 'login': 'pay-contact@example.invalid', 'company_id': cls.company.id,
+            'name': 'Payroll contact', 'login': 'pay-contact@example.invalid',
+            'email': 'pay-contact@example.invalid', 'company_id': cls.company.id,
             'company_ids': [Command.set(cls.company.ids)],
             'group_ids': [Command.set(cls.env.ref('pb_client_setup.group_cs_client').ids)]})
         contact = cls.env['pb.cs.contact'].create(dict(
@@ -296,6 +297,19 @@ class TestPayPacks(TimePackCase, TransactionCase):
         approved = scheme.with_context(**{SCHEME_APPLY_KEY: SCHEME_APPLY_TOKEN})
         approved.action_activate()
         return approved
+
+    def test_client_applies_tax_year_row(self):
+        from .common import application_client, application_offer, apply_offer, refuse_offer
+        pack = self.pay_table('py_19')
+        config = self.scheme().config_id
+        client = application_client(self, 'everyday')
+        answer, card = application_offer(client, pack.question, dict(rows=[dict(scheme_id=config.id, month='4')]))
+        self.assertTrue(card['team'])
+        refuse_offer(self, client, answer, 'team will check', lambda: config.tax_year_start_month)
+        application_client(self, 'all')
+        plan, contact = client._answer_actor()
+        apply_offer(self, client, answer, plan._application_card(answer, contact))
+        self.assertEqual(config.tax_year_start_month, '4')
 
     def test_tax_year_month_warning_scope_and_undo(self):
         pack = self.pay_table('py_19')
@@ -1012,6 +1026,19 @@ class TestPayPacks(TimePackCase, TransactionCase):
         self.submit(self.pack('py_02'), dict(rule='fixed', day=1))
         row = dates.suggestions(self.company, blueprint.config_id.id, '2027-04-01', 1)[0]
         self.assertEqual((row['cutoff_date'], row['pay_date']), ('2027-04-20', '2027-04-29'))
+        # The page loads the year's closures together. Compare every month
+        # with the unbatched owner calculation, including the local holiday.
+        args = self.company, blueprint.config_id.id, '2027-04-01', 12
+        expected = dates.suggestions(*args)
+        cached = self.pay_table('py_04')
+        cached._usual_cache = {}
+        leaves = type(holiday)
+        with patch.object(leaves, 'search', autospec=True, side_effect=leaves.search) as queries, \
+                patch.object(cached, '_confirmed_rules', wraps=cached._confirmed_rules) as answers:
+            self.assertEqual(cached.suggestions(*args), expected)
+            self.assertEqual(cached.suggestions(*args), expected)
+            self.assertEqual(queries.call_count, 1)
+            answers.assert_called_once_with(self.company)
 
     def test_payday_rolls_with_next_month_holidays_and_keeps_relative_closing(self):
         pack = self.pay_table('py_04')

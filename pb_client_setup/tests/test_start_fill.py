@@ -744,7 +744,133 @@ class TestStartFill(TimePackCase, HttpCase):
             self.assertEqual(restored[key].fill_upload_id, first, key)
         self.assertEqual(restored['PE-06'].file_ids.attachment_id.raw, first.attachment_id.raw)
 
+    def test_restore_skips_only_invalid_contract_and_names_question(self):
+        first = self._people()
+        self._confirm(first)
+        question = self._saved()['PE-17'].question_id
+        self.contract.name = 'Updated terms'
+        second = self._people(filename='Updated.xlsx')
+        self._confirm(second)
+        self._undo(second)
+        restored = self._saved()
+        self.assertNotIn('PE-17', restored)
+        for key in ('PE-01', 'PE-02', 'PE-06', 'OP-15', 'WF-08'):
+            self.assertEqual(restored[key].fill_upload_id, first)
+        result = next(r['result'] for r in self.service.review_settings()['uploads'] if r['id'] == second.id)
+        self.assertIn(question.name, result)
+        self.assertNotIn('PE-17', result)
+        self.assertNotIn(restored['PE-02'].question_id.name, result)
+
+    def test_one_unreadable_attachment_does_not_cancel_other_restores(self):
+        first = self._people()
+        self._confirm(first)
+        second = self._people(filename='Second.xlsx')
+        self._confirm(second)
+        file_question = self._saved()['PE-06'].question_id
+        with patch.object(type(first), '_attachment', side_effect=AccessError('Unavailable')), self.assertLogs(
+                start_changes.__name__, level='ERROR'):
+            self._undo(second)
+        answers = self._saved()
+        self.assertNotIn('PE-06', answers)
+        self.assertEqual(answers['PE-01'].fill_upload_id, first)
+        self.assertEqual(answers['OP-15'].fill_upload_id, first)
+        self.assertEqual(second.summary['unrestored'], [file_question.id])
+
+    def test_restore_moved_department_uses_names_from_first_file(self):
+        columns = HEADER[:3] + ['Late rule group', 'Part of']
+        first = self.client._start_upload('people', 'First.xlsx', workbook([['A1', 'Ari', 'Sort', 'Worker']], columns))
+        self._confirm(first)
+        dept = self.plan.env['hr.department'].browse(first.created['hr.department'])
+        dept.parent_id = self.plan.env['hr.department'].create(dict(name='Stores', company_id=self.company.id))
+        second = self.client._start_upload('people', 'Next.xlsx', workbook(
+            [['A1', 'Ari', 'Sort', 'Manager', 'Stores']], columns))
+        self._confirm(second)
+        self._undo(second)
+        answer = self._saved()['WF-08']
+        self.assertEqual(answer.fill_upload_id, first)
+        self.assertEqual(answer.value['rows'], [
+            dict(audience='names', departments=[], people=['Ari'], group='worker')])
+
+    def test_undo_restores_answers_in_a_disabled_topic(self):
+        first = self._people()
+        self._confirm(first)
+        second = self._people(filename='Second.xlsx')
+        self._confirm(second)
+        keys = ('WF-08', 'OP-15')
+        for key in keys:
+            self.assertEqual(self._saved()[key].fill_upload_id, second)
+        self.service.change_plan('include_area', self.env.ref('pb_client_setup.area_time').id, False)
+        for key in keys:
+            self.assertNotIn(self._saved()[key].question_id, self.plan._plan_questions())
+        self._undo(second)
+        self.assertFalse(second.summary.get('unrestored'))
+        for key in keys:
+            self.assertEqual(self._saved()[key].fill_upload_id, first)
+
+    def _assert_department_warning(self, answer):
+        self._login()
+        page = self.url_open('/client-setup/answers', params={'question': answer.question_id.id})
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('data-start-warning', page.text)
+        self.assertNotIn('data-start-checked', page.text)
+        self.assertIn('A department in this answer was removed. Check this answer.', page.text)
+        self.assertNotIn('The records from ' + answer.fill_upload_id.name, page.text)
+
+    def test_read_pending_file_preserves_note_and_warns_about_removed_department(self):
+        data = workbook([['L1', 'Ari', 'Sorting', 'Worker'], ['L2', 'Bo', 'Sorting', 'Worker']],
+                        HEADER[:3] + ['Late rule group'])
+        first = self.client._start_upload('people', 'First.xlsx', data)
+        self._confirm(first)
+        pending = self.client._start_upload('people', 'Pending.xlsx', data)
+        groups = self._saved()['WF-08']
+        self.assertEqual(groups.value['rows'][0]['departments'], first.created['hr.department'])
+        self.client._save_answer(groups.question_id.id, groups.revision, 'clarify', dict(words='Check the team.'))
+        before = (groups.revision, groups.value, groups.clarification)
+        self.plan._refresh_pending_people()
+        self.assertFalse(groups.fill_warning)
+        self._undo(first)
+        self.assertEqual(pending.state, 'read')
+        self.assertEqual(groups.fill_upload_id, pending)
+        self.assertEqual((groups.revision, groups.value, groups.clarification), before)
+        self.assertTrue(groups.fill_warning and groups._start_unchecked())
+        self._assert_department_warning(groups)
+        self.assertTrue(self.plan._confirmation_block(groups, groups.question_id._pack()))
+
+    def test_pending_problem_keeps_note_and_flags_unchecked_groups(self):
+        first = self.client._start_upload('people', 'First.xlsx', workbook([['A1', 'Ari', 'Stores'], ['B2', 'Bo', 'Sort']]))
+        self._confirm(first)
+        pending = self.client._start_upload('people', 'Next.xlsx', workbook(
+            [['B2', 'Bo', 'Sort', 'A1', 'Worker']], HEADER + ['Late rule group']))
+        answer = self._saved()['WF-08']
+        self.client._save_answer(answer.question_id.id, answer.revision, 'clarify', {'words': 'Check this group.'})
+        self.assertTrue(answer._start_unchecked())
+        self.assertFalse(answer._start_unchanged())
+        self._undo(first)
+        self.assertEqual(pending.state, 'problems')
+        self.assertEqual(answer.clarification, 'Check this group.')
+        self.assertTrue(answer.fill_warning)
+        self._assert_department_warning(answer)
+        self.assertTrue(self.plan._confirmation_block(answer, answer.question_id._pack()))
+
+    def test_pending_problem_withdraws_unchecked_groups(self):
+        first = self.client._start_upload('people', 'First.xlsx', workbook([['A1', 'Ari', 'Stores'], ['B2', 'Bo', 'Sort']]))
+        self._confirm(first)
+        pending = self.client._start_upload('people', 'Next.xlsx', workbook(
+            [['B2', 'Bo', 'Sort', 'A1', 'Worker']], HEADER + ['Late rule group']))
+        self.assertFalse(pending.problems)
+        self.assertTrue(self._saved()['WF-08'].value['rows'][0]['departments'])
+        self.assertEqual(self._saved()['WF-08'].fill_upload_id, pending)
+        self._undo(first)
+        self.assertEqual(pending.state, 'problems')
+        self.assertNotIn('WF-08', self._saved())
+
     def test_pending_groups_are_refilled_without_removed_department_ids(self):
+        self._check_pending_groups(hidden=False)
+
+    def test_hidden_pending_groups_are_refilled_after_undo(self):
+        self._check_pending_groups(hidden=True)
+
+    def _check_pending_groups(self, hidden):
         data = workbook([['L1', 'Ari', 'Sorting', 'Worker'], ['L2', 'Bo', 'Sorting', 'Worker']],
                         HEADER[:3] + ['Late rule group'])
         first = self.client._start_upload('people', 'First.xlsx', data)
@@ -754,7 +880,11 @@ class TestStartFill(TimePackCase, HttpCase):
         self.assertEqual(groups.fill_upload_id, pending)
         self.assertEqual(groups.value['rows'][0]['departments'], first.created['hr.department'])
         revision = groups.revision
+        if hidden:
+            self.service.change_plan('include_question', groups.question_id.id, False)
         self._undo(first)
+        if hidden:
+            self.assertIn(groups.question_id, self.plan.omitted_ids)
         self.assertGreater(groups.revision, revision)
         self._assert_filled(groups, pending)
         self.assertEqual(groups.value['rows'], [

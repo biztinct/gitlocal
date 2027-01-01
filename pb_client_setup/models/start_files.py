@@ -247,7 +247,10 @@ def _table(env, tables, fields, mapping=None):
             if candidates:
                 if position != pos:
                     continue
-                above = [v for v in table[pos - 1][1] if v] if pos else []
+                # Judge the heading row over template columns only. Extra headings
+                # have no machine key and must not dilute the match.
+                above = [title for title, key in zip(table[pos - 1][1], cells)
+                         if key in names and title] if pos else []
                 known = sum(1 for v in above if v in names or _match(v, fields))
                 separate = known >= 3 and known * 5 >= len(above) * 3
                 heading_row, titles = table[pos - 1] if separate else (number, cells)

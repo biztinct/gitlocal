@@ -183,10 +183,12 @@ class Collection(models.Model):
                 'raw': data, 'mimetype': mime, 'company_id': plan.company_id.id})
         return source
 
-    def _topic_files(self, person):
+    def _topic_files(self, person, *, scope=None):
+        if scope is None:
+            scope = self._question_scope(person)
         domain = [('answer_id.plan_id', '=', self.id), ('answer_id.active', '=', True),
                   ('answer_id.state', 'in', ['answered', 'talk', 'open']),
-                  ('answer_id.question_id', 'in', self._question_scope(person).ids)]
+                  ('answer_id.question_id', 'in', scope.ids)]
         if person and person != self.main_contact_id:
             domain.append(('added_by', '=', person.user_id.id))
         return self.env['pb.cs.answer.file'].search(domain).filtered(

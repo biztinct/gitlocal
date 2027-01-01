@@ -30,12 +30,12 @@
 "question": "When do you want people to start using Payobook?"
 },
 "WS-07": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "How far back should we bring your records?"
 },
 "WS-08": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "How will people sign in?"
 },
@@ -45,7 +45,7 @@
 "question": "Which Zoho region and work email domains should we use?"
 },
 "WS-10": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "What email address should staff see on emails from Payobook?"
 },
@@ -60,7 +60,7 @@
 "question": "Which message should a person receive to reset their password?"
 },
 "WS-13": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "May Payobook support request access to help your team?"
 },
@@ -145,12 +145,12 @@
 "question": "Should we keep the company logo on documents?"
 },
 "CO-05": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "What name and colour should people see when the app opens?"
 },
 "CO-06": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "Which languages do staff need on screen and in documents?"
 },
@@ -165,7 +165,7 @@
 "question": "Which dated exchange rates should we use?"
 },
 "CO-09": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "Who may see figures for each company, country or division?"
 },
@@ -300,7 +300,7 @@
 "question": "How many people do you need on each shift?"
 },
 "WF-27": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "Which limits apply to young workers?"
 },
@@ -740,7 +740,7 @@
 "question": "Who should sign off on payroll entries in the accounts?"
 },
 "AP-27": {
-"band": "usual",
+"band": "own",
 "source": "people",
 "question": "Who should sign off on leave?"
 },
@@ -985,7 +985,7 @@
 "question": "Which extra details do you keep for each person or contract?"
 },
 "PE-08": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "Which details may staff see or change on their own page?"
 },
@@ -995,7 +995,7 @@
 "question": "Which details should appear in lists or be available for pay calculations?"
 },
 "PE-10": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "Which documents do you keep and when do they expire?"
 },
@@ -1010,7 +1010,7 @@
 "question": "What should each letter look like and who signs it?"
 },
 "PE-13": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "What needs to happen when someone joins, changes jobs or leaves?"
 },
@@ -1035,22 +1035,22 @@
 "question": "Which contract types and benefits do you use?"
 },
 "PE-18": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "What limits apply to fixed-term contracts?"
 },
 "PE-19": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "How long is probation and who reviews it?"
 },
 "PE-20": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "What happens if probation is extended?"
 },
 "PE-21": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "How much notice must someone give when leaving?"
 },
@@ -1125,12 +1125,12 @@
 "question": "Which pay values come from a file, staff records or another system?"
 },
 "PY-14": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "Which employee or pay details should appear on payslips?"
 },
 "PY-15": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "What should the payslip look like?"
 },
@@ -1155,12 +1155,12 @@
 "question": "Which month does your tax year start?"
 },
 "PY-20": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "What rates, thresholds, exemptions or limits differ from the standard country tables?"
 },
 "PY-21": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "Who receives each fund payment and what should the payment say?"
 },
@@ -1200,7 +1200,7 @@
 "question": "Which components should appear in payroll workbooks and on staff input screens?"
 },
 "PY-29": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "Which items make up final pay when someone leaves?"
 },
@@ -1230,7 +1230,7 @@
 "question": "Do you need any extra receipt checks?"
 },
 "EX-05": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "Which trip costs would you like to add?"
 },
@@ -1265,7 +1265,7 @@
 "question": "What should an interviewer score and what does a good answer look like?"
 },
 "HI-05": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "What do applicants need to tell you?"
 },
@@ -1310,7 +1310,7 @@
 "question": "Who else should hear when a hiring request goes over budget?"
 },
 "HI-14": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "Which hiring messages should people receive?"
 },
@@ -1320,12 +1320,12 @@
 "question": "Which hiring tasks or reminders should happen automatically?"
 },
 "HI-16": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "Which steps should happen between accepting an offer and starting work?"
 },
 "HI-17": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "How long should applicant details be kept in each country?"
 },
@@ -1350,22 +1350,22 @@
 "question": "Which example goals can people copy?"
 },
 "TA-03": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "Which score ranges mean each rating?"
 },
 "TA-04": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "What should people and managers answer at review time?"
 },
 "TA-05": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "How much of the review score comes from goals, skills and questions?"
 },
 "TA-06": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "When may a person see their manager's review?"
 },
@@ -1395,12 +1395,12 @@
 "question": "Which countries’ training rules should we include?"
 },
 "LE-02": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "How can someone meet each training requirement?"
 },
 "LE-03": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "How soon is a course due, and when must people renew it?"
 },
@@ -1450,7 +1450,7 @@
 "question": "Should learners give feedback, and should their manager be asked later?"
 },
 "LE-13": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "Who should receive the training report and how often?"
 },
@@ -1525,7 +1525,7 @@
 "question": "Which systems should Payobook get information from?"
 },
 "IN-02": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "When should each connection run?"
 },
@@ -1680,12 +1680,12 @@
 "question": "Which recruiting messages go to candidates, referrers, managers and agencies?"
 },
 "OP-05": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "When should joiners be asked for documents and when should a contract be prepared?"
 },
 "OP-06": {
-"band": "usual",
+"band": "own",
 "source": "",
 "question": "How do you follow up unanswered questions from new starters?"
 },

@@ -1276,7 +1276,12 @@ export function keepListPlace(list, key, store) {
         const item = current.getBoundingClientRect();
         // Move the list only, never the page, and only when the current question is out of sight.
         if (item.top < box.top || item.bottom > box.bottom) {
-            list.scrollTop += item.top - box.top - (box.height - item.height) / 2;
+            const centre = item.top - box.top - (box.height - item.height) / 2;
+            // With a place to keep, a question that is only just out of sight (its row grew, or
+            // a line above it appeared) is shown by the smallest move. Centre it otherwise.
+            const edge = item.top < box.top ? item.top - box.top - 8 : item.bottom - box.bottom + 8;
+            const kept = saved && Array.isArray(saved.open) && Math.abs(edge) < box.height / 2;
+            list.scrollTop += kept ? edge : centre;
         }
     }
     const remember = () => {
@@ -1290,7 +1295,51 @@ export function keepListPlace(list, key, store) {
     return remember;
 }
 
+function removeUsualOffer(page, id, move = true) {
+    const item = page.querySelector(`[data-usual-topic] [data-usual-id="${id}"]`);
+    if (item) {
+        const dialog = item.closest("[data-usual-topic]");
+        item.remove();
+        const count = dialog.querySelectorAll("[data-usual-id]").length;
+        const buttons = page.querySelectorAll(`[data-usual-all="${dialog.dataset.usualTopic}"]`);
+        for (const control of [...buttons, dialog.querySelector("[data-usual-confirm]")]) {
+            control.hidden = count < 2;
+            control.textContent = control.textContent.replace(/\d+/, count);
+        }
+    }
+    if (!move) return;
+    for (const row of page.querySelectorAll(`[data-offered="${id}"]`)) {
+        const group = row.parentElement;
+        const heading = group.querySelector('[data-band-key="usual"]');
+        let own = group.querySelector('[data-band-key="own"]');
+        if (!own) {
+            own = document.createElement(heading.tagName);
+            own.className = "cs-band-heading";
+            own.textContent = heading.dataset.ownTitle;
+            own.dataset.bandKey = "own";
+            Array.from(group.querySelectorAll("[data-offered]")).at(-1).after(own);
+        }
+        delete row.dataset.offered;
+        row.querySelector("[data-usual-individual]")?.remove();
+        own.after(row);
+        if (!group.querySelector("[data-offered]")) heading.remove();
+    }
+}
+
+function clearUsualResult(page) {
+    const report = page.querySelector("[data-usual-result]:not([data-apply-result])");
+    if (report) { report.hidden = true; report.textContent = ""; }
+}
+
 export function updateAnswerStatus(page, question, result, action) {
+    if (result.usual_kept === false || action === "routes_draft") clearUsualResult(page);
+    const restore = page.querySelector("[data-usual-restore]");
+    if (restore && "restore_usual" in result) {
+        if (!restore.hidden) removeUsualOffer(page, question);
+        restore.hidden = !result.restore_usual;
+        restore.dataset.token = result.restore_usual || "";
+    }
+    if (result.usual_kept === false) page.querySelector("main > [data-usual-kept]")?.remove();
     if (action === "start_empty" || (result.start_warning === false && page.querySelector("[data-start-warning]"))) {
         page.querySelector("[data-start-source]")?.remove();
     }
@@ -1314,20 +1363,26 @@ export function updateAnswerStatus(page, question, result, action) {
     }
 }
 
-(() => {
+function mountAnswers() {
     "use strict";
     const page = document.querySelector(".cs-answers");
     if (!page || !page.dataset.question) return;
+    const lifecycle = new AbortController();
+    const {signal} = lifecycle;
+    let remember, hints, header;
     const questions = page.querySelector("#cs-questions");
     if (questions) {
-        const remember = keepListPlace(questions,
+        remember = keepListPlace(questions,
             ["payobook-setup-list", page.dataset.reader, page.dataset.plan].join(":"));
-        window.addEventListener("pagehide", remember);
+        window.addEventListener("pagehide", remember, {signal});
     }
     const find = selector => page.querySelector(selector);
     const all = selector => Array.from(page.querySelectorAll(selector));
+    page.addEventListener("input", event => {
+        if (event.target.closest(".cs-answer-editor, .cs-pack")) clearUsualResult(page);
+    }, {signal});
     const hint = find("main .cs-secret-hint");
-    if (hint) watchSecretHint(find("main"), hint);
+    if (hint) hints = watchSecretHint(find("main"), hint);
     const topBar = find(".pbgs-top");
     if (topBar) {
         const updateHeaderOffset = () => {
@@ -1337,9 +1392,10 @@ export function updateAnswerStatus(page, question, result, action) {
             page.style.setProperty("--cs-answer-top", visible + "px");
         };
         updateHeaderOffset();
-        new ResizeObserver(updateHeaderOffset).observe(topBar);
-        window.addEventListener("resize", updateHeaderOffset);
-        window.addEventListener("scroll", updateHeaderOffset, {passive: true, capture: true});
+        header = new ResizeObserver(updateHeaderOffset);
+        header.observe(topBar);
+        window.addEventListener("resize", updateHeaderOffset, {signal});
+        window.addEventListener("scroll", updateHeaderOffset, {passive: true, capture: true, signal});
     }
     const question = page.dataset.question;
     const ids = page.dataset.helpKeys.split(",").filter(Boolean);
@@ -1388,7 +1444,7 @@ export function updateAnswerStatus(page, question, result, action) {
     showHelp();
     if (location.hash === "#cs-guide") {
         window.addEventListener("pageshow", () => requestAnimationFrame(() =>
-            find("#cs-guide")?.scrollIntoView({block: "center"})), {once: true});
+            find("#cs-guide")?.scrollIntoView({block: "center"})), {once: true, signal});
     }
     const questionList = find(".cs-all-questions");
     for (const button of all("[data-view-all]")) button.addEventListener("click", () => questionList.showModal());
@@ -1507,6 +1563,14 @@ export function updateAnswerStatus(page, question, result, action) {
                 return false;
             }
             revision = result.revision;
+            const application = find("[data-client-application]");
+            if (application && typeof result.application === "string") {
+                // This is the same escaped server template as the initial page.
+                const fragment = new DOMParser().parseFromString(result.application, "text/html");
+                application.replaceChildren(...fragment.body.childNodes);
+                const report = find("[data-usual-result]");
+                if (report?.hasAttribute("data-apply-result")) report.hidden = true;
+            }
             updateAnswerStatus(page, question, result, data.get("action"));
             if (data.get("action") === "start_empty" && !result.pack_view) {
                 const rows = find("[data-rows]");
@@ -1951,7 +2015,18 @@ export function updateAnswerStatus(page, question, result, action) {
                 undoReport?.remove();
                 copyReport = undoReport = null;
             }
+            function dismissRoute(line) {
+                if (!line.usual) return;
+                const {card} = fields.get(line);
+                card.querySelector(".cs-usual")?.remove();
+                card.querySelector(".cs-leave-cell").hidden = false;
+                line.restore_usual = line.usual;
+                delete line.usual;
+                fields.get(line).alternative.hidden = false;
+            }
             function touch(line) {
+                clearUsualResult(page);
+                dismissRoute(line);
                 clearCopy();
                 syncChoice(line);
                 check(line);
@@ -2162,7 +2237,13 @@ export function updateAnswerStatus(page, question, result, action) {
                 const name = element("div", undefined, "cs-leave-name");
                 name.append(element("strong", line.name));
                 if (!line.leave) name.append(element("span", labels.today.replace("%s", () => line.current)));
-                if (line.status) name.append(element("span", line.status));
+                if (line.status) name.append(element("span", line.status, line.usual_kept ? "cs-kept-status" : ""));
+                if (line.usual_kept) {
+                    const kept = element("small", labels.keptUsual);
+                    kept.dataset.usualKept = "";
+                    name.append(kept);
+                    if (line.kept_text && line.current !== line.kept_text) name.append(element("p", line.kept_text));
+                }
                 const cell = element("div", undefined, "cs-leave-cell");
                 card.append(name, cell);
                 table.append(card);
@@ -2182,7 +2263,8 @@ export function updateAnswerStatus(page, question, result, action) {
                             if (!await beforeLeaving()) return;
                             editor.inert = busy = true;
                             try {
-                                if (await post("routes_restore", [line])) location.reload();
+                                const restored = await post("routes_restore", [line]);
+                                if (restored) refreshAnswers(restored.page);
                             } finally {
                                 editor.inert = busy = false;
                             }
@@ -2211,10 +2293,32 @@ export function updateAnswerStatus(page, question, result, action) {
                 const report = element("div", undefined, "cs-copy-report");
                 report.setAttribute("role", "status");
                 const copyButton = button(labels.copy, () => copy(line));
-                fields.set(line, {card, body, choice, error, copy: copyButton, report});
+                const alternative = button(labels.restoreUsual, async () => {
+                    if (await flush() && line.restore_usual) {
+                        submitUsual(line.restore_usual.area, [{id: line.id, token: line.restore_usual.token}], "usual_restore");
+                    }
+                });
+                alternative.classList.add("cs-usual-return");
+                alternative.hidden = !line.restore_usual;
+                fields.set(line, {card, body, choice, error, copy: copyButton, report, alternative});
                 if (line.error) cell.append(element("p", line.error, "cs-route-error"));
                 if (line.earlier) cell.append(element("strong", labels.earlier), element("p", line.earlier));
-                cell.append(picker(choice), body, error, copyButton, report);
+                cell.append(picker(choice), body, error, copyButton, report, alternative);
+                if (line.usual) {
+                    const offer = element("div", undefined, "cs-usual pbgs-col");
+                    const keepOne = button(labels.keepUsual, () => submitUsual(line.usual.area,
+                        [{id: line.id, token: line.usual.token}]));
+                    keepOne.className = "pbgs-btn pbgs-btn--pri";
+                    offer.append(element("strong", labels.usual), element("p", line.usual.text, "cs-sentence"),
+                        keepOne, button(labels.chooseOther, () => {
+                            offer.hidden = true;
+                            cell.hidden = alternative.hidden = false;
+                            line.restore_usual = line.usual;
+                            choice.focus();
+                        }));
+                    cell.hidden = true;
+                    card.append(offer);
+                }
                 if (line.note) cell.append(element("strong", labels.yourNote), element("p", line.note, "cs-sentence"));
                 if (line.options.currency_warning) cell.append(element("small", line.options.currency_warning));
                 card.addEventListener("reveal", () => {
@@ -2244,6 +2348,7 @@ export function updateAnswerStatus(page, question, result, action) {
             function posted(line) {
                 const data = {id: line.id, token: line.token};
                 if (line.restore) return data;
+                if (line.usual) data.usual_token = line.usual.token;
                 return line.value.mode === "words" ? {...data, words: line.words} : {...data, value: line.value};
             }
             async function post(action, items) {
@@ -2254,7 +2359,18 @@ export function updateAnswerStatus(page, question, result, action) {
                 const retry = action === "routes_restore" ? () => fields.get(items[0]).card.querySelector("button").click()
                     : action === "routes_draft" ? flush : () => submit.click();
                 const result = await request("/client-setup/answers/save", form, retry);
-                if (result?.tokens) for (const item of items) item.token = result.tokens[item.id] || item.token;
+                if (result?.tokens) for (const item of items) {
+                    item.token = result.tokens[item.id] || item.token;
+                    if (action === "routes_draft") {
+                        removeUsualOffer(page, item.id, false);
+                        item.restore_usual = result.alternatives?.[item.id];
+                        fields.get(item).alternative.hidden = !item.restore_usual;
+                        fields.get(item).card.querySelectorAll("[data-usual-kept], .cs-kept-status").forEach(node => node.remove());
+                    }
+                }
+                if (action === "routes_draft" && result && !page.querySelector(".cs-leave-row .cs-usual")) {
+                    removeUsualOffer(page, question);
+                }
                 saving(false, !!result);
                 if (!result && !find("[data-error]").hidden) find("[data-error]").scrollIntoView({block: "center"});
                 return result;
@@ -2291,7 +2407,7 @@ export function updateAnswerStatus(page, question, result, action) {
                     const result = await post(reviewing ? "routes_confirm" : "routes_preview", editable);
                     if (!result) return;
                     if (reviewing) {
-                        location.reload();
+                        refreshAnswers(result.page);
                         return;
                     }
                     showExample(false);
@@ -2741,10 +2857,11 @@ export function updateAnswerStatus(page, question, result, action) {
                 words.value = requestWords || view.words;
                 submit.textContent = labels.send;
             } else if (view.confirmed && !editing) {
-                const status = heading(view.status);
+                const canApply = !!find("[data-show-apply]");
+                const status = heading(canApply ? labels.confirmed : view.status);
                 status.className = "cs-pack-status";
                 lines(view.lines);
-                if (view.note || view.private_review) {
+                if (canApply || view.note || view.private_review || view.usual_kept) {
                     if (focus) status.focus();
                     return;
                 }
@@ -2867,7 +2984,7 @@ export function updateAnswerStatus(page, question, result, action) {
             queue = queue.then(async () => {
                 const form = new FormData();
                 form.set("action", action);
-                form.set("value", JSON.stringify({...data, edit_id: view.edit_id, edit_revision: view.edit_revision}));
+                form.set("value", JSON.stringify({...data, edit_id: view.edit_id, edit_revision: view.edit_revision, usual_seed: view.usual_seed}));
                 saving(true);
                 const result = await request("/client-setup/answers/save", form, () => send(action, data, onSuccess));
                 if (result) {
@@ -3122,6 +3239,132 @@ export function updateAnswerStatus(page, question, result, action) {
         note.defaultValue = words;
         return true;
     }
+    function refreshAnswers(markup) {
+        const next = new DOMParser().parseFromString(markup, "text/html").body;
+        if (!next.matches(".cs-answers") || next.dataset.plan !== page.dataset.plan ||
+            next.dataset.reader !== page.dataset.reader || next.dataset.question !== question) {
+            throw new Error("Unexpected answer page");
+        }
+        remember?.();
+        lifecycle.abort();
+        hints?.disconnect();
+        header?.disconnect();
+        for (const table of all(".cs-leave-table")) table.resizeObserver?.disconnect();
+        page.replaceWith(next);
+        mountAnswers();
+        return next;
+    }
+    // Reuse the server's scope, counts, summaries and editor after a keep.
+    // No navigation, speculative counters or competing writes from a pending draft.
+    let keeping = false;
+    const application = find("[data-client-application]");
+    application?.addEventListener("change", event => {
+        const card = event.target.closest("[data-application]");
+        const submit = card?.querySelector("[data-apply-now]");
+        if (submit) submit.disabled = !!card.querySelector("input[type=checkbox]:not(:checked)");
+    });
+    application?.addEventListener("click", async event => {
+        const open = event.target.closest("[data-show-apply]");
+        if (open) {
+            const panel = open.closest("[data-application]").querySelector("[data-apply-panel]");
+            panel.hidden = !panel.hidden;
+            open.setAttribute("aria-expanded", String(!panel.hidden));
+            if (!panel.hidden) panel.querySelector("input, button")?.focus();
+            return;
+        }
+        const submit = event.target.closest("[data-apply-now]");
+        if (!submit || submit.disabled || keeping) return;
+        const card = submit.closest("[data-application]");
+        const password = card.querySelector("[data-apply-password]");
+        if (!password.reportValidity()) return;
+        keeping = page.inert = true;
+        try {
+            if (!await saveDetails() || !card.isConnected) return;
+            const form = new FormData();
+            form.set("csrf_token", csrf);
+            form.set("answer", card.dataset.application);
+            form.set("password", password.value);
+            password.value = "";
+            form.set("token", card.dataset.applyToken);
+            form.set("question", question);
+            form.set("revision", card.dataset.revision);
+            form.set("ticks", JSON.stringify(Array.from(card.querySelectorAll("input:checked"), box => box.value)));
+            const response = await fetch("/client-setup/answers/apply", {method: "POST", body: form});
+            const result = await response.json();
+            if (!result.page) return notice(result.error || networkMessage);
+            const next = refreshAnswers(result.page);
+            const report = next.querySelector("[data-usual-result]");
+            report.dataset.applyResult = "";
+            report.textContent = result.error || result.message;
+            if (!response.ok) report.setAttribute("role", "alert");
+            report.hidden = false;
+            report.focus();
+        } catch {
+            notice(networkMessage);
+        } finally {
+            keeping = page.inert = false;
+        }
+    });
+    async function submitUsual(area, choices, action = "usual_keep") {
+        if (keeping) return;
+        keeping = true;
+        page.inert = true;
+        try {
+            if (!await saveDetails()) return;
+            saving(true);
+            const form = new FormData();
+            form.set("csrf_token", csrf);
+            form.set("question", question);
+            form.set("revision", revision);
+            form.set("action", action);
+            if (action === "usual_restore" && choices[0].id === Number(question) && restore) {
+                choices[0].token = restore.dataset.token;
+            }
+            form.set("value", JSON.stringify({area, choices}));
+            const response = await fetch("/client-setup/answers/save", {method: "POST", body: form});
+            const result = await response.json();
+            if (!response.ok || !result.page) {
+                saving(false, false);
+                return notice(result.error || networkMessage);
+            }
+            const next = refreshAnswers(result.page);
+            if (result.message) {
+                const report = next.querySelector("[data-usual-result]");
+                report.textContent = result.message;
+                report.hidden = false;
+                report.focus();
+            } else {
+                const controls = next.querySelectorAll("main :is(.cs-answer-editor, .cs-pack) :is(input, select, textarea, button):enabled");
+                [...controls].find(field => field.getClientRects().length)?.focus();
+            }
+        } catch {
+            saving(false, false);
+            notice(networkMessage, () => submitUsual(area, choices, action));
+        } finally {
+            page.inert = keeping = false;
+        }
+    }
+    const selection = node => ({id: Number(node.dataset.usualId), token: node.dataset.token});
+    const restore = find("[data-usual-restore]");
+    restore?.addEventListener("click", () => submitUsual(restore.dataset.area,
+        [{id: Number(question), token: restore.dataset.token}], "usual_restore"));
+    const offer = find("main > .cs-usual");
+    if (offer) {
+        find("[data-usual-keep]").addEventListener("click", () => submitUsual(offer.dataset.area, [selection(offer)]));
+        find("[data-usual-edit]").addEventListener("click", () => submitUsual(offer.dataset.area, [selection(offer)], "usual_edit"));
+    }
+    for (const control of all("[data-usual-all]")) control.addEventListener("click", () => {
+        find(`[data-usual-topic="${control.dataset.usualAll}"]`).showModal();
+    });
+    for (const dialog of all("[data-usual-topic]")) {
+        dialog.querySelector("[data-usual-cancel]").addEventListener("click", () => dialog.close());
+        dialog.querySelector("[data-usual-confirm]").addEventListener("click", () => {
+            const choices = Array.from(dialog.querySelectorAll("[data-usual-id]"), selection);
+            dialog.close();
+            if (questionList.open) questionList.close();
+            submitUsual(dialog.dataset.usualTopic, choices);
+        });
+    }
     find("[data-save-note]")?.addEventListener("click", async () => {
         if (await saveDetails()) location.reload();
     });
@@ -3337,4 +3580,6 @@ export function updateAnswerStatus(page, question, result, action) {
         };
         pending = pending.then(upload);
     });
-})();
+}
+
+mountAnswers();

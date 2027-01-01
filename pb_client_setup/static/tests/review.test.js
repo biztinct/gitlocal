@@ -90,6 +90,36 @@ async function openReview(rows) {
 const check = () => contains(".cs-draft-row button:contains('Check draft')").click();
 const control = (label) => contains(`.cs-draft-check button:contains('${label}')`);
 
+test("a saved draft moves to Your answers and updates Keep all without reloading", () => {
+    const page = document.createElement("div");
+    page.innerHTML = `
+        <div data-band-key="usual" data-own-title="Your answers"></div>
+        <button data-usual-all="8">Keep all usual choices (3)</button>
+        <a data-offered="2"></a><a data-offered="1">Edited</a>
+        <dialog data-usual-topic="8">
+            <div data-usual-id="1"></div><div data-usual-id="2"></div><div data-usual-id="3"></div>
+            <button data-usual-confirm>Keep all 3</button>
+        </dialog>
+        <button data-usual-restore></button>`;
+    updateAnswerStatus(page, "1", { usual_kept: false, restore_usual: "new" }, "pack_edit");
+    expect(page.querySelector("[data-usual-all]").textContent).toBe("Keep all usual choices (2)");
+    expect(page.querySelector("[data-usual-confirm]").textContent).toBe("Keep all 2");
+    expect(page.querySelector("[data-usual-restore]").dataset.token).toBe("new");
+    expect(page.querySelector('[data-band-key="own"] + a').textContent).toBe("Edited");
+    updateAnswerStatus(page, "1", { usual_kept: false, restore_usual: false }, "pack_confirm");
+    expect(page.querySelector("[data-usual-restore]").hidden).toBe(true);
+    expect(page.querySelectorAll("[data-usual-id]").length).toBe(2);
+});
+
+test("a different answer clears the previous keep result", () => {
+    const page = document.createElement("div");
+    page.innerHTML = '<main><p data-usual-result>Kept 1 usual choice.</p><div data-usual-kept></div></main>';
+    updateAnswerStatus(page, "1", { usual_kept: false }, "save");
+    expect(page.querySelector("[data-usual-result]").hidden).toBe(true);
+    expect(page.textContent).toBe("");
+    expect(page.querySelector("[data-usual-kept]")).toBe(null);
+});
+
 test("a saved file edit updates the line, actions, list and topic together", () => {
     const page = document.createElement("div");
     page.innerHTML = `
@@ -1967,4 +1997,162 @@ test("Start pack Undo uses the company shown in the review", async () => {
         ["pb.cs.plan", "start_pack_action", [43, 2, "undo"], { context: { allowed_company_ids: [17] } }],
         "reload",
     ]);
+});
+
+function setPage(extra = {}) {
+    return {
+        company: "Example company", journey: { steps: [] }, mode: "client", people: [], topics: [],
+        total: 3, can_wait: 0, can_edit_sets: true, set_id: 1, set_matches: false,
+        sets: [
+            { id: 1, name: "Essential", builtin: true, topics: 8, questions: 100, hidden: 1, fits: true },
+            { id: 2, name: "Enterprise", builtin: true, topics: 12, questions: 220, hidden: 0 },
+        ],
+        ...extra,
+    };
+}
+
+test("Plan asks only when answers will be hidden and updates the selection in place", async () => {
+    const calls = [];
+    onRpc("pb.cs.plan", "read_plan", () => setPage());
+    onRpc("pb.cs.plan", "change_plan", ({ args }) => {
+        calls.push(args);
+        return setPage({ set_id: args[1], set_matches: true, total: args[1] === 1 ? 100 : 220 });
+    });
+    await mountWithCleanup(SetupPlan);
+    expect(".cs-set-status").toHaveText("Custom mix, started from Essential");
+    expect(".cs-set strong").toHaveText("Fits this client's plan");
+    await contains(".cs-set button:contains('Essential')").click();
+    expect(".cs-sets [role=alert] b + br").toHaveCount(1);
+    expect(".cs-sets [role=alert] span").toHaveText("1 answered question will be hidden. Its answer is kept.");
+    await contains(".cs-sets button:contains('Cancel')").click();
+    expect(calls).toEqual([]);
+    await contains(".cs-set button:contains('Essential')").click();
+    await contains(".cs-sets button:contains('Apply the set')").click();
+    expect(".cs-set [aria-pressed=true] b").toHaveText("Essential");
+    expect(".cs-plan aside h2").toHaveText("About 100 questions");
+    expect(".cs-set-notice").toHaveText("Essential is in use: 100 questions in 8 topics.");
+    await contains(".cs-set button:contains('Enterprise')").click();
+    expect(".cs-set-status").toHaveText("Enterprise");
+    expect(".cs-set-notice").toHaveText("Enterprise is in use: 220 questions in 12 topics.");
+    await contains(".cs-set button:contains('Essential')").click();
+    expect(".cs-set-notice").toHaveCount(0);
+    expect(calls).toEqual([["apply_set", 1, 1], ["apply_set", 2, false]]);
+});
+
+test("Plan can save, rename and remove a mix without a page reload", async () => {
+    const calls = [];
+    onRpc("pb.cs.plan", "read_plan", () => setPage());
+    onRpc("pb.cs.plan", "change_plan", ({ args }) => {
+        calls.push(args);
+        if (args[0] === "delete_set") return setPage({ set_id: false });
+        const item = { id: 3, name: args[2], topics: 8, questions: 99, builtin: false };
+        return setPage({ sets: [...setPage().sets, item], set_id: 3, set_matches: true });
+    });
+    await mountWithCleanup(SetupPlan);
+    await contains(".cs-sets button:contains('Save this mix')").click();
+    await contains(".cs-sets input").edit("New mix");
+    await contains(".cs-sets [type=submit]").click();
+    expect(".cs-set-status").toHaveText("New mix");
+    await contains(".cs-set button:contains('Rename')").click();
+    await contains(".cs-sets input").edit("Updated mix");
+    await contains(".cs-sets [type=submit]").click();
+    expect(".cs-set-status").toHaveText("Updated mix");
+    await contains(".cs-set button:contains('Delete')").click();
+    await contains(".cs-sets [type=submit]").click();
+    expect(".cs-set-status").toHaveText("Custom mix");
+    expect(".cs-set").toHaveCount(2);
+    expect(calls).toEqual([["save_set", false, "New mix"], ["rename_set", 3, "Updated mix"], ["delete_set", 3, false]]);
+});
+
+test("Set name errors keep the typed name and return focus", async () => {
+    onRpc("pb.cs.plan", "read_plan", () => setPage({
+        sets: [{ id: 2, name: "Orchid mix", topics: 9, questions: 103 }],
+    }));
+    const ui = await mountWithCleanup(SetupPlan);
+    ui.orm = { call: async () => { throw { data: { name: "odoo.exceptions.UserError", message: "Choose a different name." } }; } };
+    expect(".cs-set-status").toHaveText("Custom mix");
+    expect(".cs-set small").toHaveText("9 topics · about 103 questions");
+    expect(".cs-set [aria-label='Delete the set Orchid mix']").toHaveCount(1);
+    for (const button of [".cs-sets button:contains('Save this mix')", ".cs-set [aria-label='Rename the set Orchid mix']"]) {
+        await contains(button).click();
+        await contains(".cs-sets input").edit("Taken");
+        await contains(".cs-sets [type=submit]").click();
+        expect(".cs-sets label [role=alert]").toHaveText("Choose a different name.");
+        expect(".cs-sets input").toHaveValue("Taken");
+        expect(".cs-sets input").toBeFocused();
+        await contains(".cs-sets button:contains('Cancel')").click();
+    }
+});
+
+test("The Plan has no client permission section when the switch is off", async () => {
+    onRpc("pb.cs.plan", "read_plan", () => setPage({}));
+    await mountWithCleanup(SetupPlan);
+    expect(".cs-plan #cs-apply-mode").toHaveCount(0);
+});
+
+test("The Plan shows the address before asking and stays with the team until confirmation", async () => {
+    const target = [17, "contact@example.invalid", 4, "contact@example.invalid", 6];
+    const warning = "Check this address before giving permission";
+    const base = { apply_mode: "team", can_change_apply_mode: true, apply_target: target, apply_warning: warning };
+    onRpc("pb.cs.plan", "read_plan", () => setPage(base));
+    const choices = ["everyday", "everyday", "team"];
+    onRpc("pb.cs.plan", "change_plan", ({ args }) => {
+        expect(args).toEqual(["apply_mode", target, choices.shift()]);
+        if (args[2] === "team") return setPage(base);
+        return setPage({ ...base, apply_pending: args[2], apply_link: "/example", apply_notice: "Waiting for Ari" });
+    });
+    await mountWithCleanup(SetupPlan);
+    expect(".cs-plan").toHaveText(new RegExp(warning));
+    await contains(".cs-plan button:contains('Client applies everyday settings')").click();
+    expect(".cs-plan [aria-labelledby=cs-apply-mode] [aria-pressed=true]").toHaveText("Our team checks everything");
+    expect(".cs-plan").toHaveText(/Waiting for Ari/);
+    expect(".cs-plan button:contains('Copy link')").toHaveCount(1);
+    await contains(".cs-plan button:contains('Send a new link')").click();
+    await contains(".cs-plan button:contains('Cancel')").click();
+    expect(".cs-plan button:contains('Copy link')").toHaveCount(0);
+    expect(choices).toEqual([]);
+});
+
+test("A refused choice refreshes the main contact without submitting again", async () => {
+    const ui = Object.create(SetupPlan.prototype);
+    const old = [17, "first@example.invalid", 5, "first@example.invalid", 61];
+    const current = [18, "second@example.invalid", 6, "second@example.invalid", 62];
+    ui.state = { plan: setPage({ apply_target: old }), page: 0, busy: false };
+    const calls = [];
+    ui.orm = { call: async (model, method, args) => {
+        calls.push([method, args]);
+        if (method === "change_plan") {
+            throw { data: { name: "odoo.exceptions.UserError", message: "The main contact changed. Check and choose again." } };
+        }
+        return setPage({ apply_target: current });
+    }};
+    await ui.changeApplication("all");
+    expect(calls).toEqual([["change_plan", ["apply_mode", old, "all"]], ["read_plan", []]]);
+    expect(ui.state.plan.apply_target).toEqual(current);
+    expect(ui.state.error).toBe("The main contact changed. Check and choose again.");
+});
+
+test("Managers can see the selected mode without changing it", async () => {
+    onRpc("pb.cs.plan", "read_plan", () => setPage({ apply_mode: "all", can_change_apply_mode: false }));
+    await mountWithCleanup(SetupPlan);
+    expect(".cs-plan [aria-labelledby=cs-apply-mode] button:disabled").toHaveCount(3);
+    expect(".cs-plan [aria-labelledby=cs-apply-mode] [aria-pressed=true]").toHaveText("Client applies everything");
+});
+
+test("The review can show only settings applied by the client", async () => {
+    const label = "Applied by the client: Ari Lake, Jan 1, 2027";
+    await openReview([draft(1, { kind: "updated", client_application: label }), draft(2, { kind: "updated" })]);
+    expect(".cs-settings-table tbody tr").toHaveCount(2);
+    await contains("button:contains('Applied by the client')").click();
+    expect(".cs-settings-table tbody tr").toHaveCount(1);
+    expect(".cs-settings-table tbody").toHaveText(/Applied by the client: Ari Lake/);
+    await contains("button:contains('Applied by the client')").click();
+    expect(".cs-settings-table tbody tr").toHaveCount(2);
+});
+
+test("Viewers see the question sets without edit controls", async () => {
+    onRpc("pb.cs.plan", "read_plan", () => setPage({ readonly: true, can_edit_sets: false }));
+    await mountWithCleanup(SetupPlan);
+    expect(".cs-sets button:disabled").toHaveCount(2);
+    expect(".cs-sets button:enabled").toHaveCount(0);
 });

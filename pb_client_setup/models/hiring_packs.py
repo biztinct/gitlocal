@@ -42,6 +42,7 @@ class HiringRows(Hiring):
 
 class CountryPeople(HiringRows):
     name = 'hiring_people'
+    sensitivity = 'access'
     ref = 'hiring/hiring_rules'
     people = {'recruiter': 'recruiter_id', 'lead': 'ta_lead_id', 'standin': 'cover_hr_fallback_id'}
 
@@ -250,6 +251,7 @@ class CountryPeople(HiringRows):
 
 class JoiningList(HiringRows):
     name = 'joining_list'
+    sensitivity = 'everyday'
     fields = ('rows', 'lang')
 
     def match_equal(self, current, reviewed):

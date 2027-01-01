@@ -8,6 +8,59 @@
           </div>
           <a t-if="journey['following']" class="cs-link" t-att-href="journey['following']['url']">Next →</a>
         </nav></t>
+  <t t-name="pb_client_setup.QuestionSets">
+    <section t-if="state.plan.sets?.length" class="pbgs-card pbgs-pad pbgs-col cs-sets">
+      <div class="cs-controls">
+        <h2>Question set</h2>
+        <span class="cs-set-status" role="status" t-esc="setStatus"/>
+      </div>
+      <p t-if="state.setNotice" role="status" class="cs-set-notice" t-esc="state.setNotice"/>
+      <div class="cs-grid">
+        <div t-foreach="state.plan.sets" t-as="item" t-key="item.id" class="cs-set">
+          <t t-set="selected" t-value="item.id === state.plan.set_id and state.plan.set_matches"/>
+          <button class="cs-area" t-att-aria-pressed="selected ? 'true' : 'false'"
+                  t-att-disabled="!state.plan.can_edit_sets || state.busy" t-on-click="() => this.chooseSet(item)">
+            <span>
+              <b t-esc="item.name"/>
+              <small t-if="item.note" t-esc="item.note"/>
+              <small t-esc="setCount(item)"/>
+              <strong t-if="item.fits">Fits this client's plan</strong>
+            </span>
+            <span t-if="selected" class="cs-tick" aria-hidden="true" t-out="icon('check', 14)"/>
+          </button>
+          <div t-if="!item.builtin and state.plan.can_edit_sets" class="cs-controls">
+            <button class="cs-link" t-att-disabled="state.busy" t-att-aria-label="renameSetLabel(item)" t-on-click="() => this.editSet('rename_set', item)">Rename</button>
+            <button class="cs-link" t-att-disabled="state.busy" t-att-aria-label="deleteSetLabel(item)" t-on-click="() => this.editSet('delete_set', item)">Delete</button>
+          </div>
+        </div>
+      </div>
+      <t t-if="state.plan.can_edit_sets">
+        <form t-if="state.setEdit" class="cs-controls cs-assign" t-on-submit.prevent="() => this.saveSet(state.setEdit)"
+              t-on-keydown="ev => ev.key === 'Escape' and (state.setEdit = null)">
+          <label t-if="state.setEdit.naming"><span t-esc="setPrompt"/>
+            <input t-ref="setInput" t-model="state.setEdit.name" required="required" t-att-disabled="state.busy"
+                   t-att-aria-invalid="!!state.setEdit.error" t-att-aria-describedby="state.setEdit.error ? 'cs-set-error' : false"/>
+            <small t-if="state.setEdit.error" id="cs-set-error" role="alert" t-esc="state.setEdit.error"/>
+          </label>
+          <span t-else="" role="alert">
+            <t t-if="state.setEdit.action === 'apply_set'"><b t-esc="state.setEdit.name"/><br/></t>
+            <span t-esc="setPrompt"/>
+          </span>
+          <button type="submit" class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.busy">
+            <t t-if="state.setEdit.naming">Save</t>
+            <t t-elif="state.setEdit.action === 'apply_set'">Apply the set</t>
+            <t t-else="">Delete</t>
+          </button>
+          <button type="button" t-ref="setAction" class="pbgs-btn" t-att-disabled="state.busy"
+                  t-on-click="() => state.setEdit = null">Cancel</button>
+        </form>
+        <div t-else="">
+          <button class="pbgs-btn pbgs-btn--out" t-att-disabled="state.busy"
+                  t-on-click="() => this.editSet('save_set')">Save this mix as a set</button>
+        </div>
+      </t>
+    </section>
+  </t>
   <t t-name="pb_client_setup.Plan">
     <div class="pbim pbgs cs-plan">
       <div class="pbgs-top">
@@ -21,6 +74,7 @@
       <div t-if="state.error" class="pbgs-card pbgs-pad" role="alert"><span t-esc="state.error"/> <button class="pbgs-btn" t-on-click="() => this.load()">Try again</button></div>
       <t t-if="!state.plan"><p t-if="state.busy" role="status" class="pbgs-pad">Opening your plan…</p></t>
       <main t-elif="state.plan.readonly" class="pbgs-stage">
+        <t t-call="pb_client_setup.QuestionSets"/>
         <section class="pbgs-card pbgs-pad pbgs-col">
           <h1>Set-up topics</h1>
           <p>You can view this plan. Ask a Client Set-up Manager to make changes.</p>
@@ -39,6 +93,33 @@
                 <t t-esc="filter.name"/> · <t t-esc="filter.count"/>
               </button>
             </div>
+          </section>
+          <t t-call="pb_client_setup.QuestionSets"/>
+          <section t-if="state.plan.apply_mode" class="pbgs-card pbgs-pad pbgs-col">
+            <h2 id="cs-apply-mode">Who turns answers into settings?</h2>
+            <p t-if="state.plan.apply_contact" style="overflow-wrap:anywhere" t-esc="state.plan.apply_contact"/>
+            <p t-if="state.plan.apply_warning" style="overflow-wrap:anywhere" t-esc="state.plan.apply_warning"/>
+            <div class="cs-controls" role="group" aria-labelledby="cs-apply-mode">
+              <button t-foreach="applyModes" t-as="mode" t-key="mode.key" class="pbgs-btn"
+                      t-att-aria-pressed="state.plan.apply_mode === mode.key ? 'true' : 'false'"
+                      t-att-disabled="!state.plan.can_change_apply_mode || state.busy"
+                      t-att-aria-describedby="mode.key === 'everyday' and state.plan.apply_mode === mode.key ? 'cs-everyday-help' : false"
+                      t-on-click="() => this.changeApplication(mode.key)">
+                <t t-if="state.plan.apply_mode === mode.key" t-out="icon('check', 14)"/>
+                <t t-esc="mode.label"/>
+              </button>
+            </div>
+            <p t-if="state.plan.apply_notice" style="overflow-wrap:anywhere" role="status" t-esc="state.plan.apply_notice"/>
+            <div class="cs-controls" t-if="state.plan.apply_pending">
+              <label class="pbgs-col" t-if="state.plan.apply_link">Confirmation link
+                <input type="text" readonly="readonly" autocomplete="off" t-att-value="state.plan.apply_link"/>
+              </label>
+              <button class="pbgs-btn" t-if="state.plan.apply_link" t-on-click="copyConfirmation" t-att-disabled="state.busy">Copy link</button>
+              <button class="pbgs-btn" t-on-click="() => this.changeApplication(state.plan.apply_pending)" t-att-disabled="state.busy">Send a new link</button>
+              <button class="pbgs-btn" t-on-click="() => this.changeApplication('team')" t-att-disabled="state.busy">Cancel</button>
+            </div>
+            <p id="cs-everyday-help" t-if="state.plan.apply_mode === 'everyday'">Our team still checks pay, who approves what and who can see what.</p>
+            <p t-if="state.plan.apply_mode !== 'team'">Only the main contact can apply answers. Some changes still need our team.</p>
           </section>
           <div class="pbgs-q"><h1 t-if="state.plan.live">Add modules</h1><h1 t-else="">What will they use?</h1><p>Tick what is needed now. More can be added later.</p></div>
           <div class="cs-grid">
@@ -108,7 +189,7 @@
                 <button class="pbgs-btn" t-att-disabled="state.busy">Add</button>
               </form>
               <label t-if="state.plan.people.length">Main contact<select t-att-disabled="state.busy" t-on-change="ev => this.change('main', +ev.target.value)">
-                <option t-foreach="state.plan.people" t-as="p" t-key="p.id" t-att-selected="p.id === state.plan.main" t-att-value="p.id" t-esc="p.name"/>
+                <option t-foreach="state.plan.people" t-as="p" t-key="p.id" t-att-selected="p.id === state.plan.main" t-att-value="p.id" t-esc="p.email ? p.name + ' · ' + p.email : p.name"/>
               </select></label>
               <form t-if="state.plan.mode === 'analyst'" class="pbgs-col" t-on-submit.prevent="() => this.change('analyst', false, state.login)">
                 <label>Analyst’s work login<input t-model="state.login" required="required"/></label><button class="pbgs-btn" t-att-disabled="state.busy">Assign analyst</button>

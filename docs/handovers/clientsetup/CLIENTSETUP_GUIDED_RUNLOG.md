@@ -394,3 +394,32 @@ Found while testing: the local venv had no websocket-client, so every `browser_j
 was being skipped locally. It is installed now. With it, `test_browser_sixty_requests_filter_copy_money_
 and_durable_preview_at_386` and `test_pay_client_browser_table_layout` fail on unchanged main on the
 local copy (cause not studied). `check_answer_queue.cjs` needs jsdom, which is not installed locally.
+
+### Self-service stage 2 (question sets, usual choices, who applies) — 1–2 January 2027
+
+| Task | Who | Model, effort | When (Sydney) | Checked by | Sent back |
+|---|---|---|---|---|---|
+| S1 server clone check and release | Orchestrator | Claude Fable 5.2 | 1 Jan 22:30–23:09 | upgrade 0 errors, 104/104 on the server base, Sonnet walk on the clone; RESULT OK on six | — |
+| S2 facts | Claude, Explore agent | Opus, medium | 1 Jan 22:40 | orchestrator read | — |
+| S2 brief (4 tasks) | Orchestrator | Claude Fable 5.2 | 1 Jan 22:45 | — | — |
+| S2 tasks 1+2 (stage-1 leftovers, question sets, plan rename) | Codex, one session for the stage | gpt-6.3-astra, high | 1 Jan 22:47–23:04 | Opus medium review: READY, 4 should-fix; local tests | SENDBACK_1 |
+| S2 task 3 (usual choices) | Codex, same session | gpt-6.3-astra, high | 1 Jan 23:14–23:32 | Opus high review: NOT READY, 4 must-fix (document lines, leave readers, admin-only readers, page speed) | SENDBACK_2 |
+| S2 task 4 (who applies), first build | Codex, same session | gpt-6.3-astra, high | 1 Jan 23:35–23:54 | orchestrator: 56 of 71 packs stayed with the team (the brief's rule was wrong) | SENDBACK_3 (redesign: act as the delegating administrator) |
+| Security review 1 of "client applies" | Claude, new agent | Opus, high | 2 Jan 00:15 | NOT READY: manager swaps the main contact; names leak; people scope | SENDBACK_4 |
+| Verification of send-backs 1–3 | Claude, new agent | Opus, medium | 2 Jan 00:30 | 5 of 200 tests failing, then READY with four leftovers | SENDBACK_5, SENDBACK_7 |
+| Security review 2 | Claude, new agent | Opus, high | 2 Jan 00:50 | NOT READY: access manager takes over the contact's sign-in through the access desk | SENDBACK_6 |
+| Security review 3 | Claude, new agent | Opus, high | 2 Jan 01:35 | NOT READY: sign-in links minted without a write to the contact; account prepared before switch-on | SENDBACK_8 (permission tied to the password) |
+| Security review 4 | Claude, new agent | Opus, high | 2 Jan 02:00 | NOT READY: group removal through the access desk, e-mail change through a portal actor, the daily mailer | SENDBACK_9 (master switch OFF; confirmation link; password at every Apply) |
+| Security review 5 (two verdicts) | Claude, new agent | Opus, high | 2 Jan 02:33–02:39 | OFF state SAFE TO RELEASE; ON design not sound yet (2 must-fix) | SENDBACK_11 (after the release) |
+| Browser walk of the release state | Claude, new agent | Sonnet, medium | 2 Jan 02:36–02:45 | every step PASS; 8 small screen faults | SENDBACK_10 |
+| S2 screen fixes | Codex, same session | gpt-6.3-astra, high | 2 Jan 02:47–03:04 | re-walk (Sonnet) and the complete test run below | — |
+| Re-walk of the eight screen fixes | Claude, new agent | Sonnet, medium | 2 Jan 03:05–03:13 | all eight fixed; two notes (no way back on table questions; one question lists 13 near-identical lines) | — |
+| Complete test run on the final version | Orchestrator | Claude Fable 5.2 | 2 Jan 03:05–03:33 | 1,330 tests in four groups. Ordinary tests 925: 920 pass; the 5 that fail are tests of the switched-off "client applies" path (SENDBACK_11). Browser and `pb_tenants` 405: the 3 `pb_tenants` and 2 browser failures that also fail on unchanged main, plus `test_browser_question_list_keeps_its_place` (the list re-centred when the opened row was only just out of sight) — fixed by the orchestrator in `keepListPlace` (smallest move when a place is kept), re-run green with the two layout browser tests. Answers page: median 77 queries, highest 203 | — |
+| Stage 3 reader and number matching (plain Python, its own worktree) | Codex, second session | gpt-6.3-astra, high | 2 Jan 00:10–02:46, five runs | four independent stress tests (Opus high): 36 → 139 own tests; 40 real workbooks tried locally for layout facts only (26 read) | SELFSERVE_S3_SENDBACK_1…4 |
+| Stage 4 facts | Claude, Explore agent | Opus, medium | 2 Jan 01:26–01:29 | orchestrator read; brief written ahead (SELFSERVE_S4_HANDOVER.md) | — |
+
+The security reviews ran on snapshots of the uncommitted work (`git commit-tree` of a temporary
+index), so each reviewer read exactly what had been tested. The fifth review's OFF verdict covers
+the released code apart from the eight screen fixes and the list-position change, which touch no
+sign-in code (`models/access.py`, `models/client_apply.py`, `controllers/confirmation.py` are
+unchanged since that review except for one removed decorator it asked for).

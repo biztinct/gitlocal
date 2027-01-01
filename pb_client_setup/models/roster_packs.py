@@ -345,6 +345,7 @@ class PatternRows(NamedRows):
 
 class WorkWeeks(PatternRows):
     name = 'work_weeks'
+    sensitivity = 'everyday'
     step = 'weeks'
 
     @property
@@ -396,6 +397,7 @@ class WorkWeeks(PatternRows):
 
 class RepeatingRoster(PatternRows):
     name = 'repeating_roster'
+    sensitivity = 'everyday'
     model = 'pb.shift.patterns'
     action = 'pb_shift_patterns.action_pb_shift_patterns'
     ref = 'workforce_workspace/patterns'
@@ -526,6 +528,7 @@ class ScheduleRows(NamedRows):
 
 class ShiftCover(ScheduleRows):
     name = 'shift_cover'
+    sensitivity = 'everyday'
     model = 'hr.shift.coverage.requirement'
     dimensions = ('department_id', 'weekday', 'date', 'template_id')
     measure = 'required_headcount'
@@ -562,6 +565,7 @@ class ShiftCover(ScheduleRows):
 
 class ScheduleBudget(ScheduleRows):
     name = 'schedule_budget'
+    sensitivity = 'everyday'
     model = 'pb.schedule.budget'
     dimensions = ('department_id', 'week_start')
     measure = 'amount'
@@ -600,6 +604,7 @@ class ScheduleBudget(ScheduleRows):
 
 class DaysOff(NamedRows):
     name = 'days_off'
+    sensitivity = 'pay'
     step = 'holidays'
 
     @property

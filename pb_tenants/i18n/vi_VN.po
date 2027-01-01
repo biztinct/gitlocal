@@ -1932,3 +1932,9 @@ msgstr "Đổi một tính năng"
 #: code:addons/pb_tenants/models/tenant_approval.py:0
 msgid "Restore a customer from a backup"
 msgstr "Khôi phục một khách hàng từ bản sao lưu"
+
+#. module: pb_tenants
+#. odoo-javascript
+#: code:addons/pb_tenants/static/src/xml/tenants.xml:0
+msgid "Professional"
+msgstr "Professional"

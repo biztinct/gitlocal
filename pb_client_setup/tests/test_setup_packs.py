@@ -567,6 +567,20 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         self.env['pb.review.form'].create(dict(cycle_id=cycle.id))
         return str(cycle.id)
 
+    def test_client_cannot_change_private_reviews_even_with_all_enabled(self):
+        from .common import application_client, application_offer, refuse_offer
+        scores, date = self.installed('ta_05'), self.installed('ta_06')
+        cycle = self.year(scores)
+        client = application_client(self)
+        for pack, sensitivity, value in [
+                (scores, 'pay', dict(cycle=cycle, share_goals=52, share_skills=33, share_questions=15)),
+                (date, 'access', dict(cycle=cycle, reveal='date', reveal_date='2031-04-01'))]:
+            self.assertEqual(pack.sensitivity, sensitivity)
+            answer, card = application_offer(client, pack.question, value)
+            self.assertFalse(card)
+            refuse_offer(self, client, answer, 'team will check',
+                         lambda: pack.current(self.company, answer.value))
+
     def test_scores(self):
         pack = self.installed('ta_05')
         raw = dict(cycle=self.year(pack), share_goals=52, share_skills=33, share_questions=15)

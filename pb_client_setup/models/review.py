@@ -8,7 +8,7 @@ from psycopg2 import OperationalError
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.tools import format_datetime
+from odoo.tools import format_date, format_datetime
 
 from ..credentials import check_credentials
 from ..released import answer_changed
@@ -26,6 +26,8 @@ _logger = logging.getLogger(__name__)
 class SettingSource(models.Model):
     _inherit = 'pb.settings.source'
 
+    permission_user_id = fields.Many2one('res.users', ondelete='restrict', copy=False)
+
     # The version belongs to an optional app. Remember the exact publication,
     # never infer an undo from matching values, dates or translated sentences.
     restored_overtime_id = fields.Integer(string='Restored overtime version', copy=False, index=True,
@@ -41,6 +43,12 @@ class Requirement(models.Model):
     revision = fields.Integer(required=True)
     decision = fields.Selection([('accepted', 'Accepted'), ('rejected', 'Rejected'), ('updated', 'Setting updated'),
                                  ('pending', 'Waiting for approval')])
+    applied_by = fields.Many2one('res.users', ondelete='restrict', copy=False)
+    applied_at = fields.Datetime(copy=False)
+    applied_by_client = fields.Boolean(copy=False)
+    permission_user_id = fields.Many2one('res.users', ondelete='restrict', copy=False)
+    taken_back = fields.Char(copy=False)
+    client_undo = fields.Boolean(copy=False)
     reviewed = fields.Json()  # May contain a settings read-back or matched people.
     accepted_correction = fields.Json(copy=False)  # Only the instructions changed at acceptance.
     correction_base = fields.Json(copy=False)  # Client value at acceptance, including an empty file-only answer.
@@ -496,6 +504,21 @@ class Review(models.Model):
         rows, skipped = self._form_lines(plan, questions, include_undo=True, finish_refusals=can_record)
         known = plan._known_values()
         for index, (row, answer, requirement, adapter) in enumerate(rows):
+            row['usual_kept'] = answer.usual_kept
+            row['usual_by_client'] = answer.usual_by_client
+            if requirement.decision == 'updated' and requirement.applied_by_client:
+                row['client_application'] = self._application_history(requirement)
+            if answer.usual_route and answer.state == 'answered':
+                # No-change routes are never candidates for publishing or Undo.
+                route = adapter.current(plan.company_id)
+                same = bool(route and route['version'] == answer.usual_route['version'])
+                text = (_text(adapter.client_lines(route, plan.company_id)) if same else answer.usual_route['text'])
+                row.update(text=text, summary=text, already=same, read_only=True, can_undo=False,
+                           kind='updated' if same else 'draft', can_send_back=not same and not plan._is_live(),
+                           pack=False if same else adapter.name, question_name=answer.question_id.name,
+                           after_lines=[('', text)], confirmations=[],
+                           blocked=False if same else self.env._('Changed since this answer'))
+                continue
             if answer._start_created() and not answer._start_unchecked():
                 row.update(kind='start_pack', read_only=True, blocked=self.env._('Created by the start pack'))
                 continue
@@ -572,7 +595,8 @@ class Review(models.Model):
                 words = '\n'.join(dict.fromkeys(filter(None, [
                     answer._client_note(), (answer.guided_input or {}).get('source_words'), value.get('words')])))
                 pack = question._pack()
-                text = answer._earlier_answer() if answer.released_current else _text(pack.client_partial_lines(value))
+                text = (answer._earlier_answer() if answer.released_current else
+                        answer._kept_sentence() or _text(pack.client_partial_lines(value)))
                 text = '\n'.join(filter(None, [text, *answer.file_ids.mapped('name')]))
                 if not (words or text):
                     continue
@@ -605,6 +629,7 @@ class Review(models.Model):
 
     @api.model
     def _pack_review(self, row, answer, requirement, pack):
+        original = row['text']
         try:
             self._pack_review_details(row, answer, requirement, pack)
         except AccessError:
@@ -613,6 +638,8 @@ class Review(models.Model):
                        needs_confirmation=False, after_lines=[('', row['text'])], summary=row['text'])
             for key in ('value', 'people_to_choose', 'can_rematch'):
                 row.pop(key, None)
+        if not row.get('corrected') and (sentence := answer._kept_sentence()):
+            row.update(text=original, short_summary=sentence, summary=sentence, after_lines=[('', sentence)])
 
     @api.model
     def _pack_review_details(self, row, answer, requirement, pack):
@@ -890,7 +917,9 @@ class Review(models.Model):
             earlier = earlier_corrections.get(answer.id)
             kept_notice = (kept and include_undo and earlier and earlier.revision < answer.revision
                            and not requirement.decision)
-            if kept and not kept_costs:
+            if document and answer.usual_route and answer.state != 'talk':
+                continue
+            if kept and not kept_costs and not answer.usual_route:
                 # Keep cannot publish anything. Retain the existing Undo when
                 # available, or show only the earlier correction for reference.
                 if include_undo and answer.id in undoable:
@@ -967,6 +996,8 @@ class Review(models.Model):
                 added = adapter.added_bands(payload, payload, answer.guided_input['auto_bands'])
                 if added:
                     sentence = _text(adapter.lines(payload, plan.company_id, added=added))
+            if not corrected and (kept_sentence := answer._kept_sentence()):
+                sentence = kept_sentence
             correction_text = sentence if corrected else ''
             words = answer._choice_words()
             if words and payload != answer.value and words not in (sentence or ''):
@@ -1211,7 +1242,7 @@ class Review(models.Model):
         decisions = answers._requirements_by_answer()
         for answer in answers:
             pack = answer.question_id._pack()
-            if pack and pack.no_change(answer._guided_value(decisions[answer.id])):
+            if pack and not answer.usual_route and pack.no_change(answer._guided_value(decisions[answer.id])):
                 items.append(dict(id=answer.question_id.id, history_key='kept-%s' % answer.id,
                                   name=answer.question_id.name, link=False, kept_route=pack.name == 'approval_route', reason=self.env._('No change')))
         for question in unavailable:
@@ -1354,7 +1385,7 @@ class Review(models.Model):
                 if reason:
                     skipped_reasons[row['id']] = reason
                 else:
-                    self._apply_answer(answer, requirement, adapter)
+                    self._apply_review_answer(answer, requirement, adapter)
             result = self._review_after_change()
             skipped_rows = []
             saved = 0
@@ -1423,7 +1454,7 @@ class Review(models.Model):
                 self._change_document('send', document['token'], number=number, review_recipient=recipient)
                 return self._review_after_change()
             if action == 'apply' and row.get('individual_only') and row['kind'] == 'set':
-                self._apply_answer(answer, requirement, adapter, individual=True)
+                self._apply_review_answer(answer, requirement, adapter, individual=True)
                 return self._review_after_change()
             if isinstance(adapter, Pack) and action in ('apply', 'undo'):
                 # Each adapter belongs to this review row and request only.
@@ -1439,7 +1470,7 @@ class Review(models.Model):
                 if action == 'undo':
                     self._undo_pack(answer, requirement, adapter)
                 elif row['kind'] == 'draft' and not row.get('blocked'):
-                    self._apply_answer(answer, requirement, adapter)
+                    self._apply_review_answer(answer, requirement, adapter)
                 elif row.get('blocked'):
                     raise UserError(row['blocked'])
                 else:
@@ -1507,33 +1538,42 @@ class Review(models.Model):
         return answer._awaiting_confirmation()
 
     @api.model
-    def _apply_answer(self, answer, requirement, adapter, *, individual=False):
+    def _check_apply_confirmation(self, answer, requirement, adapter, individual):
         if self._confirmation_block(answer, adapter):
             if isinstance(adapter, Pack) or answer._start_unchecked():
                 raise UserError(self.env._('Ask the client to confirm this answer first.'))
             if not (individual and answer.state == 'answered' and requirement.answer_id == answer
                     and requirement.revision == answer.revision and requirement.decision == 'accepted'):
                 raise UserError(self.env._('Check and accept this answer on its own first.'))
+
+    @api.model
+    def _apply_answer(self, answer, requirement, adapter, *, individual=False, pressed_by=None):
+        self._check_apply_confirmation(answer, requirement, adapter, individual)
+        if isinstance(adapter, Pack):
+            return self._apply_pack(answer, requirement, adapter, pressed_by=pressed_by)
+        payload = answer._plain_correction(requirement) or answer.value or {}
+        problems = adapter.validate(payload)
+        if problems:
+            raise UserError(problems[0])
+        fingerprint = self._fingerprint(answer, payload)
+        result = adapter.apply(payload)
+        if result['state'] == 'pending':
+            self._save_review(answer, requirement, {
+                'decision': 'pending', 'request_ref': result['request_id'], 'fingerprint': fingerprint,
+                'records': result['records'], 'problem': False})
+            return
+        saved = self._save_review(answer, requirement, {
+            'decision': 'updated', 'records': result['records'], 'fingerprint': fingerprint, 'problem': False})
+        self._review_source(saved, adapter, payload)
+
+    @api.model
+    def _apply_review_answer(self, answer, requirement, adapter, *, individual=False):
+        # Only the review retains a failed attempt. The client door owns its
+        # transaction and must not write a decision or history on refusal.
+        self._check_apply_confirmation(answer, requirement, adapter, individual)
         try:
             with self._setting_savepoint(adapter):
-                if isinstance(adapter, Pack):
-                    self._apply_pack(answer, requirement, adapter)
-                    return
-                payload = answer._plain_correction(requirement) or answer.value or {}
-                problems = adapter.validate(payload)
-                if problems:
-                    raise UserError(problems[0])
-                fingerprint = self._fingerprint(answer, payload)
-                result = adapter.apply(payload)
-                if result['state'] == 'pending':
-                    self._save_review(answer, requirement, {
-                        'decision': 'pending', 'request_ref': result['request_id'], 'fingerprint': fingerprint,
-                        'records': result['records'], 'problem': False})
-                    return
-                saved = self._save_review(answer, requirement, {
-                    'decision': 'updated', 'records': result['records'], 'fingerprint': fingerprint, 'problem': False})
-                self._review_source(saved, adapter, payload)
-            return
+                return self._apply_answer(answer, requirement, adapter, individual=individual)
         except OperationalError:
             raise
         except AccessError:
@@ -1564,7 +1604,7 @@ class Review(models.Model):
             'fingerprint': self._fingerprint(answer, payload), 'problem': False})
 
     @api.model
-    def _apply_pack(self, answer, requirement, pack):
+    def _apply_pack(self, answer, requirement, pack, *, pressed_by=None):
         if self._confirmation_block(answer, pack):
             raise UserError(self.env._('Ask the client to confirm this answer first.'))
         company = self.env.company
@@ -1576,8 +1616,7 @@ class Review(models.Model):
             raise UserError(reason)
         before = pack.current(company, payload)
         if pack.equal(before, payload):
-            self._record_match(answer, requirement, pack, payload)
-            return
+            return self._record_match(answer, requirement, pack, payload)
         reason = pack.save_access(company, payload)
         if reason:
             raise UserError(reason)
@@ -1596,7 +1635,11 @@ class Review(models.Model):
         saved = self._save_review(answer, requirement, {
             'decision': 'updated', 'before': snapshot, 'reviewed': actual,
             'records': records, 'fingerprint': self._fingerprint(answer, actual), 'problem': False})
+        saved.write(dict(applied_by=pressed_by or self.env.uid, applied_at=fields.Datetime.now(),
+                         permission_user_id=self.env.uid if pressed_by else False,
+                         applied_by_client=bool(pressed_by), taken_back=False, client_undo=False))
         self._review_source(saved, pack, actual)
+        return saved
 
     @api.model
     def _undo_pack(self, answer, requirement, pack):
@@ -1649,7 +1692,19 @@ class Review(models.Model):
             requirement.write(dict(decision='accepted' if correction else False, fingerprint=False,
                                    reviewed=correction, accepted_correction=correction, records=False,
                                    before=history, save_failed=False,
+                                   client_undo=requirement.applied_by_client,
+                                   taken_back=message if protected else 'This change was undone.',
+                                   applied_by=False, applied_at=False, applied_by_client=False, permission_user_id=False,
                                    problem=False if protected else 'This change was undone.'))
+
+    @api.model
+    def _application_history(self, saved):
+        if not saved.permission_user_id:
+            return self.env._('Applied by the client: %(name)s, %(date)s',
+                              name=saved.applied_by.name, date=format_date(self.env, saved.applied_at))
+        return self.env._('Applied by the client: %(name)s, %(date)s. Permission given by %(admin)s.',
+                          name=saved.applied_by.name, date=format_date(self.env, saved.applied_at),
+                          admin=saved.permission_user_id.name)
 
     @api.model
     def _review_source(self, saved, adapter, payload):
@@ -1663,9 +1718,12 @@ class Review(models.Model):
                     else adapter.preview(payload))
         self.env['pb.settings.source'].sudo().create({
             'company_id': answer.plan_id.company_id.id, 'step_ref': 'access' if old_role else adapter.ref, 'origin': 'form',
-            'sentence': sentence or answer.question_id.name,
-            'author_id': self.env.uid if scope else answer.answered_by.id or self.env.uid,
-            'answered_on': fields.Date.today() if scope else fields.Date.to_date(answer.write_date),
+            'sentence': ((self._application_history(saved) + ' ') if saved.applied_by_client else '')
+                        + (sentence or answer.question_id.name),
+            'permission_user_id': saved.permission_user_id.id,
+            'author_id': saved.applied_by.id if saved.applied_by_client else (
+                self.env.uid if scope else answer.answered_by.id or self.env.uid),
+            'answered_on': fields.Date.today() if scope or saved.applied_by_client else fields.Date.to_date(answer.write_date),
             'requirement_id': saved.id,
             'reader_group_id': self.env.ref('base.group_system').id})
 

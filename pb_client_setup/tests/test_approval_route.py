@@ -124,6 +124,160 @@ class TestApprovalRoute(TransactionCase):
         self.assertIn('would go to: 1. ' + user.name + '.', result)
         self.assertNotIn('Check who can approve', result)
 
+    def test_route_draft_can_return_to_the_usual_choice(self):
+        self.plan.write(dict(mode='analyst', analyst_id=self.person('route-analyst').id))
+        plan, person, _, q, answer = self.service._answer_for(self.question.id)
+        choice = plan._usual_choice(q, answer, person)
+        row = dict(id=q.id, token=[0, False, False], value=steps('manager'))
+        result = self.service._post_approval_page(q.id, 'routes_draft', dict(rows=[row]))
+        draft = self.service._answer_for(q.id)[-1]
+        self.assertEqual(draft.state, 'open')
+        self.assertFalse(plan._usual_choice(q, draft, person))
+        line, = plan._approval_page(person, q, {q.id: draft})['routes']
+        self.assertEqual(line['restore_usual'], result['alternatives'][q.id])
+        self.assertNotEqual(choice['token'], line['restore_usual']['token'])
+        plan._keep_usual(q.area_id.id, [dict(id=q.id, token=line['restore_usual']['token'])], restore=True)
+        self.assertTrue(draft.usual_kept)
+        self.assertEqual(draft.value, choice['value'])
+        self.assertEqual(self.pack.current(self.company), self.initial)
+        line, = plan._approval_page(person, q, {q.id: draft})['routes']
+        self.assertEqual(line['status'], 'This is how your site works today. Nothing needs to change.')
+        self.assertNotIn('restore_usual', line)
+
+    def test_usual_route_is_the_published_version_not_a_moving_default(self):
+        self.plan.write(dict(mode='analyst', analyst_id=self.person('route-analyst').id))
+        plan, person, _, question, answer = self.service._answer_for(self.question.id)
+        choice = plan._usual_choice(question, answer, person)
+        self.assertEqual(choice['text'], self.pack._sentence(self.initial['definition']))
+        result = self.service._keep_usual(question.area_id.id, [choice])
+        self.assertEqual(result['kept'], 1)
+        answer = self.service._answer_for(question.id)[-1]
+        self.assertEqual(answer._answer_text(), choice['text'])
+        self.assertEqual(self.pack.current(self.company), self.initial)
+        self.assertTrue(self.review()['already'])
+        self.assertFalse(self.review()['usual_by_client'])
+        self.assertFalse(self.service._document(plan, person)['lines'])
+        with patch.object(ApprovalRoute, 'client_lines', return_value=[('', 'Reader language')]):
+            self.assertEqual(self.review()['text'], 'Reader language')
+        answer._write_revision(dict(revision=answer.revision + 1, clarification='For reference.'))
+        self.assertEqual(answer.usual_route['text'], choice['text'])
+        self.publish(self.pack._definition(steps('manager'), self.initial['definition']))
+        self.assertEqual(answer._answer_text(), choice['text'])
+        row = self.review()
+        self.assertFalse(row['already'] or row['can_undo'])
+        self.assertEqual(row['text'], choice['text'])
+        self.assertEqual(self.pack.usual_values(self.company), steps('manager'))
+        self.assertTrue(row['can_send_back'])
+        self.assertEqual((row['kind'], row['pack']), ('draft', 'approval_route'))
+        offers = plan._usual_choices(question, {question.id: answer}, person)
+        page = plan._approval_page(person, question, {question.id: answer}, offers)
+        self.assertFalse(page['confirmed'])
+        line, = page['routes']
+        self.service._keep_usual(question.area_id.id, [dict(id=question.id, token=line['usual']['token'])])
+        self.assertNotEqual(answer.usual_route['version'], choice['route_version'])
+        self.assertTrue(self.review()['already'])
+
+    def test_contact_can_keep_changed_route_returned_by_analyst_review(self):
+        user = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example reader', login='returned-route@example.invalid', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)],
+            group_ids=[Command.set(self.env.ref('pb_client_setup.group_cs_client').ids)]))
+        contact = self.env['pb.cs.contact'].create(dict(
+            plan_id=self.plan.id, name=user.name, email=user.login, user_id=user.id))
+        analyst = self.person('route-analyst', 'Example analyst')
+        self.plan.write(dict(mode='analyst', analyst_id=analyst.id, main_contact_id=contact.id))
+        staff = self.service.with_user(analyst).with_context(allowed_company_ids=self.company.ids)
+        plan, person, _, question, answer = staff._answer_for(self.question.id)
+        choice = plan._usual_choice(question, answer, person)
+        staff._keep_usual(question.area_id.id, [choice])
+        self.publish(self.pack._definition(steps('manager'), self.initial['definition']))
+        current = self.pack.current(self.company)
+        data = self.service.review_settings()
+        row, = data['rows']
+        self.assertTrue(row['can_send_back'])
+        self.service.change_review(data['token'], 'send_back', row['id'], {'reason': 'Please check this.'})
+        client = self.service.with_user(user).with_context(allowed_company_ids=self.company.ids)
+        plan, person, questions, q, answer = client._answer_for(question.id)
+        self.assertEqual(answer.delegated_to, contact)
+        self.assertEqual(answer.state, 'talk')
+        self.assertFalse(plan._usual_choices(q, {q.id: answer}, person))
+        page = plan._approval_page(person, questions, {q.id: answer})
+        line, = [r for r in page['routes'] if not r['fixed']]
+        self.assertFalse(line.get('kept_text') or line.get('usual'))
+        self.assertEqual(line['current'], self.pack._sentence(current['definition']))
+        rows = dict(rows=[dict(id=q.id, token=line['token'], value=dict(mode='keep'))])
+        client._post_approval_page(q.id, 'routes_preview', rows)
+        self.assertEqual(answer.usual_route['version'], choice['route_version'])
+        client._post_approval_page(q.id, 'routes_confirm', rows)
+        self.assertEqual(answer.usual_route, dict(version=current['version'], text=self.pack._sentence(current['definition'])))
+        self.assertEqual(answer.answered_by, user)
+        self.assertTrue(answer.usual_by_client and answer._current_requirement().before['already'])
+        row = self.review()
+        self.assertTrue(row['already'])
+        self.assertFalse(row.get('can_send_back') or row.get('can_undo'))
+        self.assertEqual(self.pack.current(self.company), current)
+        with self.assertRaises(UserError):
+            client._post_approval_page(q.id, 'routes_confirm', rows)
+        self.assertEqual(self.pack.current(self.company), current)
+
+    def test_money_limits_share_currency_precision_only_for_this_page(self):
+        from ..models import approval_route
+        facts = dict(facts={'amount': dict(type='decimal', label='Amount')})
+        env = self.service.env
+        with patch.object(approval_currency, '_currencies', return_value=self.company.currency_id) as currency, \
+                patch.object(approval_route, 'money_digits', wraps=approval_route.money_digits) as digits:
+            for page in (1, 2):
+                cache = {}
+                for key in ('contract', 'expense', 'contract'):
+                    question = env['pb.cs.question'].search([('process_key', '=', key)], limit=1)
+                    self.assertTrue(question)
+                    pack = question._pack()
+                    pack._usual_cache = cache
+                    options, _warning = approval_route._fact_options(env, facts, self.company, key, pack=pack)
+                    self.assertEqual(options['amount']['unit'], self.company.currency_id.name)
+                self.assertEqual(currency.call_count, 2 * page)
+                self.assertEqual(digits.call_count, page)
+                self.assertEqual(digits.call_args.args[0], self.company.currency_id)
+
+    def test_keep_all_paths(self):
+        self.plan.write(dict(mode='analyst', analyst_id=self.person('route-analyst').id))
+        plan, person, questions, q, _ = self.service._answer_for(self.question.id)
+        paths = questions.filtered(lambda item: item.area_id == q.area_id and item.adapter_key == 'approval_path')
+        choices = [c for c in plan._usual_choices(paths, {}, person).values() if c['route_version']]
+        self.assertGreater(len(choices), 1)
+        with patch.object(ApprovalRoute, '_binding_groups', autospec=True,
+                          side_effect=ApprovalRoute._binding_groups) as load:
+            self.assertEqual(self.service._keep_usual(q.area_id.id, choices)['kept'], len(choices))
+            self.assertEqual(load.call_count, 1)
+        self.assertFalse(self.service._document(plan, person)['lines'])
+
+    def test_untouched_manager_proposal_keeps_the_mark_and_checks_the_offer(self):
+        self.plan.write(dict(mode='analyst', analyst_id=self.person('route-analyst').id))
+        q = self.question
+        with patch.object(ApprovalRoute, '_bindings', return_value=self.binding.browse()), patch.object(
+                type(self.plan), '_question_scope', return_value=q):
+            choice = self.plan._usual_choices(q, {}, False)[q.id]
+            row = dict(id=q.id, token=[0, False, False], value=steps('manager'), usual_token='stale')
+            with self.assertRaises(UserError):
+                self.service._post_approval_page(q.id, 'routes_confirm', dict(rows=[row]))
+            row['usual_token'] = choice['token']
+            self.service._post_approval_page(q.id, 'routes_confirm', dict(rows=[row]))
+            answer = self.service._answer_for(q.id)[-1]
+            self.assertTrue(answer.usual_kept)
+            self.assertFalse(answer.usual_route or answer.usual_by_client)
+            self.assertEqual(answer.value, steps('manager'))
+
+    def test_missing_route_can_take_a_manager_proposal_without_publishing(self):
+        self.plan.write(dict(mode='analyst', analyst_id=self.person('route-analyst').id))
+        plan, person, _, q, answer = self.service._answer_for(self.question.id)
+        with patch.object(ApprovalRoute, '_bindings', return_value=self.binding.browse()):
+            choice = plan._usual_choice(q, answer, person)
+            self.assertEqual(choice['value'], steps('manager'))
+            self.assertEqual(self.service._keep_usual(q.area_id.id, [choice])['kept'], 1)
+            self.assertTrue(self.pack.blocked(self.company, choice['value']))
+            self.assertEqual(self.service._answer_for(q.id)[-1].value, steps('manager'))
+        self.assertEqual(self.pack.current(self.company), self.initial)
+
     def test_keep_counts_without_a_save_row(self):
         self.assertEqual(self.pack.prefill(self.company), {'mode': 'keep'})
         self.assertEqual(self.pack.edit(steps('manager'), {'mode': 'keep'}), {'mode': 'keep'})
@@ -149,6 +303,65 @@ class TestApprovalRoute(TransactionCase):
         self.assertEqual(row['blocked'], 'No change')
         self.assertEqual(row['text'], 'Check again next year')
         self.assertEqual(self.initial, self.pack.current(self.company))
+
+    def test_client_publishes_checked_route_but_cannot_remove_pay_checks(self):
+        from .common import application_client, application_offer, apply_offer, refuse_offer
+        admin = self.person('grant-route')
+        admin.write(dict(group_ids=[Command.link(self.env.ref(group).id) for group in (
+            'base.group_system', 'biz_approval_workflow.group_approval_admin')]))
+        owner = self.service.with_user(admin).with_context(allowed_company_ids=self.company.ids)
+        client = application_client(self, owner=owner)
+        answer, card = application_offer(client, self.question, steps('manager'))
+        self.assertIn('single_person', [item['code'] for item in card['ticks']])
+        apply_offer(self, client, answer, card)
+        self.assertNotEqual(self.pack.current(self.company)['version'], self.initial['version'])
+        self.pack.process.write(dict(bulk_ok=False, money=True))
+        answer = client._save_answer(self.question.id, answer.revision, 'confirm', dict(mode='none'))
+        plan, contact = client._answer_actor()
+        card = plan._application_card(answer, contact)
+        self.assertTrue(card['help_needed'])
+        self.assertNotIn('ticks', card)
+        refuse_offer(self, client, answer, 'team needs to help',
+                     lambda: (self.pack.current(self.company), self.workflow.draft_version_id.id),
+                     ticks=['money_fast'])
+
+    def test_client_cannot_remove_checks_even_on_unflagged_routes(self):
+        from .common import application_client, refuse_offer
+        admin = self.person('grant-all-routes')
+        admin.write(dict(group_ids=[Command.link(self.env.ref(group).id) for group in (
+            'base.group_system', 'biz_approval_workflow.group_approval_admin')]))
+        owner = self.service.with_user(admin).with_context(allowed_company_ids=self.company.ids)
+        client = application_client(self, owner=owner)
+        plan, contact = client._answer_actor()
+
+        def workflows():
+            rows = self.env['biz.approval.workflow'].sudo().with_context(active_test=False).search([])
+            return rows.read(['published_version_id', 'draft_version_id', 'write_date'])
+
+        for key in ('bankchange', 'contract', 'retro'):
+            with self.subTest(key=key):
+                question = self.service.env['pb.cs.question'].search([('process_key', '=', key)], limit=1)
+                self.assertTrue(question)
+                answer = self.env['pb.cs.answer'].create(dict(
+                    plan_id=self.plan.id, question_id=question.id, revision=1, state='answered',
+                    answered_by=client.env.uid, value=dict(mode='none')))
+                # Older sites can still have these routes. Include retired
+                # questions here so the scope check cannot mask the decision.
+                with patch.object(type(plan), '_plan_questions', return_value=question), \
+                        patch.object(ApprovalRoute, '_money', return_value=False), \
+                        patch.object(ApprovalRoute, 'no_change', return_value=False) as compare, \
+                        patch.object(ApprovalRoute, 'apply') as publish:
+                    pack = question.with_env(owner.env)._pack()
+                    self.assertFalse(pack.review_access(self.company))
+                    self.assertEqual(pack.review_payload(self.company, answer.value), {'mode': 'none'})
+                    card = plan._application_card(answer, contact)
+                    self.assertTrue(card['help_needed'])
+                    self.assertNotIn('token', card)
+                    self.assertNotIn('ticks', card)
+                    refuse_offer(self, client, answer, 'The Payobook team needs to help with this one.',
+                                 workflows, exact=True)
+                    compare.assert_not_called()
+                    publish.assert_not_called()
 
     def test_one_decider_ticks_save_read_back_and_undo(self):
         answer = self.confirm(steps('manager'))

@@ -11,6 +11,17 @@
     .cs-tick { margin-inline-start: auto; width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid var(--pbgs-line); border-radius: 5px; }
     [aria-pressed="true"] .cs-tick { border-color: var(--pbgs-p); color: var(--pbgs-on-p); background: var(--pbgs-p); }
     .cs-tick svg { color: inherit; }
+    .cs-sets {
+        min-width: 0; overflow-wrap: anywhere;
+        .cs-set { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        .cs-area { flex: 1; width: 100%; min-width: 0; color: var(--pbgs-ink); opacity: 1; }
+        .cs-area > span:first-child, label { min-width: 0; max-width: 100%; }
+        .cs-area:enabled:hover { border-color: var(--pbgs-p); background: var(--pbgs-p-soft); }
+        .cs-tick { flex: none; border-radius: 50%; }
+        strong, .cs-set-status { color: var(--pbgs-p-h); font-weight: 650; }
+        button { white-space: normal; max-width: 100%; height: auto; }
+        button:focus-visible, input:focus-visible { outline: 3px solid var(--pbgs-p); outline-offset: 2px; }
+    }
     .cs-help { border: 0; padding: 0; margin: 0; }
     .cs-help { border: 1px solid var(--pbgs-line); border-radius: 10px; padding: 4px 12px 8px; }
     .cs-view-all { margin-inline-start: auto; }
@@ -63,13 +74,13 @@
     .cs-answer-work > aside { min-width: 0; }
     .cs-plan-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px auto; width: calc(100% - 32px); max-width: 1240px; }
     .cs-answer-help { margin: 14px auto; width: calc(100% - 32px); max-width: 1240px; padding-inline: 14px; }
-    .cs-all-questions { color: var(--pbgs-ink); background: var(--pbgs-card); border: 1px solid var(--pbgs-line);
+    .cs-all-questions, .cs-usual-dialog { color: var(--pbgs-ink); background: var(--pbgs-card); border: 1px solid var(--pbgs-line);
         width: calc(100% - 24px); max-width: 640px; max-height: 85vh; padding: 0 20px 16px; border-radius: 14px; }
     .cs-all-top { position: sticky; top: 0; background: var(--pbgs-card); display: flex; align-items: center;
         justify-content: space-between; padding-block: 10px; border-bottom: 1px solid var(--pbgs-line); }
     .cs-all-row { padding-block: 10px; border-bottom: 1px solid var(--pbgs-line); }
     .cs-all-row > a { color: var(--pbgs-ink); font-weight: 600; }
-    .cs-all-questions::backdrop { background: rgba(22, 21, 42, .45); }
+    .cs-all-questions::backdrop, .cs-usual-dialog::backdrop { background: rgba(22, 21, 42, .45); }
     .pbgs-steps summary img { vertical-align: middle; margin-inline-end: 5px; }
     .cs-other-paths { padding: 12px; }
     .cs-other-paths h2 { font-size: 15px; margin: 0 0 8px; }
@@ -106,6 +117,22 @@
         margin: 4px 0 0; padding: 8px; font: inherit; font-size: 13px; font-weight: 650;
         color: var(--pbgs-p-h); overflow-wrap: anywhere;
     }
+    .cs-usual-all, .cs-usual button, .cs-usual-dialog button, [data-usual-restore] {
+        white-space: normal; height: auto; max-width: 100%; overflow-wrap: anywhere;
+    }
+    .cs-usual-all { padding: 6px 8px; text-align: start; }
+    [data-usual-result][hidden], [data-usual-restore][hidden], [data-usual-all][hidden],
+    .cs-usual-return[hidden] { display: none !important; }
+    .cs-usual-dialog, .cs-usual, [data-usual-result] { overflow-wrap: anywhere; min-width: 0; }
+    .cs-usual-dialog [data-usual-confirm] { margin-top: 12px; }
+    .cs-usual .cs-sentence, .cs-usual-dialog .cs-sentence { white-space: pre-line; margin: 4px 0; }
+    .cs-usual .cs-controls { flex-wrap: wrap; }
+    [data-usual-kept] { color: var(--pbgs-ink); }
+    [data-usual-all]:focus-visible, .cs-usual button:focus-visible, .cs-usual-dialog button:focus-visible,
+    [data-usual-restore]:focus-visible, .cs-usual-return:focus-visible {
+        outline: 2px solid var(--pbgs-p-h); outline-offset: 2px;
+    }
+    .cs-leave-cell[hidden], .cs-pack[hidden], .cs-answer-editor[hidden], .cs-usual[hidden] { display: none; }
     .cs-can-wait > summary { border-radius: 8px; background: var(--pbgs-soft); cursor: pointer; }
     .cs-can-wait > summary:hover { background: var(--pbgs-p-soft); }
     .cs-can-wait > summary:focus-visible { outline: 2px solid var(--pbgs-p); outline-offset: -2px; }
@@ -698,7 +725,7 @@
         white-space: normal;
         text-align: start;
     }
-    .cs-route-editor .cs-leave-cell > button.cs-link::before {
+    .cs-route-editor .cs-leave-cell > button.cs-link:not(.cs-usual-return)::before {
         display: inline-block;
         width: 16px;
         height: 16px;
@@ -1026,4 +1053,25 @@
 .pbim.pbgs.cs-review .cs-start-review {
     .cs-row { flex-wrap: wrap; overflow-wrap: anywhere; }
     .cs-row > div, .pbgs-btn { min-width: 0; max-width: 100%; white-space: normal; }
+}
+
+.cs-answers .cs-application {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    [hidden] { display: none; }
+    .pbgs-btn { align-self: flex-start; white-space: normal; max-width: 100%; }
+    label { display: flex; gap: 8px; align-items: baseline; }
+    input { flex: none; }
+}
+.cs-plan [aria-labelledby="cs-apply-mode"] .pbgs-btn {
+    white-space: normal;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.cs-plan [aria-labelledby="cs-apply-mode"] button:focus-visible,
+.cs-answers .cs-application :focus-visible,
+.cs-review .cs-controls button:focus-visible {
+    outline: 2px solid var(--pbgs-p);
+    outline-offset: 3px;
 }

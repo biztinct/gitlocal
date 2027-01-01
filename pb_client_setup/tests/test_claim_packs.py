@@ -304,6 +304,15 @@ class TestClaimPacks(ClaimCase, TransactionCase):
                 reasons = [r['blocked'] for r in visible] + [r['reason'] for r in review['later']]
                 self.assertTrue(any('update Expenses' in (reason or '') for reason in reasons))
 
+    def test_main_contact_applies_claim_payment(self):
+        from .common import application_client, application_offer, apply_offer
+        pack = self.pack('ex_07')
+        self.company.pb_claims_paid_by = 'finance'
+        client = application_client(self)
+        answer, card = application_offer(client, pack.question, dict(paid_by='payrun'))
+        apply_offer(self, client, answer, card)
+        self.assertEqual(self.company.pb_claims_paid_by, 'payrun')
+
     def test_payment(self):
         pack = self.pack('ex_07')
         self.assertEqual(pack.choices(self.company), {route['value']: route['label']

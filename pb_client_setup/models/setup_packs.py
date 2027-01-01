@@ -291,8 +291,12 @@ class SetupValues(TimeChecks, Pack):
 
 class PayAI(SetupValues):
     name = 'payai_actions'
+    sensitivity = 'access'
     ref = 'payai_can_act'
     required_fields = ('payai_tier_look', 'payai_tier_prepare', 'payai_tier_decide')
+
+    def usual_values(self, company):
+        return dict(look=False, prepare=False)
 
     def choices(self, company):
         return {'look': self._yes(_('Look things up for staff')), 'prepare': self._yes(_('Prepare changes for someone to check'))}
@@ -374,7 +378,11 @@ class PayAI(SetupValues):
 
 class SheetDetails(SetupValues):
     name = ref = 'sheet_details'
+    sensitivity = 'team'
     model = 'pb.updates.desk'
+
+    def usual_values(self, company):
+        return dict(on=False)
 
     def choices(self, company):
         return {'on': self._yes(_('Apply personal details from a sheet without approval'))}
@@ -407,6 +415,7 @@ class SheetDetails(SetupValues):
 
 class AskHR(SetupValues):
     name = 'ask_hr_owner'
+    sensitivity = 'access'
     ref = 'ask_hr'
     required_fields = ('pb_ask_hr_owner_id',)
 
@@ -441,7 +450,11 @@ class AskHR(SetupValues):
 
 class PolicyQuestions(SetupValues):
     name = ref = 'policy_questions'
+    sensitivity = 'access'
     model = 'pb.policy.desk'
+
+    def usual_values(self, company):
+        return dict(on=False)
 
     def choices(self, company):
         return {'on': self._yes(_('Let staff ask about policies')),
@@ -561,7 +574,11 @@ class LearningValues(LearningSite):
 
 class CourseReminders(LearningValues):
     name = 'course_reminders'
+    sensitivity = 'everyday'
     ref = 'learning/reminders'
+
+    def usual_values(self, company):
+        return dict(reminders=True, manager_days=2, hr_days=5)
 
     def choices(self, company):
         return {'reminders': self._yes(_('Send course reminders')),
@@ -594,7 +611,11 @@ class CourseReminders(LearningValues):
 
 class CertificateReminders(LearningValues):
     name = 'certificate_reminders'
+    sensitivity = 'everyday'
     ref = 'learning/reminders'
+
+    def usual_values(self, company):
+        return dict(cert_reminders=True, renew_before=60)
 
     def choices(self, company):
         return {'cert_reminders': self._yes(_('Send certificate reminders')),
@@ -608,7 +629,11 @@ class CertificateReminders(LearningValues):
 
 class CourseLimit(LearningValues):
     name = 'course_limit'
+    sensitivity = 'everyday'
     ref = 'learning/reminders'
+
+    def usual_values(self, company):
+        return dict(enforce_cap=500)
 
     def choices(self, company):
         return {'enforce_cap': self.number('enforce_cap', _('Most required courses in one morning'))}
@@ -619,7 +644,11 @@ class CourseLimit(LearningValues):
 
 class CourseFeedback(LearningValues):
     name = 'course_feedback'
+    sensitivity = 'everyday'
     ref = 'learning/feedback'
+
+    def usual_values(self, company):
+        return dict(feedback_on=True, followup_on=True, followup_days=30)
 
     def choices(self, company):
         return {'feedback_on': self._yes(_('Ask for course feedback')),
@@ -629,6 +658,7 @@ class CourseFeedback(LearningValues):
 
 class TrainingReports(LearningValues):
     name = 'training_reports'
+    sensitivity = 'access'
     ref = 'learning/report_pack'
 
     def choices(self, company):
@@ -663,8 +693,12 @@ class TrainingReports(LearningValues):
 
 class Guide(LearningSite):
     name = 'learning_guide'
+    sensitivity = 'everyday'
     ref = 'settings'
     model = 'learn.settings'
+
+    def usual_values(self, company):
+        return dict(guide=True)
 
     def choices(self, company):
         return {'guide': self._yes(_('Show help in Payobook'))}
@@ -682,6 +716,7 @@ class Guide(LearningSite):
 
 class CountryCourses(SetupValues):
     name = 'country_courses'
+    sensitivity = 'everyday'
     ref = 'learning/country_packs'
     model = 'pb.training'
 
@@ -769,7 +804,11 @@ class Hiring(SetupValues):
 
 class HiringSwitches(Hiring):
     name = 'interview_rules'
+    sensitivity = 'team'
     shared = True
+
+    def usual_values(self, company):
+        return dict(line_managers_move=False, note_sharing=False, interview_lock=True)
 
     def choices(self, company):
         return {'line_managers_move': self._yes(_('Managers can move candidates for their own roles')),
@@ -798,7 +837,11 @@ class HiringSwitches(Hiring):
 
 class AgencyWait(Hiring):
     name = 'agency_wait'
+    sensitivity = 'everyday'
     shared = True
+
+    def usual_values(self, company):
+        return dict(months=6)
 
     def choices(self, company):
         return {'months': _whole(_('Months an agency must wait'), 1, 36)}
@@ -814,6 +857,7 @@ class AgencyWait(Hiring):
 
 class BudgetPeople(Hiring):
     name = 'budget_people'
+    sensitivity = 'access'
 
     def choices(self, company):
         return {'people': dict(type='people', label=_('Who is told when a hiring request goes over budget'), empty=_('No extra people'))}
@@ -835,6 +879,8 @@ class BudgetPeople(Hiring):
 
 class JoiningPapers(Hiring):
     name = 'joining_papers'
+    shared = True  # Document timing and automatic invitations affect every company.
+    sensitivity = 'everyday'
 
     def available(self):
         return super().available() and 'pb.joining.board' in self.env
@@ -966,6 +1012,7 @@ class ReviewForm(SetupValues):
 
 class ReviewScores(ReviewForm):
     name = 'review_scores'
+    sensitivity = 'pay'
 
     def choices(self, company):
         return dict(super().choices(company), share_goals=_whole(_('Goals (%)'), 0, 100),
@@ -991,6 +1038,7 @@ class ReviewScores(ReviewForm):
 
 class ReviewDate(ReviewForm):
     name = 'review_date'
+    sensitivity = 'access'
 
     def lines(self, payload, company):
         lines = super().lines(payload, company)

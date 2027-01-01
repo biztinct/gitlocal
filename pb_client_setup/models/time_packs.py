@@ -194,14 +194,17 @@ class RuleAnswer(RuleSetPack):
     def current(self, company, payload=None):
         if self.model not in self.env:
             return None
+        rules = self._usual_read(('time_rules', company.id), lambda: self._active_rules(company))
+        return self._read(rules, payload) if rules is not None else None
+
+    def _active_rules(self, company):
         studio = self.studio.with_context(allowed_company_ids=company.ids)
         state, policy, active = studio._rules_state()
         if state != 'active':
             return None
         # A scoped client plan can show the comparison without granting
         # Workforce access. Never return the full setting to the client.
-        rules = studio._rules_payload(state, policy) if self.env.su else studio.rules()
-        return self._read(rules, payload)
+        return studio._rules_payload(state, policy) if self.env.su else studio.rules()
 
     def example_fields(self, payload, company):
         return [dict(key='employee_id', label=_('Whose shift should we try?'), type='person', required=True),
@@ -253,6 +256,8 @@ class RuleAnswer(RuleSetPack):
 
 class RuleClockWindow(Values, RuleAnswer):
     name = 'rule_clock_window'
+    sensitivity = 'pay'
+    usual = 'current'
     fields = ('before', 'after')
 
     def choices(self, company):
@@ -442,6 +447,8 @@ class ConditionalValues:
 
 class RuleNight(ConditionalValues, RateAnswer):
     name = 'rule_night'
+    sensitivity = 'pay'
+    usual = 'current'
     fields = ('on', 'from', 'to', 'extra')
 
     def choices(self, company):
@@ -471,6 +478,8 @@ class RuleNight(ConditionalValues, RateAnswer):
 
 class RuleRates(RateAnswer):
     name = 'rule_rates'
+    sensitivity = 'pay'
+    usual = 'current'
 
     @property
     def fields(self):
@@ -493,6 +502,7 @@ class RuleRates(RateAnswer):
 
 class RuleShifts(TimeAnswer, RuleAnswer):
     name = 'rule_shifts'
+    sensitivity = 'pay'
     fields = ('rows',)
     columns = ('shift_id', 'overtime_from', 'break_start', 'break_minutes',
                'second_break_start', 'second_break_minutes')
@@ -653,6 +663,8 @@ class CompanyValues(Values, TimeChecks, Pack):
 
 class OvertimeLimits(CompanyValues):
     name = 'ot_limits'
+    sensitivity = 'pay'
+    usual = 'current'
     model = 'pb.settings'
     ref = 'pb_hr_workforce.action_pb_ot_ceiling'
     action = 'pb_workforce_workspace.action_overtime_ceilings'
@@ -726,6 +738,8 @@ class WorkforceSwitch(CompanyValues):
 
 class WorkforceMenu(WorkforceSwitch):
     name = 'workforce_menu'
+    sensitivity = 'everyday'
+    usual = 'current'
 
     @property
     def label(self):
@@ -743,6 +757,9 @@ class WorkforceMenu(WorkforceSwitch):
 
 class ClockExtraHours(WorkforceSwitch):
     name = 'clock_extra_hours'
+    sensitivity = 'pay'
+    shared = True
+    usual = 'current'
     step = 'rules'
 
     @property
@@ -812,6 +829,8 @@ class ClockExtraHours(WorkforceSwitch):
 
 class ClockHandling(CompanyValues):
     name = 'clock_handling'
+    sensitivity = 'team'
+    usual = 'current'
     model = 'pb.clock.lens'
     ref = 'pb_clock.action_pb_clock_lens'
     action = ref
@@ -896,7 +915,11 @@ class SettingsSwitches(CompanyValues):
 
 class SelfServiceTime(SettingsSwitches):
     name = 'self_service_time'
+    sensitivity = 'access'
     ref = 'employee_self_service'
+
+    def usual_values(self, company):
+        return dict(pb_ess_portal_clock=True, pb_me_project_time_enabled=True)
 
     @property
     def label(self):
@@ -921,7 +944,11 @@ class SelfServiceTime(SettingsSwitches):
 
 class HoursForPay(ConditionalValues, SettingsSwitches):
     name = 'hours_for_pay'
+    sensitivity = 'team'
     ref = 'attendance_approvals'
+
+    def usual_values(self, company):
+        return dict(pb_timesheet_payroll=True, pb_timesheet_block_run=False)
 
     @property
     def label(self):

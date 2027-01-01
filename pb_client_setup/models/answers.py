@@ -22,6 +22,10 @@ class SetupAnswer(models.Model):
     state = fields.Selection([('open', 'Not answered'), ('answered', 'Answered'), ('talk', 'To talk through'),
                               ('passed', 'With a colleague'), ('skipped', 'Not relevant')], default='open', required=True)
     value = fields.Json()
+    usual_kept = fields.Boolean(string='Usual choice kept', copy=False)
+    usual_by_client = fields.Boolean(copy=False)
+    usual_token = fields.Char(copy=False)
+    usual_route = fields.Json(string='Usual route', copy=False)  # Frozen wording and version for a route kept as is.
     released_value = fields.Json(copy=False)
     released_question_id = fields.Many2one('pb.cs.question', copy=False, ondelete='restrict')
     released_current = fields.Boolean(copy=False)
@@ -33,7 +37,7 @@ class SetupAnswer(models.Model):
     fill_value_key = fields.Char(copy=False)
     fill_revision = fields.Integer(copy=False)
     fill_files = fields.Json(copy=False)
-    staff_entered = fields.Boolean(copy=False)  # A staff edit of an unchecked plain import.
+    staff_entered = fields.Boolean(copy=False)  # Preserve a pending client check across notes and files.
     clarification = fields.Text()
     clarification_revision = fields.Integer()
     guided_input = fields.Json()  # Unsubmitted words or the step needing clarification.
@@ -49,6 +53,13 @@ class SetupAnswer(models.Model):
         recover(self.env)
 
     def write(self, vals):
+        if 'value' in vals or 'revision' in vals or vals.get('fill_upload_id'):
+            if len(self) > 1:
+                return all(answer.write(vals) for answer in self)
+            vals = dict(vals, usual_token=False)
+            if (vals.get('fill_upload_id') or vals.get('state') == 'skipped'
+                    or ('value' in vals and vals['value'] != self.value)):
+                vals.update(usual_kept=False, usual_route=False, usual_by_client=False)
         if 'value' in vals and 'released_current' not in vals:
             vals = dict(vals, released_current=False, current_value_key=value_key(vals['value']))
         return super().write(vals)
@@ -132,6 +143,12 @@ class SetupAnswer(models.Model):
                     and not self._same_value(changes.get('value', self.value), base=base))
         # A note, attachment or change of status does not check a plain
         # answer. Keep its source until the client saves the value personally.
+        if guided and confirming:
+            changes = dict(changes, staff_entered=False)
+        elif guided and 'answered_by' in changes and self._staff_pack_pending():
+            # A note or attachment can change answered_by without confirming
+            # the setting. Keep the pending check until a real confirmation.
+            changes = dict(changes, staff_entered=True)
         if client_save:
             changes = dict(changes, staff_entered=False)
         elif guided and not confirming and self._start_unchecked():
@@ -202,17 +219,50 @@ class SetupAnswer(models.Model):
         return bool(self.fill_upload_id.state == 'removed' and self.fill_upload_id.confirmed_by)
 
     def _start_warning_text(self):
+        if not self._start_withdrawn():
+            return self.env._('A department in this answer was removed. Check this answer.')
         return self.env._('The records from %(file)s were removed. Check this answer.', file=self.fill_upload_id.name)
 
     def _start_created(self):
         return (self.fill_upload_id.state == 'confirmed' and self.question_id.bank_key in START_FILL['confirmed']
                 and self._start_unchanged())
 
-    def _awaiting_confirmation(self):
+    def _page_flags(self):
+        # Read only the rows already scoped for this page. Never use this
+        # snapshot for a save, application or permission check.
+        opened = self.filtered(lambda a: a.state == 'open')
+        quotes = {('guided-request-%s' % a.id, (a.guided_input or {}).get('source_words') or a._client_note()): a.id
+                  for a in opened}
+        lines = self.env['pb.cs.line']
+        sent = set()
+        if quotes:
+            for line in lines.search([('plan_id', 'in', opened.plan_id.ids), ('dropped', '=', False),
+                                      ('subject', 'in', [s for s, _ in quotes])]):
+                key = (line.subject, line.quote or '')
+                if key in quotes:
+                    sent.add(quotes[key])
+        accepted = {(line.accepted_id.id, line.accepted_revision)
+                    for line in lines.search([('accepted_id', 'in', self.ids)])}
+        edits = self.env['pb.cs.answer.edit'].sudo().search([
+            ('answer_id', 'in', self.ids), ('user_id', '=', self.env.uid)])
+        return dict(sent=sent, accepted=accepted,
+                    edits={(edit.answer_id.id, edit.base_revision): edit for edit in edits})
+
+    def _staff_pack_pending(self):
+        return bool(self and self.plan_id.mode == 'client' and self.state == 'answered'
+                    and (self.staff_entered or not self.answered_by or not self.answered_by.share)
+                    and self.question_id._pack() and self._current_requirement().decision != 'updated')
+
+    def _awaiting_confirmation(self, *, flags=None):
         self.ensure_one()
-        return bool((self.sheet_revision and self.sheet_revision == self.revision)
-                    or self.env['pb.cs.line'].search_count([
-                        ('accepted_id', '=', self.id), ('accepted_revision', '=', self.revision)], limit=1))
+        if self.env.user.share and self._staff_pack_pending():
+            return True
+        if self.sheet_revision and self.sheet_revision == self.revision:
+            return True
+        if flags is not None:
+            return (self.id, self.revision) in flags['accepted']
+        return bool(self.env['pb.cs.line'].search_count([
+            ('accepted_id', '=', self.id), ('accepted_revision', '=', self.revision)], limit=1))
 
     def _earlier_answer(self, reviewed=None):
         question = self.released_question_id or self.question_id
@@ -242,8 +292,10 @@ class SetupAnswer(models.Model):
     def _review_words(self):
         return '\n'.join(dict.fromkeys(filter(None, (self._answer_notes(), self._choice_words()))))
 
-    def _pack_request_sent(self):
+    def _pack_request_sent(self, *, flags=None):
         self.ensure_one()
+        if flags is not None:
+            return self.id in flags['sent']
         return bool(self.env['pb.cs.line'].search_count([
             ('plan_id', '=', self.plan_id.id), ('subject', '=', 'guided-request-%s' % self.id),
             ('dropped', '=', False), ('quote', '=', (self.guided_input or {}).get('source_words') or self._client_note())]))
@@ -256,8 +308,41 @@ class SetupAnswer(models.Model):
                 ('answer_id', '=', self.id), ('revision', '=', self.revision)], limit=1))
         return pack
 
-    def _answer_text(self, rows=False):
+    def _kept_message(self, same=False):
+        return (self.env._('This is how your site works today. Nothing needs to change.') if same else
+                self.env._('Saved as your answer. Our team checks it before changing anything.'))
+
+    def _kept_sentence(self, *, cache=None, lines=None):
+        from .usual import _current_sentence
+        if not self.usual_kept or self.usual_route:
+            return
+        question = self.question_id
+        fixed = question._usual_sentence()
+        if fixed or not question._pack():
+            return fixed
+        key = ('kept_sentence', self.id, self.revision)
+        if cache is not None and key in cache:
+            return cache[key]
+
+        def describe():
+            pack = self._answer_pack()
+            pack._usual_cache = cache
+            company = self.plan_id.company_id
+            shown = lines if lines is not None else pack.client_lines(self.value, company)
+            return _current_sentence(self.env, question.bank_key or '', self.value, shown, pack, company)
+
+        text = question._optional_read(describe)
+        if cache is not None:
+            cache[key] = text
+        return text
+
+    def _answer_text(self, rows=False, *, cache=None):
         from .packs import SchemeHistory
+        if self.usual_route:
+            return self.usual_route['text']
+        sentence = self._kept_sentence(cache=cache)
+        if sentence:
+            return sentence
         value = self.value or {}
         if self.released_current:
             return self._earlier_answer()
@@ -273,7 +358,8 @@ class SetupAnswer(models.Model):
         if pack and pack.name == 'late' and (self.guided_input or {}).get('auto_bands'):
             from .packs import _text
             return _text(pack.lines(value, self.plan_id.company_id, added=self.guided_input['auto_bands']))
-        if isinstance(pack, SchemeHistory) and value:
+        if pack and value and (isinstance(pack, SchemeHistory) or (cache is not None and not rows)):
+            pack._usual_cache = cache
             return pack.preview(value)
         return self.question_id._row_summary(value) if rows else self.question_id._summary(value)
 
@@ -346,7 +432,7 @@ class SetupAnswers(models.Model):
                 return plan.with_context(active_test=True), self.env['pb.cs.contact']
         raise AccessError(self.env._('You do not have a question to answer on this plan.'))
 
-    def _later_questions(self, questions):
+    def _later_questions(self, questions, cache=None):
         if self._is_live():
             return {}
         later = {}
@@ -359,11 +445,12 @@ class SetupAnswers(models.Model):
                 continue
             key = pack.later_group or question.id
             if key not in prerequisites:
+                pack._usual_cache = cache
                 prerequisites[key] = pack.later(self.company_id)
             reason = prerequisites[key]
             if reason:
                 later[question.id] = reason
-        if later:
+        if later and self.id:
             # Existing answers, including work in progress, stay accessible
             # even if the company later removes its last scheme.
             saved = self.env['pb.cs.answer'].search([
@@ -372,9 +459,12 @@ class SetupAnswers(models.Model):
                 later.pop(question.id, None)
         return later
 
-    def _question_scope(self, person):
+    def _question_scope(self, person, *, page=None):
         questions = self._assigned_questions(person)
-        later = self._later_questions(questions)
+        later = self._later_questions(questions, page['reads'] if page is not None else None)
+        if page is not None:
+            # Only return scope computed for this actor. Never take it from a request.
+            page.update(assigned=questions, later=later)
         return questions.filtered(lambda q: q.id not in later) if later else questions
 
     def _unavailable_questions(self, questions):
@@ -401,7 +491,7 @@ class SetupAnswers(models.Model):
         return questions
 
     @api.model
-    def _answer_for(self, key, *, changing=False, locked_scope=None):
+    def _answer_for(self, key, *, changing=False, locked_scope=None, page=None):
         # A table submission has already resolved the actor and locked this
         # plan once. The private tuple never comes from HTTP or RPC data.
         if locked_scope is None:
@@ -416,7 +506,7 @@ class SetupAnswers(models.Model):
             if locked_scope is None:
                 plan._lock_for_change()
         if locked_scope is None:
-            questions = plan._question_scope(person)
+            questions = plan._question_scope(person, page=page)
         question = questions.filtered(lambda q: q.id == key) if key else questions.sorted(lambda q: q._answer_order())[:1]
         if key and not question:
             raise AccessError(self.env._('This question is not assigned to you.'))
@@ -516,7 +606,7 @@ class SetupAnswers(models.Model):
             if answer.fill_warning and action in ('save', 'confirm') and plan._can_check_start(person):
                 vals['fill_warning'] = False
             if (not words_changed and (action == 'confirm' or (action == 'save' and not pack))
-                    and not answer.released_current and answer._same_value(vals['value'])):
+                    and not answer.usual_route and not answer.released_current and answer._same_value(vals['value'])):
                 if (answer._start_unchecked() and plan._can_check_start(person) and answer._start_unchanged()):
                     # Checking the original cells changes the status, not the source.
                     vals['fill_revision'] = vals['revision']
@@ -554,7 +644,7 @@ class SetupAnswers(models.Model):
                 ('answer_id', '=', answer.id), ('revision', '=', answer.revision),
                 ('decision', '=', 'updated')], limit=1))
 
-    def _pack_confirmed(self, answer, pack):
+    def _pack_confirmed(self, answer, pack, *, flags=None):
         if answer.state != 'answered':
             return False
         from .pay_rows import PayTable
@@ -577,7 +667,7 @@ class SetupAnswers(models.Model):
         # Calendar prerequisites pass a scoped plan but keep the answer and
         # pack under the payroll user's rights. Only check the confirmation
         # flag with the plan's access. Never return a written requirement.
-        return not answer.with_env(self.env)._awaiting_confirmation()
+        return not answer.with_env(self.env)._awaiting_confirmation(flags=flags)
 
     def _pack_pending_edit(self, answer, current=True):
         edits = self.env['pb.cs.answer.edit'].sudo()
@@ -588,16 +678,18 @@ class SetupAnswers(models.Model):
             domain.append(('base_revision', '=', answer.revision))
         return edits.search(domain, limit=1)
 
-    def _pack_client_view(self, question, answer, include_edit=True):
+    def _pack_client_view(self, question, answer, include_edit=True, *, cache=None, usual=None):
         self.ensure_one()
         pack = question._pack()
+        pack._usual_cache = cache
         confirmed = self._pack_confirmed(answer, pack)
         readonly = self._saved_week_readonly(answer)
         edit = self._pack_pending_edit(answer) if include_edit and confirmed and not readonly else False
         source = edit or answer
         if confirmed and not edit:
             pack = answer._answer_pack()
-        draft = (source.guided_input or {}).get('read_value') or source.value or {}
+            pack._usual_cache = cache
+        draft = usual['value'] if usual else (source.guided_input or {}).get('read_value') or source.value or {}
         value = pack.read_answer(draft)
         company = self.company_id
         historical_cover = confirmed and not edit and pack.name == 'approval_cover'
@@ -610,11 +702,14 @@ class SetupAnswers(models.Model):
         next_step = None if historical_cover or historical_table else pack.client_next_step(value)
         step = next((item for item in steps if next_step and item['id'] == next_step['id']), None)
         # Prefill the control, but require the client to submit it themselves.
-        initial = pack.prefill(company) if not draft or (pack.name == 'overtime_rules' and not value) else {}
+        initial = {}
+        if not draft or (pack.name == 'overtime_rules' and not value):
+            initial = (question._optional_read(lambda: pack.prefill(company), {})
+                       if question.band == 'usual' else pack.prefill(company))
         guided = source.guided_input or {}
         added = pack.added_bands(source.value or {}, value, guided.get('auto_bands'))
         steering = guided.get('steering')
-        editing_step = steering or guided.get('step')
+        editing_step = steps[0]['id'] if usual and steps else steering or guided.get('step')
         if editing_step:
             step = next((item for item in steps if item['id'] == editing_step), step or steps[0])
         can_steer = bool(steering and step and step['control'] in ('one', 'several', 'ordered', 'leave_table', 'leave_starters'))
@@ -628,7 +723,7 @@ class SetupAnswers(models.Model):
         from .roster_packs import NamedRows
         from .time_packs import TimeAnswer
         if pack.name == 'clock_handling' and pack.can_open(company):
-            current = dict(pack.lines(pack.current(company) or {}, company))
+            current = question._optional_read(lambda: dict(pack.lines(pack.current(company) or {}, company)), {})
             for item in steps:
                 item['current'] = current.get(item['question'])
         result = dict(time_page=isinstance(pack, TimeAnswer), local_only=pack.name in (*_LOCAL_TIME, *_LOCAL_PAY, *_LOCAL_COMPANY, *_LOCAL_CLAIMS, *_LOCAL_SETUP), readonly=readonly,
@@ -640,6 +735,8 @@ class SetupAnswers(models.Model):
                       edit_id=edit.id if edit else False, edit_revision=edit.revision if edit else False,
                       complete=complete, lines=[], example='', status='',
                       request_option=pack.client_request_option() or bool(steering))
+        if usual:
+            result['usual_seed'] = usual['token']
         if 'return_reason' in guided and not confirmed:
             result['return_reason'] = guided['return_reason'] or self.env._(
                 'Your Payobook team asked you to check this answer.')
@@ -654,6 +751,7 @@ class SetupAnswers(models.Model):
         if not complete and draft:
             previous = pack.previous_text(draft) if not value else ''
             result['lines'] = [('', previous)] if previous else pack.client_partial_lines(value)
+        same = False
         if complete:
             payload = pack.confirmed_cover(value) if historical_cover else value if historical_table else pack.from_answer(value)
             result['lines'] = pack.client_lines(payload, company, added)
@@ -669,6 +767,7 @@ class SetupAnswers(models.Model):
             if result.get('note'):
                 result.update(status=result['note'], saved=False, before_lines=[], after_lines=[])
             elif result['confirmed'] and pack.no_change(scope):
+                same = True
                 result.update(status=self.env._('No change'), saved=True, before_lines=[], after_lines=result['lines'])
             elif result['confirmed'] and pack.private_current:
                 # Only echo the submitted answer. Do not send comparison data
@@ -745,6 +844,13 @@ class SetupAnswers(models.Model):
                     ('answer_id', '=', answer.id), ('revision', '=', answer.revision), ('decision', '=', 'updated')]):
                 result.update(status=self.env._('Saved in settings'), saved=True, confirmed=True, readonly=True,
                               lines=[('', answer._answer_text() or ', '.join(answer.file_ids.mapped('name')))])
+        if confirmed and not edit and answer.usual_kept:
+            result['usual_kept'] = True
+            result['status'] = answer._kept_message(same and not pack.private_current)
+        if confirmed and not edit and (sentence := answer._kept_sentence(cache=cache, lines=result['lines'])):
+            result['lines'] = [('', sentence)]
+            if result.get('after_lines'):
+                result['after_lines'] = result['lines']
         if not result['status'] and answer.value:
             result['status'] = self.env._('Draft for your administrator')
         if pack.name in ('claim_payment', 'claim_over_limit') and pack.later(company):
@@ -753,10 +859,12 @@ class SetupAnswers(models.Model):
             result.update(readonly=True, saved=False, status=pack.later(company)['client'])
         return result
 
-    def _pack_document_suggestions(self, question, person):
+    def _pack_document_suggestions(self, question, person, *, written=None):
         pack = question._pack()
         suggestions = []
-        for entry in self._written(person).filtered(lambda row: (row.target_id == question or
+        if written is None:
+            written = self._written(person)
+        for entry in written.filtered(lambda row: (row.target_id == question or
                 row.guided_question_id == question) and row.evidence and not row.confirmed and not row.user_edited):
             value = pack.read_answer(entry.proposal or entry.guided_proposal or {})
             if not value:
@@ -817,6 +925,11 @@ class SetupAnswers(models.Model):
         source = edit or answer
         guided = source.guided_input or {}
         value = pack.read_answer(guided.get('read_value') or source.value or {})
+        if data.get('usual_seed'):
+            choice = plan._usual_choice(question, answer, person)
+            if not choice or choice['token'] != data['usual_seed'] or edit or confirmed:
+                raise UserError(self.env._('Open the question again before changing this answer.'))
+            value = pack.read_answer(choice['value'])
         words = data.get('words', '')
         previous_added = pack.added_bands(source.value or {}, value, guided.get('auto_bands'))
         source_words = guided.get('source_words', '')

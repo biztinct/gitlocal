@@ -1,6 +1,8 @@
 """Guided pay tables. Scheme identifiers and calendar months are company scoped."""
-from datetime import date
+from datetime import date, datetime, timedelta
 import re
+
+import pytz
 
 from babel.dates import format_date
 from dateutil.relativedelta import relativedelta
@@ -30,13 +32,15 @@ class PayTable(SchemeHistory, TimeAnswer, TimeChecks, Pack):
     def _schemes(self, company):
         if CONFIG not in self.env:
             return []
-        return self.env[CONFIG].search(self._domain(company), order='id')
+        return self._usual_read(('pay_schemes', self.name, company.id),
+                                lambda: self.env[CONFIG].search(self._domain(company), order='id'))
 
     def _has_eligible_scheme(self, company):
         # The plan and welcome page only need a yes/no prerequisite. Their
         # readers do not necessarily have access to payroll configuration.
-        return CONFIG in self.env and bool(self.env[CONFIG].sudo().search_count(
-            self._domain(company), limit=1))
+        domain = self._domain(company)
+        return CONFIG in self.env and self._usual_read(('has_scheme', tuple(domain)), lambda: bool(
+            self.env[CONFIG].sudo().search_count(domain, limit=1)))
 
     def _scheme_info(self, scheme):
         return dict(id=scheme.id, name=scheme.name, country=scheme.country_id.name or scheme.country_code,
@@ -286,6 +290,8 @@ class SchemeRows(PayTable):
 
 class TaxYearStart(SchemeRows):
     name = 'tax_year_start'
+    sensitivity = 'pay'
+    usual = 'current'
     model = 'pb.formula.studio'
 
     @property
@@ -347,6 +353,7 @@ class TaxYearStart(SchemeRows):
 
 class NormalDays(SchemeRows):
     name = 'normal_days'
+    sensitivity = 'pay'
     model = CONFIG
 
     @property
@@ -456,6 +463,8 @@ class NormalDays(SchemeRows):
 class PayMonthDates(PayTable):
     """One shared list of company dates. The scheme only supplies suggestions."""
     name = 'pay_month_dates'
+    sensitivity = 'pay'
+    usual = 'current'
     model = 'pb.paycal'
     action = 'pb_comp_ben.action_pb_paycal'
     ref = 'paycal'
@@ -474,6 +483,9 @@ class PayMonthDates(PayTable):
                 and self._has_access(self.env[CALENDAR], 'read'))
 
     def _answers(self, company):
+        return self._usual_read(('pay_answers', company.id), lambda: self._confirmed_rules(company))
+
+    def _confirmed_rules(self, company):
         # Keep free text and document suggestions out of the calendar.
         answers = self.env['pb.cs.answer'].search([
             ('plan_id.company_id', '=', company.id), ('state', '=', 'answered'),
@@ -497,8 +509,9 @@ class PayMonthDates(PayTable):
     def _months(self, company, keys):
         if not keys or CALENDAR not in self.env or self.model not in self.env:
             return {}
-        records = self._calendar(company).search([('company_id', '=', company.id), ('month', 'in', keys)])
-        return {str(rec.month): rec for rec in records}
+        return self._usual_read(('pay_months', company.id, tuple(keys)), lambda: {
+            str(rec.month): rec for rec in self._calendar(company).search([
+                ('company_id', '=', company.id), ('month', 'in', keys)])})
 
     def _uses_answer(self, company, decision, pack, blueprint, multiple):
         if decision.decision == 'updated' and decision.records:
@@ -506,8 +519,9 @@ class PayMonthDates(PayTable):
         return not multiple or bool(blueprint and pack._schemes(company).ids == blueprint.ids)
 
     def _blueprint(self, company, scheme):
-        return self.env['pb.formula.blueprint'].search([
-            ('config_id', '=', scheme.id), ('company_id', '=', company.id)], limit=1)
+        return self._usual_read(('pay_blueprint', company.id, scheme.id),
+                                lambda: self.env['pb.formula.blueprint'].search([
+                                    ('config_id', '=', scheme.id), ('company_id', '=', company.id)], limit=1))
 
     def payday_source(self, company, selected, rows=None):
         if not selected or not self._available():
@@ -583,8 +597,46 @@ class PayMonthDates(PayTable):
         # A sparse working week can move a date outside the supported range.
         return self.clean(dict(scheme_id=scheme.id, rows=rows))['rows']
 
+    def _pay_schedule(self, company, keys):
+        # Same shift and local-midnight boundaries as company_calendar. Fetch
+        # closures once, including adjacent months for a payday that moves.
+        from odoo.addons.pb_hr_payroll_formula.pay_calendar import (
+            DEFAULT_WORKDAYS, PayCalendar, _closed_dates, company_calendar)
+        calendar = company.resource_calendar_id
+        if not calendar:
+            return PayCalendar(lambda y, m: company_calendar(company, y, m))
+        hours = {}
+        for line in calendar.attendance_ids:
+            if not line.display_type and line.day_period != 'lunch' and line.hour_to > line.hour_from:
+                hours.setdefault(int(line.dayofweek), set()).add((
+                    timedelta(hours=line.hour_from), timedelta(hours=line.hour_to)))
+        zone = pytz.timezone(calendar.tz or 'UTC')
+        first = date.fromisoformat(min(keys)) - relativedelta(months=2)
+        end = date.fromisoformat(max(keys)) + relativedelta(months=2)
+
+        def midnight(day):
+            local = zone.localize(datetime(day.year, day.month, 1))
+            return local.astimezone(pytz.utc).replace(tzinfo=None)
+
+        leaves = calendar.env['resource.calendar.leaves'].sudo().search([
+            ('resource_id', '=', False), ('time_type', '=', 'leave'),
+            ('company_id', 'in', [False, company.id]), ('calendar_id', 'in', [False, calendar.id]),
+            ('date_from', '<', midnight(end)), ('date_to', '>', midnight(first))])
+
+        def month(year, number):
+            if not first <= date(year, number, 1) < end:
+                return company_calendar(company, year, number)
+            holidays = _closed_dates(leaves, zone, year, number, hours)
+            return set(hours) or DEFAULT_WORKDAYS, holidays, calendar.name or '', True
+
+        return PayCalendar(month)
+
     def _suggested_rows(self, company, scheme, studio, blueprint, prefs, keys):
         existing = self._months(company, keys)
+        schedule = None
+        if keys and getattr(self, '_usual_cache', None) is not None:
+            schedule = self._usual_read(('pay_schedule', company.id, min(keys), max(keys)),
+                                        lambda: self._pay_schedule(scheme.company_id, keys))
         rows = []
         for key in keys:
             cal = existing.get(key)
@@ -592,7 +644,11 @@ class PayMonthDates(PayTable):
                 rows.append(self._row(key, cal))
                 continue
             # Use the scheme calendar's own holiday and working-day calculation.
-            preview = studio._payday_preview(scheme, blueprint, prefs, key[:7])
+            if schedule is None:
+                preview = studio._payday_preview(scheme, blueprint, prefs, key[:7])
+            else:
+                period = date.fromisoformat(key)
+                preview = studio._period_preview(schedule, prefs, period.year, period.month)
             if not preview or not preview['cutoff']:
                 raise _box_error('rows', _('Check the working days in the company calendar.'))
             rows.append(dict(month=key, cutoff_date=preview['cutoff']['date'], pay_date=preview['date'],
@@ -656,8 +712,12 @@ class PayMonthDates(PayTable):
         # A pack instance belongs to this question and request only.
         cache = self.__dict__.setdefault('_initial', {})
         if selected not in cache:
-            cache[selected] = self.suggestions(company, selected)
+            cache[selected] = self._usual_read(('pay_dates', company.id, selected),
+                                                lambda: self.suggestions(company, selected))
         return cache[selected]
+
+    def usual_current(self, company):
+        return self.prefill(company)
 
     def prefill(self, company):
         schemes = self._schemes(company)

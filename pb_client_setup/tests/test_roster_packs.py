@@ -84,6 +84,55 @@ class TestRosterPacks(TimePackCase, TransactionCase):
                     self.assertNotIn(row['week_start'], label)
                     self.assertEqual(amount, self.company.currency_id.name + ' ' + expected)
 
+    def test_everyday_cannot_change_paid_hours_or_holidays(self):
+        from .common import application_client, application_offer, refuse_offer
+        studio = self.week()
+        client = application_client(self, 'everyday')
+        day = str(studio._monday() + timedelta(days=28))
+        for key, row in [
+                ('wf_01', dict(name='Day', start='08:00', end='16:00', break_minutes=45)),
+                ('wf_05', dict(name='Closure', date=day, kind='company'))]:
+            pack = self.pack(key)
+            self.assertEqual(pack.sensitivity, 'pay')
+            answer, card = application_offer(client, pack.question, dict(rows=[row]))
+            self.assertTrue(card['team'])
+            refuse_offer(self, client, answer, 'team will check',
+                         lambda: pack.current(self.company, answer.value))
+
+    def test_client_cards_never_show_resolved_people_or_earlier_weeks(self):
+        from .common import application_client, application_offer, apply_offer, refuse_offer
+        studio = self.week()
+        dept = self.env['hr.department'].create(dict(company_id=self.company.id, name='Warehouse'))
+        employee = self.employee('Example private name', department=dept)
+        previous = studio.save_week(dict(name='Private earlier week', weeks=[[self.shift] * 7]))['id']
+        day = str(studio._monday() + timedelta(days=28))
+        week = self.pack('wf_04')
+        old = week.review_payload(self.company, dict(rows=[dict(audience='everyone', week_id=previous, date_from=day)]))
+        week.confirmations = tuple(t['code'] for t in week.confirmation(old, self.company))
+        week.apply(old, self.company)
+        line = dict(hours=0, pay_late_minutes=False, **{'from': 1, 'to': None})
+        late = self.pack('wf_07')
+        rules = dict(mode='bands', groups=dict(worker=[line], manager=[dict(line, pay_late_minutes=True)]))
+        late.confirmations = tuple(t['code'] for t in late.confirmation(rules, self.company))
+        late.apply(rules, self.company)
+        client = application_client(self, 'everyday')
+        for key, mode, changes in [
+                ('wf_04', 'everyday', dict(week_id=self.week_id, date_from=day, mode='replace')),
+                ('wf_08', 'all', dict(group='manager'))]:
+            application_client(self, mode)
+            pack = self.pack(key)
+            value = dict(rows=[dict(changes, audience='departments', departments=dept.ids)])
+            answer, card = application_offer(client, pack.question, value)
+            self.assertNotIn('before', card)
+            self.assertNotIn(employee.name, str(card))
+            self.assertNotIn('Private earlier week', str(card))
+            self.assertIn(dept.name, card['after'])
+            payload = pack.review_payload(self.company, answer.value)
+            before = pack.hidden(self.company, payload)
+            refuse_offer(self, client, answer, 'changed while', lambda: pack.hidden(self.company, payload))
+            apply_offer(self, client, answer, card)
+            self.assertNotEqual(pack.hidden(self.company, payload), before)
+
     def test_review_matches_each_person_and_department_to_their_previous_week(self):
         studio = self.week()
         dept = self.env['hr.department'].create(dict(company_id=self.company.id, name='Warehouse'))

@@ -13,12 +13,17 @@ export class SetupPlan extends Component {
         this.orm = useService("orm");
         this.action = useService("action");
         this.notify = useService("notification");
+        this.setInput = useRef("setInput");
+        this.setAction = useRef("setAction");
         this.file = useRef("file");
         this.example = useRef("examples");
         this.detail = useRef("details");
-        this.state = useState({ plan: null, topicId: null, allTopics: false, page: 0, preview: false, busy: false, error: "",
+        this.state = useState({ plan: null, setEdit: null, setNotice: "", topicId: null, allTopics: false, page: 0, preview: false, busy: false, error: "",
             filter: "", sheet: null, name: "", email: "", login: "", adding: false, example: {}, detail: {} });
         onWillStart(() => this.load());
+        useEffect(() => {
+            (this.setInput.el || this.setAction.el)?.focus();
+        }, () => [this.state.setEdit]);
         useEffect(() => {
             for (const key of ["example", "detail"]) {
                 const input = this[key].el;
@@ -31,6 +36,11 @@ export class SetupPlan extends Component {
         });
     }
     icon = gsIcon;
+    applyModes = [
+        { key: "team", label: _t("Our team checks everything") },
+        { key: "everyday", label: _t("Client applies everyday settings") },
+        { key: "all", label: _t("Client applies everything") },
+    ];
     bandLabels = {
         files: _t("From your files"),
         usual: _t("Usual choice ready"),
@@ -82,6 +92,7 @@ export class SetupPlan extends Component {
     get pageCount() { return Math.ceil(this.listed.length / 40); }
     get pageQuestions() { return this.listed.slice(this.state.page * 40, (this.state.page + 1) * 40); }
     showTopic(id) {
+        this.state.setNotice = "";
         this.state.filter = "";
         this.state.topicId = id;
         this.state.allTopics = !id;
@@ -103,6 +114,7 @@ export class SetupPlan extends Component {
         this.state.busy = true;
         this.state.error = "";
         try {
+            this.state.setNotice = "";
             this.state.plan = await this.orm.call("pb.cs.plan", method, args);
             this.state.page = Math.max(0, Math.min(this.state.page, this.pageCount - 1));
             return true;
@@ -113,6 +125,77 @@ export class SetupPlan extends Component {
         } finally { this.state.busy = false; }
     }
     change(action, key = false, value = false) { return this.load("change_plan", [action, key, value]); }
+    async copyConfirmation() {
+        const plan = this.state.plan;
+        try {
+            await navigator.clipboard.writeText(plan.apply_link);
+            plan.apply_link = false;
+        } catch {
+            this.state.error = _t("Allow copying in your browser and try again.");
+        }
+    }
+    async changeApplication(mode) {
+        if (this.state.busy) return;
+        if (!await this.change("apply_mode", this.state.plan.apply_target, mode)) {
+            // A stale contact must be visible before another choice is made.
+            const message = this.state.error;
+            if (await this.load()) this.state.error = message;
+        }
+    }
+    get setStatus() {
+        const plan = this.state.plan;
+        const applied = plan.sets.find(item => item.id === plan.set_id);
+        if (!applied) return _t("Custom mix");
+        return plan.set_matches ? applied.name : _t("Custom mix, started from %s", applied.name);
+    }
+    setCount(item) {
+        const topics = item.topics === 1 ? _t("1 topic") : _t("%s topics", item.topics);
+        const questions = item.questions === 1 ? _t("about 1 question") : _t("about %s questions", item.questions);
+        return topics + " · " + questions;
+    }
+    renameSetLabel(item) { return _t("Rename the set %s", item.name); }
+    deleteSetLabel(item) { return _t("Delete the set %s", item.name); }
+    get setPrompt() {
+        const edit = this.state.setEdit;
+        if (edit.action === "delete_set") return _t("Delete %s? Each plan will keep its questions.", edit.name);
+        if (edit.action === "apply_set") {
+            return edit.hidden === 1 ? _t("1 answered question will be hidden. Its answer is kept.")
+                : _t("%s answered questions will be hidden. Their answers are kept.", edit.hidden);
+        }
+        return edit.action === "save_set" ? _t("Name for the new set") : _t("New name for %s", edit.original);
+    }
+    editSet(action, item = {}) {
+        this.state.setNotice = "";
+        this.state.setEdit = { action, id: item.id || false, name: item.name || "", original: item.name,
+            hidden: item.hidden, naming: ["save_set", "rename_set"].includes(action) };
+    }
+    async chooseSet(item) {
+        if (item.hidden) this.editSet("apply_set", item);
+        else await this.saveSet({ action: "apply_set", id: item.id });
+    }
+    async saveSet(edit) {
+        if (!await this.change(edit.action, edit.id, edit.naming ? edit.name : edit.hidden || false)) {
+            if (edit.naming && this.state.setEdit === edit && this.state.error) {
+                this.state.setEdit = { ...edit, error: this.state.error };
+                this.state.error = "";
+            }
+            return;
+        }
+        const pending = this.state.plan.confirm_set;
+        if (pending) {
+            this.editSet("apply_set", this.state.plan.sets.find(item => item.id === pending.id));
+            return;
+        }
+        this.state.setEdit = null;
+        if (edit.action === "apply_set") {
+            const item = this.state.plan.sets.find(entry => entry.id === edit.id);
+            const count = item.questions === 1 ? _t("1 question") : _t("%s questions", item.questions);
+            const topics = item.topics === 1 ? _t("1 topic") : _t("%s topics", item.topics);
+            this.showTopic(this.current?.id);
+            this.state.setNotice = _t("%s is in use: %s in %s.", item.name, count, topics);
+            this.state.sheet = null;
+        }
+    }
     async selectArea(topic) {
         if (await this.change("include_area", topic.id, !topic.enabled) && !topic.enabled) {
             this.showTopic(topic.id);

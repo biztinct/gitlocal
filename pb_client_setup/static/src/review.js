@@ -14,7 +14,7 @@ export class SetupReview extends Component {
         this.action = useService("action");
         this.title = useService("title");
         onMounted(() => queueMicrotask(() => this.title.setParts({ action: _t("Settings from the set-up") })));
-        this.state = useState({ data: null, checked: [], count: 40, todos: 40, busy: false, error: "", selected: null, edit: null, asIs: false, returnReason: "", acknowledged: [], shared: {}, people: {}, matches: {}, queries: {}, checkError: "", errorArea: "", example: {}, result: "", employees: [], search: "", searched: false });
+        this.state = useState({ data: null, clientOnly: false, checked: [], count: 40, todos: 40, busy: false, error: "", selected: null, edit: null, asIs: false, returnReason: "", acknowledged: [], shared: {}, people: {}, matches: {}, queries: {}, checkError: "", errorArea: "", example: {}, result: "", employees: [], search: "", searched: false });
         this.pageBar = useRef("pageBar");
         const result = useRef("resultStatus");
         useEffect(() => {
@@ -71,7 +71,12 @@ export class SetupReview extends Component {
     rows(kind) {
         return this.state.data.rows.filter(row => row.kind === kind);
     }
+    toggleClientFilter() {
+        this.state.clientOnly = !this.state.clientOnly;
+        this.state.count = 40;
+    }
     get settings() {
+        if (this.state.clientOnly) return this.state.data.rows.filter(row => row.client_application);
         return this.state.data.rows.filter(row => !["ask", "todo"].includes(row.kind) && !(row.pack && row.kind === "draft"));
     }
     get packDrafts() {

@@ -15,3 +15,5 @@ from . import test_claim_packs
 from . import test_setup_packs
 from . import test_start_pack
 from . import test_start_fill
+from . import test_usual
+from . import test_client_apply

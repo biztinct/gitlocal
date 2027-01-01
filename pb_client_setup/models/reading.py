@@ -183,12 +183,14 @@ class ReadService(models.Model):
         used = self.env['pb.cs.read'].search_count([('plan_id', '=', self.id), ('day', '=', fields.Date.today())])
         return max(0, limit - used)
 
-    def _inventory(self, person, question=None, *, lookup=False):
+    def _inventory(self, person, question=None, *, lookup=False, scope=None):
         records = {}
         if not question:
             for entry in self.env['pb.cs.source'].search(self._library(person) + [('kind', '!=', 'picture')]):
                 records['s%s' % entry.id] = (entry, entry.kind, entry.revision)
-        for item in self._topic_files(person):
+        if scope is None:
+            scope = self._question_scope(person)
+        for item in self._topic_files(person, scope=scope):
             topic = item.answer_id.question_id
             if topic.bank_key in _PRIVATE_FILES or local_pay_answer(topic):
                 if not lookup:
@@ -197,7 +199,7 @@ class ReadService(models.Model):
                 continue
             if not question or item.answer_id.question_id == question:
                 records['f%s' % item.id] = (item, 'files', item.answer_id.revision)
-        questions = question or self._question_scope(person)
+        questions = question or scope
         words = questions if question or lookup else questions.filtered(lambda q: q.bank_key == 'IN-16')
         for answer in self.env['pb.cs.answer'].search([('plan_id', '=', self.id), ('question_id', 'in', words.ids),
                                                        ('state', 'in', ['answered', 'talk', 'open'] if lookup else
@@ -212,11 +214,11 @@ class ReadService(models.Model):
                 records['w%s' % answer.id] = (answer, 'own', answer.revision)
         return records
 
-    def _department_files(self, person):
+    def _department_files(self, person, *, scope=None):
         # Read only the Department column locally, including private staff lists.
         library = self.env['pb.cs.source'].search(self._library(person) + [('kind', '=', 'files')])
         files = {'s%s' % item.id: item.attachment_id for item in library}
-        files.update({'f%s' % item.id: item.attachment_id for item in self._topic_files(person)
+        files.update({'f%s' % item.id: item.attachment_id for item in self._topic_files(person, scope=scope)
                       if not local_pay_answer(item.answer_id.question_id)
                       and item.answer_id.question_id.adapter_key not in _LOCAL_ANSWERS})
         return {key: file for key, file in files.items() if file and file.name.lower().endswith('.xlsx')}
@@ -243,7 +245,7 @@ class ReadService(models.Model):
             return self.env._('Not read because the title may contain a password or key.')
         return self.env._('Not read because it may contain a password or key — %(title)s', title=title)
 
-    def _read_status(self, person):
+    def _read_status(self, person, *, scope=None):
         history = self.env['pb.cs.read']
         domain = [('plan_id', '=', self.id), ('requested_by', '=', self.env.uid), ('single_question', '=', False)]
         attempt = history.search(domain, order='id desc', limit=1)
@@ -252,7 +254,7 @@ class ReadService(models.Model):
         skipped = latest.skipped or {}
         statuses = {}
         private_warnings = []
-        for key, (entry, _, revision) in self._inventory(person).items():
+        for key, (entry, _, revision) in self._inventory(person, scope=scope).items():
             issue = skipped.get(key, {})
             if old.get(key) == revision:
                 statuses[key] = self.env._('Included')
@@ -701,18 +703,20 @@ class ReadService(models.Model):
                 return False
         return True
 
-    def _written(self, person):
+    def _written(self, person, *, scope=None):
         records = super()._written(person)
         # A referral grants a single question. Its author can decide the
         # results of their own reading without access to the rest of the area.
         if person and person != self.main_contact_id:
+            if scope is None:
+                scope = self._question_scope(person)
             records |= self.env['pb.cs.line'].search([
                 ('plan_id', '=', self.id), ('private_contact_id', '=', person.id),
                 ('author_id', '=', person.user_id.id), ('dropped', '=', False),
-                ('from_question_id', 'in', self._question_scope(person).ids)])
+                ('from_question_id', 'in', scope.ids)])
         if not records.filtered('evidence'):
             return records
-        items = self._inventory(person, lookup=True)
+        items = self._inventory(person, lookup=True, scope=scope)
         return records.filtered(lambda r: not r.evidence or (
             not r.accepted_id and self._evidence_current(r, items)))
 

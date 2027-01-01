@@ -82,7 +82,7 @@ Probation end date if agreed</field>
   <record id="q_ws_07" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
     <field name="bank_key">WS-07</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">7</field>
     <field name="name">How far back should we bring your records?</field>
@@ -98,7 +98,8 @@ Who has them</field>
   <record id="q_ws_08" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
     <field name="bank_key">WS-08</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
+    <field name="usual_answer" eval="False"/>
     <field name="fill_source" eval="False" />
     <field name="sequence">8</field>
     <field name="name">How will people sign in?</field>
@@ -127,7 +128,7 @@ Page after sign-in</field>
   <record id="q_ws_10" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
     <field name="bank_key">WS-10</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">10</field>
     <field name="name">What email address should staff see on emails from Payobook?</field>
@@ -166,7 +167,8 @@ Page after sign-in</field>
   <record id="q_ws_13" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
     <field name="bank_key">WS-13</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
+    <field name="usual_answer" eval="False"/>
     <field name="fill_source" eval="False" />
     <field name="sequence">13</field>
     <field name="name">May Payobook support request access to help your team?</field>
@@ -439,7 +441,7 @@ Website</field>
   <record id="q_co_05" model="pb.cs.question">
     <field name="area_id" ref="area_co" />
     <field name="bank_key">CO-05</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">30</field>
     <field name="name">What name and colour should people see when the app opens?</field>
@@ -453,7 +455,7 @@ Colour code</field>
   <record id="q_co_06" model="pb.cs.question">
     <field name="area_id" ref="area_co" />
     <field name="bank_key">CO-06</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">31</field>
     <field name="name">Which languages do staff need on screen and in documents?</field>
@@ -501,7 +503,7 @@ Start date</field>
   <record id="q_co_09" model="pb.cs.question">
     <field name="area_id" ref="area_co" />
     <field name="bank_key">CO-09</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">34</field>
     <field name="name">Who may see figures for each company, country or division?</field>
@@ -925,7 +927,7 @@ People needed</field>
   <record id="q_wf_27" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
     <field name="bank_key">WF-27</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">88</field>
     <field name="name">Which limits apply to young workers?</field>
@@ -957,6 +959,7 @@ Maximum and exceptions</field>
     <field name="area_id" ref="area_time" />
     <field name="bank_key">WF-29</field>
     <field name="band">usual</field>
+    <field name="usual_answer">2</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">90</field>
     <field name="name">How many weeks should the first roster cover?</field>
@@ -1137,6 +1140,7 @@ Months until they expire</field>
     <field name="area_id" ref="area_leave" />
     <field name="bank_key">LV-12</field>
     <field name="band">usual</field>
+    <field name="usual_answer">Scheduled workdays|Up to the remaining balance</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">103</field>
     <field name="name">Which days count toward a leave limit?</field>
@@ -1312,6 +1316,7 @@ Days per month if fixed</field>
     <field name="area_id" ref="area_time" />
     <field name="bank_key">AT-07</field>
     <field name="band">usual</field>
+    <field name="usual_answer">5|10|14</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">116</field>
     <field name="name">When should a late arrival, early departure or missing clock-out be flagged?</field>
@@ -1327,6 +1332,7 @@ Hours before checking a missing clock-out</field>
     <field name="area_id" ref="area_time" />
     <field name="bank_key">AT-08</field>
     <field name="band">usual</field>
+    <field name="usual_answer">15 minutes per clock reading and 1 hour per week</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">117</field>
     <field name="name">How far may a day or a week differ from the roster before someone checks it?</field>
@@ -1385,6 +1391,7 @@ Days before closing for reminders</field>
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">PY-05</field>
     <field name="band">usual</field>
+    <field name="usual_answer">monthly</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">122</field>
     <field name="name">Do you pay once a month or split the month’s pay in two?</field>
@@ -2243,7 +2250,8 @@ Talent lead's last day away</field>
   <record id="q_ap_27" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
     <field name="bank_key">AP-27</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
+    <field name="usual_answer" eval="False"/>
     <field name="fill_source">people</field>
     <field name="sequence">314</field>
     <field name="name">Who should sign off on leave?</field>

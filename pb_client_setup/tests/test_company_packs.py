@@ -534,6 +534,96 @@ class TestCompanyPacks(TransactionCase):
             self.assertFalse(self.env[model].with_context(active_test=False).search([
                 ('company_id', '=', self.company.id), ('name', '=', name)]))
 
+    def test_shared_contact_reason_is_private_on_card_and_press(self):
+        from .common import application_client, application_offer, refuse_offer
+        client = application_client(self)
+        pack = self.pack('co_03')
+        answer, offer = application_offer(client, pack.question, dict(phone='123456', email='', website=''))
+        self.assertIn('token', offer)
+        plan, person = client._answer_actor()
+        message = 'The Payobook team needs to help with this one.'
+        with patch.object(type(pack), '_shared_contact', return_value=self.other):
+            self.assertIn(self.other.name, pack.blocked(self.company))
+            card = plan._application_card(answer, person)
+            self.assertTrue(card['help_needed'])
+            self.assertNotIn(self.other.name, str(card))
+            self.assertNotIn('token', card)
+            self.assertNotIn('blocked', card)
+            refuse_offer(self, client, answer, message, lambda: (self.company.phone, self.other_values()),
+                         token=offer['token'], ticks=[tick['code'] for tick in offer['ticks']], exact=True)
+        with patch.object(type(pack), 'compare', return_value=dict(blocked=self.other.name)):
+            card = plan._application_card(answer, person)
+            self.assertTrue(card['help_needed'])
+            self.assertNotIn(self.other.name, str(card))
+            refuse_offer(self, client, answer, message, lambda: (self.company.phone, self.other_values()), exact=True)
+        with patch.object(type(pack), 'blocked', return_value='Ask your Payobook team to set the country.'):
+            card = plan._application_card(answer, person)
+            self.assertEqual(card['blocked'], 'Ask your Payobook team to set the country.')
+            refuse_offer(self, client, answer, message + ' ' + card['blocked'], lambda: self.company.phone, exact=True)
+
+    def test_client_can_change_street_in_same_country(self):
+        from .common import application_client, application_offer, apply_offer
+        self.company.country_id = self.env.ref('base.au')
+        client = application_client(self, 'everyday')
+        value = dict(street='Example lane', street2='', city='', zip='', state_id=False,
+                     country_id=self.company.country_id.id)
+        answer, card = application_offer(client, self.pack('co_02').question, value)
+        apply_offer(self, client, answer, card)
+        self.assertEqual(self.company.country_id, self.env.ref('base.au'))
+        self.assertEqual(self.company.street, 'Example lane')
+
+    def test_client_can_change_contact_details_but_not_country(self):
+        from .common import application_client, application_offer, apply_offer, refuse_offer
+        self.company.country_id = self.env.ref('base.au')
+        client = application_client(self, 'everyday')
+        q = self.pack('co_03').question
+        answer, card = application_offer(client, q, dict(phone='123456', email='', website=''))
+        self.company.phone = '654321'
+        refuse_offer(self, client, answer, 'changed while', lambda: self.company.phone,
+                     token=card['token'], ticks=[tick['code'] for tick in card['ticks']])
+        plan, contact = client._answer_actor()
+        fresh = plan._application_card(answer, contact)
+        self.assertIn('654321', fresh['before'])
+        self.assertNotEqual(card['token'], fresh['token'])
+        apply_offer(self, client, answer, fresh)
+        self.assertEqual(self.company.phone, '123456')
+        q = self.pack('co_02').question
+        proposed = dict(street='Example lane', street2='', city='', zip='', state_id=False,
+                        country_id=self.env.ref('base.in').id)
+        answer, card = application_offer(client, q, proposed)
+        self.assertTrue(card['help_needed'])
+        for mode in ('everyday', 'all'):
+            application_client(self, mode)
+            refuse_offer(self, client, answer, 'team needs to help',
+                         lambda: (self.company.country_id.id, self.company.street), ticks=['country', 'documents'])
+
+    def test_client_applies_job_level(self):
+        from .common import application_client, application_offer, apply_offer
+        pack = self._settings_only_jobs()
+        job = self.env['hr.job'].create(dict(name='Workshop assistant', company_id=self.company.id))
+        client = application_client(self, 'everyday')
+        answer, card = application_offer(client, pack.question, dict(rows=[dict(job=job.name, level='Trainee')]))
+        apply_offer(self, client, answer, card)
+        self.assertEqual(job.pb_level_id.name, 'Trainee')
+
+    def test_client_cannot_change_another_company_visibility(self):
+        from .common import application_client, application_offer, refuse_offer
+        pack = self.pack('co_09')
+        person = self.staff('Example reader', 'shared-visibility', both=True)
+        value = dict(rows=[dict(person=person.id, kind='company', ref=self.company.id)])
+        self.assertTrue(pack.shared and pack.private_current)
+        self.assertTrue(pack._outside_plan_company(self.company, value))
+        client = application_client(self)
+        answer, card = application_offer(client, pack.question, value)
+        self.assertFalse(card)
+        read = lambda: pack._lookup(self.company, value['rows'][0])
+        refuse_offer(self, client, answer, 'team will check', read, ticks=['scope-%s' % person.id])
+        # Even a future reclassification cannot widen the company boundary.
+        with patch.object(type(pack), 'shared', False), patch.object(type(pack), 'private_current', False):
+            plan, contact = client._answer_actor()
+            self.assertTrue(plan._application_card(answer, contact)['help_needed'])
+            refuse_offer(self, client, answer, 'team needs to help', read)
+
     def test_settings_only_company_details(self):
         from odoo.addons.pb_settings.tests.test_company_profile import _PNG
         self._without_hr()

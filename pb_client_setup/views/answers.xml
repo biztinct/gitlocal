@@ -33,8 +33,10 @@
       <t t-out="0"/>
     </details>
     <t t-else="">
-      <h4 t-if="in_dialog and band['heading']" class="cs-band-heading" t-out="band['heading']"/>
-      <div t-elif="band['heading']" class="cs-band-heading" t-out="band['heading']"/>
+      <h4 t-if="in_dialog and band['heading']" class="cs-band-heading" t-att-data-band-key="band['key']" t-att-data-own-title="own_title" t-out="band['heading']"/>
+      <div t-elif="band['heading']" class="cs-band-heading" t-att-data-band-key="band['key']" t-att-data-own-title="own_title" t-out="band['heading']"/>
+      <button t-if="band['key'] == 'usual' and len(topic['choices']) > 1" class="cs-link cs-usual-all" type="button" aria-haspopup="dialog"
+              t-att-data-usual-all="topic['id']" t-out="topic['keep_title']"/>
       <t t-out="0"/>
     </t>
   </template>
@@ -50,6 +52,34 @@
         </main>
       </body>
     </html>
+  </template>
+  <template id="client_application">
+    <section t-if="card" class="pbgs-card pbgs-pad pbgs-col cs-application" t-att-data-application="card['id']"
+             t-att-data-revision="card['revision']" t-att-data-apply-token="card.get('token')">
+      <b t-if="card.get('question')" t-out="card['question']"/>
+      <p t-if="card.get('changed')">Changed since it was applied.</p>
+      <p t-if="card.get('status')" role="status" t-out="card['status']"/>
+      <p t-elif="card.get('already')" role="status">This is already set on your site.</p>
+      <p t-elif="card.get('undone')"><span>The Payobook team took this back.</span> <span t-out="card['undone']"/></p>
+      <p t-elif="card.get('team')">The Payobook team will check this and turn it on.</p>
+      <p t-elif="card.get('help_needed')">The Payobook team needs to help with this one.</p>
+      <p t-elif="card.get('blocked')"><span>The Payobook team needs to help with this one.</span> <span t-out="card['blocked']"/></p>
+      <t t-elif="'ticks' in card">
+        <p>You can turn this on yourself.</p>
+        <button class="pbgs-btn" type="button" data-show-apply="" aria-expanded="false">Apply to my site</button>
+        <div class="pbgs-col" hidden="hidden" data-apply-panel="">
+          <t t-if="card.get('before')"><b>On your site now</b><p class="cs-sentence" t-out="card['before']"/></t>
+          <b>What will change</b><p class="cs-sentence" t-out="card['after']"/>
+          <label t-foreach="card['ticks']" t-as="tick">
+            <input type="checkbox" t-att-value="tick['code']"/> <t t-out="tick['message']"/>
+          </label>
+          <label class="pbgs-col">Type your password to apply
+            <input type="password" data-apply-password="" autocomplete="current-password" maxlength="1024" required="required"/>
+          </label>
+          <button class="pbgs-btn pbgs-btn--pri" type="button" data-apply-now="" t-att-disabled="bool(card['ticks'])">Apply now</button>
+        </div>
+      </t>
+    </section>
   </template>
   <template id="answers" name="Answer your questions">
     <html t-att-lang="lang.replace('_','-')">
@@ -77,16 +107,33 @@
               <label><input type="checkbox" data-help-all="detail"/> Details</label>
               <button type="button" class="cs-link cs-view-all" data-view-all="" aria-haspopup="dialog">View all questions</button>
             </fieldset>
+        <t t-foreach="topics" t-as="topic">
+          <dialog t-if="len(topic['choices']) > 1" class="cs-usual-dialog" t-att-data-usual-topic="topic['id']"
+                  t-att-aria-labelledby="'cs-usual-%s' % topic['id']">
+            <div class="cs-all-top">
+              <h2 t-att-id="'cs-usual-%s' % topic['id']" t-out="topic['name']"/>
+              <button type="button" class="pbgs-btn" data-usual-cancel="">Cancel</button>
+            </div>
+            <div t-foreach="topic['choices']" t-as="item" class="cs-all-row" t-att-data-usual-id="item['id']"
+                 t-att-data-token="item['token']">
+              <b t-out="item['name']"/><p class="cs-sentence" t-out="item['text']"/>
+              <small t-if="item['neutral']">This may differ from what is set now.</small>
+            </div>
+            <button type="button" class="pbgs-btn pbgs-btn--pri" data-usual-confirm="" t-att-data-one="topic['keep_one']"
+                    t-out="topic['keep_one'] if len(topic['choices']) == 1 else topic['keep_action']"/>
+          </dialog>
+        </t>
         <dialog t-if="current" class="cs-all-questions" aria-labelledby="cs-all-heading">
           <div class="cs-all-top"><h2 id="cs-all-heading">Your questions</h2>
             <button class="pbgs-btn" type="button" data-close-all="">Close</button></div>
           <section t-foreach="topics" t-as="topic"><h3 t-out="topic['name']"/>
             <t t-foreach="topic['bands']" t-as="band" t-call="pb_client_setup.question_band">
               <t t-set="in_dialog" t-value="True"/>
-              <div t-foreach="band['entries']" t-as="entry" class="cs-all-row" t-att-data-help-id="entry['id']">
+              <div t-foreach="band['entries']" t-as="entry" class="cs-all-row" t-att-data-offered="entry['id'] if band['key'] == 'usual' else None" t-att-data-help-id="entry['id']">
                 <t t-if="entry.get('later')" t-call="pb_client_setup.later_question"/>
                 <t t-else="">
                   <a data-question-link="" t-att-href="'/client-setup/answers?question=%s' % entry['id']" t-out="entry['name']"/>
+                  <small t-if="entry.get('individual')" data-usual-individual="">Check this one separately</small>
                   <div class="cs-controls">
                     <button type="button" class="cs-link" data-help="example" aria-expanded="false" t-att-aria-controls="'cs-all-example-%s' % entry['id']" t-out="example_label"/>
                     <button type="button" class="cs-link" data-help="detail" aria-expanded="false" t-att-aria-controls="'cs-all-detail-%s' % entry['id']">Details</button></div>
@@ -116,10 +163,12 @@
               <t t-foreach="topic['bands']" t-as="band" t-call="pb_client_setup.question_band">
                 <t t-foreach="band['entries']" t-as="entry">
                   <t t-if="entry.get('later')" t-call="pb_client_setup.later_question"/>
-                  <a t-else="" t-att-href="'/client-setup/answers?question=%s' % entry['id']" class="pbgs-step" data-question-link=""
+                  <a t-else="" t-att-href="'/client-setup/answers?question=%s' % entry['id']" class="pbgs-step" data-question-link="" t-att-data-offered="entry['id'] if band['key'] == 'usual' else None"
                      t-att-aria-current="'step' if current.id == entry['id'] else None">
                     <span><b t-out="entry['name']"/><small t-att-data-topic-id="topic['id']" t-att-data-checked-count="entry.get('checked_count')"
-                        t-att-data-open-count="topic['counts'] if entry.get('checked_count') else None" t-att-data-status-id="entry['id']" t-att-data-state="entry['state']" t-out="entry['status']"/></span>
+                        t-att-data-open-count="entry.get('remaining_count')" t-att-data-status-id="entry['id']" t-att-data-state="entry['state']" t-out="entry['status']"/>
+                      <small t-if="entry.get('individual')" data-usual-individual="">Check this one separately</small>
+                    </span>
                   </a>
                 </t>
               </t>
@@ -129,16 +178,16 @@
 
             <small class="cs-secret-hint" hidden="hidden" t-out="secret_hint"/>
             <div class="pbgs-q"><span t-if="not route_table" class="pbgs-eyebrow" t-out="current.area_id.name"/><h1 t-out="table_title if route_table else current.name"/>
-              <div t-if="answer and answer.fill_upload_id and (not answer._start_withdrawn() or answer.fill_warning) and not with_colleague and not live" class="cs-controls" data-start-source="">
+              <div t-if="answer and (answer.fill_warning or (answer.fill_upload_id and not answer._start_withdrawn())) and not with_colleague and not live" class="cs-controls" data-start-source="">
                 <t t-set="unchecked" t-value="answer._start_unchecked()"/>
                 <t t-set="people_file" t-value="answer.fill_upload_id.kind == 'people'"/>
                 <t t-set="removed" t-value="answer._start_withdrawn()"/>
-                <span t-if="removed" data-start-warning="" class="pbgs-hint pbgs-hint--warn" t-out="answer._start_warning_text()"/>
+                <span t-if="answer.fill_warning" data-start-warning="" class="pbgs-hint pbgs-hint--warn" t-out="answer._start_warning_text()"/>
                 <span t-elif="unchecked" data-start-pending="">
                   <t t-if="people_file">From your People file · not checked yet</t>
                   <t t-else="">From your Calendar file · not checked yet</t>
                 </span>
-                <span t-if="not removed" data-start-checked="" t-att-hidden="unchecked">
+                <span t-if="not removed and not answer.fill_warning" data-start-checked="" t-att-hidden="unchecked">
                   <t t-if="answer._start_created() and not answer.sheet_revision">From your People file · set when you confirmed the file</t>
                   <t t-elif="people_file">From your People file · checked</t>
                   <t t-else="">From your Calendar file · checked</t>
@@ -230,11 +279,30 @@
               </details>
               <ul t-if="files"><li t-foreach="files" t-as="file" t-out="file.name"/></ul>
             </section>
+            <p role="status" tabindex="-1" class="pbgs-hint cs-sentence" data-usual-result="" hidden="hidden"/>
+            <div t-if="not route_table and not with_colleague and answer.usual_kept and not editing_answer" data-usual-kept="">
+              <small>You kept the usual choice</small>
+              <div t-if="not pack" t-out="answer._kept_message()"/>
+              <p t-if="not pack and answer._kept_sentence()" class="cs-sentence" t-out="answer._kept_sentence()"/>
+            </div>
+            <button t-if="not route_table and current.band == 'usual' and not live and not locked" type="button"
+                    class="cs-link" data-usual-restore="" t-att-hidden="not restore_usual" t-att-data-area="current.area_id.id"
+                    t-att-data-token="restore_usual and restore_usual['token']">Use the usual choice instead</button>
+            <section t-if="usual" class="pbgs-card pbgs-pad pbgs-col cs-usual" t-att-data-usual-id="current.id"
+                     t-att-data-area="current.area_id.id" t-att-data-token="usual['token']">
+              <h2>Usual choice</h2>
+              <p class="cs-sentence" t-out="usual['text']"/>
+              <small t-if="usual['neutral']">This may differ from what is set now.</small>
+              <div class="cs-controls">
+                <button type="button" class="pbgs-btn pbgs-btn--pri" data-usual-keep="">Keep the usual choice</button>
+                <button type="button" class="cs-link" data-usual-edit="">Choose something else</button>
+              </div>
+            </section>
             <div role="alert" aria-live="assertive" tabindex="-1" data-error="" hidden="hidden"><span data-error-message=""/><button data-retry="" class="pbgs-btn">Try again</button></div>
             <p class="pbgs-sub" data-network-message="" hidden="hidden">We could not save this answer. Check your connection and try again.</p>
             <div t-if="live" hidden="hidden"/><div t-elif="not route_table and answer.state == 'skipped'" class="pbgs-card pbgs-pad"><b>Marked as not relevant</b><p>No settings are made for this topic. Your Payobook contact can see it was skipped.</p><button class="cs-link" data-action="restore" t-att-disabled="locked">Put it back</button></div>
             <t t-elif="pack_view">
-              <section class="pbgs-card pbgs-pad pbgs-col cs-pack" t-att-data-pack-view="pack_view" t-att-data-pack-name="pack">
+              <section class="pbgs-card pbgs-pad pbgs-col cs-pack" t-att-hidden="bool(usual)" t-att-data-pack-view="pack_view" t-att-data-pack-name="pack">
                 <div data-pack-content=""/>
                 <div t-if="not route_table and clarification" class="cs-copy"><b>Your note</b><p t-out="clarification"/></div>
                 <section data-pack-suggestions="" class="pbgs-card pbgs-pad pbgs-col" hidden="hidden"/>
@@ -269,7 +337,7 @@
                 <div hidden="hidden" data-pack-labels="" t-att-data-labels="pack_labels_json"/>
               </section>
             </t>
-            <fieldset t-elif="not pack" t-att-disabled="locked" class="cs-answer-editor"
+            <fieldset t-elif="not pack" t-att-disabled="locked" class="cs-answer-editor" t-att-hidden="bool(usual)"
                       t-att-data-shape="current.shape" t-att-data-editor="current.editor or ''">
               <section t-if="current.bank_key == 'PE-01'" class="pbgs-card pbgs-pad pbgs-col">
                 <b>Start from your employee list</b>
@@ -367,6 +435,12 @@
                 <button class="cs-link" type="button" data-pass-cancel="">Cancel</button>
               </div>
             </fieldset>
+            <div data-client-application="">
+              <t t-if="route_table">
+                <t t-foreach="route_cards" t-as="card"><t t-call="pb_client_setup.client_application"/></t>
+              </t>
+              <t t-else="" t-call="pb_client_setup.client_application"/>
+            </div>
             <section t-if="not live and not locked and not with_colleague and answer.state != 'skipped' and found and not pack_readonly"
                      class="pbgs-col cs-guide" id="cs-found">
                 <article t-foreach="found" t-as="item" class="pbgs-card pbgs-pad pbgs-col"

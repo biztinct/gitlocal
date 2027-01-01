@@ -195,6 +195,7 @@ class OptionalValues(LocalValues):
 
 class CompanyDetails(OptionalValues):
     name = 'company_details'
+    sensitivity = 'everyday'
     model = 'pb.company.profile'
     action = 'pb_settings.action_pb_company_profile'
     ref = 'company'
@@ -268,6 +269,9 @@ class CompanyDetails(OptionalValues):
         if self.env.user.company_id != company:
             return _('Ask an administrator whose main company is this one to update its details.')
         return super().review_access(company)
+
+    def client_safe_reason(self, reason):
+        return reason == _('Ask your Payobook team to set the country.')
 
     def blocked(self, company, payload=None):
         reason = super().blocked(company, payload)
@@ -428,6 +432,7 @@ class CompanyDetails(OptionalValues):
 
 class JoinerNote(OptionalValues):
     name = 'joiner_note'
+    sensitivity = 'everyday'
     model = 'pb.joining.board'
     action = 'pb_people_hub.action_pb_people_hub'
     ref = 'joining'
@@ -482,6 +487,8 @@ class JoinerNote(OptionalValues):
 
 class SiteBrand(LocalValues):
     name = 'site_brand'
+    sensitivity = 'team'
+    shared = True
     model = 'res.config.settings'
     ref = 'branding'
     fields = ('name', 'colour')

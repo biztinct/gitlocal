@@ -19,15 +19,18 @@ FREE_CURRENCY = {'loan', 'awards', 'recognition', 'training_claim', 'hiring_requ
 COMPANY_AMOUNTS = {'generic', 'expense', 'contract', 'fx', 'paychange', 'payreview', 'journal'}
 
 
-def _currencies(env, company, key):
+def _read(pack, key, load):
+    return pack._usual_read(key, load) if pack is not None else load()
+
+
+def _currencies(env, company, key, *, pack=None):
     own = company.currency_id
     scope = [('company_id', '=', company.id)]
     if key in SCHEME_AMOUNTS:
         if 'hr.formula.config' not in env:
             return own
-        schemes = env['hr.formula.config'].sudo().search([
-            ('company_id', 'in', [False, company.id]), ('state', '=', 'active')])
-        currencies = schemes.currency_id
+        currencies = _read(pack, ('scheme_currencies', company.id), lambda: env['hr.formula.config'].sudo().search([
+            ('company_id', 'in', [False, company.id]), ('state', '=', 'active')]).currency_id)
         # Traditional payroll without a scheme uses the company currency.
         if key in ('payrun', 'bankfile', 'release') and 'hr.payslip' in env:
             slips = env['hr.payslip'].sudo()
@@ -35,7 +38,7 @@ def _currencies(env, company, key):
                 domain = scope + [('formula_config_id', '=', False), ('state', 'not in', ['cancel', 'done'])]
                 if 'pb_formula_config_id' in env['hr.payslip.run']._fields:
                     domain.append(('payslip_run_id.pb_formula_config_id', '=', False))
-                if slips.search_count(domain, limit=1):
+                if _read(pack, ('traditional_slips', company.id), lambda: slips.search_count(domain, limit=1)):
                     currencies |= own
         return currencies or own
     if key == 'scaleraise' and 'pb.pay.scale' in env:
@@ -45,11 +48,13 @@ def _currencies(env, company, key):
     if key == 'newhire' and 'pb.new.hire' in env:
         # A hire may have no scheme. The studio prices the wage by country.
         studio = env['pb.new.hire'].sudo().with_company(company)
-        codes = {studio._currency_for(code)['name'] for code, label in studio._countries()}
+        currencies = studio._currencies()
+        codes = {(currencies.get(code or '') or studio._company_currency())['name']
+                 for code, label in studio._countries()}
         return own | env['res.currency'].sudo().with_context(active_test=False).search([('name', 'in', list(codes))])
     if key in ('trip', 'tripadvance') and 'pb.trip.policy' in env:
         # Policies are global. A trip without one defaults to its company.
-        return own | env['pb.trip.policy'].sudo().search([]).currency_id
+        return own | _read(pack, 'trip_currencies', lambda: env['pb.trip.policy'].sudo().search([]).currency_id)
     if key == 'training_request' and 'pb.training.outside.course' in env:
         return own | env['pb.training.outside.course'].sudo().search(scope).currency_id
     if key == 'hiring_offer' and 'pb.hiring.country.rule' in env:
@@ -75,19 +80,24 @@ def _currencies(env, company, key):
         return companies.currency_id
     if key in FREE_CURRENCY:
         # A requisition can fall back to its original amount without a quote.
-        return own | env['res.currency'].sudo().search([])
+        return own | _read(pack, 'free_currencies', lambda: env['res.currency'].sudo().search([]))
     if key in COMPANY_AMOUNTS:
         return own
     return env['res.currency'].browse()
 
 
-def money_unit(env, company, process_key):
-    currencies = _currencies(env, company, process_key)
+def money_unit(env, company, process_key, *, pack=None):
+    return _read(pack, ('money_unit', company.id, process_key),
+                 lambda: _money_unit(env, company, process_key, pack))
+
+
+def _money_unit(env, company, process_key, pack):
+    currencies = _currencies(env, company, process_key, pack=pack)
     if len(currencies) != 1:
         return False
     # Company-specific records can still carry a different currency after
     # set-up changes. Do not silently relabel those amounts.
-    process = env['biz.approval.process']._by_key(process_key)
+    process = pack.process if pack is not None else env['biz.approval.process']._by_key(process_key)
     model = process.model_name
     # A bank file and release can carry the company's label on an
     # unconverted scheme sum. Inspect the source, never that label.

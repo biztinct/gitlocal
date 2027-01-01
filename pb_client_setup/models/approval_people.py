@@ -160,6 +160,7 @@ class ApprovalPeople(Pack):
 
 class ApprovalHolders(ApprovalPeople):
     name = 'approval_holders'
+    sensitivity = 'approvals'
 
     def no_change(self, payload):
         # An explicit submission of the all-keep table. An absent answer
@@ -517,6 +518,7 @@ class ApprovalHolders(ApprovalPeople):
 
 class ApprovalCover(ApprovalPeople):
     name = 'approval_cover'
+    sensitivity = 'approvals'
 
     def save_access(self, company, payload, undo=False):
         reason = super().save_access(company, payload, undo)

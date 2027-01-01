@@ -5,6 +5,7 @@ from odoo.exceptions import UserError
 
 from ..released import value_key
 from .plan import START_FILL
+from .start_changes import optional_step
 from .start_files import normal, problem
 from .time_packs import _row_error
 
@@ -20,7 +21,16 @@ def _team(row):
     return normal(row.get('parent')), normal(row['department'])
 
 
-def _late_rows(preview):
+def _late_rows(preview, restoring):
+    # On Undo a missing child must never widen a rule to its former parent.
+    # Use the people in the original rows if the old tree no longer fits.
+    by_name = restoring and (
+        any(token not in preview.records['department'] or ('department', token) in preview.ambiguous
+            for token in preview.order)
+        or any(row['staff'] not in preview.matches
+               or preview.matches[row['staff']].department_id != preview.records['department'].get(_team(row))
+               for row in preview.rows))
+
     # A department includes its descendants. Missing staff and blank groups
     # rule out a department-wide answer, including for a parent department.
     groups, members = defaultdict(set), defaultdict(list)
@@ -41,7 +51,7 @@ def _late_rows(preview):
             members[dept.id].append(row)
             dept = dept.parent_id
     buckets, covered = {}, set()
-    for token in preview.order:
+    for token in ([] if by_name else preview.order):
         dept = preview.records['department'].get(token)
         if not dept or len(groups[dept.id]) != 1 or None in groups[dept.id]:
             continue
@@ -91,7 +101,7 @@ def centre_problems(plan, preview):
     return errors
 
 
-def _inputs(upload, preview, confirming):
+def _inputs(upload, preview, confirming, restoring):
     """Keep the workbook row beside each proposed answer row until cleaning succeeds."""
     inputs = defaultdict(list)
 
@@ -123,7 +133,7 @@ def _inputs(upload, preview, confirming):
                 contracts.add(normal(row['contract']))
                 add('PE-17', row, **{'0': row['contract'], '1': '', '2': '', '3': ''})
         if any(r.get('group') for r in rows):
-            inputs['WF-08'] = _late_rows(preview)
+            inputs['WF-08'] = _late_rows(preview, restoring)
     if confirming:
         codes = {r['country'].upper() for r in rows if r.get('country')}
         countries = {c.code: c.name for c in upload.env['res.country'].search([('code', 'in', list(codes))])}
@@ -170,7 +180,7 @@ def _inputs(upload, preview, confirming):
             if row.get('clock'):
                 add('OP-15', row, **{'0': row['clock'], '1': row['staff']})
         for key in missing:
-            inputs.pop(key, None)
+            inputs[key] = []  # Distinguish an unresolved answer from an absent column.
         add('PE-06', rows[0])
     return inputs
 
@@ -184,9 +194,11 @@ def _remove_copy(answer):
         copies.unlink()
 
 
-def withdraw_answers(plan, upload):
+def withdraw_answers(plan, upload, *, unchecked_only=False):
     for answer in plan.env['pb.cs.answer'].search([
             ('plan_id', '=', plan.id), ('fill_upload_id', '=', upload.id)]):
+        if unchecked_only and not answer._start_unchecked():
+            continue
         if answer._start_unchanged():
             _remove_copy(answer)
             answer.unlink()
@@ -241,6 +253,20 @@ def _problem(question, rows, error):
     return problem(line, question.name, message)
 
 
+# A problem invalidates only answers built from that detail. The original
+# file itself remains available. Late groups can fall back to named people.
+_RESTORE_COLUMNS = {
+    'PE-01': ('department', 'parent'),
+    'PE-02': ('workplace',),
+    'PE-03': ('job', 'level'),
+    'PE-04': ('department', 'parent', 'code', 'centre'),
+    'PE-05': ('staff', 'name', 'manager', 'country', 'department'),
+    'PE-17': ('contract',),
+    'OP-15': ('staff', 'clock'),
+    'WF-08': ('staff', 'name', 'group'),
+}
+
+
 def fill_answers(plan, person, upload, preview=None, *, confirming=False, restoring=False, refreshing=False):
     """Caller has resolved the actor, checked live status and locked this plan."""
     if upload.state != ('confirmed' if restoring else 'read') or upload.kind not in ('people', 'calendar') or upload.plan_id != plan:
@@ -248,8 +274,20 @@ def fill_answers(plan, person, upload, preview=None, *, confirming=False, restor
     keys = set(START_FILL[upload.kind])
     if confirming:
         keys.update(START_FILL['confirmed'])
-    inputs = _inputs(upload, preview, confirming)
-    questions = plan._assigned_questions(person).filtered(lambda q: q.bank_key in keys or q.bank_key in inputs)
+    inputs = _inputs(upload, preview, confirming, restoring)
+    skipped = []
+    if restoring:
+        bad = {p['column'] for p in preview.problems}
+        for key, columns in _RESTORE_COLUMNS.items():
+            if key in inputs and any(preview.labels[col] in bad for col in columns):
+                inputs[key] = []
+    if restoring or refreshing:
+        # Undo covers the whole file, including topics hidden since upload.
+        questions = plan.env['pb.cs.question'].search([
+            ('bank_key', 'in', list(keys.union(inputs))), ('retired_into', '=', False),
+            ('hidden_from_client', '=', False)])
+    else:
+        questions = plan._assigned_questions(person).filtered(lambda q: q.bank_key in keys or q.bank_key in inputs)
     answers = plan.env['pb.cs.answer']
     saved = {a.question_id.id: a for a in answers.search([
         ('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])}
@@ -257,6 +295,17 @@ def fill_answers(plan, person, upload, preview=None, *, confirming=False, restor
     for question in questions:
         key = question.bank_key
         answer = saved.get(question.id)
+        if refreshing and answer:
+            if answer.fill_upload_id != upload:
+                continue
+            if key == 'WF-08' and answer._start_unchecked() and not answer._start_unchanged():
+                # A note protects this revision from refill even when the
+                # workbook still reads cleanly. Never retain dead IDs silently.
+                ids = {dept for row in (answer.value or {}).get('rows', [])
+                       for dept in row.get('departments', [])}
+                if ids and ids - set(preview.existing['department'].ids):
+                    answer.fill_warning = True
+                continue
         if answer:
             if (restoring or key not in keys or answer.fill_upload_id.kind != upload.kind
                     or answer._start_withdrawn() or not answer._start_unchanged()):
@@ -264,6 +313,22 @@ def fill_answers(plan, person, upload, preview=None, *, confirming=False, restor
             if not answer._start_unchecked() and not (confirming and answer._start_created()):
                 continue
         rows = inputs.get(key)
+        if restoring:
+            if key in inputs:
+                # One invalid answer or missing attachment must not cancel
+                # the others. The original file stays untouched.
+                restored = False
+                with optional_step(plan.env, upload.id, 'restore answer %s' % question.id):
+                    try:
+                        value = _clean(question, rows, notices) if rows else None
+                    except UserError:
+                        value = None
+                    if value is not None:
+                        _store_fill(plan, upload, question, None, value, upload.confirmed_by.id)
+                        restored = True
+                if not restored:
+                    skipped.append(question.id)
+            continue
         value = None
         if rows:
             try:
@@ -278,8 +343,6 @@ def fill_answers(plan, person, upload, preview=None, *, confirming=False, restor
                 if key in ('PE-03', 'PE-04') and confirming:
                     # Client cells passed their row cleaners at reading.
                     notices.add('job' if key == 'PE-03' else 'centre')
-                elif restoring:
-                    continue
                 elif key == 'WF-08':
                     notices.add('long')
                 else:
@@ -294,9 +357,7 @@ def fill_answers(plan, person, upload, preview=None, *, confirming=False, restor
         return
     if not restoring and (notices or upload.summary.get('fill_notices')):
         upload.write({'summary': dict(upload.summary, fill_notices=sorted(notices))})
-    author = upload.confirmed_by.id if restoring else plan.env.uid
-    if refreshing:
-        author = upload.uploaded_by.id
+    author = upload.uploaded_by.id if refreshing else plan.env.uid
     for question, answer, value in ready:
         if value is None:
             if answer:
@@ -305,23 +366,28 @@ def fill_answers(plan, person, upload, preview=None, *, confirming=False, restor
             continue
         if answer and answer.fill_upload_id == upload and answer.value == value:
             continue
-        revision = answer.revision + 1 if answer else 1
-        key = value_key(value)
-        checked = question.bank_key in START_FILL['confirmed'] and question.bank_key != 'PE-05'
-        values = dict(state='answered', value=value, revision=revision, answered_by=author,
-                      fill_upload_id=upload.id, fill_revision=revision, current_value_key=key, fill_value_key=key,
-                      sheet_revision=0 if checked else revision, sheet_filename=upload.name)
-        if answer:
-            _remove_copy(answer)
-            answer.write(values)
-        else:
-            answer = answers.create(dict(values, plan_id=plan.id, question_id=question.id))
-        if question.bank_key == 'PE-06':
-            # Answer downloads require a private attachment owned by the answer itself.
-            original = upload._attachment()
-            file = plan.env['ir.attachment'].create(dict(name=upload.name, raw=original.raw,
-                mimetype=original.mimetype, company_id=plan.company_id.id, public=False,
-                res_model=answer._name, res_id=answer.id))
-            plan.env['pb.cs.answer.file'].create(dict(answer_id=answer.id, attachment_id=file.id,
-                name=file.name, added_by=author, added_revision=revision))
-            answer.fill_files = answer._start_files()
+        _store_fill(plan, upload, question, answer, value, author)
+    return skipped
+
+
+def _store_fill(plan, upload, question, answer, value, author):
+    revision = answer.revision + 1 if answer else 1
+    key = value_key(value)
+    checked = question.bank_key in START_FILL['confirmed'] and question.bank_key != 'PE-05'
+    values = dict(state='answered', value=value, revision=revision, answered_by=author,
+                  fill_upload_id=upload.id, fill_revision=revision, current_value_key=key, fill_value_key=key,
+                  sheet_revision=0 if checked else revision, sheet_filename=upload.name)
+    if answer:
+        _remove_copy(answer)
+        answer.write(values)
+    else:
+        answer = plan.env['pb.cs.answer'].create(dict(values, plan_id=plan.id, question_id=question.id))
+    if question.bank_key == 'PE-06':
+        # Answer downloads require a private attachment owned by the answer itself.
+        original = upload._attachment()
+        file = plan.env['ir.attachment'].create(dict(name=upload.name, raw=original.raw,
+            mimetype=original.mimetype, company_id=plan.company_id.id, public=False,
+            res_model=answer._name, res_id=answer.id))
+        plan.env['pb.cs.answer.file'].create(dict(answer_id=answer.id, attachment_id=file.id,
+            name=file.name, added_by=author, added_revision=revision))
+        answer.fill_files = answer._start_files()

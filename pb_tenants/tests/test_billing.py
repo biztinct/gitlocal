@@ -43,7 +43,7 @@ class BillingCase(TransactionCase):
         self.env['pb.tenant.invoice'].sudo().search([]).unlink()
         self.vnd = self.env.ref('base.VND')
         self.plan = self.env['pb.plan'].sudo().create({
-            'name': 'Test Growth', 'code': 'test_growth',
+            'name': 'Test Professional', 'code': 'test_growth',
             'pricing': 'per_employee', 'price': 30000.0,
             'currency_id': self.vnd.id, 'employee_limit': 50,
             'vat_pct': 0.0, 'trial_days': 14,
@@ -135,7 +135,7 @@ class TestRaising(BillingCase):
         self.assertEqual(inv.number, 'PB-2026-08-0001')
         self.assertEqual(inv.total, 600000.0)
         self.assertEqual(len(inv.line_ids), 1)
-        self.assertEqual(inv.plan_name, 'Test Growth',
+        self.assertEqual(inv.plan_name, 'Test Professional',
                          "The plan is snapshotted, not linked.")
         self.assertEqual(inv.due_date, inv.issued_at + timedelta(days=14))
 
@@ -412,3 +412,43 @@ class TestStandingActions(BillingCase):
             self.skipTest("no PDF printer on this machine")
         base64.b64decode(inv.pdf)
         self.assertTrue(inv.pdf_name.endswith('.pdf'))
+
+
+@tagged('post_install', '-at_install')
+class TestCommercialPlanNames(TransactionCase):
+    def test_rename_only_untouched_names_in_the_current_database(self):
+        import json
+        import runpy
+        from pathlib import Path
+
+        migrate = runpy.run_path(str(Path(__file__).resolve().parents[1] /
+            'migrations/19.0.2.5.7/post-migrate.py'))['migrate']
+        starter = self.env.ref('pb_tenants.plan_starter')
+        growth = self.env.ref('pb_tenants.plan_growth')
+        other = self.env.ref('pb_tenants.plan_enterprise')
+        cr = self.env.cr
+        self.env.flush_all()
+
+        def seed(record, **names):
+            cr.execute('UPDATE pb_plan SET name = %s::jsonb WHERE id = %s', (json.dumps(names), record.id))
+
+        def read(record):
+            cr.execute('SELECT name, to_jsonb(p) - \'name\' FROM pb_plan p WHERE id = %s', (record.id,))
+            return cr.fetchone()
+
+        seed(starter, en_US='Starter', vi_VN='Starter', id_ID='Khusus', fr_FR='Starter')
+        seed(growth, en_US='Growth ', vi_VN='Growth', id_ID='Growth')
+        seed(other, en_US='Starter')
+        original = [read(p) for p in (starter, growth, other)]
+        migrate(cr, '19.0.2.5.6')
+        self.assertEqual(read(starter), (dict(en_US='Essential', vi_VN='Essential',
+                                              id_ID='Khusus', fr_FR='Starter'), original[0][1]))
+        self.assertEqual(read(growth), original[1])
+        self.assertEqual(read(other), original[2])
+        seed(growth, en_US='Growth', id_ID='Growth')
+        seed(starter, en_US='Custom', vi_VN='Starter')
+        migrate(cr, '19.0.2.5.6')
+        self.assertEqual(read(starter)[0], dict(en_US='Custom', vi_VN='Starter'))
+        self.assertEqual(read(growth), (dict(en_US='Professional', id_ID='Professional'), original[1][1]))
+        migrate(cr, '19.0.2.5.6')
+        self.assertEqual(cr.rowcount, 0)

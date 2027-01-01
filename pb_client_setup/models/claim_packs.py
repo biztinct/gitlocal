@@ -185,6 +185,8 @@ class ClaimChoice(ExpenseLink, LocalAnswer, CompanyValues):
 
 class ClaimOverLimit(ClaimChoice):
     name = 'claim_over_limit'
+    sensitivity = 'pay'
+    usual = 'current'
     field = 'allow_over'
 
     def confirmation(self, payload, company):
@@ -195,6 +197,8 @@ class ClaimOverLimit(ClaimChoice):
 
 class ClaimPayment(ClaimChoice):
     name = 'claim_payment'
+    sensitivity = 'pay'
+    usual = 'current'
     field = 'paid_by'
 
     def later(self, company):
@@ -336,6 +340,8 @@ class ExpenseRows(ExpenseLink, PeopleTable):
 
 class TripCostTypes(ExpenseRows):
     name = 'trip_cost_types'
+    sensitivity = 'everyday'
+    shared = True
     model = 'pb.trip.expense.category'
     ref = 'pb_business_trip.action_pb_trip_expense_category'
     columns = ('name',)
@@ -536,6 +542,7 @@ class TripCostTypes(ExpenseRows):
 
 class ClaimYearLimits(ExpenseRows):
     name = 'claim_year_limits'
+    sensitivity = 'pay'
     model = 'pb.expense.allowance'
     ref = 'pb_expense_allowance.action_pb_expense_allowance'
     columns = ('kind', 'name', 'year', 'currency', 'amount')

@@ -3106,7 +3106,7 @@
             <div class="tnx-planfield wide">
               <label class="pbim-label">Name</label>
               <input class="pbim-input" t-model="state.bill.planEdit.name"
-                     placeholder="Growth"/>
+                     placeholder="Professional"/>
             </div>
             <div class="tnx-planfield wide">
               <label class="pbim-label">One sentence: who it is for</label>

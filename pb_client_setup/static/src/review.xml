@@ -68,7 +68,7 @@
             <div t-foreach="packDrafts" t-as="row" t-key="row.id" class="cs-draft-item">
               <div class="cs-draft-row">
                 <input t-if="!readOnly and canSelect(row)" t-att-disabled="state.busy" type="checkbox" t-att-checked="state.checked.includes(row.id)" t-on-change="ev => this.toggle(row.id, ev.target.checked)" t-att-aria-label="row.question_name"/>
-                <div><b t-esc="row.question_name"/><p t-if="state.selected !== row.id || !row.change_notes?.length" class="cs-sentence" t-esc="row.short_summary || row.summary || row.text"/>
+                <div><b t-esc="row.question_name"/><small t-if="row.usual_kept"><t t-if="row.usual_by_client">The client kept the usual choice</t><t t-else="">The usual choice was kept.</t></small><p t-if="state.selected !== row.id || !row.change_notes?.length" class="cs-sentence" t-esc="row.short_summary || row.summary || row.text"/>
                   <small t-if="row.needs_confirmation" t-esc="row.source"/>
                   <p t-if="row.month_notice and state.selected !== row.id and !row.undone" class="pbgs-hint pbgs-hint--warn" t-esc="row.month_notice"/>
                   <p t-if="row.undone and !row.blocked and !row.batch_reason" class="pbgs-hint" t-esc="row.undone"/>
@@ -80,13 +80,18 @@
               <t t-if="state.selected === row.id" t-call="pb_client_setup.PackCheck"/>
             </div>
           </section>
-          <div class="pbgs-card cs-table">
+          <div class="cs-controls">
+            <button class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="state.clientOnly ? 'true' : 'false'"
+                    t-on-click="toggleClientFilter">Applied by the client</button>
+          </div>
+          <div class="pbgs-card cs-table cs-settings-table">
             <table><thead><tr><th>Setting</th><th>What we understood</th><th>Open it</th><th>Status</th></tr></thead>
               <tbody>
-                <tr t-if="!settings.length"><td colspan="4">No settings to update yet. Answers will appear here.</td></tr>
+                <tr t-if="!settings.length and state.clientOnly"><td colspan="4">No settings applied by the client yet.</td></tr>
+                <tr t-elif="!settings.length"><td colspan="4">No settings to update yet. Answers will appear here.</td></tr>
                 <t t-foreach="settings.slice(0, state.count)" t-as="row" t-key="row.id">
                   <tr>
-                    <td><label t-if="row.kind === 'set' and !readOnly and !row.read_only and !row.individual_only"><input type="checkbox" t-att-disabled="state.busy" t-att-checked="state.checked.includes(row.id)" t-on-change="ev => this.toggle(row.id, ev.target.checked)" t-att-aria-label="row.name"/> </label><b t-esc="row.name"/><small t-esc="row.area"/></td>
+                    <td><label t-if="row.kind === 'set' and !readOnly and !row.read_only and !row.individual_only"><input type="checkbox" t-att-disabled="state.busy" t-att-checked="state.checked.includes(row.id)" t-on-change="ev => this.toggle(row.id, ev.target.checked)" t-att-aria-label="row.name"/> </label><b t-esc="row.name"/><small t-esc="row.area"/><small t-if="row.client_application" t-esc="row.client_application"/><small t-if="row.usual_kept"><t t-if="row.usual_by_client">The client kept the usual choice</t><t t-else="">The usual choice was kept.</t></small></td>
                     <td>
                       <span t-if="row.short_summary and row.pack and row.kind === 'updated'" class="cs-sentence" t-esc="row.short_summary"/>
                       <t t-elif="row.pack and row.kind === 'updated' and row.current_text !== undefined">
@@ -107,7 +112,7 @@
                       <span t-elif="row.pack !== 'site_brand'" t-esc="row.link.label"/></td>
                     <td>
                       <span t-if="row.kind === 'start_pack'" class="pbgs-chip pbgs-chip--ok" t-esc="row.blocked"/>
-                      <span t-elif="row.pack and row.already and !row.needs_confirmation" class="pbgs-chip pbgs-chip--ok">Already set this way</span>
+                      <span t-elif="(row.pack or row.usual_kept) and row.already and !row.needs_confirmation" class="pbgs-chip pbgs-chip--ok">Already set this way</span>
                       <span t-elif="row.kept_notice" class="pbgs-chip" t-esc="row.blocked"/>
                       <span t-elif="row.blocked and row.pack !== 'site_brand'" class="pbgs-chip pbgs-chip--warn" t-esc="row.blocked"/>
                       <t t-elif="row.save_failed"><span class="pbgs-chip pbgs-chip--warn">Could not save</span><p class="cs-sentence" t-esc="row.issue"/></t>
@@ -183,7 +188,7 @@
                 <tr t-if="!rows('todo').length"><td colspan="4">Nothing yet. Requirements with no matching setting are listed here.</td></tr>
                 <tr t-foreach="rows('todo').slice(0, state.todos)" t-as="row" t-key="row.id">
                   <td class="pbgs-num" t-esc="row.number || row.id"/>
-                  <td><b t-if="row.name !== row.text" t-esc="row.name"/><span class="cs-sentence" t-esc="row.text"/><small t-if="row.individual_only" t-esc="row.source"/><small t-else="">From: <t t-esc="row.source"/></small></td>
+                  <td><small t-if="row.usual_kept"><t t-if="row.usual_by_client">The client kept the usual choice</t><t t-else="">The usual choice was kept.</t></small><b t-if="row.name !== row.text" t-esc="row.name"/><span class="cs-sentence" t-esc="row.text"/><small t-if="row.individual_only" t-esc="row.source"/><small t-else="">From: <t t-esc="row.source"/></small></td>
                   <td t-esc="row.suggestion"/>
                   <td><select t-att-aria-label="row.name" t-att-disabled="locked" t-on-change="ev => this.load('todo', row.id, ev.target.value)">
                     <option value="new" t-att-selected="row.todo === 'new'">Not started</option>

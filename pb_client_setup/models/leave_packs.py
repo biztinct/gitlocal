@@ -195,6 +195,9 @@ class LeaveKindPack(LeavePack):
         return _('This kind follows a leave policy. It is changed in Leave policies.')
 
     def _kinds(self, company):
+        return self._usual_read('kinds', lambda: self._read_kinds(company))
+
+    def _read_kinds(self, company):
         service = self._service(company)
         service._require_read()
         return service._Kind().search(service._ls_kind_domain(company), order='name, id')
@@ -211,14 +214,21 @@ class LeaveKindPack(LeavePack):
         service = self._service(company)
         if not set(ids) <= allowed:
             raise UserError(_('Choose a kind of leave on this list.'))
+        if getattr(self, '_usual_cache', None) is not None:
+            details = self._usual_read('leave_details', lambda: self._usual_details(company))
+            return {key: details[key] for key in ids}
         return {key: service.get_kind(key) for key in ids}
 
     def _options(self, company, key):
         if self.model not in self.env:
             return {}
-        return {v['key']: v['label'] for v in self._service(company)._options()[key]}
+        options = self._usual_read('leave_options', lambda: self._service(company)._options())
+        return {v['key']: v['label'] for v in options[key]}
 
     def _columns(self, company):
+        return self._usual_read(('leave_columns', self.name), lambda: self._build_columns(company))
+
+    def _build_columns(self, company):
         raise NotImplementedError
 
     def _locks(self, info, changes):
@@ -242,10 +252,11 @@ class LeaveKindPack(LeavePack):
         columns = self._columns(company)
         rows = []
         if self.model in self.env:
-            service = self._service(company)
             peers = self._peer_companies(company)
-            for kind in self._kinds(company):
-                info = service.get_kind(kind.id)
+            kinds = self._kinds(company)
+            details = self._details(company, kinds.ids)
+            for kind in kinds:
+                info = details[kind.id]
                 row = self._row(info)
                 row['values'] = {k: info[k] for k in columns if k in info}
                 # These are presentation hints only. The save path independently
@@ -362,9 +373,67 @@ class LeaveKindPack(LeavePack):
     def _read_rows(self, raw):
         return self.clean(raw)
 
+    def _usual_details(self, company):
+        # Same company/read gate as get_kind. Do not fetch history, translations
+        # or allocations for every row of every table just to show a proposal.
+        service = self._service(company)
+        kinds = self._kinds(company)
+        # The owner checks a published policy once per scope. Shared kinds
+        # check all companies, company kinds check just their own company.
+        def policy(kind):
+            return bool(kind.pb_policy_category and self._usual_read(
+                ('leave_policy', kind.company_id.id), lambda: service._policy_bound(kind)))
+
+        used = {kind.id for kind, count in self.env['hr.leave'].sudo()._read_group(
+            [('holiday_status_id', 'in', kinds.ids)], ['holiday_status_id'], ['__count'])}
+        return {k.id: dict(
+            id=k.id, name=k.name, on=k.active, counted=bool(k.requires_allocation),
+            state=service._state(k)[0], pay_decided=service._pay_decided(k),
+            unit=k.request_unit or 'day', hr_only=bool(k.pb_ls_hr_only), document=bool(k.support_document),
+            backdate_ok=bool(k.pb_backdate_ok), backdate_alert=bool(k.pb_backdate_alert),
+            pay=k.pb_pay_treatment or 'unconfigured', funding=k.pb_pay_funding or 'unconfigured',
+            pay_pct=round((k.pb_paid_fraction or 0) * 100, 2),
+            employer_pct=round((k.pb_employer_paid_fraction or 0) * 100, 2),
+            earning=k.pb_ls_earning or 'none', days_per_year=k.pb_ls_days_per_year or 0,
+            waiting_months=k.pb_ls_waiting_months or 0, max_balance=k.pb_ls_max_balance or 0,
+            take_ahead=bool(k.pb_ls_take_ahead), expire_months=k.pb_ls_expire_months or 0,
+            earn_from=fields.Date.to_string(k.pb_ls_earn_from) if k.pb_ls_earn_from else '',
+            steps=[dict(years=s.after_years, days=s.extra_days) for s in k.pb_ls_step_ids],
+            locks=dict(policy=policy(k), used=k.id in used))
+            for k in kinds}
+
+    def usual_current(self, company):
+        rows = []
+        columns = self._columns(company)
+        shared = self._shared_ids(company)
+        for info in self._usual_read('leave_details', lambda: self._usual_details(company)).values():
+            if info['id'] in shared:
+                continue
+            fixed = self._locks(info, {})
+            if self.name == 'leave_pay' and info['pay'] == 'unconfigured':
+                continue
+            cells = {k: info[k] for k in columns if k not in fixed and info.get(k) != ''}
+            if not cells:
+                continue
+            try:
+                if self.name != 'leave_kinds':
+                    cells = self._normalize(info, {k: self._cell(v, columns[k]) for k, v in cells.items()})
+            except UserError:
+                continue
+            rows.append(dict(id=info['id'], **cells))
+        return dict(kinds=rows) if rows else None
+
+    def usual_preview(self, raw):
+        # Already projected and normalised from the owner's stored cells.
+        # _save_answer still runs the full clean, including owner checks.
+        return raw
+
     def _validate_setting(self, key, cells):
         service = self._service(self.env.company)
-        service._clean(cells, service._kind(key))
+        # The editor checks the same cells when building the controls,
+        # summary and example. Saving always uses a fresh pack.
+        self._usual_read(('leave_check', self.name, key, repr(cells)),
+                         lambda: service._clean(cells, service._kind(key)))
 
     def target_ids(self, company, payload):
         return [row['id'] for row in payload['kinds']]
@@ -399,9 +468,13 @@ class LeaveKindPack(LeavePack):
     def lines(self, payload, company):
         columns = self._columns(company)
         # As in leave approval, resolve only names in this company's list.
-        service = self._service(company)
-        domain = Domain.AND([service._ls_kind_domain(company), [('id', 'in', self.target_ids(company, payload))]])
-        names = {kind.id: kind.name for kind in service._Kind().search_fetch(domain, ['name'])}
+        if getattr(self, '_usual_cache', None) is not None:
+            # _kinds already applied the owning service's home-country filter.
+            names = self._usual_read('leave_names', lambda: {k.id: k.name for k in self._kinds(company)})
+        else:
+            service = self._service(company)
+            domain = Domain.AND([service._ls_kind_domain(company), [('id', 'in', self.target_ids(company, payload))]])
+            names = {kind.id: kind.name for kind in service._Kind().search_fetch(domain, ['name'])}
         lines = []
         for row in payload['kinds']:
             values = ['%s · %s' % (spec['label'], self._format(k, spec, row[k]))
@@ -574,8 +647,10 @@ class LeaveKindPack(LeavePack):
 
 class LeaveUnit(LeaveKindPack):
     name = 'leave_unit'
+    sensitivity = 'everyday'
+    usual = 'current'
 
-    def _columns(self, company):
+    def _build_columns(self, company):
         return dict(unit=dict(type='choice', label=_('Smallest amount'),
                               choices=self._options(company, 'units')))
 
@@ -612,15 +687,19 @@ class LeaveUnit(LeaveKindPack):
 
 class LeaveHR(LeaveKindPack):
     name = 'leave_hr_only'
+    sensitivity = 'access'
+    usual = 'current'
 
-    def _columns(self, company):
+    def _build_columns(self, company):
         return dict(hr_only=dict(type='yes_no', label=_('Only HR can enter this')))
 
 
 class LeaveDocument(LeaveKindPack):
     name = 'leave_document'
+    sensitivity = 'everyday'
+    usual = 'current'
 
-    def _columns(self, company):
+    def _build_columns(self, company):
         return dict(document=dict(type='yes_no', label=_('A document is needed')))
 
     def lines(self, payload, company):
@@ -629,8 +708,10 @@ class LeaveDocument(LeaveKindPack):
 
 class LeavePastDates(LeaveKindPack):
     name = 'leave_past_dates'
+    sensitivity = 'everyday'
+    usual = 'current'
 
-    def _columns(self, company):
+    def _build_columns(self, company):
         return dict(backdate_ok=dict(type='yes_no', label=_('Allow requests for past dates')),
                     backdate_alert=dict(type='yes_no', label=_('Tell HR'), requires={'backdate_ok': True}))
 
@@ -647,9 +728,11 @@ class LeavePastDates(LeaveKindPack):
 
 class LeaveLimits(LeaveKindPack):
     name = 'leave_limits'
+    sensitivity = 'everyday'
+    usual = 'current'
     needs_build = ('max_balance', 'take_ahead')
 
-    def _columns(self, company):
+    def _build_columns(self, company):
         return dict(max_balance=dict(type='number', label=_('Most days held'), min=0, zero=_('No limit')),
                     take_ahead=dict(type='yes_no', label=_('Take days in advance')))
 
@@ -667,9 +750,11 @@ class LeaveLimits(LeaveKindPack):
 
 class LeaveServiceSteps(LeaveKindPack):
     name = 'leave_service_steps'
+    sensitivity = 'everyday'
+    usual = 'current'
     needs_build = ('steps',)
 
-    def _columns(self, company):
+    def _build_columns(self, company):
         return dict(steps=dict(type='list', label=_('Extra days each year'), columns=[
             dict(key='years', label=_('After this many years'), type='number', integer=True, min=1, max=60),
             dict(key='days', label=_('Total extra days'), type='number', min=.01, max=60)]))
@@ -698,8 +783,10 @@ class LeaveServiceSteps(LeaveKindPack):
 
 class LeavePay(LeaveKindPack):
     name = 'leave_pay'
+    sensitivity = 'pay'
+    usual = 'current'
 
-    def _columns(self, company):
+    def _build_columns(self, company):
         def offered(key):
             return {k: label for k, label in self._options(company, key).items() if k != 'unconfigured'}
         return dict(pay=dict(type='choice', label=_('Pay during leave'), choices=offered('pay')),
@@ -821,9 +908,11 @@ class LeavePay(LeaveKindPack):
 
 class LeaveAllowance(LeaveKindPack):
     name = 'leave_allowance'
+    sensitivity = 'everyday'
+    usual = 'current'
     needs_build = ('days_per_year', 'earn_from', 'waiting_months', 'expire_months')
 
-    def _columns(self, company):
+    def _build_columns(self, company):
         return dict(earning=dict(type='choice', label=_('How days are given'),
                                  choices=self._options(company, 'earning')),
                     days_per_year=dict(type='number', label=_('Days each year'), min=0, max=366),
@@ -1000,6 +1089,8 @@ class LeaveAllowance(LeaveKindPack):
 
 class LeaveExtraChecks(LeavePack):
     name = 'leave_extra_checks'
+    sensitivity = 'approvals'
+    usual = 'current'
     fields = ('unpaid_on', 'payrun_on')
     ref = 'approvals'
 
@@ -1088,13 +1179,15 @@ class LeaveExtraChecks(LeavePack):
 
 class LeaveKinds(LeaveKindPack):
     name = 'leave_kinds'
+    sensitivity = 'everyday'
+    usual = 'current'
     later_group = None
 
     def later(self, company):
         # This question itself can create the first kind.
         return False
 
-    def _columns(self, company):
+    def _build_columns(self, company):
         return dict(name=dict(type='text', label=_('Kind of leave')),
                     on=dict(type='yes_no', label=_('Switched on')))
 
@@ -1112,15 +1205,19 @@ class LeaveKinds(LeaveKindPack):
         result['pay_question'] = self.env.ref('pb_client_setup.q_lv_13').id
         return result
 
-    def _resolve(self, company, payload):
+    def _kind_names(self, company):
         service = self._service(company)
-        kinds = self._kinds(company)
         by_name = {}
         # Include off-list names in the duplicate check, never in the choices.
         for kind in service._Kind().search(service._scope()):
             for name in set(service._names(kind).values()) | {kind.name}:
                 if name:
                     by_name.setdefault(name.strip().casefold(), set()).add(kind.id)
+        return by_name
+
+    def _resolve(self, company, payload):
+        kinds = self._kinds(company)
+        by_name = self._usual_read('leave_kind_names', lambda: self._kind_names(company))
         used, result = set(), []
         for row in _rows(payload):
             _keys(row, ('id', 'name', 'on'))
@@ -1151,9 +1248,9 @@ class LeaveKinds(LeaveKindPack):
         company = self.env.company
         rows = self._resolve(company, payload)
         self._require_unshared(company, [row['id'] for row in rows if row['id']])
-        service = self._service(company)
+        details = self._details(company, [row['id'] for row in rows if row['id']])
         for row in rows:
-            info = service.get_kind(row['id']) if row['id'] else None
+            info = details.get(row['id'])
             if info and info['locks']['policy']:
                 raise UserError(self._locks(info, {})['on'])
             if row['on'] and (not info or (info['state'] != 'on' and not info['pay_decided'])):
@@ -1165,13 +1262,14 @@ class LeaveKinds(LeaveKindPack):
     def current(self, company, payload=None):
         if payload is None:
             return dict(kinds=[dict(id=k.id, name=k.name, on=k.active) for k in self._kinds(company)])
-        service = self._service(company)
         result = []
         # New rows in a before snapshot have no switch value yet.
         rows = [dict(row, on=False) if row['on'] is None else row for row in payload['kinds']]
-        for row in self._resolve(company, dict(kinds=rows)):
+        resolved = self._resolve(company, dict(kinds=rows))
+        details = self._details(company, [row['id'] for row in resolved if row['id']])
+        for row in resolved:
             if row['id']:
-                info = service.get_kind(row['id'])
+                info = details[row['id']]
                 result.append(dict(id=info['id'], name=info['name'], on=info['state'] == 'on'))
             else:
                 result.append(dict(row, on=None))
@@ -1256,17 +1354,17 @@ class LeaveKinds(LeaveKindPack):
 
 class LeaveStarters(LeavePack):
     name = 'leave_starters'
+    sensitivity = 'everyday'
     fields = ('country', 'keys')
 
     def choices(self, company):
         if self.model not in self.env:
             return {}
-        service = self._service(company)
-        countries = sorted(service._countries(), key=lambda c: not c['home'])
+        countries = sorted(self._starter_countries(company), key=lambda c: not c['home'])
         result = {}
         for country in countries:
             code = country['code']
-            data = service.starter_list(code, company.id)
+            data = self._starter_rows(company, code)
             result[code] = dict(label=country['label'], home=country['home'], warning=data['warning'],
                                 rows=[dict(key=r['key'], name=r['name'], made=r['made']) for r in data['rows']])
         return result
@@ -1290,11 +1388,17 @@ class LeaveStarters(LeavePack):
             return self.previous_text(payload) or _('Please answer this question again.')
         return super().preview(payload)
 
+    def _starter_countries(self, company):
+        return self._usual_read(('leave_countries', company.id), self._service(company)._countries)
+
     def _list(self, company, country):
-        service = self._service(company)
-        if not isinstance(country, str) or country not in {c['code'] for c in service._countries()}:
+        if not isinstance(country, str) or country not in {c['code'] for c in self._starter_countries(company)}:
             raise UserError(_('Choose a country from the list.'))
-        return service.starter_list(country, company.id)
+        return self._starter_rows(company, country)
+
+    def _starter_rows(self, company, country):
+        return self._usual_read(('leave_starters', company.id, country),
+                                lambda: self._service(company).starter_list(country, company.id))
 
     def steps(self, payload):
         choices = self.choices(self.env.company)

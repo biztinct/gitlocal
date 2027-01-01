@@ -275,9 +275,11 @@ class StartPack(models.Model):
         eligible = {d['id'] for d in preview.summary['extra'] if d['removable']}
         pending.write(dict(values, revision=pending.revision + 1,
                            remove_ids=sorted(eligible.intersection(pending.remove_ids or []))))
-        # Rebuild unchecked groups from the surviving departments in the uploader's scope.
+        # Rebuild unchecked groups from the surviving departments even in topics now hidden.
         contact = self.contact_ids.filtered(lambda c: c.user_id == pending.uploaded_by)[:1]
         fill_answers(reader, contact, pending, preview, refreshing=True)
+        if pending.state == 'problems':
+            withdraw_answers(self, pending, unchecked_only=True)
 
     @api.model
     def start_pack_action(self, item, revision, action):
@@ -352,8 +354,9 @@ class StartPack(models.Model):
             with optional_step(plan.env, previous.id, 'restore earlier answers'):
                 reader = plan.with_context(lang=previous.read_lang or 'en_US')
                 preview = PeoplePlan(reader, previous.rows)
-                if not preview.problems:
-                    fill_answers(reader, False, previous, preview, confirming=True, restoring=True)
+                skipped = fill_answers(reader, False, previous, preview, confirming=True, restoring=True)
+                if skipped:
+                    upload.summary = dict(upload.summary or {}, unrestored=skipped)
         with optional_step(plan.env, upload.id, 'refresh the pending People file'):
             plan._refresh_pending_people()
         return True
@@ -371,7 +374,7 @@ class StartPack(models.Model):
             raise AccessError(self.env._('This file is not available.'))
         return upload._attachment()
 
-    def _removed_summary(self, created):
+    def _removed_summary(self, created, skipped=()):
         parts = []
         for model in self._start_counts():
             n = len(created.get(model, []))
@@ -389,8 +392,13 @@ class StartPack(models.Model):
                 parts.append(self.env._('1 cost centre') if n == 1 else self.env._('%(count)s cost centres', count=n))
             else:
                 parts.append(self.env._('1 workplace') if n == 1 else self.env._('%(count)s workplaces', count=n))
-        return (self.env._('Removed: %(items)s', items=', '.join(parts)) if parts else
-                self.env._('Confirmation undone. No new records to remove.'))
+        result = (self.env._('Removed: %(items)s', items=', '.join(parts)) if parts else
+                  self.env._('Confirmation undone. No new records to remove.'))
+        if skipped:
+            names = self.env['pb.cs.question'].browse(skipped).exists().mapped('name')
+            result += ' ' + self.env._('Could not restore answers for these questions: %(questions)s',
+                                       questions=' · '.join(names))
+        return result
 
     def _start_review(self, can_undo):
         can_undo = can_undo and not self._is_live()
@@ -404,7 +412,7 @@ class StartPack(models.Model):
                 status=u._start_status(),
                 by=u.confirmed_by.name or '', at=_when(self.env, u.confirmed_at),
                 removed_by=u.removed_by.name or '', removed_at=_when(self.env, u.removed_at),
-                result=self._removed_summary(u.created) if u.removed_by else '',
+                result=self._removed_summary(u.created, (u.summary or {}).get('unrestored')) if u.removed_by else '',
                 counts=' · '.join(counts), undo=can_undo and u == newest,
                 url='/client-setup/start/file?item=%s&company=%s' % (u.id, self.company_id.id)))
         for source in self.env['pb.cs.source'].search([('plan_id', '=', self.id), ('start_pack', '=', True)]):

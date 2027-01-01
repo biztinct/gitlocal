@@ -153,6 +153,7 @@ class PeopleTable(LocalAnswer, TimeAnswer, TimeChecks, Pack):
 
 class JobLevels(PeopleTable):
     name = 'job_levels'
+    sensitivity = 'everyday'
     columns = ('job', 'level')
 
     def _records(self, model, company, **kwargs):
@@ -361,6 +362,7 @@ class JobLevels(PeopleTable):
 
 class CostCentres(PeopleTable):
     name = 'cost_centres'
+    sensitivity = 'pay'
     columns = ('code', 'name', 'team')
 
     def later(self, company):
@@ -471,6 +473,8 @@ class CostCentres(PeopleTable):
 
 class PeopleScope(PeopleTable):
     name = 'people_scope'
+    shared = True  # Visibility is stored once per user across companies.
+    sensitivity = 'access'
     private_current = True
     model = 'pb.group.room'
     action = 'pb_group.action_pb_group'
@@ -610,6 +614,17 @@ class PeopleScope(PeopleTable):
         # A new limit can cover the same companies today. The scope itself
         # still changes and requires an acknowledgement.
         return affected or {company.id}
+
+    def _outside_plan_company(self, company, payload):
+        # Independent of the shared/private classification. Never widen the
+        # company context or build warnings about another company for a client.
+        for row in payload['rows']:
+            prior = self._lookup(company, row)
+            visible = self._visible_after(row, prior)
+            if (set(prior['entitled']) | set(prior['visible']) | visible
+                    | self._affected(company, row, prior, visible)) - {company.id}:
+                return True
+        return False
 
     def _permission_issue(self, company, person, affected):
         if not affected:

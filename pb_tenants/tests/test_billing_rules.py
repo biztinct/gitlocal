@@ -20,9 +20,9 @@ from odoo.addons.pb_tenants.models.billing_rules import (
 
 VND = {'rounding': 1.0, 'symbol': '₫'}
 
-PLAN_EMP = {'name': 'Starter', 'pricing': 'per_employee', 'price': 30000.0,
+PLAN_EMP = {'name': 'Essential', 'pricing': 'per_employee', 'price': 30000.0,
             'rounding': 1.0, 'vat_pct': 0.0}
-PLAN_SLIP = {'name': 'Growth', 'pricing': 'per_payslip', 'price': 25000.0,
+PLAN_SLIP = {'name': 'Professional', 'pricing': 'per_payslip', 'price': 25000.0,
              'rounding': 1.0}
 PLAN_TIER = {'name': 'Enterprise', 'pricing': 'flat_tier', 'rounding': 1.0,
              'tiers': [{'up_to': 200, 'price': 6000000.0},
@@ -270,7 +270,7 @@ class TestStandings(TransactionCase):
             self.assertNotIn('odoo', why.lower())
 
     def test_t5_03_what_a_paused_customer_is_told(self):
-        vals = access_payload('suspended', '', None, 'Growth', 50)
+        vals = access_payload('suspended', '', None, 'Professional', 50)
         self.assertEqual(vals['access'], 'suspended')
         self.assertIn('paused', vals['access_text'])
         self.assertNotIn('odoo', vals['access_text'].lower())
@@ -284,5 +284,5 @@ class TestStandings(TransactionCase):
                              "A reason only belongs on a door that is shut.")
 
     def test_t5_05_the_trial_date_travels_as_a_plain_day(self):
-        vals = access_payload('trial', '', date(2026, 9, 20), 'Starter', 50)
+        vals = access_payload('trial', '', date(2026, 9, 20), 'Essential', 50)
         self.assertEqual(vals['trial_ends'], '2026-09-20')

@@ -73,6 +73,23 @@ class TestTimePacks(TimePackCase, TransactionCase):
             legacy._save(payload)
         self.assertEqual(studio.rules()['state'], 'new')
 
+    def test_active_time_rules_are_read_once_per_page(self):
+        studio = self.week()
+        studio.save_rules({'clock': {'before': 2, 'after': 2},
+                           'rates': {'normal': 180, 'holiday': 350, 'night': 40}})
+        self.assertFalse(studio.confirm_rules()['problems'])
+        expected = {key: self.pack(key).current(self.company) for key in ('wf_09', 'wf_10', 'wf_11')}
+        self.assertTrue(all(expected.values()))
+        model = type(studio)
+        with patch.object(model, '_rules_payload', autospec=True, side_effect=model._rules_payload) as load:
+            for page in (1, 2):
+                cache = {}
+                for key, values in expected.items():
+                    pack = self.pack(key)
+                    pack._usual_cache = cache
+                    self.assertEqual(pack.usual_current(self.company), values)
+                self.assertEqual(load.call_count, page)
+
     def test_approved_requests_follow_only_the_actual_rate_row(self):
         studio = self.week()
         self.env['hr.overtime.config'].search([]).active = False
@@ -639,6 +656,15 @@ class TestTimePacks(TimePackCase, TransactionCase):
         self.assertEqual(night.current(self.company), dict(before, on=False))
         self.change(answer, 'undo')
         self.assertEqual(night.current(self.company), before)
+
+    def test_client_applies_workforce_menu(self):
+        from .common import application_client, application_offer, apply_offer
+        pack = self.pack('wf_30')
+        desired = not self.company.pb_workforce_workspace_enabled
+        client = application_client(self, 'everyday')
+        answer, card = application_offer(client, pack.question, dict(on=desired))
+        apply_offer(self, client, answer, card)
+        self.assertEqual(self.company.pb_workforce_workspace_enabled, desired)
 
     def test_workforce_menu(self):
         pack = self.pack('wf_30')

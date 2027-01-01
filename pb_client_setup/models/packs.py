@@ -92,8 +92,30 @@ class Pack(SettingAdapter):
     fields = ()
     later_group = None
     resolve_people = None
+    sensitivity = 'team'
+    shared = False
+    own_rights = False
     # A match alone can reveal a private setting, even without a comparison.
     private_current = False
+    usual = None
+
+    def _usual_read(self, key, read):
+        """Shared only by the short-lived packs for one plan render."""
+        cache = getattr(self, '_usual_cache', None)
+        if cache is None:
+            return read()
+        if key not in cache:
+            cache[key] = read()
+        return cache[key]
+
+    def usual_preview(self, raw):
+        return self.from_answer(self.clean(raw))
+
+    def usual_current(self, company):
+        return self.current(company)
+
+    def usual_values(self, company):
+        return None
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -106,6 +128,10 @@ class Pack(SettingAdapter):
 
     def screen(self, company):
         return self.link()
+
+    def client_safe_reason(self, reason):
+        # Administrator messages may name other companies, employees or records.
+        return False
 
     def blocked(self, company, payload=None):
         if self.model not in self.env:
@@ -144,7 +170,8 @@ class Pack(SettingAdapter):
     def _peer_companies(self, company):
         # Leave set-up's home-country filter is tenant-wide. Every active
         # company can use a shared kind, even before it has a path assignment.
-        return self.env['res.company'].sudo().with_context(active_test=True).search([('id', '!=', company.id)])
+        return self._usual_read(('peers', company.id), lambda: self.env['res.company'].sudo().with_context(
+            active_test=True).search([('id', '!=', company.id)]))
 
     def _has_access(self, records, *operations):
         try:
@@ -688,6 +715,7 @@ class SchemeCalendar(SchemeHistory, TimeChecks, Pack):
 
 class Payday(SchemeCalendar):
     name = 'payday'
+    sensitivity = 'pay'
     calendar_fields = {'rule': 'payday_rule', 'day': 'payday_day'}
     fields = tuple(calendar_fields)
     numbers = ('day',)
@@ -851,6 +879,7 @@ class WorkforcePack(Pack):
 
 class Shifts(WorkforcePack):
     name = step = 'shifts'
+    sensitivity = 'pay'
     fields = ('rows',)
     columns = ('name', 'start', 'end', 'break_minutes')
 
@@ -1278,6 +1307,7 @@ class RuleSetPack(TimeChecks, WorkforcePack):
 
 class Late(RuleSetPack):
     name = 'late'
+    sensitivity = 'pay'
     starts_rules = True
     fields = ('mode', 'groups')
 
@@ -1574,6 +1604,8 @@ class Late(RuleSetPack):
 
 class LeaveApproval(Pack):
     name = 'leave_approval'
+    sensitivity = 'approvals'
+    shared = True
     model = 'pb.leave.setup'
     action = 'pb_leave_setup.action_pb_leave_set_up'
     ref = 'approvals'

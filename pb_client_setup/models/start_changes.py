@@ -511,8 +511,14 @@ def undo_people(plan, log):
         lines = env['account.analytic.line'].search([('company_id', '=', plan.company_id.id),
             ('employee_id', 'in', people), ('global_leave_id', '!=', False)])
         if lines:
-            lines.write({'global_leave_id': False})
-            lines.unlink()
+            try:
+                lines.write({'global_leave_id': False})
+                lines.unlink()
+            except OperationalError:
+                raise
+            except Exception as exc:
+                raise StartError(env._(
+                    'Timesheet lines for public holidays could not be removed. Nothing was changed.')) from exc
     _check_references(env, created)
     for model, ids in came_with.items():
         env[model].browse(ids).exists().unlink()

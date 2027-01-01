@@ -1,7 +1,9 @@
 """Client route checks for the guided answers, including evidence and revisions."""
 import ast
 import json
+import logging
 import re
+from statistics import median
 from datetime import timedelta
 from pathlib import Path
 from secrets import token_urlsafe
@@ -10,6 +12,7 @@ from xml.etree import ElementTree
 
 import polib
 from lxml import html
+from psycopg2 import IntegrityError
 
 from odoo import Command, fields
 from odoo.modules.module import Manifest
@@ -32,7 +35,8 @@ class TestGuidedClient(HttpCase):
         cls.plan.area_ids.write({'enabled': True})
         cls.password = token_urlsafe(28)
         cls.user = cls.env['res.users'].with_context(no_reset_password=True).create({
-            'name': 'Fern Lake', 'login': 'guided-client@example.invalid', 'password': cls.password,
+            'name': 'Fern Lake', 'login': 'guided-client@example.invalid',
+            'email': 'guided-client@example.invalid', 'password': cls.password,
             'company_id': cls.plan.company_id.id, 'company_ids': [Command.set(cls.plan.company_id.ids)],
             'group_ids': [Command.set(cls.env.ref('pb_client_setup.group_cs_client').ids)]})
         cls.contact = cls.env['pb.cs.contact'].create({
@@ -65,6 +69,22 @@ class TestGuidedClient(HttpCase):
         self.edit_token = {key: view[key] for key in ('edit_id', 'edit_revision')}
         return view
 
+    def _measure_answers(self, counts):
+        from odoo.http import request
+        from ..controllers.answers import ClientAnswers
+        render = ClientAnswers._render_answers
+
+        def measure(controller, *args, **kwargs):
+            # Count the actual request and its lazy template on the same cursor.
+            request.env.invalidate_all()
+            before = request.env.cr.sql_log_count
+            response = render(controller, *args, **kwargs)
+            response.flatten()
+            counts.append(request.env.cr.sql_log_count - before)
+            return response
+
+        return patch.object(ClientAnswers, '_render_answers', measure)
+
     def test_every_assigned_pack_opens_over_http_for_both_readers(self):
         from ..models.packs import _PACKS
         start_pay_scheme(self.plan)
@@ -86,14 +106,20 @@ class TestGuidedClient(HttpCase):
         self.env['pb.cs.answer'].create([
             dict(plan_id=self.plan.id, question_id=qid, state='open', revision=1, answered_by=admin.id)
             for qid in deferred])
+        timings = []
         for user, secret in ((self.user, self.password), (admin, password)):
             self._sign_in_reader(user, secret)
             for live in (False, 'ready'):
                 self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', live)
+                # Compile shared templates before comparing individual pages.
+                self.assertEqual(self.url_open('/client-setup/answers?question=%s' % questions[0].id).status_code, 200)
                 for question in questions:
                     with self.subTest(role=user.login, live=live, question=question.bank_key):
-                        response = self.url_open('/client-setup/answers?question=%s' % question.id)
+                        counts = []
+                        with self._measure_answers(counts):
+                            response = self.url_open('/client-setup/answers?question=%s' % question.id)
                         self.assertEqual(response.status_code, 200)
+                        timings.append((counts[-1], question.bank_key, user.share, bool(live)))
                         doc = html.fromstring(response.content)
                         self.assertEqual(doc.xpath('string(//body/@data-reader)'), str(user.id))
                         self.assertEqual(doc.xpath('string(//body/@data-question)'), str(question.id))
@@ -105,6 +131,12 @@ class TestGuidedClient(HttpCase):
                                              short_name(question))
                         else:
                             self.assertEqual(doc.xpath('string(//main//h1)'), question.name)
+        self.assertTrue(timings)
+        highest = sorted(timings, reverse=True)[:10]
+        logging.getLogger(__name__).info(
+            'Answers GET median %s, highest (queries, question, contact, live) %s',
+            median(row[0] for row in timings), highest)
+        self.assertLess(highest[0][0], 225, highest)
 
     def test_supplier_note_has_one_warning_for_the_group(self):
         self._sign_in_reader(self.user, self.password)
@@ -440,6 +472,192 @@ class TestGuidedClient(HttpCase):
                  fill_source='people' if band == 'files' else False, shape='words',
                  example='An example.', detail='Tell us how this works.')
             for i, band in enumerate(bands, 1)])
+
+    def test_hidden_usual_result_takes_no_space(self):
+        self._sign_in_reader(self.user, self.password)
+        cookie = [item.value for item in self.opener.cookies if item.name == 'session_id'][-1]
+        question = self.env.ref('pb_client_setup.q_op_03')
+        self.browser_js('/client-setup/answers?question=%s' % question.id, """
+            const line = document.querySelector("main [data-usual-result]");
+            if (!document.querySelector("main [data-usual-keep]") || !line.hidden ||
+                getComputedStyle(line).display !== "none" || line.getClientRects().length) {
+                throw Error("An empty result still takes up space");
+            }
+            line.textContent = "Kept 1 usual choice.";
+            line.hidden = false;
+            if (!line.offsetHeight) throw Error("The result is missing");
+            console.log("test successful");
+        """, cookies={'session_id': cookie})
+
+    def test_usual_edit_keeps_the_list_until_save(self):
+        self.plan.mode = 'client'
+        area = self.env.ref('pb_client_setup.area_plat')
+        first, second = self._band_questions(area, ['usual', 'usual'])
+        (first | second).write(dict(usual_answer='Every Friday.'))
+        self._sign_in_reader(self.user, self.password)
+        url = '/client-setup/answers?question=%s' % first.id
+        doc = html.fromstring(self.url_open(url).content)
+        token = doc.xpath('//main//*[@data-usual-id]/@data-token')[0]
+        reply = self.url_open('/client-setup/answers/save', data={
+            'csrf_token': doc.xpath('//input[@name="csrf_token"]/@value')[0],
+            'question': first.id, 'revision': 0, 'action': 'usual_edit',
+            'value': json.dumps(dict(area=area.id, choices=[dict(id=first.id, token=token)]))})
+        editor = html.fromstring(reply.json()['page'])
+        self.assertFalse(editor.xpath('//main//*[@data-usual-keep]'))
+        self.assertTrue(editor.xpath('//main//*[@data-usual-restore and not(@hidden)]'))
+        again = html.fromstring(self.url_open(url).content)
+        self.assertEqual(again.xpath('//main//*[@data-usual-id]/@data-token'), [token])
+        dialog = '//dialog[@data-usual-topic="%s"]//*[@data-usual-id]' % area.id
+        self.assertGreaterEqual(len(doc.xpath(dialog)), 2)
+        for page in (editor, again):
+            self.assertEqual(len(page.xpath(dialog)), len(doc.xpath(dialog)))
+            self.assertTrue(page.xpath('//*[@data-offered="%s"]' % first.id))
+            self.assertTrue(page.xpath('//*[@data-usual-individual]'))
+
+    def test_changing_a_kept_choice_clears_the_result(self):
+        self._sign_in_reader(self.user, self.password)
+        q = self.env.ref('pb_client_setup.q_op_11')
+        url = '/client-setup/answers?question=%s' % q.id
+        doc = html.fromstring(self.url_open(url).content)
+        common = dict(csrf_token=doc.xpath('//input[@name="csrf_token"]/@value')[0], question=q.id)
+        token = doc.xpath('//main//*[@data-usual-id]/@data-token')[0]
+        reply = self.url_open('/client-setup/answers/save', data=dict(common, revision=0, action='usual_keep',
+            value=json.dumps(dict(area=q.area_id.id, choices=[dict(id=q.id, token=token)]))))
+        self.assertEqual(reply.json()['message'], 'Kept 1 usual choice.')
+        saved = html.fromstring(reply.json()['page'])
+        self.assertIn('Saved as your answer.', saved.xpath('string(//main//*[@data-usual-kept])'))
+        revision = saved.xpath('string(//body/@data-revision)')
+        changed = self.url_open('/client-setup/answers/save', data=dict(common, revision=revision, action='save',
+            value=json.dumps(dict(choice='yes')))).json()
+        self.assertFalse(changed['usual_kept'])
+        self.assertFalse(changed.get('message'))
+        self.assertFalse(html.fromstring(self.url_open(url).content).xpath('//main//*[@data-usual-kept]'))
+
+    def test_usual_plain_sentence_survives_the_press(self):
+        self._sign_in_reader(self.user, self.password)
+        for key in ('op_03', 'py_11'):
+            question = self.env.ref('pb_client_setup.q_' + key)
+            doc = html.fromstring(self.url_open('/client-setup/answers?question=%s' % question.id).content)
+            card, = doc.xpath('//main//*[@data-usual-id]')
+            text = card.xpath('string(p)')
+            self.assertTrue(text)
+            reply = self.url_open('/client-setup/answers/save', data={
+                'csrf_token': doc.xpath('//input[@name="csrf_token"]/@value')[0],
+                'question': question.id, 'revision': 0, 'action': 'usual_keep',
+                'value': json.dumps(dict(area=question.area_id.id, choices=[
+                    dict(id=question.id, token=card.get('data-token'))]))})
+            self.assertEqual(reply.status_code, 200)
+            page = html.fromstring(reply.json()['page'])
+            self.assertEqual(page.xpath('string(//main//*[@data-usual-kept]/p)'), text)
+            self.assertNotIn('Meeting minutes: 1440', page.text_content())
+
+    def test_usual_page_query_budget(self):
+        if 'pb.leave.setup' not in self.env:
+            self.skipTest('Leave set-up is optional.')
+        self.plan.company_id.country_id = self.env.ref('base.in')
+        leave = self.plan.env['pb.leave.setup']
+        for i in range(10):
+            values = dict(name='Sample break %s' % i, counted=i < 2, unit='day')
+            if i < 2:
+                values.update(pay='paid', funding='employer', earning='monthly', days_per_year=12,
+                              earn_from='2025-01-01')
+            kind = leave.save_kind(0, values)['id']
+            if 2 <= i < 6:
+                leave.env['hr.leave.type'].browse(kind).pb_policy_category = 'annual'
+        question = self.env.ref('pb_client_setup.q_lv_08')
+        paths = self.plan._plan_questions().filtered(lambda q: q.adapter_key == 'approval_path')
+        self.assertGreater(len(paths), 50)
+        self._sign_in_reader(self.user, self.password)
+        with patch.object(type(leave), 'get_kind', autospec=True, side_effect=type(leave).get_kind) as drawer:
+            self._check_page_budget(question, paths)
+        drawer.assert_not_called()
+
+    def test_page_budget_with_time_rules_pay_scheme_and_approvals(self):
+        if not all(model in self.env for model in ('pb.workforce.setup', 'pb.blueprint.studio',
+                                                   'pb.paycal', 'pb.approval.matrix')):
+            self.skipTest('Workforce, pay and approval settings are optional.')
+        studio = self.plan.env['pb.workforce.setup']
+        shift = studio.save_shift(dict(name='Office', start='09:00', end='17:00', break_minutes=30))['id']
+        studio.save_week(dict(name='Office week', weeks=[[shift] * 7]))
+        studio.save_rules({'clock': {'before': 2, 'after': 2},
+                           'rates': {'normal': 180, 'holiday': 350, 'night': 40}})
+        self.assertFalse(studio.confirm_rules()['problems'])
+        self.assertEqual(studio.rules()['state'], 'active')
+        start_pay_scheme(self.plan)
+        client = self.plan.with_user(self.user).with_context(allowed_company_ids=self.plan.company_id.ids)
+        client._save_answer(self.q.id, 0, 'confirm', dict(rule='fixed', day=25))
+        paths = self.plan._plan_questions().filtered(lambda q: q.adapter_key == 'approval_path')
+        self._sign_in_reader(self.user, self.password)
+        for key in ('wf_09', 'py_04', 'ap_17', 'co_03', 'co_02'):
+            with self.subTest(question=key):
+                self._check_page_budget(self.env.ref('pb_client_setup.q_' + key), paths, active=True)
+
+    def _check_page_budget(self, question, paths, active=False):
+        url = '/client-setup/answers?question=%s' % question.id
+        self.assertEqual(self.url_open(url).status_code, 200)
+        counts = []
+        with self._measure_answers(counts):
+            with patch.object(type(self.plan), '_usual_choices', return_value={}):
+                baseline = self.url_open(url)
+            model = type(self.plan)
+            with patch.object(model, '_application_card', autospec=True, side_effect=model._application_card) as card:
+                full = self.url_open(url)
+        self.assertEqual((baseline.status_code, full.status_code), (200, 200))
+        # There are no saved paths in these fixtures. Other pages only look
+        # at their own answer, even with hundreds of questions in the sidebar.
+        self.assertEqual(card.call_count, 0 if question in paths else 1)
+        self.assertFalse(html.fromstring(baseline.content).xpath('//*[@data-usual-id]'))
+        doc = html.fromstring(full.content)
+        offered = set(map(int, doc.xpath('//*[@data-usual-id]/@data-usual-id')))
+        self.assertGreater(len(offered.intersection(paths.ids)), 20)
+        if active:
+            for key in ('wf_09', 'wf_10', 'wf_11', 'py_04'):
+                self.assertIn(self.env.ref('pb_client_setup.q_' + key).id, offered, key)
+        else:
+            self.assertIn(question.id, offered)
+        without, with_choices = counts
+        logging.getLogger(__name__).info('Answers GET %s without choices %d, with choices %d, added %d',
+                                         question.bank_key, without, with_choices, with_choices - without)
+        self.assertGreater(without, 0)
+        self.assertLessEqual(with_choices - without, 150, question.bank_key)
+        self.assertLess(with_choices, 225, question.bank_key)
+
+    def test_usual_counts_fallback_and_refreshed_page(self):
+        self.plan.mode = 'client'
+        self.plan.omitted_ids = self.plan._plan_questions()
+        area = self.env.ref('pb_client_setup.area_plat')
+        first, broken, later = self._band_questions(area, ['usual', 'usual', 'later'])
+        first.usual_answer = 'Every Friday.'
+        original = type(first)._written_usual
+
+        def read(question):
+            if question.id == broken.id:
+                raise ValueError('No answer available')
+            return original(question)
+
+        self._sign_in_reader(self.user, self.password)
+        with patch.object(type(first), '_written_usual', read):
+            doc = html.fromstring(self.url_open('/client-setup/answers?question=%s' % first.id).content)
+            rail = '//nav[@id="cs-questions"]'
+            self.assertEqual(doc.xpath(rail + '//*[@class="cs-band-heading"]/text()'),
+                             ['Usual choice ready', 'Your answers'])
+            self.assertEqual(doc.xpath(rail + '//small[@data-topic-count]/text()'), ['2 questions'])
+            self.assertFalse(doc.xpath(rail + '//button[@data-usual-all]'))
+            self.assertFalse(doc.xpath('//dialog//*[@data-usual-id]'))
+            self.assertEqual(doc.xpath('//main//*[@data-usual-id]/p/text()'), ['Every Friday.'])
+            token = doc.xpath('//main//*[@data-usual-id]/@data-token')[0]
+            response = self.url_open('/client-setup/answers/save', data={
+                'csrf_token': doc.xpath('//input[@name="csrf_token"]/@value')[0],
+                'question': first.id, 'revision': 0, 'action': 'usual_keep',
+                'value': json.dumps(dict(area=area.id, choices=[dict(id=first.id, token=token)]))})
+            result = response.json()
+            self.assertEqual(result['message'], 'Kept 1 usual choice.')
+            doc = html.fromstring(result['page'])
+            self.assertFalse(doc.xpath('//*[@data-usual-all or @data-usual-keep]'))
+            self.assertEqual(doc.xpath(rail + '//small[@data-topic-count]/text()'), ['1 of 2 answered'])
+            self.assertEqual(doc.xpath('//main//*[@data-usual-kept]/small/text()'), ['You kept the usual choice'])
+            self.assertEqual(doc.xpath('//body/@data-revision'), ['1'])
+            self.assertFalse(doc.xpath('//main//fieldset[@hidden]'))
 
     def test_live_optional_review_reaches_contact(self):
         self.plan.omitted_ids = self.plan._plan_questions()
@@ -2134,6 +2352,137 @@ class TestGuidedClient(HttpCase):
             })();
         """ % json.dumps(self.page_url), cookies={'session_id': cookie})
 
+    def test_apply_post_csrf_scope_and_no_administrator_routes(self):
+        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '1')
+        if 'pb.leave.setup' not in self.env:
+            self.skipTest('Leave set-up is optional.')
+        leave = self.plan.env['pb.leave.setup']
+        kind = leave.save_kind(0, dict(name='Study break', counted=False, document=False))['id']
+        self.q = self.env.ref('pb_client_setup.q_lv_11')
+        admin = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example plan administrator', login='plan-admin@example.invalid',
+            company_id=self.plan.company_id.id, company_ids=[Command.set(self.plan.company_id.ids)],
+            group_ids=[Command.set([self.env.ref('base.group_user').id, self.env.ref('base.group_system').id])]))
+        self._sign_in_reader(self.user, self.password)
+        owner = self.plan.with_user(admin).with_context(allowed_company_ids=self.plan.company_id.ids)
+        page = owner.change_plan('apply_mode', key=owner.read_plan()['apply_target'], value='everyday')
+        self.assertEqual(page['apply_mode'], 'team')
+        self.assertIn('Waiting for', page['apply_notice'])
+        path = '/client-setup/confirm/' + page['apply_link'].rsplit('/', 1)[-1]
+        self.authenticate(None, None)
+        response = self.url_open(path)
+        self.assertEqual(response.headers['Referrer-Policy'], 'no-referrer')
+        doc = html.fromstring(response.content)
+        self.assertIn(self.plan.company_id.name, doc.text_content())
+        csrf = doc.xpath('//input[@name="csrf_token"]/@value')[0]
+        self.password = token_urlsafe(28)
+        data = dict(password=self.password, repeat=self.password)
+        self.assertEqual(self.url_open(path, data=data).status_code, 400)
+        welcome = self.url_open(path, data=dict(data, csrf_token=csrf))
+        self.assertTrue(welcome.url.endswith('/client-setup'))
+        self.assertIn('Change my password', welcome.text)
+        self.assertNotIn(self.password, welcome.text)
+        self.assertIn('no longer valid', self.url_open(path).text)
+        mark = self.plan.sudo().apply_password_mark
+        self.assertTrue(mark)
+        self.assertNotIn(mark, str(page))
+        client = self.plan.with_user(self.user).with_context(allowed_company_ids=self.plan.company_id.ids)
+        answer = client._save_answer(self.q.id, 0, 'confirm', {'kinds': [dict(id=kind, document=True)]})
+        self.open_question()
+        doc = html.fromstring(self.url_open(self.page_url).content)
+        self.assertNotIn(mark, html.tostring(doc, encoding='unicode'))
+        self.assertIn('Apply to my site', doc.text_content())
+        self.assertTrue(doc.xpath('//*[@data-apply-panel and @hidden]'))
+        self.assertFalse(doc.xpath('//*[@data-apply-now and @disabled]'))
+        path = '/client-setup/answers/apply'
+        self.assertTrue(doc.xpath('//input[@data-apply-password and @type="password" and @required]'))
+        data = dict(answer=answer.id, revision=answer.revision, ticks='[]', password=self.password,
+                    token=doc.xpath('//*[@data-apply-token]/@data-apply-token')[0])
+        sources = self.env['pb.settings.source'].sudo()
+        domain = [('company_id', '=', self.plan.company_id.id)]
+        before = sources.search(domain).ids
+        self.assertEqual(self.url_open(path, data=data).status_code, 400)
+        data['csrf_token'] = self.csrf
+        self.assertEqual(self.url_open(path, data=dict(data, client_grant='yes')).status_code, 400)
+        for method in ('change_review', '_client_apply', '_apply_answer', '_apply_pack', '_set_apply_mode'):
+            call = dict(jsonrpc='2.0', method='call', id=1, params=dict(
+                model='pb.cs.plan', method=method, args=['', 'apply', answer.id, None, True],
+                kwargs={'context': {'client_grant': True}}))
+            reply = self.url_open('/web/dataset/call_kw/pb.cs.plan/' + method, json=call)
+            self.assertTrue(reply.status_code == 403 or reply.json().get('error'))
+        self.assertFalse(leave.get_kind(kind)['document'])
+        wrong = self.url_open(path, data=dict(data, password=token_urlsafe(28), revision=0))
+        self.assertEqual(wrong.status_code, 409)
+        self.assertIn('Check your password', wrong.json()['error'])
+        self.assertFalse(leave.get_kind(kind)['document'])
+        stale = self.url_open(path, data=dict(data, revision=0))
+        self.assertEqual(stale.status_code, 409)
+        self.assertEqual(stale.json()['error'], 'This answer changed. Read it again.')
+        self.assertIn('Apply to my site', stale.json()['page'])
+        for token in ('', 'expired'):
+            stale = self.url_open(path, data=dict(data, token=token))
+            self.assertEqual(stale.status_code, 409)
+            self.assertEqual(stale.json()['error'], 'This changed while you were reading. Read it again.')
+            fresh = html.fromstring(stale.json()['page'])
+            self.assertEqual(fresh.xpath('//*[@data-apply-token]/@data-apply-token'), [data['token']])
+            self.assertFalse(leave.get_kind(kind)['document'])
+            self.assertFalse(answer._current_requirement())
+            self.assertEqual(sources.search(domain).ids, before)
+        with patch.object(type(self.q._pack()), 'apply', side_effect=IntegrityError('private detail')) as save:
+            failed = self.url_open(path, data=data)
+            save.assert_called_once()
+        self.assertEqual(failed.status_code, 409)
+        self.assertEqual(failed.json()['error'], 'The Payobook team needs to help with this one.')
+        self.assertNotIn('private detail', failed.text)
+        self.assertIn('Apply to my site', failed.json()['page'])
+        self.assertFalse(leave.get_kind(kind)['document'])
+        self.assertFalse(answer._current_requirement())
+        self.assertEqual(sources.search(domain).ids, before)
+        reply = self.url_open(path, data=data).json()
+        self.assertNotIn(mark, str(reply))
+        page = html.fromstring(reply['page'])
+        self.assertEqual(reply['message'], 'Done. This is now on your site.')
+        self.assertFalse(page.xpath('//*[@data-apply-now]'))
+        self.assertIn('On your site ·', page.text_content())
+        self.assertIn(self.user.name, page.text_content())
+        for route in ('/bizapp/client-setup-review', '/bizapp/client-setup-plan', '/client-setup/preview', path):
+            self.assertTrue(self.url_open(route).url.endswith('/client-setup'))
+
+        change = '/client-setup/change-password'
+        form = html.fromstring(self.url_open(change).content)
+        new = token_urlsafe(28)
+        reply = self.url_open(change, data=dict(old_password=self.password, password=new, repeat=new,
+            csrf_token=form.xpath('//input[@name="csrf_token"]/@value')[0]))
+        self.assertTrue(reply.url.endswith('/client-setup'))
+        self.assertNotEqual(self.plan.sudo().apply_password_mark, mark)
+        self.assertTrue(self.plan.sudo()._password_matches())
+        self.assertEqual(self.plan.apply_mode, 'everyday')
+
+    def test_default_off_has_no_client_password_page_or_apply_route(self):
+        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', False)
+        self._sign_in_reader(self.user, self.password)
+        welcome = html.fromstring(self.url_open('/client-setup').content)
+        self.assertFalse(welcome.xpath('//a[@href="/client-setup/change-password"]'))
+        csrf = welcome.xpath('//input[@name="csrf_token"]/@value')[0]
+        response = self.url_open('/client-setup/answers/apply', data=dict(
+            csrf_token=csrf, answer='1', ticks='[]', revision='1', token=token_urlsafe(32)))
+        self.assertEqual(response.status_code, 403)
+        self.assertIn('not available', response.json()['error'])
+        self.assertTrue(self.url_open('/client-setup/change-password').url.endswith('/client-setup'))
+
+    def test_forced_password_page_reachable_for_client(self):
+        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '1')
+        self.user.sudo().pb_must_change_password = True
+        self._sign_in_reader(self.user, self.password)
+        page = self.url_open('/client-setup')
+        self.assertTrue(page.url.endswith('/biz_access/first-password'))
+        form = html.fromstring(page.content)
+        new = token_urlsafe(28)
+        self.url_open('/biz_access/first-password', data=dict(new1=new, new2=new,
+            csrf_token=form.xpath('//input[@name="csrf_token"]/@value')[0]))
+        self.assertFalse(self.user.sudo().pb_must_change_password)
+        self.assertTrue(self.url_open('/client-setup').url.endswith('/client-setup'))
+
     def test_leave_table_only_posts_edited_kind(self):
         if 'pb.leave.setup' not in self.env:
             self.skipTest('Leave set-up is optional.')
@@ -2456,6 +2805,32 @@ class TestGuidedClient(HttpCase):
         self.assertEqual(response.status_code, status, response.text[:500])
         return response.json()
 
+    def test_route_cards_are_separate_and_keep_the_table_open(self):
+        paths = [r for r in self.approval_table() if not r['fixed']]
+        first, second = [r for r in paths if r['id'] != self.q.id][:2]
+        answers = self.env['pb.cs.answer'].create([
+            dict(plan_id=self.plan.id, question_id=line['id'], state='answered', revision=1,
+                 value=dict(mode='steps', steps=[dict(who='manager')]), answered_by=self.user.id)
+            for line in (first, second)])
+        page = html.fromstring(self.url_open(self.page_url).content)
+        self.assertCountEqual(page.xpath('//*[@data-application]/@data-application'), list(map(str, answers.ids)))
+        for row in answers:
+            self.assertIn(row.question_id.name, page.text_content())
+        sources = self.env['pb.settings.source'].sudo()
+        domain = [('company_id', '=', self.plan.company_id.id)]
+        before = sources.search(domain).ids
+        route = answers[1].question_id._pack()
+        current = route.current(self.plan.company_id)
+        response = self.url_open('/client-setup/answers/apply', data=dict(
+            csrf_token=self.csrf, answer=answers[1].id, revision=1, ticks='[]', question=self.q.id))
+        self.assertEqual(response.status_code, 409)
+        refreshed = html.fromstring(response.json()['page'])
+        self.assertEqual(refreshed.xpath('string(//body/@data-question)'), str(self.q.id))
+        self.assertFalse(any(answers.mapped('usual_kept')))
+        self.assertFalse(answers[1]._current_requirement())
+        self.assertEqual(route.current(self.plan.company_id), current)
+        self.assertEqual(sources.search(domain).ids, before)
+
     def test_route_table_scope_leave_link_and_progress(self):
         routes = self.approval_table()
         scope = self.plan._question_scope(self.contact)
@@ -2533,7 +2908,9 @@ class TestGuidedClient(HttpCase):
         self.assertEqual(set(saved.mapped('state')), {'answered'})
         kept = saved.filtered(lambda a: a.question_id != self.q)
         self.assertTrue(all(a.value == dict(mode='keep') for a in kept))
-        self.assertFalse(self.env['pb.cs.requirement'].search([('answer_id', 'in', kept.ids)]))
+        self.assertTrue(kept)
+        self.assertTrue(all(a.usual_kept and a.usual_route and a.usual_by_client for a in kept))
+        self.assertTrue(all(a._current_requirement().before['already'] for a in kept))
         self.post_routes(rows, status=409)
         view = self.reopen()
         self.assertTrue(view['confirmed'])

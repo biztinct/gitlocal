@@ -16,7 +16,7 @@
 <odoo noupdate="1">
 
     <record id="plan_starter" model="pb.plan">
-        <field name="name">Starter</field>
+        <field name="name">Essential</field>
         <field name="code">starter</field>
         <field name="blurb">For a small office paying people every month.</field>
         <field name="sequence">10</field>
@@ -30,7 +30,7 @@
     </record>
 
     <record id="plan_growth" model="pb.plan">
-        <field name="name">Growth</field>
+        <field name="name">Professional</field>
         <field name="code">growth</field>
         <field name="blurb">For a company whose payroll changes every month.</field>
         <field name="sequence">20</field>

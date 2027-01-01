@@ -216,6 +216,25 @@ class TestReview(TransactionCase):
             statement='Access policy', quote='Access policy', proposal=dict(choice=choice, words=''),
             evidence=[dict(key='s%s' % source.id, kind='files', quote='Access policy', revision=source.revision)]))
 
+    def test_individual_plain_failure_is_cleaned_and_recorded(self):
+        from ..models.setting_adapters import Section
+        line = self._plain_line()
+        self.plan._accept_proposal(line, False)
+        answer = line.accepted_id
+        self.change('accept', answer)
+        sources = self.env['pb.settings.source'].sudo()
+        before = sources.search([('company_id', '=', self.company.id)]).ids
+        setting = self.service.env.ref('pb_client_setup.q_wf_24')._pack()
+        original = setting.current(self.company)
+        with patch.object(Section, 'apply', side_effect=UserError('private_field_name')):
+            row = self.change('apply', answer)['rows'][0]
+        self.assertEqual(setting.current(self.company), original)
+        self.assertTrue(row['save_failed'])
+        self.assertEqual(row['issue'], 'Open this setting and check the details before trying again.')
+        self.assertNotIn('private_field_name', str(row))
+        self.assertEqual(answer._current_requirement().decision, 'accepted')
+        self.assertEqual(sources.search([('company_id', '=', self.company.id)]).ids, before)
+
     def test_file_source_survives_notes_files_skip_restore_and_requires_individual_acceptance(self):
         line = self._plain_line()
         self.plan._accept_proposal(line, False)

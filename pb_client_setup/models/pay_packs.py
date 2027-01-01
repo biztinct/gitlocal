@@ -8,6 +8,8 @@ from .time_packs import CompanyValues, SettingsSwitches, _box_error, _date_text,
 
 class PayClosingDay(SchemeCalendar):
     name = 'pay_closing_day'
+    sensitivity = 'pay'
+    usual = 'current'
     calendar_fields = dict(rule='cutoff_rule', day='cutoff_day', days_before='cutoff_days_before',
                            late_inputs='late_inputs')
     fields = tuple(calendar_fields)
@@ -147,7 +149,12 @@ class PayClosingDay(SchemeCalendar):
 
 class PayChangeAlert(SettingsSwitches):
     name = 'pay_change_alert'
+    sensitivity = 'team'
+    shared = True
     ref = 'pay_run_review'
+
+    def usual_values(self, company):
+        return dict(pb_review_change_pct=30)
 
     @property
     def label(self):
@@ -223,10 +230,14 @@ class PayChangeAlert(SettingsSwitches):
 
 class OtherNameAccount(CompanyValues):
     name = 'other_name_account'
+    sensitivity = 'team'
     model = 'pb.bank.layout.studio'
     ref = 'bank_layouts/bank_layouts'
     action = 'pb_pay_delivery.action_pb_bank_layouts'
     fields = ('policy',)
+
+    def usual_values(self, company):
+        return dict(policy='leave_out')
 
     @property
     def label(self):

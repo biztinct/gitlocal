@@ -36,3 +36,84 @@ def plain_section(case):
             scoped.start()
             case.addCleanup(scoped.stop)
     return case._plain_section
+
+
+def confirm_application(case, owner, mode):
+    from secrets import token_urlsafe
+    from unittest.mock import Mock
+    page = owner.change_plan('apply_mode', key=case.plan._apply_target(), value=mode)
+    if mode == 'team':
+        return page
+    case.assertEqual(page['apply_mode'], 'team')
+    case.assertEqual(page['apply_pending'], mode)
+    token = page['apply_link'].rsplit('/', 1)[-1]
+    password = token_urlsafe(28)
+    login = Mock()
+    public = case.env['pb.cs.plan'].with_user(case.env.ref('base.public_user'))
+    case.assertTrue(public._confirm_application(token, None, password, password, login))
+    login.assert_called_once()
+    case.assertEqual(login.call_args.args[0], case.plan.main_contact_id.sudo().user_id)
+    case.password = password
+    return owner.read_plan()
+
+
+def application_client(case, mode='all', owner=None):
+    """Use a real portal sign-in and the normal Plan action for each pack family."""
+    from secrets import token_urlsafe
+    from odoo import Command
+    plan = case.plan
+    owner = case.service if owner is None else owner
+    plan.mode = 'client'
+    if not plan.main_contact_id:
+        user = case.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example contact', login='apply-family@example.invalid', email='apply-family@example.invalid', lang='en_US',
+            company_id=case.company.id, company_ids=[Command.set(case.company.ids)],
+            group_ids=[Command.set(case.env.ref('pb_client_setup.group_cs_client').ids)]))
+        plan.main_contact_id = case.env['pb.cs.contact'].create(dict(
+            plan_id=plan.id, name=user.name, email=user.login, user_id=user.id))
+    account = plan.main_contact_id.sudo().user_id
+    if not account.login_date:
+        account.password = token_urlsafe(28)
+        account.with_user(account)._update_last_login()
+        account.invalidate_recordset(['login_date', 'log_ids'])
+    case.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '1')
+    confirm_application(case, owner, mode)
+    return owner.with_user(plan.main_contact_id.user_id).with_context(allowed_company_ids=case.company.ids)
+
+
+def application_offer(client, question, value):
+    answer = client._save_answer(question.id, 0, 'confirm', value)
+    plan, person = client._answer_actor()
+    return answer, plan._application_card(answer, person)
+
+
+def apply_offer(case, client, answer, card):
+    case.assertIn('token', card, card)
+    client._client_apply(answer.id, card['revision'], [t['code'] for t in card['ticks']], card['token'], password=case.password)
+    decision = answer._current_requirement()
+    case.assertTrue(decision.applied_by_client)
+    case.assertEqual(decision.applied_by.id, client.env.uid)
+    case.assertEqual(decision.permission_user_id, case.plan.apply_mode_user_id)
+    case.assertTrue(case.env['pb.settings.source'].sudo().search_count([
+        ('requirement_id', '=', decision.id), ('author_id', '=', client.env.uid), ('origin', '=', 'form')]))
+
+
+def refuse_offer(case, client, answer, message, read_setting, token='forged', ticks=None, *, exact=False):
+    from odoo.exceptions import UserError
+    def snapshot():
+        history = case.env['pb.settings.source'].sudo().search([('company_id', '=', case.company.id)])
+        decisions = case.env['pb.cs.requirement'].sudo().search([('answer_id', '=', answer.id)])
+        return (read_setting(), answer.read(['state', 'revision', 'value', 'write_date']),
+                decisions.read(['decision', 'applied_by', 'reviewed', 'write_date']),
+                history.read(['sentence', 'write_date']))
+    before = snapshot()
+    try:
+        client._client_apply(answer.id, answer.revision, ticks or [], token, password=case.password)
+    except UserError as exc:
+        if exact:
+            case.assertEqual(str(exc), message)
+        else:
+            case.assertIn(message, str(exc))
+    else:
+        case.fail('The client change should have been refused')
+    case.assertEqual(snapshot(), before)

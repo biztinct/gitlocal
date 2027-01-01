@@ -53,6 +53,58 @@ class TestLeavePacks(TransactionCase):
         result = self.service.change_review(review['token'], action, answer.id, data)
         return next(row for row in result['rows'] if row['id'] == answer.id)
 
+    def test_leave_previews_share_options_and_scoped_kind_names(self):
+        cache = {}
+        service = type(self.leave)
+        with patch.object(service, '_options', autospec=True, side_effect=service._options) as options, \
+                patch.object(service, '_ls_kind_domain', autospec=True, side_effect=service._ls_kind_domain) as domain:
+            for n in (4, 5, 13):
+                pack = self.question(n)._pack()
+                pack._usual_cache = cache
+                values = pack.usual_current(self.company)
+                self.assertTrue(values)
+                self.assertIs(pack._columns(self.company), pack._columns(self.company))
+                self.assertIn('Workshop break', str(pack.lines(values, self.company)))
+            self.assertEqual(options.call_count, 1)
+            self.assertEqual(domain.call_count, 1)
+        self.assertIsNot(self.question(5)._pack()._columns(self.company), cache[('leave_columns', 'leave_allowance')])
+
+    def test_render_shares_policy_checks_and_keeps_the_same_controls(self):
+        kinds = self.env['hr.leave.type'].browse([self.kind, self.other])
+        kinds.write({'pb_policy_category': 'annual'})
+        service = type(self.leave)
+        expected = {n: self.question(n)._pack().choices(self.company) for n in (2, 4, 5, 8, 13)}
+        cache = {}
+        with patch.object(service, '_policy_bound', autospec=True, side_effect=service._policy_bound) as checks, \
+                patch.object(service, 'get_kind', side_effect=AssertionError('Loaded a full drawer')):
+            for n, controls in expected.items():
+                pack = self.question(n)._pack()
+                pack._usual_cache = cache
+                pack.usual_current(self.company)
+                self.assertEqual(pack.choices(self.company), controls)
+            calls = [call for call in checks.call_args_list if call.args[1].company_id == self.company]
+            self.assertEqual(len(calls), 1)
+        self.assertTrue(self.question(8)._pack().choices(self.company))
+
+    def test_usual_only_includes_editable_cells(self):
+        analyst = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Leave analyst', login='leave-analyst@example.invalid', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)],
+            group_ids=[Command.set(self.env.ref('base.group_user').ids)]))
+        self.plan.write(dict(mode='analyst', analyst_id=analyst.id))
+        service = self.service.with_user(analyst).with_context(allowed_company_ids=self.company.ids)
+        for n in (5, 7, 8, 10, 13):
+            q = self.question(n)
+            choice = self.plan._usual_choices(q, {}, False)[q.id]
+            rows = {r['id']: r for r in choice['value']['kinds']}
+            self.assertIn(self.kind, rows)
+            if n == 10:
+                self.assertNotIn('backdate_alert', rows[self.kind])
+                self.assertIn(self.other, rows)
+            else:
+                self.assertNotIn(self.other, rows)
+            self.assertEqual(service._keep_usual(q.area_id.id, [choice])['kept'], 1)
+
     def cases(self):
         # Every row changes its fixture; the last column must fail before save.
         return [
@@ -259,6 +311,17 @@ class TestLeavePacks(TransactionCase):
         self.assertFalse(pay.supported(table(self.kind, pay_pct=50), 'Partly paid'))
         self.assertFalse(self.question(8)._pack().supported(table(self.kind, take_ahead=True), 'Borrow up to 3 days'))
         self.assertFalse(self.question(10)._pack().supported(table(self.kind, backdate_ok=True), 'Tell the manager'))
+
+    def test_starter_steps_share_one_read_per_country(self):
+        pack = self.question(1)._pack()
+        pack._usual_cache = {}
+        service = type(self.leave)
+        with patch.object(service, 'starter_list', autospec=True, side_effect=service.starter_list) as read:
+            choices = pack.choices(self.company)
+            self.assertIn('IN', choices)
+            pack.client_steps({'country': 'IN'})
+            pack.client_next_step({'country': 'IN'})
+            self.assertEqual(read.call_count, len(choices))
 
     def test_starters_india_switched_off_and_no_undo(self):
         pack = self.question(1)._pack()

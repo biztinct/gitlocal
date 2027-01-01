@@ -339,6 +339,7 @@ class EmployeeRows(RosterTable):
 
 class WeekPeople(EmployeeRows):
     name = 'week_people'
+    sensitivity = 'everyday'
     kind = 'assign'
     columns = ('week_id', 'date_from', 'start_week', 'mode')
 
@@ -463,6 +464,7 @@ class WeekPeople(EmployeeRows):
 
 class LateGroups(EmployeeRows):
     name = 'late_groups'
+    sensitivity = 'pay'
     kind = 'late'
     columns = ('group',)
 

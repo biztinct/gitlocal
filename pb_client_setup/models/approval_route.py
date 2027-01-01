@@ -48,7 +48,7 @@ def limit_facts(env, capabilities, company, process_key):
     return _fact_options(env, capabilities, company, process_key)[0]
 
 
-def _fact_options(env, capabilities, company, process_key):
+def _fact_options(env, capabilities, company, process_key, *, pack=None):
     """Offer only limits with a known, unambiguous unit."""
     from odoo.addons.biz_approval_workflow.models import definition as D
     specs = {key: spec for key, spec in capabilities.get('facts', {}).items()
@@ -56,12 +56,12 @@ def _fact_options(env, capabilities, company, process_key):
     units = {}
     warning = ''
     if MONEY_FACTS.intersection(specs):
-        unit = money_unit(env, company, process_key)
+        unit = money_unit(env, company, process_key, pack=pack)
         if unit:
             units.update(dict.fromkeys(MONEY_FACTS, unit))
         else:
             warning = env._('A money limit cannot be used here because requests can be in more than one currency.')
-    for unit, keys in (
+    for label, keys in (
         ('%', 'max_move_pct pay_rise_pct pct variance_pct rise_pct variance_vs_schedule_pct'),
         (env._('hours'), 'hours total_hours reg_hours ot_hours year_to_date_hours time_difference'),
         (env._('days'), 'days working_days days_with_hours days_asked days_late days_in_closed_payroll notice_days'),
@@ -71,15 +71,20 @@ def _fact_options(env, capabilities, company, process_key):
         (env._('goals'), 'goals'), (env._('changes'), 'changed_before values'),
         (env._('pay runs'), 'runs_done_in_month'), (env._('payslips'), 'payslip_count slip_count'),
     ):
-        units.update(dict.fromkeys(keys.split(), unit))
+        units.update(dict.fromkeys(keys.split(), label))
     available = {key: dict(label=spec['label'], unit=units[key], type=spec['type'])
                  for key, spec in specs.items() if key in units}
     money = MONEY_FACTS.intersection(available)
     if money:
-        currency = env['res.currency'].sudo().with_context(active_test=False).search(
-            [('name', '=', available[next(iter(money))]['unit'])], limit=1)
+        unit = available[next(iter(money))]['unit']
+
+        def precision():
+            currency = env['res.currency'].sudo().with_context(active_test=False).search(
+                [('name', '=', unit)], limit=1)
+            return money_digits(currency)
+        digits = pack._usual_read(('money_digits', unit), precision) if pack is not None else precision()
         for key in money:
-            available[key]['digits'] = money_digits(currency)
+            available[key]['digits'] = digits
     return available, warning
 
 
@@ -99,6 +104,8 @@ def example_context(company, process_key, fact=None, number=None, unit=None):
 
 class ApprovalRoute(Pack):
     name = 'approval_route'
+    sensitivity = 'approvals'
+    usual = 'current'
     administrator = False
     adapter_key = 'approval_path'
     model = 'pb.approval.matrix'
@@ -113,6 +120,10 @@ class ApprovalRoute(Pack):
 
     @property
     def process(self):
+        if getattr(self, '_usual_cache', None) is not None:
+            processes = self.env['biz.approval.process'].sudo()
+            return self._usual_read('processes', lambda: {
+                p.key: p for p in processes.search([])}).get(self.question.process_key, processes)
         return self.env['biz.approval.process']._by_key(self.question.process_key)
 
     @property
@@ -122,7 +133,33 @@ class ApprovalRoute(Pack):
     def _money(self):
         return self.process.money or self.question.process_key in ('paychange', 'payrun', 'fnf')
 
+    def _company_bindings(self, company):
+        return self._usual_read('bindings', lambda: self.env['biz.approval.binding'].sudo().search([
+            ('company_id', '=', company.id), ('active', '=', True)]))
+
+    def _shared_workflow(self, company, workflow):
+        bindings = self.env['biz.approval.binding'].sudo()
+        if getattr(self, '_usual_cache', None) is None:
+            return bindings.search_count([('workflow_id', '=', workflow.id)]) != 1
+        counts = self._usual_read('counts', lambda: dict(bindings._read_group(
+            [('workflow_id', 'in', self._company_bindings(company).workflow_id.ids)],
+            ['workflow_id'], ['__count'])))
+        return counts.get(workflow) != 1
+
+    def _binding_groups(self, company):
+        bindings = self._company_bindings(company)
+        # Filtering to a single route loses the workflow prefetch set. Load
+        # the inputs of _compute_versions before splitting by process.
+        workflows = bindings.workflow_id
+        workflows.fetch(['active', 'managed_by', 'process_id', 'name'])
+        workflows.version_ids.fetch(['status', 'revision', 'summary'])
+        workflows.mapped('published_version_id').fetch(['definition'])
+        return bindings.grouped('process_id')
+
     def _bindings(self, company):
+        if getattr(self, '_usual_cache', None) is not None:
+            groups = self._usual_read('by_process', lambda: self._binding_groups(company))
+            return groups.get(self.process, self.env['biz.approval.binding'].sudo())
         return self.env['biz.approval.binding'].sudo().search([
             ('company_id', '=', company.id), ('process_id.key', '=', self.question.process_key),
             ('active', '=', True)])
@@ -138,32 +175,44 @@ class ApprovalRoute(Pack):
         return holders.filtered(lambda r: r._covers(today) and eligible.intersection(r._members().ids))
 
     def _roles(self, company, *, with_holders=True):
+        return self._usual_read(('roles', with_holders), lambda: self._role_options(company, with_holders))
+
+    def _role_options(self, company, with_holders):
         held = set(self._holders(company).mapped('role_key')) if with_holders else set()
-        roles = self.env['biz.approval.role'].sudo().search([('key', '!=', 'platform_owner')])
+        roles = self._role_records().filtered(lambda r: r.key != 'platform_owner')
         if not with_holders:
             return {r.key: dict(label=r.name) for r in roles}
         return {r.key: dict(label=r.name, held=r.key in held,
                             note='' if r.key in held else _('Nobody yet')) for r in roles}
 
+    def _capabilities(self):
+        return self._usual_read(('capabilities', self.question.process_key),
+                                lambda: self.engine._capabilities_of(self.process))
+
     def _options(self, company, *, with_holders=False):
-        capabilities = self.engine._capabilities_of(self.process)
+        capabilities = self._capabilities()
         who = {'role': _('A responsibility'), 'person': _('A named person')}
         excluded, _login = MANAGERS.get(self.question.process_key, ((), ()))
         if capabilities.get('manager_mode'):
             for key, label in [('manager', _('Their manager')), ('manager2', _("Their manager’s manager"))]:
                 if key not in excluded:
                     who[key] = label
-        facts, warning = _fact_options(self.env, capabilities, company, self.question.process_key)
+        facts, warning = _fact_options(self.env, capabilities, company, self.question.process_key, pack=self)
         return dict(who=who, roles=self._roles(company, with_holders=with_holders),
                     facts=facts, currency_warning=warning, money=self._money(), max_steps=4)
 
+    def _role_records(self):
+        return self._usual_read('role_records', lambda: self.env['biz.approval.role'].sudo().search([]))
+
     def _sentence(self, definition):
         from odoo.addons.biz_approval_workflow.models import definition as D
-        roles, names = self.engine._naming(definition)
-        names = {uid: approval_name(self.env, self.env.company, uid, administrator=self.administrator) for uid in names}
-        definition = D.normalise(definition)  # Work on a copy, never the published definition.
-        capabilities = self.engine._capabilities_of(self.process)
-        facts = limit_facts(self.env, capabilities, self.env.company, self.question.process_key)
+        definition = D.normalise(definition)
+        roles = self._usual_read('role_labels', lambda: {r.key: r.name for r in self._role_records()})
+        names = {uid: self._usual_read(('person', self.administrator, uid), lambda: approval_name(
+            self.env, self.env.company, uid, administrator=self.administrator))
+            for step in definition['steps'] for uid in (step.get('who') or {}).get('user_ids') or []}
+        capabilities = self._capabilities()
+        facts = None
         specs = capabilities.get('facts', {})
         labels = {k: v['label'] for k, v in specs.items() if v.get('label')}
         for step in definition['steps']:
@@ -173,6 +222,9 @@ class ApprovalRoute(Pack):
                     labels[fact] = self.env._('Value')
                 value = step['condition'].get('value')
                 if type(value) in (float, int):
+                    if facts is None:
+                        facts = _fact_options(self.env, capabilities, self.env.company, self.question.process_key,
+                                              pack=self)[0]
                     spec = facts.get(fact) or self._historical_fact(fact, self.env.company)
                     step['condition']['value'] = ('%s %s' % (display_number(self.env, value), spec['unit'])).strip()
                 elif isinstance(value, (str, list, tuple)):
@@ -188,7 +240,7 @@ class ApprovalRoute(Pack):
                         return str(label or item).replace('_', ' ')
                     step['condition']['value'] = (describe(value) if isinstance(value, str)
                                                   else ', '.join(map(describe, value)))
-        currency = (money_unit(self.env, self.env.company, self.question.process_key)
+        currency = (money_unit(self.env, self.env.company, self.question.process_key, pack=self)
                     if (definition.get('tiers') or {}).get('enabled') else '')
         groups = self.engine._grouping_names(definition)
         return approval_words.sentence(
@@ -196,6 +248,9 @@ class ApprovalRoute(Pack):
             lambda n: ('%s %s' % (display_number(self.env, n), currency or '')).strip())
 
     def _scoped_roles(self, company):
+        return self._usual_read('scoped', lambda: self._read_scoped_roles(company))
+
+    def _read_scoped_roles(self, company):
         if self.model not in self.env:
             return set()
         today = fields.Date.context_today(self.engine)
@@ -209,7 +264,7 @@ class ApprovalRoute(Pack):
         return dict(self._options(company, with_holders=True), mode={'keep': _('Keep what is set now'),
                     'steps': _('Choose who approves'), 'none': _('No approval needed')},
                     current=self._sentence(current['definition']) if current else _('No company route is set for this request.'),
-                    default='keep', fixed=self.blocked(company))
+                    default='keep', fixed=self.answer_blocked(company))
 
     def steps(self, payload):
         choices = self.choices(self.env.company)
@@ -228,7 +283,7 @@ class ApprovalRoute(Pack):
         limit = (payload or {}).get('limit')
         if not isinstance(limit, dict) or not isinstance(limit.get('fact'), str) or limit['fact'] not in MONEY_FACTS:
             return False
-        unit = money_unit(self.env, company, self.question.process_key)
+        unit = money_unit(self.env, company, self.question.process_key, pack=self)
         if not unit:
             return _('A money limit cannot be used here because requests can be in more than one currency.')
         if limit.get('currency', unit) != unit:
@@ -238,6 +293,19 @@ class ApprovalRoute(Pack):
     def invalid_review(self, company, value):
         reason = self._currency_issue(company, value)
         return dict(reason=reason, link=self.link()) if reason else False
+
+    def answer_blocked(self, company):
+        # A missing route can take a proposal. Publishing still requires a
+        # configured binding, and a scoped or unfinished route stays protected.
+        reason = self.blocked(company)
+        if (reason and self.model in self.env and self.process.connected and not self.process.covered_by_key
+                and not self._bindings(company) and not self._money()
+                and 'manager' in self._options(company)['who']):
+            return False
+        return reason
+
+    def usual_values(self, company):
+        return dict(mode='steps', steps=[dict(who='manager')])
 
     def prefill(self, company):
         return {'mode': 'keep'}
@@ -399,7 +467,7 @@ class ApprovalRoute(Pack):
             if kind == 'amount':
                 if (row.get('name') not in ('', None) or len(steps) < 2 or 'limit' in result
                         or not isinstance(row.get('currency'), str) or not row['currency']
-                        or row['currency'].upper() != money_unit(self.env, self.env.company, self.question.process_key)):
+                        or row['currency'].upper() != money_unit(self.env, self.env.company, self.question.process_key, pack=self)):
                     raise UserError(_('Check the answer and try again.'))
                 result['limit'] = dict(fact='amount', value=row.get('amount'), step=steps.pop())
                 continue
@@ -501,7 +569,7 @@ class ApprovalRoute(Pack):
         spec = dict(type='decimal', label=self.env._('Amount') if key == 'amount' else self.env._('Value'))
         if self.model not in self.env:
             return dict(label=spec['label'], unit='')
-        return limit_facts(self.env, {'facts': {key: spec}}, company, self.question.process_key).get(
+        return _fact_options(self.env, {'facts': {key: spec}}, company, self.question.process_key, pack=self)[0].get(
             key, dict(label=spec['label'], unit=''))
 
     def lines(self, payload, company):
@@ -680,7 +748,7 @@ class ApprovalRoute(Pack):
         if workflow.managed_by:
             return self._blocked_at(_('Another screen controls these approval steps.'))
         if (workflow.process_id != self.process
-                or self.env['biz.approval.binding'].sudo().search_count([('workflow_id', '=', workflow.id)]) != 1):
+                or self._shared_workflow(company, workflow)):
             return self._blocked_at(_('This route is shared with other requests.'))
         if workflow.draft_version_id:
             return self._blocked_at(_('There is an unfinished draft.'))

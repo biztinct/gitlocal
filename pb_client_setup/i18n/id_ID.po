@@ -54,6 +54,7 @@ msgstr "Sekitar"
 
 #. module: pb_client_setup
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__active
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_set__active
 msgid "Active"
 msgstr "Aktif"
 
@@ -128,6 +129,7 @@ msgstr "Urutan persetujuan"
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__area_id
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__area_id
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_set__area_ids
 msgid "Area"
 msgstr "Bagian"
 
@@ -523,6 +525,7 @@ msgstr "Kursus wajib"
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/workbook.py:0
 #: code:addons/pb_client_setup/models/people_packs.py:0
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_set__name
 msgid "Name"
 msgstr "Nama"
 
@@ -639,6 +642,7 @@ msgstr "Pertanyaan dalam rencana"
 
 #. module: pb_client_setup
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__omitted_ids
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_set__omitted_ids
 msgid "Questions left out"
 msgstr "Pertanyaan yang disisihkan"
 
@@ -692,6 +696,7 @@ msgstr "Kirim"
 #. module: pb_client_setup
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_area__sequence
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__sequence
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_set__sequence
 msgid "Sequence"
 msgstr "Urutan"
 
@@ -1495,8 +1500,10 @@ msgid "Right"
 msgstr "Sudah benar"
 
 #. module: pb_client_setup
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+#: code:addons/pb_client_setup/static/src/plan.xml:0
 msgid "Save"
 msgstr "Simpan"
 
@@ -1568,6 +1575,7 @@ msgstr "Pertanyaan ini sudah memiliki jawaban."
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/models/usual.py:0
 msgid "This company is already live. You can read its answers."
 msgstr ""
 "Perusahaan ini sudah menggunakan Payobook. Anda dapat membaca jawabannya."
@@ -2007,6 +2015,8 @@ msgstr "Anda tidak memiliki pertanyaan untuk dijawab dalam rencana ini."
 #: code:addons/pb_client_setup/models/reading.py:0
 #: code:addons/pb_client_setup/models/ongoing.py:0
 #: code:addons/pb_client_setup/models/approval_page.py:0
+#: code:addons/pb_client_setup/models/client_apply.py:0
+#: code:addons/pb_client_setup/models/plan.py:0
 msgid "Your analyst is filling in this plan."
 msgstr "Pendamping Anda sedang mengisi rencana ini."
 
@@ -3066,10 +3076,12 @@ msgid "Send this question"
 msgstr "Kirim pertanyaan ini"
 
 #. module: pb_client_setup
+#. odoo-javascript
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/static/src/plan.xml:0
 msgid "Cancel"
 msgstr "Batal"
 
@@ -10231,7 +10243,9 @@ msgid "Which expenses can staff claim?"
 msgstr "Biaya apa yang boleh diajukan staf?"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model:pb.cs.question,example:pb_client_setup.q_ex_01
+#: code:addons/pb_client_setup/models/usual.py:0
 msgid "Staff can claim meals, travel and office supplies."
 msgstr "Staf boleh mengajukan biaya makan, perjalanan, dan alat tulis kantor."
 
@@ -15480,6 +15494,7 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/client_apply.py:0
 msgid "This change was undone."
 msgstr "Perubahan ini telah dibatalkan."
 
@@ -16287,6 +16302,7 @@ msgstr "Kebijakan cuti"
 #: code:addons/pb_client_setup/models/time_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/models/usual.py:0
 msgid "No limit"
 msgstr "Tanpa batas"
 
@@ -21710,6 +21726,7 @@ msgstr "Perubahan berlaku segera setelah Anda menyimpannya."
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/pay_rows.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/usual.py:0
 msgid "Pay scheme"
 msgstr "Skema penggajian"
 
@@ -24172,6 +24189,7 @@ msgstr "Kota"
 #. odoo-python
 #: code:addons/pb_client_setup/models/people_packs.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_set__code
 msgid "Code"
 msgstr "Kode"
 
@@ -27271,6 +27289,8 @@ msgstr "Dari berkas Anda"
 #. odoo-javascript
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__band__usual
 #: code:addons/pb_client_setup/static/src/plan.js:0
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Usual choice ready"
 msgstr "Pilihan umum sudah tersedia"
 
@@ -27360,6 +27380,7 @@ msgstr "pertanyaan bisa ditunda"
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+#: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "1 question"
 msgstr "1 pertanyaan"
 
@@ -28448,6 +28469,7 @@ msgstr "Dari berkas Karyawan Anda · belum diperiksa"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/usual.py:0
 msgid "Open the question again before changing this answer."
 msgstr "Buka kembali pertanyaan sebelum mengubah jawaban ini."
 
@@ -28832,3 +28854,1683 @@ msgstr "Paket Anda mengizinkan 1 orang. File ini akan melebihi batas itu."
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 msgid "1 short question, saved as you go. Here is what we will ask about."
 msgstr "Ada 1 pertanyaan singkat. Jawaban Anda disimpan otomatis. Berikut topik yang akan kami tanyakan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Timesheet lines for public holidays could not be removed. Nothing was changed."
+msgstr "Baris lembar waktu untuk hari libur nasional tidak dapat dihapus. Tidak ada yang berubah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Could not restore answers for these questions: %(questions)s"
+msgstr "Jawaban untuk pertanyaan berikut tidak dapat dipulihkan: %(questions)s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model:ir.model,name:pb_client_setup.model_pb_cs_set
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__set_id
+msgid "Question set"
+msgstr "Kumpulan pertanyaan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Custom mix"
+msgstr "Gabungan khusus"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Custom mix, started from %s"
+msgstr "Gabungan khusus dari %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "1 topic"
+msgstr "1 topik"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "%s topics"
+msgstr "%s topik"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "%s questions"
+msgstr "%s pertanyaan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Fits this client's plan"
+msgstr "Sesuai dengan paket klien ini"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Save this mix as a set"
+msgstr "Simpan pilihan ini sebagai kumpulan pertanyaan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Name for the new set"
+msgstr "Nama kumpulan baru"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "New name for %s"
+msgstr "Nama baru untuk %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Rename"
+msgstr "Ubah nama"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Delete"
+msgstr "Hapus"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Delete %s? Each plan will keep its questions."
+msgstr "Hapus %s? Pertanyaan di setiap rencana tetap tersimpan."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Apply the set"
+msgstr "Terapkan kumpulan ini"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "1 answered question will be hidden. Its answer is kept."
+msgstr "1 pertanyaan yang sudah dijawab akan disembunyikan. Jawabannya tetap tersimpan."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "%s answered questions will be hidden. Their answers are kept."
+msgstr "%s pertanyaan yang sudah dijawab akan disembunyikan. Jawabannya tetap tersimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Only an administrator can change question sets."
+msgstr "Hanya administrator yang dapat mengubah kumpulan pertanyaan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_sets.py:0
+msgid "Choose a question set on this page."
+msgstr "Pilih kumpulan pertanyaan di halaman ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_sets.py:0
+msgid "You can only rename or delete a set you saved."
+msgstr "Anda hanya dapat mengubah nama atau menghapus kumpulan yang Anda simpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_sets.py:0
+msgid "Enter a name for this set."
+msgstr "Masukkan nama untuk kumpulan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_sets.py:0
+#: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_set_name_once
+msgid "Choose a different name for this set."
+msgstr "Pilih nama lain untuk kumpulan ini."
+
+#. module: pb_client_setup
+#: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_set_code_once
+msgid "This question set already exists."
+msgstr "Kumpulan pertanyaan ini sudah ada."
+
+#. module: pb_client_setup
+#: model:pb.cs.set,note:pb_client_setup.set_essential
+msgid "Pay, time, claims and approvals"
+msgstr "Gaji, waktu kerja, klaim, dan persetujuan"
+
+#. module: pb_client_setup
+#: model:pb.cs.set,note:pb_client_setup.set_professional
+msgid "Adds hiring, reviews and learning"
+msgstr "Menambahkan perekrutan, penilaian, dan pelatihan"
+
+#. module: pb_client_setup
+#: model:pb.cs.set,note:pb_client_setup.set_enterprise
+msgid "All topics, including connected systems and reports"
+msgstr "Semua topik, termasuk sistem terhubung dan laporan"
+
+#. module: pb_client_setup
+#: model:pb.cs.set,name:pb_client_setup.set_essential
+msgid "Essential"
+msgstr "Essential"
+
+#. module: pb_client_setup
+#: model:pb.cs.set,name:pb_client_setup.set_professional
+msgid "Professional"
+msgstr "Professional"
+
+#. module: pb_client_setup
+#: model:pb.cs.set,name:pb_client_setup.set_enterprise
+msgid "Enterprise"
+msgstr "Enterprise"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_set__builtin
+msgid "Builtin"
+msgstr "Bawaan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_set__note
+msgid "Note"
+msgstr "Catatan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_set__plan_names
+msgid "Plan Names"
+msgstr "Nama paket"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_set__name_key
+msgid "Name Key"
+msgstr "Nama pembanding"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_sets.py:0
+msgid "Saved mix of topics and questions"
+msgstr "Pilihan topik dan pertanyaan yang disimpan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__usual_answer
+msgid "Usual choice"
+msgstr "Pilihan umum"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Keep the usual choice"
+msgstr "Gunakan pilihan umum"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Choose something else"
+msgstr "Pilih yang lain"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/models/approval_page.py:0
+msgid "You kept the usual choice"
+msgstr "Anda menggunakan pilihan umum"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Keep all usual choices (%(count)s)"
+msgstr "Gunakan semua pilihan umum (%(count)s)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Keep all %(count)s"
+msgstr "Gunakan semua (%(count)s)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Kept 1 usual choice."
+msgstr "1 pilihan umum digunakan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Kept %(count)s usual choices."
+msgstr "%(count)s pilihan umum digunakan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Could not keep these answers. %(names)s"
+msgstr "Jawaban berikut tidak dapat disimpan. %(names)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_page.py:0
+msgid "Please check this question again later."
+msgstr "Silakan periksa lagi pertanyaan ini nanti."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "The client kept the usual choice"
+msgstr "Klien menggunakan pilihan umum"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__usual_kept
+msgid "Usual choice kept"
+msgstr "Pilihan umum digunakan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__usual_route
+msgid "Usual route"
+msgstr "Alur umum"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_op_12
+msgid "yes"
+msgstr "yes"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_wf_29
+msgid "2"
+msgstr "2"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_lv_12
+msgid "Scheduled workdays|Up to the remaining balance"
+msgstr "Hari kerja terjadwal|Hingga sisa cuti"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_at_07
+msgid "5|10|14"
+msgstr "5|10|14"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_at_08
+msgid "15 minutes per clock reading and 1 hour per week"
+msgstr "15 menit per catatan waktu dan 1 jam per minggu"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_py_05
+msgid "monthly"
+msgstr "monthly"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_py_11
+msgid "Earlier pay rise|Separate pay adjustment|Next pay run|Payroll manager"
+msgstr "Kenaikan gaji sebelumnya|Penyesuaian gaji terpisah|Periode gaji berikutnya|Manajer penggajian"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_ex_01
+msgid "Meals\nTravel\nOffice supplies"
+msgstr "Makan\nPerjalanan\nPerlengkapan kantor"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_hi_02
+msgid "Screening\nInterview\nOffer"
+msgstr "Seleksi awal\nWawancara\nPenawaran kerja"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_hi_08
+msgid "Interviewer|Interview|Résumé and own notes|Proposed salary"
+msgstr "Pewawancara|Wawancara|CV dan catatan sendiri|Usulan gaji"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_hi_09
+msgid "References|Yes|Written confirmation"
+msgstr "Referensi|Ya|Konfirmasi tertulis"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_hi_10
+msgid "Proof of right to work|Yes|Send before the first day|1\nSigned forms|Yes|Send before the first day|2"
+msgstr "Bukti hak untuk bekerja|Ya|Kirim sebelum hari pertama|1\nFormulir yang ditandatangani|Ya|Kirim sebelum hari pertama|2"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_hi_15
+msgid "Reminder to give interview feedback|Yes"
+msgstr "Pengingat untuk memberikan masukan wawancara|Ya"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_ta_07
+msgid "Agreed goal|6 weeks|Weekly|Manager coaching"
+msgstr "Tujuan yang disepakati|6 minggu|Setiap minggu|Bimbingan manajer"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_ta_10
+msgid "Birthday|No\nWork anniversary|Only with permission"
+msgstr "Ulang tahun|Tidak\nUlang tahun kerja|Hanya dengan izin"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_ns_02
+msgid "30|60"
+msgstr "30|60"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_op_01
+msgid "Job description|3|14|Recruiter"
+msgstr "Deskripsi pekerjaan|3|14|Perekrut"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_op_03
+msgid "1440|2 days|2 days|Once|When feedback arrives|Hiring lead"
+msgstr "1440|2 hari|2 hari|Sekali|Saat masukan diterima|Kepala perekrutan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_op_09
+msgid "Yes|Keep the course open for another try"
+msgstr "Ya|Biarkan kursus terbuka agar peserta bisa mencoba lagi"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,usual_answer:pb_client_setup.q_op_11
+msgid "no"
+msgstr "no"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Could not keep this answer. %(name)s"
+msgstr "Jawaban ini tidak dapat disimpan. %(name)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/approval_page.py:0
+msgid "Everything else stays as it is today (1 request)."
+msgstr "Semua yang lain tetap seperti sekarang (1 permintaan)."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Rename the set %s"
+msgstr "Ganti nama kumpulan %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Delete the set %s"
+msgstr "Hapus kumpulan %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "about 1 question"
+msgstr "sekitar 1 pertanyaan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "about %s questions"
+msgstr "sekitar %s pertanyaan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__apply_mode__team
+msgid "Our team checks everything"
+msgstr "Tim kami memeriksa semuanya"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__apply_mode__everyday
+msgid "Client applies everyday settings"
+msgstr "Klien menerapkan pengaturan sehari-hari"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__apply_mode__all
+msgid "Client applies everything"
+msgstr "Klien menerapkan semua pengaturan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Who turns answers into settings?"
+msgstr "Siapa yang menerapkan jawaban sebagai pengaturan?"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Our team still checks pay, who approves what and who can see what."
+msgstr "Tim kami tetap memeriksa penggajian, siapa yang menyetujui apa dan siapa yang dapat melihat informasi tertentu."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Only the main contact can apply answers. Some changes still need our team."
+msgstr "Hanya kontak utama yang dapat menerapkan jawaban. Beberapa perubahan masih memerlukan bantuan tim kami."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Only an administrator can choose who applies answers."
+msgstr "Hanya administrator yang dapat memilih siapa yang menerapkan jawaban."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Choose who turns answers into settings."
+msgstr "Pilih siapa yang menerapkan jawaban sebagai pengaturan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Changed from “%(old)s” to “%(new)s”."
+msgstr "Diubah dari “%(old)s” menjadi “%(new)s”."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "On your site · %(date)s · %(name)s"
+msgstr "Sudah diterapkan di situs Anda · %(date)s · %(name)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Only the main contact can apply answers."
+msgstr "Hanya kontak utama yang dapat menerapkan jawaban."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Choose an answer on your plan."
+msgstr "Pilih jawaban dalam rencana Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Your site is live. Ask the Payobook team for help."
+msgstr "Situs Anda sudah aktif. Minta bantuan tim Payobook."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Check and confirm this answer before applying it."
+msgstr "Periksa dan konfirmasi jawaban ini sebelum menerapkannya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "This answer changed. Read it again."
+msgstr "Jawaban ini berubah. Baca kembali."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Read the changes and tick each box shown."
+msgstr "Baca perubahan dan centang setiap kotak yang ditampilkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
+msgid "The Payobook team will check this and turn it on."
+msgstr "Tim Payobook akan memeriksa dan mengaktifkannya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
+msgid "The Payobook team needs to help with this one."
+msgstr "Untuk hal ini Anda perlu bantuan tim Payobook."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
+msgid "Changed since it was applied."
+msgstr "Berubah sejak diterapkan."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
+msgid "The Payobook team took this back."
+msgstr "Tim Payobook telah membatalkan perubahan ini."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
+msgid "You can turn this on yourself."
+msgstr "Anda dapat mengaktifkannya sendiri."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
+msgid "Apply to my site"
+msgstr "Terapkan di situs saya"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
+msgid "On your site now"
+msgstr "Saat ini di situs Anda"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
+msgid "What will change"
+msgstr "Yang akan berubah"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
+msgid "Apply now"
+msgstr "Terapkan sekarang"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Done. This is now on your site."
+msgstr "Selesai. Pengaturan ini sudah diterapkan di situs Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Applied by the client: %(name)s, %(date)s"
+msgstr "Diterapkan oleh klien: %(name)s, %(date)s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Applied by the client"
+msgstr "Diterapkan oleh klien"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "No settings applied by the client yet."
+msgstr "Klien belum menerapkan pengaturan apa pun."
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_mode
+msgid "Apply Mode"
+msgstr "Cara penerapan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_requirement__applied_by
+msgid "Applied By"
+msgstr "Diterapkan oleh"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_requirement__applied_at
+msgid "Applied At"
+msgstr "Waktu penerapan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_requirement__applied_by_client
+msgid "Applied By Client"
+msgstr "Diterapkan oleh klien"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_requirement__taken_back
+msgid "Taken Back"
+msgstr "Dibatalkan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Remind people a day before the interview. Ask once for feedback after two days. Tell the hiring lead when feedback arrives."
+msgstr "Ingatkan peserta sehari sebelum wawancara. Minta masukan sekali setelah dua hari. Beri tahu kepala perekrutan saat masukan diterima."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "The payroll manager includes an earlier pay rise as a separate adjustment in the next pay run."
+msgstr "Manajer penggajian mencatat kenaikan gaji terdahulu sebagai penyesuaian terpisah dalam penggajian berikutnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Up to 500 a morning. Most companies never reach it."
+msgstr "Hingga 500 setiap pagi. Sebagian besar perusahaan tidak pernah mencapai jumlah ini."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "The usual choice was kept."
+msgstr "Pilihan umum digunakan."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "This may differ from what is set now."
+msgstr "Pilihan ini mungkin berbeda dengan pengaturan saat ini."
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_answer__usual_by_client
+msgid "Usual By Client"
+msgstr "Klien menggunakan pilihan umum"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_answer__usual_token
+msgid "Usual Token"
+msgstr "Kode pilihan umum"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The previous administrator"
+msgstr "Administrator sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Client applying is paused: %(name)s can no longer change settings. Choose the setting again to take over."
+msgstr "Penerapan oleh klien dijeda karena %(name)s tidak lagi dapat mengubah pengaturan. Pilih kembali pengaturan untuk mengambil alih."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Switched on by %(name)s on %(date)s. The client can turn on what %(name)s can turn on. Main contact: %(contact)s, %(email)s."
+msgstr "Diaktifkan oleh %(name)s pada %(date)s. Klien dapat mengaktifkan pengaturan yang boleh diaktifkan oleh %(name)s. Kontak utama: %(contact)s, %(email)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Applied by the client: %(name)s, %(date)s. Permission given by %(admin)s."
+msgstr "Diterapkan oleh klien: %(name)s, %(date)s. Izin diberikan oleh %(admin)s."
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_mode_user_id
+msgid "Apply Mode User"
+msgstr "Administrator pemberi izin penerapan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_mode_date
+msgid "Apply Mode Date"
+msgstr "Tanggal pemberian izin penerapan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_requirement__permission_user_id
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_settings_source__permission_user_id
+msgid "Permission User"
+msgstr "Pemberi izin"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Client applying was switched off because the main contact changed. Choose it again."
+msgstr "Hak klien untuk menerapkan pengaturan dinonaktifkan karena kontak utama berubah. Pilih lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Client applying was switched off because who answers changed. Choose it again."
+msgstr "Hak klien untuk menerapkan pengaturan dinonaktifkan karena pihak yang menjawab berubah. Pilih lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "This changed while you were reading. Read it again."
+msgstr "Ada perubahan saat Anda membaca. Baca lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
+msgid "This is already set on your site."
+msgstr "Pengaturan ini sudah berlaku di situs Anda."
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_contact_id
+msgid "Apply Contact"
+msgstr "Kontak yang boleh menerapkan pengaturan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_reset_reason
+msgid "Apply Reset Reason"
+msgstr "Alasan hak menerapkan pengaturan dinonaktifkan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_requirement__client_undo
+msgid "Client Undo"
+msgstr "Perubahan klien telah dibatalkan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/access.py:0
+msgid "Only an administrator can change a client set-up sign-in or send another invitation."
+msgstr "Hanya administrator yang dapat mengubah data masuk untuk penyiapan klien atau mengirim ulang undangan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Client applying was switched off because the main contact's sign-in was changed by %(name)s. Choose it again."
+msgstr "Hak klien untuk menerapkan pengaturan dinonaktifkan karena %(name)s mengubah data masuk kontak utama. Pilih lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Client applying is paused because the main contact's sign-in changed. Check the email and choose again."
+msgstr "Hak klien untuk menerapkan pengaturan dijeda karena data masuk kontak utama berubah. Periksa email lalu pilih lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Check the main contact’s email and invite them before switching this on."
+msgstr "Periksa email kontak utama dan kirim undangan sebelum mengaktifkan pilihan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Main contact: %(name)s, %(email)s"
+msgstr "Kontak utama: %(name)s, %(email)s"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_account_id
+msgid "Apply Account"
+msgstr "Akun yang berhak menerapkan pengaturan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_identity
+msgid "Apply Identity"
+msgstr "Data masuk yang diberi izin"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_reset_name
+msgid "Apply Reset Name"
+msgstr "Nama orang yang mengubah data masuk"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "A department in this answer was removed. Check this answer."
+msgstr "Salah satu departemen dalam jawaban ini telah dihapus. Periksa jawaban ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/access.py:0
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Only a Payobook administrator can change the sign-in details of a set-up contact."
+msgstr "Hanya administrator Payobook yang dapat mengubah detail masuk kontak penyiapan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/access.py:0
+msgid "Only a Payobook administrator can send a sign-in link to a set-up contact."
+msgstr "Hanya administrator Payobook yang dapat mengirim tautan masuk kepada kontak penyiapan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Ask %(name)s to sign in once first. Then switch this on."
+msgstr "Minta %(name)s untuk masuk sekali terlebih dahulu. Lalu aktifkan pengaturan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The contact's password changed after this was switched on."
+msgstr "Kata sandi kontak berubah setelah pengaturan ini diaktifkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Your password changed. For your safety, the Payobook team must switch this on again."
+msgstr "Kata sandi Anda berubah. Demi keamanan Anda, tim Payobook harus mengaktifkan kembali pengaturan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The main contact changed. Check and choose again."
+msgstr "Kontak utama berubah. Periksa dan pilih lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Client applying was switched off because the site went live."
+msgstr "Izin klien untuk menerapkan jawaban dinonaktifkan karena situs sudah mulai digunakan."
+
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_password_mark
+msgid "Apply Password Mark"
+msgstr "Penanda kata sandi saat izin diberikan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This sign-in check cannot be exported."
+msgstr "Pemeriksaan masuk ini tidak dapat diekspor."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+#: code:addons/pb_client_setup/models/client_apply.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "This is not available on this site yet."
+msgstr "Fitur ini belum tersedia di situs ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Waiting for %(name)s to confirm (link sent %(sent)s, valid until %(until)s)"
+msgstr "Menunggu konfirmasi %(name)s (tautan dikirim %(sent)s, berlaku hingga %(until)s)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "On since %(date)s, confirmed by %(name)s"
+msgstr "Aktif sejak %(date)s, dikonfirmasi oleh %(name)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Confirm your permission to change settings"
+msgstr "Konfirmasikan izin Anda untuk mengubah pengaturan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Choose a new password within 72 hours to start changing settings for %(company)s."
+msgstr "Pilih kata sandi baru dalam 72 jam untuk mulai mengubah pengaturan %(company)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "One more incorrect password will turn off your permission."
+msgstr "Jika kata sandi salah sekali lagi, izin Anda akan dinonaktifkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Check your password and try again."
+msgstr "Periksa kata sandi Anda dan coba lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Five incorrect passwords. Ask the Payobook team to switch this on again."
+msgstr "Kata sandi salah lima kali. Minta tim Payobook mengaktifkan izin ini kembali."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This link was cancelled after five attempts. Send a new link."
+msgstr "Tautan ini dibatalkan setelah lima kali percobaan. Kirim tautan baru."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Confirmed by %(name)s with permission from %(admin)s."
+msgstr "Dikonfirmasi oleh %(name)s dengan izin dari %(admin)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Anyone who can sign in as %(name)s will be able to change these settings. Switch it on only for a contact you trust, after checking this is their address: %(email)s."
+msgstr "Siapa pun yang dapat masuk sebagai %(name)s akan dapat mengubah pengaturan ini. Aktifkan hanya untuk orang yang Anda percayai setelah memastikan ini alamatnya: %(email)s."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Copy link"
+msgstr "Salin tautan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Send a new link"
+msgstr "Kirim tautan baru"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Allow copying in your browser and try again."
+msgstr "Izinkan penyalinan di peramban Anda dan coba lagi."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
+msgid "Type your password to apply"
+msgstr "Ketik kata sandi Anda untuk menerapkan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
+msgid "Change my password"
+msgstr "Ubah kata sandi saya"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
+msgid "Set your password"
+msgstr "Atur kata sandi Anda"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
+msgid "This link is no longer valid. Ask for a new link."
+msgstr "Tautan ini sudah tidak berlaku. Minta tautan baru."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
+msgid "You can turn answers into settings for this site. Some changes still need the Payobook team."
+msgstr "Anda dapat menerapkan jawaban sebagai pengaturan situs ini. Beberapa perubahan masih memerlukan bantuan tim Payobook."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
+msgid "Choose a different password with at least 8 characters. Do not use your name or sign-in."
+msgstr "Pilih kata sandi lain dengan minimal 8 karakter. Jangan gunakan nama atau nama pengguna Anda."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
+msgid "Check your passwords and try again. Make sure both new passwords match."
+msgstr "Periksa kata sandi Anda dan coba lagi. Pastikan kedua kata sandi baru sama."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
+msgid "Current password"
+msgstr "Kata sandi saat ini"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
+msgid "New password"
+msgstr "Kata sandi baru"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
+msgid "Type the new password again"
+msgstr "Ketik ulang kata sandi baru"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
+msgid "Save password"
+msgstr "Simpan kata sandi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Confirmation link"
+msgstr "Tautan konfirmasi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Ask a Client Set-up Manager to open this plan."
+msgstr "Minta pengelola penyiapan klien untuk membuka rencana ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "1 day"
+msgstr "1 hari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "%(n)s days"
+msgstr "%(n)s hari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "1 month"
+msgstr "1 bulan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "%(n)s months"
+msgstr "%(n)s bulan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "1 year"
+msgstr "1 tahun"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "%(n)s years"
+msgstr "%(n)s tahun"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "1 minute"
+msgstr "1 menit"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "%(n)s minutes"
+msgstr "%(n)s menit"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "1 hour"
+msgstr "1 jam"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "%(n)s hours"
+msgstr "%(n)s jam"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Staff can take this leave."
+msgstr "Staf bisa mengambil cuti ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "This leave is switched off."
+msgstr "Jenis cuti ini dinonaktifkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Only HR can enter this leave."
+msgstr "Hanya HR yang bisa memasukkan cuti ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Staff can request this leave."
+msgstr "Staf bisa mengajukan cuti ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Request whole days."
+msgstr "Ajukan cuti per hari penuh."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Request half days."
+msgstr "Ajukan cuti per setengah hari."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Request leave in hours."
+msgstr "Ajukan cuti per jam."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "HR gives out the days."
+msgstr "HR memberikan jatah cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Add a share each month."
+msgstr "Tambahkan sebagian setiap bulan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Add all the days once a year."
+msgstr "Tambahkan seluruh jatah sekaligus setiap tahun."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Staff get %(days)s each year."
+msgstr "Staf mendapat %(days)s setiap tahun."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Start in %(month)s."
+msgstr "Mulai pada %(month)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Wait %(time)s after joining."
+msgstr "Tunggu %(time)s setelah bergabung."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "There is no wait after joining."
+msgstr "Tidak perlu menunggu setelah bergabung."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Unused days run out %(time)s after the year ends."
+msgstr "Sisa cuti hangus %(time)s setelah akhir tahun."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Unused days never run out."
+msgstr "Sisa cuti tidak pernah hangus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "There are no extra days for longer service."
+msgstr "Tidak ada tambahan cuti berdasarkan masa kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "After %(time)s, add %(days)s each year."
+msgstr "Setelah %(time)s, tambahkan %(days)s setiap tahun."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Staff can keep up to %(days)s."
+msgstr "Staf bisa menyimpan hingga %(days)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "There is no limit on days kept."
+msgstr "Tidak ada batas sisa cuti yang bisa disimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Staff can take days early."
+msgstr "Staf bisa mengambil cuti di muka."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Staff cannot take days early."
+msgstr "Staf tidak bisa mengambil cuti di muka."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Allow requests for past dates."
+msgstr "Izinkan pengajuan cuti untuk tanggal yang sudah lewat."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Block requests for past dates."
+msgstr "Tolak pengajuan cuti untuk tanggal yang sudah lewat."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Tell HR about these requests."
+msgstr "Beri tahu HR tentang pengajuan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Do not notify HR."
+msgstr "Jangan beri tahu HR."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Remind staff to attach a document."
+msgstr "Ingatkan staf untuk melampirkan dokumen."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Skip the document reminder."
+msgstr "Lewati pengingat dokumen."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "This leave is unpaid."
+msgstr "Cuti ini tidak dibayar."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Pay %(rate)s%% of normal pay."
+msgstr "Bayar %(rate)s%% dari gaji biasa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Pay the full amount."
+msgstr "Bayar gaji penuh."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "The company pays %(rate)s%% and an outside fund pays the rest."
+msgstr "Perusahaan membayar %(rate)s%% dan dana eksternal membayar sisanya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "The company pays."
+msgstr "Perusahaan yang membayar."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "An outside fund pays."
+msgstr "Dana eksternal yang membayar."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Send unpaid leave to HR too."
+msgstr "Kirim juga pengajuan cuti tanpa gaji ke HR."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Skip the extra HR check for unpaid leave."
+msgstr "Lewati pemeriksaan tambahan oleh HR untuk cuti tanpa gaji."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Ask payroll if the pay run has started."
+msgstr "Tanyakan kepada tim penggajian jika penggajian sudah dimulai."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Skip the extra payroll check."
+msgstr "Lewati pemeriksaan tambahan oleh tim penggajian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Check long leave from %(time)s."
+msgstr "Periksa cuti panjang mulai dari %(time)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "The long leave check is off."
+msgstr "Pemeriksaan cuti panjang dinonaktifkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Staff can send claims above their yearly limit."
+msgstr "Staf bisa mengajukan klaim di atas batas tahunan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Claims must stay within the yearly limit."
+msgstr "Klaim harus dalam batas tahunan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Pay approved claims in the pay run."
+msgstr "Bayar klaim yang disetujui bersama gaji."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Finance pays approved claims separately."
+msgstr "Tim keuangan membayar klaim yang disetujui secara terpisah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "The tax year for %(name)s starts in %(month)s."
+msgstr "Tahun pajak untuk %(name)s dimulai pada bulan %(month)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Changes close on day %(day)s of each month."
+msgstr "Perubahan ditutup tanggal %(day)s setiap bulan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Changes close 1 working day before payday."
+msgstr "Perubahan ditutup 1 hari kerja sebelum hari gajian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Changes close %(n)s working days before payday."
+msgstr "Perubahan ditutup %(n)s hari kerja sebelum hari gajian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Changes close on payday."
+msgstr "Perubahan ditutup pada hari gajian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Changes close on the last working day."
+msgstr "Perubahan ditutup pada hari kerja terakhir."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "For late changes, %(action)s."
+msgstr "Untuk perubahan yang terlambat, %(action)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Count clock readings from %(before)s before the shift to %(after)s after it."
+msgstr "Hitung catatan waktu dari %(before)s sebelum sif hingga %(after)s sesudahnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Pay %(rate)s%% extra for night work from %(start)s to %(end)s."
+msgstr "Bayar tambahan %(rate)s%% untuk kerja malam dari %(start)s hingga %(end)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Night work has no extra pay."
+msgstr "Tidak ada tambahan upah untuk kerja malam."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Pay overtime at %(work)s%% on workdays, %(rest)s%% on rest days and %(holiday)s%% on public holidays."
+msgstr "Bayar lembur sebesar %(work)s%% pada hari kerja, %(rest)s%% pada hari istirahat dan %(holiday)s%% pada hari libur nasional."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "There is no limit for %(period)s."
+msgstr "Tidak ada batas untuk %(period)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "The limit for %(period)s is %(limit)s."
+msgstr "Batas untuk %(period)s adalah %(limit)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Use the built-in count of extra hours."
+msgstr "Gunakan penghitung jam tambahan bawaan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Leave the built-in count of extra hours off."
+msgstr "Biarkan penghitung jam tambahan bawaan nonaktif."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Count up to %(time)s in one working day."
+msgstr "Hitung hingga %(time)s dalam satu hari kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Count two taps within %(time)s as one."
+msgstr "Hitung dua ketukan dalam %(time)s sebagai satu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Count each tap separately."
+msgstr "Hitung setiap ketukan secara terpisah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Use the clock’s in and out buttons."
+msgstr "Gunakan tombol masuk dan keluar pada mesin absensi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Ignore the clock’s in and out buttons."
+msgstr "Abaikan tombol masuk dan keluar pada mesin absensi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Require an encrypted connection."
+msgstr "Wajibkan koneksi terenkripsi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Allow connections without encryption."
+msgstr "Izinkan koneksi tanpa enkripsi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Email alerts about clock problems."
+msgstr "Kirim peringatan email jika mesin absensi bermasalah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Skip email alerts about clock problems."
+msgstr "Lewati peringatan email tentang masalah mesin absensi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Show Workforce as one menu."
+msgstr "Tampilkan Tenaga Kerja dalam satu menu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Keep the Workforce menus separate."
+msgstr "Pisahkan menu Tenaga Kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Use approved weeks for pay. A pay run can start while other weeks wait for approval."
+msgstr "Hitung gaji berdasarkan minggu yang disetujui. Penggajian bisa dimulai saat minggu lain masih menunggu persetujuan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Flag arrivals 5 minutes late, departures 10 minutes early and missing clock-outs after 14 hours."
+msgstr "Tandai jika terlambat 5 menit, pulang 10 menit lebih awal atau belum mencatat jam pulang setelah 14 jam."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Check differences over 15 minutes per clock reading or 1 hour per week."
+msgstr "Periksa selisih lebih dari 15 menit per catatan waktu atau 1 jam per minggu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Use three steps. Screening comes first, then an interview and an offer."
+msgstr "Gunakan tiga tahap. Seleksi awal, lalu wawancara dan penawaran kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "At the interview, interviewers can see the résumé and their own notes. The proposed salary stays hidden."
+msgstr "Saat wawancara, pewawancara bisa melihat CV dan catatan sendiri. Gaji yang diusulkan tetap tersembunyi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Get written confirmation from references before making an offer."
+msgstr "Dapatkan konfirmasi tertulis dari pemberi referensi sebelum menawarkan pekerjaan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "New staff must send proof of their right to work and signed forms before their first day."
+msgstr "Staf baru wajib mengirim bukti izin bekerja dan formulir yang sudah ditandatangani sebelum hari pertama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Remind interviewers to give feedback."
+msgstr "Ingatkan pewawancara untuk memberi masukan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Require approval before changing personal details from a staff sheet."
+msgstr "Minta persetujuan sebelum mengubah data pribadi dari lembar staf."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Send course reminders. Tell the manager after 2 days overdue and HR after 5 days."
+msgstr "Kirim pengingat kursus. Beri tahu manajer setelah terlambat 2 hari dan HR setelah 5 hari."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Send a renewal reminder 60 days before a certificate expires."
+msgstr "Kirim pengingat perpanjangan 60 hari sebelum sertifikat berakhir."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Ask learners for feedback. Follow up with their manager after 30 days."
+msgstr "Minta masukan peserta. Tanyakan kepada manajer mereka setelah 30 hari."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Show everyone the guide and help in Payobook."
+msgstr "Tampilkan panduan dan bantuan di Payobook untuk semua orang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Count only scheduled workdays, up to the remaining leave balance."
+msgstr "Hitung hanya hari kerja terjadwal hingga batas sisa cuti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Tell HR 30 days before a contract ends and 60 days before a work permit expires."
+msgstr "Beri tahu HR 30 hari sebelum kontrak berakhir dan 60 hari sebelum izin kerja habis."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Remind the recruiter after 3 days without a job description or 14 days without progress."
+msgstr "Ingatkan perekrut setelah 3 hari tanpa deskripsi pekerjaan atau 14 hari tanpa kemajuan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Recruiters move candidates. Keep notes private and wait for the last interview result."
+msgstr "Perekrut memindahkan kandidat. Rahasiakan catatan dan tunggu hasil wawancara terakhir."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Agencies must wait 6 months before submitting the same candidate again."
+msgstr "Agen harus menunggu 6 bulan sebelum mengajukan kandidat yang sama lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Email learners when they finish. If they fail the test, keep the course open for another try."
+msgstr "Kirim email setelah peserta selesai. Jika gagal ujian, biarkan kursus terbuka agar mereka bisa mencoba lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Leave accounts in another person’s name out of bank files."
+msgstr "Keluarkan rekening atas nama orang lain dari berkas bank."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Flag a 30% change in take-home pay for review."
+msgstr "Tandai perubahan gaji bersih sebesar 30% untuk diperiksa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Agree on a goal for 6 weeks. Review it weekly with coaching from the manager."
+msgstr "Sepakati target untuk 6 minggu. Tinjau setiap minggu dengan bimbingan manajer."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Keep birthdays off the staff wall. Share work anniversaries only with permission."
+msgstr "Jangan tampilkan ulang tahun di papan staf. Bagikan hari jadi kerja hanya dengan izin."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Staff can clock in and record project time on their own page."
+msgstr "Staf bisa mencatat kehadiran dan waktu proyek di halaman sendiri."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Publish the first 2 weeks of the roster."
+msgstr "Terbitkan jadwal kerja untuk 2 minggu pertama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Keep staff lookups and preparation of changes in PayAI switched off."
+msgstr "Nonaktifkan pencarian dan penyiapan perubahan untuk staf di PayAI."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Keep staff questions about company policies switched off."
+msgstr "Nonaktifkan pertanyaan staf tentang kebijakan perusahaan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "This is how your site works today. Nothing needs to change."
+msgstr "Situs Anda sudah bekerja seperti ini. Tidak ada yang perlu diubah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Saved as your answer. Our team checks it before changing anything."
+msgstr "Jawaban Anda sudah disimpan. Tim kami memeriksanya sebelum mengubah apa pun."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Kept %(count)s. 1 more needs a look because it depends on your own details. Open it to keep or change."
+msgstr "%(count)s pilihan dipertahankan. Periksa 1 pilihan lagi karena bergantung pada data Anda. Buka untuk mempertahankan atau mengubahnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/usual.py:0
+msgid "Kept %(count)s. %(left)s more need a look because they depend on your own details. Open them to keep or change."
+msgstr "%(count)s pilihan dipertahankan. Periksa %(left)s pilihan lagi karena bergantung pada data Anda. Buka masing-masing untuk mempertahankan atau mengubahnya."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Check this one separately"
+msgstr "Periksa pilihan ini secara terpisah"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Use the usual choice instead"
+msgstr "Gunakan pilihan umum sebagai gantinya"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "%s is in use: %s in %s."
+msgstr "%s sedang digunakan: %s dalam %s."

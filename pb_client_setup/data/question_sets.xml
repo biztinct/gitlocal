@@ -1,0 +1,35 @@
+<odoo>
+  <record id="set_essential" model="pb.cs.set">
+    <field name="name">Essential</field>
+    <field name="code">essential</field>
+    <field name="builtin" eval="True"/>
+    <field name="note">Pay, time, claims and approvals</field>
+    <field name="area_ids" eval="[Command.set([ref('area_pay'), ref('area_time'), ref('area_leave'), ref('area_claims'), ref('area_approvals')])]"/>
+    <field name="omitted_ids" eval="[Command.clear()]"/>
+    <field name="plan_names">essential,starter</field>
+    <field name="sequence">10</field>
+    <field name="active" eval="True"/>
+  </record>
+  <record id="set_professional" model="pb.cs.set">
+    <field name="name">Professional</field>
+    <field name="code">professional</field>
+    <field name="builtin" eval="True"/>
+    <field name="note">Adds hiring, reviews and learning</field>
+    <field name="area_ids" eval="[Command.set([ref('area_pay'), ref('area_time'), ref('area_leave'), ref('area_claims'), ref('area_approvals'), ref('area_hire'), ref('area_talent'), ref('area_learn')])]"/>
+    <field name="omitted_ids" eval="[Command.clear()]"/>
+    <field name="plan_names">professional,growth</field>
+    <field name="sequence">20</field>
+    <field name="active" eval="True"/>
+  </record>
+  <record id="set_enterprise" model="pb.cs.set">
+    <field name="name">Enterprise</field>
+    <field name="code">enterprise</field>
+    <field name="builtin" eval="True"/>
+    <field name="note">All topics, including connected systems and reports</field>
+    <field name="area_ids" eval="[Command.set([ref('area_pay'), ref('area_time'), ref('area_leave'), ref('area_claims'), ref('area_approvals'), ref('area_hire'), ref('area_talent'), ref('area_learn'), ref('area_connected')])]"/>
+    <field name="omitted_ids" eval="[Command.clear()]"/>
+    <field name="plan_names">enterprise</field>
+    <field name="sequence">30</field>
+    <field name="active" eval="True"/>
+  </record>
+</odoo>

@@ -39,23 +39,35 @@ class ApprovalPage(models.Model):
             return self.env._('Your analyst is filling in this plan.')
         if answer.state == 'skipped':
             return self.env._('Not relevant, skipped')
-        return options['fixed'] if options is not None else pack.blocked(self.company_id)
+        return options['fixed'] if options is not None else pack.answer_blocked(self.company_id)
 
-    def _routes_done(self, questions, answers):
+    def _routes_done(self, questions, answers, cache=None):
+        cache = {} if cache is None else cache
+        flags = cache.get('flags')
         for q in questions:
             answer = answers.get(q.id, self.env['pb.cs.answer'])
             if answer.state == 'skipped':
                 continue
             if (answer.state == 'open'
-                    and not (answer.guided_input or {}).get('draft_words') and answer._pack_request_sent()):
+                    and not (answer.guided_input or {}).get('draft_words') and answer._pack_request_sent(flags=flags)):
                 continue
             pack = q._pack()
-            if not self._pack_confirmed(answer, pack) and not pack.blocked(self.company_id):
+            pack._usual_cache = cache
+            if not self._pack_confirmed(answer, pack, flags=flags) and not q._optional_read(lambda: pack.answer_blocked(self.company_id)):
                 return False
         return True
 
-    def _approval_page(self, person, questions, answers):
+    def _approval_page(self, person, questions, answers, usuals=None, cache=None):
+        if not questions:
+            return dict(routes=[], summary=[], confirmed=False)
+        return questions[:1]._optional_read(
+            lambda: self._route_rows(person, questions, answers, usuals, cache),
+            dict(routes=[], summary=[('', self.env._('Please check this question again later.'))], confirmed=False))
+
+    def _route_rows(self, person, questions, answers, usuals, cache):
+        cache = {} if cache is None else cache
         company = self.company_id
+        flags = cache.get('flags')
         items, summary = [], []
         selected = routes(questions) | questions.filtered(lambda q: q.adapter_key == 'leave_approval')
         decisions = self.env['pb.cs.requirement'].search([
@@ -72,6 +84,7 @@ class ApprovalPage(models.Model):
         groups = {q.id: q.applies_to_id or categories.get(q.process_key) or q.area_id for q in selected}
         for q in selected.sorted(lambda q: (groups[q.id].sequence, groups[q.id].id, q.sequence)):
             pack = q._pack()
+            pack._usual_cache = cache
             area = groups[q.id]
             item = dict(id=q.id, name=short_name(q), group=area.name)
             items.append(item)
@@ -80,11 +93,18 @@ class ApprovalPage(models.Model):
                 item.update(leave=True, fixed=link, current=link)
                 continue
             answer = answers.get(q.id, self.env['pb.cs.answer'])
-            options = pack.choices(company)
+            options = q._optional_preview(lambda: pack.choices(company))
+            if not options:
+                item.update(current='', fixed=self.env._('Please check this question again later.'))
+                continue
             item.update(current=options.pop('current'), fixed=self._route_fixed(person, answer, pack, options))
             can_read = (not answer.delegated_to or answer.delegated_to == person) and not (
                 person and self.mode == 'analyst' and answer.delegated_to != person)
             if can_read:
+                item['usual_kept'] = answer.usual_kept and answer.state == 'answered'
+                if item['usual_kept'] and answer.usual_route and q.id not in (usuals or {}):
+                    item['kept_text'] = answer.usual_route['text']
+                    summary.append((item['name'], item['kept_text'] + '\n' + self.env._('You kept the usual choice')))
                 item['note'] = answer._client_note()
                 if item['note']:
                     summary.append((item['name'] + ' · ' + self.env._('Your note'), item['note']))
@@ -92,19 +112,38 @@ class ApprovalPage(models.Model):
                 if answer.state == 'skipped' and can_read:
                     item.update(restore=True, token=_token(answer, False))
                 continue
-            confirmed = self._pack_confirmed(answer, pack)
-            edit = self._pack_pending_edit(answer) if confirmed else False
+            confirmed = self._pack_confirmed(answer, pack, flags=flags)
+            edit = False
+            if confirmed:
+                edit = (flags['edits'].get((answer.id, answer.revision)) if flags is not None
+                        else self._pack_pending_edit(answer))
             source = edit or answer
             decision = matches.get((answer.id, answer.revision))
+            same = False
             if decision and confirmed and not edit:
-                _current, same = pack.client_match(company, decision)
+                if answer.usual_route:
+                    same = pack.target_ids(company, answer.value)[-1:] == [answer.usual_route['version']]
+                else:
+                    _current, same = pack.client_match(company, decision)
                 item['status'] = self.env._('Saved in settings') if same else self.env._('Sent for review')
+            if edit:
+                item['usual_kept'] = False
+            elif item.get('usual_kept'):
+                item['status'] = answer._kept_message(same)
             guided = source.guided_input or {}
             draft = guided.get('read_value') or source.value
-            value = pack.read_answer(draft) if draft else pack.prefill(company)
+            usual = (usuals or {}).get(q.id)
+            if usual:
+                item.pop('status', None)
+                item['usual_kept'] = confirmed = False
+                item['usual'] = dict(token=usual['token'], text=usual['text'], area=q.area_id.id)
+            elif not confirmed and (alternative := self._draft_usual(q, answer, person, cache)):
+                item['restore_usual'] = dict(token=alternative['token'], area=q.area_id.id)
+            value = (usual['value'] if usual else pack.read_answer(draft) if draft else
+                     q._optional_preview(lambda: pack.clean(pack.prefill(company)), {}))
             sent = bool(not guided.get('draft_words') and ((edit and guided.get('sent')) or (
                 not edit and answer.state == 'open'
-                and answer._pack_request_sent())))
+                and answer._pack_request_sent(flags=flags))))
             words = (guided.get('source_words', '' if edit else answer._client_note()) if sent else guided.get('draft_words')) or ''
             # Never reinterpret an old limit in a new currency or silently
             # replace an unreadable earlier answer with keep.
@@ -121,6 +160,8 @@ class ApprovalPage(models.Model):
                 summary.append((item['name'], words))
             elif value and not errors and not pack.no_change(value):
                 detail = _text(pack.lines(value, company))
+                if item.get('usual_kept') and not edit:
+                    detail += '\n' + self.env._('You kept the usual choice')
                 summary.append((item['name'], ' · '.join(filter(None, [detail, item.get('status')]))))
             # Only label accounts used in this answer.
             names = {}
@@ -186,13 +227,17 @@ class ApprovalPage(models.Model):
                 raise UserError(stale)
             self._save_answer(row['id'], answer.revision, 'restore', locked_scope=scope)
             return dict(revision=origin.revision or 0)
-        changes, summary, tokens = [], [], {}
+        changes, summary, tokens, alternatives = [], [], {}, {}
+        cache = {}
+        offers = plan._usual_choices(eligible, answers, person, cache) if action != 'routes_draft' else {}
+        refreshed = {}
         kept = 0
         for q in eligible:
             if action == 'routes_draft' and q.id not in supplied:
                 continue
             answer = answers.get(q.id, plan.env['pb.cs.answer'])
             pack = q._pack()
+            pack._usual_cache = cache
             fixed = plan._route_fixed(person, answer, pack)
             if fixed:
                 if q.id in supplied:
@@ -202,7 +247,9 @@ class ApprovalPage(models.Model):
             confirmed = plan._pack_confirmed(answer, pack)
             edit = plan._pack_pending_edit(answer) if confirmed else False
             if (not row or row.get('token') != _token(answer, edit)
-                    or set(row) not in ({'id', 'token', 'value'}, {'id', 'token', 'words'})):
+                    or set(row) not in ({'id', 'token', 'value'}, {'id', 'token', 'words'},
+                                        {'id', 'token', 'value', 'usual_token'})
+                    or ('usual_token' in row and (q.id not in offers or row['usual_token'] != offers[q.id]['token']))):
                 raise UserError(stale)
             # Only the server can designate an invalid stored answer. Leave
             # it unfinished and unchanged while the other rows are confirmed.
@@ -225,6 +272,16 @@ class ApprovalPage(models.Model):
                     value = pack.clean(row.get('value'))
                     if pack.no_change(value):
                         kept += 1
+                        if action == 'routes_confirm' and answer.usual_route and q.id not in offers:
+                            # A delegated contact in analyst mode has no offer.
+                            # Keep refers to the route now shown, not the old version.
+                            route = pack.current(plan.company_id)
+                            if not route:
+                                raise UserError(stale)
+                            if not confirmed or edit or route['version'] != answer.usual_route['version']:
+                                refreshed[q.id] = dict(
+                                    token=False, route_version=route['version'],
+                                    text=_text(pack.client_lines(route, plan.company_id)))
                     else:
                         summary.append((short_name(q), _text(pack.lines(value, plan.company_id))))
             except UserError as exc:
@@ -239,11 +296,19 @@ class ApprovalPage(models.Model):
                 raise UserError(self.env._('%(request)s — %(reason)s', request=short_name(q), reason=str(exc))) from None
             changes.append((q, answer, edit, value, words, confirmed))
         if action == 'routes_preview':
-            summary.append(('', self.env._('Everything else stays as it is today (%(count)s requests).', count=kept)))
+            summary.append(('', self.env._('Everything else stays as it is today (1 request).') if kept == 1 else
+                            self.env._('Everything else stays as it is today (%(count)s requests).', count=kept)))
             return dict(revision=origin.revision or 0, lines=summary)
         plan._withdraw_route_words(changes)
         for q, answer, edit, value, words, confirmed in changes:
             revision = answer.revision or 0
+            choice = offers.get(q.id)
+            refresh = refreshed.get(q.id)
+            if not edit and (refresh or (choice and value == choice['value'])):
+                saved = self._save_answer(q.id, revision, 'confirm', value, locked_scope=scope)
+                plan._mark_usual(saved, refresh or choice, person, cache)
+                tokens[q.id] = _token(saved, False)
+                continue
             if not edit and confirmed and value == answer.value:
                 continue
             source = edit or answer
@@ -263,11 +328,15 @@ class ApprovalPage(models.Model):
                 answer = self._change_pack_answer(q.id, revision, 'pack_submit_many',
                                                   dict(args, changes=changeset), locked_scope=scope)
                 if action == 'routes_confirm':
-                    self._change_pack_answer(q.id, revision, 'pack_confirm',
-                                             dict(edit_id=edit.id, edit_revision=edit.revision), locked_scope=scope)
+                    answer = self._change_pack_answer(q.id, revision, 'pack_confirm',
+                                                      dict(edit_id=edit.id, edit_revision=edit.revision), locked_scope=scope)
+                    if refresh:
+                        plan._mark_usual(answer, refresh, person, cache)
             else:
                 answer = self._save_answer(q.id, revision, 'confirm' if action == 'routes_confirm' else 'save', value,
                                            locked_scope=scope)
             pending = plan._pack_pending_edit(answer) if confirmed and (words or action == 'routes_draft') else False
             tokens[q.id] = _token(answer, pending)
-        return dict(revision=tokens.get(key, [origin.revision or 0])[0], tokens=tokens)
+            if action == 'routes_draft' and (alternative := plan._draft_usual(q, answer, person)):
+                alternatives[q.id] = dict(token=alternative['token'], area=q.area_id.id)
+        return dict(revision=tokens.get(key, [origin.revision or 0])[0], tokens=tokens, alternatives=alternatives)

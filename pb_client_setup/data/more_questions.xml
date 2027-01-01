@@ -105,7 +105,8 @@ Who can see it</field>
   <record id="q_pe_08" model="pb.cs.question">
     <field name="area_id" ref="area_ppl" />
     <field name="bank_key">PE-08</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
+    <field name="usual_answer" eval="False"/>
     <field name="fill_source" eval="False" />
     <field name="sequence">43</field>
     <field name="name">Which details may staff see or change on their own page?</field>
@@ -138,7 +139,8 @@ Use in pay</field>
   <record id="q_pe_10" model="pb.cs.question">
     <field name="area_id" ref="area_ppl" />
     <field name="bank_key">PE-10</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
+    <field name="usual_answer" eval="False"/>
     <field name="fill_source" eval="False" />
     <field name="sequence">45</field>
     <field name="name">Which documents do you keep and when do they expire?</field>
@@ -182,7 +184,8 @@ Filing category</field>
   <record id="q_pe_13" model="pb.cs.question">
     <field name="area_id" ref="area_ppl" />
     <field name="bank_key">PE-13</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
+    <field name="usual_answer" eval="False"/>
     <field name="fill_source" eval="False" />
     <field name="sequence">48</field>
     <field name="name">What needs to happen when someone joins, changes jobs or leaves?</field>
@@ -252,7 +255,7 @@ Amount</field>
   <record id="q_pe_18" model="pb.cs.question">
     <field name="area_id" ref="area_ppl" />
     <field name="bank_key">PE-18</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">53</field>
     <field name="name">What limits apply to fixed-term contracts?</field>
@@ -269,7 +272,7 @@ Time between contracts</field>
   <record id="q_pe_19" model="pb.cs.question">
     <field name="area_id" ref="area_ppl" />
     <field name="bank_key">PE-19</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">54</field>
     <field name="name">How long is probation and who reviews it?</field>
@@ -287,7 +290,7 @@ Reviewers</field>
   <record id="q_pe_20" model="pb.cs.question">
     <field name="area_id" ref="area_ppl" />
     <field name="bank_key">PE-20</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">55</field>
     <field name="name">What happens if probation is extended?</field>
@@ -301,7 +304,7 @@ Extension in months</field>
   <record id="q_pe_21" model="pb.cs.question">
     <field name="area_id" ref="area_ppl" />
     <field name="bank_key">PE-21</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">56</field>
     <field name="name">How much notice must someone give when leaving?</field>
@@ -503,6 +506,7 @@ Rounding</field>
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">PY-11</field>
     <field name="band">usual</field>
+    <field name="usual_answer">Earlier pay rise|Separate pay adjustment|Next pay run|Payroll manager</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">128</field>
     <field name="name">How should earlier pay changes appear in a later pay run?</field>
@@ -549,7 +553,7 @@ Can it be zero</field>
   <record id="q_py_14" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">PY-14</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">131</field>
     <field name="name">Which employee or pay details should appear on payslips?</field>
@@ -567,7 +571,7 @@ Language</field>
   <record id="q_py_15" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">PY-15</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">132</field>
     <field name="name">What should the payslip look like?</field>
@@ -636,7 +640,7 @@ First month of the tax year</field>
   <record id="q_py_20" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">PY-20</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">137</field>
     <field name="name">What rates, thresholds, exemptions or limits differ from the standard country tables?</field>
@@ -655,7 +659,7 @@ Document</field>
   <record id="q_py_21" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">PY-21</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">138</field>
     <field name="name">Who receives each fund payment and what should the payment say?</field>
@@ -791,7 +795,7 @@ Identifies a person</field>
   <record id="q_py_29" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">PY-29</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">146</field>
     <field name="name">Which items make up final pay when someone leaves?</field>
@@ -826,6 +830,9 @@ Balance on leaving</field>
     <field name="area_id" ref="area_claims" />
     <field name="bank_key">EX-01</field>
     <field name="band">usual</field>
+    <field name="usual_answer">Meals
+Travel
+Office supplies</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">148</field>
     <field name="name">Which expenses can staff claim?</field>
@@ -879,7 +886,7 @@ Currency</field>
   <record id="q_ex_05" model="pb.cs.question">
     <field name="area_id" ref="area_claims" />
     <field name="bank_key">EX-05</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">152</field>
     <field name="name">Which trip costs would you like to add?</field>
@@ -935,6 +942,9 @@ How to pay</field>
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">HI-02</field>
     <field name="band">usual</field>
+    <field name="usual_answer">Screening
+Interview
+Offer</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">157</field>
     <field name="name">What steps does a candidate usually go through?</field>
@@ -980,7 +990,7 @@ Score sheet</field>
   <record id="q_hi_05" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">HI-05</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">160</field>
     <field name="name">What do applicants need to tell you?</field>
@@ -1027,6 +1037,7 @@ Contact</field>
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">HI-08</field>
     <field name="band">usual</field>
+    <field name="usual_answer">Interviewer|Interview|Résumé and own notes|Proposed salary</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">163</field>
     <field name="name">Which candidate details may each person see at each stage?</field>
@@ -1043,6 +1054,7 @@ Details hidden</field>
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">HI-09</field>
     <field name="band">usual</field>
+    <field name="usual_answer">References|Yes|Written confirmation</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">164</field>
     <field name="name">Which checks must finish before someone receives an offer?</field>
@@ -1058,6 +1070,8 @@ Proof of completion</field>
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">HI-10</field>
     <field name="band">usual</field>
+    <field name="usual_answer">Proof of right to work|Yes|Send before the first day|1
+Signed forms|Yes|Send before the first day|2</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">165</field>
     <field name="name">Which documents must a new joiner send?</field>
@@ -1117,7 +1131,7 @@ Start date</field>
   <record id="q_hi_14" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">HI-14</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">169</field>
     <field name="name">Which hiring messages should people receive?</field>
@@ -1130,6 +1144,7 @@ Start date</field>
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">HI-15</field>
     <field name="band">usual</field>
+    <field name="usual_answer">Reminder to give interview feedback|Yes</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">170</field>
     <field name="name">Which hiring tasks or reminders should happen automatically?</field>
@@ -1143,7 +1158,7 @@ Send automatically</field>
   <record id="q_hi_16" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">HI-16</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">171</field>
     <field name="name">Which steps should happen between accepting an offer and starting work?</field>
@@ -1158,7 +1173,7 @@ Days before or after starting</field>
   <record id="q_hi_17" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">HI-17</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">172</field>
     <field name="name">How long should applicant details be kept in each country?</field>
@@ -1240,7 +1255,7 @@ Order</field>
   <record id="q_ta_03" model="pb.cs.question">
     <field name="area_id" ref="area_talent" />
     <field name="bank_key">TA-03</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">177</field>
     <field name="name">Which score ranges mean each rating?</field>
@@ -1257,7 +1272,7 @@ Meaning</field>
   <record id="q_ta_04" model="pb.cs.question">
     <field name="area_id" ref="area_talent" />
     <field name="bank_key">TA-04</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">178</field>
     <field name="name">What should people and managers answer at review time?</field>
@@ -1276,7 +1291,7 @@ Required</field>
   <record id="q_ta_05" model="pb.cs.question">
     <field name="area_id" ref="area_talent" />
     <field name="bank_key">TA-05</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">179</field>
     <field name="name">How much of the review score comes from goals, skills and questions?</field>
@@ -1290,7 +1305,7 @@ Percentage</field>
   <record id="q_ta_06" model="pb.cs.question">
     <field name="area_id" ref="area_talent" />
     <field name="bank_key">TA-06</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">180</field>
     <field name="name">When may a person see their manager's review?</field>
@@ -1303,6 +1318,7 @@ Percentage</field>
     <field name="area_id" ref="area_talent" />
     <field name="bank_key">TA-07</field>
     <field name="band">usual</field>
+    <field name="usual_answer">Agreed goal|6 weeks|Weekly|Manager coaching</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">181</field>
     <field name="name">What should a performance improvement plan contain?</field>
@@ -1353,6 +1369,8 @@ Company</field>
     <field name="area_id" ref="area_talent" />
     <field name="bank_key">TA-10</field>
     <field name="band">usual</field>
+    <field name="usual_answer">Birthday|No
+Work anniversary|Only with permission</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">184</field>
     <field name="name">Should birthdays and work anniversaries appear on the staff wall?</field>
@@ -1380,7 +1398,7 @@ Include rules</field>
   <record id="q_le_02" model="pb.cs.question">
     <field name="area_id" ref="area_learn" />
     <field name="bank_key">LE-02</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">186</field>
     <field name="name">How can someone meet each training requirement?</field>
@@ -1397,7 +1415,7 @@ Who issued it</field>
   <record id="q_le_03" model="pb.cs.question">
     <field name="area_id" ref="area_learn" />
     <field name="bank_key">LE-03</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">187</field>
     <field name="name">How soon is a course due, and when must people renew it?</field>
@@ -1552,7 +1570,7 @@ Days after finishing</field>
   <record id="q_le_13" model="pb.cs.question">
     <field name="area_id" ref="area_learn" />
     <field name="bank_key">LE-13</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">197</field>
     <field name="name">Who should receive the training report and how often?</field>
@@ -1780,7 +1798,7 @@ Information to collect</field>
   <record id="q_in_02" model="pb.cs.question">
     <field name="area_id" ref="area_connected" />
     <field name="bank_key">IN-02</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">212</field>
     <field name="name">When should each connection run?</field>
@@ -2012,6 +2030,7 @@ Who qualifies</field>
     <field name="area_id" ref="area_ppl" />
     <field name="bank_key">NS-02</field>
     <field name="band">usual</field>
+    <field name="usual_answer">30|60</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">234</field>
     <field name="name">How early should HR hear that a contract or work permit will expire?</field>
@@ -2225,6 +2244,7 @@ Person responsible</field>
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">OP-01</field>
     <field name="band">usual</field>
+    <field name="usual_answer">Job description|3|14|Recruiter</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">264</field>
     <field name="name">How long should a recruiter wait before chasing a job description or an open role?</field>
@@ -2256,6 +2276,7 @@ Require attendance result</field>
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">OP-03</field>
     <field name="band">usual</field>
+    <field name="usual_answer">1440|2 days|2 days|Once|When feedback arrives|Hiring lead</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">266</field>
     <field name="name">When do interview reminders, feedback chasers and urgent notices go out?</field>
@@ -2291,7 +2312,7 @@ When to send</field>
   <record id="q_op_05" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">OP-05</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">268</field>
     <field name="name">When should joiners be asked for documents and when should a contract be prepared?</field>
@@ -2308,7 +2329,8 @@ When to prepare contract</field>
   <record id="q_op_06" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">OP-06</field>
-    <field name="band">usual</field>
+    <field name="band">own</field>
+    <field name="usual_answer" eval="False"/>
     <field name="fill_source" eval="False" />
     <field name="sequence">269</field>
     <field name="name">How do you follow up unanswered questions from new starters?</field>
@@ -2353,6 +2375,7 @@ Reason</field>
     <field name="area_id" ref="area_learn" />
     <field name="bank_key">OP-09</field>
     <field name="band">usual</field>
+    <field name="usual_answer">Yes|Keep the course open for another try</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">272</field>
     <field name="name">Should someone receive a completion email, and what happens after a failed course test?</field>
@@ -2382,6 +2405,7 @@ Days before expiry</field>
     <field name="area_id" ref="area_learn" />
     <field name="bank_key">OP-11</field>
     <field name="band">usual</field>
+    <field name="usual_answer">no</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">274</field>
     <field name="name">May someone claim more than their training allowance?</field>
@@ -2394,6 +2418,7 @@ Days before expiry</field>
     <field name="area_id" ref="area_learn" />
     <field name="bank_key">OP-12</field>
     <field name="band">usual</field>
+    <field name="usual_answer">yes</field>
     <field name="fill_source" eval="False" />
     <field name="sequence">275</field>
     <field name="name">Should course pages be available only to staff?</field>

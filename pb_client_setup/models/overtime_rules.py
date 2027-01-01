@@ -15,6 +15,7 @@ from .time_packs import TimeAnswer, _box_error, _cell, _date_text, _display, _nu
 
 class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
     name = 'overtime_rules'
+    sensitivity = 'pay'
     model = 'pb.work.rules'
     ref = 'work_overtime/work_rules'
     fields = ('rules',)

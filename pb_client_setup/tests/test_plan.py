@@ -29,6 +29,162 @@ class TestSetupPlan(TransactionCase):
         cls.plan.area_ids.filtered('enabled').owner_id = cls.people[0]
         cls.plan.area_ids.filtered(lambda a: a.area_id == cls.area).owner_id = cls.people[1]
 
+    def _apply_selection(self, item):
+        preview = next(row for row in self.plan.read_plan()['sets'] if row['id'] == item.id)
+        result = self.plan.change_plan('apply_set', item.id)
+        if preview['hidden']:
+            self.assertEqual(result['confirm_set'], dict(id=item.id, hidden=preview['hidden']))
+            result = self.plan.change_plan('apply_set', item.id, preview['hidden'])
+        self.assertFalse(result['confirm_set'])
+        self.plan.invalidate_recordset(['set_id'])
+        self.assertEqual(self.plan.set_id, item)
+        self.assertEqual(self.plan.read_plan()['set_id'], item.id)
+        return result
+
+    def test_question_sets_project_the_actual_client_questions(self):
+        common = {'pay', 'time', 'leave', 'claims', 'approvals'}
+        extended = common | {'hire', 'talent', 'learn'}
+        for name, topics in [('essential', common), ('professional', extended),
+                             ('enterprise', extended | {'connected'})]:
+            item = self.env.ref('pb_client_setup.set_' + name)
+            expected = {self.env.ref('pb_client_setup.area_' + key).id for key in topics}
+            self.assertEqual(set(item.area_ids.ids), expected)
+            self.assertFalse(item.omitted_ids)
+            preview = next(row for row in self.plan.read_plan()['sets'] if row['id'] == item.id)
+            result = self._apply_selection(item)
+            self.assertEqual(result['set_id'], item.id)
+            self.assertTrue(result['set_matches'])
+            active = self.plan.area_ids.filtered('enabled').area_id
+            self.assertEqual(set(active.filtered(lambda a: not a.fixed).ids), expected)
+            self.assertEqual(len(active.filtered('fixed')), 3)
+            self.assertEqual(preview['topics'], len(active))
+            self.assertEqual(preview['questions'], result['total'])
+            self.assertLess(preview['questions'], len(self.plan._question_scope(self.people[0])))
+
+    def test_set_keeps_hidden_answers_and_rechecks_confirmation(self):
+        q = self.questions[0]
+        self.plan.change_plan('include_question', q.id, False)
+        custom = self.plan.change_plan('save_set', value='Short list')['set_id']
+        self.plan.change_plan('include_question', q.id, True)
+        answer = self.plan._save_answer(q.id, 0, 'save', {'words': 'Five days'})
+        for count in (False, True, 2):
+            before = self.plan.change_plan('apply_set', custom, count)
+            self.assertEqual(before['confirm_set'], dict(id=custom, hidden=1))
+            self.assertIn(q, self.plan._plan_questions())
+        after = self.plan.change_plan('apply_set', custom, 1)
+        self.assertFalse(after['confirm_set'])
+        self.assertNotIn(q, self.plan._plan_questions())
+        self.assertTrue(answer.exists())
+        restored = self.plan.change_plan('include_question', q.id, True)
+        self.assertFalse(restored['set_matches'])
+        self.assertIn(q, self.plan._plan_questions())
+        self.assertEqual(self.plan._answer_for(q.id)[-1], answer)
+        self.assertEqual(answer.value, {'words': 'Five days'})
+
+    def test_custom_mix_and_shared_set_names(self):
+        essential = self.env.ref('pb_client_setup.set_essential')
+        self._apply_selection(essential)
+        hire = self.env.ref('pb_client_setup.area_hire')
+        mixed = self.plan.change_plan('include_area', hire.id, True)
+        self.assertFalse(mixed['set_matches'])
+        self.assertEqual(mixed['set_id'], essential.id)
+        self.plan.change_plan('include_question', self.questions[0].id, False)
+        saved = self.plan.change_plan('save_set', value=' My list ')
+        item = self.env['pb.cs.set'].browse(saved['set_id'])
+        self.assertTrue(saved['set_matches'])
+        self.assertFalse(item.builtin or item.code)
+        self.assertEqual(item.area_ids, essential.area_ids | hire)
+        self.assertEqual(item.omitted_ids, self.questions[0])
+        for name in ('  ', 'mYLi ST', 'Es SenTial'):
+            with self.assertRaises(UserError):
+                self.plan.change_plan('save_set', value=name)
+        for action in ('rename_set', 'delete_set'):
+            with self.assertRaises(UserError):
+                self.plan.change_plan(action, essential.id, 'New title')
+        with self.assertRaises(UserError):
+            self.plan.change_plan('rename_set', item.id, ' Enterprise ')
+        renamed = self.plan.change_plan('rename_set', item.id, 'New title')
+        self.assertEqual(next(s['name'] for s in renamed['sets'] if s['id'] == item.id), 'New title')
+        company = self.env['res.company'].create({'name': 'Lake garden'})
+        other = self.env['pb.cs.plan'].with_company(company)._admin_plan()
+        other.change_plan('apply_set', item.id)
+        self.assertEqual(other.set_id, item)
+        removed = self.plan.change_plan('delete_set', item.id)
+        self.assertFalse(removed['set_id'])
+        self.assertNotIn(item.id, [s['id'] for s in removed['sets']])
+        for plan in (self.plan, other):
+            self.assertFalse(plan.set_id)
+            self.assertIn(hire, plan.area_ids.filtered('enabled').area_id)
+            self.assertEqual(plan.omitted_ids, self.questions[0])
+
+    def test_whole_topic_prompt_and_hidden_omissions(self):
+        company = self.env['res.company'].create({'name': 'Example nursery'})
+        self.plan = self.env['pb.cs.plan'].with_company(company)._admin_plan()
+        enterprise = self.env.ref('pb_client_setup.set_enterprise')
+        essential = self.env.ref('pb_client_setup.set_essential')
+        self._apply_selection(enterprise)
+        q = self.questions[0].copy({'area_id': self.env.ref('pb_client_setup.area_hire').id})
+        answer = self.plan._save_answer(q.id, 0, 'save', {'words': 'Five days'})
+        self.assertEqual(self.plan.change_plan('apply_set', essential.id)['confirm_set'],
+                         dict(id=essential.id, hidden=1))
+        self.assertEqual(self.plan.set_id, enterprise)
+        self._apply_selection(essential)
+        self.assertNotIn(q, self.plan._plan_questions())
+        self.assertTrue(self.plan.change_plan('include_question', q.id, False)['set_matches'])
+        self.assertTrue(answer.exists())
+        self._apply_selection(enterprise)
+        self.assertEqual(self.plan._answer_for(q.id)[-1], answer)
+        self.assertEqual(answer.value, {'words': 'Five days'})
+
+    def test_future_builtin_can_share_existing_custom_name(self):
+        custom = self.plan.change_plan('save_set', value='Orchid mix')['set_id']
+        sets = self.env['pb.cs.set']
+        builtin = sets.create(dict(name='Or chid Mix', code='future', builtin=True))
+        sets.flush_model()
+        self.assertFalse(builtin.name_key)
+        self.assertEqual(sets.browse(custom).name_key, 'orchidmix')
+        self.plan.change_plan('rename_set', custom, 'Garden')
+        with self.assertRaises(UserError):
+            self.plan.change_plan('save_set', value='Orchid mix')
+
+    def test_archived_applied_set(self):
+        key = self.plan.change_plan('save_set', value='Spring mix')['set_id']
+        self.env['pb.cs.set'].browse(key).active = False
+        page = self.plan.read_plan()
+        self.assertEqual(page['set_id'], key)
+        self.assertFalse(page['set_matches'])
+        self.assertNotIn(key, [item['id'] for item in page['sets']])
+
+    def test_viewer_without_plan(self):
+        company = self.env['res.company'].create({'name': 'Example garden'})
+        viewer = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Plan viewer', login='plan-reader@example.invalid', company_id=company.id,
+            company_ids=[Command.set(company.ids)], group_ids=[Command.set([
+                self.env.ref('base.group_user').id, self.env.ref('pb_client_setup.group_cs_viewer').id])]))
+        page = self.plan.with_user(viewer).with_company(company).read_plan()
+        self.assertTrue(page['readonly'] and page['sets'])
+        self.assertFalse(page['topics'] or page['can_edit_sets'] or page['set_id'])
+        self.assertFalse(self.plan.search_count([('company_id', '=', company.id)]))
+
+    def test_fit_uses_commercial_plan_name(self):
+        for value, expected in [('Growth', 'professional'), ('growth ', 'professional'),
+                                ('Professional', 'professional'), ('Sta Rter', 'essential'),
+                                ('ENTERPRISE', 'enterprise'), (False, None)]:
+            self.env['ir.config_parameter'].sudo().set_param('pb_tenancy.plan_name', value)
+            page = self.plan.read_plan()
+            self.assertEqual(page['plan_name'], value or '')
+            fits = [s['id'] for s in page['sets'] if s['fits']]
+            self.assertEqual(fits, [self.env.ref('pb_client_setup.set_' + expected).id] if expected else [])
+
+    def test_live_site_refuses_all_set_actions(self):
+        custom = self.plan.change_plan('save_set', value='Before launch')['set_id']
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'ready')
+        self.assertFalse(self.plan.read_plan()['can_edit_sets'])
+        for action in ('apply_set', 'save_set', 'rename_set', 'delete_set'):
+            with self.assertRaises(UserError):
+                self.plan.change_plan(action, custom, 'Another name')
+        self.assertEqual(self.plan.set_id.name, 'Before launch')
+
     def test_t1_remove_restore(self):
         q = self.questions[0]
         before = self.plan._welcome(self.people[1])
@@ -272,13 +428,24 @@ class TestMenuAccess(TransactionCase):
         # Use the same role operations that run after approval in People & assignments.
         approved = access.with_context(**{ENGINE_APPLY: True})
         approved.grant(viewer.id, staff.id, 'Review')
-        self.assertEqual(set(plan.read_plan()), {'readonly', 'company', 'topics'})
+        page = plan.read_plan()
+        self.assertEqual(set(page), {'readonly', 'company', 'topics', 'sets', 'set_id',
+                                     'set_matches', 'plan_name', 'can_edit_sets'})
+        self.assertTrue(page['sets'])
+        self.assertFalse(page['can_edit_sets'])
+        self.assertFalse(self.env['pb.cs.set'].with_user(staff).has_access('read'))
+        with self.assertRaises(AccessError):
+            plan.change_plan('apply_set', page['sets'][0]['id'])
         with self.assertRaises(AccessError):
             plan.change_plan('mode', value='analyst')
         approved.grant(manager.id, staff.id, 'Implementation')
         self.assertFalse(staff.has_group('base.group_system'))
         self.assertTrue(plan._can_manage_plan())
         self.assertIn('people', plan.read_plan())
+        self.assertFalse(plan.read_plan()['can_edit_sets'])
+        for action in ('apply_set', 'save_set', 'rename_set', 'delete_set'):
+            with self.assertRaises(AccessError):
+                plan.change_plan(action, page['sets'][0]['id'], 'Shared list')
         with self.assertRaises(AccessError):
             plan._review_plan(changing=True)
         approved.remove(manager.id, staff.id, 'Implementation complete')

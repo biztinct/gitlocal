@@ -12,6 +12,7 @@ from openpyxl import Workbook, load_workbook
 from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import HttpCase, tagged
+from odoo.tools import SQL
 
 from ..models import start_changes, start_pack
 from ..models.start_files import MAX_SIZE, PEOPLE
@@ -708,6 +709,20 @@ class TestStartPack(HttpCase):
             message='Your file has no Department column.')])
         self.assertEqual([r['row'] for r in missing.rows], [4])
 
+    def test_template_with_many_extra_headings(self):
+        book = load_workbook(BytesIO(self.client._start_template('people')))
+        sheet = book.worksheets[1]
+        extra = ['My heading %s' % i for i in range(1, 15)]
+        for index, title in enumerate(extra, len(PEOPLE) + 1):
+            sheet.cell(1, index, title)
+        sheet.append([ONE[0], ONE[1], '', ONE[2]])
+        upload = self.client._start_upload('people', 'Team.xlsx', packed(book))
+        self.assertFalse(upload.problems)
+        self.assertEqual(upload._ordered_columns()[-len(extra):], extra)
+        self.assertEqual(upload._ordered_columns()[0], 'Staff number *')
+        self.assertEqual([row['staff'] for row in upload.rows], [ONE[0]])
+        self.assertTrue(all(upload.columns[title] == '' for title in extra))
+
     def test_11_ambiguous_date_without_a_language(self):
         self.main.user_id.lang = False
         client = self.client.with_context(lang=False)
@@ -1212,6 +1227,80 @@ class TestStartPack(HttpCase):
         self._undo(upload)
         self.assertFalse(lines.exists())
         self.assertTrue(holiday.exists())
+
+    def test_undo_reads_19_0_19_2_0_log_without_current_writer(self):
+        departments = self.env['hr.department'].with_company(self.company)
+        new, old = departments.create([dict(name=name, company_id=self.company.id)
+                                       for name in ('Folding', 'Printing')])
+        old.active = False
+        env = departments.env
+        employee = env['hr.employee'].with_context(salary_simulation=True).create(dict(
+            name='Sam Dale', employee_id='OLD-1', company_id=self.company.id, department_id=new.id))
+        records = [new, employee, employee.resource_id, employee.version_ids if 'version_ids' in employee._fields
+                   else employee.version_id]
+        if 'work_contact_id' in employee._fields:
+            records.append(employee.work_contact_id)
+        created = {r._name: r.ids for r in records if r}
+        new.message_post(body='Ready for review', subtype_xmlid='mail.mt_note', message_type='comment')
+        files = env['ir.attachment']
+        attached = files.create(dict(name='Welcome.txt', raw=b'Welcome', res_model='hr.employee', res_id=employee.id))
+        files.create(dict(name='Example.bin', raw=b'Example', res_model='hr.employee', res_id=employee.id,
+                          res_field='image_1920', mimetype='application/octet-stream'))
+        # Include installed add-ons' automatic links. Freeze the released format
+        # and mark rule here, independently of Changes.finish and _mark.
+        sources = start_changes._sources(env)
+        links = {}
+        for _, table, ids, _ in start_changes._references(env, created, sources):
+            if ids and table in sources:
+                links.setdefault(sources[table], set()).update(ids)
+        came_with = {m: sorted(ids) for m, ids in links.items()}
+        self.assertIn(attached.id, came_with['ir.attachment'])
+        tracked = {m: list(ids) for m, ids in created.items()}
+        for model, ids in came_with.items():
+            tracked.setdefault(model, []).extend(ids)
+        tracked['hr.department'].append(old.id)
+        after, work, saved_files = {}, {}, {}
+        env.flush_all()
+        for model, ids in tracked.items():
+            ignored = {'write_date', 'write_uid', 'pb_paid_by_id', 'pb_paid_by_advance_id',
+                       'pb_paid_by_rung', 'pb_paid_by_own', 'pb_paid_by_stale'}
+            ignored.update(name for name, field in env[model]._fields.items() if field.compute and field.readonly)
+            env.cr.execute(SQL("SELECT r.id, md5((to_jsonb(r) - %s::text[])::text) FROM %s r "
+                               "WHERE r.id = ANY(%s) ORDER BY r.id",
+                               sorted(ignored), SQL.identifier(env[model]._table), sorted(ids)))
+            after[model] = {str(key): mark for key, mark in env.cr.fetchall()}
+            for source, field in [('mail.message', 'model'), ('mail.activity', 'res_model'),
+                                  ('biz.approval.request', 'res_model')]:
+                if source in env:
+                    rows = env[source].with_context(active_test=False).search([(field, '=', model), ('res_id', 'in', ids)])
+                    if rows:
+                        work[f'{model}:{source}'] = rows.ids
+            for file in files.search([('res_model', '=', model), ('res_id', 'in', ids), ('res_field', '!=', False)]):
+                saved_files.setdefault(f'{model}:{file.res_id}', set()).add((file.res_field, file.checksum or ''))
+        self.assertTrue(saved_files and work)
+        log = {**created, 'before': {'hr.department': {str(old.id): {'active': True}}},
+               'after': after, 'work': work, 'came_with': came_with,
+               'files': {k: [list(pair) for pair in sorted(v)] for k, v in saved_files.items()}}
+        upload = self.env['pb.cs.upload'].create(dict(
+            plan_id=self.plan.id, name='Past.xlsx', kind='people', state='confirmed',
+            uploaded_by=self.env.uid, confirmed_by=self.env.uid, created=log))
+        self._undo(upload)
+        self.assertFalse(new.exists() or employee.exists() or attached.exists())
+        self.assertTrue(old.active)
+        self.assertEqual(upload.state, 'removed')
+
+    def test_holiday_removal_failure_explains_rollback(self):
+        holiday = self._public_holiday(6)
+        upload = self._upload()
+        self._confirm(upload)
+        lines = holiday.timesheet_ids.filtered(lambda l: l.employee_id.id in upload.created['hr.employee'])
+        self.assertTrue(lines)
+        with patch.object(type(lines), 'unlink', side_effect=UserError('In use')):
+            with self.assertRaisesRegex(UserError, 'Timesheet lines for public holidays could not be removed. Nothing was changed.'):
+                self._undo(upload)
+        self.assertEqual(upload.state, 'confirmed')
+        self.assertEqual(lines.exists().global_leave_id, holiday)
+        self.assertEqual(lines.employee_id.ids, upload.created['hr.employee'])
 
     def test_10_later_holiday_lines_go_with_the_employee(self):
         upload = self._upload()
