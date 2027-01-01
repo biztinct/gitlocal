@@ -6700,3 +6700,27 @@ msgstr ""
 #: code:addons/pb_settings/models/business_mail.py:0
 msgid "Check each email address. For example, name@example.com."
 msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Save changes"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Saving…"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Your logo"
+msgstr ""
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "not filled in"
+msgstr ""

@@ -1,6 +1,6 @@
 # Ten Set-up guides · batch 6
 
-**Rebuild both practice copies, then re-record ten takes across seven guides.** The [check fixes](#check-fixes) below replace the earlier retry instructions. All 91 entries retain their previous recording lengths until export. No task was replaced. No access policy, payroll calculation or bank processing changed.
+**Re-record only the Vietnamese takes for 85 and 86.** All ten guides passed the previous recording round. [Round 2](#round-2) replaces the earlier retry instructions. No task was replaced. No access policy, payroll calculation or bank processing changed.
 
 ## Run 1 fixes · 1 January 2027
 
@@ -193,3 +193,29 @@ node run.js office.update-an-insurance-rate --lang vi
 ```
 
 Keep both screens for 87, 90 and 91 and the English screens for 82, 83, 85 and 89. For 83 the practice take uses the original empty list and ends on the pending request. The new button appears only after a hand-over is listed. Check that case separately with an existing entry. Review the 20 takes together, then follow the batch-only export instructions above with a fresh destination. The three findings left unchanged are in [B6_NEEDS.md](B6_NEEDS.md).
+
+## Round 2
+
+The screen code already marked all nine labels for translation. When the server read the Vietnamese and Indonesian files, the module templates dropped eight labels. They also listed “Payroll check” only for the server. The browser now receives all nine labels. No translations were removed or skipped.
+
+- **85 · Change who approves a pay run.** `pb_approval_config` **19.0.1.18.11**. In `i18n/pb_approval_config.pot`, added the pay run title, draft version, version comparison and “Who sent it?” from `builder.js` and `builder.xml`. Added the browser reference for “Payroll check” and kept its server reference.
+- **86 · Company details and logo.** `pb_settings` **19.0.1.22.14**. In `i18n/pb_settings.pot`, added “Save changes”, “Saving…”, “Your logo” and “not filled in” from `company_profile.xml` and `company_profile.js`. Both version changes are in the modules’ `__manifest__.py` files.
+
+The unchanged `test_t1_every_entry_readable` passed offline with the five local modules. The source extractor and browser translation reader matched all 32 labels in each language, including those in `biz_access`, `pb_statutory` and `pb_formula_studio`. All 24 batch JavaScript tests and two seed tests passed. The new `tools/help-video/test/b6-templates.js` checks both templates. All ten language files passed `msgfmt --check` with only existing Indonesian header warnings. The practice app, database and recorder were not run in this round.
+
+With the practice app stopped and the private login set, rebuild the Vietnamese copy and start the practice app from the worktree root.
+
+```sh
+sh tools/help-video/seed/b6.sh vi &&
+sh tools/help-video/seed/b6.sh serve
+```
+
+From the root in a second terminal, record these two takes. Keep all other takes and use the batch export instructions above after review.
+
+```sh
+cd tools/help-video &&
+export NODE_PATH="$PWD/../../../helpvideos/tools/help-video/node_modules${NODE_PATH:+:$NODE_PATH}" &&
+export HV_BASE=http://127.0.0.1:8169 &&
+node run.js office.change-who-approves-something --lang vi &&
+node run.js office.update-company-details-and-logo --lang vi
+```

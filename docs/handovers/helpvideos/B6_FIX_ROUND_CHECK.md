@@ -60,3 +60,16 @@ new or changed user-facing string; reuse Payobook components; bump each touched 
 
 Append a "check fixes" section to B6_SETUP_VIDEOS_REPORT.md: per item what changed, files, versions, tests,
 and exactly which videos must be re-recorded. Finish with a short summary.
+
+## Round 2 (server tests, 1 Jan 2027 evening)
+Module tests on the practice copy, with the change vs `origin/19.1`: identical except two NEW failures, both
+`pb_settings/tests/test_tidy3_vietnamese.py::TestTidy3Vietnamese.test_t1_every_entry_readable`:
+- module `pb_approval_config`: "Vietnamese entries no screen can read":
+  'Compare published v%s with draft v%s', 'Editing draft v%s', 'Pay run approval', 'Who sent it?'
+- module `pb_settings`: 'Save changes', 'Saving…', 'Your logo', 'not filled in'
+So these new vi entries never reach a screen (the labels stay English). Read that test and the repo's PO
+loading rules (how other JS/XML strings in the same modules are made translatable and referenced), then make
+each of these strings genuinely translatable at its source (or remove an entry whose source text is built in a
+way that cannot be translated, and say so). Check every other entry added in item 10 (biz_access, pb_statutory,
+pb_formula_studio, Indonesian files too) against the same rule. Do not edit the test. All ten videos
+re-recorded and pass after the fix round; say which vi takes must be recorded again once labels change.
