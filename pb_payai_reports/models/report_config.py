@@ -18,3 +18,20 @@ class PayrollAiConfigReports(models.Model):
              'check. The figures of the report are sent to the AI service. Names of employees and of your '
              'companies are replaced by made-up names before they are sent, and put back on your screen. '
              'Record numbers, email addresses and bank accounts are never sent.')
+
+
+class PayrollAiMessageExplained(models.Model):
+    _inherit = 'payroll.ai.message'
+
+    explained_json = fields.Text(help='What the chart of this answer means, as last explained to the '
+                                      'owner of the chat: a list of {kind, text}.')
+
+    def _history_extras(self):
+        import json
+        extras = super()._history_extras()
+        try:
+            items = json.loads(self.explained_json) if self.explained_json else []
+        except (TypeError, ValueError):
+            items = []
+        extras['explained'] = [i for i in items if isinstance(i, dict)] if isinstance(items, list) else []
+        return extras

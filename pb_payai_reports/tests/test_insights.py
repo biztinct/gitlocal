@@ -298,6 +298,79 @@ class TestInsights(TestReportStore):
         fresh = self.Report.with_user(self.manager).rpc_refresh(page['report_id'])
         self.assertEqual(fresh['insights'], [])
 
+    # ------------------------------------------------------------ chat charts
+    def chart_message(self, user, labels, values, title='Gross pay by person', role='assistant'):
+        chat = self.env['payroll.ai.conversation'].with_user(user).create({'name': 'Charts', 'user_id': user.id})
+        chart = {'type': 'bar', 'data': {'labels': labels, 'datasets': [{'label': 'Gross pay', 'data': values}]},
+                 'options': {'plugins': {'title': {'display': True, 'text': title}}}}
+        return chat, chat.add_message(role, 'Here is the chart.', chart_config=chart)
+
+    def explain_chart(self, user, message_id, ai=None, on=True, question=None):
+        Report = self.Report.with_user(user).with_context(allowed_company_ids=user.company_ids.ids)
+        planner = type(self.env['pb.payai.report.planner'])
+        with patch(PLANNER, return_value=ai), patch.object(
+                planner, '_config', lambda this: SimpleNamespace(report_insights=on) if ai is not None else None):
+            return Report.rpc_explain_chart(message_id, question)
+
+    def test_i10_a_chat_chart_is_explained_with_names_kept_home(self):
+        chat, message = self.chart_message(self.manager, ['Person One', 'Sales', 'Person Two'], [120, 300, 80])
+
+        def answer(prompt):
+            row = re.search(r'\{\{fig:(x_t1r\d+)\}\} "Item 1"', prompt).group(1)
+            return json.dumps({'insights': [
+                {'kind': 'finding', 'text': '{{fig:%s}} is at {{fig:%sc1}}, which is {{fig:%sc1pct}} of the total.' % (row, row, row)},
+                {'kind': 'check', 'text': 'Person Two is low.'}]})
+        ai = InsightAI([answer])
+        out = self.explain_chart(self.manager, message.id, ai=ai)
+        self.assertTrue(out['ok'], out)
+        sent = '\n'.join(ai.prompts)
+        self.assertNotIn('Person One', sent)
+        self.assertNotIn('Person Two', sent)
+        self.assertIn('"Sales"', sent)                       # a group name goes as it is
+        self.assertIn('Item 2', sent)
+        self.assertEqual(out['insights'], [{'kind': 'finding', 'text': 'Person One is at 120, which is 24.0% of the total.'}])
+        # kept with the message and handed back with the chat's history, which now names its rows
+        row = chat.get_history(limit=5)[-1]
+        self.assertEqual((row['id'], row['explained']), (message.id, out['insights']))
+        # switched off, or no chart, or not an answer: nothing leaves
+        quiet = InsightAI([answer])
+        self.assertIn('switched off', self.explain_chart(self.manager, message.id, ai=quiet, on=False)['messages'][0])
+        plain = chat.add_message('assistant', 'No chart here.')
+        asked = chat.add_message('user', 'mine', chart_config={'data': {'labels': ['a'], 'datasets': [{'data': [1]}]}})
+        for other in (plain.id, asked.id, 0, 'x', None, 10 ** 9):
+            self.assertFalse(self.explain_chart(self.manager, other, ai=quiet)['ok'])
+        self.assertFalse(quiet.prompts)
+        # somebody else's chat is refused outright
+        with self.assertRaises(AccessError):
+            self.explain_chart(self.officer, message.id, ai=quiet)
+        self.assertFalse(quiet.prompts)
+        get_public_method(self.Report, 'rpc_explain_chart')
+        Report = self.Report.with_user(self.manager)
+        self.assertTrue(Report.rpc_wants_insight('explain this chart'))
+        for yes in ('give me insights and recommendations', 'Explain the chart above', 'what stands out in this graph?',
+                    'giải thích biểu đồ này', 'jelaskan grafik ini', 'any recommendations?'):
+            self.assertTrue(Report.rpc_wants_insight(yes), yes)
+        for no in ('create a report with insights', 'show headcount by department as a bar chart', 'hello', 5,
+                   'create a chart of pay by department and explain it', 'explain this chart by department',
+                   'analysis of gross pay for last year'):
+            self.assertFalse(Report.rpc_wants_insight(no), no)
+
+    def test_i11_a_chart_of_averages_has_no_shares(self):
+        from ..reports.insights import chart_document
+        doc = chart_document({'type': 'bar', 'data': {'labels': ['A', 'B'], 'datasets': [{'label': 'Average pay', 'data': [10.5, 20]}]}})
+        sheet = fact_sheet(doc, lambda value, spec: str(value), lambda d, i: '')
+        self.assertIn('x_t1r1c1', sheet.facts)
+        self.assertFalse([k for k in sheet.facts if k.endswith(('pct', 'sum', 'avg', 'xavg'))])
+        two = chart_document({'data': {'labels': ['A', 'B'], 'datasets': [
+            {'label': 'This year', 'data': [1, 2]}, {'label': 'Last year', 'data': [3, 'x']}, {'label': 'empty', 'data': []}]}})
+        sheet = fact_sheet(two, lambda value, spec: str(value), lambda d, i: '')
+        self.assertIn('x_t1c2', sheet.facts)
+        self.assertNotIn('x_t1c3', sheet.facts)
+        self.assertNotIn('x_t1r2c2', sheet.facts)
+        for junk in (None, {}, {'data': {}}, {'data': {'labels': [], 'datasets': [{}]}},
+                     {'data': {'labels': ['a'], 'datasets': [{'data': ['x']}]}}):
+            self.assertIsNone(chart_document(junk))
+
     # ------------------------------------------------------- the pure parts
     def test_i08_words_that_ask_for_insights(self):
         for yes in ('give me insights', 'Analyse this', 'analyze it please', 'what stands out?', 'explain this report',

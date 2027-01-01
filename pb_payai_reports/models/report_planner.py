@@ -288,7 +288,7 @@ class PayaiReportPlanner(models.AbstractModel):
     # ------------------------------------------------------------- insights
     @api.private
     @api.model
-    def explain(self, doc, question='', companies=()):
+    def explain(self, doc, question='', companies=(), checked=True):
         """`(items, state)` — what the report means, as `{'kind', 'text'}` entries for the person
         who asked. The rules of what leaves and what comes back are in `reports/insights.py`.
 
@@ -297,7 +297,8 @@ class PayaiReportPlanner(models.AbstractModel):
         none of its sentences passed the check). `doc` must already be one the person may see:
         the caller checks that. `companies` are the ids of the companies whose figures are in the
         document: EVERY one of them must have switched this on, not only the one the person is
-        working in. Real names are put back here, after the answer has been checked,
+        working in. `checked=False` is for a document that is not a stored report (the table
+        built from a chat chart by `chart_document`), which the report kit cannot validate. Real names are put back here, after the answer has been checked,
         and are never part of anything sent."""
         config = self._config()
         if config is None:
@@ -325,7 +326,8 @@ class PayaiReportPlanner(models.AbstractModel):
                 # a long number, also one written in groups ("1234 5678 9012"): an account, a staff number
                 return re.sub(r'\d(?:[ .\-]?\d){4,}', '[number]', text)
 
-            doc = self.env['biz.report.kit'].validate(doc)   # a damaged row is not sent in any part
+            if checked:
+                doc = self.env['biz.report.kit'].validate(doc)   # a damaged row is not sent in any part
             lang = (doc.get('meta') or {}).get('lang') or 'en_US'
             sheet = fact_sheet(doc, lambda value, spec: format_value(value, spec, lang), figure_text,
                                hide=self.env.user.company_ids.sudo().mapped('name'),

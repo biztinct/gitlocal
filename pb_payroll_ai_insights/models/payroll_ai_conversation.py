@@ -303,6 +303,11 @@ class PayrollAIConversation(models.Model):
         messages = messages.sorted('create_date')[-limit:]
         return [
             {
+                # the row's own number, so the browser can name a message
+                # ("explain the chart of THIS answer"); every call that takes
+                # it checks again that the chat is the caller's own
+                'id': msg.id,
+                **msg._history_extras(),
                 'role': msg.role,
                 'content': msg.content,
                 'chart': json.loads(msg.chart_config) if msg.chart_config else None,
@@ -420,7 +425,7 @@ class PayrollAIConversation(models.Model):
         )
 
         # Save assistant response
-        session.add_message(
+        saved = session.add_message(
             'assistant',
             result.get('response', ''),
             chart_config=result.get('chart'),
@@ -431,6 +436,7 @@ class PayrollAIConversation(models.Model):
 
         return {
             'session_id': session.id,
+            'message_id': saved.id,
             'response': result.get('response', ''),
             'chart': result.get('chart'),
             'insights': result.get('insights', []),
@@ -814,6 +820,11 @@ class PayrollAIMessage(models.Model):
                 msg.conversation_id.id != vals['conversation_id'] for msg in self):
             raise AccessError(_('A message cannot be moved to another conversation.'))
         return super().write(vals)
+
+    def _history_extras(self):
+        """More keys for this row in `get_history`; other modules add theirs."""
+        self.ensure_one()
+        return {}
 
     def _card_dict(self):
         self.ensure_one()

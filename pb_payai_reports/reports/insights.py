@@ -41,7 +41,10 @@ KINDS = ('finding', 'unusual', 'check')
 # the AI made itself.
 PLAIN_WORDS = ('first', 'pertama')
 # dimensions whose labels are shown under a stand-in
-STAND_IN = {'employee': 'Employee %d', 'company': 'Company %d'}
+STAND_IN = {'employee': 'Employee %d', 'company': 'Company %d', 'item': 'Item %d'}
+# A column of which nobody said what it holds (the labels of a chat chart): a label in which
+# `clean` finds a name goes under the stand-in "Item 3"; any other label goes as it is.
+UNKNOWN = ('label',)
 TIME_KEYS = ('month', 'quarter', 'year')
 
 INSIGHT_WORDS = (
@@ -49,6 +52,7 @@ INSIGHT_WORDS = (
     'what stands out', 'stands out', 'what does this mean', 'what do you see', 'what should i look at',
     'key takeaways', 'takeaways', 'observations', 'anything unusual', 'anything odd', 'outlier', 'outliers',
     'anomaly', 'anomalies', 'tell me more', 'what is going on', 'findings',
+    'recommend', 'recommendation', 'recommendations', 'khuyen nghi', 'de xuat', 'rekomendasi', 'saran',
     'phan tich', 'nhan xet', 'giai thich', 'diem noi bat', 'bat thuong',
     'analisis', 'analisa', 'jelaskan', 'wawasan', 'temuan', 'tidak biasa', 'janggal',
 )
@@ -77,6 +81,21 @@ def is_insight_request(text):
     if not _INSIGHT.search(text):
         return False
     return not _CHANGE.search(text) and not any(_has(text, w) for w in _CHANGE_WORDS)
+
+
+_THE_CHART = re.compile(r'(?<![a-z])(?:this|that|the|my|above|last|previous|same|it|nay|tren|ini|itu|tersebut) '
+                        r'(?:chart|graph|bieu do|grafik)(?![a-z])|(?<![a-z])(?:bieu do|grafik) (?:nay|tren|ini|itu|tersebut)(?![a-z])')
+
+
+def is_chart_insight_request(text):
+    """Does this chat line ask what a chart ALREADY in the chat means?
+
+    "Explain this chart" and "give me insights" do; "create a chart of pay by department and
+    explain it" asks for a new chart first, and is left to the chat."""
+    if not isinstance(text, str):
+        return False
+    text = ' '.join(fold(text[:2000]).split())
+    return is_insight_request(_THE_CHART.sub(' it ', text))
 
 
 def _number(value):
@@ -146,8 +165,14 @@ def _row_label(sheet, fid, columns, cells):
     parts = [(col.get('key'), cell) for col, cell in zip(columns, cells)
              if col.get('type') == 'text' and col.get('key') != 'group' and cell not in (None, '')]
     real = ' / '.join(str(cell) for _key, cell in parts)
-    sent = ' / '.join(sheet.stand_in(key, str(cell)) if key in STAND_IN else sheet.scrub(cell)
-                      for key, cell in parts)
+    def shown(key, cell):
+        cell = str(cell)
+        if key in STAND_IN:
+            return sheet.stand_in(key, cell)
+        if key in UNKNOWN and sheet.scrub(cell) != unicodedata.normalize('NFC', cell):
+            return sheet.stand_in('item', cell)
+        return sheet.scrub(cell)
+    sent = ' / '.join(shown(key, cell) for key, cell in parts)
     sheet.facts[fid] = {'real': real, 'sent': sent}
     for _key, cell in parts:
         if str(cell).rstrip(' *') not in sheet._plain:       # "Other" is an ordinary word
@@ -396,3 +421,44 @@ def prompt(sheet, language, question='', problems=()):
     if question:
         parts.append("WHAT THE READER ASKED: " + question)
     return "\n".join(parts)
+
+
+_NOT_A_SUM = re.compile(r'average|avg|mean|median|rate|ratio|percent|%|per |trung binh|ty le|rata|persen|rasio')
+
+
+def chart_document(chart, lang='en_US'):
+    """A report-shaped document for one chat chart (a Chart.js configuration), or None.
+
+    One table: the chart's labels down the side, one value column per data set. Shares of a total
+    are offered only when the numbers read as amounts or counts: a chart of averages or rates has
+    no meaningful total."""
+    data = chart.get('data') if isinstance(chart, dict) else None
+    labels = data.get('labels') if isinstance(data, dict) else None
+    sets = [d for d in (data.get('datasets') or []) if isinstance(d, dict)] if isinstance(data, dict) else []
+    if not isinstance(labels, list) or not labels or not sets:
+        return None
+    options = chart.get('options') if isinstance(chart.get('options'), dict) else {}
+    plugins = options.get('plugins') if isinstance(options.get('plugins'), dict) else {}
+    title = plugins.get('title') if isinstance(plugins.get('title'), dict) else {}
+    title = title.get('text') if isinstance(title.get('text'), str) else ''
+    title = title or (chart.get('title') if isinstance(chart.get('title'), str) else '') or 'Chart'
+    columns, series = [{'key': 'label', 'type': 'text', 'label': ''}], []
+    for n, one in enumerate(sets[:MAX_SERIES]):
+        values = one.get('data') if isinstance(one.get('data'), list) else []
+        values = [_number(v) for v in values[:len(labels)]]
+        if not any(v is not None for v in values):
+            continue
+        whole = all(v is None or v == v.to_integral_value() for v in values)
+        name = one.get('label') if isinstance(one.get('label'), str) else ''
+        columns.append({'key': 'v%d' % n, 'type': 'number', 'format': 'number',
+                        'decimals': 0 if whole else 2, 'label': name or title})
+        series.append(values + [None] * (len(labels) - len(values)))
+    if not series:
+        return None
+    rows = [[str(label)] + [None if s[i] is None else float(s[i]) for s in series]
+            for i, label in enumerate(labels) if isinstance(label, (str, int, float))]
+    words = fold(' '.join([title] + [c['label'] for c in columns]))
+    return {'meta': {'title': title, 'subtitle': '', 'lang': lang}, 'figures': {},
+            'datasets': {'chart': {'columns': columns, 'rows': rows, 'source': {'group_by': ['label']},
+                                   'totals': {'value': 'none' if _NOT_A_SUM.search(words) else 'sum'}}},
+            'blocks': [{'type': 'chart', 'dataset': 'chart', 'title': title}]}
