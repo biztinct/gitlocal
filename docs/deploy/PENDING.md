@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Client set-up: the question list on the left keeps its place. Each question opens as a new page, and the list used to return to the top and fold the other groups. The page now remembers the list position and the open groups for the session. Screen script only, plus a browser test. | READY. Local: the new browser test passes with the change and fails without it; client-page tests and the rest of the module run clean apart from 12-second timeouts under parallel load (the timed-out test passes alone); two older browser tests (sixty requests at 386, pay table layout) fail the same way on unchanged main on the local copy. Not run: docs/handovers/clientsetup/check_answer_queue.cjs (needs jsdom, not available locally). No server clone: not a risky change. | this commit | pb_client_setup 19.0.18.3.2, upgrade on payobook, payobook_template, p0clone, rize, sudima, boustead | 1 Jan 2027: owner approved an after-hours release of this fix for today, in conversation with Claude, about 3:20 pm Sydney. |
 
 ## Released
 
