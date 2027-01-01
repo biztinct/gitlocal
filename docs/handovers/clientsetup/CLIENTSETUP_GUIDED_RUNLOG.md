@@ -344,3 +344,30 @@ Not seen: the client's own sign-in (walks used the administrator); a full Vietna
 the review screen in vi/id; a real 390 px window; policy questions (module not on the local copy); the
 send-back 11 fixes in a browser; save time on the server.
 Release must come from THIS branch: it holds stages 1–8 and every later fix.
+
+## Self-service revamp — started 1 January 2027
+
+Route: Fable + Codex (owner's choice, 1 Jan 2027). Design stage; no revamp code yet.
+
+Owner decisions of 1 Jan 2027: build option 3 "Start pack and replay" (short form + four uploads fill
+the questions; pay scheme from country rules + the workbook's formulas + the real numbers, proven by
+re-running past pay months); "who turns answers into settings" is a per-client setting (default: our
+team checks everything); "what PayAI may read in pay files" is a setting (default: formulas and
+headings only; other choice: whole workbook with names, IDs, emails, bank accounts hidden); plans are
+renamed Essential / Professional / Enterprise and each gets a question set, plus custom sets; the
+people file creates departments, jobs and people directly after one confirm on a site that is not
+live. Mock-up (not in the repository): private page "Client set-up: self-service options".
+
+Facts at 0b92eb729: 278 client-visible questions (75 more hidden or merged); 127 save a setting.
+First sorting: 43 filled from files, 149 with a usual choice, 17 own answer, 69 later.
+
+| Task | Who | Model, effort | When (Sydney, 1 Jan) | Checked how | Sent back |
+|---|---|---|---|---|---|
+| Two read-only studies (pay workbook import; templates, importers, plans, PayAI) | Claude Explore | Sonnet, medium | 12:00–12:05 | orchestrator read | — |
+| Mock-up with three options | Orchestrator | Claude Fable 5.2 | 14:06–14:17 | headless Chrome click-through of every view, two pictures | — |
+| Question list keeps its place (43cc63859) | Orchestrator | Claude Fable 5.2 | 15:24–16:30 | new browser test passes with the change, fails without; /pb_client_setup apart from TestGuidedClient 567 tests 0 failed; TestGuidedClient 108 tests, 3 timeout errors under parallel load (both tests pass alone); server clone upgrade 27 s, 0 errors; released to six sites, RESULT OK, 142 s stopped | — |
+
+Found while testing: the local venv had no websocket-client, so every `browser_js` test of this module
+was being skipped locally. It is installed now. With it, `test_browser_sixty_requests_filter_copy_money_
+and_durable_preview_at_386` and `test_pay_client_browser_table_layout` fail on unchanged main on the
+local copy (cause not studied). `check_answer_queue.cjs` needs jsdom, which is not installed locally.
