@@ -324,15 +324,15 @@ class PayaiReport(models.Model):
             return refused
         message.conversation_id._check_owner()               # somebody else's chat: AccessError
         # the companies the person was working in when the chart was made: its figures are
-        # theirs. All must still be the person's, and all must have switched this on. A chart
-        # from before this was recorded: every company the person can work in.
+        # theirs. All must still be the person's, and all must have switched this on.
         mine = self.env.user.company_ids.ids
         made_in = _json(message.chart_companies_json, [])
-        if isinstance(made_in, list) and made_in and all(type(c) is int for c in made_in):
-            if not set(made_in) <= set(mine):
-                return refused
-        else:
-            made_in = mine
+        if not made_in or not all(type(c) is int for c in made_in):
+            # made before this was recorded: nobody can say whose figures these are
+            return {'ok': False, 'message_id': message.id, 'messages': [
+                _("This chart is too old to explain. Please ask for the chart again.")]}
+        if not set(made_in) <= set(mine):
+            return refused
         doc = chart_document(_json(message.chart_config, {}), self.env.lang or 'en_US')
         if doc is None:
             return {'ok': False, 'message_id': message.id, 'messages': [

@@ -32,7 +32,9 @@ from odoo import api, models
 from odoo.addons.pb_payroll_ai_insights.models.ai_redaction import generic_scrub
 
 from ..reports.catalogue import MEASURES
-from ..reports.insights import check_items, fact_sheet, fill, prompt as insights_prompt, strict_cleaner
+from ..reports.insights import (
+    CHART_WORDS_OK, _TIME_WORDS as TIME_WORDS, check_items, fact_sheet, fill, prompt as insights_prompt,
+    strict_cleaner)
 from ..reports.plan import PlanError, validate_plan
 from ..reports.rules_planner import fold, rules_plan
 from ..reports.wording import (
@@ -304,7 +306,7 @@ class PayaiReportPlanner(models.AbstractModel):
                 names.update(n for n in Model.search(domain, limit=3000).mapped('name') if isinstance(n, str))
             except Exception:                               # noqa: BLE001 — a list less is a label more under a stand-in
                 _logger.warning("PayAI reports: could not read the names of %s", model, exc_info=True)
-        people = {part for parts in self._names(logins=True) for part in parts}
+        people = {part for parts in self._names() for part in parts}
         self.env.cr.execute("SELECT DISTINCT name FROM hr_employee WHERE company_id = ANY(%s)", (companies.ids,))
         for (name,) in self.env.cr.fetchall():               # short names too: "Mai" is a person here
             people.update(fold(p) for p in re.findall(r'[^\W\d_]+', unicodedata.normalize('NFC', name or '')))
@@ -312,8 +314,13 @@ class PayaiReportPlanner(models.AbstractModel):
         self.env.cr.execute(
             "SELECT DISTINCT u.login FROM res_users u JOIN res_company_users_rel r ON r.user_id = u.id "
             "WHERE r.cid = ANY(%s)", (companies.ids,))
+        # — but not a sign-in that is an ordinary chart word ("pay", "staff", "sales" from
+        # pay@…, staff@…): as a word in a title it names nobody, and hiding it would hide half
+        # of every title
         for (login,) in self.env.cr.fetchall():
-            people.update(fold(c) for c in re.findall(r'[^\W_]+', unicodedata.normalize('NFC', (login or '').split('@')[0])))
+            people.update(c for c in (fold(c) for c in re.findall(
+                r'[^\W_]+', unicodedata.normalize('NFC', (login or '').split('@')[0])))
+                if c not in CHART_WORDS_OK and c not in TIME_WORDS)
         known, words = set(), set()
         for name in names:
             parts = [fold(p) for p in re.findall(r'[^\W\d_]+', unicodedata.normalize('NFC', name))]
@@ -370,6 +377,7 @@ class PayaiReportPlanner(models.AbstractModel):
                 # a long number, also one written in groups ("1234 5678 9012"): an account, a staff number
                 return re.sub(r'\d(?:[ .\-]?\d){4,}', '[number]', text)
 
+            typed = clean                                    # the person's own words: cleaned as for a report
             if chart:
                 clean = strict_cleaner(clean, *self._chart_words())
             else:
@@ -377,7 +385,9 @@ class PayaiReportPlanner(models.AbstractModel):
             lang = (doc.get('meta') or {}).get('lang') or 'en_US'
             sheet = fact_sheet(doc, lambda value, spec: format_value(value, spec, lang), figure_text,
                                hide=self.env.user.company_ids.sudo().mapped('name'),
-                               plain=(self.env._('Other'), self.env._('Total'), 'Other', 'Total'), clean=clean)
+                               # a chart's "Other" is a label like any other: nobody vouches for it
+                               plain=() if chart else (self.env._('Other'), self.env._('Total'), 'Other', 'Total'),
+                               clean=clean)
             language = {'vi': 'Vietnamese', 'id': 'Indonesian'}.get(str(lang)[:2], 'English')
         except Exception:                                   # noqa: BLE001 — a damaged row: nothing leaves
             _logger.warning("PayAI reports: the report could not be read for insights", exc_info=True)
@@ -386,7 +396,10 @@ class PayaiReportPlanner(models.AbstractModel):
             return [], 'empty'
         try:
             # a staff number or a phone number typed into the question stays here as well
-            question = re.sub(r'\d{3,}', ' ', sheet.scrub((question or '').strip()[:MAX_QUESTION * 2]))[:MAX_QUESTION]
+            question = unicodedata.normalize('NFC', (question or '').strip()[:MAX_QUESTION * 2])
+            if sheet._hide:
+                question = sheet._hide.sub('[company]', question)
+            question = re.sub(r'\d{3,}', ' ', typed(question) if question else '')[:MAX_QUESTION]
         except Exception:                                   # noqa: BLE001 — cannot clean it: it does not leave
             _logger.warning("PayAI reports: the question could not be cleaned; explained without it", exc_info=True)
             question = ''

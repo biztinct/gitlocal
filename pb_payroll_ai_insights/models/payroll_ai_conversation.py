@@ -773,7 +773,8 @@ class PayrollAIMessage(models.Model):
 
     _name = 'payroll.ai.message'
     _description = 'PayAI Message'
-    _order = 'create_date asc'
+    # a question and its answer are saved at the same moment: the row number settles the tie
+    _order = 'create_date asc, id asc'
 
     conversation_id = fields.Many2one(
         'payroll.ai.conversation',

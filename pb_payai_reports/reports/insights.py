@@ -88,9 +88,14 @@ _KIND = r'(?:(?:bar|line|pie|doughnut|donut|column|area|stacked) ){0,2}'
 _THE_CHART = re.compile(r'(?<![a-z])(?:this|that|the|my|above|last|previous|same|it|nay|tren|ini|itu|tersebut) '
                         + _KIND + r'(?:chart|graph|bieu do|grafik)(?: above)?(?! of)(?![a-z])'
                         r'|(?<![a-z])(?:bieu do|grafik)(?: (?:cot|duong|tron|batang|garis|lingkaran))? '
-                        r'(?:nay|tren|ini|itu|tersebut)(?![a-z])')
+                        r'(?:nay|tren|o tren|ini|itu|tersebut|di atas)(?![a-z])')
 # "explain how to make this chart" asks for help with the screen, not for what the chart means
-_HOW_TO = re.compile(r'(?<![a-z])(?:how to|how do|how can|how should|cach|lam sao|lam the nao|cara|bagaimana)(?![a-z])')
+# "explain how to make this chart", "create the chart and explain it": about making one, not about this one
+_MAKE = re.compile(r'(?<![a-z])(?:create|make|build|draw|generate|plot|change|edit|delete|remove|export|download|save|print|'
+                   r'new|another|tao|lap|xoa|sua|luu|xuat|moi|buat|buatkan|membuat|hapus|menghapus|ubah|mengubah|simpan|'
+                   r'menyimpan|unduh|mengunduh|cetak|mencetak|baru)(?![a-z])')
+_CHART_MEANS = re.compile(r'(?<![a-z])(?:cho thay|noi len|menunjukkan|what does it say|what is it saying|'
+                          r'what can you tell me about it|tell me about it)(?![a-z])')
 _FILLER = frozenset(
     'a an and any are can could do for give have i is it me more my of on one or out please provide share show some '
     'tell that the there this to us want we what with would you your key main top few here now also too need get '
@@ -106,10 +111,10 @@ def is_chart_insight_request(text):
     if not isinstance(text, str):
         return False
     text = ' '.join(fold(text[:2000]).split())
-    if _HOW_TO.search(text):
+    if _MAKE.search(text):
         return False
     if _THE_CHART.search(text):
-        return is_insight_request(' '.join(_THE_CHART.sub(' it ', text).split()))
+        return is_insight_request(_CHART_MEANS.sub(' explain ', ' '.join(_THE_CHART.sub(' it ', text).split())))
     # no chart named: only a line that is nothing BUT the request ("give me insights and
     # recommendations"). "Explain my payslip" names another subject and stays with the chat.
     rest = _INSIGHT.sub(' ', text)
@@ -227,7 +232,7 @@ def _table(sheet, tid, title, dataset):
         # "Net totals <the total of Gross>": with its name typed, a column escapes the pairing rule
         for _i, col in numeric:
             label = str(col.get('label') or '')
-            sheet.row_names.update(n for n in (fold(label), fold(sheet.scrub(label))) if len(n) >= 3)
+            sheet.row_names.update(n for n in (fold(label), fold(sheet.scrub(label))) if len(n) >= 2)
     every = rows                     # totals, shares and averages are of the WHOLE table
     rows = rows[:MAX_ROWS]
     percent = {'format': 'percent'}
@@ -235,7 +240,9 @@ def _table(sheet, tid, title, dataset):
     for n, (i, col) in enumerate(numeric, 1):
         values = [_number(r[i]) for r in every]
         real = [v for v in values if v is not None]
-        if not real or averages:
+        # With several value columns a whole-column figure is too easily said of the wrong
+        # column or of a row: they get none. Each value still has its share of its column.
+        if not real or averages or len(numeric) > 1:
             continue
         total = sum(real)
         cid = '%sc%d' % (tid, n)
@@ -374,7 +381,9 @@ def _owners_match(text, facts):
             if table == whole.group(1) and not any(c[1] == table and c[2] == row for c in cells):
                 return False
         # an average called a total, or a total called an average
-        start = max([t_at for t_at, _fid in tokens if t_at < at] or [0])
+        # the words since the value before this one (names of rows and columns are in between)
+        start = max([t_at for t_at, other in tokens
+                     if t_at < at and (_CELL.fullmatch(other) or _WHOLE.fullmatch(other))] or [0])
         said = fold(_TOKEN.sub(' ', text[start:at]))
         total, mean = bool(_SAYS_TOTAL.search(said)), bool(_SAYS_MEAN.search(said))
         if (fid.endswith('avg') and total and not mean) or (fid.endswith('sum') and mean and not total):
@@ -477,6 +486,9 @@ _TIME_WORDS = frozenset(
     'jan feb mar apr jun jul aug sep sept oct nov dec '
     'januari februari maret mei juni juli agustus oktober desember agu okt des '
     'thang quy tuan week minggu bulan month quarter year nam tahun'.split())
+_DAY_WORDS = frozenset(
+    'mon tue tues wed thu thur thurs fri sat sun monday tuesday wednesday thursday friday saturday sunday '
+    'thu cn senin selasa rabu kamis jumat sabtu minggu today yesterday hom nay qua hari'.split())
 _TIME_CODE = re.compile(r'[qtw]\d{1,2}')
 _CHUNK = re.compile(r'[^\W_]+')
 # a label that is nothing but a date, a year or a band of small numbers ("2026-01", "20-29", "60+")
@@ -529,7 +541,7 @@ def chart_document(chart, lang='en_US'):
     title = plugins.get('title') if isinstance(plugins.get('title'), dict) else {}
     title = title.get('text') if isinstance(title.get('text'), str) else ''
     title = (title or (chart.get('title') if isinstance(chart.get('title'), str) else '') or 'Chart')[:200]
-    columns, series = [{'key': 'label', 'type': 'text', 'label': ''}], []
+    columns, series, seen = [{'key': 'label', 'type': 'text', 'label': ''}], [], set()
     for n, one in enumerate(sets):
         values = one.get('data')
         if not isinstance(values, list) or len(values) != len(names):
@@ -539,9 +551,12 @@ def chart_document(chart, lang='en_US'):
             return None                                      # an {x, y} point, a text, not a number
         if not any(v is not None for v in values):
             return None
-        if any(v is not None and v != 0 and abs(v) < Decimal('0.0001') for v in values):
-            return None                                      # would read as 0.0000
-        name = one.get('label') if isinstance(one.get('label'), str) else ''
+        if any(v is not None and (abs(v) > 10 ** 15 or v.normalize().as_tuple().exponent < -4) for v in values):
+            return None                                      # would not read true: too long, or too fine
+        name = ' '.join(one['label'].split()) if isinstance(one.get('label'), str) else ''
+        if len(sets) > 1 and (not name or fold(name) in seen):
+            return None                                      # two data sets nobody can tell apart
+        seen.add(fold(name))
         # one more decimal than the values need, so an average of whole numbers reads true
         columns.append({'key': 'v%d' % n, 'type': 'number', 'format': 'number',
                         'decimals': min(4, _decimals(values) + 1), 'value_decimals': _decimals(values),
@@ -549,8 +564,11 @@ def chart_document(chart, lang='en_US'):
         series.append(values)
     rows = [[name] + [None if s[i] is None else float(s[i]) for s in series] for i, name in enumerate(names)]
     words = fold(' '.join([title] + [c['label'] for c in columns]))
-    dated = sum(1 for name in names if _dated(name)) * 2 > len(names)
-    adds_up = not _NOT_A_SUM.search(words) and not (dated and _STOCK.search(words))
+    # a count of people adds up across departments, never across points in time: with any
+    # label that holds a number or a time word, it gets no total
+    timed = any(_dated(name) or re.search(r'\d', name) or _DAY_WORDS.intersection(_CHUNK.findall(fold(name)))
+                for name in names)
+    adds_up = not _NOT_A_SUM.search(words) and not (timed and _STOCK.search(words))
     return {'meta': {'title': title, 'subtitle': '', 'lang': lang}, 'figures': {},
             'datasets': {'chart': {'columns': columns, 'rows': rows, 'source': {'group_by': ['label']},
                                    'totals': {'value': 'sum' if adds_up else 'none'}}},
@@ -583,31 +601,34 @@ def strict_cleaner(clean, known=(), words=(), people=()):
 
     `people` (folded words of employees' names, sign-in names) are never ordinary words here,
     whatever the lists say: "Bảo Chi" stays home although "bảo" and "chi" are payroll words.
-    A number goes out only as part of a date ("Jan 2026", "2026-01") or as a label that is
-    nothing but a year or a band ("20-29"): "Staff 42" loses its number. Text with an "@" loses
+    A number goes out only in a label that is nothing but a date, a year or a band ("Jan 2026",
+    "2026-01", "20-29"): "Staff 42" and "Staff 73 in June" lose their numbers. A known name goes
+    out whole only when no word of it is a person's. Text with an "@" loses
     every word."""
     known, words, people = frozenset(known), frozenset(words), frozenset(people)
 
     def strict(text):
-        text = clean(text) if clean else text
-        if not text or fold(text) in known:
+        if not text:
             return text
-        if '@' in text:
-            return _CHUNK.sub('…', text)
         chunks = [fold(c) for c in _CHUNK.findall(text)]
-        whole = text.strip()
-        numbers = sum(1 for c in chunks if c.isascii() and c.isdigit())
-        dated = (bool(_DATE.fullmatch(whole)) or bool(_BAND.fullmatch(whole))
-                 or (numbers <= 2 and any((c in _TIME_WORDS or _TIME_CODE.fullmatch(c)) and c not in people
-                                          for c in chunks)))
+        if '@' in text:                                      # before anything cuts the address up
+            return _CHUNK.sub('…', text)
+        personal = any(c in people for c in chunks)
+        cleaned = clean(text) if clean else text
+        if not personal and cleaned == text and fold(text) in known:
+            return text
+        # a date label is NOTHING but time words and date numbers: "Staff 73 in June" is not one
+        numbers = [c for c in chunks if c.isascii() and c.isdigit()]
+        dated = not personal and (bool(_DATE.fullmatch(text.strip())) or bool(_BAND.fullmatch(text.strip())) or (
+            len(numbers) <= 2 and all(c in _TIME_WORDS or _TIME_CODE.fullmatch(c) or (
+                c.isascii() and c.isdigit() and (len(c) <= 2 or (len(c) == 4 and 1900 <= int(c) <= 2100)))
+                for c in chunks)))
 
         def safe(chunk):
             if chunk in people:
                 return False
-            if chunk.isascii() and chunk.isdigit():
-                return dated and (len(chunk) <= 2 or (len(chunk) == 4 and 1900 <= int(chunk) <= 2100))
             if not chunk.isalpha():
-                return bool(_TIME_CODE.fullmatch(chunk))
+                return dated
             return chunk in CHART_WORDS_OK or chunk in words or chunk in _TIME_WORDS
-        return _CHUNK.sub(lambda m: m.group(0) if safe(fold(m.group(0))) else '…', text)
+        return _CHUNK.sub(lambda m: m.group(0) if safe(fold(m.group(0))) else '…', cleaned)
     return strict

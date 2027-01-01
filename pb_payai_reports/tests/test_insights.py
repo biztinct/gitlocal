@@ -351,13 +351,16 @@ class TestInsights(TestReportStore):
         for yes in ('give me insights and recommendations', 'Explain the chart above', 'what stands out in this graph?',
                     'giải thích biểu đồ này', 'jelaskan grafik ini', 'any recommendations?', 'Explain this bar chart',
                     'What does this chart mean?', 'Explain this stacked bar chart', 'Biểu đồ này có ý nghĩa gì?',
-                    'Apa arti grafik ini?', 'Tolong jelaskan grafik batang ini'):
+                    'Apa arti grafik ini?', 'Tolong jelaskan grafik batang ini', 'How should I interpret this chart?',
+                    'Biểu đồ này cho thấy điều gì?', 'Jelaskan grafik di atas'):
             self.assertTrue(Report.rpc_wants_insight(yes), yes)
         for no in ('create a report with insights', 'show headcount by department as a bar chart', 'hello', 5,
                    'create a chart of pay by department and explain it', 'explain this chart by department',
                    'analysis of gross pay for last year', 'Explain my payslip', 'Can you explain gross pay?',
                    'Tell me more about maternity leave', 'Explain the chart of accounts', 'Explain 2 + 2',
-                   'Giải thích cách tạo biểu đồ này', 'Jelaskan cara menghapus grafik ini'):
+                   'Giải thích cách tạo biểu đồ này', 'Jelaskan cara menghapus grafik ini',
+                   'Create the chart and explain it', 'Hãy tạo biểu đồ này và giải thích nó',
+                   'Buat grafik ini dan jelaskan hasilnya'):
             self.assertFalse(Report.rpc_wants_insight(no), no)
 
     def test_i11_a_chart_of_averages_has_no_shares(self):
@@ -369,7 +372,8 @@ class TestInsights(TestReportStore):
         self.assertFalse([k for k in sheet.facts if k.endswith(('pct', 'sum', 'avg', 'xavg'))])
         # a head count month after month does not add up; pay month after month does
         months = ['Jan 2026', 'Feb 2026']
-        for label, when in (('Headcount', months), ('Employee Count', months), ('Headcount', ['31 Jan 2026', '28 Feb 2026'])):
+        for label, when in (('Headcount', months), ('Employee Count', months), ('Headcount', ['31 Jan 2026', '28 Feb 2026']),
+                            ('Headcount', ['2026Q1', '2026Q2']), ('Headcount', ['01/26', '02/26']), ('Headcount', ['Mon', 'Tue'])):
             stock = chart_document({'data': {'labels': when, 'datasets': [{'label': label, 'data': [100, 101]}]}})
             self.assertNotIn('x_t1c1sum', fact_sheet(stock, fmt, lambda d, i: '').facts)
         flow = chart_document({'data': {'labels': months, 'datasets': [{'label': 'Gross pay', 'data': [1, 2]}]}})
@@ -380,19 +384,21 @@ class TestInsights(TestReportStore):
             {'label': 'Net', 'data': [1, 2]}, {'label': 'Gross', 'data': [3, 4]}]}})
         sheet = fact_sheet(two, fmt, lambda d, i: '')
         self.assertEqual(sheet.facts['x_t1r2']['real'], 'West Coast')
-        self.assertIn('x_t1c2sum', sheet.facts)
-        # the total of one data set said of the other is refused; said of its own it is kept
-        good = ['{{fig:x_t1c1}} totals {{fig:x_t1c1sum}}.',
-                '{{fig:x_t1c1}} totals {{fig:x_t1c1sum}}, and {{fig:x_t1c2}} totals {{fig:x_t1c2sum}}.',
-                '{{fig:x_t1c1}} averages {{fig:x_t1c1avg}}.',
-                '{{fig:x_t1r1}} has {{fig:x_t1c2}} at {{fig:x_t1r1c2}}, of a total of {{fig:x_t1c2sum}}.']
-        wrong = ['{{fig:x_t1c1}} totals {{fig:x_t1c2sum}}.',
-                 '{{fig:x_t1c2}} totals {{fig:x_t1c2sum}} for {{fig:x_t1r1}}.',
-                 '{{fig:x_t1c2}} totals {{fig:x_t1c2sum}}, and Net totals {{fig:x_t1c2sum}}.',
-                 '{{fig:x_t1c1}} totals {{fig:x_t1c1avg}}.',
-                 '{{fig:x_t1c1}} averages {{fig:x_t1c1sum}}.']
+        # several data sets: no whole-column figure at all (too easily said of the wrong one)
+        self.assertFalse([k for k in sheet.facts if re.fullmatch(r'x_t1c\d+(sum|avg)', k)])
+        self.assertIn('x_t1r1c2pct', sheet.facts)
+        self.assertEqual(sheet.row_names & {'net', 'gross'}, {'net', 'gross'})      # nor typed by name
+        # one data set: a total is a total and an average an average, also with the column named between
+        one = fact_sheet(chart_document({'data': {'labels': ['East', 'West'], 'datasets': [
+            {'label': 'Gross', 'data': [70, 110]}]}}), fmt, lambda d, i: '')
+        good = ['{{fig:x_t1c1}} totals {{fig:x_t1c1sum}}.', '{{fig:x_t1c1}} averages {{fig:x_t1c1avg}}.',
+                'The total for {{fig:x_t1c1}} is {{fig:x_t1c1sum}}.',
+                '{{fig:x_t1r1}} is at {{fig:x_t1r1c1}}, of a total of {{fig:x_t1c1sum}}.']
+        wrong = ['{{fig:x_t1c1}} totals {{fig:x_t1c1avg}}.', '{{fig:x_t1c1}} averages {{fig:x_t1c1sum}}.',
+                 'The total for {{fig:x_t1c1}} is {{fig:x_t1c1avg}}.', 'Tổng của {{fig:x_t1c1}} là {{fig:x_t1c1avg}}.',
+                 '{{fig:x_t1c1}} totals {{fig:x_t1c1sum}} for {{fig:x_t1r1}}.']
         for text in good + wrong:
-            kept, _refused = check_items({'insights': [{'kind': 'finding', 'text': text}]}, sheet.facts, sheet.row_names)
+            kept, _refused = check_items({'insights': [{'kind': 'finding', 'text': text}]}, one.facts, one.row_names)
             self.assertEqual(bool(kept), text in good, text)
         # a chart that cannot be read whole is not read at all
         ok = {'label': 'x', 'data': [1]}
@@ -404,6 +410,10 @@ class TestInsights(TestReportStore):
                      {'data': {'labels': ['a', {'k': 1}], 'datasets': [{'data': [1, 2]}]}},
                      {'data': {'labels': ['a'] * 51, 'datasets': [{'data': [1] * 51}]}},
                      {'data': {'labels': ['a', 'b'], 'datasets': [{'data': [0.00001, 2]}]}},
+                     {'data': {'labels': ['a', 'b'], 'datasets': [{'data': [0.00011, -0.0001]}]}},
+                     {'data': {'labels': ['a', 'b'], 'datasets': [{'data': [1, 10 ** 320]}]}},
+                     {'data': {'labels': ['a'], 'datasets': [{'label': ['Gross'], 'data': [1]}, {'label': ['Net'], 'data': [2]}]}},
+                     {'data': {'labels': ['a'], 'datasets': [{'label': 'Pay', 'data': [1]}, {'label': 'pay', 'data': [2]}]}},
                      {'data': {'labels': ['a'], 'datasets': [ok] * 8}},
                      {'data': {'labels': ['a'], 'datasets': [{'data': [float('nan')]}]}}):
             self.assertIsNone(chart_document(junk), junk)
@@ -423,8 +433,12 @@ class TestInsights(TestReportStore):
                           ('bao!@pay.net', '…!@….…'), ('²²²²', '…')):
             self.assertEqual(strict(text), out)
         # a word of somebody's name or sign-in is never an ordinary word
-        strict = strict_cleaner(lambda text: text, people={'bao', 'chi', 't42', 'may'})
-        for text, out in (('Bảo Chi', '… …'), ('Staff T42', 'Staff …'), ('Chi phí lương', '… phí lương'), ('May 2026', '… …')):
+        for text, out in (('Staff 73 in June', 'Staff … in June'), ('Pay for 73 per week', 'Pay for … per week'),
+                          ('Staff 73 in June <pay@example.org>', '… … … … <…@….…>'), ('june!smith@example.org', '…!…@….…')):
+            self.assertEqual(strict(text), out)
+        strict = strict_cleaner(lambda text: text, known={'js7', 'sales@hq', 'other'}, people={'bao', 'chi', 't42', 'may', 'js7', 'other'})
+        for text, out in (('Bảo Chi', '… …'), ('Staff T42', 'Staff …'), ('Chi phí lương', '… phí lương'), ('May 2026', '… …'),
+                          ('JS7', '…'), ('Sales@HQ', '…@…'), ('Other', '…')):
             self.assertEqual(strict(text), out)
         # in the flow: the title, the data set's name and the labels of one chart
         self.env['hr.department'].create({'name': 'Zebra Logistics', 'company_id': self.a.id})
@@ -467,6 +481,11 @@ class TestInsights(TestReportStore):
             'provider_type': 'ollama', 'purpose': 'insights', 'company_id': self.b.id,
             'is_active': False, 'report_insights': False})
         self.assertIn('switched off', run(self.both, message, self.a, self.a | self.b)['messages'][0])
+        # a chart from before its companies were recorded, or with a damaged record: not explained
+        for old in (False, '[1, "2"]', 'x', '[]'):
+            message.sudo().write({'chart_companies_json': old})
+            self.assertIn('too old', run(self.both, message, self.a | self.b, self.a | self.b)['messages'][0])
+        message.sudo().write({'chart_companies_json': json.dumps((self.a | self.b).ids)})
         # no longer a member of one of the chart's companies: the chart is not explained at all
         self.both.sudo().write({'company_ids': [(3, self.b.id)]})
         self.assertIn('could not find', run(self.both, message, self.a, self.a | self.b)['messages'][0])

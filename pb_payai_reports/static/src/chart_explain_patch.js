@@ -69,9 +69,17 @@ patch(ChatChart.prototype, {
         return this.chartInsightGroups.length ? labels.again : labels.explain;
     },
 
-    explainChatChart() {
+    explainChatChart(ev) {
         if (this.canExplainChart && !this.props.message.explaining) {
-            return requestChartExplanation(this.env, this.props.message);
+            const holder = ev?.currentTarget?.closest?.(".par-chart-explanation");
+            // bring the new panel into view once it is drawn; it often opens below the fold
+            return requestChartExplanation(this.env, this.props.message).then((note) => {
+                if (holder?.isConnected) {
+                    setTimeout(() => holder.isConnected
+                        && holder.scrollIntoView({ block: "nearest", behavior: "smooth" }), 60);
+                }
+                return note;
+            });
         }
     },
 });
