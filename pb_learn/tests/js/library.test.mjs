@@ -403,34 +403,25 @@ async function drawerSuite() {
     // PAYAI CALM P1 — the Library / ⌘K doors land on a CARD in the chat (no
     // PayAI chat in this harness: the guide-only stream takes it at once).
     host.openHelper({ guide: { screen: "treatment", section: "fields", field: "pay_role" } });
-    const fieldsTurn = host.state.turns[host.state.turns.length - 1];
-    check(host.state.open && fieldsTurn && fieldsTurn.kind === "gfields" && host.state.gField === "pay_role",
-          "openHelper({guide}) opens the drawer on the Fields card, the Pay role row open");
+    check(host.state.open && host.state.panel === "gfields" && host.state.gField === "pay_role",
+          "openHelper({guide}) opens Fields with Pay role expanded");
     check(host.state.dock === "dock", "… docked at 1440 px");
-    check(String(host.turnMarkup(fieldsTurn)).includes('class="lrn-gfield open" data-field="pay_role"'), "… the row is drawn open");
+    check(String(host.windowPanelBody).includes('class="lrn-gfield open" data-field="pay_role"'), "… the row is drawn open");
     host.openHelper({ guide: { screen: "treatment", section: "this" } });
-    check(host.state.turns[host.state.turns.length - 1].kind === "gcard", "section \"this\" drops the Screen guide card");
+    check(host.state.panel === "gcard", "section this opens Guide");
     host.openHelper({ guide: { screen: "payruns", section: "screen" } });
-    check(host._pendingGuide && host._pendingGuide.screen === "payruns",
-          "a Guide for a screen not grounded yet waits for it");
+    check(host._pendingGuide?.screen === "payruns", "Guide waits for the requested screen");
     const n = host.state.turns.length;
     host._ground("payruns");
-    const last = host.state.turns[host.state.turns.length - 1];
-    // PAYAI CALM P2 (S3) — the move itself is marked first ("You moved to
-    // Runs"), as the PayAI chat marks it; then the Guide's card.
-    const moved = host.state.turns[host.state.turns.length - 2];
-    check(!host._pendingGuide && host.state.turns.length === n + 2 && last.kind === "gcard" && last.screen === "payruns"
-          && moved.kind === "context" && moved.live === true,
-          "… and is applied once the screen is grounded (after the moved-screen block)");
-    check(!String(host.turnMarkup(fieldsTurn)).includes("lrn-gfield"),
-          "… the treatment cards are now one quiet line (another screen)");
+    check(!host._pendingGuide && host.state.panel === "gcard" && host.state.turns.length === n,
+          "the panel follows the new screen without adding a turn");
     host.state.screen = "treatment";
     host.state.gKey = "";
     await host._loadGuide();
     // S1 (was LEARNREV P3 S8a "Guide · Component treatment"): the title is
     // always the helper's name; the place chip says where you are.
     check(host.coachName === T("coachName") && host.shortPlace === runtime.tx(CONTENT.screens.find((x) => x.key === "treatment").name),
-          "the header reads PayAI, and the place chip names the screen", host.shortPlace);
+          "the header reads PayAI and the panel uses the screen name", host.shortPlace);
     check(!("headTitle" in host) && !("headHint" in host), "no \"Guide · …\" title any more");
     // S2 (was LEARNREV P3 S8b, the fold): a sent message changes nothing in
     // the Guide — there is nothing above the chat to fold.

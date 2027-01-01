@@ -28,7 +28,7 @@ patch(CoachHost.prototype, {
         super.setup(...arguments);
         this.desk = useService("payai_desk");
         this.deskState = useState(this.desk.state);
-        this.desk.view = { show: (card) => this.openHelper({ card: "desk", cardOpts: { id: card.id } }) };
+        this.desk.view = { show: (card) => this.openHelper({ turn: { kind: "desk", card: card.id } }) };
         // Open or shut: a record's drawer may lie above PayAI (desk_layers.js).
         useEffect((open) => { this.desk.helperIs(open); }, () => [Boolean(this.state.open)]);
         // The line above the box offers the record of the open form: look again
@@ -41,33 +41,9 @@ patch(CoachHost.prototype, {
     },
 
     // ------------------------------------------------------------ the stream
-    /** C9: the chat redraws when this changes. */
-    get chatPlace() {
-        const s = this.deskState;
-        return s.enabled ? `${super.chatPlace}|desk${s.on ? 1 : 0}${s.busy ? 1 : 0}.${s.tick}` : super.chatPlace;
-    },
-
     turnMarkup(turn) {
         void [this.deskState.tick, this.deskState.busy, this.deskState.case];
         return super.turnMarkup(turn);
-    },
-
-    get bodyHTML() {
-        void this.deskState.tick;
-        return super.bodyHTML;
-    },
-
-    _pushCard(kind, opts = {}) {
-        if (kind !== "desk") {
-            return super._pushCard(...arguments);
-        }
-        // Every Desk card is a turn of its own: none is "the live one" that glows.
-        delete this._gLive.desk;
-        const turn = super._pushCard("desk", {});
-        if (turn) {
-            turn.card = opts.id;
-        }
-        return turn;
     },
 
     _turnHTML(turn, opts) {
@@ -79,6 +55,7 @@ patch(CoachHost.prototype, {
     },
 
     _clearConversation() {
+        if (this.chatBusy || this._api?.busy() || this.state.past.busy) return;
         this.desk.end();
         return super._clearConversation(...arguments);
     },
@@ -278,7 +255,7 @@ patch(CoachHost.prototype, {
             return;
         }
         this.state.question = "";
-        this._collapseLocal();
+        this._closePanel(false);
         this._markScreen();
         this.state.turns.push({ id: this._turnId(), kind: "person", text: question, screen: this.state.screen });
         const card = this.desk.newAsk(question);
@@ -286,11 +263,16 @@ patch(CoachHost.prototype, {
     },
 
     async _deskRunHere(turn, card) {
-        if ((await this.desk.runAsk(card, () => this._scrollFallback())) !== "other") {
+        const version = this._chatVersion;
+        const came = await this.desk.runAsk(card, () => {
+            if (this._sameChat(null, version)) this._scrollFallback();
+        });
+        if (came !== "other" || !this._sameChat(null, version)) {
             return;
         }
         // Not about this record: a written lesson, or the quiet card (D10).
         const answer = await this.desk.lesson(card, this.state.screen);
+        if (!this._sameChat(null, version)) return;
         this.state.turns = this.state.turns.filter((t) => t.id !== turn.id);
         if (!this.desk.live(card)) {
             this._pushTurn({ kind: "note", note: WORDS.stopped });
@@ -313,9 +295,8 @@ patch(CoachHost.prototype, {
         setTimeout(() => this.inputRef.el && this.inputRef.el.focus(), 30);
     },
 
-    /** The quiet questions above the box belong to normal PayAI. */
-    get rowLocal() {
-        return this.deskState.case ? "" : super.rowLocal;
+    get chatBusy() {
+        return super.chatBusy || !!this.deskState.busy;
     },
 
     get askPlaceholder() {

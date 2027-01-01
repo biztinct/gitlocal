@@ -1,21 +1,5 @@
 # -*- coding: utf-8 -*-
-"""PAYAI CALM P2 — the calm details, asserted on the shipped source.
-
-The behaviour runs in node (`tests/js/calm2.test.mjs`, test_00 below: the
-Earlier fold, the suggestion row, the moved-screen block, the given name, the
-words). These are the static facts that must stay true whatever a later edit
-does:
-
-  T8   the PayAI command cards' styles have no gradient; none of the files
-       this phase touched shows the word "Odoo" to a user;
-  T3   the suggestion row is drawn by the one pure renderer, which never
-       offers the Screen guide (`c-guide`) or Explain (`c-explain`) — owner
-       decision D3 — in either stream;
-  C9   the chat hears the Earlier fold and a lesson in front through its
-       `place` prop; C2 the pill is a declared `data-act`.
-
-Source-only apart from test_00 (node): nothing here touches the database.
-"""
+"""Source checks for the shared guide and past-chat controls."""
 import os
 import re
 import shutil
@@ -39,8 +23,8 @@ TOUCHED = (
     ('pb_payroll_ai_insights', 'static/src/components/ai_insight_chat/ai_insight_chat.xml'),
     ('pb_payai_actions', 'static/src/scss/cards.scss'),
 )
-NEW_KEYS = ('earlierN', 'suggestedQs', 'movedTo', 'hiNoName',
-            'gOpenInGuide', 'swGuideTitle', 'swGuideBody', 'capExplain')
+NEW_KEYS = ('hiNoName', 'windowQuestions', 'windowGuide', 'windowFields',
+            'windowTodo', 'windowPractise', 'pastChats', 'pastSearch', 'chatBack')
 
 
 @tagged('post_install', '-at_install', 'payaicalm')
@@ -111,37 +95,23 @@ class TestPayaiCalmP2(TransactionCase):
                 self.assertTrue(chrome[key][lang].strip(), '%s.%s is empty' % (key, lang))
                 self.assertNotIn('odoo', chrome[key][lang].lower(), key)
 
-    # ------------------------------------------------------------------ T03
-    def test_03_the_row_never_offers_the_screen_guide(self):
-        """D3: the one renderer of the row above the typing box offers only
-        c-suggest and c-say, and both streams draw it through that renderer."""
-        row = self.panel.split('export function suggestRowHTML(', 1)[1].split('\n}\n', 1)[0]
-        self.assertEqual(sorted(set(re.findall(r'data-act="([a-z-]+)"', row))), ['c-say', 'c-suggest'])
-        self.assertNotIn('c-guide', row)
-        self.assertNotIn('c-explain', row)
-        self.assertIn('SAME_AS_GUIDE', row)
-        self.assertIn('T("screenGuide")', row)
-        self.assertIn('T("explainScreen")', row)
-        # Both streams: the chat asks the drawer's helper; the guide-only
-        # stream reads `rowLocal`; each sits directly above its composer.
-        self.assertIn('suggestRowHTML(this.props.lang', self.chat_js)
-        tmpl = _code(self.chat_xml).split('t-name="pb_payroll_ai_insights.AiInsightChatEmbedded"', 1)[1]
-        self.assertLess(tmpl.index('t-value="suggestRow"'), tmpl.index('class="payai-embed-input"'))
-        self.assertGreater(tmpl.index('t-value="suggestRow"'), tmpl.index('class="payai-embed-body"'))
+    def test_03_both_streams_share_the_panels_and_tools(self):
         xml = _code(self.coach_xml)
-        self.assertLess(xml.index('t-value="rowLocal"'), xml.index('<form class="lrn-dask lrn-composer"'))
+        chat = _code(self.chat_xml).split('t-name="pb_payroll_ai_insights.AiInsightChatEmbedded"', 1)[1]
+        self.assertIn('t-slot="tools"', chat)
+        self.assertIn('t-slot="panel"', chat)
+        self.assertLess(chat.index('t-slot="tools"'), chat.index('class="payai-embed-input"'))
+        self.assertEqual(xml.count('t-out="windowTools"'), 2)
+        self.assertEqual(xml.count('t-call="pb_learn.WindowPanel"'), 2)
+        self.assertNotIn('suggestRowHTML', self.panel)
+        self.assertNotIn('earlierGroups', self.panel)
 
-    # ------------------------------------------------------------------ C9 / C2
-    def test_09_the_chat_hears_the_fold_and_the_lesson(self):
-        place = self.coach.split('get chatPlace() {', 1)[1].split('\n    }\n', 1)[0]
-        self.assertIn('s.earlierOpen', place)
-        self.assertIn('this.lpFront', place)
-        self.assertIn('"c-earlier"', self.coach.split('export const COACH_ACTIONS', 1)[1].split(']);', 1)[0])
-        # The moved-screen block is the compact renderer, not the opening card.
-        turn = self.coach.split('_turnHTML(t, opts) {', 1)[1].split('\n    }\n', 1)[0]
-        # PLAINWORDS P1b (S4b): the call passes the turn's opts since 60ffe0885 (C23).
-        self.assertIn('this._movedHTML(opts || {})', turn)
-        self.assertIn('movedCardHTML(', self.coach)
-        # cards.xml still extends the loop's message div (the fold is drawn
-        # before the loop, never between it and its div).
+    def test_09_saved_rows_are_escaped_and_disabled_while_waiting(self):
+        xml = _code(self.coach_xml)
+        self.assertIn('t-esc="row.title"', xml)
+        self.assertIn('t-esc="row.time"', xml)
+        self.assertIn('t-att-disabled="chatBusy or state.past.busy"', xml)
+        self.assertIn('"c-past-keep"', self.coach)
+        self.assertIn('request === this._pastRequest', self.coach)
+        self.assertNotIn('movedCardHTML', self.panel)
         self.assertRegex(_code(self.chat_xml), r'<t t-foreach="state\.messages"[^>]*>\s*<div ')

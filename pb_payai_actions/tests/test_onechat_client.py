@@ -45,6 +45,16 @@ class TestOneChatClient(TransactionCase):
         translation, so a door reads in the reader's language."""
         self._run_suite('gaps_doors.test.mjs')
 
+    def test_chat_controls_start_sessions_instead_of_deleting(self):
+        base = get_module_path('pb_payroll_ai_insights')
+        self.assertTrue(base)
+        for name in ('ai_insight_chat.js', 'ai_insight_chat_full.js'):
+            path = os.path.join(base, 'static', 'src', 'components', 'ai_insight_chat', name)
+            with open(path, encoding='utf-8') as source:
+                chat = source.read()
+            self.assertIn('"rpc_start_chat"', chat)
+            self.assertNotIn('"rpc_clear_history"', chat)
+
     def _run_suite(self, name):
         node = shutil.which('node')
         if not node:

@@ -62,8 +62,7 @@ import { loadFieldIndex } from "../content/field_index";
 /* LEARN REFRESH step 1 — where the learner is, published by the hubs, and the
    one module that turns a screen into a place (engine/places.js). The rail's
    own icon set draws the tab list, so each tab looks as it does on the rail. */
-import { hubPlace, placeSub, switchLens } from "@pb_hub/js/hub_place";
-import { ic as railIc } from "@pb_import_kit/js/import_icons";
+import { hubPlace, placeSub } from "@pb_hub/js/hub_place";
 import { canOpen, hubScreenOf, openLearn, openScreen, reachable, resolveLensReach, screenAtPlace,
          screenForRef, setReach, tabName, waitForPlace } from "../engine/places";
 /* LEARNREV P2 — the Guide and the (i) field cards. Both are behind the
@@ -73,27 +72,27 @@ import { canOpen, hubScreenOf, openLearn, openScreen, reachable, resolveLensReac
    `guideCardHTML` / `fieldsCardHTML` / `nowCardHTML`), and the opening card
    says where you are, what needs you, and offers three big choices. */
 import { openHub } from "@pb_hub/js/hub_nav";
-import { dropAccess, earlierGroups, earlierHTML, fieldMatches, fieldsCardHTML, fmt,
-         givenName, guideCardHTML, hasProvider, isLiveGuideTurn,
-         movedCardHTML, nowCardHTML, nowPending, openingCardHTML, playingRow, quietLineHTML, rowFits, runAction,
-         suggestRowHTML, withNow } from "./guide_panel";
+import { actionable, askChips, dropAccess, fieldMatches, fieldsCardHTML, fmt,
+         givenName, guideCardHTML, hasProvider, nowCardHTML, nowPending, playingRow, quietLineHTML,
+         runAction, withNow } from "./guide_panel";
 import { InfoLayer, canFillKey, closeFieldCard, fieldCardOpen, fillField, hasHelpOnPage,
          helpAllOn, helpHeader, installFieldHelp, markFeedback, openFieldCard, removeLine,
          setHelpAll, showField, syncHelpDock, toggleHelpAll }
     from "./field_info";
-
-/* The one sentence the drawer needs when the content plane itself failed to
-   load — and so cannot supply it. Mirrors the `helperFailed` chrome key. */
-const LOAD_FAILED = {
-    en: "The guide could not load just now. Your screen is not affected. Close PayAI and open it again.",
-    vi: "Phần hướng dẫn chưa tải được lúc này. Màn hình của bạn không bị ảnh hưởng. Hãy đóng PayAI rồi mở lại.",
-};
 
 /* Shared with the Journey: one language preference for the whole system. */
 const LOCAL_PREFS = "pbLearnPrefs";
 
 /* The only actions an answer may carry. Anything else is a bug, and the test
    compares the rendered HTML against exactly this set. */
+const WINDOW_TOOLS = [
+    ["questions", "windowQuestions", "lightbulb"],
+    ["gcard", "windowGuide", "book-open"],
+    ["gfields", "windowFields", "list-checks"],
+    ["gnow", "windowTodo", "bell"],
+    ["practise", "windowPractise", "flask"],
+];
+
 export const COACH_ACTIONS = new Set([
     "c-close", "c-suggest", "c-show", "c-simpler", "c-lesson",
     "c-lang",
@@ -117,33 +116,16 @@ export const COACH_ACTIONS = new Set([
     // one context key on it. It reaches no product method for the same reason
     // `c-lesson` does not: the only thing on the other side of it is a replica.
     "c-practice",
-    // ONECHAT OC2 — "Continue" (the next step), the tab strip and "ask the
-    // Ask tab instead" are gone: one chat, no tabs, no "Your next step"
-    // (owner ruling 2026-10-14). What replaced them:
-    //   c-say           send a sentence through the one composer path (the
-    //                   router, `learn.helper.route`), exactly as if typed;
-    //   c-practise-here "Let me practise this" on the context card;
-    //   c-choice        a chip of a "Which did you mean?" turn;
-    //   c-extra         "Explain how instead" / "Do it for me" under a turn;
-    //   c-again         "Show again" on a history marker;
-    //   c-more, c-readaloud, c-clear, c-clear-yes, c-clear-no, c-usevoice
-    //                   the header's More menu.
-    // None reaches a product method from here: a sentence goes to PayAI only
-    // through PayAI's own chat and its own server-side fences, the same path
-    // typing it takes.
-    "c-say", "c-practise-here", "c-choice", "c-extra", "c-again",
-    "c-more", "c-readaloud", "c-clear", "c-clear-yes", "c-clear-no", "c-usevoice",
+    // Chat chips, panel controls and the header menu.
+    "c-say", "c-choice", "c-extra", "c-again",
+    "c-more", "c-readaloud", "c-clear", "c-usevoice", "c-panel", "c-panel-close", "c-past-open", "c-past-back",
+    "c-past-delete", "c-past-keep", "c-past-confirm", "c-past-retry",
     // LEARN v3 — the moment card above the helper button: a milestone note,
     // the month-end nudge, or a first-visit note. Each either opens something
     // this drawer already opens (a lesson, a walkthrough, "explain this
     // screen") or dismisses the card. None reaches a product method; the only
     // writes are this learner's own learning-log rows.
     "c-mgo", "c-mok", "c-fvexplain", "c-fvwatch", "c-mlater", "c-mewatch", "c-meskip",
-    // LEARN REFRESH step 1 — "Take me there" on the hub page's tab list. It
-    // asks the hub on screen to show another of ITS OWN tabs, through the
-    // shell's own lens switch (the same call its rail buttons make); it
-    // reaches no product method and writes nothing.
-    "c-goto",
     // LEARNREV P2 — the Guide. The "You are here" chips (each opens a screen
     // the way its tab would), a Right now button (filter the board on screen
     // / open a screen / open a record's form — what a person could click
@@ -178,9 +160,6 @@ export const COACH_ACTIONS = new Set([
     // (PAYAI CALM P1: in the status strip under the header): the
     // walkthrough's own Leave, nothing else.
     "c-scstop",
-    // PAYAI CALM P2 (S1) — the "Earlier · N answers" pill over the history
-    // rows: opens and folds them in place. A read; nothing is written.
-    "c-earlier",
     // PLAINWORDS P1 (S7) — "Show field help" / "Hide field help" in the More
     // menu: a light on every label that has help (a body class). Nothing is
     // read or written.
@@ -312,6 +291,12 @@ export class CoachHost extends Component {
 
         this.state = useState({
             open: false,
+            panel: "",
+            lastTurns: [],
+            chatNote: "",
+            guideAsking: false,
+            chatChrome: { hasTurns: false, busy: false, canAct: false, recording: false, banner: "" },
+            past: { query: "", rows: [], more: false, loading: false, error: "", confirm: null, busy: false },
             ready: false,
             screen: null,        // content screen key, or null when off-map
             busy: false,
@@ -333,7 +318,6 @@ export class CoachHost extends Component {
             // "Take me there" that could not move (the tab is not open to
             // this reader any more).
             loadFailed: false,
-            gotoFailed: false,
             // LEARNREV P5b — lesson steps rated in this page's life
             // ({"lesson.L10.3": "down"}); never stored, the server has it.
             rated: {},
@@ -358,22 +342,13 @@ export class CoachHost extends Component {
             // chat is in front, the lesson waits at its step ("Lesson
             // paused" strip, Continue).
             lpAsk: false,
-            // PAYAI CALM P2 (S1) — the "Earlier · N answers" fold is open.
-            // For this drawer session only: closing the drawer folds it.
-            earlierOpen: false,
-            // PAYAI CALM P2 (S2) — the guide-only stream has room for the
-            // suggestion row (measured, `_measureRow`).
-            rowRoom: true,
         });
         this._lpSeq = 0;
         // LEARNREV P3 — a Guide asked for by the Library / ⌘K that waits for
         // its screen to be grounded.
         this._pendingGuide = null;
-        // PAYAI CALM P1 — the id of the newest card of each guide kind
-        // (gcard / gfields / gnow). Only that one, on its own screen, is
-        // drawn live; older ones are one quiet line. Not reactive: pushing a
-        // card is what redraws the stream.
-        this._gLive = {};
+        this._chatVersion = 0;
+        this._pastRequest = 0;
         // One Guide per screen + arguments + language, for the drawer's life;
         // "Right now" is read again on every open (`_loadGuide({refresh})`).
         this._guideCache = new Map();
@@ -395,10 +370,9 @@ export class CoachHost extends Component {
         this.closeHelper = () => this.close();
         // ONECHAT OC2 — the header's More menu. `close` lives on the object so
         // the Escape ladder in `_onKey` can call it as `this.menu.close()`.
-        this.menu = useState({ open: false, confirm: false, tick: 0 });
+        this.menu = useState({ open: false, tick: 0 });
         this.menu.close = () => {
             this.menu.open = false;
-            this.menu.confirm = false;
         };
         // ONECHAT OC2 — the chat's handle (`attach`), and what was asked of
         // it before it had mounted: the moment card's Explain, a ⌘K sentence,
@@ -631,7 +605,6 @@ export class CoachHost extends Component {
     }
 
     _ground(key) {
-        this.state.gotoFailed = false;
         if (key !== this.state.screen) {
             this.state.screen = key;
             // LEARN v3. A moment belongs to the screen it was shown on.
@@ -653,11 +626,6 @@ export class CoachHost extends Component {
                 this.state.gCard = CARD_CLOSED;
                 this._gQuery = "";
                 this._loadGuide({ entered: true });
-            }
-            // PAYAI CALM P2 (S3) — the guide-only stream marks the move the
-            // way the PayAI chat does (`_noteScreen` there).
-            if (!this.chat) {
-                this._noteScreenLocal();
             }
         }
         // LEARNREV P3 — the Library asked for this screen's Guide before the
@@ -735,7 +703,12 @@ export class CoachHost extends Component {
                 this._focusMore();
                 return;
             }
-            if (this._api?.isRecording()) {
+            if (this.state.panel) {
+                ev.stopPropagation();
+                this._closePanel();
+                return;
+            }
+            if (this._api?.isRecording?.()) {
                 ev.stopPropagation();
                 this._api.cancelRecording();
                 this.menu.close();
@@ -755,30 +728,12 @@ export class CoachHost extends Component {
     }
 
     toggle() {
-        this.state.open = !this.state.open;
-        this.state.moment = null;
-        this.menu.close();
-        if (!this.state.open) {
-            // PAYAI CALM P2 (S1) — the Earlier fold is per drawer session.
-            this.state.earlierOpen = false;
-        }
         if (this.state.open) {
-            if (!this.chat) {
-                setTimeout(() => this._measureRow(), 120);
-            }
-            this._log("coach_open");
-            // LEARNREV P2 — "Right now" is read afresh on every open.
-            this._loadGuide({ refresh: true });
-            // The chat focuses its own box when it mounts; the guide-only
-            // stream has its box here.
-            setTimeout(() => this.inputRef.el?.focus(), 60);
-            // LEARNREV P0 (G4): the guide-only stream renders afresh on every
-            // open too — show the latest turn, not the first. (The PayAI chat
-            // scrolls itself on mount.)
-            if (!this.chat) {
-                setTimeout(() => this._scrollFallback(), 80);
-            }
+            this.close();
+        } else {
+            this.openHelper();
         }
+        this.state.moment = null;
     }
 
     // ---------------------------------------------------- LEARN v3 moments
@@ -976,15 +931,21 @@ export class CoachHost extends Component {
         }
         if (!this.state.open) {
             this.state.open = true;
+            this.state.chatNote = "";
+            if (!this.chat) this._focusComposer();
             this.state.moment = null;
             this._log("coach_open");
             this._loadGuide({ refresh: true });
         }
+        if (opts.card) {
+            this._showPanel(opts.card, opts.cardOpts);
+            return;
+        }
         if (!this.chat) {
             if (opts.explain) {
                 this._explainInto();
-            } else if (opts.card) {
-                this._pushCard(opts.card, opts.cardOpts || {});
+            } else if (opts.turn) {
+                this._pushTurn(opts.turn);
             } else if (opts.text && opts.send) {
                 this.ask(opts.text);
             } else if (opts.text) {
@@ -992,7 +953,7 @@ export class CoachHost extends Component {
             }
             return;
         }
-        if (opts.explain || opts.text || opts.card) {
+        if (opts.explain || opts.text || opts.turn) {
             this._queue.push(opts);
         }
         if (this._api) {
@@ -1029,8 +990,8 @@ export class CoachHost extends Component {
                 const item = this._queue.shift();
                 if (item.explain) {
                     await this._explainInto();
-                } else if (item.card) {
-                    this._pushCard(item.card, item.cardOpts || {});
+                } else if (item.turn) {
+                    await api.pushTurn(item.turn);
                 } else if (item.text && item.send) {
                     await api.sendText(item.text, { origin: item.origin || "helper" });
                 } else if (item.text) {
@@ -1042,18 +1003,32 @@ export class CoachHost extends Component {
         }
     }
 
-    /** Explain this screen, drawn as a turn in whichever stream is showing. */
-    async _explainInto() {
-        const answer = await this.explainScreen();
-        if (this._api) {
-            await this._api.pushGuide(answer, { kind: "explain" });
-            return;
+    /** Draw an answer in the chat that asked for it. */
+    async _showGuideAnswer(load, kind) {
+        if (this.state.guideAsking) return;
+        const api = this._api;
+        const version = api ? api.version() : this._chatVersion;
+        this.state.guideAsking = true;
+        try {
+            if (api && !await api.ready()) return;
+            if (!this._sameChat(api, version)) return;
+            this._closePanel(false);
+            const answer = await load();
+            if (!this._sameChat(api, version) || (!answer && kind !== "explain")) return;
+            if (api) {
+                await api.pushGuide(answer, { kind });
+            } else if (answer) {
+                this._pushTurn({ kind: "guide", answer });
+            } else {
+                this._pushTurn({ kind: "note", note: this._pair("coachNoScreen") });
+            }
+        } finally {
+            if (this._sameChat(api, version)) this.state.guideAsking = false;
         }
-        if (answer) {
-            this._pushTurn({ kind: "guide", answer });
-        } else {
-            this._pushTurn({ kind: "note", note: this._pair("coachNoScreen") });
-        }
+    }
+
+    _explainInto() {
+        return this._showGuideAnswer(() => this.explainScreen(), "explain");
     }
 
     /** A sentence, sent as if typed: through the router. */
@@ -1080,18 +1055,6 @@ export class CoachHost extends Component {
             text: (pair, lang) => this._inLang(lang, () => tx(pair)),
             screen: () => this.state.screen,
             screenLabelPair: () => this._labelPair(),
-            // PAYAI CALM P2 — S1 the Earlier fold over the chat's messages
-            // ({head, ids, html} or null), S2 the suggestion row above its
-            // typing box (Markup, or null when there is none).
-            earlierFold: (turns, lang) => {
-                const f = this._inLang(lang, () => this._earlier(turns));
-                return f ? Object.assign(f, { html: markup(f.html) }) : null;
-            },
-            suggestRowHTML: (lang, opts) => {
-                const html = this._inLang(lang, () => this._rowHTML(opts || {}));
-                return html ? markup(html) : null;
-            },
-            rowFits: (streamPx, rowPx) => rowFits(streamPx, rowPx),
             covered: () => this.covered,
             canExplain: () => this.covered,
             answerHTML: (answer, lang, opts) =>
@@ -1100,8 +1063,9 @@ export class CoachHost extends Component {
             answerSpeech: (answer, lang) => this._inLang(lang, () => this._answerSpeech(answer)),
             turnHTML: (turn, lang, opts) =>
                 markup(this._inLang(lang, () => this._turnHTML(turn, opts || {}))),
-            contextHTML: (lang, opts) =>
-                markup(this._inLang(lang, () => this._contextHTML(opts || {}))),
+            greeting: (last, busy, lang) => markup(this._inLang(lang, () => this._greeting(last, busy))),
+            closePanel: () => this._closePanel(false),
+            updateChrome: (chrome) => { this.state.chatChrome = chrome; },
             consentHTML: (lang) => markup(this._inLang(lang, () => this._consentHTML())),
             chipsHTML: (chips, lang) => markup(this._inLang(lang, () => this._chipsHTML(chips, "c-extra"))),
             pair: (key) => this._pair(key),
@@ -1118,11 +1082,6 @@ export class CoachHost extends Component {
             // LEARNREV P2 — the Guide's arguments (the Mapping scheme), sent
             // with a routed sentence so whatnext reads the same Right now.
             guideArgs: () => (this.guideOn ? this._guideArgs() : {}),
-            // PAYAI CALM P1 — with the Guide on, the promise ("I always show
-            // you the plan first…") is one small grey line UNDER the opening
-            // card instead of a banner above it.
-            promiseBelow: () => this.guideShown,
-            openPracticeMode: () => this.openPractice(),
             attach: (api) => this._attach(api),
             detach: (api) => this._detach(api),
         };
@@ -1159,7 +1118,7 @@ export class CoachHost extends Component {
         if (this._api) {
             return this._api.pushTurn(turn);
         }
-        const t = Object.assign({ id: this._turnId(), screen: this.state.screen }, turn);
+        const t = Object.assign({ id: this._turnId() }, turn);
         this.state.turns.push(t);
         this._scrollFallback();
         return t;
@@ -1175,10 +1134,6 @@ export class CoachHost extends Component {
         return this.state.turns.find((t) => t.id === id) || null;
     }
 
-    _hasConversation() {
-        return this._api ? !this._api.isEmpty() : this.state.turns.length > 0;
-    }
-
     async _answerFor(key) {
         if (!key) {
             return null;
@@ -1192,21 +1147,8 @@ export class CoachHost extends Component {
 
     /** One guide answer by key — a "How it works" choice, "Explain how
      *  instead". Never routed: the person already said which they meant. */
-    async _answerInto(key) {
-        const answer = await this._answerFor(key);
-        if (!answer) {
-            return;
-        }
-        if (this._api) {
-            await this._api.pushGuide(answer, { kind: "guide" });
-        } else {
-            this._pushTurn({ kind: "guide", answer });
-        }
-    }
-
-    /** The scenarios on THIS screen that can be practised. */
-    _screenTry() {
-        return this.screenScenarios.filter((sc) => (sc.modes || []).includes("try"));
+    _answerInto(key) {
+        return this._showGuideAnswer(() => this._answerFor(key), "guide");
     }
 
     /** "Practise this" under an answer: the scenario the answer teaches, if
@@ -1233,26 +1175,10 @@ export class CoachHost extends Component {
         }
         const sc = this.sc.get(key);
         this._pushTurn({ kind: "practice", practice: { key, mode: m, name: sc ? sc.name : "" } });
-        setTimeout(() => this.startScenario(key, m, ""), PRACTICE_BEAT_MS);
-    }
-
-    /** "Let me practise this" on the context card. */
-    _practiseHere() {
-        const own = this._screenTry();
-        if (own.length === 1) {
-            this._practiseFrom(own[0].key, "try");
-            return;
-        }
-        if (!own.length) {
-            return;
-        }
-        this._pushTurn({
-            kind: "practice",
-            practice: {
-                chips: own.slice(0, MAX_CHIPS).map((sc) => ({ key: sc.key, mode: "try", name: sc.name })),
-                sandbox: true,
-            },
-        });
+        const version = this._chatVersion;
+        setTimeout(() => {
+            if (this._sameChat(null, version)) this.startScenario(key, m, "");
+        }, PRACTICE_BEAT_MS);
     }
 
     _toggleSimpler(id) {
@@ -1325,144 +1251,288 @@ export class CoachHost extends Component {
         }
     }
 
-    // ------------------------------------------- PAYAI CALM P2 — the calm details
-    /** S1 — the Earlier fold over a stream's turns (either stream: the chat
-     *  hands its messages in). Null when fewer than two history rows lead
-     *  the stream. `html` is the pill (and, open, the rows). */
-    _earlier(turns) {
-        const group = earlierGroups(turns, { open: this.state.earlierOpen });
-        this._earlierIds = group ? group.ids : [];
-        if (!group) {
-            return null;
-        }
-        const html = earlierHTML(group, turns, {
-            lang: RT.lang,
-            line: (t) => this._markerLine(t),
-            again: (t) => this._canAgain(t),
-            answerHTML: (answer, opts) => this._answerHTML(answer, opts || {}),
-        });
-        return { head: group.head, ids: group.ids, open: group.open, html };
-    }
-
-    /** The pill: open the rows, or fold them — folding also puts away any
-     *  answer drawn under a row (an open answer would keep the group open). */
-    _toggleEarlier() {
-        const open = !this.state.earlierOpen
-            && !(this._earlierIds || []).some((id) => (this._findTurn(id) || {}).expanded);
-        if (!open) {
-            for (const id of this._earlierIds || []) {
-                const t = this._findTurn(id);
-                if (t && t.expanded) {
-                    t.expanded = null;
-                }
-            }
-        }
-        this.state.earlierOpen = open;
-    }
-
-    /** S2 — the suggestion row above the typing box. `opts` comes from the
-     *  stream that draws it: asked (the person sent something on this
-     *  screen), choices (a moved-screen / opening block is live), last (what
-     *  they last asked), canAct, recording, roomy. */
-    _rowHTML(opts = {}) {
-        if (!this.state.ready) {
-            return "";
-        }
-        return suggestRowHTML({
-            asked: !!opts.asked,
-            choices: !!opts.choices,
-            last: opts.last || "",
-            suggest: this._suggestList(),
-            canAct: !!opts.canAct,
-            lesson: this.lpFront,
-            recording: !!opts.recording,
-            roomy: opts.roomy !== false,
-        });
-    }
-
-    /** The guide-only stream's Earlier fold, as one stable Markup (C1). */
-    get foldLocal() {
-        void this.state.lang;
-        const f = this._earlier(this.state.turns);
-        return f ? Object.assign(f, { html: this._stable("earlier", f.html) }) : null;
-    }
-
-    /** The guide-only stream's suggestion row ("" = none). */
-    get rowLocal() {
-        void this.state.lang;
-        const screen = this.state.screen || "";
-        const mine = this.state.turns.filter((t) => t.kind === "person");
-        const html = this._rowHTML({
-            asked: mine.some((t) => (t.screen || "") === screen),
-            choices: this.state.turns.some((t) => t.kind === "context" && t.live),
-            last: mine.length ? mine[mine.length - 1].text : "",
-            roomy: this.state.rowRoom,
-        });
-        return html ? this._stable("srow", html) : "";
-    }
-
-    /** The screen's place in both languages (a divider keeps its own). */
     _labelPair() {
         return { en: this._inLang("en", () => this.screenLabel), vi: this._inLang("vi", () => this.screenLabel) };
     }
 
-    /** S3 — the guide-only stream's twin of the chat's `_noteScreen`: the
-     *  screen changed while the conversation has turns → ONE live "You moved
-     *  to …" block at the foot. Moving again before anything is said moves
-     *  that block; an older live block (something came after it) becomes
-     *  its one-line divider. */
-    _noteScreenLocal() {
-        const turns = this.state.turns;
-        if (!turns.length || !this.state.ready) {
-            return;
-        }
-        const last = turns[turns.length - 1];
-        if (last.kind === "context" && last.live) {
-            // Back on the screen the conversation was already on, with
-            // nothing said in between: there was no move to announce.
-            const before = [...turns.slice(0, -1)].reverse().find((t) => t.screen !== undefined);
-            if (!last.opening && before && (before.screen || "") === (this.state.screen || "")) {
-                turns.pop();
-                return;
-            }
-            last.screen = this.state.screen;
-            last.label = this._labelPair();
-            this._scrollFallback();
-            return;
-        }
-        const lastScreen = [...turns].reverse().find((t) => t.screen !== undefined);
-        if (lastScreen && (lastScreen.screen || "") === (this.state.screen || "")) {
-            return;
-        }
-        for (const t of turns) {
-            if (t.kind === "context" && t.live) {
-                t.live = false;
-            }
-        }
-        turns.push({ id: this._turnId(), kind: "context", live: true, screen: this.state.screen,
-                     label: this._labelPair() });
-        this._scrollFallback();
+    _sameChat(api, version) {
+        return this.state.open && (api ? this._api === api && api.current(version) : this._chatVersion === version);
     }
 
-    /** Sending collapses the live block to its divider ("On: …"). */
-    _collapseLocal() {
-        for (const t of this.state.turns) {
-            if (t.kind === "context" && t.live) {
-                t.live = false;
-                t.label = this._labelPair();
-            }
+    get chatBusy() {
+        return this.state.guideAsking || (this.chat ? this.state.chatChrome.busy : this.state.busy);
+    }
+
+    _saveLocalChat() {
+        if (this.state.turns.length) {
+            this.state.lastTurns = this.state.turns.filter((turn) => turn.kind !== "consent");
+            this.state.turns = [];
         }
+        this._chatVersion++;
+        this.state.busy = false;
+    }
+
+    _focusComposer() {
+        setTimeout(() => {
+            if (this.state.panel) return;
+            if (this._api) this._api.focus();
+            else this.inputRef.el?.focus();
+        }, 30);
     }
 
     _clearConversation() {
+        if (this.state.past.busy || this.chatBusy || this._api?.busy()) return;
+        this._closePanel(false);
         if (this._api) {
             this._api.clear();
-        } else {
-            this.state.turns = [];
+        } else if (!this.chat) {
+            this._saveLocalChat();
+            this.state.chatNote = "chatClearedGuide";
+            const version = this._chatVersion;
+            setTimeout(() => {
+                if (this._sameChat(null, version)) this.state.chatNote = "";
+            }, 3500);
+            this._focusComposer();
         }
-        this._gLive = {};
-        this.state.askConsent = false;
-        this.state.pendingQ = null;
+        this._resetConsentPrompt();
+    }
+
+    _greeting(last, busy) {
+        void this.state.lang;
+        const name = this._brandChatTitle(this.firstName);
+        const hi = name ? fmt((RT.chrome.hiName ? T("hiName") : RT.lang === "vi" ? "Chào {name}." : "Hi {name}."), { name })
+            : (RT.chrome.hiNoName ? T("hiNoName") : RT.lang === "vi" ? "Xin chào." : "Hi.");
+        const help = RT.chrome.howHelp ? T("howHelp") : RT.lang === "vi" ? "Tôi có thể giúp gì cho bạn?" : "How can I help?";
+        return `<div class="lrn-hello"><h2>${esc(hi)} ${esc(help)}</h2>${last
+            ? `<button type="button" class="lrn-cont" data-act="c-past-back"${busy ? " disabled" : ""}>${ic("history")}<span>${esc(T("chatBack"))}</span></button>`
+            : ""}</div>`;
+    }
+
+    get localGreeting() {
+        return this._stable("hello", this._greeting(this.state.lastTurns.length, this.chatBusy));
+    }
+
+    get localChatNote() {
+        void this.state.lang;
+        return this.state.chatNote ? T(this.state.chatNote) : "";
+    }
+
+    _panelFocus(selector) {
+        setTimeout(() => document.querySelector(`.lrn-drawer ${selector}`)?.focus(), 0);
+    }
+
+    _closePanel(restore = true) {
+        const panel = this.state.panel;
+        if (!panel) return;
+        this._revealPanelField = "";
+        this.state.panel = "";
+        this._pastRequest++;
+        clearTimeout(this._pastTimer);
+        if (restore) this._panelFocus(`[data-panel-open="${panel}"]`);
+    }
+
+    _showPanel(kind, opts = {}) {
+        this._closePanel(false);
+        this.state.panel = kind;
+        if (kind === "past") {
+            Object.assign(this.state.past, { query: "", confirm: null, busy: false });
+            this._loadPast();
+        }
+        if (kind === "gfields" && opts.field !== undefined) {
+            this.state.gField = opts.field;
+            if (opts.field) this._gQuery = "";
+        }
+        if (kind === "gcard" || kind === "gnow") {
+            this._loadGuide({ refresh: true });
+            this._loadNow({ refresh: true });
+        }
+        this._panelFocus(kind === "past" ? "[data-past-search]" : ".lrn-window-panel");
+        if (kind === "gfields" && opts.field) {
+            this._revealPanelField = opts.field;
+            this._scrollPanelField();
+        }
+    }
+
+    _scrollPanelField() {
+        const key = this._revealPanelField;
+        if (!key) return;
+        setTimeout(() => {
+            if (this.state.panel !== "gfields" || this._revealPanelField !== key) return;
+            const row = [...document.querySelectorAll(".lrn-window-panel [data-field]")]
+                .find((el) => el.dataset.field === key);
+            if (row) {
+                row.scrollIntoView({ block: "nearest" });
+                this._revealPanelField = "";
+            }
+        }, 0);
+    }
+
+    get windowTools() {
+        void this.state.lang;
+        if (this.lpFront || this.state.chatChrome.recording) return null;
+        const panel = this.state.panel;
+        const n = actionable(this.state.guide).length;
+        const tools = WINDOW_TOOLS.filter(([kind]) => this.guideOn || !["gfields", "gnow"].includes(kind));
+        return this._stable("window-tools", `<div class="lrn-window-tools" role="group" aria-label="${esc(T("windowTools"))}">
+            ${tools.map(([kind, word, icon]) => {
+                const count = kind === "gnow" && n;
+                const label = T(word);
+                const accessible = count ? `${label}, ${fmt(T("windowWaiting"), { n })}` : label;
+                return `<button type="button" data-act="c-panel" data-panel-open="${kind}" aria-expanded="${panel === kind}"
+                    aria-controls="lrn-window-panel-${kind}" aria-label="${esc(accessible)}" title="${esc(label)}">
+                    ${ic(icon)}<span>${esc(label)}</span>${count ? `<b aria-hidden="true">${n > 9 ? "9+" : n}</b>` : ""}</button>`;
+            }).join("")}</div>`);
+    }
+
+    get windowPanelTitle() {
+        void this.state.lang;
+        const kind = this.state.panel;
+        const tool = WINDOW_TOOLS.find(([key]) => key === kind);
+        const label = T(tool?.[1] || "pastChats");
+        return ["gcard", "gfields", "gnow"].includes(kind) && this.shortPlace
+            ? `${label}: ${this._brandChatTitle(this.shortPlace)}` : label;
+    }
+
+    get windowPanelBody() {
+        void this.state.lang;
+        const kind = this.state.panel;
+        const guide = this.state.guide;
+        const ui = { ...this._cardUi(), canPlay: true, panel: true };
+        let html = "";
+        if (kind === "questions") {
+            const rows = this._suggestList().map(({ key, label }) =>
+                this._questionRow(label, `data-act="c-suggest" data-key="${esc(key)}" data-label="${esc(label)}"`));
+            const more = askChips(this.guideOn ? guide : null).map(({ text }) =>
+                this._questionRow(text, `data-act="c-say" data-text="${esc(text)}"`));
+            rows.push(...more);
+            if (this.state.chatChrome.canAct) {
+                const text = T("whatCanYouDo");
+                rows.push(this._questionRow(text, `data-act="c-say" data-text="${esc(text)}"`));
+            }
+            html = (rows.join("") || (this.state.loadFailed ? this._panelLine("helperFailed") : this._panelLine("windowNoQuestions")))
+                + `<p class="lrn-window-promise">${esc(this.state.chatChrome.banner || T("honestGuide"))}</p>`;
+        } else if (kind === "gcard") {
+            html = this.state.screen || ui.error ? guideCardHTML(guide, ui) : this._panelLine("windowNoGuide");
+        } else if (kind === "gfields") {
+            html = !ui.error && (!this.state.screen || (guide && !guide.fields?.length))
+                ? this._panelLine("windowNoFields") : fieldsCardHTML(guide, ui);
+        } else if (kind === "gnow") {
+            html = this.state.screen || ui.error ? nowCardHTML(guide, ui) : this._panelLine("windowNoTodo");
+        } else if (kind === "practise") {
+            html = (this._scenarioHTML() || this._panelLine("windowNoPractice"))
+                + this._questionRow(T("practiceOpen"), 'data-act="c-practice"', "flask");
+        }
+        return this._stable(`panel:${kind}`, html);
+    }
+
+    _questionRow(text, attrs, icon = "message-circle") {
+        return `<button type="button" class="lrn-window-row" ${attrs}>${ic(icon)}<span>${esc(text)}</span></button>`;
+    }
+
+    _panelLine(key) {
+        return `<p class="lrn-window-empty">${esc(T(key))}</p>`;
+    }
+
+    _searchPast(ev) {
+        this.state.past.query = ev.target.value;
+        this.state.past.confirm = null;
+        clearTimeout(this._pastTimer);
+        const request = ++this._pastRequest;
+        this.state.past.loading = true;
+        this._pastTimer = setTimeout(() => this._loadPast(request), 250);
+    }
+
+    async _loadPast(request = ++this._pastRequest) {
+        const api = this._api;
+        const past = this.state.past;
+        const current = () => request === this._pastRequest && this.state.panel === "past";
+        past.loading = true;
+        past.error = "";
+        try {
+            const result = await api.pastChats(past.query.trim());
+            if (current()) {
+                past.rows = result.chats || [];
+                past.more = !!result.more;
+            }
+        } catch {
+            if (current()) past.error = "pastLoadFailed";
+        } finally {
+            if (current()) past.loading = false;
+        }
+    }
+
+    get pastGroups() {
+        const buckets = new Map(["pastToday", "pastYesterday", "pastWeek", "pastEarlier"].map((key) => [key, []]));
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const yesterday = new Date(today);
+        yesterday.setDate(today.getDate() - 1);
+        const week = new Date(today);
+        week.setDate(today.getDate() - 7);
+        for (const row of this.state.past.rows) {
+            const at = new Date(row.at);
+            const key = at >= today ? "pastToday" : at >= yesterday ? "pastYesterday" : at >= week ? "pastWeek" : "pastEarlier";
+            const time = Number.isNaN(at.getTime()) ? "" : at.toLocaleTimeString(this.state.lang, { hour: "numeric", minute: "2-digit" });
+            buckets.get(key).push({ ...row, time, title: this._brandChatTitle(row.title) });
+        }
+        return [...buckets].filter(([, rows]) => rows.length).map(([key, rows]) => ({ key, label: T(key), rows }));
+    }
+
+    _brandChatTitle(title) {
+        return String(title || "").replace(/\bodoo\b/gi, "Payobook");
+    }
+
+    async _goBack(id) {
+        const api = this._api;
+        if (!api) {
+            if (this.chatBusy || !this.state.lastTurns.length) return;
+            this.state.turns = this.state.lastTurns;
+            this.state.lastTurns = [];
+            this.state.chatNote = "";
+            this._focusComposer();
+            this._scrollFallback();
+        } else if (!api.busy()) {
+            const opened = await api.openChat(id || api.lastChat()?.id);
+            if (this._api !== api) return;
+            if (opened) {
+                this._closePanel(false);
+                this._resetConsentPrompt();
+                this._focusComposer();
+            } else if (this.state.panel === "past") {
+                this.state.past.error = "chatOpenFailed";
+            }
+        }
+    }
+
+    async _deletePast(id) {
+        const api = this._api;
+        const past = this.state.past;
+        if (!api || past.busy || api.busy()) return;
+        past.busy = true;
+        past.error = "";
+        try {
+            const result = await api.deleteChat(id);
+            if (result && this._api === api && this.state.panel === "past") {
+                past.confirm = null;
+                if (result.active) {
+                    this._closePanel(false);
+                    this._resetConsentPrompt();
+                    this._focusComposer();
+                    return;
+                }
+                await this._loadPast();
+                this._panelFocus("[data-past-search]");
+            }
+        } catch {
+            if (this._api === api) past.error = "pastDeleteFailed";
+        } finally {
+            if (this._api === api) past.busy = false;
+        }
+    }
+
+    _word(key) {
+        void this.state.lang;
+        return T(key);
     }
 
     _focusMore() {
@@ -1498,7 +1568,6 @@ export class CoachHost extends Component {
 
     _openMenu() {
         this.menu.open = !this.menu.open;
-        this.menu.confirm = false;
         if (this.menu.open) {
             setTimeout(() => {
                 const first = document.querySelector(".lrn-menu [role^='menuitem']");
@@ -1519,26 +1588,6 @@ export class CoachHost extends Component {
         root.style.setProperty("--lrn-vvh", `${Math.round(vv.height)}px`);
         const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
         root.style.setProperty("--lrn-kb", `${kb}px`);
-        // PAYAI CALM P2 (S2) — the keyboard came or went: does the suggestion
-        // row still leave the stream its room? (The chat measures its own.)
-        if (this.state.open && !this.chat) {
-            setTimeout(() => this._measureRow(), 30);
-        }
-    }
-
-    /** PAYAI CALM P2 (S2) — the guide-only stream's suggestion row is drawn
-     *  only while the stream keeps at least MIN_STREAM_PX with the row in
-     *  place. Measured, never guessed (`rowFits`). */
-    _measureRow() {
-        const body = document.querySelector(".lrn-drawer .lrn-stream");
-        if (!body) {
-            return;
-        }
-        const row = document.querySelector(".lrn-drawer .lrn-srow");
-        const room = rowFits(body.clientHeight, row ? row.offsetHeight : 0);
-        if (room !== this.state.rowRoom) {
-            this.state.rowRoom = room;
-        }
     }
 
     /** "On: <screen>" in the header. The content plane's name when it covers
@@ -1582,23 +1631,9 @@ export class CoachHost extends Component {
         return name ? tx(name) : "";
     }
 
-    get onScreenText() {
-        void this.state.lang;
-        return T("onScreen");
-    }
-
-    /** PAYAI CALM P1 — the place chip's words: the last part of the place
-     *  ("Pay Run › Runs" → "Runs"); the whole place is its tooltip. */
     get shortPlace() {
         const parts = String(this.screenLabel || "").split("›").map((p) => p.trim()).filter(Boolean);
         return parts.length ? parts[parts.length - 1] : "";
-    }
-
-    /** The screen's short name in both languages, kept on a guide card so
-     *  its quiet line reads right after a language flip. */
-    _shortPlacePair() {
-        return { en: this._inLang("en", () => this.shortPlace),
-                 vi: this._inLang("vi", () => this.shortPlace) };
     }
 
     // ------------------------------------------------ LEARN REFRESH step 1
@@ -1645,17 +1680,14 @@ export class CoachHost extends Component {
     }
 
     /** "Take me there": the hub switches its own tab; the drawer stays. */
-    goTab(lens) {
-        const ok = switchLens(lens);
-        this.state.gotoFailed = !ok;
-        if (ok) {
-            this._log("coach_goto", lens);
-        }
-    }
-
     close() {
+        this._closePanel(false);
+        this._api?.leave?.();
+        this._api = null;
+        this.state.guideAsking = false;
+        this._saveLocalChat();
+        this.state.chatChrome = { hasTurns: false, busy: false, canAct: false, recording: false, banner: "" };
         this.state.open = false;
-        this.state.earlierOpen = false;
         this.menu.close();
         // LEARNREV P4 — a lesson in the panel ends with the panel (its place
         // is kept in `learn.progress`, so Start resumes it).
@@ -1721,14 +1753,10 @@ export class CoachHost extends Component {
     /** A divider for the screen the next turn is about, when it moved. */
     _markScreen() {
         const turns = this.state.turns;
-        const last = turns[turns.length - 1];
-        if (!last || last.screen !== this.state.screen) {
-            this.state.turns.push({
-                id: this._turnId(), kind: "context", live: false,
-                screen: this.state.screen,
-                label: { en: this._inLang("en", () => this.screenLabel),
-                         vi: this._inLang("vi", () => this.screenLabel) },
-            });
+        const last = turns.findLast((turn) => turn.kind === "context");
+        const label = this._labelPair();
+        if (!last || last.screen !== this.state.screen || last.label?.en !== label.en) {
+            turns.push({ id: this._turnId(), kind: "context", screen: this.state.screen, label });
         }
     }
 
@@ -1737,12 +1765,13 @@ export class CoachHost extends Component {
      *  guide, explain, practice, capability, a note, or the honest miss. */
     async ask(question) {
         const q = (question || "").trim();
-        if (!q || this.state.busy) {
+        if (!q || this.state.busy || !this.state.open) {
             return;
         }
         this.state.busy = true;
         this.state.question = "";
-        this._collapseLocal();
+        this._closePanel(false);
+        const version = this._chatVersion;
         this._markScreen();
         this.state.turns.push({ id: this._turnId(), kind: "person", text: q, screen: this.state.screen });
         this._scrollFallback();
@@ -1753,13 +1782,15 @@ export class CoachHost extends Component {
                 kwargs.context = { pb_guide_args: guideArgs };
             }
             const r = await this.orm.call("learn.helper", "route", [q], kwargs);
-            await this._fallbackDispatch(q, r || {});
+            if (this._sameChat(null, version)) await this._fallbackDispatch(q, r || {});
         } catch {
-            this._pushTurn({ kind: "note", note: this._pair("routeFailed") });
+            if (this._sameChat(null, version)) this._pushTurn({ kind: "note", note: this._pair("routeFailed") });
         } finally {
-            this.state.busy = false;
-            this._scrollFallback();
-            setTimeout(() => this.inputRef.el?.focus(), 30);
+            if (this._sameChat(null, version)) {
+                this.state.busy = false;
+                this._scrollFallback();
+                this._focusComposer();
+            }
         }
     }
 
@@ -1777,7 +1808,10 @@ export class CoachHost extends Component {
             const p = r.practice || {};
             this._pushTurn({ kind: "practice", practice: p, note: r.note || null });
             if (p.key && (p.mode === "try" || !r.note)) {
-                setTimeout(() => this.startScenario(p.key, p.mode, ""), PRACTICE_BEAT_MS);
+                const version = this._chatVersion;
+                setTimeout(() => {
+                    if (this._sameChat(null, version)) this.startScenario(p.key, p.mode, "");
+                }, PRACTICE_BEAT_MS);
             }
         } else if (route === "choose") {
             const choices = (r.choices || []).filter((c) => c.route !== "payai");
@@ -1836,8 +1870,11 @@ export class CoachHost extends Component {
         if (!this.bundle?.collect_questions) {
             return;
         }
+        const api = this._api;
+        const version = api ? api.version() : this._chatVersion;
         try {
             const state = await this.orm.call("learn.consent", "questions_state", []);
+            if (!this._sameChat(api, version)) return;
             if (state === "granted") {
                 await this.orm.call("learn.question", "record",
                     [q, this.state.screen, matched, RT.lang]);
@@ -1850,7 +1887,7 @@ export class CoachHost extends Component {
             // dialog about a collection that is switched off costs attention
             // and implies the collection is happening.
             const should = await this.orm.call("learn.consent", "should_ask_questions", []);
-            if (should) {
+            if (should && this._sameChat(api, version)) {
                 // HELD, NOT SENT. The text stays in this tab until the answer
                 // is yes; a no drops it and it is never transmitted for
                 // storage at all.
@@ -1920,6 +1957,12 @@ export class CoachHost extends Component {
         } catch {
             return null;
         }
+    }
+
+    _resetConsentPrompt() {
+        this._dropConsent();
+        this.state.askConsent = false;
+        this.state.pendingQ = null;
     }
 
     _dropConsent() {
@@ -2118,31 +2161,9 @@ export class CoachHost extends Component {
      *  what the live guide cards draw from (loading, failed, the open field
      *  row). The chat re-renders only when a prop changes, so this is how
      *  the opening card and the live cards hear about the Guide. */
-    get chatPlace() {
-        const s = this.state;
-        // PAYAI CALM P2 — and the Earlier fold (S1) and a lesson in front
-        // (S2: the suggestion row stands aside), both drawn by the chat.
-        return `${this.placeKey}|${s.gTick}|${s.gLoading ? 1 : 0}${s.gError ? 1 : 0}${this.guideOn ? 1 : 0}|${s.gField}`
-            + `|${s.earlierOpen ? 1 : 0}${this.lpFront ? 1 : 0}`
-            // PAYAI DESK P1 — what is open in the Screen guide card (C9).
-            + `|${Object.values(s.gCard).join(",")}`;
-    }
-
     get dockLabel() {
         void this.state.lang;
         return T(this.state.dock === "dock" ? "gFloat" : "gDock");
-    }
-
-    // ------------------------------------------- PAYAI CALM P1 — the header
-    /** The worded pill: "Screen guide". */
-    get pillLabel() {
-        void this.state.lang;
-        return T("screenGuide");
-    }
-
-    get pillHint() {
-        void this.state.lang;
-        return T(this.guideOn ? "screenGuideSub" : "explainHint");
     }
 
     get askQuestionLabel() {
@@ -2255,16 +2276,13 @@ export class CoachHost extends Component {
             }
             if (this.state.gKey === key) {
                 this.state.gLoading = false;
+                this._scrollPanelField();
             }
         }
     }
 
-    /** Is a card that shows Right now on screen (drawer open, card live)? */
     _nowWanted() {
-        return this.state.open && ["gcard", "gnow"].some((kind) => {
-            const turn = this._gLive[kind] ? this._findTurn(this._gLive[kind]) : null;
-            return !!turn && (turn.screen || "") === (this.state.screen || "");
-        });
+        return this.state.open && ["gcard", "gnow"].includes(this.state.panel);
     }
 
     /** PAYAI DESK P1 — read a slow Right now (manifest `right_now_lazy`), only
@@ -2325,19 +2343,7 @@ export class CoachHost extends Component {
         return m;
     }
 
-    // ================================ PAYAI CALM P1 — the Guide as chat cards
-    /* There is no panel above the chat any more (owner decision D1). The
-       Guide's parts arrive IN the one stream as three kinds of turn, drawn
-       by `_turnHTML` for both streams (the PayAI chat and the guide-only one):
-         gcard    Screen guide (the header pill, the opening card's first
-                  choice, "See the screen guide" under an Explain answer);
-         gfields  Fields on this screen;
-         gnow     Right now.
-       They are not stored on the server: after a reload they are gone, and
-       one tap away. Only the newest card of each kind, on its own screen, is
-       live (`_gLive`); the others are one quiet line. */
-
-    /** What the three cards are drawn with. */
+    /** Data shared by the Guide, Fields and To do panel bodies. */
     _cardUi() {
         const s = this.screenInfo;
         return {
@@ -2400,7 +2406,8 @@ export class CoachHost extends Component {
     _refocus(el) {
         const { act, key } = el.dataset;
         const holder = el.closest("[data-turn]");
-        const where = `.lrn-drawer [data-turn="${holder ? holder.dataset.turn : ""}"] [data-act="${act}"]${key ? `[data-key="${key}"]` : ""}`;
+        const root = holder ? `[data-turn="${holder.dataset.turn}"]` : ".lrn-window-panel";
+        const where = `.lrn-drawer ${root} [data-act="${act}"]${key ? `[data-key="${key}"]` : ""}`;
         let tries = 0;
         const refocus = () => {
             tries += 1;
@@ -2416,10 +2423,7 @@ export class CoachHost extends Component {
         setTimeout(refocus, 25);
     }
 
-    /** A guide card was asked for (pill, choice, link, Library, ⌘K). Opens
-     *  the drawer when it is shut, then pushes the card — through the queue
-     *  when the PayAI chat has not attached yet (ledger OC4). With the Guide
-     *  switched off the pill is Explain this screen, as before. */
+    /** Open a guide panel from a link, the Library, a field result or the Desk. */
     _guideCard(kind, opts = {}) {
         if (!this.guideOn) {
             if (kind === "gcard") {
@@ -2430,106 +2434,8 @@ export class CoachHost extends Component {
         this.openHelper({ card: kind, cardOpts: opts });
     }
 
-    /** The id of the last turn in whichever stream is showing. */
-    _lastTurnId() {
-        if (this._api) {
-            return typeof this._api.lastId === "function" ? this._api.lastId() : null;
-        }
-        const turns = this.state.turns;
-        return turns.length ? turns[turns.length - 1].id : null;
-    }
-
-    /** Push a card of `kind` for the screen on show — or, when that kind's
-     *  live card is already the LAST thing in the stream, bring it into view
-     *  and let it glow once instead of drawing a second copy. */
-    _pushCard(kind, opts = {}) {
-        if (opts.field !== undefined) {
-            this.state.gField = opts.field || "";
-        }
-        const lazy = !!((this.state.guide || {}).right_now || {}).lazy;
-        if (!lazy && (kind === "gnow" || (kind === "gcard" && hasProvider(this.state.guide)))) {
-            // As opening the drawer always did: Right now is read afresh
-            // (the Screen guide card's strip says a number from it).
-            this._loadGuide({ refresh: true });
-        }
-        const liveId = this._gLive[kind];
-        const last = this._lastTurnId();
-        const lastTurn = liveId && last === liveId ? this._findTurn(liveId) : null;
-        if (lastTurn && (lastTurn.screen || "") === (this.state.screen || "")) {
-            this._revealTurn(liveId, { pulse: true, field: opts.field });
-            this._loadNow({ refresh: true });
-            return lastTurn;
-        }
-        if (!this._hasConversation()) {
-            // The first thing in the stream: the opening card gives way to
-            // the one-line "On: <screen>" divider, as a first message does.
-            this._pushTurn({ kind: "context", live: false, screen: this.state.screen,
-                             label: { en: this._inLang("en", () => this.screenLabel),
-                                      vi: this._inLang("vi", () => this.screenLabel) } });
-        }
-        if (kind === "gcard") {
-            this.state.gCard = CARD_CLOSED;
-        }
-        const turn = this._pushTurn({ kind, screen: this.state.screen, name: this._shortPlacePair() });
-        if (turn && turn.id) {
-            this._gLive[kind] = turn.id;
-            this._revealTurn(turn.id, { field: opts.field });
-            if (kind !== "gfields") {
-                this._loadNow({ refresh: true });
-            }
-        }
-        return turn;
-    }
-
-    /** Scroll a guide card's top into view (a card is taller than the space
-     *  under it), or its open field row; `pulse` glows it once. */
-    _revealTurn(id, { pulse = false, field = "" } = {}) {
-        let tries = 0;
-        const reveal = () => {
-            tries += 1;
-            const holder = document.querySelector(`.lrn-drawer [data-turn="${id}"]`);
-            const row = holder && field ? holder.querySelector(`.lrn-gfield[data-field="${field}"]`) : null;
-            // The chat draws a pushed turn on its next render, and the Guide
-            // for a screen just opened may still be on its way: wait for the
-            // field's row, then settle for the card itself.
-            const target = row || (holder && (!field || tries >= 30) ? holder : null);
-            if (!target) {
-                if (tries < 30) {
-                    setTimeout(reveal, 150);
-                }
-                return;
-            }
-            target.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
-            const glow = pulse && holder.querySelector(".lrn-gcard");
-            if (glow) {
-                glow.classList.remove("lrn-gpulse");
-                void glow.offsetWidth;
-                glow.classList.add("lrn-gpulse");
-                setTimeout(() => glow.classList.remove("lrn-gpulse"), PULSE_MS);
-            }
-        };
-        // After the chat's own stick-to-bottom (60 ms), so the card's top wins.
-        setTimeout(reveal, 120);
-    }
-
-    /** One guide-family turn: the live card, or the quiet line. */
     _guideTurnHTML(t) {
-        const id = esc(t.id || "");
-        const live = this.guideOn && isLiveGuideTurn(t, { live: this._gLive, screen: this.state.screen });
-        if (!live) {
-            return `<div class="lrn-turn ai gold" data-turn="${id}">${quietLineHTML(t.kind, tx(t.name || ""))}</div>`;
-        }
-        const g = this.state.guide;
-        const ui = this._cardUi();
-        let body = "";
-        if (t.kind === "gfields") {
-            body = fieldsCardHTML(g, ui);
-        } else if (t.kind === "gnow") {
-            body = nowCardHTML(g, ui);
-        } else {
-            body = guideCardHTML(g, Object.assign(ui, { canPlay: true }));
-        }
-        return `<div class="lrn-turn ai gturn" data-turn="${id}">${body}</div>`;
+        return `<div class="lrn-turn ai gold" data-turn="${esc(t.id || "")}">${quietLineHTML(t.kind, tx(t.name || ""))}</div>`;
     }
 
     /** A turn of the guide-only stream, as a stable Markup per turn (C1): a
@@ -3212,62 +3118,26 @@ export class CoachHost extends Component {
     }
 
     // -------------------------------------------------------------- rendering
-    get bodyHTML() {
-        // THE SUBSCRIPTION. Read during render, so flipping the language
-        // re-renders the whole drawer — the answer, the grounded line, the
-        // suggestions and the chrome — from the other language slot of the
-        // payload we already hold. Without this read the assignment in
-        // toggleLang() changes a value nobody is watching. Do not "tidy" it
-        // away: `tx()` below reads RT.lang, which OWL cannot see.
-        //
-        // ONECHAT OC2 — this is now the GUIDE-ONLY stream: drawn only when
-        // there is no PayAI chat for this person. The chat draws the same
-        // turns through `helper.turnHTML`, so both read as one surface.
-        const lang = this.state.lang;
-        void lang;
-        void this.place.lens;
-        if (!this.state.ready) {
-            // The content plane is what failed, so the sentence cannot come
-            // from it: the one string this drawer carries itself.
-            return markup(`<div class="lrn-cground off">${ic("info")}
-                <span>${esc(LOAD_FAILED[RT.lang] || LOAD_FAILED.en)}</span></div>`);
-        }
-        const turns = this.state.turns;
-        if (!turns.length) {
-            // The banner only while nothing has been said, then it is gone.
-            // PAYAI CALM P1 — with the Guide on it is one small grey line
-            // UNDER the opening card, as in the PayAI chat.
-            if (this.guideShown) {
-                return this._stable("open", `${this._contextHTML({})}<p class="lrn-dpromise">${ic("shield-check")}<span>${esc(T("honestGuide"))}</span></p>`);
-            }
-            return this._stable("open", `<p class="lrn-dhonest">${ic("shield-check")}<span>${esc(T("honestGuide"))}</span></p>
-                ${this._contextHTML({})}`);
-        }
-        // The turns themselves are drawn one stable Markup each
-        // (`turnMarkup`, coach.xml), never as one block.
-        return markup("");
-    }
-
     /** ONE TURN, ONE VISUAL LANGUAGE. Every turn the helper itself writes —
      *  a guide answer, a note, a practice turn, a choice, the consent card,
      *  the screen divider, a history marker — is drawn here, for both
      *  streams. PayAI's own answers and plan cards are drawn by its chat,
      *  in the same card frame (ai_insight_chat.scss). */
-    _turnHTML(t, opts) {
+    _turnHTML(t) {
         if (!t) {
             return "";
         }
         const id = esc(t.id || "");
         switch (t.kind) {
             case "person":
-                return `<div class="lrn-turn me" data-turn="${id}"><div class="lrn-tbubble">${esc(t.text)}</div></div>`;
+                return `<div class="lrn-turn me" data-turn="${id}"><div class="lrn-tbubble">${esc(this._brandChatTitle(t.text))}</div></div>`;
             case "guide": {
                 const lead = t.lead ? `<p class="lrn-tlead">${esc(tx(t.lead))}</p>` : "";
                 return `<div class="lrn-turn ai guide" data-turn="${id}">${lead}${this._answerHTML(t.answer, { simpler: t.simpler })}${this._chipsHTML(t.extra, "c-extra")}</div>`;
             }
             case "note":
                 return `<div class="lrn-turn ai note" data-turn="${id}" role="status">
-                    <div class="lrn-tnote">${ic("info")}<span>${esc(tx(t.note))}</span></div>${this._suggestFrom(t.suggest || [])}${this._chipsHTML(t.extra, "c-extra")}</div>`;
+                    <div class="lrn-tnote">${ic("info")}<span>${esc(this._brandChatTitle(tx(t.note)))}</span></div>${this._suggestFrom(t.suggest || [])}${this._chipsHTML(t.extra, "c-extra")}</div>`;
             case "practice":
                 return `<div class="lrn-turn ai practice" data-turn="${id}">${this._practiceTurnHTML(t)}${this._chipsHTML(t.extra, "c-extra")}</div>`;
             case "choose": {
@@ -3280,19 +3150,7 @@ export class CoachHost extends Component {
             case "consent":
                 return `<div class="lrn-turn ai consent" data-turn="${id}">${this._consentHTML()}</div>`;
             case "context":
-                if (t.live && t.opening) {
-                    // PAYAI CALM P2 — the drawer opened on a stream that holds
-                    // only earlier conversations: nothing was said on this
-                    // page yet, so it is the opening card, greeting and all.
-                    return `<div class="lrn-turn ctx" data-turn="${id}">${this._contextHTML(Object.assign({}, opts))}</div>`;
-                }
-                if (t.live) {
-                    // PAYAI CALM P2 (S3) — a screen change mid-conversation:
-                    // "You moved to …" and a compact block of choices, not the
-                    // whole opening card again.
-                    return `<div class="lrn-turn ctx moved" data-turn="${id}">${this._movedHTML(opts || {})}</div>`;
-                }
-                return `<div class="lrn-tdivider" data-turn="${id}"><span>${ic("map-pin")}${esc(T("onScreen"))}${SP}${esc(tx(t.label || ""))}</span></div>`;
+                return `<div class="lrn-tdivider" data-turn="${id}"><span>${ic("map-pin")}${esc(T("onScreen"))}${SP}${esc(this._brandChatTitle(tx(t.label || "")))}</span></div>`;
             case "marker":
                 return `<div class="lrn-turn ai marker" data-turn="${id}">${this._markerHTML(t)}</div>`;
             // PAYAI CALM P1 — the Guide's parts, as cards in the stream.
@@ -3339,7 +3197,7 @@ export class CoachHost extends Component {
 
     _practiceTurnHTML(t) {
         const p = t.practice || {};
-        const note = t.note ? `<div class="lrn-tnote">${ic("info")}<span>${esc(tx(t.note))}</span></div>` : "";
+        const note = t.note ? `<div class="lrn-tnote">${ic("info")}<span>${esc(this._brandChatTitle(tx(t.note)))}</span></div>` : "";
         if (p.key) {
             const watchOnly = p.mode === "watch" && !!t.note;
             const sentence = (p.mode === "watch" ? T("openingWatch") : T("openingPractice"))
@@ -3371,39 +3229,6 @@ export class CoachHost extends Component {
             class="lrn-tchip${c.primary ? " pri" : ""}" data-act="${act}" data-i="${i}">${ic(c.icon === "play" ? "play" : c.route === "guide" ? "compass" : "sparkles")}<span>${esc(tx(c.label))}</span></button>`).join("")}</div>`;
     }
 
-    /** THE CONTEXT CARD — not stored. Shown when the stream is empty, and as
-     *  the newest item when the drawer opens on another screen than the last
-     *  turn's; it collapses to a one-line divider once something is sent.
-     *  No "Your next step", no "Practice mode" card, no "Take the tour"
-     *  card (ONECHAT OC2): the tour is a "Show me how" row on Home and a
-     *  sentence the router knows, practice is a chip and a menu item. */
-    _contextHTML(opts) {
-        void this.state.lang;
-        if (!this.state.ready) {
-            return `<div class="lrn-cground off">${ic("info")}<span>${esc(LOAD_FAILED[RT.lang] || LOAD_FAILED.en)}</span></div>`;
-        }
-        // PAYAI CALM P1 — with the Guide on, the opening card is the calm
-        // one: where you are, the one thing that needs you, three big
-        // choices (Screen guide first), then a few quiet questions.
-        if (this.guideShown) {
-            return `<div class="lrn-ctx lrn-open-ctx">${this._openingHTML(opts || {})}</div>`;
-        }
-        const parts = [this._groundedHTML()];
-        if (this.state.gotoFailed) {
-            parts.push(`<div class="lrn-cblock warn">${ic("info")}<span>${esc(T("hubTabGone"))}</span></div>`);
-        }
-        const hub = !!(this.screenInfo && this.screenInfo.hub);
-        if (hub) {
-            parts.push(this._oftenHTML());
-        }
-        parts.push(this._notSureHTML(opts || {}));
-        if (!hub) {
-            parts.push(this._scenarioHTML());
-        }
-        parts.push(this._tabsHTML(hub));
-        return `<div class="lrn-ctx">${parts.join("")}</div>`;
-    }
-
     /** Asked once per learner, and only when the tenant has switched
      *  collection on. Both buttons are terminal: a decline is remembered
      *  server-side, so this card cannot come back and nag. */
@@ -3420,24 +3245,6 @@ export class CoachHost extends Component {
         </div>`;
     }
 
-    /** PAYAI CALM P1 — the opening card with the Guide on (guide_panel.js
-     *  `openingCardHTML`): "Hi Ash. You are on Runs." / "How can I help?",
-     *  the amber strip when something really needs you, at most three big
-     *  choices, at most four quiet "Or ask" chips. */
-    _openingHTML(opts) {
-        const g = this.state.guide;
-        const suggest = this._suggestList();
-        return openingCardHTML(g, {
-            first: this.firstName,
-            screen: this.shortPlace,
-            moved: !!(opts && opts.moved),
-            suggest,
-            live: !!(g && hasProvider(g) && !nowPending(g)),
-            canAct: !!(opts && opts.canAct),
-            practise: this._screenTry().length > 0,
-        });
-    }
-
     /** This screen's own questions (the whole product's when the screen has
      *  none), each label in the reader's language. */
     _suggestList() {
@@ -3446,63 +3253,8 @@ export class CoachHost extends Component {
             .map((i) => ({ key: i.key, label: tx(i.label) }));
     }
 
-    /** PAYAI CALM P2 (S3) — after a screen change mid-conversation: "You moved
-     *  to …", the amber strip when something needs you, at most three
-     *  one-line choices (guide_panel.js `movedCardHTML`). Guide off: the
-     *  screen's first two questions. */
-    _movedHTML(opts = {}) {
-        void this.state.lang;
-        // What was already asked: the chat hands its own list; the guide-only
-        // stream reads its turns.
-        const asked = opts.asked
-            || this.state.turns.filter((t) => t.kind === "person").map((t) => t.text || "");
-        if (!this.state.ready) {
-            return `<div class="lrn-cground off">${ic("info")}<span>${esc(LOAD_FAILED[RT.lang] || LOAD_FAILED.en)}</span></div>`;
-        }
-        return movedCardHTML(this.guideShown ? this.state.guide : null, {
-            guideOn: this.guideShown,
-            screen: this.shortPlace,
-            suggest: this._suggestList(),
-            asked,
-        });
-    }
-
-    /** The signed-in person's given name for the greeting (PAYAI CALM P2,
-     *  S5): the LAST word of a Vietnamese name, the first word otherwise ("" when
-     *  the name is not known). */
     get firstName() {
         return givenName((user && user.name) || "", RT.lang);
-    }
-
-    /** "Not sure what to ask?" — the opening offer with the Guide OFF, for
-     *  the person who cannot phrase the question: up to four of this
-     *  screen's own questions as chips (sent through the router, exactly as
-     *  if typed), "What can you do?" where PayAI may act, "Let me practise
-     *  this" where this screen has something to practise, then Explain this
-     *  screen — which needs no vocabulary at all. (With the Guide on, the
-     *  opening card is `_openingHTML`.) */
-    _notSureHTML(opts) {
-        const s = this.screenInfo;
-        const list = ((s ? s.suggest : (this.bundle?.global_suggest || [])) || []).slice(0, MAX_CHIPS);
-        const chips = list.map((i) => `<button type="button" class="lrn-cq" data-act="c-suggest"
-            data-key="${esc(i.key)}" data-label="${esc(tx(i.label))}">${ic("help-circle")}<span>${esc(tx(i.label))}</span></button>`);
-        if (opts && opts.canAct) {
-            chips.push(`<button type="button" class="lrn-cq" data-act="c-say"
-                data-text="${esc(T("whatCanYouDo"))}">${ic("sparkles")}<span>${esc(T("whatCanYouDo"))}</span></button>`);
-        }
-        if (this._screenTry().length) {
-            chips.push(`<button type="button" class="lrn-cq" data-act="c-practise-here">${ic("flask")}<span>${esc(T("letMePractise"))}</span></button>`);
-        }
-        const explain = this.covered ? `<button type="button" class="lrn-btn sm lrn-cexplain" data-act="c-explain"
-                title="${esc(T("explainHint"))}">${ic("scan-text")}${esc(T("explainScreen"))}</button>` : "";
-        if (!chips.length && !explain) {
-            return "";
-        }
-        return `<div class="lrn-cnotsure">
-            <div class="lrn-clabel">${esc(T("notSure"))}</div>
-            <div class="lrn-cchips">${chips.join("")}</div>
-            ${explain}
-        </div>`;
     }
 
     /** Open the Journey on the suggested station. Same door as `openLesson`,
@@ -3543,29 +3295,6 @@ export class CoachHost extends Component {
 
     /** The Coach says what screen it is grounded on, every time. If it is a
      *  screen with no content yet, it says THAT instead of guessing. */
-    _groundedHTML() {
-        const s = this.screenInfo;
-        if (s && s.hub) {
-            const line = this.onHub ? this.tabLine(this.place.lens) : "";
-            // The shell may be showing its padlock page: the tab on screen is
-            // not one this reader can open. Say THAT, not "no lesson yet".
-            const closed = this.onHub && this.place.ready
-                && !this.place.lenses.some((l) => l.key === this.place.lens);
-            return `<div class="lrn-cground">${ic("map-pin")}
-                <span><b>${esc(this.screenLabel)}</b></span>
-                ${line ? `<p class="lrn-cline">${esc(line)}</p>` : ""}
-                <p class="lrn-note">${esc(tx(s.blurb))}</p>
-                <p class="lrn-note lrn-hnolesson">${ic(closed ? "lock" : "book-open")}${esc(T(closed ? "hubTabClosed" : "hubNoLesson"))}</p></div>`;
-        }
-        if (!s) {
-            return `<div class="lrn-cground off">${ic("info")}
-                <span>${esc(T("coachNoScreen"))}</span></div>`;
-        }
-        return `<div class="lrn-cground">${ic("map-pin")}
-            <span><b>${esc(T("groundedIn"))}</b> ${esc(tx(s.name))}</span>
-            <p class="lrn-note">${esc(tx(s.blurb))}</p></div>`;
-    }
-
     /** "Show me how" — one row per scenario for this screen, one button per
      *  mode it declares. The mode IS the offer: watch, try and do are three
      *  different promises about who presses, so they are three buttons rather
@@ -3594,65 +3323,6 @@ export class CoachHost extends Component {
         return `<div class="lrn-cscens">
             <div class="lrn-clabel">${esc(T("scenarios"))}</div>
             ${rows}
-        </div>`;
-    }
-
-    /** The hub's tabs as a compact list, the current one marked. Only the
-     *  tabs the SHELL shows this reader (hub_place.js `lenses`), in its
-     *  order: a tab they cannot open is never offered here either. */
-    _tabsHTML(open) {
-        const hs = this.hubScreen;
-        const lenses = this.place.lenses || [];
-        if (!hs || lenses.length < 2) {
-            return "";
-        }
-        const rows = lenses.map((l) => {
-            const here = l.key === this.place.lens;
-            const line = this.tabLine(l.key);
-            const lock = l.locked ? ic("lock") : "";
-            const cls = here ? "lrn-htab here" : "lrn-htab";
-            return `<li class="${cls}">
-                <button type="button" class="lrn-htabbtn" data-act="c-goto" data-lens="${esc(l.key)}"
-                    ${here ? `aria-current="page" disabled` : ""}
-                    title="${esc(here ? T("youAreHere") : T("takeMeThere"))}">
-                    <span class="lrn-htabic">${String(railIc(l.icon || "circle", 15))}</span>
-                    <span class="lrn-htabtx"><b>${esc(this.tabLabel(l.key))}${lock}</b>${line
-                        ? `<small>${esc(line)}</small>` : ""}</span>
-                    ${here ? `<span class="lrn-chip a">${esc(T("youAreHere"))}</span>`
-                        : `<span class="lrn-htabgo">${ic("arrow-right")}</span>`}
-                </button></li>`;
-        }).join("");
-        const list = `<ul class="lrn-htabs">${rows}</ul>`;
-        if (open) {
-            return `<div class="lrn-hub">
-                <div class="lrn-clabel">${esc(T("hubTabs"))}</div>${list}</div>`;
-        }
-        return `<details class="lrn-hub lrn-hubfold">
-            <summary class="lrn-clabel">${esc(T("hubAllTabs"))}${SP}${esc(tx(hs.name))}${SP}(${lenses.length})</summary>${list}</details>`;
-    }
-
-    /** "People often come here to" — at most three, each a tab switch, and
-     *  only for tabs this reader can see. */
-    _oftenHTML() {
-        const hs = this.hubScreen;
-        if (!hs) {
-            return "";
-        }
-        const seen = new Set((this.place.lenses || []).map((l) => l.key));
-        const items = (hs.hub.often || []).filter((o) => seen.has(o.lens));
-        if (!items.length) {
-            return "";
-        }
-        return `<div class="lrn-hoften">
-            <div class="lrn-clabel">${esc(T("hubOften"))}</div>
-            ${items.map((o) => {
-                const here = o.lens === this.place.lens;
-                return `<button type="button" class="lrn-hoftenbtn" data-act="c-goto"
-                    data-lens="${esc(o.lens)}" ${here ? "disabled" : ""}>
-                    <span>${esc(tx(o.text))}</span>
-                    <span class="lrn-hoftengo">${here ? esc(T("youAreHere"))
-                        : `${esc(T("takeMeThere"))}${ic("arrow-right")}`}</span></button>`;
-            }).join("")}
         </div>`;
     }
 
@@ -3870,11 +3540,34 @@ export class CoachHost extends Component {
         ev.preventDefault();
         const holder = el.closest("[data-turn]");
         const turnId = holder ? holder.dataset.turn : "";
-        if (act === "c-close") {
+        if (act === "c-panel") {
+            const kind = el.dataset.panelOpen;
+            if (this.state.panel === kind) this._closePanel();
+            else if (kind === "gcard" && !this.guideOn) this._guideCard("gcard");
+            else if (kind !== "past" || this._api) this._showPanel(kind);
+        } else if (act === "c-panel-close") {
+            this._closePanel();
+        } else if (act === "c-past-open" || act === "c-past-back") {
+            this._goBack(Number(el.dataset.id));
+        } else if (act === "c-past-delete") {
+            this.state.past.confirm = Number(el.dataset.id);
+            this._panelFocus('[data-act="c-past-keep"]');
+        } else if (act === "c-past-keep") {
+            this.state.past.confirm = null;
+            this._panelFocus(`[data-act="c-past-delete"][data-id="${Number(el.dataset.id)}"]`);
+        } else if (act === "c-past-confirm") {
+            this._deletePast(Number(el.dataset.id));
+        } else if (act === "c-past-retry") {
+            this._loadPast();
+        } else if (act === "c-close") {
             this.close();
         } else if (act === "c-suggest") {
+            if (this.state.panel) this._focusComposer();
+            this._closePanel(false);
             this.askIntent(el.dataset.key, el.dataset.label);
         } else if (act === "c-say") {
+            if (this.state.panel) this._focusComposer();
+            this._closePanel(false);
             this._say(el.dataset.text, "chip");
         } else if (act === "c-show") {
             this.showMe(el.dataset.anchor);
@@ -3898,15 +3591,20 @@ export class CoachHost extends Component {
         } else if (act === "c-scenario") {
             // Practise (Try) draws its practice turn first; Watch and Do it
             // live start at once, as they always have.
+            this._closePanel(false);
             if (el.dataset.mode === "try") {
                 // LEARNREV P4 — on the demo company a checked Try runs on the
                 // REAL screens (the overlay says "Try · demo company"), so the
                 // chat's "on the practice company, nothing real changes" turn
                 // would be untrue: start it directly instead.
                 const key = el.dataset.key;
-                this.sc.loadChecks().then((checks) => (((checks || {})[key] || []).length
-                    ? this.startScenario(key, "try", "")
-                    : this._practiseFrom(key, "try")));
+                const api = this._api;
+                const version = api ? api.version() : this._chatVersion;
+                this.sc.loadChecks().then((checks) => {
+                    if (!this._sameChat(api, version)) return;
+                    if (((checks || {})[key] || []).length) this.startScenario(key, "try", "");
+                    else this._practiseFrom(key, "try");
+                });
             } else {
                 this.startScenario(el.dataset.key, el.dataset.mode, 0);
             }
@@ -3914,16 +3612,14 @@ export class CoachHost extends Component {
             this.openHelper({ explain: true });
         } else if (act === "c-practice") {
             this.openPractice();
-        } else if (act === "c-practise-here") {
-            this._practiseHere();
+
         } else if (act === "c-choice") {
             this._pickChoice(turnId, Number(el.dataset.i));
         } else if (act === "c-extra") {
             this._extraChip(turnId, Number(el.dataset.i), el);
         } else if (act === "c-again") {
             this._expandMarker(turnId);
-        } else if (act === "c-earlier") {
-            this._toggleEarlier();
+
         } else if (act === "c-more") {
             this._openMenu();
         } else if (act === "c-readaloud") {
@@ -3936,19 +3632,13 @@ export class CoachHost extends Component {
             this.menu.close();
             this._focusMore();
         } else if (act === "c-clear") {
-            this.menu.confirm = true;
-        } else if (act === "c-clear-yes") {
             this._clearConversation();
-            this.menu.close();
-        } else if (act === "c-clear-no") {
-            this.menu.confirm = false;
         } else if (act === "c-usevoice") {
             if (this._api) {
                 this._api.reopenVoiceConsent();
             }
             this.menu.close();
-        } else if (act === "c-goto") {
-            this.goTab(el.dataset.lens);
+
         } else if (["c-mgo", "c-mok", "c-fvexplain", "c-fvwatch", "c-mlater",
                     "c-mewatch", "c-meskip", "c-fvguide"].includes(act)) {
             this._momentAct(act);
@@ -3960,6 +3650,7 @@ export class CoachHost extends Component {
             this._guideAct(Number(el.dataset.i));
         } else if (act === "c-gfield") {
             this.state.gField = this.state.gField === el.dataset.key ? "" : el.dataset.key;
+            this._refocus(el);
         } else if (act === "c-gpurpose") {
             this._setCard({ purpose: !this.state.gCard.purpose, last: "purpose" }, el);
         } else if (act === "c-gall") {
@@ -4017,23 +3708,12 @@ export class CoachHost extends Component {
         }
     }
 
-    /** The header's More menu. BUILT HERE, as a string, so every control in
-     *  it is a declared `data-act` of this module (test_coach test_08) —
-     *  including the one door into practice mode the drawer still has. */
+    /** The header menu uses the same delegated controls as the panels. */
     get menuHTML() {
         void this.state.lang;
         void this.menu.tick;
         if (!this.menu.open) {
             return markup("");
-        }
-        if (this.menu.confirm) {
-            return markup(`<div class="lrn-menu" role="menu" aria-label="${esc(T("clearConv"))}">
-                <p class="lrn-menuconfirm">${esc(T("clearConvConfirm"))}</p>
-                <div class="lrn-menurow">
-                    <button type="button" role="menuitem" class="lrn-btn sm pri lrn-bad" data-act="c-clear-yes">${ic("trash-2")}${esc(T("clearConvYes"))}</button>
-                    <button type="button" role="menuitem" class="lrn-btn sm ghost" data-act="c-clear-no">${esc(T("clearConvNo"))}</button>
-                </div>
-            </div>`);
         }
         const api = this._api;
         const items = [];
@@ -4063,10 +3743,6 @@ export class CoachHost extends Component {
             items.push(`<button type="button" role="menuitemcheckbox" aria-checked="${on ? "true" : "false"}"
                 class="lrn-menuitem" data-act="c-readaloud">${ic(on ? "volume-2" : "volume-x")}<span>${esc(T("readAloud"))}</span><span class="lrn-switch${on ? " on" : ""}" aria-hidden="true"></span></button>`);
         }
-        if (this._hasConversation()) {
-            items.push(`<button type="button" role="menuitem" class="lrn-menuitem" data-act="c-clear">${ic("trash-2")}<span>${esc(T("clearConv"))}</span></button>`);
-        }
-        items.push(`<button type="button" role="menuitem" class="lrn-menuitem" data-act="c-practice">${ic("flask")}<span>${esc(T("practiceOpen"))}</span></button>`);
         if (api && api.voiceDeclined()) {
             items.push(`<button type="button" role="menuitem" class="lrn-menuitem" data-act="c-usevoice">${ic("mic")}<span>${esc(T("useVoice"))}</span></button>`);
         }

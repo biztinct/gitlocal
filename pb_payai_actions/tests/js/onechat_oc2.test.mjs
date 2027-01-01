@@ -77,19 +77,25 @@ let ormLog = [];
 let routeAnswer = () => ({ route: "note", why: "smalltalk", note: { en: "Hi", vi: "Chào", key: "smalltalk" } });
 let sendAnswer = () => ({ session_id: 7, response: "Here is PayAI's answer.", intent: "general" });
 let historyRows = [];
+let startChat = () => ({ session_id: 7, last: { id: 7 } });
+let helperStatus;
+let noteAnswer;
 
 pb.rpc = async (_route, params) => {
     const { method, args, kwargs } = params;
     rpcLog.push({ method, args, kwargs });
+    if (method === "rpc_start_chat") return startChat();
+    if (method === "rpc_open_chat") return { session_id: args[0], messages: historyRows };
     if (method === "rpc_helper_status") {
+        if (helperStatus) return helperStatus;
         return { session_id: 7, voice: { available: false, ask: false, consent: "unset", copy: {} },
                  can_answer: true, can_act: true, voice_go_ahead: false, icon_url: false };
     }
     if (method === "rpc_get_history") { return { session_id: 7, messages: historyRows }; }
     if (method === "rpc_send_message") { return sendAnswer(args, kwargs); }
-    if (method === "rpc_note_turn") { return { session_id: 7, message_id: rpcLog.length }; }
+    if (method === "rpc_note_turn") return noteAnswer || { session_id: args[0], message_id: rpcLog.length };
     if (method === "rpc_register_doors") { return { session_id: 7 }; }
-    if (method === "rpc_clear_history") { return true; }
+    if (method === "rpc_delete_chat") { return true; }
     if (method === "rpc_transcribe_voice") { return { text: transcript }; }
     return null;
 };
@@ -142,7 +148,7 @@ const routes = () => ormLog.filter((c) => c.model === "learn.helper" && c.method
 
 // ------------------------------------------------------------------ load
 const runtime = await load("@pb_learn/engine/runtime");
-const coachMod = await load("@pb_learn/coach/coach", ["@pb_learn/engine/runtime", "@pb_learn/engine/glossary"]);
+const coachMod = await load("@pb_learn/coach/coach", ["@pb_learn/engine/runtime", "@pb_learn/engine/glossary", "@pb_learn/coach/guide_panel"]);
 const chatMod = await load("@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat");
 await load("@pb_payai_actions/js/chat_patch",
            ["@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat", "@pb_hub/js/hub_nav"]);
@@ -488,8 +494,10 @@ async function storeSuite() {
     reset();
     const again = makeChat(host);
     await again._historyReady;
-    check(rpcs("rpc_get_history").length === 0 && rpcs("rpc_helper_status").length === 1,
-          "re-open: one status call, no history call");
+    check(rpcs("rpc_start_chat").length === 1 && rpcs("rpc_helper_status").length === 1
+          && again.state.messages.length === 0, "re-opening starts a clean session");
+    await again.api.openChat(again.state.lastChat.id);
+    check(!rpcs("rpc_open_chat").length, "go back uses the page memory for the same chat");
     const g = again.state.messages.find((m) => m.kind === "guide");
     check(g && g.answer && g.answer.key === "approve", "re-open: the full guide answer is still there (not a marker)");
     unmount(again);
@@ -505,7 +513,9 @@ async function storeSuite() {
     ];
     const fresh = makeChat(host);
     await fresh._historyReady;
-    check(rpcs("rpc_get_history").length === 1, "a fresh page load reads the history once");
+    check(fresh.state.messages.length === 0, "a fresh page also opens clean");
+    await fresh.api.openChat(fresh.state.lastChat.id);
+    check(rpcs("rpc_open_chat").length === 1, "go back uses the server when page memory is empty");
     const marker = fresh.state.messages.find((m) => m.kind === "marker");
     check(marker && marker.mkind === "guide" && marker.key === "approve" && marker.card === null,
           "a helper_note row comes back as a marker, its card dropped");
@@ -526,6 +536,10 @@ async function queueSuite() {
     _resetPageMemory();
     reset();
     const host = makeHost();
+    let start;
+    let status;
+    startChat = () => new Promise((resolve) => { start = resolve; });
+    helperStatus = new Promise((resolve) => { status = resolve; });
     host.state.moment = { kind: "first", watch: "" };
     host._momentAct("c-fvexplain");
     await tick(5);
@@ -536,7 +550,16 @@ async function queueSuite() {
     host._payaiOpenHook("open the runs board");
     routeAnswer = () => ({ route: "payai", why: "command" });
     const chat = makeChat(host);
+    check(String(chat.greeting()).includes("How can I help?"), "greeting shows while the session starts");
+    check(rpcs("rpc_start_chat").length === 1 && !rpcs("rpc_helper_status").length
+        && !routes().length, "the session starts before status and the queue waits");
+    start({ session_id: 7 });
+    await tick();
+    check(rpcs("rpc_helper_status")[0].args[0] === 7 && !routes().length, "the status uses the new session and still holds the queue");
+    status({ can_act: true, can_answer: true });
     await chat._historyReady;
+    startChat = () => ({ session_id: 7, last: { id: 7 } });
+    helperStatus = undefined;
     await tick(30);
     const explains = chat.state.messages.filter((m) => m.kind === "guide" && m.answer.source_kind === "screen");
     check(explains.length === 1, "after attach: the Explain answer appears once", JSON.stringify(kinds(chat)));
@@ -560,25 +583,17 @@ async function shellSuite() {
     chat.state.status.can_act = false;
     check(chat.bannerText === CONTENT.chrome.honestAsk.en, "… or only answer");
     chat.state.status.can_act = true;
-    const ctx = String(chat.contextCard());
-    check(/Not sure what to ask\?/.test(ctx), "the context card asks 'Not sure what to ask?'");
-    check(/data-act="c-suggest"/.test(ctx) && /What can you do\?/.test(ctx), "… with the screen's questions and What can you do?");
-    check(/data-act="c-practise-here"/.test(ctx), "… and Let me practise this (payruns has a Try)");
-    check(!/Your next step/.test(ctx) && !/c-continue/.test(ctx), "no Your next step");
-    check(String(host.bodyHTML).length > 0, "the guide-only stream still renders");
-    // More menu
-    host._attach(chat.api);
+    host.state.chatChrome.canAct = true;
+    host._showPanel("questions");
+    const ctx = String(host.windowPanelBody);
+    check(/data-act="c-suggest"/.test(ctx) && /What can you do\?/.test(ctx), "Questions lists the screen's questions and capability");
+    check(String(host.localGreeting).includes("How can I help?"), "the guide-only stream opens with the greeting");
+    host._showPanel("practise");
+    check(String(host.windowPanelBody).includes('data-act="c-practice"'), "Practise includes Open practice mode");
     host.menu.open = true;
-    let menu = String(host.menuHTML);
-    check(/data-act="c-readaloud"/.test(menu) === Boolean(chat.ttsSupported), "More: read answers aloud (when the device can speak)");
-    check(/data-act="c-practice"/.test(menu), "More: Open practice mode");
-    check(!/c-clear/.test(menu), "More: no Clear while the conversation is empty");
-    routeAnswer = () => ({ route: "note", why: "smalltalk", note: { en: "Hi", vi: "Chào", key: "smalltalk" } });
-    chat.state.inputText = "hi";
-    await chat.submitComposer();
-    host.menu.tick += 1;
-    menu = String(host.menuHTML);
-    check(/data-act="c-clear"/.test(menu), "More: Clear conversation once there is one");
+    const menu = String(host.menuHTML);
+    check(/data-act="c-readaloud"/.test(menu) === Boolean(chat.ttsSupported), "More: read answers aloud when supported");
+    check(!/c-clear|c-practice/.test(menu), "More keeps practice and clear out of the menu");
     // Escape ladder
     let stopped = 0;
     const esc = () => host._onKey({ key: "Escape", target: { tagName: "DIV" }, stopPropagation() { stopped += 1; }, preventDefault() {} });
@@ -586,6 +601,8 @@ async function shellSuite() {
     host.menu.open = true;
     esc();
     check(host.menu.open === false && host.state.open === true && stopped === 1, "Escape 1: closes the menu only");
+    esc();
+    check(!host.state.panel && host.state.open, "Escape closes the panel after the menu");
     chat.state.isRecording = true;
     let cancelled = 0;
     chat._stopRecording = () => { cancelled += 1; chat.state.isRecording = false; };
@@ -593,15 +610,15 @@ async function shellSuite() {
     check(cancelled === 1 && host.state.open === true && chat._recCancelled === true, "Escape 2: cancels the recording, the drawer stays");
     esc();
     check(host.state.open === false, "Escape 3: closes the drawer");
-    // clear: confirm, then empty
+    const reopened = makeChat(host);
     host.state.open = true;
+    await reopened._historyReady;
+    reopened.state.messages.push({ id: 10, role: "user", content: "Hello" });
     reset();
     host.onClick({ target: fakeTarget({ act: "c-clear" }), preventDefault() {} });
-    check(host.menu.confirm === true && /clearConvConfirm|Plans waiting for you stop working/.test(String((host.menu.open = true, host.menuHTML))),
-          "Clear asks first: 'Plans waiting for you stop working.'");
-    host.onClick({ target: fakeTarget({ act: "c-clear-yes" }), preventDefault() {} });
     await tick(5);
-    check(rpcs("rpc_clear_history").length === 1 && chat.state.messages.length === 0, "… then clears the conversation");
+    check(rpcs("rpc_start_chat").length === 1 && reopened.state.messages.length === 0
+          && reopened.state.chatNote === "chatCleared", "one press starts a new chat and shows a note");
     // the figures rule (Q2)
     check(chat._readable({ intent: "payroll_data", response: "Net pay is 12,000,000" }) === CONTENT.chrome.figuresOnScreen.en,
           "a pay-figures answer is never read aloud, only 'they are on screen'");
@@ -700,14 +717,6 @@ async function leftoverSuite() {
     {
         const { host, chat } = await openChat();
         reset();
-        host.state.screen = "runpayroll";   // two scenarios to practise here
-        host._practiseHere();
-        await tick(5);
-        const chipsTurn = chat.state.messages.filter((m) => m.kind === "practice").slice(-1)[0];
-        check(chipsTurn && chipsTurn.practice && chipsTurn.practice.chips && chipsTurn.practice.chips.length >= 2,
-              "4. Let me practise this draws the practice chips");
-        check(rpcs("rpc_note_turn").filter((c) => c.args[1] === "practice").length === 1,
-              "… and writes a practice marker", JSON.stringify(rpcs("rpc_note_turn").map((c) => c.args.slice(1, 3))));
         host.state.screen = "payruns";
         reset();
         host.showMe("no-such-control");
@@ -920,8 +929,97 @@ async function reviewSuite() {
     }
 }
 
+async function raceSuite() {
+    console.log("Clean window session races");
+    for (const change of ["clear", "open", "close"]) {
+        const { host, chat } = await openChat();
+        let reply;
+        sendAnswer = () => new Promise((resolve) => { reply = resolve; });
+        const sent = chat.sendMessage({ text: "One question" });
+        await tick();
+        check(rpcs("rpc_send_message").at(-1).args[1] === 7, `${change}: the question uses its own session`);
+        check(chat.api.busy() && !await chat.api.openChat(40), `${change}: history is disabled while answering`);
+        if (change === "clear") {
+            startChat = () => ({ session_id: 40, last: { id: 7 } });
+            await chat.clearHistory();
+        } else if (change === "open") {
+            // Simulate the report controls releasing their busy flag before a reply settles.
+            chat.state.isLoading = false;
+            await chat.api.openChat(40);
+        } else {
+            host.close();
+            unmount(chat);
+        }
+        reply({ session_id: 99, response: "Late answer" });
+        await sent;
+        check(chat.state.sessionId === (change === "close" ? 7 : 40)
+            && !chat.state.messages.some((m) => m.content === "Late answer"), `${change}: no late reply or session overwrite`);
+        if (change !== "close") unmount(chat);
+        startChat = () => ({ session_id: 7, last: { id: 7 } });
+    }
+
+    {
+        const { chat } = await openChat();
+        let finish;
+        noteAnswer = new Promise((resolve) => { finish = resolve; });
+        const pending = chat.api.pushNote({ en: "Only in this chat", key: "smalltalk" });
+        await tick();
+        check(chat.api.busy() && rpcs("rpc_note_turn").at(-1).args[0] === 7, "a note holds the history controls and uses its own session");
+        startChat = () => ({ session_id: 42 });
+        await chat.clearHistory();
+        finish({ session_id: 70 });
+        await pending;
+        check(chat.state.sessionId === 42 && !chat.state.messages.length, "a late note cannot restore an earlier session");
+        noteAnswer = undefined;
+        unmount(chat);
+    }
+
+    const host = makeHost();
+    host.state.open = true;
+    startChat = () => null;
+    const chat = makeChat(host);
+    reset();
+    await chat.sendMessage({ text: "Try this" });
+    check(rpcs("rpc_start_chat").length === 1 && !rpcs("rpc_send_message").length
+        && chat.state.chatNote === "chatStartFailed", "failed startup is retried before sending and reports a failure");
+    startChat = () => ({ session_id: 51 });
+    sendAnswer = () => ({ session_id: 52, response: "Recovered" });
+    await chat.sendMessage({ text: "Try again" });
+    check(rpcs("rpc_send_message").at(-1).args[1] === 51 && chat.state.sessionId === 52,
+        "retry sends with the new id and adopts a replacement id from the current reply");
+    startChat = () => ({ session_id: 53 });
+    check((await chat.api.deleteChat(52)).active && chat.state.sessionId === 53 && !chat.state.messages.length,
+        "deleting the chat on show starts a clean window");
+    check(rpcs("rpc_delete_chat").at(-1).args[0] === 52, "deletion targets just the chosen chat");
+    unmount(chat);
+
+    const searchHost = makeHost();
+    searchHost.state.open = true;
+    const requests = new Map();
+    searchHost._api = { pastChats: (query) => new Promise((resolve) => requests.set(query, resolve)) };
+    searchHost._showPanel("past");
+    searchHost._searchPast({ target: { value: "pay" } });
+    searchHost._searchPast({ target: { value: "pay run" } });
+    await tick(270);
+    check(requests.has("pay run") && !requests.has("pay"), "past chat search debounces typing");
+    requests.get("pay run")({ chats: [{ id: 7, title: "<b>December</b>", at: new Date().toISOString() }], more: true });
+    await tick();
+    requests.get("")({ chats: [{ id: 6, title: "Older search response" }] });
+    await tick();
+    check(searchHost.state.past.rows[0].id === 7 && searchHost.state.past.more
+        && searchHost.pastGroups[0].key === "pastToday", "a slow search cannot replace the newer results");
+    searchHost.onClick({ target: fakeTarget({ act: "c-past-delete", id: "7" }), preventDefault() {} });
+    check(searchHost.state.past.confirm === 7, "delete first asks within the chosen row");
+    searchHost.onClick({ target: fakeTarget({ act: "c-past-keep", id: "7" }), preventDefault() {} });
+    check(searchHost.state.past.confirm === null, "Keep dismisses the request without deleting");
+    for (const file of ["ai_insight_chat.js", "ai_insight_chat_full.js"]) {
+        const source = fs.readFileSync(path.join(ROOT, "pb_payroll_ai_insights/static/src/components/ai_insight_chat", file), "utf-8");
+        check(!source.includes("rpc_clear_history"), `${file} never calls the old destructive clear`);
+    }
+}
+
 for (const suite of [spokenSuite, dispatchSuite, bypassSuite, langSuite, storeSuite, queueSuite, shellSuite,
-                     leftoverSuite, reviewSuite]) {
+                     leftoverSuite, reviewSuite, raceSuite]) {
     try {
         await suite();
     } catch (e) {

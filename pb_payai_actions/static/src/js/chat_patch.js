@@ -341,17 +341,21 @@ patch(AiInsightChat.prototype, {
     },
 
     async _payaiRegisterDoors() {
-        try {
+        const version = this._chatVersion;
+        if (this.constructor.embedded) {
             await this._historyReady;
-        } catch {
-            // an empty chat still has doors to register
+            if (!this._chatIsCurrent(version) || !this.state.sessionId) return;
+        } else {
+            await this._historyReady;
         }
+        const session = this.state.sessionId;
         const palette = this._payaiPalette();
         if (!palette || typeof palette.entries !== "function") {
             return;
         }
         try {
             const rows = await palette.entries();
+            if (!this._chatIsCurrent(version) || this.state.sessionId !== session) return;
             const doors = rows.filter((r) => !r.anyQuery).map((r) => ({
                 id: r.id, label: String(r.label || ""), sublabel: String(r.sublabel || ""),
                 label_src: wordsOf(r.label), sublabel_src: wordsOf(r.sublabel),
@@ -365,9 +369,10 @@ patch(AiInsightChat.prototype, {
             const out = await rpc("/web/dataset/call_kw", {
                 model: "payroll.ai.conversation",
                 method: "rpc_register_doors",
-                args: [this.state.sessionId, doors],
+                args: [session, doors],
                 kwargs: {},
             }, { silent: true });
+            if (!this._chatIsCurrent(version) || this.state.sessionId !== session) return;
             if (this.constructor.embedded) {
                 DOORS.key = `${(out && out.session_id) || this.state.sessionId || ""}|${JSON.stringify(doors)}`;
             }
@@ -381,13 +386,21 @@ patch(AiInsightChat.prototype, {
     },
 
     async sendMessage() {
+        const version = this._chatVersion;
         try {
-            await this._payaiDoorsReady;
+            if (this.constructor.embedded) {
+                if (!await this._ensureSession(version)) return;
+                await this._payaiRegisterDoors();
+            } else {
+                await this._payaiDoorsReady;
+            }
         } catch {
             // never block a question on the doors
         }
+        if (!this._chatIsCurrent(version)) return;
         const before = this.state.messages.length;
         const out = await super.sendMessage(...arguments);
+        if (!this._chatIsCurrent(version)) return out;
         const fresh = this.state.messages.slice(before).find((m) => m.card && m.fresh);
         if (fresh) {
             fresh.fresh = false;
@@ -637,12 +650,19 @@ patch(AiInsightChat.prototype, {
     async _payaiTaskCall(msg, method, extra = []) {
         const taskId = msg.card && msg.card.task_id;
         if (!taskId) { return; }
+        const version = this._chatVersion;
         try {
             const out = await this._payaiRpc(method, [taskId, ...extra]);
+            if (!this._chatIsCurrent(version) || !this.state.messages.includes(msg)) {
+                if (msg.card) msg.card.busy = false;
+                return;
+            }
             this._payaiApply(msg, out && out.card);
         } catch (e) {
             if (msg.card) { msg.card.busy = false; }
-            this.notification.add(payaiCallFailedText(e, method, msg.card), { type: "warning" });
+            if (this._chatIsCurrent(version)) {
+                this.notification.add(payaiCallFailedText(e, method, msg.card), { type: "warning" });
+            }
         }
     },
 
@@ -689,6 +709,7 @@ patch(AiInsightChat.prototype, {
         const card = msg.card;
         const drive = card && card.drive;
         if (!drive || card._driving) { return; }
+        const version = this._chatVersion;
         card._driving = true;
         const vals = { ...(drive.vals || {}) };
         delete card.drive;
@@ -730,7 +751,8 @@ patch(AiInsightChat.prototype, {
             msg.card = { ...msg.card, state: "failed", notes: [{ tone: "warn",
                 text: _t("I lost touch with the server at the end. Open the Runs board to see the run.") }] };
         }
-        this._scrollToBottom();
+        delete msg.card._driving;
+        if (this._chatIsCurrent(version)) this._scrollToBottom();
     },
 
     payaiPct(card) {

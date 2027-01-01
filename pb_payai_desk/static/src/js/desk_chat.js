@@ -33,11 +33,6 @@ patch(AiInsightChatEmbedded.prototype, {
         return this.deskState.case ? say("placeholder", this.props.lang) : super.placeholder;
     },
 
-    /** The quiet questions above the box belong to normal PayAI. */
-    get suggestRow() {
-        return this.deskState.case ? null : super.suggestRow;
-    },
-
     /** A Desk turn with nothing left to say takes no room in the stream. */
     deskEmpty(msg) {
         void [this.deskState.tick, this.deskState.case];
@@ -80,6 +75,9 @@ patch(AiInsightChatEmbedded.prototype, {
         if (!question || this.state.isLoading || this.desk.state.busy || !this.desk.state.case) {
             return;
         }
+        const version = this._chatVersion;
+        if (!await this._ensureSession(version) || !this._chatIsCurrent(version)
+                || this.state.isLoading || this.desk.state.busy || !this.desk.state.case) return;
         this._dropKeptAudio();
         this._stopSpeaking();
         this._collapseContext();
@@ -94,8 +92,12 @@ patch(AiInsightChatEmbedded.prototype, {
     },
 
     async _deskRun(turn, card) {
+        const version = this._chatVersion;
         const spoken = !!turn.spoken;
-        const came = await this.desk.runAsk(card, () => this._scrollToBottom());
+        const came = await this.desk.runAsk(card, () => {
+            if (this._chatIsCurrent(version)) this._scrollToBottom();
+        });
+        if (!this._chatIsCurrent(version)) return;
         if (came === "other") {
             await this._deskOther(turn, card, spoken);
             return;
@@ -114,7 +116,9 @@ patch(AiInsightChatEmbedded.prototype, {
     // --------------------------------------------- not about this record (D10)
     /** A written lesson, or the quiet card. Nothing is saved either way. */
     async _deskOther(turn, card, spoken) {
+        const version = this._chatVersion;
         const answer = await this.desk.lesson(card, this.props.screen);
+        if (!this._chatIsCurrent(version)) return;
         this.state.messages = this.state.messages.filter((m) => m.id !== turn.id);
         if (!this.desk.live(card)) {
             this._pushHelper({ kind: "note", note: WORDS.stopped });

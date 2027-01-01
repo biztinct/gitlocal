@@ -33,7 +33,6 @@
 import { T, tx, esc, ic, SP } from "../engine/runtime";
 
 /** The three guide-family turn kinds, in the order they are offered. */
-export const GUIDE_KINDS = ["gcard", "gfields", "gnow"];
 const KIND_COPY = {
     gcard: ["book-open", "screenGuide"],
     gfields: ["list-checks", "fieldsLink"],
@@ -55,8 +54,6 @@ export const USED_BY_SHOWN = 6;
 /** A search box over the Fields card above this many fields. */
 export const FIND_ABOVE = 6;
 /** At most this many big choices and "Or ask" chips on the opening card. */
-export const MAX_BIG = 3;
-export const MAX_ASK = 4;
 
 /** `{name}` placeholders, filled in. */
 export function fmt(text, vars = {}) {
@@ -355,7 +352,7 @@ function fieldsListHTML(g, ui) {
         return stateLine("info", T("gNoFields"), "mute");
     }
     const q = ui.query || "";
-    const find = fields.length > FIND_ABOVE
+    const find = ui.panel || fields.length > FIND_ABOVE
         ? `<label class="lrn-gfind">${ic("search")}<input type="search" data-gfind="1"
             placeholder="${esc(T("gFindField"))}" aria-label="${esc(T("gFindField"))}" value="${esc(q)}"/></label>`
         : "";
@@ -542,7 +539,7 @@ export function guideCardHTML(guide, ui = {}) {
     const g = guide ? dropAccess(guide) : null;
     const st = ui.card || {};
     const name = g ? cardTitle(g, ui) : ui.screenName || "";
-    const head = cardHead("book-open", name, `<span class="lrn-gaside">${esc(T("screenGuide"))}</span>`);
+    const head = ui.panel ? "" : cardHead("book-open", name, `<span class="lrn-gaside">${esc(T("screenGuide"))}</span>`);
     if (!g) {
         return card("gcard", `${head}${pendingBody(ui)}`);
     }
@@ -560,7 +557,7 @@ export function guideCardHTML(guide, ui = {}) {
  *  opens the full field card in place. `ui`: query, expanded, watchFor. */
 export function fieldsCardHTML(g, ui = {}) {
     const n = ((g && g.fields) || []).length;
-    const head = cardHead("list-checks", T("gSecFields"), badge(n, "mute"));
+    const head = ui.panel ? "" : cardHead("list-checks", T("gSecFields"), badge(n, "mute"));
     return card("gfields", `${head}${g ? fieldsListHTML(g, ui) : pendingBody(ui)}`);
 }
 
@@ -568,7 +565,7 @@ export function fieldsCardHTML(g, ui = {}) {
  *  reason state with Retry. `ui`: loading, error, fallbackNext. */
 export function nowCardHTML(g, ui = {}) {
     const n = actionable(g).length;
-    const head = cardHead("zap", T("gSecNow"), badge(n, "warn"), "warn");
+    const head = ui.panel ? "" : cardHead("zap", T("gSecNow"), badge(n, "warn"), "warn");
     return card("gnow", `${head}${g ? nowListHTML(g, ui) : pendingBody(ui)}`, ui.loading ? "busy" : "");
 }
 
@@ -578,14 +575,6 @@ export function quietLineHTML(kind, name) {
     const [icon, label] = KIND_COPY[kind] || KIND_COPY.gcard;
     const tail = name ? `:${SP}${esc(name)}` : "";
     return `<div class="lrn-gold">${ic(icon)}<span>${esc(T(label))}${tail}</span></div>`;
-}
-
-/** A guide-family turn is live only while it is about the screen on show AND
- *  is the newest of its kind (`ctx.live[kind]` holds that turn's id). */
-export function isLiveGuideTurn(turn, ctx = {}) {
-    return !!turn && GUIDE_KINDS.includes(turn.kind)
-        && !!ctx.live && ctx.live[turn.kind] === turn.id
-        && (turn.screen || "") === (ctx.screen || "");
 }
 
 const SEVERITY = ["warn", "info"];
@@ -611,127 +600,6 @@ function topStripHTML(g) {
         <p>${count}${esc(text)}${more ? SP + more : ""}</p>${btn}</div>`;
 }
 
-// ============================================================ the opening card
-/** The amber strip: only when something really needs the person. One button —
- *  that row's own action when there is exactly one row and it has one,
- *  otherwise "See them" (the Right now card). */
-export function nowStripHTML(g) {
-    const act = actionable(g);
-    if (!g || !act.length) {
-        return "";
-    }
-    const items = (g.right_now || {}).items || [];
-    const first = act[0];
-    const label = fmt(T(act.length === 1 ? "needsYouOne" : "needsYouMany"), { n: act.length });
-    const own = act.length === 1 ? actionButton(first) : null;
-    const btn = own
-        ? `<button type="button" class="lrn-btn sm pri" data-act="c-gact" data-i="${items.indexOf(first)}">${ic(own.icon)}${esc(T(own.label))}</button>`
-        : `<button type="button" class="lrn-btn sm" data-act="c-gnow">${esc(T("seeThem"))}</button>`;
-    return `<div class="lrn-nowstrip" role="status"><span class="lrn-nowic">${ic("zap")}</span>
-        <p><b>${esc(label)}</b><span>${esc(first.text || "")}</span></p>${btn}</div>`;
-}
-
-function bigChoice(icon, title, line, attrs) {
-    return `<button type="button" class="lrn-big" ${attrs}><span class="lrn-bigic">${ic(icon)}</span>
-        <span class="lrn-bigtx"><b>${esc(title)}</b><small>${esc(line)}</small></span><span class="lrn-biggo" aria-hidden="true">${ic("chevron-right")}</span></button>`;
-}
-
-function askChip(icon, label, attrs) {
-    return `<button type="button" class="lrn-ochip" ${attrs}>${ic(icon)}<span>${esc(label)}</span></button>`;
-}
-
-/**
- * The opening card with the Guide on: greeting, the now strip, at most three
- * big choices, then at most four quiet "Or ask" chips — none repeating a big
- * choice. "Screen guide" is offered once here (and in the header), never in
- * a row above the typing box (owner decision D3).
- *
- * `ui`:
- *   first     the person's given name (`givenName`; "" says "Hi." alone)
- *   screen    the screen's name ("" drops "You are on …")
- *   moved     a later card, after a screen change: no greeting
- *   suggest   the screen's own questions [{key, label}] (label already in
- *             the reader's language)
- *   live      the screen has a live list (whatnext is its Right now)
- *   canAct    PayAI may act for this person ("What can you do?")
- *   practise  the screen has something to practise
- */
-export function openingCardHTML(g, ui = {}) {
-    const hello = [];
-    if (!ui.moved) {
-        // PAYAI CALM P2 (S5) — no name known: "Hi." alone, never "Hi ."
-        hello.push(ui.first ? esc(fmt(T("hiName"), { name: ui.first })) : esc(T("hiNoName")));
-    }
-    if (ui.screen) {
-        hello.push(fmt(esc(T("youAreOn")), { screen: `<em>${esc(ui.screen)}</em>` }));
-    }
-    const line1 = hello.length ? `<span class="lrn-hello1">${hello.join(SP)}</span>` : "";
-    const head = `<p class="lrn-hello">${line1}<span class="lrn-hello2">${esc(T("howHelp"))}</span></p>`;
-    const strip = nowStripHTML(g);
-
-    const big = [bigChoice("book-open", T("screenGuide"), T("screenGuideSub"), 'data-act="c-guide"')];
-    const nf = ((g && g.fields) || []).length;
-    if (nf) {
-        big.push(bigChoice("list-checks", T("fieldsQ"), fmt(T("fieldsSub"), { n: nf }), 'data-act="c-gfields"'));
-    }
-    const suggest = ui.suggest || [];
-    const firstQ = suggest.find((i) => i.key !== "whatnext") || null;
-    let canDoTaken = false;
-    if (big.length < MAX_BIG && firstQ) {
-        big.push(bigChoice("help-circle", firstQ.label, T("commonQ"),
-            `data-act="c-suggest" data-key="${esc(firstQ.key)}" data-label="${esc(firstQ.label)}"`));
-    } else if (big.length < MAX_BIG && ui.canAct) {
-        canDoTaken = true;
-        big.push(bigChoice("sparkles", T("whatCanYouDo"), T("canDoSub"),
-            `data-act="c-say" data-text="${esc(T("whatCanYouDo"))}"`));
-    }
-
-    // "Or ask": what the old "Not sure what to ask?" offered, minus the big
-    // choice above. The whatnext question goes where Right now is live.
-    const asks = [];
-    for (const i of suggest.filter((x) => !(ui.live && x.key === "whatnext")).slice(0, MAX_ASK)) {
-        if (firstQ && i.key === firstQ.key) {
-            continue;
-        }
-        asks.push(askChip("help-circle", i.label, `data-act="c-suggest" data-key="${esc(i.key)}" data-label="${esc(i.label)}"`));
-    }
-    for (const q of g ? askChips(g) : []) {
-        asks.push(askChip("help-circle", q.text, `data-act="c-say" data-text="${esc(q.text)}"`));
-    }
-    if (ui.canAct && !canDoTaken) {
-        asks.push(askChip("sparkles", T("whatCanYouDo"), `data-act="c-say" data-text="${esc(T("whatCanYouDo"))}"`));
-    }
-    if (ui.practise) {
-        asks.push(askChip("flask", T("letMePractise"), 'data-act="c-practise-here"'));
-    }
-    const shown = asks.slice(0, MAX_ASK);
-    const or = shown.length
-        ? `<div class="lrn-oask"><div class="lrn-olabel">${esc(T("orAsk"))}</div><div class="lrn-ochips">${shown.join("")}</div></div>`
-        : "";
-    return `<div class="lrn-open">${head}${strip}<div class="lrn-bigs">${big.slice(0, MAX_BIG).join("")}</div>${or}</div>`;
-}
-
-// ============================================================ PAYAI CALM P2
-/* The calm details. Pure, like everything above: the drawer (coach.js) and
-   the PayAI chat decide WHEN, these decide WHAT is drawn. */
-
-/** A screen's own question that only says "explain this screen" in other
- *  words. The Screen guide pill already offers it (owner decision D3), so the
- *  suggestion row and the moved-screen block never repeat it. */
-const SAME_AS_GUIDE = ["whatpage"];
-/** The suggestion row is hidden when showing it would leave the stream less
- *  than this much height (a phone with its keyboard open). */
-export const MIN_STREAM_PX = 320;
-/** The row's height before it was ever drawn (one line of chips + its gap). */
-export const ROW_PX = 44;
-/** At most this many chips in the row above the typing box. */
-export const MAX_ROW = 4;
-/** At most this many choices after a screen change. */
-export const MAX_MOVED = 3;
-
-const norm = (s) => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
-
-// ------------------------------------------------------- S5 the given name
 /* Letters only Vietnamese writes (ă â đ ê ô ơ ư, any case), and a vowel that
    carries a tone mark (grave, acute, tilde, hook above, dot below), read off
    the decomposed form so "ế" (e + circumflex + acute) counts. */
@@ -753,196 +621,7 @@ export function givenName(name, lang) {
     return vi ? words[words.length - 1] : words[0];
 }
 
-// ------------------------------------------------------- S1 the Earlier fold
-/**
- * Which turns fold under "Earlier · N answers": the run of history markers
- * the stream STARTS with, when there are at least two. A marker after any
- * other turn is never folded. `opts.open` is the drawer's fold state; a row
- * whose answer is drawn keeps the group open. Null when nothing folds.
- */
-export function earlierGroups(turns, opts = {}) {
-    const list = Array.from(turns || []);
-    const run = [];
-    for (const t of list) {
-        if (!t || t.kind !== "marker") {
-            break;
-        }
-        run.push(t);
-    }
-    if (run.length < 2) {
-        return null;
-    }
-    const expanded = run.some((t) => !!t.expanded);
-    return { head: run[0].id, ids: run.map((t) => t.id), n: run.length, open: !!opts.open || expanded };
-}
-
-/** The time a history row was written, on the right of the row: "08:40"
- *  today, otherwise the day ("4 Dec"). The server sends UTC without a zone. */
-export function clockOf(ts, lang, now) {
-    const raw = String(ts || "").trim();
-    if (!raw) {
-        return "";
-    }
-    let iso = raw.replace(" ", "T").replace(/(\.\d{3})\d+/, "$1");
-    if (!/(Z|[+-]\d\d:?\d\d)$/.test(iso)) {
-        iso += "Z";
-    }
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) {
-        return "";
-    }
-    const today = now ? new Date(now) : new Date();
-    if (d.toDateString() === today.toDateString()) {
-        return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-    }
-    try {
-        return new Intl.DateTimeFormat(String(lang || "").startsWith("vi") ? "vi-VN" : "en-GB",
-                                       { day: "numeric", month: "short" }).format(d);
-    } catch {
-        return d.toISOString().slice(0, 10);
-    }
-}
-
-/**
- * The Earlier fold: ONE centred quiet pill, and — open — the N rows in place.
- * Each row: its line, the time on the right; pressing a row draws (or hides)
- * its answer under it, exactly as "Show again" does. `ui`: lang, now, and
- * the drawer's own renderers — line(turn) (the marker's icon + label, as its
- * turn draws it), again(turn) (its answer can be drawn again) and
- * answerHTML(answer, opts).
- */
-export function earlierHTML(group, turns, ui = {}) {
-    if (!group || group.n < 2) {
-        return "";
-    }
-    const label = fmt(T("earlierN"), { n: group.n });
-    const pill = `<button type="button" class="lrn-earlier" data-act="c-earlier" aria-expanded="${group.open ? "true" : "false"}">${ic("history")}<span>${esc(label)}</span></button>`;
-    if (!group.open) {
-        return `<div class="lrn-efold">${pill}</div>`;
-    }
-    const byId = new Map(Array.from(turns || []).map((t) => [t.id, t]));
-    const rows = group.ids.map((id) => {
-        const t = byId.get(id);
-        if (!t) {
-            return "";
-        }
-        const time = clockOf(t.timestamp, ui.lang, ui.now);
-        const when = time ? `<i>${esc(time)}</i>` : "";
-        const line = `${ui.line ? ui.line(t) : `<span>${esc(t.label || "")}</span>`}${when}`;
-        const row = ui.again && ui.again(t)
-            ? `<button type="button" class="lrn-ebtn" data-act="c-again" aria-expanded="${t.expanded ? "true" : "false"}">${line}</button>`
-            : `<div class="lrn-ebtn off">${line}</div>`;
-        const body = t.expanded && ui.answerHTML
-            ? `<div class="lrn-tmore">${ui.answerHTML(t.expanded, { simpler: t.simpler })}</div>` : "";
-        return `<div class="lrn-erow${t.expanded ? " open" : ""}" data-turn="${esc(id)}">${row}${body}</div>`;
-    });
-    return `<div class="lrn-efold open">${pill}<div class="lrn-eold" role="group" aria-label="${esc(label)}">${rows.join("")}</div></div>`;
-}
-
-// -------------------------------------------------- S2 the suggestion row
-/**
- * The single line of quiet chips directly above the typing box. `ui`:
- *   asked      the person has sent something on THIS screen (before that the
- *              opening card offers the choices — never both at once)
- *   last       the last thing the person asked (never offered again)
- *   suggest    this screen's own questions [{key, label}]
- *   canAct     PayAI may act for this person ("What can you do?")
- *   choices    a block of choices is live in the stream (the opening card
- *              after a reload, or "You moved to …" before anything is said
- *              on the new screen) — it offers the choices, never both
- *   lesson     a lesson is in front;  recording  the microphone is open
- *   roomy      false: the stream would be left under MIN_STREAM_PX
- * Never "Screen guide" and never "Explain this screen" (owner decision D3).
- * "" when hidden or when there is nothing to offer (no empty row).
- */
-export function suggestRowHTML(ui = {}) {
-    if (!ui.asked || ui.choices || ui.lesson || ui.recording || ui.roomy === false) {
-        return "";
-    }
-    const last = norm(ui.last);
-    const banned = [norm(T("screenGuide")), norm(T("explainScreen"))];
-    const seen = new Set([last, ...banned]);
-    const room = ui.canAct ? MAX_ROW - 1 : MAX_ROW;
-    const chips = [];
-    for (const q of ui.suggest || []) {
-        const label = String((q && q.label) || "").trim();
-        if (!label || SAME_AS_GUIDE.includes(q.key) || seen.has(norm(label)) || chips.length >= room) {
-            continue;
-        }
-        seen.add(norm(label));
-        chips.push(`<button type="button" class="lrn-schip" data-act="c-suggest" data-key="${esc(q.key)}" data-label="${esc(label)}">${ic("help-circle")}<span>${esc(label)}</span></button>`);
-    }
-    const can = T("whatCanYouDo");
-    if (ui.canAct && !seen.has(norm(can))) {
-        chips.push(`<button type="button" class="lrn-schip" data-act="c-say" data-text="${esc(can)}">${ic("sparkles")}<span>${esc(can)}</span></button>`);
-    }
-    if (!chips.length) {
-        return "";
-    }
-    return `<div class="lrn-srow" role="group" aria-label="${esc(T("suggestedQs"))}">${chips.slice(0, MAX_ROW).join("")}</div>`;
-}
-
-/** Does the suggestion row leave the stream its room? `streamPx` is the
- *  stream's height as measured now, `rowPx` the row's own height when it is
- *  drawn (0 when it is not): the answer is the same either way, so showing
- *  or hiding the row never makes it flip back. */
-export function rowFits(streamPx, rowPx) {
-    const drawn = Number(rowPx) > 0 ? Number(rowPx) : 0;
-    const row = drawn || ROW_PX;
-    return (Number(streamPx) || 0) + drawn - row >= MIN_STREAM_PX;
-}
-
-// --------------------------------------------- S3 the moved-screen choices
-/**
- * After a screen change mid-conversation: "You moved to {screen}", then a
- * COMPACT block — the amber strip only when something needs the person, and
- * at most three one-line choices (Screen guide · Fields (n) · the screen's
- * first own question). No greeting, no big tiles, no "Or ask", no promise.
- * Guide off: the screen's first two questions, nothing else. `ui`:
- *   guideOn, screen (its short name), suggest [{key, label}],
- *   asked [text] — what the person already asked in this conversation: a
- *   question they have asked is not offered again
- */
-export function movedCardHTML(guide, ui = {}) {
-    const g = guide ? dropAccess(guide) : null;
-    const name = ui.screen ? fmt(T("movedTo"), { screen: ui.screen }) : "";
-    const head = name
-        ? `<div class="lrn-tdivider lrn-mhead"><span>${ic("map-pin")}${esc(name)}</span></div>` : "";
-    const asked = new Set((ui.asked || []).map((t) => norm(t)));
-    const own = (ui.suggest || []).filter((q) => q && q.label && !SAME_AS_GUIDE.includes(q.key)
-        && !asked.has(norm(q.label)));
-    const qChip = (q) => `<button type="button" class="lrn-ochip" data-act="c-suggest" data-key="${esc(q.key)}" data-label="${esc(q.label)}">${ic("help-circle")}<span>${esc(q.label)}</span></button>`;
-    const chips = [];
-    let strip = "";
-    if (!ui.guideOn) {
-        chips.push(...own.slice(0, 2).map(qChip));
-    } else {
-        strip = nowStripHTML(g);
-        chips.push(`<button type="button" class="lrn-ochip" data-act="c-guide">${ic("book-open")}<span>${esc(T("screenGuide"))}</span></button>`);
-        const nf = ((g && g.fields) || []).length;
-        if (nf) {
-            chips.push(`<button type="button" class="lrn-ochip" data-act="c-gfields">${ic("list-checks")}<span>${esc(T("fieldsLink"))}${SP}(${nf})</span></button>`);
-        }
-        const firstQ = own.find((q) => q.key !== "whatnext");
-        if (firstQ) {
-            chips.push(qChip(firstQ));
-        }
-    }
-    const row = chips.length
-        ? `<div class="lrn-ochips lrn-mchips">${chips.slice(0, MAX_MOVED).join("")}</div>` : "";
-    return `<div class="lrn-moved">${head}${strip}${row}</div>`;
-}
-
-// ---------------------------------------------------------------- the card
-/* PLAINWORDS P1 (S3) — the card answers "what is this?" first: the column
-   name, the plain meaning, the amber example, then the rest one press away
-   in tabs (Choices · What it changes · Where it comes from · the note), then
-   what the person can do. A part with no content is ABSENT: no empty box, no
-   empty tab, and with one tab's worth there is no tab strip at all. A card
-   whose manifest has no plain words yet reads exactly as before: the field's
-   own help (or how it is worked out) leads. */
-
-/** The tabs, in the order they are offered; the first with content opens. */
+// ------------------------------------------------------- field help
 export const FC_TABS = ["choices", "changes", "where", "note"];
 /** `note_kind` → the note tab's heading (and its icon). */
 export const NOTE_HEAD = { mistake: "fhMistake", know: "fhKnow", do: "fhDo" };

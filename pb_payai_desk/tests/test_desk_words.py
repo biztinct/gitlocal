@@ -3,6 +3,7 @@
 import ast
 import re
 from pathlib import Path
+from odoo.modules.module import get_module_path
 
 import polib
 
@@ -58,3 +59,11 @@ class TestDeskWords(TransactionCase):
                 text = '%s %s' % (info.get('string'), info.get('help') or '')
                 if name.startswith('desk_') or model == 'payai.desk.case':
                     self.assertNotRegex(text, r'(?i)odoo', name)
+
+
+    def test_async_desk_answers_check_the_chat_before_showing(self):
+        root = Path(get_module_path('pb_payai_desk')) / 'static/src/js'
+        embedded = (root / 'desk_chat.js').read_text()
+        local = (root / 'desk_coach.js').read_text()
+        self.assertIn('if (!this._chatIsCurrent(version)) return;', embedded)
+        self.assertIn('if (!this._sameChat(null, version)) return;', local)

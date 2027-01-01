@@ -94,7 +94,7 @@ class TestOneChatUI(TransactionCase):
         self.assertNotIn('learn.question', explain)
         call = coach.split('this._log(answer.matched')[1].split(')')[0]
         self.assertNotIn('q', call.replace('answer.key', ''))
-        self.assertIn('this.state.lang', coach.split('get bodyHTML() {')[1].split('\n    /**')[0])
+        self.assertIn('this.state.lang', coach.split('get windowPanelBody() {')[1].split('\n    }')[0])
         self.assertIn('this.state.lang', coach.split('get langLabel() {')[1].split('\n    }')[0])
         self.assertLess(coach.index('if (this.bundle) {'), coach.index('maybeWelcome(this.env'))
         self.assertIn('pb_learn.IconSprite', self.coach_xml)
@@ -104,10 +104,12 @@ class TestOneChatUI(TransactionCase):
         chunks = key.split('stopPropagation')[1:]
         self.assertGreaterEqual(len(chunks), 3, 'the menu and recording rungs are missing')
         for chunk in chunks:
-            self.assertTrue(any(w in chunk[:220] for w in ('Exit(', 'exitLesson(', 'onLeave(', 'close(')))
-        self.assertLess(key.index('this.menu.open'), key.index('isRecording()'),
+            self.assertTrue(any(w in chunk[:220] for w in ('Exit(', 'exitLesson(', 'onLeave(', 'close(', '_closePanel(')))
+        self.assertLess(key.index('this.menu.open'), key.index('isRecording'),
                         'the menu closes before a recording is cancelled')
-        self.assertLess(key.index('isRecording()'), key.rindex('this.close()'))
+        self.assertLess(key.index('this.menu.open'), key.index('this.state.panel'))
+        self.assertLess(key.index('this.state.panel'), key.index('isRecording'))
+        self.assertLess(key.index('isRecording'), key.rindex('this.close()'))
 
     def test_01b_the_voice_discard_order_is_untouched(self):
         """pb_payroll_ai_insights test_egress test_04b2, mirrored."""
@@ -223,10 +225,10 @@ class TestOneChatUI(TransactionCase):
         chrome = self.content['chrome']
         new_keys = (
             'coachName', 'orbLabel', 'orbHint', 'honestAct', 'honestAsk', 'honestGuide',
-            'askAny', 'askAnyNoAct', 'send', 'close', 'more', 'readAloud', 'clearConv',
-            'clearConvConfirm', 'clearConvYes', 'clearConvNo', 'useVoice', 'micStart',
+            'askAny', 'askAnyNoAct', 'send', 'close', 'more', 'readAloud', 'windowClear',
+            'pastDeleteConfirm', 'pastDelete', 'pastKeep', 'useVoice', 'micStart',
             'recording', 'answering', 'fromGuide', 'fromPayData', 'aboutScreen',
-            'aboutColumn', 'practiseThis', 'letMePractise', 'openingPractice', 'openingWatch',
+            'aboutColumn', 'practiseThis', 'windowPractise', 'openingPractice', 'openingWatch',
             'practiceChipsLead', 'whatCanYouDo', 'showAgain', 'composedAgain', 'jumpLatest',
             'spoken', 'routeFailed', 'pinDashboard', 'figuresOnScreen', 'helperFailed', 'scPractise',
             'swVoiceTitle', 'swVoiceBody',

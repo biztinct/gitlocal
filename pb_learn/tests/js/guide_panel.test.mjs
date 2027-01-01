@@ -459,18 +459,17 @@ async function drawerSuite() {
     check(calls.filter((c) => c.method === "rpc_guide").length === 1, "a second look at the same screen is a cache hit");
     await host._loadGuide({ refresh: true });
     check(calls.filter((c) => c.method === "rpc_guide").length === 2, "an open reads Right now again");
-    // PAYAI CALM P1 — the drawer draws the Guide as cards in the stream
-    // (the guide-only stream here: no PayAI chat in this harness).
     host.state.open = true;
-    const pushed = host._pushCard("gcard");
-    const turn = host.state.turns.find((t) => t.id === pushed.id);
-    check(turn && turn.kind === "gcard" && turn.screen === "treatment", "the pill pushes a Screen guide card into the stream");
-    const html = String(host.turnMarkup(turn));
-    check(html.includes('class="lrn-gcard gcard"') && html.includes("Tell the pay scheme"), "… drawn live from the Guide");
-    check(host.turnMarkup(turn) === host.turnMarkup(turn), "the same markup object while nothing changed (no flicker)");
-    const all = html + host._turnHTML(host._pushCard("gfields"), {}) + host._turnHTML(host._pushCard("gnow"), {});
-    const drawn = new Set(acts(all + host._contextHTML({ canAct: true })));
-    check([...drawn].every((a) => COACH_ACTIONS.has(a)), "every data-act the cards and the opening card draw is declared", [...drawn].join(","));
+    host._guideCard("gcard");
+    const html = String(host.windowPanelBody);
+    check(host.state.panel === "gcard" && !host.state.turns.length, "Guide opens in the panel");
+    check(html.includes('class="lrn-gcard gcard"') && html.includes("Tell the pay scheme"), "… drawn from the Guide");
+    check(host.windowPanelBody === host.windowPanelBody, "identical panel markup stays stable");
+    host._guideCard("gfields");
+    const all = html + host.windowPanelBody;
+    host._guideCard("gnow");
+    const drawn = new Set(acts(all + host.windowPanelBody + host.windowTools));
+    check([...drawn].every((a) => COACH_ACTIONS.has(a)), "every panel action is declared", [...drawn].join(","));
     for (const a of ["c-gpath", "c-gscreen", "c-gact", "c-gfield", "c-gretry", "c-gdock", "c-guide", "c-fvguide",
                      "c-gfields", "c-gnow", "c-gpurpose", "c-gtask", "c-gall", "c-gfold"]) {
         check(COACH_ACTIONS.has(a), `COACH_ACTIONS has ${a}`);
@@ -483,11 +482,9 @@ async function drawerSuite() {
     check(target === "pb_payhub.action_pb_pay_hub" && opts.additionalContext.pb_lens === "runs"
           && opts.additionalContext.pb_focus === "319",
           "Open run lands on Payroll › Runs with the run's card in focus", JSON.stringify(doActions[0]));
-    // The chat's opening card: whatnext goes when there is a live list, a
-    // question from the Guide joins the quiet "Or ask" chips.
-    const ctx = host._contextHTML({});
-    check(!ctx.includes('data-key="whatnext"'), "the whatnext chip is gone where Right now is live");
-    check(ctx.includes("What reads the pay role?"), "… \"What reads the pay role?\" joins the chips");
+    host._showPanel("questions");
+    const ctx = host.windowPanelBody;
+    check(ctx.includes("What reads the pay role?"), "Guide questions join the Questions panel");
     const answer = { matched: true, key: "screen:treatment", label: { en: "Explain this screen", vi: "x" },
                      blocks: [], source_kind: "screen", guide_door: true, show_me: [] };
     check(host._answerHTML(answer).includes('data-act="c-guide"'), "Explain built from the Guide offers the Screen guide card");

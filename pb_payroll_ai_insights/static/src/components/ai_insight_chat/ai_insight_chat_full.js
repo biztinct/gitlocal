@@ -1,12 +1,12 @@
 /** @odoo-module **/
 
-import { Component, useState, useRef, onMounted } from "@odoo/owl";
+import { Component, useState, useRef, onMounted, onWillUnmount } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { ChatChart } from "../chart_renderer/chart_renderer";
-import { markerOf, richBlocks } from "./ai_insight_chat";
+import { AiInsightChat, markerOf, richBlocks } from "./ai_insight_chat";
 
 /**
  * AiInsightChatFull — Full-page PayAI chat client action.
@@ -18,6 +18,9 @@ export class AiInsightChatFull extends Component {
 
     setup() {
         this.action = useService("action");
+        this.notification = useService("notification");
+        this._chatVersion = 0;
+        onWillUnmount(() => { this._chatVersion++; });
         this.chatBodyRef = useRef("chatBody");
         this.inputRef = useRef("chatInput");
 
@@ -40,7 +43,7 @@ export class AiInsightChatFull extends Component {
         ].map(String);
 
         onMounted(() => {
-            this._loadHistory();
+            this._historyReady = this._loadHistory();
             if (this.inputRef.el) {
                 this.inputRef.el.focus();
             }
@@ -66,7 +69,9 @@ export class AiInsightChatFull extends Component {
 
     async sendMessage() {
         const text = this.state.inputText.trim();
-        if (!text || this.state.isLoading) return;
+        if (!text || this.state.isLoading || this.state.switchingChat) return;
+        const version = this._chatVersion;
+        if (!await this._ensureSession(version) || this.state.isLoading) return;
 
         this.state.messages.push({
             role: "user",
@@ -75,7 +80,7 @@ export class AiInsightChatFull extends Component {
             insights: [],
             timestamp: new Date().toISOString(),
         });
-        this.state.inputText = "";
+        if (this.state.inputText.trim() === text) this.state.inputText = "";
         this.state.showSuggestions = false;
         this.state.isLoading = true;
         this._scrollToBottom();
@@ -88,7 +93,8 @@ export class AiInsightChatFull extends Component {
                 kwargs: {},
             });
 
-            this.state.sessionId = result.session_id;
+            if (!this._chatIsCurrent(version)) return;
+            this.state.sessionId = result.session_id || this.state.sessionId;
 
             this.state.messages.push({
                 id: result.message_id,
@@ -104,6 +110,7 @@ export class AiInsightChatFull extends Component {
                 timestamp: new Date().toISOString(),
             });
         } catch (error) {
+            if (!this._chatIsCurrent(version)) return;
             console.error("PayAI error:", error);
             this.state.messages.push({
                 role: "assistant",
@@ -118,19 +125,44 @@ export class AiInsightChatFull extends Component {
         this._scrollToBottom();
     }
 
+    _chatIsCurrent(version) {
+        return this._chatVersion === version;
+    }
+
+    _ensureSession(version) {
+        return AiInsightChat.prototype._ensureSession.call(this, version);
+    }
+
+    _chatRpc(method, args, kwargs) {
+        return AiInsightChat.prototype._chatRpc.call(this, method, args, kwargs);
+    }
+
     async clearHistory() {
+        if (this.state.switchingChat) return;
+        const version = ++this._chatVersion;
+        this.state.switchingChat = true;
+        this.state.isLoading = false;
         try {
-            await rpc("/web/dataset/call_kw", {
+            const result = await rpc("/web/dataset/call_kw", {
                 model: "payroll.ai.conversation",
-                method: "rpc_clear_history",
-                args: [this.state.sessionId],
+                method: "rpc_start_chat",
+                args: [],
                 kwargs: {},
             });
+            if (!this._chatIsCurrent(version)) return;
+            if (!result?.session_id) throw new Error("No chat session");
             this.state.messages = [];
-            this.state.sessionId = null;
+            this.state.sessionId = result.session_id;
+            this.state.inputText = "";
             this.state.showSuggestions = true;
-        } catch (error) {
-            console.error("Clear error:", error);
+            this.inputRef.el?.focus();
+            this.notification.add(_t("Chat cleared. You can find it in Past chats."), { type: "info" });
+        } catch {
+            if (this._chatIsCurrent(version)) {
+                this.notification.add(_t("Could not clear the chat. Try again."), { type: "warning" });
+            }
+        } finally {
+            if (this._chatIsCurrent(version)) this.state.switchingChat = false;
         }
     }
 
@@ -139,6 +171,7 @@ export class AiInsightChatFull extends Component {
     }
 
     async _loadHistory() {
+        const version = this._chatVersion;
         try {
             const result = await rpc("/web/dataset/call_kw", {
                 model: "payroll.ai.conversation",
@@ -146,7 +179,7 @@ export class AiInsightChatFull extends Component {
                 args: [this.state.sessionId],
                 kwargs: {},
             });
-            if (result.session_id) {
+            if (this._chatIsCurrent(version) && result.session_id) {
                 this.state.sessionId = result.session_id;
                 // ONECHAT — the helper's markers (a guide answer, a practice
                 // turn, a note shown in the helper chat) are the helper's
@@ -172,8 +205,12 @@ export class AiInsightChatFull extends Component {
     }
 
     /** A PayAI answer as the safe block tree the RichText template draws. */
+    brandText(text) {
+        return String(text || "").replace(/\bodoo\b/gi, "Payobook");
+    }
+
     richOf(text) {
-        return richBlocks(text);
+        return richBlocks(this.brandText(text));
     }
 
     formatTimestamp(ts) {
