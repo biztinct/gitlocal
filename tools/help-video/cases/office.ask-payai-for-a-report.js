@@ -33,8 +33,13 @@ module.exports = guide('ask-payai-for-a-report', null, '', '.payai-full-input',
     await show(sales);
     await click('.par-controls .payai-btn--primary');
     await show('.par-menu button:text-is("Excel")');
-    await click('.par-controls button.payai-btn--ghost:not(.par-back)');
-    const opened = await office.action(model, 'rpc_open', () => tap(at('.par-mine button').first()));
+    const mine = '.par-page > .par-controls > button.payai-btn--ghost[aria-expanded]';
+    const saved = await office.action(model, 'rpc_mine', () => click(mine));
+    assert.equal(saved[0]?.report_id, report.report_id);
+    const latest = at('.par-mine > button').first();
+    await latest.waitFor();
+    assert.equal((await latest.locator('span').innerText()).trim(), saved[0].title.trim());
+    const opened = await office.action(model, 'rpc_open', () => tap(latest), ([id]) => id === report.report_id);
     assert.equal(opened.report_id, report.report_id);
     await show(sales);
     await check('Reopened the report saved for this person', async () =>

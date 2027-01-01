@@ -1,6 +1,39 @@
 # Across areas · ten Back office guides
 
-Ten scripts and draft catalogue entries are ready for the private practice run. All ten use the planned tasks. No reserve was needed. I did not run the app, database or recorder. There are no finished recordings in this change. See [the checks still needed](B7_NEEDS.md).
+All ten guides use the planned tasks. The orchestrator completed the first practice run. See [the checks still needed](B7_NEEDS.md).
+
+## Run 1 fixes
+
+[Practice run 1](B7_RUN1_failures.txt) on 2 January 2027 passed four guides in both languages. Keep the eight takes for building a report, answering an HR question, checking an expense claim and viewing the audit history. Retry the other six guides in both languages.
+
+**The seed did not change.** Reuse the B7 copies if the Vietnam date is unchanged. Keep reset on. If the day has changed, use the fresh copies and preparation steps below. No product module, version or catalogue change was needed for these fixes.
+
+| Guide | What changed and what to check |
+|---|---|
+| 92 · Return one request | The first outline now shows the Hue trip title. The second shows Minh Tran on the sender line. Check both dates in the drawer, the return note and Hoa's name beside the saved decision. |
+| 93 · Approve two trips | Each city and sender has its own caption. Select the two trip boxes individually. Check the selected IDs before review and match both requests through confirmation. Lan's leave is also eligible. Leave it and the taxi claim waiting. |
+| 94 · Government report | The recorder now remembers the separate filing form under Learn's `filing_flow` key. Check the month, both dates and the pending reference. |
+| 95 · Payroll download | Wait for the full current month and year in English or Vietnamese. Open only that card, check the employee count and basic pay column, then verify the Excel file and total. |
+| 97 · PayAI report | Find **My reports** by its expandable menu in the report header. Check the newest saved title and report ID before opening it and confirm the same department figures return. |
+| 99 · Announcement | Learn groups the publishing calendar under `peoplemore`. Remember that visit before opening Home. Use the publishing studio footer for each step and its own success message after publication. Check wall delivery only. |
+
+The six case files are named below. The shared change in `tools/help-video/office.js` affects only B7 practice history. The overlay check stays active. The offline tests in `tools/help-video/test/b7-across.js` check the Learn catalogue, current month, separate trip and sender lines, selected trip IDs and PayAI menu. A test with one trip and one leave request must stop before approval. The corrected takes still need a practice run.
+
+With the private practice app running, start at the worktree root and run only these retries.
+
+```sh
+cd tools/help-video &&
+export NODE_PATH="$PWD/../../../helpvideos/tools/help-video/node_modules${NODE_PATH:+:$NODE_PATH}" &&
+export HV_BASE=http://127.0.0.1:8169 &&
+node run.js office.approve-from-the-inbox --lang all &&
+node run.js office.approve-several-from-the-inbox --lang all &&
+node run.js office.prepare-a-government-report --lang all &&
+node run.js office.download-the-payroll-report --lang all &&
+node run.js office.ask-payai-for-a-report --lang all &&
+node run.js office.send-an-announcement --lang all
+```
+
+Review the 12 replacement takes together with the eight saved takes before export.
 
 ## Product changes
 
@@ -101,7 +134,7 @@ Learn links use `approvals` for 92, 93 and 100, `govreports` for 94, `afterrun` 
 
 ## Offline checks
 
-133 JavaScript tests, 32 help tests, 31 seed tests, 17 review tests and all five recorder helper checks passed. The recorder checks use local Playwright and ffmpeg-static packages. The simulated walks covered both languages and rejected incorrect results. The export test used dummy media. The seed tests covered a year change, practice safeguards and both questions with the actual local report rules.
+After the run 1 fixes, 136 JavaScript tests, 32 help tests, 31 seed tests, 17 review tests and all five recorder helper checks passed. The recorder checks use local Playwright and ffmpeg-static packages. The simulated walks covered both languages and rejected incorrect results. The export test used dummy media. The seed tests covered a year change, practice safeguards and both questions with the actual local report rules.
 
 ```sh
 export NODE_PATH="$PWD/../helpvideos/tools/help-video/node_modules${NODE_PATH:+:$NODE_PATH}"

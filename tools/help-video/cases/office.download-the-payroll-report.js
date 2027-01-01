@@ -1,7 +1,8 @@
 const { guide, assert, w } = require('../across-story');
 const { downloaded, payRunName } = require('../pay-story');
 
-module.exports = guide('download-the-payroll-report', 'pay', 'results', '.pbp-card-name:has-text("Sunrise ·")',
+const runTitle = lang => '.pbp-card-name:text-is("' + payRunName(lang) + '")';
+module.exports = guide('download-the-payroll-report', 'pay', 'results', ['en', 'vi'].map(runTitle).join(', '),
   w('Download the monthly payroll report', 'Tải báo cáo lương tháng', 'Unduh laporan gaji bulanan'),
   w(['download a payroll report', 'export monthly payroll reports', 'download the pay report'],
     ['tải báo cáo lương', 'xuất báo cáo tiền lương', 'tải bảng lương tháng'],
@@ -20,10 +21,10 @@ module.exports = guide('download-the-payroll-report', 'pay', 'results', '.pbp-ca
     w('Choose @. Keep the file in a private folder.', 'Chọn @. Lưu tệp vào thư mục riêng.', 'Pilih @. Simpan berkas di folder pribadi.'),
     w('Use this total to check your downloaded figures.', 'Dùng tổng này để kiểm tra số liệu đã tải.', 'Gunakan total ini untuk memeriksa angka yang diunduh.'),
   ], async ({ page, office, at, lang, kit, show, click, check }) => {
-    const card = at('.pbp-card').filter({ hasText: payRunName(lang) });
+    const card = at('.pbp-card').filter({ has: at(runTitle(lang)) });
     await show(card.locator('.pbp-card-name'));
     await show(card.locator('.pbp-card-period'));
-    await show(card.locator('.pbp-stat').first());
+    await show(card.locator('.pbp-stat:not(.r)'));
     await kit.moveOfficePointer(card.locator('.pbp-card-name'));
     await office.settle(card.locator('.pbp-open'), { afterMove: true });
     const model = 'pb.payrun.results';
@@ -32,11 +33,11 @@ module.exports = guide('download-the-payroll-report', 'pay', 'results', '.pbp-ca
     const search = at('.pbr-search');
     assert.equal(await search.inputValue(), '');
     assert.equal(grid.columns[0].code, 'BASIC');
-    await show(at('.pbr-col').first().filter({ hasText: 'BASIC' }));
+    await show('.pbr-col:has(.pbr-col-code:text-is("BASIC"))');
     const department = at('[data-coach="rs-department"] select');
     assert.equal(await department.evaluate(el => el.selectedIndex), 0);
     await show(department);
-    await show(at('.pbr-emp-name').filter({ hasText: 'Lan Nguyen' }));
+    await show('.pbr-row .pbr-emp-name:text-is("Lan Nguyen")');
     await show('.pbr-count');
     let verified = false;
     await downloaded(page, () => office.action(model, 'export_grid',

@@ -8,6 +8,7 @@ const { loadCase, caseKeys, screenLanguages } = require('../scenarios');
 const { screenWords, minimumMs } = require('../captions');
 const { cueDuration } = require('../office-cue');
 const { payRunName } = require('../pay-story');
+const { officeStorage } = require('../office');
 const { people } = require('../cases/common');
 const rows = require('../../../pb_help_videos/data/catalog.json').filter(r => r.order >= 92 && r.order <= 101);
 const read = file => fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
@@ -30,7 +31,30 @@ test('Across areas uses its own two snapshots and a complete script for every en
   }
 });
 
-async function play(t, row, lang, stale) {
+test('B7 preloads the real Learn keys for each hub, task and the separate filing form', () => {
+  const { screens } = JSON.parse(read('../../pb_learn/static/content/learn_content.json'));
+  for (const row of rows) {
+    const { meta } = loadCase(row.key);
+    const storage = officeStorage('http://127.0.0.1:8169', null, meta).origins[0].localStorage;
+    const seen = JSON.parse(storage.find(x => x.name === 'pbLearnSeenScreens').value);
+    const { tag, lens } = row.screen;
+    const places = [tag + ':' + lens, 'pb_home_hub:pulse'];
+    const required = screens.filter(s => s.hub?.tag === tag || s.places?.some(p => places.includes(p))
+      || (lens === 'filings' && s.action_tags === 'pb_filing_flow'));
+    if (lens === 'filings') assert.ok(required.some(s => s.key === 'filing_flow'));
+    if (lens === 'coming_up') assert.ok(required.some(s => s.key === 'peoplemore'));
+    for (const s of required) assert.ok(seen.includes(s.key), row.key + ' needs ' + s.key);
+  }
+  assert.ok(read('office.js').includes("'.lrn-hmoment'"));
+});
+
+test('Results waits for the exact current run title in either screen language', () => {
+  const { meta } = loadCase('office.download-the-payroll-report');
+  assert.deepEqual(meta.ready.split(', '), ['en', 'vi'].map(lang =>
+    '.pbp-card-name:text-is("' + payRunName(lang) + '")'));
+});
+
+async function play(t, row, lang, stale, wrongSelection = false) {
   const { meta, run } = loadCase(row.key);
   const warm = meta.prepareNarration().map(line => screenWords(line, lang));
   const names = meta.prepareNarration().flatMap(line => line.en.match(/\{ui:([^}]+)\}/)?.[1] || [])
@@ -39,19 +63,31 @@ async function play(t, row, lang, stale) {
   const chapters = [], lines = [], fields = new Map();
   const claim = row.access.rule === 'expense_inbox';
   const bytes = Buffer.from('PK-practice');
-  const report = { ok: true, report_id: 88 };
+  const report = { ok: true, report_id: 88, title: 'Example' };
   const actor = { name: 'Hoa Pham' };
   const event = { old: 'Sales assistant', new: 'Sales representative', actor,
     employee: { name: 'Lan Nguyen' }, stamp_display: '09:15' };
   const approved = { mine: false, state: 'pending', decisions: [{ action: 'approve', who: actor.name }],
     steps: [{ status: 'done' }, { status: 'active' }] };
   const returned = () => ({ state: 'returned', decisions: [{ action: 'return', reason: entered, who: actor.name }] });
+  const reviewed = [];
   function locator(selector) {
     return {
+      selector,
       locator: sub => locator(selector + ' ' + sub), first() { return this; }, last() { return this; },
-      nth(n) { return locator(selector + n); }, filter() { return this; }, getByText() { return this; },
+      nth(n) { return locator(selector + n); },
+      filter({ hasText, has }) {
+        if (selector === '.pbp-card') assert.equal(has?.selector, '.pbp-card-name:text-is("' + payRunName(lang) + '")');
+        if (selector.endsWith('.pbam-reqt')) assert.ok(['Hue', 'Hanoi'].includes(hasText));
+        if (selector.endsWith('.pbam-reqs2')) assert.equal(hasText, 'Minh Tran');
+        return this;
+      },
+      getByText() { return this; },
       waitFor() {}, scrollIntoViewIfNeeded() {}, blur() {}, click() {}, press() {}, isVisible: () => !(stale && checks),
-      isChecked: () => true, evaluate: () => 0, evaluateAll: () => ['2027-02-01', '2027-02-28'],
+      isChecked: () => true, evaluate: () => 0,
+      evaluateAll: fn => selector === '.pbam-req--sel'
+        ? fn([wrongSelection ? '4' : '2', '1'].map(deskId => ({ dataset: { deskId } })))
+        : fn([{ value: '2027-02-01' }, { value: '2027-02-28' }]),
       getAttribute: key => key === 'data-desk-id' ? String(++id) : key === 'data-id' ? '4' : 'true',
       count: () => selector.includes('req--sel') ? 2 : 0,
       selectOption() {},
@@ -88,7 +124,12 @@ async function play(t, row, lang, stale) {
   };
   const office = {
     lang, page, context: { allowed_company_ids: [7] }, settle() {},
-    labels: () => ({ [lang]: names.shift() }),
+    labels(target) {
+      if (names[0] === 'My reports' || names[0] === 'Báo cáo của tôi') {
+        assert.match(target.selector, /\.par-page > \.par-controls > button\.payai-btn--ghost\[aria-expanded\]$/);
+      }
+      return { [lang]: names.shift() };
+    },
     async call(model, method, args) {
       if (method === 'rpc_is_report') return true;
       if (method === 'get_request') return row.key.endsWith('approve-from-the-inbox') ? returned() : approved;
@@ -107,7 +148,7 @@ async function play(t, row, lang, stale) {
         scope: ['VN', 'bhxhdstk01'], generate: [9, 'VN', 'bhxhdstk01',
           { date_from: '2027-02-01', date_to: '2027-02-28' }], export_grid: [21],
         act: ['close', { tell: true, ids: [4], note: message }], save_report: [entered, { subject: 'people' }, false],
-        rpc_ask: [entered], get_stream: [{ text: entered }],
+        bulk_summary: [[2, 1]], decide_many: [[2, 1]], rpc_ask: [entered], rpc_open: [88], get_stream: [{ text: entered }],
       };
       if (match) assert.ok(match(params[method]), method);
       const answers = {
@@ -116,7 +157,8 @@ async function play(t, row, lang, stale) {
         scope: { wizard_id: 9 }, generate: { pending: true, reference: 'Practice 123', artifacts: [] },
         get_grid: { run: { id: 21, name: payRunName(lang) }, row_count: 3, columns: [{ code: 'BASIC' }], totals: { BASIC: 54000000 } },
         export_grid: { ok: true, file_b64: bytes.toString('base64') }, act: { done: 1, skipped: 0 },
-        rpc_ask: report, rpc_open: report, save_report: { id: 50 }, get_stream: { rows: [event] },
+        rpc_ask: report, rpc_mine: [report, { report_id: 87 }], rpc_open: report,
+        save_report: { id: 50 }, get_stream: { rows: [event] },
       };
       assert.ok(answers[method], method);
       return answers[method];
@@ -132,7 +174,11 @@ async function play(t, row, lang, stale) {
       lines.push(title);
       clock += cueDuration(false, lines.length, clock, minimumMs(title, lang), meta.readingFloor);
     },
-    tap() { last = 'tap'; }, highlight() { last = 'show'; },
+    tap(target) {
+      if (target.selector.includes('pbam-pick-in')) assert.ok(target.selector.endsWith('input.pbam-pick-in:enabled'));
+      last = 'tap';
+    },
+    highlight(target) { reviewed.push(target.selector); last = 'show'; },
     async check(description, verify) {
       checks++;
       assert.equal(last, 'show');
@@ -148,12 +194,22 @@ async function play(t, row, lang, stale) {
     },
   };
   await run(kit);
+  if (row.access.rule === 'inbox') {
+    const pair = ['.pbam-req.is-mine .pbam-reqt', '.pbam-req.is-mine .pbam-reqs2'];
+    const expected = row.key.includes('several') ? pair.concat(pair) : pair;
+    assert.deepEqual(reviewed.slice(0, expected.length), expected);
+  }
   assert.equal(checks, 1);
   assert.equal(names.length, 0);
   assert.ok(chapters.length >= 3 && chapters.length <= 6);
   assert.ok(clock >= 60000 && clock <= 120000);
   return lines.length;
 }
+
+test('a leave request in place of one of the two trips stops the recording before approval', async t => {
+  const row = rows.find(r => r.key === 'office.approve-several-from-the-inbox');
+  await assert.rejects(play(t, row, 'en', false, true), /Select only the Hue and Hanoi trips/);
+});
 
 for (const row of rows) test(row.key + ' checks the final screen in both languages', async t => {
   assert.equal(await play(t, row, 'en'), await play(t, row, 'vi'));

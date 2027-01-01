@@ -10,8 +10,10 @@ function officeStorage(origin, workforceLens, meta = {}) {
     'hub_pay', 'payruns', 'newhire',
     'hub_workforce', 'wftoday', 'wftimeoff', 'wfclose',
   ];
-  if (meta.set === 13) screens.push('approvals', 'askhr', 'announcements', 'hub_compliance',
-    'govreports', 'filing', 'compliancemore', 'audit', 'hub_insights', 'insights', 'reportbuilder',
+  // Learn groups the publishing calendar under peoplemore. Opening a filing
+  // leaves the Compliance hub and starts a separate first-visit timer.
+  if (meta.set === 13) screens.push('approvals', 'askhr', 'peoplemore', 'hub_compliance',
+    'govreports', 'filing_flow', 'compliancemore', 'audit', 'hub_insights', 'insights', 'reportbuilder',
     'results', 'afterrun', 'payai');
   if (meta.set === 12) screens.push('access', 'matrix', 'builder', 'docstudio', 'docdesigner',
     'formula', 'statutory', 'schemes', 'workforcesetup', 'settings', 'hub_settings');

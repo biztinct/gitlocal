@@ -8,8 +8,8 @@ module.exports = guide('approve-from-the-inbox', 'home', 'approvals', inboxReady
   { 1: w('Check the trip', 'Kiểm tra chuyến đi', 'Periksa perjalanan'),
     5: w('Choose a response', 'Chọn cách trả lời', 'Pilih tanggapan'),
     9: w('Check your note', 'Kiểm tra ghi chú', 'Periksa catatan') }, [
-    w('In your Inbox, find Minh’s trip to Hue.', 'Trong hộp thư, tìm chuyến đi Huế của Minh.', 'Di kotak masuk, cari perjalanan Minh ke Hue.'),
-    w('Check who sent the request and when.', 'Xem ai đã gửi yêu cầu và gửi lúc nào.', 'Periksa siapa yang mengajukan dan kapan.'),
+    w('In your Inbox, find the trip to Hue.', 'Trong hộp thư, tìm chuyến đi Huế.', 'Di kotak masuk, cari perjalanan ke Hue.'),
+    w('The next line shows that Minh Tran sent it and when.', 'Dòng bên dưới ghi người gửi là Minh Tran và thời điểm gửi.', 'Baris berikutnya menunjukkan pengirimnya, Minh Tran, dan waktu pengiriman.'),
     w('Open the request to read the details.', 'Mở yêu cầu để xem chi tiết.', 'Buka permintaan untuk membaca rinciannya.'),
     w('Check both dates against the travel plan.', 'Đối chiếu hai ngày với kế hoạch đi công tác.', 'Cocokkan kedua tanggal dengan rencana perjalanan.'),
     w('If everything is right, choose @. Here we need a correction.', 'Nếu đúng, chọn @. Ở đây cần sửa lại.', 'Jika sudah benar, pilih @. Kali ini ada yang perlu diperbaiki.'),
@@ -21,18 +21,18 @@ module.exports = guide('approve-from-the-inbox', 'home', 'approvals', inboxReady
   ], async ({ at, office, lang, show, tap, click, fill, check }) => {
     const card = cardFor(at, 'Hue');
     const id = await requestId(office, card, 'pb.business.trip');
-    await show(card.locator('.pbam-reqt').filter({ hasText: 'Minh Tran' }));
-    await show(card.locator('.pbam-reqs2'));
+    await show(card.locator('.pbam-reqt').filter({ hasText: 'Hue' }));
+    await show(card.locator('.pbam-reqs2').filter({ hasText: 'Minh Tran' }));
     await tap(card.locator('.pbam-reqt'), { keyboard: false });
-    await show('.pbam-detail-chips');
+    await show('[data-coach="ai-drawer"] .pbam-detail-chips');
     const approve = at('[data-coach="ai-approve"]');
     const label = (await office.labels(approve, {}))[lang];
     // Read the alternative without making the decision.
     await show(approve, { captionTop: true, label });
     await click('[data-coach="ai-sendback"]', { captionTop: true });
     const note = lang === 'vi' ? 'Minh vui lòng kiểm tra lại ngày về.' : 'Minh, please check the return date.';
-    await fill('.pbam-modalbox textarea', note);
-    const result = await office.action(inbox, 'decide', () => click('.pbam-mf .primary'),
+    await fill('.pbam-modalbox textarea.pbam-textarea', note);
+    const result = await office.action(inbox, 'decide', () => click('.pbam-modalbox .pbam-mf button.primary'),
       args => args[0] === id && args[2] === 'return' && args[3] === note);
     assert.equal(result.state, 'returned');
     const row = at('.pbam-decisions .pbam-drow').filter({ hasText: note });

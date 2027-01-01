@@ -39,12 +39,12 @@ module.exports = guide('prepare-a-government-report', 'compliance', 'filings', '
     await show(dates.first());
     await show(dates.last());
     const result = await office.action('pb.filing.flow', 'generate',
-      () => click('[data-coach="cp-gen-go"]', { captionTop: true }),
+      () => click('.gfw .pplw-foot [data-coach="cp-gen-go"]', { captionTop: true }),
       ([id, country, key, values]) => id === scope.wizard_id && country === 'VN' && key === 'bhxhdstk01'
         && values.date_from === first && values.date_to === last);
     assert.ok(result.pending && result.reference && !result.done);
     await show('.gfw .pplw-result p');
-    const proof = at('.gfw-msg').filter({ hasText: result.reference });
+    const proof = at('.gfw .gfw-msg').filter({ hasText: result.reference });
     await show(proof);
     await check('The same filing is waiting with a reference and no file', async () =>
       !result.artifacts.length && await proof.isVisible() && !await at('.gfw-err').count());

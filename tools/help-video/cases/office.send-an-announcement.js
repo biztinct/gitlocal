@@ -25,8 +25,8 @@ module.exports = guide('send-an-announcement', 'home', 'coming_up', '.wh-heading
   ], async ({ page, at, lang, show, fill, click, check, office }) => {
     const title = lang === 'vi' ? 'Lối vào sáng thứ Hai' : 'Monday morning entrance';
     const body = lang === 'vi' ? 'Vui lòng đi cửa bên trước 10 giờ sáng thứ Hai.' : 'Please use the side door before 10 am on Monday.';
-    const next = '.pbgs-btn--pri:visible';
-    const selected = at('fieldset.wh-fields .wh-filters button:first-child[aria-pressed=true]');
+    const next = '.pb-wall-studio .pbgs-nav > button.pbgs-btn--pri';
+    const selected = at('.pb-wall-studio fieldset.wh-fields .wh-filters button:first-child[aria-pressed=true]');
     await click('.wh-heading .wh-primary');
     await show(selected);
     await click(next, { captionTop: true });
@@ -44,7 +44,7 @@ module.exports = guide('send-an-announcement', 'home', 'coming_up', '.wh-heading
     ]);
     const { result } = await response.json();
     assert.equal(result.state, 'sent');
-    await show('.pbwall p[role=status]');
+    await show('.pb-wall-studio .pbwall > p[role=status]');
     await check('Only the practice company wall received this notice', async () => {
       const [post] = await office.call('pb.hr.comm.post', 'read', [[result.id],
         ['company_id', 'state', 'subject', 'to_email', 'wall_only', 'audience_kind']]);
