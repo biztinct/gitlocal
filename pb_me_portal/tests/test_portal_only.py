@@ -68,6 +68,19 @@ class TestPortalOnlyRule(TransactionCase):
         self.assertTrue(self.plain._pb_employee_only())
         self.assertTrue(self.plain._pb_portal_only())
 
+    def test_t1_1b_decided_the_same_before_anybody_is_signed_in(self):
+        """Sign-in runs on auth='none' routes: the environment has no user.
+        The answer must be the same there, with nothing falling back to
+        'leave the backend open'."""
+        from odoo import api
+        nobody = api.Environment(self.env.cr, None, {})
+        self.assertFalse(nobody.user)
+        for person in (self.plain, self.lead, self.staff):
+            there = nobody['res.users'].sudo().browse(person.id)
+            self.assertEqual(there._pb_employee_only(), person._pb_employee_only())
+            with self.assertNoLogs('odoo.addons.pb_me_portal.models.ess_landing', 'WARNING'):
+                self.assertEqual(there._pb_portal_only(), person._pb_portal_only())
+
     # T1.2
     def test_t1_2_team_lead_keeps_the_backend(self):
         self.assertTrue(self.lead._pb_employee_only(),

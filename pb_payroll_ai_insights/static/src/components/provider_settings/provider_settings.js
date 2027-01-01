@@ -104,6 +104,7 @@ export class ProviderConnections extends Component {
                     enabled: this.state.desk.enabled, model: this.state.desk.model.trim(),
                     hard_model: this.state.desk.hard_model.trim(),
                     limit: Number(this.state.desk.limit),
+                    ...this.extraDeskSettings?.(),
                 } : null,
             ]);
             this.edit(null);

@@ -1,4 +1,4 @@
-// Run with node pb_payai_reports/tests/report_page.test.mjs.
+// Run with node --test pb_payai_reports/tests/report_page.test.mjs.
 // Use the existing PayAI loader with the real patch implementation and chats.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -23,7 +23,13 @@ globalThis.document = {
 };
 const calls = [];
 const page = { ok: true, report_id: 7, title: "Team", html: "<article/>",
-    notes: [], css: "", suggestions: [], formats: ["pdf", "xlsx"] };
+    notes: [], css: "", suggestions: [], insights: [], formats: ["pdf", "xlsx"] };
+const explained = { ...page, explained: true, session_id: 9, insights: [
+    { kind: "check", text: "Check leave cover." },
+    { kind: "unusual", text: "Support has 16 new starters." },
+    { kind: "finding", text: "Mina <West> & An joined." },
+    { kind: "finding", text: "The team has 30 people." },
+] };
 let answer;
 const orm = {
     async call(model, method, args, context) {
@@ -53,6 +59,7 @@ const CHAT = "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat
 const FULL = CHAT + "_full";
 const PATCH = "@web/core/utils/patch";
 const PAGE = "@pb_payai_reports/report_page";
+const PROVIDERS = "@pb_payroll_ai_insights/components/provider_settings/provider_settings";
 const methods = () => calls.map(({ method }) => method);
 
 async function checkChat(Chat, embedded) {
@@ -88,10 +95,13 @@ async function checkChat(Chat, embedded) {
     assert.deepEqual(methods().slice(2), ["rpc_ask"]);
     assert.deepEqual(calls.at(-1).args, ["By month", 7, 4]);
     const before = chat.report.page;
+    const messageCount = chat.state.messages.length;
     answer = () => ({ ok: false, messages: ["Try again"] });
     await chat.askReport("By team");
     assert.equal(chat.report.page, before);
-    assert.equal(chat.state.messages.at(-1).content, "Try again");
+    assert.equal(chat.report.error, "Try again");
+    assert.equal(chat.state.messages.length, messageCount + 1);
+    assert.equal(chat.state.messages.at(-1).role, "user");
     chat.closeReport();
     answer = () => ({ ...page, hidden: true, notes: ["Update figures"] });
     await chat.openReport(7);
@@ -123,6 +133,78 @@ async function checkChat(Chat, embedded) {
         chat._payaiResolve = { task_id: 1 };
         await chat.sendSuggestion("Continue");
         assert.equal(calls.at(-1).kwargs.resolve.task_id, 1);
+    }
+}
+
+async function checkExplanation(Chat) {
+    const chat = await mount(Chat, { helper: { screenLabelPair: () => ({}) } }, { services: { orm } });
+    await chat._historyReady;
+    chat.state.sessionId = 4;
+    answer = () => page;
+    await chat.openReport(7);
+    calls.length = 0;
+    let finish;
+    answer = () => new Promise((resolve) => { finish = resolve; });
+    const pending = chat.explainReport();
+    assert.equal(chat.report.pending, "rpc_explain");
+    await chat.explainReport();
+    assert.deepEqual(methods(), ["rpc_explain"]);
+    assert.deepEqual(calls[0].args, [7, null, 4]);
+    finish(explained);
+    await pending;
+    assert.equal(chat.report.page.explained, true);
+    assert.equal(chat.report.page.focusInsights, true);
+    assert.equal(chat.state.messages.at(-2).content, "Explain this report");
+    assert.equal(chat.state.messages.at(-1).content, "I have explained your report: Team");
+    assert.equal(chat.state.messages.at(-1).reportId, 7);
+    assert.equal(chat.state.sessionId, 4);
+
+    chat.state.sessionId = null;
+    answer = () => explained;
+    await chat.askReport("Give me insights on this report");
+    assert.equal(calls.at(-1).method, "rpc_ask");
+    assert.deepEqual(calls.at(-1).args, ["Give me insights on this report", 7, null]);
+    assert.deepEqual(chat.report.page.insights, explained.insights);
+    assert.equal(chat.report.page.focusInsights, false);
+    assert.equal(chat.state.sessionId, 9);
+
+    const before = chat.report.page;
+    const messageCount = chat.state.messages.length;
+    answer = () => ({ ok: false, messages: ["The setting is off.", "Ask your administrator."] });
+    await chat.explainReport();
+    assert.equal(chat.report.page, before);
+    assert.deepEqual(chat.report.error.split("\n"), ["The setting is off.", "Ask your administrator."]);
+    assert.equal(chat.state.messages.length, messageCount);
+
+    answer = () => ({ ...page, stale: true });
+    await chat.openReport(7);
+    calls.length = 0;
+    await chat.explainReport();
+    assert.deepEqual(methods(), []);
+    answer = () => page;
+    await chat.refreshReport();
+    assert.deepEqual(chat.report.page.insights, []);
+    answer = () => ({ ...page, hidden: true, notes: ["Update figures"], insights: explained.insights });
+    await chat.explainReport();
+    assert.equal(chat.report.page.hidden, true);
+    assert.equal(chat.report.page.insights, undefined);
+    assert.equal(chat.state.messages.length, messageCount);
+
+    const previousRpc = pb.rpc;
+    pb.rpc = async (_url, { method }) => {
+        assert.equal(method, "rpc_get_history");
+        return { session_id: 9, messages: [{
+            role: "assistant", content: "I have explained your report: Team",
+            intent: "payai_report", card: { kind: "report", report_id: 7 },
+        }] };
+    };
+    try {
+        await chat._loadHistory();
+        assert.equal(chat.state.messages[0].reportId, 7);
+        assert.equal(chat.state.messages[0].card, null);
+        assert.equal(chat.state.messages[0].content, "I have explained your report: Team");
+    } finally {
+        pb.rpc = previousRpc;
     }
 }
 
@@ -352,6 +434,122 @@ async function checkPage(ReportPage) {
     }
 }
 
+async function checkInsightsPanel(ReportPage) {
+    effects.length = 0;
+    const report = { page, pending: "" };
+    let clicks = 0;
+    const view = await mount(ReportPage, { report, full: true, explain: () => clicks++ });
+    assert.deepEqual(view.insightGroups, []);
+    assert.equal(view.canSuggestExplanation, true);
+    view.props.explain();
+    assert.equal(clicks, 1);
+
+    report.pending = "rpc_explain";
+    assert.equal(view.progressText, "Reading the report…");
+    assert.equal(view.showExplain, true);
+    assert.equal(view.canSuggestExplanation, false);
+    report.pending = "";
+    report.page = explained;
+    assert.equal(view.showExplain, true);
+    assert.equal(view.canSuggestExplanation, false);
+    assert.deepEqual(view.insightGroups.map((group) => group.title),
+        ["Main findings", "Unusual values", "Worth checking"]);
+    assert.deepEqual(view.insightGroups[0].items, explained.insights.slice(2));
+
+    const actions = [];
+    view.body.el = { querySelectorAll: () => [] };
+    view.details.el = { close() {} };
+    view.insightsTitle.el = {
+        focus: () => actions.push("focus heading"),
+        scrollIntoView: () => actions.push("show panel"),
+    };
+    view.explainButton.el = { focus: () => actions.push("focus explain button") };
+    const pageEffect = effects.find(({ deps }) => deps()[0] === explained);
+    pageEffect.fn(explained);
+    assert.deepEqual(actions, ["show panel"]);
+    assert.equal(view.ui.insightStatus, "Report explained");
+
+    actions.length = 0;
+    report.page = { ...explained, focusInsights: true };
+    pageEffect.fn(report.page);
+    assert.deepEqual(actions, ["focus heading", "show panel"]);
+    assert.equal(view.ui.insightStatus, "Report explained");
+    view.closeInsights();
+    assert.equal(actions.at(-1), "focus explain button");
+    assert.deepEqual(view.insightGroups, []);
+    assert.equal(view.canSuggestExplanation, false);
+    report.page = { ...page, insights: [explained.insights[0]] };
+    assert.deepEqual(view.insightGroups.map((group) => group.kind), ["check"]);
+    report.page = { ...page, stale: true };
+    assert.equal(view.showExplain, false);
+    assert.equal(view.canSuggestExplanation, false);
+}
+
+async function checkProviderSwitch() {
+    const { ProviderConnections } = await load(PROVIDERS);
+    await load("@pb_payai_reports/provider_settings_patch", [PROVIDERS, PATCH]);
+    const { FormData } = globalThis;
+    globalThis.FormData = class {
+        constructor(fields) {
+            this.fields = fields;
+        }
+        get(name) {
+            return this.fields[name] ?? null;
+        }
+    };
+    let saved = true;
+    let argumentsSent;
+    const originalOrm = pb.services.orm;
+    pb.services.orm = {
+        call: async (_model, method, args) => {
+            if (method === "settings_provider_panel") {
+                return { rows: [{
+                    id: 6, provider: "openai", ready: true, enabled: true, revision: "today",
+                    desk: { enabled: false, model: "gpt-6-luna", hard_model: "", limit: 20 },
+                    report_insights: saved,
+                }], report_insights_field: { string: "Explain reports with AI", help: "How this works" } };
+            }
+            assert.equal(method, "settings_save_provider");
+            argumentsSent = args;
+            saved = args.at(-1)?.report_insights;
+            return 6;
+        },
+    };
+    try {
+        const view = await mount(ProviderConnections, { purpose: "insights" });
+        await view.load();
+        view.edit(view.state.rows[0]);
+        assert.equal(view.state.reportInsights, true);
+        const event = { currentTarget: {
+            model: "gpt-6-luna", timeout: "120", tokens: "2000", temperature: "0.7",
+        } };
+        for (const enabled of [false, true]) {
+            view.edit(view.state.rows[0]);
+            view.state.reportInsights = enabled;
+            await view.save(event);
+            assert.equal(argumentsSent[1], 6);
+            assert.equal(argumentsSent[2], "today");
+            assert.deepEqual(argumentsSent.at(-1), {
+                enabled: false, model: "gpt-6-luna", hard_model: "", limit: 20, report_insights: enabled,
+            });
+            view.edit(view.state.rows[0]);
+            assert.equal(view.state.reportInsights, enabled);
+            view.add("anthropic");
+            assert.equal(view.state.reportInsights, enabled);
+        }
+        view.state.rows = [];
+        view.add("anthropic");
+        assert.equal(view.state.reportInsights, false);
+        const other = await mount(ProviderConnections, { purpose: "doc_ocr" });
+        other.edit({ id: 8, provider: "openai", ready: true });
+        await other.save(event);
+        assert.equal(argumentsSent.at(-1), null);
+    } finally {
+        globalThis.FormData = FormData;
+        pb.services.orm = originalOrm;
+    }
+}
+
 async function suite(label, run) {
     try {
         await run();
@@ -383,9 +581,12 @@ try {
         check(child.status === 0, "Desk last", child.stdout + child.stderr);
         for (const Chat of [AiInsightChatFull, AiInsightChat, AiInsightChatEmbedded]) {
             await suite(Chat.name, () => checkChat(Chat, Chat === AiInsightChatEmbedded));
+            await suite(Chat.name + " explains a report", () => checkExplanation(Chat));
             await suite(Chat.name + " closes mid-check", () => checkClose(Chat));
         }
         await suite("Page focus, progress, source rows, saved reports and downloads", () => checkPage(ReportPage));
+        await suite("Explanation panel groups, focus and dismissal", () => checkInsightsPanel(ReportPage));
+        await suite("Administrator switch saves, reloads and follows the company for a new connection", checkProviderSwitch);
     }
 } finally {
     summary();

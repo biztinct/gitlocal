@@ -67,7 +67,9 @@ class StudioPolicyService(models.AbstractModel):
         return self._studio_sources(self.env.user, model)
 
     def _studio_policy_sources(self, model):
-        if model not in RESOURCES or self.env.uid == 1 or self.env.context.get('install_mode'):
+        # A request with no signed-in person yet (auth='none' routes such as the
+        # sign-in redirect) has nobody whose roles could narrow the answer.
+        if model not in RESOURCES or self.env.uid == 1 or not self.env.uid or self.env.context.get('install_mode'):
             return []
         user = self.env.user.sudo()
         sources = self._studio_cached_sources(model, user.pb_access_revision, fields.Date.today())

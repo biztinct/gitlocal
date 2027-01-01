@@ -1862,6 +1862,56 @@ class TestGuidedClient(HttpCase):
             })();
         """ % (json.dumps(confirmed_url), json.dumps(self.page_url)), cookies={'session_id': cookie})
 
+    def test_browser_question_list_keeps_its_place(self):
+        self.open_question()
+        cookie = [item.value for item in self.opener.cookies if item.name == 'session_id'][-1]
+        self.browser_js(self.page_url, """
+            (async () => {
+                const check = (yes, message) => { if (!yes) throw Error(message); };
+                const wait = async (test, message) => {
+                    for (let i = 0; i < 150; i++) {
+                        if (test()) return;
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                    }
+                    throw Error(message);
+                };
+                const frame = document.createElement('iframe');
+                frame.style.cssText = 'position:fixed;inset:0 auto auto 0;width:1280px;height:520px;border:0';
+                frame.src = %s;
+                document.body.append(frame);
+                const rail = () => frame.contentDocument?.querySelector('#cs-questions');
+                const ready = () => frame.contentDocument?.readyState === 'complete' && rail();
+                await wait(ready, 'Question page did not open');
+                frame.contentWindow.sessionStorage.clear();
+                const closed = Array.from(rail().querySelectorAll(':scope > details')).findIndex(group => !group.open);
+                check(closed >= 0, 'Needs a closed topic');
+                rail().children[closed].open = true;
+                await wait(() => rail().scrollHeight > rail().clientHeight + 80, 'List is too short to scroll');
+                const links = rail().querySelectorAll('details[open] [data-question-link]:not([aria-current])');
+                const link = links[links.length - 1];
+                link.scrollIntoView({block: 'end', behavior: 'instant'});
+                let top = -1;
+                await wait(() => {
+                    const settled = rail().scrollTop > 40 && rail().scrollTop === top;
+                    top = rail().scrollTop;
+                    return settled;
+                }, 'List did not move');
+                const href = link.getAttribute('href');
+                const before = frame.contentDocument;
+                link.click();
+                await wait(() => frame.contentDocument !== before && ready()
+                    && frame.contentWindow.location.href.endsWith(href), 'Next question did not open');
+                await wait(() => rail().querySelector('[aria-current="step"]'), 'No current question');
+                check(rail().children[closed].open, 'Opened topic closed again');
+                check(Math.abs(rail().scrollTop - top) < 80, `List jumped from ${top} to ${rail().scrollTop}`);
+                const box = rail().getBoundingClientRect();
+                const item = rail().querySelector('[aria-current="step"]').getBoundingClientRect();
+                check(item.top >= box.top - 1 && item.bottom <= box.bottom + 1, 'Current question is out of sight');
+                check(frame.contentWindow.scrollY === 0, 'Page moved');
+                console.log('test successful');
+            })();
+        """ % json.dumps(self.page_url), cookies={'session_id': cookie})
+
     def test_leave_table_only_posts_edited_kind(self):
         if 'pb.leave.setup' not in self.env:
             self.skipTest('Leave set-up is optional.')

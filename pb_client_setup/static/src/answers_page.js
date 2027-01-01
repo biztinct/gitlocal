@@ -1250,10 +1250,46 @@ export function watchSecretHint(stage, hint) {
     return observer;
 }
 
+/** Each question opens as a new page. Put the question list back where the reader left it. */
+export function keepListPlace(list, key, store) {
+    const groups = Array.from(list.querySelectorAll(":scope > details"));
+    let saved;
+    try { saved = JSON.parse(store.getItem(key)); } catch { /* Start from the current question. */ }
+    if (saved && Array.isArray(saved.open)) {
+        groups.forEach((group, index) => { if (saved.open.includes(index)) group.open = true; });
+        list.scrollTop = Number(saved.top) || 0;
+        list.scrollLeft = Number(saved.left) || 0;
+    }
+    const current = list.querySelector('[aria-current="step"]');
+    if (current && list.getClientRects().length) {
+        const box = list.getBoundingClientRect();
+        const item = current.getBoundingClientRect();
+        // Move the list only, never the page, and only when the current question is out of sight.
+        if (item.top < box.top || item.bottom > box.bottom) {
+            list.scrollTop += item.top - box.top - (box.height - item.height) / 2;
+        }
+    }
+    const remember = () => {
+        try {
+            store.setItem(key, JSON.stringify({top: list.scrollTop, left: list.scrollLeft,
+                open: groups.flatMap((group, index) => group.open ? [index] : [])}));
+        } catch { /* Optional on this device. */ }
+    };
+    list.addEventListener("scroll", remember, {passive: true});
+    for (const group of groups) group.addEventListener("toggle", remember);
+    return remember;
+}
+
 (() => {
     "use strict";
     const page = document.querySelector(".cs-answers");
     if (!page || !page.dataset.question) return;
+    const questions = page.querySelector("#cs-questions");
+    if (questions) {
+        const remember = keepListPlace(questions,
+            ["payobook-setup-list", page.dataset.reader, page.dataset.plan].join(":"), sessionStorage);
+        window.addEventListener("pagehide", remember);
+    }
     const find = selector => page.querySelector(selector);
     const all = selector => Array.from(page.querySelectorAll(selector));
     const hint = find("main .cs-secret-hint");

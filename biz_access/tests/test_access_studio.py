@@ -542,3 +542,13 @@ class TestAccessStudio(TransactionCase):
             self.skipTest('Payroll catalogue is not installed')
         self.person.write({'group_ids': [(4, officer.id)]})
         self.assertTrue(self.access._studio_conflicts(self.person, final))
+
+    def test_no_signed_in_person_has_no_policy(self):
+        """Sign-in runs on auth='none' routes, where the environment has no user.
+        Guarded models must answer there instead of failing on the empty user."""
+        from odoo import api
+        env = api.Environment(self.env.cr, None, {})
+        self.assertFalse(env.user)
+        self.assertEqual(env['pb.access']._studio_policy_sources('hr.employee'), [])
+        env['hr.employee'].sudo().search_count([('user_id', '=', self.person.id)], limit=1)
+

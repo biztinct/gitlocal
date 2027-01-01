@@ -38,7 +38,8 @@ from odoo.addons.pb_payroll_ai_insights.models.payroll_ai_conversation import RE
 
 from .report_access import ReportAccessRefused
 from ..reports.plan import PlanError
-from ..reports.rules_planner import is_report_request, wanted_format
+from ..reports.insights import is_insight_request
+from ..reports.rules_planner import find_measures, fold, is_report_request, wanted_format
 
 _logger = logging.getLogger(__name__)
 
@@ -73,6 +74,8 @@ class PayaiReport(models.Model):
     words = fields.Selection([('written', 'Written'), ('skipped', 'Skipped'), ('refused', 'Refused')])
     access_mark = fields.Text(help='What the person could see when the figures were computed: '
                                    'companies, roles and the employees inside their reach.')
+    insights_json = fields.Text(help='What the report means, as last explained to its owner. Cleared '
+                                     'whenever the figures are made again.')
     files_made = fields.Integer(help='Counts file requests. Writing it makes a file request and an update '
                                      'of the figures that run at the same moment collide, so one is retried.')
 
@@ -178,6 +181,7 @@ class PayaiReport(models.Model):
             'report_id': report.id, 'title': report.name,
             'html': html['html'], 'css': html['css'],
             'notes': _json(report.notes_json, []),
+            'insights': [i for i in _json(report.insights_json, []) if isinstance(i, dict)],
             'formats': [f for f in kit.formats_available() if f in FILE_KINDS],
             'kind': (doc.get('meta') or {}).get('kind') or 'report',
             'as_at': (doc.get('meta') or {}).get('as_at') or '',
@@ -229,6 +233,7 @@ class PayaiReport(models.Model):
             'company_ids_json': json.dumps(sorted(self.env.companies.ids)),
             'access_mark': json.dumps(self._access_mark(sorted(self.env.companies.ids))),
             'made_by': how if how in ('ai', 'rules') else False, 'words': state,
+            'insights_json': False,                          # they were about the figures being replaced
         }
         if report:
             self._drop_files(report)                         # files of the figures being replaced
@@ -256,6 +261,13 @@ class PayaiReport(models.Model):
         engine = self.env['pb.payai.report.engine']
         try:
             catalogue = engine.catalogue_for_asker()
+            if is_insight_request(question) and not wanted_format(question) \
+                    and not find_measures(fold(question), catalogue):
+                # "give me insights on this": about the report on screen, not a change to it
+                if not report:
+                    return {'ok': False, 'report_id': False, 'messages': [
+                        self.env._("Please make or open a report first. Then ask me to explain it.")]}
+                return self._explain(report, question, session_id)
             current = (_json(report.plan_json, {}) or None) if report and self._same_companies(report) else None
             plan, how, messages = self.env['pb.payai.report.planner'].plan_for(
                 question, catalogue, fields.Date.context_today(self), current=current)
@@ -280,7 +292,46 @@ class PayaiReport(models.Model):
         payload['session_id'] = self._keep_turn(session_id, question, report, payload)
         return payload
 
-    def _keep_turn(self, session_id, question, report, payload):
+    @api.model
+    def rpc_explain(self, report_id, question=None, session_id=None):
+        """Say what the report on screen means: findings, unusual values, things to check."""
+        self._gate()
+        return self._explain(self._mine(report_id), question if isinstance(question, str) else '', session_id)
+
+    def _explain(self, report, question, session_id=None):
+        """The page again with `insights`, or `ok: False` with plain `messages`.
+
+        The stored figures are read only after the same check as opening the report: what the
+        person can see now still covers what they could see when the figures were made."""
+        _ = self.env._
+        state = self._access_state(report)
+        if state != 'yes':
+            return self._payload(report, {'ok': True})       # the "what you can see has changed" page
+        if self._then(report) != sorted(self.env.companies.ids):
+            return {'ok': False, 'report_id': report.id, 'messages': [
+                _("These figures were made for other companies. Press Update figures, then ask again.")]}
+        try:
+            items, how = self.env['pb.payai.report.planner'].explain(
+                _json(report.doc_json, {}), question, companies=self._then(report))
+        except RecursionError:                               # a damaged row
+            items, how = [], 'refused'
+
+        if how != 'written':
+            return {'ok': False, 'report_id': report.id, 'messages': [{
+                'off': _("Explaining reports with AI is switched off for a company in this report. "
+                         "An administrator can switch it on in Settings, under AI providers."),
+                'no_ai': _("PayAI needs an AI connection to explain a report. Please ask your administrator."),
+                'empty': _("There are no figures in this report to explain."),
+            }.get(how) or _("I could not explain this report this time. Please try again.")]}
+        report.sudo().write({'insights_json': json.dumps(items)})
+        self._log('explained', report, question=(question or '')[:2000])
+        payload = self._payload(report, {'ok': True, 'explained': True})
+        payload['session_id'] = self._keep_turn(
+            session_id, question.strip() or _("Explain this report"), report, payload,
+            text=_("I have explained your report: %s", payload.get('title') or ''))
+        return payload
+
+    def _keep_turn(self, session_id, question, report, payload, text=None):
         """Leave the question and "your report is ready" in the asker's own
         chat, so both are still there after a reload. Returns the chat's id.
 
@@ -297,7 +348,7 @@ class PayaiReport(models.Model):
                     return session.id
                 if payload.get('hidden'):
                     text = "\n".join(payload.get('notes') or [])
-                else:
+                elif not text:
                     text = self.env._("Your report is ready: %s", payload.get('title') or '')
                 session.add_message('user', question.strip()[:2000], intent=REPORT_TURN)
                 session.add_message('assistant', text, intent=REPORT_TURN,
@@ -493,7 +544,8 @@ class PayaiReportLog(models.Model):
     _description = 'PayAI report log'
     _order = 'id desc'
 
-    kind = fields.Selection([('made', 'Report made'), ('file', 'File made'), ('behind', 'Detail opened')],
+    kind = fields.Selection([('made', 'Report made'), ('file', 'File made'), ('behind', 'Detail opened'),
+                             ('explained', 'Report explained')],
                             required=True, index=True)
     user_id = fields.Many2one('res.users', required=True, index=True, ondelete='cascade', string='Person')
     company_id = fields.Many2one('res.company', required=True, index=True)

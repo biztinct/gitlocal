@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payroll_ai_config_form_reports" model="ir.ui.view">
+        <field name="name">payroll.ai.config.form.reports</field>
+        <field name="model">payroll.ai.config</field>
+        <field name="inherit_id" ref="pb_payroll_ai_insights.view_payroll_ai_config_form"/>
+        <field name="arch" type="xml">
+            <field name="is_active" position="after">
+                <field name="report_insights" widget="boolean_toggle" invisible="purpose != 'insights'"/>
+            </field>
+        </field>
+    </record>
+</odoo>

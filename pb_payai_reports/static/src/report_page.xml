@@ -23,7 +23,8 @@
     <t t-name="pb_payai_reports.Panel">
         <ReportPage t-if="!reportBlocked and (report.pending or report.page)" report="report" full="reportFull"
                     call.bind="reportCall" ask.bind="askReport" open.bind="openReport"
-                    refresh.bind="refreshReport" close.bind="closeReport" refuse.bind="reportRefusal"/>
+                    refresh.bind="refreshReport" explain.bind="explainReport"
+                    close.bind="closeReport" refuse.bind="reportRefusal"/>
     </t>
 
     <t t-inherit="pb_payroll_ai_insights.AiInsightChatFull" t-inherit-mode="extension">
@@ -86,8 +87,8 @@
                     </svg>
                     <t t-if="ui.sheet" t-esc="labels.back"/>
                 </button>
-                <t t-if="page and !report.pending">
-                    <t t-if="!page.hidden">
+                <t t-if="page">
+                    <t t-if="!page.hidden and !report.pending">
                         <button type="button" class="payai-btn payai-btn--ghost"
                                 t-att-aria-expanded="ui.menu === 'mine' ? 'true' : 'false'"
                                 t-on-click="() => this.toggleMenu('mine')">
@@ -105,12 +106,19 @@
                             </t>
                         </div>
                     </t>
-                    <button type="button" class="payai-btn payai-btn--outline par-update"
+                    <button t-if="showExplain" type="button" class="payai-btn payai-btn--outline par-explain"
+                            t-ref="explainButton" t-att-disabled="!!report.pending" t-on-click="props.explain">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M9 3a6 6 0 0 0 6 6 6 6 0 0 0-6 6 6 6 0 0 0-6-6 6 6 0 0 0 6-6ZM18 12v8m-4-4h8"/>
+                        </svg>
+                        <t t-esc="labels.explain"/>
+                    </button>
+                    <button t-if="!report.pending" type="button" class="payai-btn payai-btn--outline par-update"
                             t-on-click="props.refresh">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></svg>
                         <t t-esc="labels.update"/>
                     </button>
-                    <t t-if="!page.hidden and availableFormats.length">
+                    <t t-if="!report.pending and !page.hidden and availableFormats.length">
                         <button type="button" class="payai-btn payai-btn--primary"
                                 t-att-disabled="ui.preparing or page.stale"
                                 t-att-aria-expanded="ui.menu === 'download' ? 'true' : 'false'"
@@ -126,14 +134,17 @@
                 </t>
             </header>
 
-            <div class="par-progress" t-if="report.pending" role="status">
-                <span class="payai-typing" aria-hidden="true">
-                    <span class="payai-dot"/><span class="payai-dot"/><span class="payai-dot"/>
-                </span>
-                <span t-esc="progressText"/>
+            <div role="status" t-att-class="report.pending ? 'par-progress' : 'visually-hidden'">
+                <t t-if="report.pending">
+                    <span class="payai-typing" aria-hidden="true">
+                        <span class="payai-dot"/><span class="payai-dot"/><span class="payai-dot"/>
+                    </span>
+                    <span t-esc="progressText"/>
+                </t>
+                <t t-else="" t-esc="ui.insightStatus"/>
             </div>
             <t t-if="page">
-                <div t-if="ui.sheet and report.error" class="par-note" role="alert" t-esc="report.error"/>
+                <div t-if="report.error" class="par-note" role="alert" t-esc="report.error"/>
                 <div t-if="!page.hidden and (ui.preparing or ui.fileStep)" class="par-note" role="status">
                     <strong t-if="ui.preparing" t-esc="labels.preparing"/>
                     <span t-esc="ui.fileStep"/>
@@ -142,11 +153,32 @@
                     <div t-if="!page.hidden and page.stale" class="par-note" t-esc="labels.stale"/>
                     <div t-foreach="page.notes" t-as="note" t-key="note_index" class="par-note" t-esc="note"/>
                     <t t-if="!page.hidden">
+                        <t t-set="groups" t-value="insightGroups"/>
+                        <section t-if="groups.length" class="par-insights" t-att-aria-label="labels.insights">
+                            <header>
+                                <h2 t-ref="insightsTitle" tabindex="-1" t-esc="labels.insights"/>
+                                <span class="par-insights-badge" t-esc="labels.ai"/>
+                                <button type="button" class="payai-btn payai-btn--ghost"
+                                        t-att-aria-label="labels.closeInsights" t-on-click="closeInsights">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                                </button>
+                            </header>
+                            <div t-foreach="groups" t-as="group" t-key="group.kind"
+                                 class="par-insights-group" t-att-data-kind="group.kind">
+                                <h3 t-esc="group.title"/>
+                                <ul>
+                                    <li t-foreach="group.items" t-as="item" t-key="item_index" t-esc="item.text"/>
+                                </ul>
+                            </div>
+                            <footer t-esc="labels.insightsSource"/>
+                        </section>
                         <style t-esc="page.css"/>
                         <div class="par-content" t-on-click="inspect" t-on-keydown="inspect">
                             <t t-out="page.html"/>
                         </div>
-                        <div t-if="page.suggestions.length" class="payai-followups par-suggestions">
+                        <div t-if="canSuggestExplanation or page.suggestions.length" class="payai-followups par-suggestions">
+                            <button t-if="canSuggestExplanation" type="button" class="payai-followup-chip par-chip"
+                                    t-on-click="props.explain" t-esc="labels.explain"/>
                             <button type="button" class="payai-followup-chip par-chip"
                                     t-foreach="page.suggestions.slice(0, 4)" t-as="idea" t-key="idea_index"
                                     t-on-click="() => this.props.ask(idea)" t-esc="idea"/>

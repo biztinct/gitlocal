@@ -15,6 +15,7 @@ FORBIDDEN = re.compile(
     r'browse|with_user|filtered_domain|with_env|with_company)\s*\('
     r'|\b(?:env|execute|getattr)\s*\(|\benv\s*\.\s*cr\b|\b(?:allowed_company_ids|_cr)\b')
 BRAND = re.compile(r'\b' + 'od' + 'oo' + r'\b', re.I)
+MOCK_TARGET_FILES = {ROOT / 'tests' / name for name in ('test_report_store.py', 'test_insights.py')}
 
 
 class ReportHygiene(unittest.TestCase):
@@ -42,7 +43,7 @@ class ReportHygiene(unittest.TestCase):
                     if path.suffix == '.po':
                         # Translator comments and source markers are never displayed.
                         source = re.sub(r'(?m)^#.*$', '', source)
-                    if path == ROOT / 'security/report_security.xml':
+                    if path.suffix == '.xml':
                         source = re.sub(r'(?m)^</?od[o]o>$', '', source)
                     self.assertNotRegex(source, BRAND)
                     continue
@@ -58,7 +59,7 @@ class ReportHygiene(unittest.TestCase):
                             docs.update(assignment.value.elts)
                 for node in ast.walk(tree):
                     if node not in docs and isinstance(node, ast.Constant) and isinstance(node.value, str):
-                        if path == ROOT / 'tests/test_report_store.py' and re.fullmatch(
+                        if path in MOCK_TARGET_FILES and re.fullmatch(
                                 r'od[o]o\.addons\.pb_payai_reports\.models\.[\w.]+', node.value):
                             continue
                         if path == ROOT / 'tests/offline/test_rules_planner.py' and re.fullmatch(
@@ -143,6 +144,8 @@ class ReportPageHygiene(unittest.TestCase):
             'a', 'button', 'TABLE', 'title', 'role', 'tabindex', 'aria-label', 'Enter', 'Escape',
             'change', 'keydown', 'pointerdown', '(max-width: 600px)', '[data-fig], [data-ds]',
             '[aria-expanded=true]', 'sheetTitle', '.brk-chart, .brk-scroll', 'region',
+            'explainButton', 'insightsTitle', 'finding', 'unusual', 'check', 'nearest',
+            'payai_report', 'report',
         }
         for path in self.src.glob('*.js'):
             source = path.read_text()
@@ -201,3 +204,99 @@ class ReportPageHygiene(unittest.TestCase):
         self.assertIn('page.title', title.get('t-esc'))
         self.assertIn('ui.detail.titles.get(col)', tree.find('.//th').get('t-esc'))
         self.assertEqual(tree.find('.//td').get('t-esc'), 'row[col]')
+
+    def test_explanation_markup_escapes_text_and_wires_both_controls(self):
+        tree = ET.parse(self.src / 'report_page.xml')
+        panel = tree.find(".//section[@class='par-insights']")
+        self.assertEqual(panel.get('t-if'), 'groups.length')
+        self.assertEqual(panel.get('t-att-aria-label'), 'labels.insights')
+        self.assertEqual(panel.find('.//h2').get('tabindex'), '-1')
+        self.assertEqual(panel.find('.//li').get('t-esc'), 'item.text')
+        self.assertIsNone(panel.find('.//*[@t-out]'))
+        self.assertNotIn('innerHTML', (self.src / 'report_page.js').read_text())
+        drawer = tree.find(".//t[@t-name='pb_payai_reports.ReportPage']")
+        header = drawer.find('.//header')
+        controls = list(header.iter('button'))
+        explain = next(button for button in controls if button.get('t-on-click') == 'props.explain')
+        update = next(button for button in controls if button.get('t-on-click') == 'props.refresh')
+        self.assertEqual(explain.get('t-if'), 'showExplain')
+        self.assertEqual(explain.get('t-att-disabled'), '!!report.pending')
+        button_group = next(group for group in header.findall('t') if explain in list(group))
+        self.assertEqual(button_group.get('t-if'), 'page')
+        self.assertEqual(controls.index(explain) + 1, controls.index(update))
+        suggestions = drawer.find(".//div[@class='payai-followups par-suggestions']")
+        self.assertEqual(suggestions[0].get('t-if'), 'canSuggestExplanation')
+        self.assertEqual(suggestions[0].get('t-on-click'), 'props.explain')
+        self.assertEqual(drawer.find(".//div[@role='alert']").get('t-esc'), 'report.error')
+
+    def test_explanation_translations_have_source_markers(self):
+        field_path = ROOT / 'models/report_config.py'
+        field = next(node.value for node in ast.walk(ast.parse(field_path.read_text()))
+                     if isinstance(node, ast.Assign)
+                     and any(isinstance(t, ast.Name) and t.id == 'report_insights' for t in node.targets))
+        field_help = next(ast.literal_eval(k.value) for k in field.keywords if k.arg == 'help')
+        expected = {
+            'static/src/report_page.js': [
+                'Explain this report', 'Reading the report…', 'What this report shows', 'AI',
+                'Close report explanation', 'Main findings', 'Unusual values', 'Worth checking',
+                'Written by AI from the figures in this report. Every number comes from the report itself.',
+                'Report explained',
+            ],
+            'static/src/chat_patch.js': ['Explain this report', 'I have explained your report: %s'],
+            'models/report_store.py': [
+                'Explain this report', 'Report explained', 'I have explained your report: %s',
+                'There are no figures in this report to explain.',
+                'I could not explain this report this time. Please try again.',
+                'PayAI needs an AI connection to explain a report. Please ask your administrator.',
+                'Please make or open a report first. Then ask me to explain it.',
+                'These figures were made for other companies. Press Update figures, then ask again.',
+                'Explaining reports with AI is switched off for a company in this report. '
+                'An administrator can switch it on in Settings, under AI providers.',
+            ],
+            'models/report_config.py': ['Explain reports with AI', field_help],
+            'models/provider_settings.py': ['Choose whether PayAI can explain reports.'],
+        }
+        for path in (ROOT / 'i18n').glob('*.po'):
+            entries = {}
+            for block in path.read_text().split('\n\n'):
+                match = re.search(r'^msgid (".*"(?:\n".*")*)\nmsgstr (".*"(?:\n".*")*)', block, re.M)
+                if match:
+                    entries[ast.literal_eval(f'({match[1]})')] = (block, ast.literal_eval(f'({match[2]})'))
+            for source, messages in expected.items():
+                marker = 'javascript' if source.endswith('.js') else 'python'
+                for message in messages:
+                    with self.subTest(language=path.stem, source=source, message=message):
+                        block, translation = entries[message]
+                        self.assertTrue(translation)
+                        self.assertIn('#. module: pb_payai_reports', block)
+                        self.assertIn('#. od' + 'oo-' + marker, block)
+                        self.assertIn('#: code:addons/pb_payai_reports/' + source + ':0', block)
+            for message, field_name in [('Explain reports with AI', 'field_description'), (field_help, 'help')]:
+                self.assertIn(f'#: model:ir.model.fields,{field_name}:'
+                              'pb_payai_reports.field_payroll_ai_config__report_insights', entries[message][0])
+
+    def test_settings_switch_extends_both_connection_editors(self):
+        from lxml import etree
+
+        parent = ROOT.parent / 'pb_payroll_ai_insights'
+        component = etree.parse(str(parent / 'static/src/components/provider_settings/provider_settings.xml'))
+        patch = ET.parse(self.src / 'provider_settings_patch.xml')
+        extension = patch.find("t[@t-inherit]")
+        template = component.find(f"t[@t-name='{extension.get('t-inherit')}']")
+        self.assertIsNotNone(template)
+        xpath = extension.find('xpath')
+        matches = template.xpath('.' + xpath.get('expr'))
+        self.assertEqual(len(matches), 1)
+        self.assertIsNotNone(matches[0].find("input[@name='desk_enabled']"))
+        callers = component.find("t[@t-name='pb_payroll_ai_insights.ProviderConnections']")
+        self.assertTrue(callers.findall(f".//t[@t-call='{extension.get('t-inherit')}']"))
+        self.assertEqual(xpath.get('position'), 'after')
+        self.assertEqual(xpath.find('.//input').get('t-model'), 'state.reportInsights')
+        self.assertEqual(xpath.find('.//small').get('t-esc'), 'state.report_insights_field.help')
+
+        form = ET.parse(ROOT / 'views/report_config_views.xml')
+        view = ET.parse(parent / 'views/payroll_ai_config_views.xml')
+        self.assertIsNotNone(view.find(".//record[@id='view_payroll_ai_config_form']//field[@name='is_active']"))
+        self.assertEqual(form.find(".//field[@name='inherit_id']").get('ref'),
+                         'pb_payroll_ai_insights.view_payroll_ai_config_form')
+        self.assertEqual(form.find(".//field[@name='report_insights']").get('invisible'), "purpose != 'insights'")

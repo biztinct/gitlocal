@@ -7,7 +7,8 @@ from .channels_p7 import utm_record
 
 
 def hiring_only(user):
-    return user.has_group('pb_hiring.group_hiring_only') and not user.has_group('base.group_system')
+    # auth='none' routes (the sign-in redirect) have no signed-in person.
+    return bool(user) and user.has_group('pb_hiring.group_hiring_only') and not user.has_group('base.group_system')
 
 
 class HiringAccessDirectory(models.AbstractModel):

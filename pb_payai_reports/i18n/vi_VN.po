@@ -1289,3 +1289,145 @@ msgstr "CH"
 #: code:addons/pb_payai_reports/models/report_engine.py:0
 msgid "these filters"
 msgstr "các bộ lọc này"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "AI"
+msgstr "AI"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/provider_settings.py:0
+msgid "Choose whether PayAI can explain reports."
+msgstr "Hãy chọn có cho phép PayAI giải thích báo cáo hay không."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Close report explanation"
+msgstr "Đóng phần giải thích báo cáo"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_config.py:0
+#: model:ir.model.fields,field_description:pb_payai_reports.field_payroll_ai_config__report_insights
+msgid "Explain reports with AI"
+msgstr "Giải thích báo cáo bằng AI"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+#: code:addons/pb_payai_reports/static/src/chat_patch.js:0
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Explain this report"
+msgstr "Giải thích báo cáo này"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Explaining reports with AI is switched off for a company in this report. An administrator can switch it on in Settings, under AI providers."
+msgstr "Tính năng giải thích báo cáo bằng AI đang tắt cho một công ty trong báo cáo này. Quản trị viên có thể bật trong Cài đặt, mục Nhà cung cấp AI."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "I could not explain this report this time. Please try again."
+msgstr "Lần này tôi chưa thể giải thích báo cáo. Vui lòng thử lại."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+#: code:addons/pb_payai_reports/static/src/chat_patch.js:0
+msgid "I have explained your report: %s"
+msgstr "Tôi đã giải thích báo cáo của bạn: %s"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Main findings"
+msgstr "Kết quả chính"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "PayAI needs an AI connection to explain a report. Please ask your administrator."
+msgstr "PayAI cần kết nối AI để giải thích báo cáo. Vui lòng hỏi quản trị viên của bạn."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Please make or open a report first. Then ask me to explain it."
+msgstr "Vui lòng tạo hoặc mở báo cáo trước. Sau đó, hãy yêu cầu tôi giải thích báo cáo đó."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Reading the report…"
+msgstr "Đang đọc báo cáo…"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+#: model:ir.model.fields.selection,name:pb_payai_reports.selection__pb_payai_report_log__kind__explained
+msgid "Report explained"
+msgstr "Đã giải thích báo cáo"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "There are no figures in this report to explain."
+msgstr "Báo cáo này không có số liệu để giải thích."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "These figures were made for other companies. Press Update figures, then ask again."
+msgstr "Số liệu này được lập cho các công ty khác. Hãy bấm Cập nhật số liệu rồi hỏi lại."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Unusual values"
+msgstr "Số liệu bất thường"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "What this report shows"
+msgstr "Báo cáo này cho thấy điều gì?"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Worth checking"
+msgstr "Điểm nên kiểm tra"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Written by AI from the figures in this report. Every number comes from the report itself."
+msgstr "AI viết phần giải thích này dựa trên số liệu trong báo cáo. Mọi số liệu đều lấy từ chính báo cáo này."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_config.py:0
+#: model:ir.model.fields,help:pb_payai_reports.field_payroll_ai_config__report_insights
+msgid "When this is on, PayAI can explain a report: what stands out, what is unusual and what to check. The figures of the report are sent to the AI service. Names of employees and of your companies are replaced by made-up names before they are sent, and put back on your screen. Record numbers, email addresses and bank accounts are never sent."
+msgstr "Khi bật tính năng này, PayAI có thể giải thích báo cáo: điểm nổi bật, số liệu bất thường và những mục nên kiểm tra. Số liệu trong báo cáo được gửi đến dịch vụ AI. Tên nhân viên và tên công ty của bạn được thay bằng tên tạm trước khi gửi, rồi được khôi phục khi hiển thị. Số hồ sơ, địa chỉ email và tài khoản ngân hàng không bao giờ được gửi đi."
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__insights_json
+msgid "Insights Json"
+msgstr "Phần giải thích báo cáo"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+#: model:ir.model.fields,help:pb_payai_reports.field_pb_payai_report__insights_json
+msgid "What the report means, as last explained to its owner. Cleared whenever the figures are made again."
+msgstr "Nội dung giải thích báo cáo gần nhất cho người tạo báo cáo. Nội dung này bị xóa mỗi khi tính lại số liệu."

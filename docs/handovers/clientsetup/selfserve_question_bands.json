@@ -1,0 +1,1767 @@
+{
+"WS-01": {
+"band": "files",
+"source": "basics",
+"question": "What short web address would you like your people to use?"
+},
+"WS-02": {
+"band": "later",
+"source": "",
+"question": "Do you want people to use an address your company already owns?"
+},
+"WS-03": {
+"band": "files",
+"source": "basics",
+"question": "Who will look after the workspace after launch?"
+},
+"WS-04": {
+"band": "files",
+"source": "basics",
+"question": "Which parts of Payobook will your company use?"
+},
+"WS-05": {
+"band": "files",
+"source": "basics",
+"question": "Who should receive the bills?"
+},
+"WS-06": {
+"band": "files",
+"source": "basics",
+"question": "When do you want people to start using Payobook?"
+},
+"WS-07": {
+"band": "usual",
+"source": "",
+"question": "How far back should we bring your records?"
+},
+"WS-08": {
+"band": "usual",
+"source": "",
+"question": "How will people sign in?"
+},
+"WS-09": {
+"band": "later",
+"source": "",
+"question": "Which Zoho region and work email domains should we use?"
+},
+"WS-10": {
+"band": "usual",
+"source": "",
+"question": "What email address should staff see on emails from Payobook?"
+},
+"WS-11": {
+"band": "later",
+"source": "",
+"question": "Will you use your own mail service?"
+},
+"WS-12": {
+"band": "later",
+"source": "",
+"question": "Which message should a person receive to reset their password?"
+},
+"WS-13": {
+"band": "usual",
+"source": "",
+"question": "May Payobook support request access to help your team?"
+},
+"WS-14": {
+"band": "usual",
+"source": "",
+"question": "Should example people be available for training?"
+},
+"WS-15": {
+"band": "usual",
+"source": "",
+"question": "Which AI service may your company use, and for which tasks?"
+},
+"WS-16": {
+"band": "usual",
+"source": "",
+"question": "May PayAI look things up or prepare changes for staff?"
+},
+"WS-17": {
+"band": "usual",
+"source": "",
+"question": "May staff ask questions about company policies, and how many each day?"
+},
+"WS-18": {
+"band": "later",
+"source": "",
+"question": "Which menus should each role see after launch, and in what order?"
+},
+"WS-19": {
+"band": "own",
+"source": "",
+"question": "Which permanent roles do people need?"
+},
+"WS-20": {
+"band": "later",
+"source": "",
+"question": "Who owns each access role and when should they review it?"
+},
+"WS-21": {
+"band": "later",
+"source": "",
+"question": "Which suppliers and agencies will work with you?"
+},
+"WS-22": {
+"band": "later",
+"source": "",
+"question": "Which agreements cover those suppliers?"
+},
+"WS-23": {
+"band": "usual",
+"source": "",
+"question": "Which changes should your company keep a history of?"
+},
+"WS-24": {
+"band": "later",
+"source": "",
+"question": "Which columns should everyone see when they first open each list?"
+},
+"WS-25": {
+"band": "later",
+"source": "",
+"question": "Which payroll shortcuts should appear on each country’s dashboard?"
+},
+"CO-01": {
+"band": "files",
+"source": "basics",
+"question": "What legal name, tax number and registration number should appear on documents?"
+},
+"CO-02": {
+"band": "files",
+"source": "basics",
+"question": "What is this company’s registered address?"
+},
+"CO-03": {
+"band": "files",
+"source": "basics",
+"question": "Which phone, email and website should appear under the company name?"
+},
+"CO-04": {
+"band": "files",
+"source": "basics",
+"question": "Should we keep the company logo on documents?"
+},
+"CO-05": {
+"band": "usual",
+"source": "",
+"question": "What name and colour should people see when the app opens?"
+},
+"CO-06": {
+"band": "usual",
+"source": "",
+"question": "Which languages do staff need on screen and in documents?"
+},
+"CO-07": {
+"band": "later",
+"source": "",
+"question": "Which companies belong to your group and how should their totals be shown?"
+},
+"CO-08": {
+"band": "later",
+"source": "",
+"question": "Which dated exchange rates should we use?"
+},
+"CO-09": {
+"band": "usual",
+"source": "",
+"question": "Who may see figures for each company, country or division?"
+},
+"CO-10": {
+"band": "later",
+"source": "",
+"question": "What should each employee group be called in reports?"
+},
+"WF-01": {
+"band": "files",
+"source": "shifts",
+"question": "Which shifts do you run?"
+},
+"WF-02": {
+"band": "files",
+"source": "shifts",
+"question": "Which days and shifts make up a working week?"
+},
+"WF-03": {
+"band": "files",
+"source": "shifts",
+"question": "Which shifts repeat outside a whole week?"
+},
+"WF-04": {
+"band": "files",
+"source": "people",
+"question": "Who follows each working week, and from when?"
+},
+"WF-05": {
+"band": "files",
+"source": "calendar",
+"question": "Which holidays and company closure days should the calendar show?"
+},
+"WF-06": {
+"band": "files",
+"source": "shifts",
+"question": "When does normal time end and when are breaks taken on each shift?"
+},
+"WF-07": {
+"band": "own",
+"source": "",
+"question": "What happens when someone is late?"
+},
+"WF-08": {
+"band": "files",
+"source": "people",
+"question": "Which late-arrival rules apply to each person?"
+},
+"WF-09": {
+"band": "usual",
+"source": "",
+"question": "How far before or after a shift may a clock reading count?"
+},
+"WF-10": {
+"band": "usual",
+"source": "",
+"question": "Which hours count as night work and what extra pay applies?"
+},
+"WF-11": {
+"band": "usual",
+"source": "",
+"question": "What rate applies to overtime on workdays, rest days and public holidays?"
+},
+"WF-12": {
+"band": "usual",
+"source": "",
+"question": "How many overtime hours count towards each limit?"
+},
+"WF-13": {
+"band": "own",
+"source": "",
+"question": "How does your company count overtime?"
+},
+"WF-14": {
+"band": "own",
+"source": "",
+"question": "Must someone work a minimum extra time, and does the whole time count once they reach it?"
+},
+"WF-15": {
+"band": "own",
+"source": "",
+"question": "Do you count exact minutes or complete blocks of overtime?"
+},
+"WF-16": {
+"band": "later",
+"source": "",
+"question": "Which finishing times earn a set amount of overtime?"
+},
+"WF-17": {
+"band": "later",
+"source": "",
+"question": "When are unpaid breaks during overtime?"
+},
+"WF-18": {
+"band": "later",
+"source": "",
+"question": "Which people have shorter working days or special arrangements?"
+},
+"WF-19": {
+"band": "later",
+"source": "",
+"question": "How many days must each person work during probation?"
+},
+"WF-20": {
+"band": "usual",
+"source": "",
+"question": "Should attendance records use the built-in extra hours count?"
+},
+"WF-21": {
+"band": "own",
+"source": "",
+"question": "Which clocks are at each site and what time zone do they use?"
+},
+"WF-22": {
+"band": "later",
+"source": "",
+"question": "How should the office computer send clock readings?"
+},
+"WF-23": {
+"band": "usual",
+"source": "",
+"question": "How should clocks send readings and count taps?"
+},
+"WF-24": {
+"band": "usual",
+"source": "",
+"question": "May people clock in or record project time on their own page?"
+},
+"WF-26": {
+"band": "later",
+"source": "",
+"question": "How many people do you need on each shift?"
+},
+"WF-27": {
+"band": "usual",
+"source": "",
+"question": "Which limits apply to young workers?"
+},
+"WF-28": {
+"band": "later",
+"source": "",
+"question": "What other rest or maximum consecutive-day rules must a roster follow?"
+},
+"WF-29": {
+"band": "usual",
+"source": "",
+"question": "How many weeks should the first roster cover?"
+},
+"WF-30": {
+"band": "usual",
+"source": "",
+"question": "Should staff see Workforce as one area in the menu?"
+},
+"LV-01": {
+"band": "files",
+"source": "basics",
+"question": "Which country leave list would you like to start with?"
+},
+"LV-02": {
+"band": "usual",
+"source": "",
+"question": "What kinds of leave can people take?"
+},
+"LV-03": {
+"band": "usual",
+"source": "",
+"question": "Which kinds of leave can only HR enter?"
+},
+"LV-04": {
+"band": "usual",
+"source": "",
+"question": "Do people request whole days, half days or hours?"
+},
+"LV-05": {
+"band": "usual",
+"source": "",
+"question": "How many days does a person get and when are they added?"
+},
+"LV-06": {
+"band": "usual",
+"source": "",
+"question": "How soon after joining can someone start earning leave?"
+},
+"LV-07": {
+"band": "usual",
+"source": "",
+"question": "Does someone earn more leave after working here longer?"
+},
+"LV-08": {
+"band": "usual",
+"source": "",
+"question": "How many days can someone keep, and can they take days early?"
+},
+"LV-09": {
+"band": "own",
+"source": "",
+"question": "How many days can someone carry forward, and when do they expire?"
+},
+"LV-10": {
+"band": "usual",
+"source": "",
+"question": "Can someone enter leave after the date, and who needs to be told?"
+},
+"LV-11": {
+"band": "usual",
+"source": "",
+"question": "Which kinds of leave should remind people to attach a document?"
+},
+"LV-12": {
+"band": "usual",
+"source": "",
+"question": "Which days count toward a leave limit?"
+},
+"LV-13": {
+"band": "usual",
+"source": "",
+"question": "How much pay continues during leave and who pays it?"
+},
+"LV-15": {
+"band": "usual",
+"source": "",
+"question": "Which absences need an extra check?"
+},
+"LV-16": {
+"band": "later",
+"source": "",
+"question": "When does each leave policy begin or end?"
+},
+"LV-17": {
+"band": "files",
+"source": "people",
+"question": "What leave balances should people start with?"
+},
+"LV-18": {
+"band": "files",
+"source": "calendar",
+"question": "Which public holidays do your leave calculations use?"
+},
+"AT-01": {
+"band": "usual",
+"source": "",
+"question": "Should a person's clock time use the rota or the closest matching shift?"
+},
+"AT-02": {
+"band": "own",
+"source": "",
+"question": "When nobody clocks in, should the day be unpaid or reviewed?"
+},
+"AT-03": {
+"band": "own",
+"source": "",
+"question": "Does being late or absent change an attendance allowance?"
+},
+"AT-04": {
+"band": "usual",
+"source": "",
+"question": "If someone works on a holiday, do they keep basic holiday pay as well?"
+},
+"AT-05": {
+"band": "usual",
+"source": "",
+"question": "Which hours should payroll read and may a pay run start with missing approvals?"
+},
+"AT-06": {
+"band": "files",
+"source": "pay",
+"question": "How many working days should payroll use each month?"
+},
+"AT-07": {
+"band": "usual",
+"source": "",
+"question": "When should a late arrival, early departure or missing clock-out be flagged?"
+},
+"AT-08": {
+"band": "usual",
+"source": "",
+"question": "How far may a day or a week differ from the roster before someone checks it?"
+},
+"PY-02": {
+"band": "own",
+"source": "",
+"question": "When do people get paid?"
+},
+"PY-03": {
+"band": "usual",
+"source": "",
+"question": "When do payroll changes close and what happens to a late change?"
+},
+"PY-04": {
+"band": "usual",
+"source": "",
+"question": "What are the closing date, payday and reminder days for each month?"
+},
+"PY-05": {
+"band": "usual",
+"source": "",
+"question": "Do you pay once a month or split the month’s pay in two?"
+},
+"IN-16": {
+"band": "later",
+"source": "",
+"question": "Is there anything about how you work that we did not ask?"
+},
+"AR-03": {
+"band": "files",
+"source": "people",
+"question": "Who holds each approval role and who is their backup?"
+},
+"AR-04": {
+"band": "later",
+"source": "",
+"question": "Who may stand in, and for which dates and decisions?"
+},
+"AR-05": {
+"band": "later",
+"source": "",
+"question": "Which route applies to each pay scheme, company or division?"
+},
+"AR-06": {
+"band": "later",
+"source": "",
+"question": "Which steps may be skipped, need several people, or must go to somebody else?"
+},
+"NS-01": {
+"band": "later",
+"source": "",
+"question": "How should the company tell whether someone is at work?"
+},
+"NS-03": {
+"band": "files",
+"source": "shifts",
+"question": "Which working-hours calendar is the usual one for the company?"
+},
+"NS-04": {
+"band": "later",
+"source": "",
+"question": "How should staff identify themselves at a shared clock?"
+},
+"NS-05": {
+"band": "usual",
+"source": "",
+"question": "May people clock in from the top bar, and should their location be recorded?"
+},
+"NS-06": {
+"band": "usual",
+"source": "",
+"question": "Should the system clock someone out after their expected finish?"
+},
+"NS-07": {
+"band": "usual",
+"source": "",
+"question": "How many extra or missing minutes may be ignored on the ordinary time clock?"
+},
+"NS-08": {
+"band": "later",
+"source": "",
+"question": "How should people record time on projects and who should receive reminders?"
+},
+"NS-13": {
+"band": "usual",
+"source": "",
+"question": "Who may receive an invitation, reset a password or sign in with an extra verification code?"
+},
+"NS-14": {
+"band": "later",
+"source": "",
+"question": "Which account and email domain should send and receive work messages?"
+},
+"NS-15": {
+"band": "later",
+"source": "",
+"question": "Which identity service, company app name and document layout should people use?"
+},
+"NS-19": {
+"band": "later",
+"source": "",
+"question": "Which currencies, accounting country and local accounts does payroll need?"
+},
+"NS-22": {
+"band": "later",
+"source": "",
+"question": "May staff exchange documents, use live chat or join calls through another service?"
+},
+"NS-24": {
+"band": "later",
+"source": "",
+"question": "Which address, location and picture services should staff use?"
+},
+"NS-25": {
+"band": "later",
+"source": "",
+"question": "What should happen when someone records time off on a project timesheet?"
+},
+"NS-26": {
+"band": "later",
+"source": "",
+"question": "May external users connect their own tools to their portal accounts?"
+},
+"NS-27": {
+"band": "later",
+"source": "",
+"question": "Should staff be able to import records, send text messages or use the mail add-in?"
+},
+"NS-30": {
+"band": "later",
+"source": "",
+"question": "Should a payroll company also prepare accounting entries for another company in the group?"
+},
+"NS-31": {
+"band": "later",
+"source": "",
+"question": "Should people see an animation when they finish an action?"
+},
+"OP-13": {
+"band": "later",
+"source": "",
+"question": "What is the staff budget for each week?"
+},
+"OP-14": {
+"band": "later",
+"source": "",
+"question": "Must office clocks use an encrypted connection?"
+},
+"OP-15": {
+"band": "files",
+"source": "people",
+"question": "Which clock number belongs to each person?"
+},
+"AP-01": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on records received from another system?"
+},
+"AR-02": {
+"band": "later",
+"source": "",
+"question": "Which steps apply only above an amount or for a certain group?"
+},
+"AR-01": {
+"band": "usual",
+"source": "",
+"question": "Who can approve each request, and in what order?"
+},
+"AP-02": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on requests for equipment?"
+},
+"AP-03": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on awards and recognition?"
+},
+"AP-04": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on back pay for past months?"
+},
+"AP-05": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on pay bands and guidance?"
+},
+"AP-07": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on creating a bank payment file?"
+},
+"AP-08": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on salary and contract changes?"
+},
+"AP-09": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on attendance corrections?"
+},
+"WF-25": {
+"band": "usual",
+"source": "",
+"question": "Who may correct a missed clock reading or unlock a day?"
+},
+"AP-10": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on example data on a real account?"
+},
+"AP-11": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on expense claims?"
+},
+"AP-12": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on extending a contract?"
+},
+"AP-13": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on government filings?"
+},
+"AP-14": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on someone's final pay?"
+},
+"AP-15": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on fund and tax payments?"
+},
+"AP-16": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on exchange rates and budgets?"
+},
+"AP-17": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on a request that has no route of its own?"
+},
+"AP-18": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on changing a goal?"
+},
+"AP-19": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on a new goal sheet?"
+},
+"HI-01": {
+"band": "own",
+"source": "",
+"question": "Who recruits in each country, and who stands in when the talent lead is away?"
+},
+"AP-20": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on recruiter cover?"
+},
+"AP-22": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on a job offer?"
+},
+"AP-23": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on opening a new role?"
+},
+"AP-21": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on a job description?"
+},
+"AP-24": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on a staff announcement?"
+},
+"AP-25": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on job changes?"
+},
+"AP-26": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on payroll entries in the accounts?"
+},
+"AP-27": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on leave?"
+},
+"LV-14": {
+"band": "usual",
+"source": "",
+"question": "Which leave path applies to each kind and division?"
+},
+"AP-28": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on letters to people?"
+},
+"AP-29": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on bringing past pay records into Payobook?"
+},
+"AP-30": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on loans and salary advances?"
+},
+"AP-31": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on changes to how connected systems match and send data?"
+},
+"AP-32": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on employee record changes?"
+},
+"AP-33": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on salary certificates?"
+},
+"AP-34": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on a change someone makes to their own details?"
+},
+"AP-35": {
+"band": "usual",
+"source": "people",
+"question": "Who can approve reopening a closed pay month?"
+},
+"AP-36": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on a new hire and their first contract?"
+},
+"AP-37": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on org chart changes?"
+},
+"AP-38": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on overtime?"
+},
+"AP-39": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on a change to someone's pay?"
+},
+"AP-40": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on a pay review?"
+},
+"AP-41": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on a pay run?"
+},
+"AP-42": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on sending payslips to staff?"
+},
+"AP-43": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on recognition?"
+},
+"AP-44": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on changing several staff records together?"
+},
+"AP-45": {
+"band": "usual",
+"source": "people",
+"question": "Who should approve changes to bank details?"
+},
+"AP-06": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on a change to bank details?"
+},
+"AP-46": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on releasing payments?"
+},
+"AP-47": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on reopening an approved pay run?"
+},
+"AP-48": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on resignations?"
+},
+"AP-49": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on corrections to past pay and amounts carried forward?"
+},
+"AP-50": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on giving someone access or handing access over?"
+},
+"AP-51": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on pay entries for one run only?"
+},
+"AP-52": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on pay scale rises?"
+},
+"AP-53": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on a change to a pay scheme?"
+},
+"AP-54": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on assigning people to pay schemes?"
+},
+"AP-55": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on statutory rates and tax tables?"
+},
+"AP-56": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on support access?"
+},
+"AP-57": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on suspending a workspace, closing it or changing its plan?"
+},
+"AP-58": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on a weekly timesheet?"
+},
+"AP-59": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on a claim for training costs?"
+},
+"AP-60": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on more time on a course?"
+},
+"AP-61": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on a course request?"
+},
+"AP-62": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on business trips?"
+},
+"AP-63": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on trip cash advance settlements?"
+},
+"AP-64": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on unlocking a day of attendance?"
+},
+"AP-65": {
+"band": "usual",
+"source": "people",
+"question": "Who should sign off on the outcome of probation or a growth plan?"
+},
+"AP-66": {
+"band": "usual",
+"source": "people",
+"question": "Who should approve a request to work remotely?"
+},
+"PE-01": {
+"band": "files",
+"source": "people",
+"question": "Which departments do people work in?"
+},
+"PE-02": {
+"band": "files",
+"source": "people",
+"question": "Which workplace should we use if a new employee has none listed?"
+},
+"PE-03": {
+"band": "files",
+"source": "people",
+"question": "Which jobs and levels exist?"
+},
+"PE-04": {
+"band": "files",
+"source": "people",
+"question": "Which cost centre pays for each team?"
+},
+"PE-05": {
+"band": "files",
+"source": "people",
+"question": "Who reports to whom and who handles HR for each team?"
+},
+"PE-06": {
+"band": "files",
+"source": "people",
+"question": "Which employee list should we start from?"
+},
+"PE-07": {
+"band": "files",
+"source": "people",
+"question": "Which extra details do you keep for each person or contract?"
+},
+"PE-08": {
+"band": "usual",
+"source": "",
+"question": "Which details may staff see or change on their own page?"
+},
+"PE-09": {
+"band": "later",
+"source": "",
+"question": "Which details should appear in lists or be available for pay calculations?"
+},
+"PE-10": {
+"band": "usual",
+"source": "",
+"question": "Which documents do you keep and when do they expire?"
+},
+"PE-11": {
+"band": "later",
+"source": "",
+"question": "What letters do you send, and in which language?"
+},
+"PE-12": {
+"band": "later",
+"source": "",
+"question": "What should each letter look like and who signs it?"
+},
+"PE-13": {
+"band": "usual",
+"source": "",
+"question": "What needs to happen when someone joins, changes jobs or leaves?"
+},
+"PE-14": {
+"band": "later",
+"source": "",
+"question": "Are any joining or leaving checklists already under way?"
+},
+"PE-15": {
+"band": "own",
+"source": "",
+"question": "What should new joiners bring, and where should they go on day one?"
+},
+"PE-16": {
+"band": "later",
+"source": "",
+"question": "Which equipment should a new joiner get?"
+},
+"PE-17": {
+"band": "files",
+"source": "people",
+"question": "Which contract types and benefits do you use?"
+},
+"PE-18": {
+"band": "usual",
+"source": "",
+"question": "What limits apply to fixed-term contracts?"
+},
+"PE-19": {
+"band": "usual",
+"source": "",
+"question": "How long is probation and who reviews it?"
+},
+"PE-20": {
+"band": "usual",
+"source": "",
+"question": "What happens if probation is extended?"
+},
+"PE-21": {
+"band": "usual",
+"source": "",
+"question": "How much notice must someone give when leaving?"
+},
+"PE-22": {
+"band": "later",
+"source": "",
+"question": "Which benefit plans are offered and who is covered automatically?"
+},
+"PE-23": {
+"band": "later",
+"source": "",
+"question": "How should staff changes from another system be handled?"
+},
+"PE-24": {
+"band": "later",
+"source": "",
+"question": "Which teams or jobs are paused for hiring and why?"
+},
+"PE-25": {
+"band": "later",
+"source": "",
+"question": "How should temporary work in another company affect pay?"
+},
+"PE-26": {
+"band": "later",
+"source": "",
+"question": "Should staff keep a list of their skills, and which skills matter for each job?"
+},
+"PY-01": {
+"band": "files",
+"source": "pay",
+"question": "Which groups need a different pay scheme?"
+},
+"PY-06": {
+"band": "files",
+"source": "pay",
+"question": "What makes up a person's pay?"
+},
+"PY-07": {
+"band": "files",
+"source": "pay",
+"question": "Which allowances do people get and what earns each one?"
+},
+"PY-08": {
+"band": "files",
+"source": "pay",
+"question": "What deductions should payroll take and in what order?"
+},
+"PY-09": {
+"band": "own",
+"source": "",
+"question": "Do you pay a bonus or an extra month's salary?"
+},
+"PY-10": {
+"band": "files",
+"source": "pay",
+"question": "How should your team work out pay for part of a month?"
+},
+"PY-11": {
+"band": "usual",
+"source": "",
+"question": "How should earlier pay changes appear in a later pay run?"
+},
+"PY-12": {
+"band": "usual",
+"source": "",
+"question": "When should a change in take-home pay be flagged for review?"
+},
+"PY-13": {
+"band": "files",
+"source": "pay",
+"question": "Which pay values come from a file, staff records or another system?"
+},
+"PY-14": {
+"band": "usual",
+"source": "",
+"question": "Which employee or pay details should appear on payslips?"
+},
+"PY-15": {
+"band": "usual",
+"source": "",
+"question": "What should the payslip look like?"
+},
+"PY-16": {
+"band": "own",
+"source": "",
+"question": "What nickname do you use for the account that pays wages?"
+},
+"PY-17": {
+"band": "own",
+"source": "",
+"question": "What payment file does the bank accept?"
+},
+"PY-18": {
+"band": "later",
+"source": "",
+"question": "Which columns does the bank need?"
+},
+"PY-19": {
+"band": "usual",
+"source": "",
+"question": "Which month does your tax year start?"
+},
+"PY-20": {
+"band": "usual",
+"source": "",
+"question": "What rates, thresholds, exemptions or limits differ from the standard country tables?"
+},
+"PY-21": {
+"band": "usual",
+"source": "",
+"question": "Who receives each fund payment and what should the payment say?"
+},
+"PY-22": {
+"band": "later",
+"source": "",
+"question": "Which employer details and pay totals go on each government return?"
+},
+"PY-23": {
+"band": "later",
+"source": "",
+"question": "Which accounts should payroll post to?"
+},
+"PY-24": {
+"band": "later",
+"source": "",
+"question": "Which pay ranges do you use for each job level?"
+},
+"PY-25": {
+"band": "later",
+"source": "",
+"question": "Do you use grades and pay steps?"
+},
+"PY-26": {
+"band": "later",
+"source": "",
+"question": "What rises are usual for each performance rating and position in the pay band?"
+},
+"PY-27": {
+"band": "later",
+"source": "",
+"question": "What pay review limits should your team know about?"
+},
+"PY-28": {
+"band": "files",
+"source": "pay",
+"question": "Which components should appear in payroll workbooks and on staff input screens?"
+},
+"PY-29": {
+"band": "usual",
+"source": "",
+"question": "Which items make up final pay when someone leaves?"
+},
+"PY-30": {
+"band": "later",
+"source": "",
+"question": "How is each loan or pay advance repaid?"
+},
+"EX-01": {
+"band": "usual",
+"source": "",
+"question": "Which expenses can staff claim?"
+},
+"EX-02": {
+"band": "own",
+"source": "",
+"question": "What is the yearly limit for each kind of expense?"
+},
+"EX-03": {
+"band": "usual",
+"source": "",
+"question": "Can staff send claims above their yearly limit?"
+},
+"EX-04": {
+"band": "later",
+"source": "",
+"question": "Do you need any extra receipt checks?"
+},
+"EX-05": {
+"band": "usual",
+"source": "",
+"question": "Which trip costs would you like to add?"
+},
+"EX-06": {
+"band": "own",
+"source": "",
+"question": "How much do you pay for each day of travel?"
+},
+"EX-07": {
+"band": "usual",
+"source": "",
+"question": "How are approved claims paid back?"
+},
+"EX-08": {
+"band": "usual",
+"source": "",
+"question": "Who approves trips, claims and the final check of advances?"
+},
+"HI-02": {
+"band": "usual",
+"source": "",
+"question": "What steps does a candidate usually go through?"
+},
+"HI-03": {
+"band": "later",
+"source": "",
+"question": "Which interviews does each role normally need?"
+},
+"HI-04": {
+"band": "later",
+"source": "",
+"question": "What should an interviewer score and what does a good answer look like?"
+},
+"HI-05": {
+"band": "usual",
+"source": "",
+"question": "What do applicants need to tell you?"
+},
+"HI-06": {
+"band": "own",
+"source": "",
+"question": "What words should applicants see about your company and your jobs?"
+},
+"HI-07": {
+"band": "later",
+"source": "",
+"question": "Where should people hear about new jobs?"
+},
+"HI-08": {
+"band": "usual",
+"source": "",
+"question": "Which candidate details may each person see at each stage?"
+},
+"HI-09": {
+"band": "usual",
+"source": "",
+"question": "Which checks must finish before someone receives an offer?"
+},
+"HI-10": {
+"band": "usual",
+"source": "",
+"question": "Which documents must a new joiner send?"
+},
+"HI-11": {
+"band": "later",
+"source": "",
+"question": "What should the offer say and who signs for the company?"
+},
+"HI-12": {
+"band": "later",
+"source": "",
+"question": "How do you estimate the total cost of an offer?"
+},
+"HI-13": {
+"band": "later",
+"source": "",
+"question": "Who else should hear when a hiring request goes over budget?"
+},
+"HI-14": {
+"band": "usual",
+"source": "",
+"question": "Which hiring messages should people receive?"
+},
+"HI-15": {
+"band": "usual",
+"source": "",
+"question": "Which hiring tasks or reminders should happen automatically?"
+},
+"HI-16": {
+"band": "usual",
+"source": "",
+"question": "Which steps should happen between accepting an offer and starting work?"
+},
+"HI-17": {
+"band": "usual",
+"source": "",
+"question": "How long should applicant details be kept in each country?"
+},
+"HI-18": {
+"band": "later",
+"source": "",
+"question": "Which calendar, interview, job board or signing services may recruiters use?"
+},
+"HI-19": {
+"band": "usual",
+"source": "",
+"question": "Who may approve a request for a new role?"
+},
+"TA-01": {
+"band": "own",
+"source": "",
+"question": "When does each goal year run and how long do people have to write their goals?"
+},
+"TA-02": {
+"band": "later",
+"source": "",
+"question": "Which example goals can people copy?"
+},
+"TA-03": {
+"band": "usual",
+"source": "",
+"question": "Which score ranges mean each rating?"
+},
+"TA-04": {
+"band": "usual",
+"source": "",
+"question": "What should people and managers answer at review time?"
+},
+"TA-05": {
+"band": "usual",
+"source": "",
+"question": "How much of the review score comes from goals, skills and questions?"
+},
+"TA-06": {
+"band": "usual",
+"source": "",
+"question": "When may a person see their manager's review?"
+},
+"TA-07": {
+"band": "usual",
+"source": "",
+"question": "What should a performance improvement plan contain?"
+},
+"TA-08": {
+"band": "later",
+"source": "",
+"question": "Which questions should appear in staff surveys?"
+},
+"TA-09": {
+"band": "later",
+"source": "",
+"question": "Which company values should people recognise each quarter?"
+},
+"TA-10": {
+"band": "usual",
+"source": "",
+"question": "Should birthdays and work anniversaries appear on the staff wall?"
+},
+"LE-01": {
+"band": "files",
+"source": "basics",
+"question": "Which countries’ training rules should we include?"
+},
+"LE-02": {
+"band": "usual",
+"source": "",
+"question": "How can someone meet each training requirement?"
+},
+"LE-03": {
+"band": "usual",
+"source": "",
+"question": "How soon is a course due, and when must people renew it?"
+},
+"LE-04": {
+"band": "later",
+"source": "",
+"question": "How many trained people does each site need?"
+},
+"LE-05": {
+"band": "later",
+"source": "",
+"question": "Which courses should new joiners receive on day one?"
+},
+"LE-06": {
+"band": "later",
+"source": "",
+"question": "Which courses belong together and in what order?"
+},
+"LE-07": {
+"band": "later",
+"source": "",
+"question": "Which courses repeat and when should the next group start?"
+},
+"LE-08": {
+"band": "own",
+"source": "",
+"question": "Who may assign courses and manage attendance or certificates?"
+},
+"LE-09": {
+"band": "usual",
+"source": "",
+"question": "Should people be reminded about unfinished courses?"
+},
+"LE-10": {
+"band": "usual",
+"source": "",
+"question": "Should we remind people to renew certificates?"
+},
+"LE-11": {
+"band": "usual",
+"source": "",
+"question": "How many required courses can be assigned in one morning?"
+},
+"LE-12": {
+"band": "usual",
+"source": "",
+"question": "Should learners give feedback, and should their manager be asked later?"
+},
+"LE-13": {
+"band": "usual",
+"source": "",
+"question": "Who should receive the training report and how often?"
+},
+"LE-14": {
+"band": "later",
+"source": "",
+"question": "How much may someone spend on outside training?"
+},
+"LE-15": {
+"band": "later",
+"source": "",
+"question": "Which tests and questions should learners see?"
+},
+"LE-16": {
+"band": "usual",
+"source": "",
+"question": "Should everyone see the guide and help in Payobook?"
+},
+"CM-01": {
+"band": "later",
+"source": "",
+"question": "Which announcements should be ready to send?"
+},
+"CM-02": {
+"band": "later",
+"source": "",
+"question": "Who usually writes announcements for this company?"
+},
+"CM-03": {
+"band": "files",
+"source": "people",
+"question": "Who should answer questions from staff?"
+},
+"CM-04": {
+"band": "later",
+"source": "",
+"question": "Which calendar does your company use?"
+},
+"CM-05": {
+"band": "later",
+"source": "",
+"question": "Who needs to connect their own calendar?"
+},
+"CM-06": {
+"band": "later",
+"source": "",
+"question": "Which processes have their own forms and steps?"
+},
+"CM-07": {
+"band": "later",
+"source": "",
+"question": "Who handles each step and what happens if it runs late?"
+},
+"CM-08": {
+"band": "later",
+"source": "",
+"question": "Which team owns each stage and how long should it take?"
+},
+"CM-09": {
+"band": "later",
+"source": "",
+"question": "Which conduct issues and letters should managers use?"
+},
+"CM-10": {
+"band": "files",
+"source": "handbook",
+"question": "Which policy documents may staff read?"
+},
+"IN-01": {
+"band": "own",
+"source": "",
+"question": "Which systems should Payobook get information from?"
+},
+"IN-02": {
+"band": "usual",
+"source": "",
+"question": "When should each connection run?"
+},
+"IN-03": {
+"band": "later",
+"source": "",
+"question": "Where in each file or system do the records come from?"
+},
+"IN-04": {
+"band": "later",
+"source": "",
+"question": "How should we match and convert each incoming value?"
+},
+"IN-05": {
+"band": "later",
+"source": "",
+"question": "What happens when two sources provide the same pay value?"
+},
+"IN-06": {
+"band": "later",
+"source": "",
+"question": "Which columns should import and update sheets use?"
+},
+"IN-07": {
+"band": "usual",
+"source": "",
+"question": "May routine changes from the staff details sheet take effect straight away?"
+},
+"IN-08": {
+"band": "later",
+"source": "",
+"question": "Which reports should be ready to open?"
+},
+"IN-09": {
+"band": "later",
+"source": "",
+"question": "Who should receive each report, how often, and in what format?"
+},
+"IN-10": {
+"band": "usual",
+"source": "",
+"question": "When should a change in take-home pay be checked?"
+},
+"IN-11": {
+"band": "later",
+"source": "",
+"question": "Which staffing needs and skills should planning track?"
+},
+"IN-12": {
+"band": "later",
+"source": "",
+"question": "What should planners assume for pay, overtime, hiring and turnover?"
+},
+"IN-13": {
+"band": "later",
+"source": "",
+"question": "What limits should a plan check before approval?"
+},
+"IN-14": {
+"band": "later",
+"source": "",
+"question": "Which pay rises should planners model?"
+},
+"IN-15": {
+"band": "later",
+"source": "",
+"question": "Which accounting, payroll and bank layouts do you need to export?"
+},
+"NS-02": {
+"band": "usual",
+"source": "",
+"question": "How early should HR hear that a contract or work permit will expire?"
+},
+"NS-09": {
+"band": "later",
+"source": "",
+"question": "How does Finance collect receipts and track company card payments?"
+},
+"NS-10": {
+"band": "later",
+"source": "",
+"question": "How does Finance record costs paid by the company?"
+},
+"NS-11": {
+"band": "usual",
+"source": "",
+"question": "Should your careers page post openings, send interview surveys or read CVs?"
+},
+"NS-12": {
+"band": "files",
+"source": "pay",
+"question": "Which pay items come from a spreadsheet?"
+},
+"NS-16": {
+"band": "later",
+"source": "",
+"question": "Which public site should show jobs or courses, and in which languages?"
+},
+"NS-17": {
+"band": "later",
+"source": "",
+"question": "Which notices and pictures should visitors see, and may the site use analytics?"
+},
+"NS-18": {
+"band": "later",
+"source": "",
+"question": "Which learning features do you use on the public site?"
+},
+"NS-20": {
+"band": "later",
+"source": "",
+"question": "Which tax calculations, payment formats and reporting controls affect payroll and expenses?"
+},
+"NS-21": {
+"band": "later",
+"source": "",
+"question": "Which people should receive scheduled summary emails and which figures should they see?"
+},
+"NS-23": {
+"band": "usual",
+"source": "",
+"question": "How should your public job or course forms check that a visitor is a person?"
+},
+"NS-28": {
+"band": "later",
+"source": "",
+"question": "How should the jobs or courses site deliver large pictures and files?"
+},
+"NS-29": {
+"band": "later",
+"source": "",
+"question": "Who should set up payments for courses that people buy?"
+},
+"OP-01": {
+"band": "usual",
+"source": "",
+"question": "How long should a recruiter wait before chasing a job description or an open role?"
+},
+"OP-02": {
+"band": "usual",
+"source": "",
+"question": "May managers move applicants, share notes or continue without an interview result?"
+},
+"OP-03": {
+"band": "usual",
+"source": "",
+"question": "When do interview reminders, feedback chasers and urgent notices go out?"
+},
+"OP-04": {
+"band": "usual",
+"source": "",
+"question": "Which recruiting messages go to candidates, referrers, managers and agencies?"
+},
+"OP-05": {
+"band": "usual",
+"source": "",
+"question": "When should joiners be asked for documents and when should a contract be prepared?"
+},
+"OP-06": {
+"band": "usual",
+"source": "",
+"question": "How do you follow up unanswered questions from new starters?"
+},
+"OP-07": {
+"band": "usual",
+"source": "",
+"question": "When may an agency submit someone who applied before?"
+},
+"OP-08": {
+"band": "later",
+"source": "",
+"question": "When would your team pause hiring?"
+},
+"OP-09": {
+"band": "usual",
+"source": "",
+"question": "Should someone receive a completion email, and what happens after a failed course test?"
+},
+"OP-10": {
+"band": "usual",
+"source": "",
+"question": "What is the usual course deadline and when do managers hear about expiring certificates?"
+},
+"OP-11": {
+"band": "usual",
+"source": "",
+"question": "May someone claim more than their training allowance?"
+},
+"OP-12": {
+"band": "usual",
+"source": "",
+"question": "Should course pages be available only to staff?"
+},
+"OP-16": {
+"band": "usual",
+"source": "",
+"question": "Should bank files made from payment lists include accounts in another person’s name?"
+},
+"OP-17": {
+"band": "usual",
+"source": "",
+"question": "Which insurance contributions apply, on which pay base, and up to what ceiling?"
+},
+"OP-18": {
+"band": "later",
+"source": "",
+"question": "Which workers are exempt from each fund, and for how long?"
+},
+"OP-19": {
+"band": "usual",
+"source": "",
+"question": "What deductions and tax bands should this tax year use?"
+},
+"OP-20": {
+"band": "files",
+"source": "pay",
+"question": "How should a mapped pay amount be calculated from several source rows?"
+},
+"OP-21": {
+"band": "files",
+"source": "pay",
+"question": "Which trial payslips should be used to confirm a scheme?"
+},
+"OP-22": {
+"band": "later",
+"source": "",
+"question": "Which changes need a new contract, and which pay items appear on the contract?"
+},
+"OP-23": {
+"band": "later",
+"source": "",
+"question": "How should a workbook look when your payroll team opens it?"
+},
+"OP-24": {
+"band": "files",
+"source": "pay",
+"question": "What evidence will you use to check attendance, rosters, payroll, time off, claims and approvals?"
+}
+}
