@@ -86,7 +86,7 @@ def _evaluate_rows(draft, jobs, overrides):
         for job in jobs:
             if results and monotonic() >= deadline - .15:
                 break
-            expected = job['source']
+            expected = check.pasted_values(rules, job['month'], job['source'])
             inputs = {rules[k]['code']:v for k,v in expected.items() if rules[k]['column_type'] == 'input'}
             constants = {i['code']:i['monthly'][job['month']] for i in rules.values()
                          if job['month'] in i.get('monthly', {})}
@@ -111,7 +111,7 @@ def _evaluate_rows(draft, jobs, overrides):
                     failures.add(by_code[code])
                 finally:
                     _errors.reset(token)
-            outcome = check.compare(account, job['month'], job['row'], expected, values, failures,
+            outcome = check.compare(account, job['month'], job['row'], job['source'], values, failures,
                                     comparison, local, uses_signed_deductions, rounding)
             results.append(dict(job, **outcome))
 
@@ -144,6 +144,7 @@ class PayCause(models.Model):
     component = fields.Char(required=True)
     kind = fields.Char(required=True)
     members = fields.Json()
+    bulk_allowed = fields.Boolean()
     people = fields.Integer()
     months = fields.Json()
     typical = fields.Float()
@@ -225,17 +226,8 @@ class PayReplay(models.Model):
             rounding = draft.plan_id.company_id.currency_id.rounding
             for r in results:
                 old = carried.pop('%s/%s' % (month, r['employee']), {}).get('notes', {})
-                notes = {}
-                for k in r['roots']:
-                    ref = draft.account.get(k, {}).get('sources', {}).get(month, k)
-                    if ref in old:
-                        prior = old[ref]
-                        if check.same_difference(prior.get('difference'), check.difference(r, k),
-                                                 draft.account.get(k, {}), rounding):
-                            # Keep the original signed gap. Many small changes
-                            # must not move a note far from what was reviewed.
-                            notes[ref] = old.pop(ref)
-                dropped += len(old)
+                notes, changed = check.carry_notes(old, r, draft.account, rounding)
+                dropped += changed
                 settled = notes and len(notes) == len(r['roots']) and not r['errors'] and r['complete']
                 batch.append(dict(replay_id=run.id, employee_id=r['employee'], row=r['row'], month=month,
                     numbers=r, notes=notes, note='\n'.join(n['text'] for n in notes.values()),
@@ -373,7 +365,7 @@ class PayReplay(models.Model):
             words = ''
             if c.fix:
                 words = self.draft_id._words(dict(account[c.component], formula=c.fix['formula'], bands=None), account)
-            causes.append(dict(id=c.id, saved=list(groups.values()), remaining=remaining, replies=[q.answer for q in replies if c.kind == 'typed'
+            causes.append(dict(id=c.id, bulkAllowed=c.bulk_allowed, saved=list(groups.values()), remaining=remaining, replies=[q.answer for q in replies if c.kind == 'typed'
                                 and q.component == c.component and q.month in c.months],
                                column=names[c.component], reason=labels[c.kind], people=c.people,
                                fromMonth=(c.fix or {}).get('from_month'), untilMonth=(c.fix or {}).get('until_month'),
@@ -403,7 +395,7 @@ class PayReplay(models.Model):
         if action in ('exception', 'bulk', 'edit_note', 'remove_note'):
             bulk = action == 'bulk'
             group = action in ('edit_note', 'remove_note')
-            if ((bulk and cause.kind != 'typed') or
+            if ((bulk and not cause.bulk_allowed) or
                     (not bulk and not group and (type(line_id) is not int or line_id not in cause.members)) or
                     (action != 'remove_note' and (not isinstance(note, str) or not note.strip()
                                                   or len(note) > 500 or '\x00' in note))):

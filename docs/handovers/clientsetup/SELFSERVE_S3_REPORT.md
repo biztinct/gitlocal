@@ -472,3 +472,28 @@ The timed fitter case in the last report was `ReviewCases.test_third_batch_and_f
 - Python compilation, JavaScript syntax, XML, both translation files and whitespace checks passed.
 
 No database tests, upgrade, server asset build or browser walk ran. No commit, push or deployment.
+
+## Send-back 11
+
+### What changed
+
+- MF1. A completed build stores draft format 1. Older drafts need one rebuild. After that the format number and file revisions determine whether to rebuild. A typed input in the newest month uses each month's own value, even if older cells contain formulas.
+- MF2. Sums of days, hours, rates and counts keep their units. A half-day difference now needs review. Money totals and explicit pay roles stay in place.
+- SF1–SF4. A fix follows the newest rule into pasted months that use it. A blank or dash in a pasted result counts as zero. The three totals still need evidence. A strict majority of typed cells makes a mixed column a typed input for that month. Pasted differences can share a note for one column in one month only if every gap is at most two currency units. The server enforces that limit.
+- SF5–SF7. A small allowance covers half-cent ties. The limit remains one currency unit. Rate headings without a percent sign require values from zero through one. Updated how the listed English, Vietnamese and Indonesian headings are read.
+- SF8–SF9. A money note cannot cross zero or move by a whole currency unit. Smaller rounding units still apply. A resolved difference no longer asks for another review.
+
+Kept the checker's six-decimal rounding and repeated sign-off test. No screen text changed. The existing Vietnamese and Indonesian translations cover the reused controls.
+
+### Local checks
+
+Each listed fault has a plain regression test. The new cases failed before the fixes.
+
+- Reader — Ran 111 tests in 23.064s — OK
+- Fitter — Ran 34 tests in 88.934s — OK
+- Scheme — Ran 21 tests in 4.014s — OK
+- Replay — Ran 26 tests in 2.988s — OK
+- Pay review component checks passed in Node with simulated replies.
+- Python compilation, review XML, translation checks and whitespace checks passed.
+
+Added database tests for draft rebuilding and the shared-note limit. Database tests, upgrade and browser walk were not run. No commit, push or deployment.

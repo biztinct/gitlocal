@@ -673,6 +673,8 @@ class TestPayRead(HttpCase):
                 expression = '=B%d*0+Extra!$B$%d' % (i,i)
                 gross = 1234567+i
             tax_rule, tax = '=D%d*10%%' % i, gross/10
+            if case == 'pasted_small':
+                tax += 2 if i % 2 else -1
             if case == 'pasted_diff' and i == 4:
                 tax += 30
             if case in ('unsupported_tax','pasted_fit'):
@@ -947,6 +949,31 @@ class TestPayRead(HttpCase):
         self._draft(u,'build')
         return u
 
+    def test_draft_format_is_saved_on_build(self):
+        u = self._pay_book()
+        self.assertFalse(self._draft(u,'build')['stale'])
+        draft = self.plan.pay_draft_id
+        self.assertGreater(draft.format_version,0)
+        draft.format_version = 0
+        self.assertTrue(self._draft(u)['stale'])
+        self.assertFalse(self._draft(u,'build')['stale'])
+        self.assertFalse(self._draft(u)['stale'])
+
+    def test_bulk_note_only_for_small_pasted_differences_in_one_month(self):
+        self._pay_book('pasted_small',count=14,month='2026-09')
+        self._pay_book('pasted_diff',count=14,month='2026-10',existing=True)
+        u = self._pay_book(count=14,month='2026-12',existing=True)
+        self._draft(u,'build')
+        causes = {c['months'][0]:c for c in self._finish(u)['causes']}
+        small, large = causes['2026-09'], causes['2026-10']
+        self.assertTrue(small['bulkAllowed'])
+        self.assertFalse(large['bulkAllowed'])
+        with self.assertRaises(UserError):
+            self._piece(u,'bulk',cause=large['id'],note='One note')
+        run = self._piece(u,'bulk',cause=small['id'],note='Checked this month')
+        self.assertEqual(run['checklist']['exceptions'],14)
+        self.assertEqual(run['checklist']['left'],1)
+
     def test_pasted_month_matches_newest_rules(self):
         u = self._with_pasted_month()
         result = self._finish(u)
@@ -1094,7 +1121,7 @@ class TestPayRead(HttpCase):
         line = self._piece(u,'cause',cause=cause['id'])['details'][0]
         self._piece(u,'exception',cause=cause['id'],line=line['id'],note='Rounding')
         self._piece(u,'use_fix',cause=cause['id'])
-        self.assertEqual(self._finish(u)['dropped'],1)
+        self.assertEqual(self._finish(u)['dropped'],0)
 
     def test_months_settled_separately_and_exclusion_needs_reason(self):
         self._pay_book(month='2026-10')
