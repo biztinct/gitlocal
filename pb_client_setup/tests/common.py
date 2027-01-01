@@ -38,6 +38,18 @@ def plain_section(case):
     return case._plain_section
 
 
+def admin_only_setup(env):
+    # Model a new site inside the rolled-back test transaction. Do not run
+    # unrelated partner deactivation, leaver, or HR workflows on demo data.
+    others = env['pb.cs.plan']._apply_staff_logins()
+    if others:
+        others.flush_recordset(['active'])
+        env.cr.execute('UPDATE res_users SET active = false WHERE id IN %s', [tuple(others.ids)])
+        others.invalidate_recordset(['active'])
+        others.modified(['active'])
+    env['ir.config_parameter'].sudo().set_param('web.base.url.freeze', 'True')
+
+
 def confirm_application(case, owner, mode):
     from secrets import token_urlsafe
     from unittest.mock import Mock
@@ -76,6 +88,16 @@ def application_client(case, mode='all', owner=None):
         account.password = token_urlsafe(28)
         account.with_user(account)._update_last_login()
         account.invalidate_recordset(['login_date', 'log_ids'])
+    # Pack tests need their existing staff for the actual answers. Isolate
+    # just those fixtures from the site check, without changing any user.
+    if not hasattr(case, '_pack_staff'):
+        from unittest.mock import patch
+        read_staff = type(plan)._apply_staff_logins
+        case._pack_staff = plan._apply_staff_logins()
+        scoped = patch.object(type(plan), '_apply_staff_logins', lambda row: read_staff(row) - case._pack_staff)
+        scoped.start()
+        case.addCleanup(scoped.stop)
+    case.env['ir.config_parameter'].sudo().set_param('web.base.url.freeze', 'True')
     case.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '1')
     confirm_application(case, owner, mode)
     return owner.with_user(plan.main_contact_id.user_id).with_context(allowed_company_ids=case.company.ids)

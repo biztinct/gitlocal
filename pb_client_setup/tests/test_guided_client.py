@@ -2353,6 +2353,8 @@ class TestGuidedClient(HttpCase):
         """ % json.dumps(self.page_url), cookies={'session_id': cookie})
 
     def test_apply_post_csrf_scope_and_no_administrator_routes(self):
+        from .common import admin_only_setup
+        admin_only_setup(self.env)
         self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '1')
         if 'pb.leave.setup' not in self.env:
             self.skipTest('Leave set-up is optional.')
@@ -2376,9 +2378,13 @@ class TestGuidedClient(HttpCase):
         self.assertIn(self.plan.company_id.name, doc.text_content())
         csrf = doc.xpath('//input[@name="csrf_token"]/@value')[0]
         self.password = token_urlsafe(28)
-        data = dict(password=self.password, repeat=self.password)
-        self.assertEqual(self.url_open(path, data=data).status_code, 400)
-        welcome = self.url_open(path, data=dict(data, csrf_token=csrf))
+        submit = doc.xpath('string(//form/@action)')
+        self.assertEqual(submit, '/client-setup/confirm/submit')
+        confirmation = doc.xpath('string(//form/input[@name="confirmation"]/@value)')
+        self.assertEqual(confirmation, path.rsplit('/', 1)[-1])
+        data = dict(password=self.password, repeat=self.password, confirmation=confirmation)
+        self.assertEqual(self.url_open(submit, data=data).status_code, 400)
+        welcome = self.url_open(submit, data=dict(data, csrf_token=csrf))
         self.assertTrue(welcome.url.endswith('/client-setup'))
         self.assertIn('Change my password', welcome.text)
         self.assertNotIn(self.password, welcome.text)
@@ -2470,14 +2476,56 @@ class TestGuidedClient(HttpCase):
         self.assertIn('not available', response.json()['error'])
         self.assertTrue(self.url_open('/client-setup/change-password').url.endswith('/client-setup'))
 
+    def test_password_block_on_web_and_session_sign_in(self):
+        from .common import admin_only_setup, confirm_application
+        admin_only_setup(self.env)
+        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '1')
+        self._sign_in_reader(self.user, self.password)
+        self.authenticate(None, None)
+        admin = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example owner', login='site-owner@example.invalid', company_id=self.plan.company_id.id,
+            company_ids=[Command.set(self.plan.company_id.ids)],
+            group_ids=[Command.set([self.env.ref('base.group_user').id, self.env.ref('base.group_system').id])]))
+        confirm_application(self, self.plan.with_user(admin).with_context(allowed_company_ids=self.plan.company_id.ids), 'all')
+        login = html.fromstring(self.url_open('/web/login').content)
+        csrf = login.xpath('//input[@name="csrf_token"]/@value')[0]
+
+        def web(password):
+            return self.url_open('/web/login', data=dict(login=self.user.login, password=password, csrf_token=csrf))
+
+        def session(password):
+            return self.url_open('/web/session/authenticate', json=dict(jsonrpc='2.0', id=1, method='call',
+                params=dict(db=self.env.cr.dbname, login=self.user.login, password=password))).json()
+
+        # Keep the framework's independent IP limit out of this account test.
+        with patch.object(type(self.user), '_on_login_cooldown', return_value=False), \
+                patch.object(self.env.registry, '_login_failures', None, create=True):
+            for _ in range(4):
+                self.assertNotIn('15 minutes', web(token_urlsafe(28)).text)
+            self.assertIn('15 minutes', session(token_urlsafe(28))['error']['data']['message'])
+            # A test cursor may roll back nested commits on a failed JSON call.
+            self.assertIn('15 minutes', web(token_urlsafe(28)).text)
+            self.assertIn('15 minutes', web(self.password).text)
+            self.assertIn('15 minutes', session(self.password)['error']['data']['message'])
+        self.assertEqual(self.plan.apply_mode, 'all')
+        self.assertFalse(self.plan.sudo().apply_failures)
+
     def test_forced_password_page_reachable_for_client(self):
         self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '1')
         self.user.sudo().pb_must_change_password = True
         self._sign_in_reader(self.user, self.password)
         page = self.url_open('/client-setup')
         self.assertTrue(page.url.endswith('/biz_access/first-password'))
+        self.assertEqual(page.status_code, 200)
         form = html.fromstring(page.content)
+        self.assertEqual(len(form.xpath('//form/input[@name="csrf_token"]')), 1)
+        self.assertEqual(form.xpath('//input[@type="password"]/@name'), ['new1', 'new2'])
         new = token_urlsafe(28)
+        failed = self.url_open('/biz_access/first-password', data=dict(new1=new, new2=token_urlsafe(28),
+            csrf_token=form.xpath('//input[@name="csrf_token"]/@value')[0]))
+        self.assertTrue(self.user.sudo().pb_must_change_password)
+        self.assertIn('Check your passwords', failed.text)
+        form = html.fromstring(failed.content)
         self.url_open('/biz_access/first-password', data=dict(new1=new, new2=new,
             csrf_token=form.xpath('//input[@name="csrf_token"]/@value')[0]))
         self.assertFalse(self.user.sudo().pb_must_change_password)
@@ -2806,6 +2854,9 @@ class TestGuidedClient(HttpCase):
         return response.json()
 
     def test_route_cards_are_separate_and_keep_the_table_open(self):
+        from .common import admin_only_setup
+        admin_only_setup(self.env)
+        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '1')
         paths = [r for r in self.approval_table() if not r['fixed']]
         first, second = [r for r in paths if r['id'] != self.q.id][:2]
         answers = self.env['pb.cs.answer'].create([
@@ -2830,6 +2881,62 @@ class TestGuidedClient(HttpCase):
         self.assertFalse(answers[1]._current_requirement())
         self.assertEqual(route.current(self.plan.company_id), current)
         self.assertEqual(sources.search(domain).ids, before)
+
+    def test_apply_and_change_password_share_failures_even_when_refresh_fails(self):
+        from .common import admin_only_setup
+        admin_only_setup(self.env)
+        from ..controllers.answers import ClientAnswers
+        from .common import confirm_application
+        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '1')
+        paths = [r for r in self.approval_table() if not r['fixed'] and r['id'] != self.q.id]
+        admin = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example administrator', login='apply-check@example.invalid', company_id=self.plan.company_id.id,
+            company_ids=[Command.set(self.plan.company_id.ids)],
+            group_ids=[Command.set([self.env.ref('base.group_user').id, self.env.ref('base.group_system').id])]))
+        owner = self.plan.with_user(admin).with_context(allowed_company_ids=self.plan.company_id.ids)
+        confirm_application(self, owner, 'all')
+        answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=paths[0]['id'],
+            state='answered', revision=1, answered_by=self.user.id, value=dict(mode='steps', steps=[dict(who='manager')])))
+        self.open_question()
+        plan = self.plan.sudo()
+        original = plan._password_mark(self.user)
+        route = answer.question_id._pack()
+        before = route.current(plan.company_id)
+        apply = '/client-setup/answers/apply'
+        data = dict(csrf_token=self.csrf, answer=answer.id, revision=1, ticks='[]',
+                    question=self.q.id, token='expired', password=token_urlsafe(28))
+        with patch.object(type(plan), '_verify_apply_password', side_effect=AssertionError) as verify:
+            for bad in [dict(question='invalid'), dict(question='invalid', password=self.password),
+                        dict(question=-1), dict(answer='bad'), dict(revision='bad'), dict(ticks='[1]'),
+                        dict(ticks='{}'), dict(ticks='['), dict(token='x' * 257), dict(unexpected=1)]:
+                self.assertEqual(self.url_open(apply, data=dict(data, **bad)).status_code, 400)
+            verify.assert_not_called()
+        self.assertFalse(plan.apply_failures)
+        with patch.object(ClientAnswers, '_updated_answers', side_effect=RuntimeError) as refresh:
+            reply = self.url_open(apply, data=data)
+            self.assertEqual(reply.status_code, 409)
+            self.assertIn('Check your password', reply.json()['error'])
+            refresh.assert_called_once()
+        plan.invalidate_recordset()
+        self.assertEqual(len(plan.apply_failures), 1)
+        change = '/client-setup/change-password'
+        for attempt in range(2, 6):
+            new = token_urlsafe(28)
+            reply = self.url_open(change, data=dict(csrf_token=self.csrf, old_password=token_urlsafe(28),
+                                                   password=new, repeat=new))
+            self.assertIn('Check your passwords', reply.text)
+            plan.invalidate_recordset()
+            self.assertEqual(plan._password_mark(self.user), original)
+            if attempt < 5:
+                self.assertEqual(len(plan.apply_failures), attempt)
+                self.assertEqual(plan.apply_mode, 'all')
+        self.assertEqual(plan.apply_mode, 'team')
+        self.assertEqual(plan.apply_reset_reason, 'attempts')
+        self.assertFalse(plan.apply_password_mark)
+        denied = self.url_open(apply, data=dict(data, password=self.password))
+        self.assertIn('Five incorrect', denied.json()['error'])
+        self.assertEqual(route.current(plan.company_id), before)
+        self.assertFalse(answer._current_requirement())
 
     def test_route_table_scope_leave_link_and_progress(self):
         routes = self.approval_table()

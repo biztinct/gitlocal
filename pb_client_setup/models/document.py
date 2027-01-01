@@ -263,7 +263,7 @@ class Document(models.Model):
         language = self.with_context(lang=person.user_id.lang).env
         title = language._('Questions for you') if questions else language._('Please check the requirements document')
         destination = '/client-setup/answers?question=%s' % question_id if question_id else '/client-setup/requirements?view=document'
-        link = self.company_id.get_base_url().rstrip('/') + destination
+        link = self._site_url() + destination
         label = language._('Open the question') if question_id else language._('Requirements document')
         body = Markup('<p>%s</p><p><a href="%s">%s</a></p>') % (title, link, label)
         self.env['mail.mail'].create({'email_to': person.user_id.login, 'subject': title,

@@ -172,7 +172,7 @@ class Ongoing(models.Model):
             if not user.email:
                 raise UserError(self.env._('Add a work email before sending a reminder.'))
             lang = self.with_context(lang=user.lang).env
-            link = self.company_id.get_base_url().rstrip('/') + ('/client-setup' if user.share else '/client-setup/answers')
+            link = self._site_url() + ('/client-setup' if user.share else '/client-setup/answers')
             body = Markup('<p>%s</p><a href="%s">%s</a>') % (
                 lang._('Please check your questions for %(company)s.', company=self.company_id.name),
                 link, lang._('Open my questions'))

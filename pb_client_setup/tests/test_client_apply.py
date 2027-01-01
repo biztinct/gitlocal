@@ -1,7 +1,7 @@
 """Main-contact boundary and real company leave changes, including rollback."""
 import logging
 from datetime import timedelta
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 from secrets import token_urlsafe
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -56,6 +56,8 @@ class TestClientApply(TransactionCase):
         cls.answer = cls.admin.env['pb.cs.answer'].create(dict(
             plan_id=cls.plan.id, question_id=cls.q.id, state='answered', revision=1, answered_by=other.id))
 
+        from .common import admin_only_setup
+        admin_only_setup(cls.env)
         cls.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '1')
 
     def choose(self, mode, owner=None):
@@ -143,6 +145,341 @@ class TestClientApply(TransactionCase):
         self.assertFalse(user._has_group('base.group_system'))
         return self.staff.env
 
+    def make_staff(self, company=None, active=True):
+        company = company or self.company
+        return self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example staff', login=token_urlsafe(12) + '@example.invalid', active=active,
+            company_id=company.id, company_ids=[Command.set(company.ids)],
+            group_ids=[Command.set(self.env.ref('base.group_user').ids)]))
+
+    def test_site_counts_all_companies_and_only_active_staff(self):
+        archived = self.make_staff(active=False)
+        portal = self.fresh_user('base.group_portal')
+        self.assertTrue(portal.share and self.grantor.active)
+        self.assertEqual(self.plan._client_apply_site_ok(), (True, ''))
+        self.assertEqual(self.choose('all')['apply_mode'], 'all')
+        other = self.make_staff(self.env.company)
+        self.assertNotEqual(other.company_id, self.company)
+        self.assertEqual(self.plan._client_apply_site_ok(), (False, 'staff'))
+        page = self.owner.read_plan()
+        self.assertEqual(page['apply_staff'], other.ids)
+        self.assertIn('1 other staff login.', page['apply_block'])
+        self.assertIn('staff login', page['apply_notice'])
+        self.assertEqual(self.plan.apply_mode, 'team')
+        self.assertFalse(self.plan.apply_account_id or self.plan.apply_contact_id or self.plan.apply_identity
+                         or self.plan.apply_password_mark or self.plan.apply_confirmed_at or self.plan.apply_login_epoch)
+        history = self.env['pb.settings.source'].sudo().search([
+            ('company_id', '=', self.company.id), ('step_ref', '=', 'client_setup/apply_mode')], order='id desc')
+        self.assertEqual(len(history), 2)
+        self.assertEqual(history[0].answered_on, fields.Date.today())
+        self.assertIn(page['apply_notice'], history[0].sentence)
+        with self.refused(UserError, '1 other staff login'):
+            self.request_link()
+        archived.active = True
+        self.assertIn('2 other staff logins', self.owner.read_plan()['apply_block'])
+        (other | archived).write({'active': False})
+        self.assertEqual(self.plan.apply_mode, 'team')
+        self.assertFalse(self.owner.read_plan()['apply_block'])
+
+    def assert_ended_for_staff(self):
+        self.assertEqual(self.plan.apply_mode, 'team')
+        self.assertEqual(self.plan.apply_reset_reason, 'staff')
+        self.assertFalse(self.plan.apply_mode_user_id or self.plan.apply_contact_id or self.plan.apply_account_id
+                         or self.plan.apply_password_mark or self.plan.apply_identity or self.plan.apply_login_epoch
+                         or self.plan.apply_link_hash or self.plan.apply_pending_mode or self.plan.apply_confirmed_at)
+
+    def check_inherited_admin_removed(self, *, delete):
+        system = self.env.ref('base.group_system')
+        group = self.env['res.groups'].create(dict(
+            name='Example administrators', implied_ids=[Command.link(system.id)]))
+        staff = self.make_staff()
+        staff.write({'group_ids': [Command.link(group.id)]})
+        self.assertNotIn(system, staff.group_ids)
+        self.assertIn(system, staff.all_group_ids)
+        self.account_offer()
+        if delete:
+            group.unlink()
+        else:
+            system.write({'implied_by_ids': [Command.unlink(group.id)]})
+        self.assertEqual(self.plan._apply_staff_logins(), staff)
+        self.assert_ended_for_staff()
+        staff.active = False
+        self.assertEqual(self.plan._client_apply_site_ok(), (True, ''))
+        self.assert_ended_for_staff()
+        with self.refused(UserError, 'The Payobook team will check'):
+            self.press_offer()
+        self.assertEqual(self.choose('all')['apply_mode'], 'all')
+
+    def test_remove_inherited_admin_then_archive_cannot_restore_permission(self):
+        self.check_inherited_admin_removed(delete=False)
+
+    def test_delete_admin_group_then_archive_cannot_restore_permission(self):
+        self.check_inherited_admin_removed(delete=True)
+
+    def test_group_creation_without_direct_members_rechecks_site(self):
+        self.choose('all')
+        with patch.object(type(self.plan), '_end_ineligible_applications'):
+            self.make_staff()
+        group = self.env['res.groups'].create(dict(
+            name='Example indirect group', implied_by_ids=[Command.link(self.env.ref('base.group_user').id)]))
+        self.assertFalse(group.user_ids)
+        self.assert_ended_for_staff()
+
+    def test_registry_hook_ends_missed_changes_before_ready(self):
+        for pending in (False, True):
+            with self.subTest(pending=pending), closing(self.env.cr.savepoint()):
+                if pending:
+                    token = self.request_link()['apply_link'].rsplit('/', 1)[-1]
+                else:
+                    self.account_offer()
+                plans = self.env['pb.cs.plan']
+                with patch.object(self.env.registry, 'ready', False):
+                    plans._register_hook()
+                self.assertTrue(self.plan.apply_pending_mode if pending else self.plan.apply_confirmed_at)
+                with patch.object(type(plans), '_end_ineligible_applications'):
+                    staff = self.make_staff()
+                self.assertTrue(self.plan.apply_pending_mode if pending else self.plan.apply_confirmed_at)
+                with patch.object(self.env.registry, 'ready', False):
+                    plans._register_hook()
+                self.assert_ended_for_staff()
+                staff.active = False
+                self.assertEqual(self.plan._client_apply_site_ok(), (True, ''))
+                self.assert_ended_for_staff()
+                if pending:
+                    self.assertFalse(self.submit_link(token))
+                else:
+                    with self.refused(UserError, 'The Payobook team will check'):
+                        self.press_offer()
+            self.env.registry.clear_cache('default', 'groups', 'stable')
+
+    def test_registry_hook_off_only_reads_cached_switch(self):
+        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '0')
+        plans = self.env['pb.cs.plan']
+        self.assertFalse(plans._client_apply_on())
+        with patch.object(self.env.registry, 'ready', False), \
+                patch.object(type(plans), '_end_ineligible_applications', side_effect=AssertionError):
+            before = self.env.cr.sql_log_count
+            plans._register_hook()
+            self.assertEqual(self.env.cr.sql_log_count, before)
+
+    def test_portal_editor_membership_ends_permission_for_each_write_right(self):
+        portal = self.fresh_user('base.group_portal')
+        for model in ('ir.ui.view', 'ir.asset', 'mail.template', 'ir.actions.server'):
+            with self.subTest(model=model), closing(self.env.cr.savepoint()):
+                editor = self.env['res.groups'].create(dict(name='Example editor'))
+                role = self.env['res.groups'].create(dict(
+                    name='Example role', implied_ids=[Command.link(editor.id)]))
+                self.env['ir.model.access'].create(dict(
+                    name='Example edit', group_id=editor.id, model_id=self.env['ir.model']._get(model).id,
+                    perm_read=True, perm_write=True))
+                self.choose('all')
+                role.write({'user_ids': [Command.link(portal.id)]})
+                self.assertTrue(portal.share)
+                self.assertEqual(self.plan._apply_staff_logins(), portal)
+                self.assert_ended_for_staff()
+                with self.refused(UserError, '1 other staff login'):
+                    self.request_link()
+                role.write({'user_ids': [Command.unlink(portal.id)]})
+                self.assertEqual(self.plan._client_apply_site_ok(), (True, ''))
+                self.assert_ended_for_staff()
+            self.env.registry.clear_cache('default', 'groups', 'stable')
+
+    def test_portal_editor_access_added_after_membership(self):
+        portal = self.fresh_user('base.group_portal')
+        group = self.env['res.groups'].create(dict(name='Example editors', user_ids=[Command.link(portal.id)]))
+        rules = self.env['ir.model.access']
+        values = dict(name='Example rule', group_id=group.id, model_id=self.env['ir.model']._get('ir.asset').id,
+                      perm_read=True)
+        read_only = rules.create(values)
+        rules.create(dict(values, active=False, perm_write=True))
+        self.choose('all')
+        read_only.perm_write = True
+        self.assert_ended_for_staff()
+        read_only.active = False
+        self.choose('all')
+        rules.create(dict(values, perm_write=True))
+        self.assert_ended_for_staff()
+        portal.active = False
+        self.assertEqual(self.plan._client_apply_site_ok(), (True, ''))
+        self.assert_ended_for_staff()
+
+    def test_portal_editor_fallback_groups(self):
+        portal = self.fresh_user('base.group_portal')
+        for key in ('website.group_website_designer', 'website.group_website_restricted_editor',
+                    'mail.group_mail_template_editor'):
+            group = self.env.ref(key, raise_if_not_found=False)
+            if group:
+                with self.subTest(key=key):
+                    self.choose('all')
+                    portal.write({'group_ids': [Command.link(group.id)]})
+                    self.assertTrue(portal.share)
+                    self.assertEqual(self.plan._apply_staff_logins(), portal)
+                    self.assert_ended_for_staff()
+                    portal.write({'group_ids': [Command.unlink(group.id)]})
+                    self.assert_ended_for_staff()
+
+    def test_pack_helper_keeps_existing_staff_available(self):
+        from .common import application_client
+        staff = self.make_staff()
+        before = staff.read(['active', 'group_ids', 'company_ids', 'write_date'])
+        application_client(self, owner=self.owner)
+        self.assertEqual(staff.read(['active', 'group_ids', 'company_ids', 'write_date']), before)
+        self.assertTrue(staff.active)
+        self.assertEqual(self.plan.apply_mode, 'all')
+        self.make_staff()
+        self.assert_ended_for_staff()
+
+    def test_site_changes_cancel_pending_and_confirmed_grants(self):
+        portal = self.fresh_user('base.group_portal')
+        staff = self.make_staff(active=False)
+        for change in ('convert', 'activate', 'demote', 'group', 'unfreeze', 'remove_freeze'):
+            for pending in (False, True):
+                with self.subTest(change=change, pending=pending), closing(self.env.cr.savepoint()):
+                    if pending:
+                        token = self.request_link()['apply_link'].rsplit('/', 1)[-1]
+                    else:
+                        self.choose('all')
+                    if change in ('convert', 'demote'):
+                        account = portal if change == 'convert' else self.grantor
+                        account.write({'group_ids': [Command.set(self.env.ref('base.group_user').ids)]})
+                    elif change == 'group':
+                        self.env.ref('base.group_system').write({'user_ids': [Command.unlink(self.grantor.id)]})
+                    elif change == 'activate':
+                        staff.active = True
+                    else:
+                        self.env['ir.config_parameter'].sudo().set_param(
+                            'web.base.url.freeze', False if change == 'remove_freeze' else '0')
+                    self.assertEqual(self.plan.apply_mode, 'team')
+                    self.assertFalse(self.plan.apply_link_hash or self.plan.apply_pending_mode or self.plan.apply_identity
+                                     or self.plan.apply_account_id or self.plan.apply_password_mark or self.plan.apply_link_deadline)
+                    self.assertEqual(self.plan.apply_reset_reason,
+                                     'address' if change in ('unfreeze', 'remove_freeze') else 'staff')
+                    if pending:
+                        self.assertFalse(self.submit_link(token))
+                # Group lookups also have a registry cache outside the savepoint.
+                self.env.registry.clear_cache('default', 'groups', 'stable')
+
+    def test_staff_added_while_link_pending_cannot_confirm_even_if_hook_missed(self):
+        token = self.request_link()['apply_link'].rsplit('/', 1)[-1]
+        original = self.plan._password_mark(self.user)
+        with patch.object(type(self.plan), '_end_ineligible_applications'):
+            self.make_staff()
+        self.assertTrue(self.plan.apply_link_hash)
+        login = Mock()
+        self.assertFalse(self.submit_link(token, login=login))
+        login.assert_not_called()
+        self.assertEqual(self.plan._password_mark(self.user), original)
+        self.assertEqual(self.plan.apply_mode, 'team')
+        self.assertFalse(self.plan.apply_confirmed_at or self.plan.apply_password_mark)
+
+    def test_site_check_precedes_password_even_if_user_hook_missed(self):
+        self.account_offer()
+        with patch.object(type(self.plan), '_end_ineligible_applications'):
+            self.make_staff()
+        self.assertEqual(self.plan.apply_mode, 'all')
+        with patch.object(type(self.plan), '_verify_apply_password', side_effect=AssertionError) as verify:
+            for password in (self.password, token_urlsafe(28)):
+                with self.refused(UserError, 'Your answers are saved. The team will check them and apply them.'):
+                    self.client._client_apply(self.answer.id, self.offer['revision'], self.codes,
+                                               self.offer['token'], password=password)
+            verify.assert_not_called()
+        self.assertFalse(self.plan.apply_failures or self.answer._current_requirement())
+
+    def test_only_admin_can_keep_the_displayed_address(self):
+        params = self.env['ir.config_parameter'].sudo()
+        params.set_param('web.base.url.freeze', False)
+        page = self.owner.read_plan()
+        address = page['apply_address']
+        self.assertFalse(page['apply_frozen'])
+        self.assertIn('Keep this address', page['apply_block'])
+        with self.refused(UserError, 'Keep this address'):
+            self.request_link()
+        for actor in (self.client, self.staff):
+            with self.refused(AccessError, 'Only an administrator'):
+                actor.change_plan('keep_address', address)
+        with self.refused(UserError, 'address changed'):
+            self.owner.change_plan('keep_address', address + '/other')
+        self.assertFalse(params.get_param('web.base.url.freeze'))
+        page = self.owner.change_plan('keep_address', address)
+        self.assertTrue(page['apply_frozen'])
+        self.assertFalse(page['apply_block'])
+        self.assertEqual(params.get_param('web.base.url.freeze'), 'True')
+        history = self.env['pb.settings.source'].sudo().search([
+            ('company_id', '=', self.company.id), ('step_ref', '=', 'client_setup/apply_mode')])
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history.author_id, self.grantor)
+        self.assertEqual(history.answered_on, fields.Date.today())
+        self.assertIn(address, history.sentence)
+        self.assertEqual(self.choose('all')['apply_mode'], 'all')
+
+    def test_disabled_switch_survives_access_cache_clears_but_not_parameter_edits(self):
+        params = self.env['ir.config_parameter'].sudo()
+        key = 'pb_client_setup.client_apply'
+        params.set_param(key, False)
+        self.assertFalse(self.plan._client_apply_on())
+        before = self.env.cr.sql_log_count
+        for _ in range(3):
+            self.env.registry.clear_cache('stable')
+            self.assertFalse(self.plan._client_apply_on())
+        self.assertEqual(self.env.cr.sql_log_count, before)
+        params.set_param(key, '1')
+        self.assertTrue(self.plan._client_apply_on())
+        params.set_param(key, '0')
+        self.assertFalse(self.plan._client_apply_on())
+        params.set_param(key, '1')
+        self.assertTrue(self.plan._client_apply_on())
+        with closing(self.env.cr.savepoint()):
+            params.set_param(key, '0')
+            self.assertFalse(self.plan._client_apply_on())
+        self.env.registry.clear_cache('stable')
+        self.assertTrue(self.plan._client_apply_on())
+
+    def test_disabled_switch_skips_group_and_access_rule_rechecks(self):
+        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '0')
+        with patch.object(type(self.plan), '_end_ineligible_applications', side_effect=AssertionError):
+            group = self.env['res.groups'].create(dict(name='Example group'))
+            group.write({'implied_by_ids': [Command.link(self.env.ref('base.group_user').id)]})
+            rule = self.env['ir.model.access'].create(dict(
+                name='Example access', group_id=group.id, model_id=self.env['ir.model']._get('ir.asset').id,
+                perm_read=True, perm_write=True))
+            rule.perm_write = False
+            rule.unlink()
+            group.unlink()
+
+    def test_user_creation_cost_with_switch_off_matches_parent(self):
+        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', False)
+        users = self.env['res.users'].with_context(no_reset_password=True)
+        def cost(create):
+            values = dict(name='Example', login=token_urlsafe(12) + '@example.invalid',
+                          company_id=self.company.id, company_ids=[Command.set(self.company.ids)],
+                          group_ids=[Command.set(self.env.ref('base.group_user').ids)])
+            self.env.flush_all()
+            before = self.env.cr.sql_log_count
+            create([values])
+            self.env.flush_all()
+            return self.env.cr.sql_log_count - before
+        # Creating a user clears the framework's stable cache, so unrelated settings
+        # (the product name, for one) are read again on some runs and not on others:
+        # a plain query count differs by run order (measured 2 Jan 2027: +3 reads of
+        # biz_debrand.* and none of ours). Count only the reads of our own switch.
+        own = []
+        execute = type(self.env.cr).execute
+
+        def watch(cr, query, params=None, log_exceptions=True):
+            if 'ir_config_parameter' in str(query) and 'pb_client_setup.client_apply' in str(params):
+                own.append(str(query))
+            return execute(cr, query, params, log_exceptions)
+
+        with patch.object(type(self.plan), '_client_apply_site_ok', side_effect=AssertionError):
+            def guarded(values):
+                return access.Users.create(users, values)
+            cost(guarded)
+            baseline = cost(super(access.Users, users).create)
+            with patch.object(type(self.env.cr), 'execute', watch):
+                total = cost(guarded)
+            self.assertEqual(own, [], 'OFF must not read the switch again once it is known for the transaction')
+            self.assertLessEqual(abs(total - baseline), 6)
+
     def test_upgrade_does_not_read_unready_tables(self):
         with patch.object(self.env.registry, 'ready', False), \
                 patch.object(type(self.env['ir.config_parameter']), 'get_param', side_effect=AssertionError):
@@ -212,6 +549,71 @@ class TestClientApply(TransactionCase):
         count(partner.write)
         baseline = count(super(access.Partner, partner).write)
         self.assertEqual(count(partner.write), baseline)
+
+    def test_disable_cancels_grants_and_pending_links_permanently(self):
+        params = self.env['ir.config_parameter'].sudo()
+        key = 'pb_client_setup.client_apply'
+        history = self.env['pb.settings.source'].sudo()
+        domain = [('company_id', '=', self.company.id), ('step_ref', '=', 'client_setup/apply_mode')]
+        for action in ('delete', 'value', 'rename'):
+            for pending in (False, True):
+                with self.subTest(action=action, pending=pending), closing(self.env.cr.savepoint()):
+                    if pending:
+                        token = self.request_link()['apply_link'].rsplit('/', 1)[-1]
+                    else:
+                        self.account_offer()
+                    original = self.plan._password_mark(self.user)
+                    before = history.search_count(domain)
+                    param = params.search([('key', '=', key)])
+                    if action == 'rename':
+                        param.write({'key': key + '.disabled'})
+                    else:
+                        params.set_param(key, False if action == 'delete' else '0')
+                    self.assertFalse(self.plan._client_apply_on())
+                    self.assertFalse(self.plan.apply_link_hash or self.plan.apply_pending_mode or self.plan.apply_link_deadline)
+                    self.assertFalse(self.plan.apply_password_mark or self.plan.apply_account_id or self.plan.apply_identity
+                                     or self.plan.apply_mode_user_id or self.plan.apply_contact_id or self.plan.apply_confirmed_at)
+                    self.assertEqual(history.search_count(domain), before + 1)
+                    self.assertIn('site switch was turned off', history.search(domain, order='id desc', limit=1).sentence)
+                    params.set_param(key, '1')
+                    self.assertEqual(self.plan.apply_mode, 'team')
+                    self.assertEqual(self.owner.read_plan()['apply_mode'], 'team')
+                    if pending:
+                        self.assertFalse(self.submit_link(token))
+                    else:
+                        with self.refused(UserError, 'team will check'):
+                            self.press_offer()
+                    self.assertEqual(self.plan._password_mark(self.user), original)
+                    self.assertEqual(history.search_count(domain), before + 1)
+
+    def test_switch_off_finishes_mode_after_commit_and_never_resets_a_new_grant(self):
+        self.account_offer()
+        params = self.env['ir.config_parameter'].sudo()
+        key = 'pb_client_setup.client_apply'
+        callbacks = []
+        add = type(self.env.cr.postcommit).add
+
+        def collect(queue, callback):
+            if queue is self.env.cr.postcommit and getattr(callback, '__name__', '') == 'finish_modes':
+                callbacks.append(callback)
+                return callback
+            return add(queue, callback)
+
+        with patch.object(type(self.env.cr.postcommit), 'add', collect):
+            params.set_param(key, '0')
+        self.assertEqual(len(callbacks), 1)
+        self.assertFalse(self.plan.apply_contact_id or self.plan.apply_identity or self.plan.apply_password_mark)
+        # Run the real callback against the test transaction without committing it.
+        with patch.object(self.env.registry, 'cursor', return_value=nullcontext(self.env.cr)):
+            callbacks[0]()
+        self.assertEqual(self.plan.apply_mode, 'team')
+        params.set_param(key, '1')
+        self.choose('all')
+        before = self.snapshot()
+        with patch.object(self.env.registry, 'cursor', return_value=nullcontext(self.env.cr)):
+            callbacks[0]()
+        self.assertEqual(self.snapshot(), before)
+        self.assertTrue(self.plan._password_matches())
 
     def request_link(self):
         return self.owner.change_plan('apply_mode', key=self.owner.read_plan()['apply_target'], value='all')
@@ -289,6 +691,78 @@ class TestClientApply(TransactionCase):
         self.assertIn(page['apply_link'], message.get_content())
         for model, field in [('mail.message', 'body'), ('mail.mail', 'body_html')]:
             self.assertFalse(self.env[model].sudo().search_count([(field, 'like', page['apply_link'])]))
+
+    def test_confirmation_uses_only_the_system_host(self):
+        params = self.env['ir.config_parameter'].sudo()
+        params.set_param('web.base.url', 'https://setup.example.invalid:8443/')
+        domain = 'https://designer.example.invalid'
+        if 'website' in self.env:
+            site = self.company.website_id or self.env['website'].sudo().create({
+                'name': 'Example website', 'company_id': self.company.id})
+            site.domain = domain
+            self.assertEqual(self.plan.get_base_url(), domain)
+            website = nullcontext()
+        else:
+            website = patch.object(type(self.plan), 'get_base_url', return_value=domain)
+        with website, patch.object(type(self.plan), '_mail_confirmation') as mail:
+            page = self.request_link()
+        self.assertTrue(page['apply_link'].startswith('https://setup.example.invalid:8443/client-setup/confirm/'))
+        self.assertEqual(page['apply_host'], 'setup.example.invalid:8443')
+        mail.assert_called_once_with(page['apply_link'])
+        self.assertNotIn('apply_host', self.owner.read_plan())
+        self.assertNotIn('designer.example.invalid', page['apply_link'])
+
+    def test_off_invitation_and_document_links_use_site_address(self):
+        params = self.env['ir.config_parameter'].sudo()
+        params.set_param('pb_client_setup.client_apply', False)
+        base = 'https://setup.example.invalid'
+        params.set_param('web.base.url', base + '/')
+        contact = self.env['pb.cs.contact'].create(dict(name='New reader', email='reader@example.invalid',
+                                                        plan_id=self.plan.id))
+        with patch.object(type(self.user.partner_id), 'get_base_url', return_value='https://designer.example.invalid'), \
+                patch.object(type(self.company), 'get_base_url', return_value='https://designer.example.invalid'):
+            link = contact._make_sign_in('/client-setup')
+            self.assertTrue(link.startswith(base + '/web/signup?'))
+            self.assertIn('token=', link)
+            self.assertIn('redirect=', link)
+            self.plan._send_document(False)
+            mail = self.env['mail.mail'].sudo().search([('email_to', '=', self.user.login)], order='id desc', limit=1)
+            self.assertIn(base + '/client-setup/requirements?view=document', mail.body_html)
+            self.assertNotIn('designer.example.invalid', mail.body_html)
+
+    def test_change_while_off_warns_even_without_tracking(self):
+        params = self.env['ir.config_parameter'].sudo()
+        params.set_param('pb_client_setup.client_apply', False)
+        user = self.user.with_env(self.owner.env).sudo()
+        user.with_context(tracking_disable=True).login = 'updated-login@example.invalid'
+        self.assertFalse(self.contact.apply_sign_in_changed)
+        params.set_param('pb_client_setup.client_apply', '1')
+        self.assertIn('cannot tell', self.owner.read_plan()['apply_checks'][-1])
+        params.set_param('pb_client_setup.client_apply', False)
+        user.partner_id.with_context(tracking_disable=True).email = 'updated-email@example.invalid'
+        self.env.cr.flush()
+        params.set_param('pb_client_setup.client_apply', '1')
+        checks = self.owner.read_plan()['apply_checks']
+        self.assertIn(self.contact.email, checks[0])
+        self.assertIn('cannot tell', checks[-1])
+
+    def test_recorded_email_change_shows_the_date(self):
+        partner = self.user.partner_id
+        if not getattr(partner._fields['email'], 'tracking', False):
+            self.skipTest('Email tracking is optional.')
+        message = self.env['mail.message'].sudo().create(dict(
+            model=partner._name, res_id=partner.id, message_type='notification'))
+        self.env['mail.tracking.value'].sudo().create(dict(
+            mail_message_id=message.id, field_id=self.env['ir.model.fields']._get(partner._name, 'email').id,
+            old_value_char='previous@example.invalid', new_value_char=partner.email))
+        self.assertIn('sign-in changed on', self.owner.read_plan()['apply_checks'][-1])
+
+    def test_invalid_site_address_cannot_issue_a_link(self):
+        self.env['ir.config_parameter'].sudo().set_param('web.base.url', 'https://invalid.example:bad')
+        with patch.object(type(self.plan), '_mail_confirmation') as mail, self.refused(UserError, 'site address'):
+            self.request_link()
+        mail.assert_not_called()
+        self.assertFalse(self.plan.apply_pending_mode or self.plan.apply_link_hash)
 
     def test_confirmation_respects_site_password_policy(self):
         if not hasattr(self.user, '_check_password_policy'):
@@ -416,14 +890,40 @@ class TestClientApply(TransactionCase):
         with self.refused(UserError, 'Five incorrect'):
             self.press_offer()
 
+    def test_ten_failures_in_a_rolling_day_end_permission(self):
+        self.account_offer()
+        start = fields.Datetime.now()
+        before = self.plan._password_mark(self.user)
+        with patch.object(fields.Datetime, 'now', return_value=start):
+            self.wrong_press(token_urlsafe(28), 'Check your password')
+        for attempt in range(1, 11):
+            now = start + timedelta(hours=24, minutes=16 * (attempt - 1))
+            with patch.object(fields.Datetime, 'now', return_value=now):
+                message = 'Check your password' if attempt < 9 else 'One more incorrect' if attempt == 9 else 'Ten incorrect'
+                self.wrong_press(token_urlsafe(28), message)
+            self.assertEqual(self.plan._password_mark(self.user), before)
+            if attempt < 10:
+                self.assertEqual(len(self.plan.apply_failures), attempt)
+                self.assertEqual(self.plan.apply_mode, 'all')
+        self.assertEqual(self.plan.apply_mode, 'team')
+        self.assertEqual(self.plan.apply_reset_reason, 'daily')
+        self.assertIn('Ten incorrect', self.owner.read_plan()['apply_notice'])
+        self.assertIn('Ten incorrect', self.card()['status'])
+        with self.refused(UserError, 'Ten incorrect'):
+            self.press_offer()
+
     def test_interactive_rehash_preserves_only_a_matching_grant(self):
         self.account_offer()
         user = self.client.env.user
         old = self.plan.apply_password_mark
         context = user._crypt_context()
         replacement = context.hash(self.password)
-        with patch.object(context, 'verify_and_update', return_value=(True, replacement)):
+        # The test harness returns a fresh checker on every call and
+        # suppresses replacements. Bind the actual checker used by login.
+        with patch.object(type(user), '_crypt_context', return_value=context), \
+                patch.object(context, 'verify_and_update', return_value=(True, replacement)) as verify:
             user._check_credentials(dict(type='password', password=self.password), {'interactive': True})
+            verify.assert_called_once()
         self.assertNotEqual(old, self.plan.apply_password_mark)
         self.assertTrue(self.plan._password_matches())
         self.assertEqual(self.plan.apply_mode, 'all')
@@ -453,6 +953,9 @@ class TestClientApply(TransactionCase):
             with self.assertRaises(AccessError):
                 action()
             self.assertFalse(user._has_group(access.CLIENT_GROUP))
+            self.assertNotIn(group, user.group_ids)
+            self.assertNotIn(user, group.user_ids)
+            self.assertTrue(user.share)
             self.assertEqual(self.sign_in_state(self.user), before)
 
     def test_newly_protected_group_write_rolls_back_and_token_marker_cannot_be_forged(self):
@@ -508,6 +1011,135 @@ class TestClientApply(TransactionCase):
         with self.assertLogs(access._logger, level='WARNING'):
             self.assertFalse(service.with_context(cron_id=1)._link(employee.with_env(service.env).with_context(cron_id=1)))
         self.assertEqual(self.sign_in_state(user), before)
+
+    def test_refused_support_login_keeps_the_refusal_record(self):
+        if 'pb.support.access' not in self.env:
+            self.skipTest('Support links are optional.')
+        from odoo.addons.pb_tenancy.models.standing import P_RECOVERY
+        from odoo.addons.pb_tenancy.models.support import P_SUPPORT_ALLOWED, token_digest
+        params = self.env['ir.config_parameter'].sudo()
+        login = self.grantor.login
+        params.set_param(P_RECOVERY, login)
+        params.set_param(P_SUPPORT_ALLOWED, '0')
+        token = token_urlsafe(32)
+        row = self.env['pb.support.access'].sudo().issue(token_digest(token), 'Check the test site', 'Example', 10)
+        try:
+            self.env['res.users']._login(dict(type='pb_support_token', login=login, token=token), {'interactive': True})
+        except AccessDenied:
+            pass
+        else:
+            self.fail('Support is switched off')
+        row.flush_recordset()
+        row.invalidate_recordset()
+        self.assertEqual(row.state, 'refused')
+        self.assertTrue(row.refused_reason)
+        self.assertFalse(row.used_at)
+
+    def login_result(self, account, password):
+        try:
+            return self.env['res.users']._login(dict(type='password', login=account.login, password=password),
+                                                 {'interactive': True})['uid']
+        except AccessDenied as error:
+            # assertRaises would roll back the nested test cursor as well.
+            return str(error)
+
+    def test_sign_in_block_is_per_account_persistent_and_separate_from_apply(self):
+        self.account_offer()
+        mark = self.plan.apply_password_mark
+        now = fields.Datetime.now()
+        other = self.other.env.user
+        with patch.object(fields.Datetime, 'now', return_value=now):
+            for index in range(5):
+                message = self.login_result(self.user, token_urlsafe(28))
+                if index == 2:
+                    self.assertEqual(self.login_result(self.user, self.password), self.user.id)
+                if index < 4:
+                    self.assertNotIn('15 minutes', message)
+            self.assertIn('15 minutes', message)
+            with patch.object(type(self.user), '_check_credentials', side_effect=AssertionError), \
+                    patch.object(type(self.plan), '_lock_for_change', side_effect=AssertionError):
+                self.assertEqual(self.login_result(self.user, self.password), message)
+                self.assertEqual(self.login_result(self.user, token_urlsafe(28)), message)
+            self.assertEqual(self.login_result(other, self.other_password), other.id)
+            self.assertFalse(self.plan.apply_failures)
+            self.assertEqual(self.plan.apply_mode, 'all')
+            self.assertEqual(self.plan.apply_password_mark, mark)
+        with patch.object(fields.Datetime, 'now', return_value=now + timedelta(minutes=15)):
+            self.assertEqual(self.login_result(self.user, self.password), self.user.id)
+            self.assertNotIn('15 minutes', self.login_result(self.user, token_urlsafe(28)))
+        self.assertEqual(self.plan.apply_password_mark, mark)
+
+    def test_sign_in_rechecks_block_after_waiting_for_plan(self):
+        self.choose('all')
+        epoch = self.plan.apply_login_epoch
+        events = []
+
+        def blocked(account, grant):
+            self.assertEqual((account, grant), (self.user.id, epoch))
+            events.append('check')
+            return len(events) > 1
+
+        def lock(plan):
+            self.assertEqual(plan, self.plan)
+            events.append('lock')
+
+        with patch.object(type(self.env['pb.cs.login.attempts']), '_blocked', side_effect=blocked), \
+                patch.object(type(self.plan), '_lock_for_change', lock), \
+                patch.object(type(self.user), '_check_credentials', side_effect=AssertionError):
+            self.assertIn('15 minutes', self.login_result(self.user, self.password))
+        self.assertEqual(events, ['check', 'lock', 'check'])
+        self.assertEqual(self.plan.apply_login_epoch, epoch)
+        self.assertFalse(self.plan.apply_failures)
+
+    def test_sign_in_rolling_window_and_new_grant(self):
+        self.choose('all')
+        now = fields.Datetime.now()
+        with patch.object(fields.Datetime, 'now', return_value=now - timedelta(minutes=16)):
+            self.login_result(self.user, token_urlsafe(28))
+        for _ in range(4):
+            self.assertNotIn('15 minutes', self.login_result(self.user, token_urlsafe(28)))
+        self.assertIn('15 minutes', self.login_result(self.user, token_urlsafe(28)))
+        self.choose('everyday', self.next_owner)
+        self.assertEqual(self.login_result(self.user, self.password), self.user.id)
+        self.assertNotIn('15 minutes', self.login_result(self.user, token_urlsafe(28)))
+
+    def test_sign_in_counter_commits_outside_failed_login_and_skips_off(self):
+        self.choose('all')
+        cursors = []
+        new_cursor = self.env.registry.cursor
+
+        def observe(*args, **kwargs):
+            cr = new_cursor(*args, **kwargs)
+            cursors.append(cr)
+            return cr
+
+        with patch.object(self.env.registry, 'cursor', observe):
+            self.assertEqual(self.login_result(self.user, token_urlsafe(28)), str(AccessDenied()))
+        self.assertTrue(cursors and all(cr is not self.env.cr for cr in cursors))
+        with new_cursor() as cr:
+            cr.execute('SELECT failures FROM pb_cs_login_attempts WHERE account = %s', [self.user.id])
+            self.assertEqual(len(cr.fetchone()[0]), 1)
+        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', False)
+        with patch.object(type(self.env['pb.cs.login.attempts']), '_blocked', side_effect=AssertionError):
+            self.assertEqual(self.login_result(self.user, self.password), self.user.id)
+            self.assertEqual(self.login_result(self.user, token_urlsafe(28)), str(AccessDenied()))
+
+    def test_passkey_without_login_is_resolved_by_provider_and_contact_is_refused(self):
+        users = self.env['res.users']
+        provider = super(access.Users, users)._login.__func__
+        parent = next(cls for cls in type(users).__mro__ if cls.__dict__.get('_login') is provider)
+        for user in (self.grantor, self.user):
+            credential = dict(type='webauthn')
+            info = dict(uid=user.id, auth_method='passkey', mfa='skip')
+            with patch.object(parent, '_login', return_value=info) as resolve:
+                if user == self.user:
+                    with self.assertRaises(AccessDenied):
+                        access.Users._login(users, credential, {'interactive': True})
+                else:
+                    self.assertEqual(access.Users._login(users, credential, {'interactive': True}), info)
+                resolve.assert_called_once()
+        with self.assertRaises(AccessDenied):
+            access.Users._check_credentials(self.client.env.user, dict(type='webauthn'), {'interactive': True})
 
     def test_non_password_provider_cannot_override_the_login_result(self):
         env = self.operator()
@@ -591,17 +1223,32 @@ class TestClientApply(TransactionCase):
     def test_agency_invite_cannot_send_contact_link(self):
         if 'pb.hiring' not in self.env or 'pb.vendor' not in self.env:
             self.skipTest('Agency invitations are optional.')
+        self.staff.env.user.sudo().active = True
         env = self.operator('pb_vendor_access.group_vendor_manager')
         agency = self.env['pb.vendor'].create(dict(
             name='Example agency', vendor_type='recruitment', company_id=self.company.id,
             contact_email=self.user.email, contact_name='Ari', responsible_user_id=env.uid))
         before = self.sign_in_state(self.user)
         linked = agency.portal_user_ids.ids
-        with self.assertRaises(AccessError) as caught:
-            env['pb.hiring'].act('p7_agency_invite', dict(vendor_id=agency.id, email=self.user.email))
-        self.assertIn('Only a Payobook administrator can send', str(caught.exception))
+        with patch.object(type(agency), '_pb_send_invite') as mail, \
+                patch.object(type(self.user.partner_id), '_generate_signup_token') as mint:
+            try:
+                env['pb.hiring'].act('p7_agency_invite', dict(vendor_id=agency.id, email=self.user.email))
+            except AccessError as error:
+                self.assertIn('separate email', str(error))
+            else:
+                self.fail('Agency invitation was not refused')
+            mail.assert_not_called()
+            mint.assert_not_called()
         self.assertEqual(agency.portal_user_ids.ids, linked)
         self.assertEqual(self.sign_in_state(self.user), before)
+        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', False)
+        with patch.object(access, '_protected', side_effect=AssertionError), \
+                patch.object(type(agency), '_pb_portal_login', return_value=(self.user, False)) as lookup, \
+                patch.object(type(agency), '_pb_send_invite', return_value=True) as invite:
+            self.assertEqual(agency._pb_invite_agency(self.user.email), (self.user, False, True))
+            lookup.assert_called_once()
+            invite.assert_called_once_with(self.user)
 
     def test_new_hire_copy_link_refuses_before_first_login(self):
         if 'pb.new.hire.invite' not in self.env:
@@ -656,11 +1303,14 @@ class TestClientApply(TransactionCase):
             self.assertTrue(partner._generate_signup_token())
 
     def test_manager_can_invite_a_new_contact_only(self):
+        self.staff.env.user.sudo().active = True
         env = self.operator('pb_client_setup.group_cs_manager')
         self.staff.change_plan('contact', 'New contact', 'invite@example.invalid')
         contact = self.plan.contact_ids.filtered(lambda c: c.email == 'invite@example.invalid')
         self.assertIn('token=', contact.with_env(env).sudo()._make_sign_in('/client-setup'))
         self.assertTrue(contact.user_id._has_group('pb_client_setup.group_cs_client'))
+        self.assertTrue(contact.user_id.share)
+        self.assertFalse(self.plan.apply_account_id or self.plan.apply_pending_mode)
         with self.refused(AccessError, 'Only a Payobook administrator can change'):
             contact.with_env(env).sudo().write({'email': 'replacement@example.invalid'})
         self.assertEqual(contact.email, 'invite@example.invalid')
@@ -954,6 +1604,8 @@ class TestClientApply(TransactionCase):
                         other = self.plan.contact_ids - self.contact
                         account = other.user_id
                         other.with_env(self.owner.env).sudo().user_id = False
+                        # Release the unique link before assigning the lower-id row.
+                        other.flush_recordset(['user_id'])
                         self.contact.with_env(self.owner.env).sudo().user_id = account
                         actor = self.other
                         self.password = other_password
@@ -979,6 +1631,31 @@ class TestClientApply(TransactionCase):
                             self.press_offer()
                         self.choose('all')
                         self.assertIn('token', self.card())
+
+    def test_recent_login_and_address_checks_are_for_the_administrator(self):
+        self.assertIn('cannot tell', self.owner.read_plan()['apply_checks'][-1])
+        user = self.user.with_env(self.owner.env).sudo()
+        user.login = 'another@example.invalid'
+        checks = self.owner.read_plan()['apply_checks']
+        self.assertEqual(len(checks), 1)
+        self.assertIn('sign-in changed on', checks[0])
+        later = fields.Datetime.now() + timedelta(days=1)
+        with patch.object(fields.Datetime, 'now', return_value=later):
+            user.partner_id.email = 'new-address@example.invalid'
+        self.assertEqual(self.contact.apply_sign_in_changed, later)
+        checks = self.owner.read_plan()['apply_checks']
+        self.assertEqual(len(checks), 2)
+        self.assertIn(self.contact.email, checks[0])
+        self.assertIn('sign-in changed on', checks[1])
+        self.operator('pb_client_setup.group_cs_manager')
+        self.assertFalse(self.staff.read_plan()['apply_checks'])
+        with patch.object(fields.Datetime, 'now', return_value=later + timedelta(days=31)):
+            current = self.owner.read_plan()['apply_checks']
+            self.assertEqual(current[0], checks[0])
+            self.assertIn('cannot tell', current[-1])
+            self.contact.with_env(self.owner.env).sudo().email = user.partner_id.email
+            self.assertEqual(len(self.owner.read_plan()['apply_checks']), 1)
+            self.assertIn('sign-in changed on', self.owner.read_plan()['apply_checks'][0])
 
     def test_admin_sees_the_actual_address_before_and_after_choosing(self):
         self.user.partner_id.with_env(self.owner.env).sudo().email = 'actual@example.invalid'
@@ -1071,7 +1748,7 @@ class TestClientApply(TransactionCase):
     def test_paused_until_another_administrator_takes_over(self):
         self.prepare()
         original = self.password
-        for change in [dict(active=False), dict(group_ids=[Command.set(self.env.ref('base.group_user').ids)]),
+        for change in [dict(active=False),
                        dict(company_id=self.env.company.id, company_ids=[Command.set(self.env.company.ids)])]:
             with self.subTest(change=change), closing(self.env.cr.savepoint()):
                 self.password = original
@@ -1139,7 +1816,11 @@ class TestClientApply(TransactionCase):
                     self.client._client_apply(self.answer.id, 1, [], old['token'], password=self.password)
                 actor = self.other
             else:
+                # The manager is archived in this administrator-only fixture.
+                # Use a separate active analyst in the plan company.
+                self.plan.analyst_id = self.replacement
                 self.staff.change_plan('mode', value='analyst')
+                self.assertEqual(self.plan.analyst_id, self.replacement)
                 self.staff.change_plan('mode', value='client')
                 actor = self.client
             self.assertEqual(self.plan.apply_mode, 'team')
@@ -1206,7 +1887,7 @@ class TestClientApply(TransactionCase):
     def test_live_before_analyst(self):
         self.plan.mode = 'analyst'
         self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'yes')
-        with self.refused(UserError, 'Your site is live'):
+        with self.refused(UserError, 'The team will check them'):
             self.apply()
 
     def test_analyst_before_permission(self):
@@ -1239,7 +1920,7 @@ class TestClientApply(TransactionCase):
         if not q._pack().available():
             self.skipTest('Hiring is optional.')
         self.choose('all')
-        row = self.client._save_answer(q.id, 0, 'confirm', dict(people=[self.staff.env.uid]))
+        row = self.client._save_answer(q.id, 0, 'confirm', dict(people=[self.replacement.id]))
         self.assertTrue(q.with_env(self.owner.env)._pack().review_access(self.company))
         plan, person = self.client._answer_actor()
         self.assertFalse(plan._application_card(row, person))
@@ -1260,7 +1941,7 @@ class TestClientApply(TransactionCase):
         self.assertFalse(plan._application_card(row, self.other._answer_actor()[1]))
         with self.refused(UserError, 'The Payobook team will check'):
             self.client._client_apply(row.id, 1, ['budget'], password=self.password)
-        self.assertEqual(self.company.pb_budget_flag_user_ids, self.staff.env.user)
+        self.assertEqual(self.company.pb_budget_flag_user_ids, self.replacement)
         self.apply()
         self.assertTrue(self.leave.get_kind(self.kind)['document'])
 

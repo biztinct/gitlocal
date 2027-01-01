@@ -1,8 +1,11 @@
 import logging
+from contextlib import nullcontext
+from datetime import timedelta
 
-from odoo import SUPERUSER_ID, api, models
+from odoo import SUPERUSER_ID, api, fields, models
 from odoo.exceptions import AccessDenied, AccessError, ValidationError
 from odoo.http import request
+from odoo.tools import email_normalize
 from werkzeug.exceptions import Forbidden, abort
 from werkzeug.utils import redirect
 
@@ -50,6 +53,66 @@ def _different(row, vals, names):
 def _scheduled(env):
     # Can only narrow a write to a no-op. Never use context to grant access.
     return bool(env.context.get('cron_id') or env.context.get('lastcall'))
+
+
+class ContactSignIn(models.Model):
+    _inherit = 'pb.cs.contact'
+
+    # Hiring is optional. Bind only on this database's registry class, never
+    # on the source class shared by other databases. Registry setup happens
+    # before parameters are available, so the check belongs inside the hook.
+    def _register_hook(self):
+        super()._register_hook()
+        if 'pb.vendor' not in self.env:
+            return
+        vendor = type(self.env['pb.vendor'])
+        invite = getattr(vendor, '_pb_invite_agency', None)
+        if not invite or hasattr(invite, '_cs_original'):
+            return
+
+        def guarded(row, email, name=None):
+            if not row.env['pb.cs.plan']._client_apply_on():
+                return invite(row, email, name=name)
+            address = email_normalize(email or '')
+            if address:
+                accounts = row.env['res.users'].sudo().with_context({}, active_test=False).search([
+                    '|', ('login', '=ilike', address), ('email', '=ilike', address)])
+                if _protected(accounts):
+                    raise AccessError(row.env._('Use a separate email for the agency. This one is for client set-up.'))
+            return invite(row, email, name=name)
+
+        guarded._cs_original = invite
+        vendor._pb_invite_agency = guarded
+
+    def _unregister_hook(self):
+        if 'pb.vendor' in self.env:
+            vendor = type(self.env['pb.vendor'])
+            invite = getattr(vendor, '_pb_invite_agency', None)
+            if hasattr(invite, '_cs_original'):
+                vendor._pb_invite_agency = invite._cs_original
+        super()._unregister_hook()
+
+    apply_sign_in_changed = fields.Datetime(string='Last sign-in detail change', copy=False, readonly=True,
+                                            prefetch=False, groups='base.group_system')
+
+    def write(self, vals):
+        if not self.env['pb.cs.plan']._client_apply_on():
+            return super().write(vals)
+        watched = {'email', 'user_id'}
+        if watched.isdisjoint(vals):
+            return super().write(vals)
+        changed = self.sudo().filtered(lambda row: _different(row, vals, watched))
+        result = super().write(vals)
+        if result and changed and not self.env['pb.cs.plan']._is_live():
+            changed.write({'apply_sign_in_changed': fields.Datetime.now()})
+        return result
+
+    @api.model
+    def _note_sign_in_change(self, users):
+        if users:
+            contacts = self.sudo().with_context({}).search([('user_id', 'in', users.ids)])
+            if contacts and not self.env['pb.cs.plan']._is_live():
+                contacts.write({'apply_sign_in_changed': fields.Datetime.now()})
 
 
 class AccessDesk(models.AbstractModel):
@@ -130,6 +193,7 @@ class Partner(models.Model):
         changed = self.sudo().filtered(lambda row: _different(row, vals, watched)).with_env(self.env)
         if not changed:
             return super().write(vals)
+        address = changed.sudo().filtered(lambda row: _different(row, vals, {'email'})) if 'email' in vals else None
         try:
             _guard_sign_in(changed._setup_users().with_env(self.env))
             with self.env.cr.savepoint():
@@ -140,6 +204,8 @@ class Partner(models.Model):
                 raise
             _logger.warning('Skipped a scheduled sign-in change for a set-up contact.')
             return False
+        if address:
+            self.env['pb.cs.contact']._note_sign_in_change(address._setup_users())
         self.env['pb.cs.plan']._account_changed('apply_account_id.partner_id', changed.ids)
         return result
 
@@ -208,6 +274,8 @@ class Employee(models.Model):
         remaining = self - skipped
         return super(Employee, remaining).write(vals) if remaining else True
 
+    # Dependencies are fixed when the registry is built. Keep these across
+    # live switches so a cached link cannot cross viewers or account changes.
     @api.depends_context('uid')
     @api.depends('pb_portal_user_id')
     def _compute_pb_portal_signup_url(self):
@@ -222,6 +290,43 @@ class Employee(models.Model):
             allowed -= hidden
         if allowed:
             super(Employee, allowed)._compute_pb_portal_signup_url()
+
+
+class LoginAttempts(models.Model):
+    # Private, no access rules grant direct read or write. Integer keys avoid
+    # foreign-key locks on the account being authenticated in another cursor.
+    _name = 'pb.cs.login.attempts'
+    _description = 'Failed client sign-ins'
+    _log_access = False
+
+    account = fields.Integer(required=True)
+    grant = fields.Integer(required=True)
+    failures = fields.Json(required=True)
+    _one_account = models.Constraint('unique(account)', 'This account already has a sign-in count.')
+
+    @api.model
+    def _blocked(self, account, grant, *, failed=False):
+        # The first read can refuse without locking. Verification and
+        # counting always run under the plan lock.
+        # Commit before raising AccessDenied, independent of the HTTP rollback.
+        with self.env.registry.cursor() as cr:
+            counter = api.Environment(cr, SUPERUSER_ID, {})[self._name]
+            row = counter.search([('account', '=', account)], limit=1)
+            attempts = row.failures if row and row.grant == grant else []
+            now = fields.Datetime.now()
+            cutoff = fields.Datetime.to_string(now - timedelta(minutes=15))
+            if len(attempts) >= 5 and attempts[-1] > cutoff:
+                return True
+            if not failed:
+                return False
+            attempts = [stamp for stamp in attempts if stamp > cutoff]
+            attempts.append(fields.Datetime.to_string(now))
+            values = dict(grant=grant, failures=attempts)
+            if row:
+                row.write(values)
+            else:
+                counter.create(dict(values, account=account))
+            return len(attempts) >= 5
 
 
 class Users(models.Model):
@@ -252,12 +357,16 @@ class Users(models.Model):
     def create(self, vals_list):
         if not self.env['pb.cs.plan']._client_apply_on():
             return super().create(vals_list)
-        if _administrator(self.env) or self.env.context.get('_cs_invitation') is _INVITATION:
-            return super().create(vals_list)
         try:
             with self.env.cr.savepoint():
-                rows = super().create(vals_list)
+                # Only the initial creation may complete the framework's own
+                # group adjustments. Do not return this scope to the caller.
+                creating = self
+                if self.env.context.get('_cs_invitation') is _INVITATION:
+                    creating = self.with_context(_cs_new_contact=_INVITATION)
+                rows = super(Users, creating).create(vals_list).with_env(self.env)
                 _guard_sign_in(rows)
+                self.env['pb.cs.plan']._end_ineligible_applications()
                 return rows
         except AccessError:
             if not _scheduled(self.env):
@@ -271,14 +380,20 @@ class Users(models.Model):
         watched = {'login', 'partner_id', 'active', 'email', 'oauth_uid', 'oauth_provider_id', 'oauth_access_token'}
         passwords = {'password', 'new_password'}.intersection(vals)
         membership = {'group_ids', 'all_group_ids'}.intersection(vals)
-        if not passwords and not membership and watched.isdisjoint(vals):
+        site_change = membership or {'share', 'active'}.intersection(vals)
+        if not passwords and not site_change and watched.isdisjoint(vals):
             return super().write(vals)
         signup = set(vals) == {'password'} and self.env.context.get('_cs_token_signup') is _TOKEN_SIGNUP
         changed = self if passwords else self.sudo().filtered(lambda u: _different(u, vals, watched)).with_env(self.env)
+        sign_in = {'login', 'partner_id'}.intersection(vals)
+        renamed = changed.sudo().filtered(lambda row: _different(row, vals, sign_in)) if sign_in else None
         before = {u.id: set(u.group_ids.ids) for u in self.sudo()} if membership else {}
         protected = _protected(self).ids if membership else []
         try:
             with self.env.cr.savepoint():
+                if (protected and not _administrator(self.env)
+                        and self.env.context.get('_cs_new_contact') is not _INVITATION):
+                    raise AccessError(self.env._('Only a Payobook administrator can change the sign-in details of a set-up contact.'))
                 if not signup and changed:
                     _guard_sign_in(changed)
                 result = super().write(vals)
@@ -291,14 +406,20 @@ class Users(models.Model):
                 if not signup and changed:
                     _guard_sign_in(changed)
         except AccessError:
+            if membership:
+                self.env.registry.clear_cache('default', 'groups')
             if not _scheduled(self.env):
                 raise
             _logger.warning('Skipped a scheduled account change for a set-up contact.')
             return False
         if changed:
+            if renamed:
+                self.env['pb.cs.contact']._note_sign_in_change(renamed)
             self.env['pb.cs.plan']._account_changed('apply_account_id', changed.ids)
         if passwords and self.env.context.get('_cs_own_password') is not _OWN_PASSWORD:
             self.env['pb.cs.plan']._password_changed(self.ids)
+        if site_change:
+            self.env['pb.cs.plan']._end_ineligible_applications()
         return result
 
     @api.model
@@ -347,12 +468,42 @@ class Users(models.Model):
             return super()._login(credential, user_agent_env)
         # Some identity providers catch AccessDenied and supply a different
         # credential. Check the final result before a session can be created.
-        with self.env.cr.savepoint():
-            info = super()._login(credential, user_agent_env)
-            if (info.get('auth_method') != 'password' or credential.get('type') != 'password') and _protected(
-                    self.browse(info['uid'])):
-                raise AccessDenied()
-            return info
+        # Keep the support service's refusal audit for ordinary accounts.
+        login = credential.get('login')
+        account = (self.sudo().search(self._get_login_domain(login), order=self._get_login_order(), limit=1)
+                   if login else self.browse())
+        protected = bool(account and _protected(account))
+        grant = None
+        if protected and credential.get('type') == 'password':
+            plans = self.env['pb.cs.plan']._password_plans(account.ids, lock=False)
+            # A paused old plan may still refer to an account that has
+            # moved. Only the contact's current confirmation counts.
+            current = plans.filtered(lambda plan: plan.apply_confirmed_at and plan.apply_contact_id.user_id == account)
+            if current:
+                grant = current.ensure_one().apply_login_epoch
+                attempts = self.env['pb.cs.login.attempts']
+                blocked = self.env._('Too many wrong passwords. Please wait 15 minutes before signing in again.')
+                if attempts._blocked(account.id, grant):
+                    raise AccessDenied(blocked)
+                current._lock_for_change()
+                # A previous sign-in may have reached the limit while we waited.
+                if attempts._blocked(account.id, grant):
+                    raise AccessDenied(blocked)
+        try:
+            # A passkey provider can resolve the login inside super().
+            with self.env.cr.savepoint() if protected or not login else nullcontext():
+                info = super()._login(credential, user_agent_env)
+                if (info.get('auth_method') != 'password' or credential.get('type') != 'password') and _protected(
+                        self.browse(info['uid'])):
+                    raise AccessDenied()
+                return info
+        except AccessDenied as error:
+            # A provider's explicit refusal (e.g. an IP cooldown) is not
+            # a failed password check. Never clear failures on success.
+            if (grant is not None and error.args == AccessDenied().args
+                    and attempts._blocked(account.id, grant, failed=True)):
+                raise AccessDenied(blocked) from None
+            raise
 
     def _check_credentials(self, credential, env):
         enabled = self.env['pb.cs.plan']._client_apply_on()
@@ -397,15 +548,15 @@ class Groups(models.Model):
     def create(self, vals_list):
         if not self.env['pb.cs.plan']._client_apply_on():
             return super().create(vals_list)
-        if _administrator(self.env):
-            return super().create(vals_list)
         try:
             with self.env.cr.savepoint():
                 groups = super().create(vals_list)
                 members = groups.sudo().with_context(active_test=False).user_ids
                 _guard_sign_in(members.with_env(self.env))
+                self.env['pb.cs.plan']._end_ineligible_applications()
                 return groups
         except AccessError:
+            self.env.registry.clear_cache('default', 'groups')
             if not _scheduled(self.env):
                 raise
             _logger.warning('Skipped a scheduled group creation for a set-up contact.')
@@ -414,8 +565,12 @@ class Groups(models.Model):
     def write(self, vals):
         if not self.env['pb.cs.plan']._client_apply_on():
             return super().write(vals)
-        if {'user_ids', 'all_user_ids'}.isdisjoint(vals) or _administrator(self.env):
+        if {'user_ids', 'all_user_ids', 'implied_ids', 'implied_by_ids'}.isdisjoint(vals):
             return super().write(vals)
+        if _administrator(self.env) or {'user_ids', 'all_user_ids'}.isdisjoint(vals):
+            result = super().write(vals)
+            self.env['pb.cs.plan']._end_ineligible_applications()
+            return result
         groups = self.sudo().with_context(active_test=False)
         previous = {g.id: g.user_ids for g in groups}
         protected = set(_protected(groups.user_ids).ids)
@@ -427,16 +582,45 @@ class Groups(models.Model):
                     added = group.user_ids - previous[group.id]
                     if protected.intersection(removed.ids) or _protected(added):
                         raise AccessError(self.env._('Only a Payobook administrator can change the sign-in details of a set-up contact.'))
+                self.env['pb.cs.plan']._end_ineligible_applications()
                 return result
         except AccessError:
+            # The ORM rolls back field values, but _has_group also uses the
+            # registry cache populated while the temporary membership existed.
+            self.env.registry.clear_cache('default', 'groups')
             if not _scheduled(self.env):
                 raise
             _logger.warning('Skipped a scheduled group change for a set-up contact.')
             return False
 
+    def unlink(self):
+        if not self.env['pb.cs.plan']._client_apply_on():
+            return super().unlink()
+        result = super().unlink()
+        self.env['pb.cs.plan']._end_ineligible_applications()
+        return result
+
 
 class ModelAccess(models.Model):
     _inherit = 'ir.model.access'
+
+    # A group with existing members can also become an editor group.
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env['pb.cs.plan']._client_apply_on():
+            return super().create(vals_list)
+        rules = super().create(vals_list)
+        if any(rule.perm_write for rule in rules.sudo()):
+            self.env['pb.cs.plan']._end_ineligible_applications()
+        return rules
+
+    def write(self, vals):
+        if not self.env['pb.cs.plan']._client_apply_on():
+            return super().write(vals)
+        result = super().write(vals)
+        if {'active', 'model_id', 'group_id', 'perm_write'}.intersection(vals):
+            self.env['pb.cs.plan']._end_ineligible_applications()
+        return result
 
     @api.model
     def check(self, model, mode='read', raise_exception=True):
@@ -483,6 +667,11 @@ class Routing(models.AbstractModel):
         # Website routing reads language and site data before dispatch. Redirect
         # restricted sessions here, without granting access to either model.
         cls._check_client_route(request.session.uid, request.httprequest.path)
+        if (path == '/biz_access/first-password' and request.env['pb.cs.plan']._client_apply_on()
+                and request.session.uid and request.env['res.users'].sudo().browse(request.session.uid)._has_group(CLIENT_GROUP)):
+            # Match this request as a standalone form. The shared route's
+            # website language and layout require access the client lacks.
+            request.is_frontend = request.is_frontend_multilang = False
         return super()._match(path)
 
     @classmethod
@@ -495,28 +684,77 @@ class Routing(models.AbstractModel):
 class Parameters(models.Model):
     _inherit = 'ir.config_parameter'
 
+    def _switch_off(self):
+        plans = self.env['pb.cs.plan'].sudo().with_context({})
+        reset = []
+        for plan in plans.search([], order='id'):
+            plan._lock_for_change()
+            if plan.apply_mode != 'team' or plan.apply_pending_mode:
+                plan._switch_off_application()
+                if plan.apply_mode != 'team':
+                    reset.append(plan.id)
+        if not reset:
+            return
+        # The OFF transaction retains the previous selection for its readers.
+        # No authority survives that transaction. Finish the label separately.
+        registry, uid = self.env.registry, self.env.uid
+
+        @self.env.cr.postcommit.add
+        def finish_modes():
+            try:
+                with registry.cursor() as cr:
+                    api.Environment(cr, uid, {})['pb.cs.plan'].sudo().browse(reset)._finish_switch_reset()
+            except Exception:
+                # Re-enabling also completes any interrupted label cleanup.
+                _logger.warning('Could not finish the client permission display reset.')
+
+    @api.constrains('key', 'value')
+    def _finish_switch_reset(self):
+        if not self.env['pb.cs.plan']._client_apply_on(refresh=True):
+            return
+        if any(p.key == 'pb_client_setup.client_apply' and p.value == '1' for p in self):
+            # A re-enable, including delete then create in one transaction,
+            # must start in team mode before any caller can use the feature.
+            self.env['pb.cs.plan'].sudo().with_context({}).search([
+                ('apply_reset_reason', '=', 'switch'), ('apply_mode', '!=', 'team')
+            ], order='id')._finish_switch_reset()
+
+    def unlink(self):
+        if not self.env['pb.cs.plan']._client_apply_on():
+            return super().unlink()
+        keys = self.mapped('key')
+        result = super().unlink()
+        if 'pb_client_setup.client_apply' in keys:
+            self._switch_off()
+        elif 'web.base.url.freeze' in keys:
+            self.env['pb.cs.plan']._end_ineligible_applications()
+        return result
+
     def _end_setup_permissions(self):
-        # The main live flag is site-wide. set_param uses create or write.
-        if any(p.key == 'pb_settings.live' and p.value for p in self):
-            plans = self.env['pb.cs.plan'].sudo().with_context({})
-            # Also serialize a concurrent switch-on from a team plan.
-            for plan in plans.search([], order='id'):
-                plan._lock_for_change()
-                plan._revoke_application('live')
+        if any(p.key in ('pb_settings.live', 'web.base.url.freeze') for p in self):
+            self.env['pb.cs.plan']._end_ineligible_applications()
 
     @api.model_create_multi
     def create(self, vals_list):
         if not self.env['pb.cs.plan']._client_apply_on():
             return super().create(vals_list)
         records = super().create(vals_list)
-        if any(vals.get('key') == 'pb_settings.live' for vals in vals_list):
+        if any(vals.get('key') in ('pb_settings.live', 'web.base.url.freeze') for vals in vals_list):
             records._end_setup_permissions()
         return records
 
     def write(self, vals):
         if not self.env['pb.cs.plan']._client_apply_on():
             return super().write(vals)
+        keys = self.mapped('key')
+        switching_off = ('pb_client_setup.client_apply' in keys
+                         and (vals.get('key', 'pb_client_setup.client_apply') != 'pb_client_setup.client_apply'
+                              or str(vals.get('value', '1')) != '1'))
         result = super().write(vals)
-        if 'value' in vals or 'key' in vals:
+        if switching_off:
+            self._switch_off()
+        elif 'web.base.url.freeze' in keys:
+            self.env['pb.cs.plan']._end_ineligible_applications()
+        elif 'value' in vals or 'key' in vals:
             self._end_setup_permissions()
         return result

@@ -29418,6 +29418,7 @@ msgstr "Nếu nhập sai mật khẩu thêm một lần nữa, bạn sẽ mất 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/plan.py:0
+#: code:addons/pb_client_setup/controllers/confirmation.py:0
 msgid "Check your password and try again."
 msgstr "Hãy kiểm tra mật khẩu rồi thử lại."
 
@@ -30214,3 +30215,158 @@ msgstr "Dùng lựa chọn thường dùng thay thế"
 #: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "%s is in use: %s in %s."
 msgstr "Đang dùng %s: %s trong %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Ask your administrator to check the site address."
+msgstr "Hãy nhờ quản trị viên kiểm tra địa chỉ trang web."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Client permission ended because the site switch was turned off."
+msgstr "Khách hàng không còn quyền này vì tính năng đã bị tắt trên trang web."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Ten incorrect passwords in 24 hours. Ask the Payobook team to switch this on again."
+msgstr "Bạn đã nhập sai mật khẩu 10 lần trong 24 giờ. Hãy nhờ đội ngũ Payobook bật lại quyền này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The email on the plan is different. It is %(email)s."
+msgstr "Địa chỉ email trong kế hoạch khác với địa chỉ hiện tại. Địa chỉ trong kế hoạch là %(email)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The email or sign-in changed on %(date)s. Check with the contact before sending a link."
+msgstr "Email hoặc thông tin đăng nhập đã thay đổi vào %(date)s. Hãy xác nhận với người liên hệ trước khi gửi liên kết."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "This link opens"
+msgstr "Liên kết này mở"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__apply_sign_in_changed
+msgid "Last sign-in detail change"
+msgstr "Lần sửa thông tin đăng nhập gần nhất"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Only administrators can have staff logins while the client applies answers. There is 1 other staff login. Check the list or let the team apply answers."
+msgstr "Khi khách hàng tự áp dụng câu trả lời, chỉ quản trị viên được có tài khoản nhân viên. Còn 1 tài khoản nhân viên khác. Hãy kiểm tra danh sách hoặc để đội ngũ của bạn áp dụng câu trả lời."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Only administrators can have staff logins while the client applies answers. There are %(count)s other staff logins. Check the list or let the team apply answers."
+msgstr "Khi khách hàng tự áp dụng câu trả lời, chỉ quản trị viên được có tài khoản nhân viên. Còn %(count)s tài khoản nhân viên khác. Hãy kiểm tra danh sách hoặc để đội ngũ của bạn áp dụng câu trả lời."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Check the site address and choose “Keep this address” first."
+msgstr "Hãy kiểm tra địa chỉ trang web rồi chọn “Giữ địa chỉ này” trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The site address changed. Open the plan again to check it."
+msgstr "Địa chỉ trang web đã thay đổi. Hãy mở lại kế hoạch để kiểm tra."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "%(name)s chose to keep %(address)s for links in emails."
+msgstr "%(name)s đã chọn giữ địa chỉ %(address)s cho các liên kết trong email."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "On %(date)s, someone other than an administrator got a staff login. Your team now checks and applies answers."
+msgstr "Vào %(date)s, một người không phải là quản trị viên đã có tài khoản nhân viên. Từ nay đội ngũ của bạn sẽ kiểm tra và áp dụng câu trả lời."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The site address was unlocked on %(date)s. Your team now checks and applies answers."
+msgstr "Địa chỉ trang web đã được mở khóa vào %(date)s. Từ nay đội ngũ của bạn sẽ kiểm tra và áp dụng câu trả lời."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "We cannot tell if the email or sign-in changed in the last 30 days. Check with the contact before sending a link."
+msgstr "Không rõ email hoặc thông tin đăng nhập có thay đổi trong 30 ngày qua hay không. Hãy xác nhận với người liên hệ trước khi gửi liên kết."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Your answers are saved. The team will check them and apply them."
+msgstr "Câu trả lời của bạn đã được lưu. Đội ngũ phụ trách sẽ kiểm tra và áp dụng các câu trả lời này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/access.py:0
+msgid "Too many wrong passwords. Please wait 15 minutes before signing in again."
+msgstr "Bạn đã nhập sai mật khẩu quá nhiều lần. Hãy đợi 15 phút rồi đăng nhập lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/access.py:0
+msgid "Use a separate email for the agency. This one is for client set-up."
+msgstr "Hãy dùng email riêng cho công ty tuyển dụng. Email này dùng để thiết lập cho khách hàng."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Links in e-mails will always use this address."
+msgstr "Các liên kết trong email sẽ luôn dùng địa chỉ này."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Keep this address"
+msgstr "Giữ địa chỉ này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "See staff logins"
+msgstr "Xem tài khoản nhân viên"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_pb_cs_login_attempts
+msgid "Failed client sign-ins"
+msgstr "Lần đăng nhập không thành công của khách hàng"
+
+#. module: pb_client_setup
+#: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_login_attempts_one_account
+msgid "This account already has a sign-in count."
+msgstr "Đã có số lần đăng nhập cho tài khoản này."
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_login_attempts__account
+msgid "Account"
+msgstr "Tài khoản"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_login_attempts__grant
+msgid "Grant"
+msgstr "Quyền đã cấp"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_login_attempts__failures
+msgid "Failures"
+msgstr "Lần thất bại"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__apply_login_epoch
+msgid "Client permission record"
+msgstr "Lần cấp quyền áp dụng"

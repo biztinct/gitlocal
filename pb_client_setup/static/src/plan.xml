@@ -97,12 +97,22 @@
           <t t-call="pb_client_setup.QuestionSets"/>
           <section t-if="state.plan.apply_mode" class="pbgs-card pbgs-pad pbgs-col">
             <h2 id="cs-apply-mode">Who turns answers into settings?</h2>
+            <div t-if="state.plan.apply_address" class="pbgs-col">
+              <strong style="overflow-wrap:anywhere" t-esc="state.plan.apply_address"/>
+              <span>Links in e-mails will always use this address.</span>
+              <button t-if="!state.plan.apply_frozen" class="pbgs-btn" t-att-disabled="state.busy"
+                      t-on-click="() => this.change('keep_address', state.plan.apply_address)">Keep this address</button>
+            </div>
+            <p t-if="state.plan.apply_block" class="pbgs-hint pbgs-hint--warn" role="status" t-esc="state.plan.apply_block"/>
+            <button t-if="state.plan.apply_staff" class="pbgs-btn" t-on-click="showStaffLogins">See staff logins</button>
             <p t-if="state.plan.apply_contact" style="overflow-wrap:anywhere" t-esc="state.plan.apply_contact"/>
+            <p t-foreach="state.plan.apply_checks || []" t-as="check" t-key="check" class="pbgs-hint pbgs-hint--warn"
+               style="overflow-wrap:anywhere" t-esc="check"/>
             <p t-if="state.plan.apply_warning" style="overflow-wrap:anywhere" t-esc="state.plan.apply_warning"/>
             <div class="cs-controls" role="group" aria-labelledby="cs-apply-mode">
               <button t-foreach="applyModes" t-as="mode" t-key="mode.key" class="pbgs-btn"
                       t-att-aria-pressed="state.plan.apply_mode === mode.key ? 'true' : 'false'"
-                      t-att-disabled="!state.plan.can_change_apply_mode || state.busy"
+                      t-att-disabled="!state.plan.can_change_apply_mode || state.busy || (mode.key !== 'team' and !!state.plan.apply_block)"
                       t-att-aria-describedby="mode.key === 'everyday' and state.plan.apply_mode === mode.key ? 'cs-everyday-help' : false"
                       t-on-click="() => this.changeApplication(mode.key)">
                 <t t-if="state.plan.apply_mode === mode.key" t-out="icon('check', 14)"/>
@@ -112,6 +122,7 @@
             <p t-if="state.plan.apply_notice" style="overflow-wrap:anywhere" role="status" t-esc="state.plan.apply_notice"/>
             <div class="cs-controls" t-if="state.plan.apply_pending">
               <label class="pbgs-col" t-if="state.plan.apply_link">Confirmation link
+                <span style="overflow-wrap:anywhere">This link opens <strong t-esc="state.plan.apply_host"/></span>
                 <input type="text" readonly="readonly" autocomplete="off" t-att-value="state.plan.apply_link"/>
               </label>
               <button class="pbgs-btn" t-if="state.plan.apply_link" t-on-click="copyConfirmation" t-att-disabled="state.busy">Copy link</button>

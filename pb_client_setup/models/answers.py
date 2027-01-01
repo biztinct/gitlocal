@@ -1137,7 +1137,7 @@ class SetupAnswers(models.Model):
         else:
             if not recipient.user_id.active or not recipient.user_id.share or not recipient.user_id._has_group('pb_client_setup.group_cs_client'):
                 raise UserError(self.env._('This person needs a client set-up sign-in.'))
-            link = plan.company_id.get_base_url().rstrip('/') + destination
+            link = plan._site_url() + destination
         translated = plan.with_context(lang=recipient.user_id.lang).env
         prompt = question.with_context(lang=recipient.user_id.lang).name
         body = Markup('<p>%s</p><p>%s</p><p><a href="%s">%s</a></p>') % (

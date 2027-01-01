@@ -125,6 +125,13 @@ export class SetupPlan extends Component {
         } finally { this.state.busy = false; }
     }
     change(action, key = false, value = false) { return this.load("change_plan", [action, key, value]); }
+    async showStaffLogins() {
+        const users = await this.action.loadAction("base.action_res_users");
+        // The standard Users filter hides portal accounts with editing rights.
+        const context = { ...users.context };
+        delete context.search_default_filter_no_share;
+        return this.action.doAction({ ...users, context, domain: [["id", "in", this.state.plan.apply_staff]] });
+    }
     async copyConfirmation() {
         const plan = this.state.plan;
         try {

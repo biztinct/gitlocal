@@ -2090,22 +2090,52 @@ test("The Plan has no client permission section when the switch is off", async (
     expect(".cs-plan #cs-apply-mode").toHaveCount(0);
 });
 
+test("The Plan keeps the displayed site address and opens only the staff logins to check", async () => {
+    const address = "https://setup.example.invalid";
+    const page = { apply_address: address, apply_mode: "team", can_change_apply_mode: true };
+    onRpc("pb.cs.plan", "read_plan", () => setPage({ ...page, apply_block: "Check the address" }));
+    onRpc("pb.cs.plan", "change_plan", ({ args }) => {
+        expect(args).toEqual(["keep_address", address, false]);
+        return setPage({ ...page, apply_frozen: true, apply_block: "1 other staff login", apply_staff: [17] });
+    });
+    const ui = await mountWithCleanup(SetupPlan);
+    expect(".cs-plan").toHaveText(/setup.example.invalid/);
+    await contains(".cs-plan button:contains('Keep this address')").click();
+    expect(".cs-plan button:contains('Keep this address')").toHaveCount(0);
+    expect(".cs-plan button:contains('Client applies everything')").toBeDisabled();
+    let opened;
+    ui.action = {
+        loadAction: async (id) => {
+            expect(id).toBe("base.action_res_users");
+            return { res_model: "res.users", context: { search_default_filter_no_share: 1, is_action_res_users: true } };
+        },
+        doAction: (action) => { opened = action; },
+    };
+    await contains(".cs-plan button:contains('See staff logins')").click();
+    expect(opened.domain).toEqual([["id", "in", [17]]]);
+    expect(opened.context).toEqual({ is_action_res_users: true });
+});
+
 test("The Plan shows the address before asking and stays with the team until confirmation", async () => {
     const target = [17, "contact@example.invalid", 4, "contact@example.invalid", 6];
     const warning = "Check this address before giving permission";
-    const base = { apply_mode: "team", can_change_apply_mode: true, apply_target: target, apply_warning: warning };
+    const base = { apply_mode: "team", can_change_apply_mode: true, apply_target: target, apply_warning: warning,
+        apply_checks: ["The email on the plan is different.", "The sign-in changed recently."] };
     onRpc("pb.cs.plan", "read_plan", () => setPage(base));
     const choices = ["everyday", "everyday", "team"];
     onRpc("pb.cs.plan", "change_plan", ({ args }) => {
         expect(args).toEqual(["apply_mode", target, choices.shift()]);
         if (args[2] === "team") return setPage(base);
-        return setPage({ ...base, apply_pending: args[2], apply_link: "/example", apply_notice: "Waiting for Ari" });
+        return setPage({ ...base, apply_pending: args[2], apply_link: "/example", apply_host: "setup.example.invalid", apply_notice: "Waiting for Ari" });
     });
     await mountWithCleanup(SetupPlan);
     expect(".cs-plan").toHaveText(new RegExp(warning));
+    expect(".cs-plan").toHaveText(/The email on the plan is different/);
+    expect(".cs-plan").toHaveText(/The sign-in changed recently/);
     await contains(".cs-plan button:contains('Client applies everyday settings')").click();
     expect(".cs-plan [aria-labelledby=cs-apply-mode] [aria-pressed=true]").toHaveText("Our team checks everything");
     expect(".cs-plan").toHaveText(/Waiting for Ari/);
+    expect(".cs-plan").toHaveText(/This link opens setup.example.invalid/);
     expect(".cs-plan button:contains('Copy link')").toHaveCount(1);
     await contains(".cs-plan button:contains('Send a new link')").click();
     await contains(".cs-plan button:contains('Cancel')").click();

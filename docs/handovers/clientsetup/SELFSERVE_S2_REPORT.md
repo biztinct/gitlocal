@@ -346,3 +346,126 @@ Files changed
 - `pb_client_setup/static/src/` — `answers_page.js`, `plan.js`, `plan.xml`, `setup.scss`
 - `pb_client_setup/static/tests/review.test.js`
 - `pb_client_setup/tests/` — `test_approval_route.py`, `test_guided_client.py`, `test_usual.py`
+
+## Send-back 11
+
+Keep the switch OFF until the sixth review clears it. The manifest is unchanged.
+
+- **B1** Mail and **Copy link** use only `web.base.url`. The panel shows the host. Tests cover a different website domain and an invalid system address.
+- **B2** Apply validates the form before checking the password. Failed page updates cannot undo the count. **Change my password** checks the old password first. Both pages share the limits of five errors in 15 minutes or ten in 24 hours. Tests cover malformed requests, failed refresh, mixed attempts and expiry.
+- Refused support links keep their history. Only protected accounts use the login savepoint.
+- Administrators see any email mismatch and the last change to the address or sign-in within 30 days. Tracking starts when enabled and skips live sites.
+- Switching OFF cancels links and grants immediately and records team mode. To preserve existing OFF tests, the old selection remains readable inside that transaction. It resets to team after commit or on earlier reactivation. Tests cover removal, renaming, disabling and delayed cleanup.
+- **Operators** Mask `/client-setup/confirm/*` in proxy and server logs. Restrict and rotate existing logs. The first GET contains the secret. Later submissions use a fixed URL. Disable request body logging.
+- Employee link dependencies stay fixed because the framework registers them at startup. Removing them could share cached links across viewers or accounts. OFF still calls the original method.
+
+Five failures, assessed from source
+
+- Forced password page — code. Restricted contacts now use a standalone form with the existing validation.
+- Approval cards — test. Enable the switch.
+- Contact swap — test. Flush the old unique link before reassignment.
+- Password rehash — test. Patch the checker actually used by sign-in.
+- Group restoration — code. Block protected membership edits early and clear cached rights after refusal. Check both sides of membership and account type.
+
+Checks
+
+- Passed Python compilation, XML and both translation files, JavaScript syntax, eight Python handover checks and isolated checks of form validation and both time limits.
+- No database or browser. The 919-test run, including all five failures and OFF tests, new database and HTTP cases, component tests and browser checks remain unverified. The queue check needs `jsdom`, which is absent.
+- No commit, push or deployment.
+
+Files changed
+
+- `docs/handovers/clientsetup/SELFSERVE_S2_REPORT.md`
+- `pb_client_setup/controllers/` — `answers.py`, `confirmation.py`
+- `pb_client_setup/i18n/` — `id_ID.po`, `vi_VN.po`
+- `pb_client_setup/models/` — `access.py`, `client_apply.py`, `plan.py`
+- `pb_client_setup/static/src/plan.xml`, `pb_client_setup/static/tests/review.test.js`
+- `pb_client_setup/tests/` — `test_client_apply.py`, `test_guided_client.py`
+- `pb_client_setup/views/welcome.xml`
+
+## Send-back 12
+
+Keep the switch OFF pending review. The manifest and Stage 3 files are unchanged.
+
+1. `_client_apply_site_ok()` checks the switch, live status, staff logins across all companies and the fixed site address. Grants, confirmation and Apply use it. Apply checks before asking the password service. User, group and site changes lock plans in order and cancel permissions and links. The plan shows a dated reason, a count and a filtered link to Users.
+2. Five wrong sign-in passwords in 15 minutes block that account for 15 minutes. A separate database cursor saves failures before refusal. Success leaves the count alone. A new confirmed grant starts fresh. Sign-in failures never cancel permission or use the Apply count.
+3. Passkeys without a login name go to the sign-in provider. The protected-account checks remain.
+4. **Keep this address** checks the displayed address, fixes it and records the administrator and date. The link search found six destinations. All use `_site_url()`, even when OFF.
+   - `plan.py` builds contact invitations from the relative sign-up path, analyst invitations and confirmation links.
+   - `answers.py` links to a passed question, `document.py` to a document or question and `ongoing.py` to reminders.
+   - No direct record base URL or request host remains. The general sign-up guard in `access.py` still delegates to the framework.
+5. The 30-day warning checks email and login tracking plus recorded changes. Missing evidence prompts a warning.
+
+Both reported failures were code faults.
+
+- Agency invitations still linked and mailed existing users. A registry hook for optional Hiring checks before either action. OFF delegates immediately.
+- New contact creation can finish its own group changes. The exception ends when creation returns.
+
+Checks and tests
+
+- Added tests for the site conditions, cancellation, OFF cost, address control, links, tracking, sign-in limits, both sign-in routes, passkeys and invitations. Existing OFF and master-switch tests are unchanged. Fixtures archive non-administrator staff inside the test transaction.
+- Passed eight Python handover checks, Python and JavaScript syntax, XML, both translation files, and isolated checks of all 16 site combinations and simulated sign-in timing.
+- No database or browser. The 398-test suite, new database and HTTP tests, real cursor commits, query counts, mail, component tests and browser checks remain unverified. The queue check needs the missing `jsdom` package.
+- No commit, push or deployment.
+
+Files changed
+
+- `docs/handovers/clientsetup/SELFSERVE_S2_REPORT.md`
+- `pb_client_setup/i18n/` — `id_ID.po`, `vi_VN.po`
+- `pb_client_setup/models/` — `access.py`, `answers.py`, `client_apply.py`, `document.py`, `ongoing.py`, `plan.py`
+- `pb_client_setup/static/src/` — `plan.js`, `plan.xml`
+- `pb_client_setup/static/tests/review.test.js`
+- `pb_client_setup/tests/` — `common.py`, `test_client_apply.py`, `test_guided_client.py`
+
+## Send-back 13
+
+Keep the switch OFF pending database tests and review.
+
+1. Group creation, deletion and changes to either side of group inheritance now recheck the site. Removing the last reason for refusal cannot restore a cancelled link or permission. An administrator must grant it again.
+2. The final registry hook checks outstanding links and permissions after upgrades. OFF stops at the switch read.
+3. Blocked sign-ins take no plan lock. A second check after locking catches a block that started while waiting.
+4. The count includes active non-administrator portal editors. It uses write rights on all four listed models, inherited groups and the three fallback groups. Membership and access rule changes trigger checks. **See staff logins** includes portal editors.
+
+### Four reported results
+
+- **a — Code.** Group changes clear the shared parameter cache. The switch now remembers OFF within the transaction and refreshes on parameter edits. The original cost assertion is unchanged. Without a database trace I cannot confirm that cache misses account for all three extra queries.
+- **b — Test.** Enabling tracking does not guarantee a record. Separate tests cover missing and recorded changes.
+- **c — Test.** The archived manager was the default analyst. The test now names an active analyst in the company.
+- **d — Test helper.** Pack tests keep their staff active. Only existing test staff are excluded from the site check during that test. The company test is unchanged.
+
+### Standard new site
+
+The customer administrator keeps an internal login without full administrator rights. There is no exemption. With the switch ON, a full administrator sees this under **Who turns answers into settings?**
+
+> Only administrators can have staff logins while the client applies answers. There is 1 other staff login. Check the list or let the team apply answers.
+
+Both client choices are disabled. OFF hides the panel.
+
+### Checks
+
+- Passed all eight Python handover checks, 115 Python compilations, 15 XML parses, both translation files, JavaScript syntax and isolated checks of the switch, registry decision, sign-in order and Users action.
+- Added 13 database tests. Did not run the 946 existing tests or the new tests, including SQL counts, upgrades, rollback, concurrent sign-ins, mail and HTTP. No database or browser was available. Component and browser checks remain open. The queue check also needs jsdom.
+- No manifest or Stage 3 changes. No commit, push or deployment.
+
+## Checker's note after send-back 13 (2 January 2027, Claude)
+
+- Database run of snapshot `bc7d36d9c` (send-backs 11–13): 959 tests in three groups, 958 pass.
+  The one failure, `test_user_creation_cost_with_switch_off_matches_parent` (155 against 152),
+  was traced with a query log: the three extra reads are `biz_debrand.brand_name`,
+  `biz_debrand.brand_website` and `biz_debrand.product_name`, re-read because creating a user
+  clears the framework's stable cache; none is a read of `pb_client_setup.client_apply`. The
+  test now counts only reads of our own switch (must be none once known for the transaction)
+  and allows the run-order noise. Changed by the checker, re-run: passes.
+- State: **parked on `parked/selfserve-s2b`, not on 19.1, not released.** Seventh security pass
+  (on send-backs 11 + 12): OFF SAFE, ON NOT SOUND narrowly; send-back 13 answers its findings
+  and has NOT been security-reviewed. Before the switch is set anywhere: an eighth pass on this
+  branch, then the owner's yes.
+- Open product question for the owner (blocks any use of the feature as built): on a standard
+  new site the customer's own administrator is an internal login without full administrator
+  rights, so the precondition "only administrators have a staff login" refuses every grant.
+  The alternative is that "the client applies" means the client's own administrator confirms on
+  the plan screen with the Client Set-up Manager role.
+- The site-address helper for e-mailed links (send-back 12, section 4) changes behaviour with
+  the switch OFF on sites that have a website domain set; check `web.base.url`, its freeze flag
+  and the website domain on every database before this branch is ever merged (freeze was not
+  set on payobook_template and p0clone on 2 January 2027).

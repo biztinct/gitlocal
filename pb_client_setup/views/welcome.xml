@@ -75,10 +75,12 @@
       <body class="pbim pbgs cs-welcome">
         <main class="pbgs-stage cs-welcome-inner">
           <h1 t-if="not company">This link is no longer valid. Ask for a new link.</h1>
-          <form t-else="" method="post" class="pbgs-card pbgs-pad pbgs-col">
+          <form t-else="" method="post" class="pbgs-card pbgs-pad pbgs-col"
+                t-att-action="'/client-setup/confirm/submit' if confirmation else None">
+            <input t-if="confirmation" type="hidden" name="confirmation" t-att-value="confirmation"/>
             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
             <h1 t-out="company"/>
-            <h2 t-if="own">Change my password</h2>
+            <h2 t-if="own or first">Change my password</h2>
             <t t-else="">
               <p>You can turn answers into settings for this site. Some changes still need the Payobook team.</p>
             </t>
@@ -88,10 +90,10 @@
               <input type="password" name="old_password" autocomplete="current-password" required="required"/>
             </label>
             <label class="pbgs-col">New password
-              <input type="password" name="password" autocomplete="new-password" required="required" minlength="8" maxlength="1024"/>
+              <input type="password" t-att-name="'new1' if first else 'password'" autocomplete="new-password" required="required" minlength="8" maxlength="1024"/>
             </label>
             <label class="pbgs-col">Type the new password again
-              <input type="password" name="repeat" autocomplete="new-password" required="required" minlength="8" maxlength="1024"/>
+              <input type="password" t-att-name="'new2' if first else 'repeat'" autocomplete="new-password" required="required" minlength="8" maxlength="1024"/>
             </label>
             <button class="pbgs-btn pbgs-btn--pri" type="submit">Save password</button>
           </form>

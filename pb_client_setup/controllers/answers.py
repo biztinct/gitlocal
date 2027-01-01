@@ -1,5 +1,7 @@
 import json
 
+from psycopg2 import OperationalError
+
 from odoo import http
 from odoo.exceptions import AccessError, ConcurrencyError, UserError
 from odoo.http import request
@@ -632,26 +634,35 @@ class ClientAnswers(http.Controller):
     def apply_answer(self, answer, revision, ticks, question=None, token=None, password=None, **extra):
         if not request.env['pb.cs.plan']._client_apply_on():
             return self._response({'error': request.env._('This is not available on this site yet.')}, 403)
-        if extra or len(ticks) > 100000:
+        # Parse every field before verification. Never let a bad return
+        # address turn a failed attempt (or a successful apply) into a 400.
+        numbers = (answer, revision) if question is None else (answer, revision, question)
+        if (extra or not isinstance(ticks, str) or len(ticks) > 100000
+                or any(not isinstance(n, str) or not n.isascii() or not n.isdecimal() or len(n) > 10 for n in numbers)
+                or (token is not None and (not isinstance(token, str) or not token.isascii() or len(token) > 256))
+                or (password is not None and (not isinstance(password, str) or len(password) > 1024))):
+            raise BadRequest()
+        key, version, anchor = map(self._integer, (answer, revision, question))
+        if not key or max(key, version, anchor) > 2147483647 or (question is not None and not anchor):
             raise BadRequest()
         try:
             codes = json.loads(ticks)
-        except ValueError:
+        except (ValueError, RecursionError):
             raise BadRequest() from None
+        if not isinstance(codes, list) or not all(isinstance(code, str) for code in codes):
+            raise BadRequest()
         service = self._start()
-        key = self._integer(answer)
 
         def page_question(row):
             q = row.question_id
-            if question and q.adapter_key == 'approval_path':
+            if anchor and q.adapter_key == 'approval_path':
                 visible = routes(row.plan_id._question_scope(row.plan_id.main_contact_id))
-                anchor = self._integer(question)
                 if anchor in visible.ids:
                     return anchor
             return q.id
 
         try:
-            row = service._client_apply(key, self._integer(revision), codes, token, password=password)
+            row = service._client_apply(key, version, codes, token, password=password)
         except ConcurrencyError:
             raise
         except AccessError as error:
@@ -659,11 +670,19 @@ class ClientAnswers(http.Controller):
         except UserError as error:
             # A changed answer, permission or warning needs a fresh panel.
             # Never use a failed lookup as permission to render another plan.
-            plan, person = service._answer_actor()
-            row = plan.env['pb.cs.answer'].search([
-                ('plan_id', '=', plan.id), ('id', '=', key)], limit=1) if key <= 2147483647 else None
-            if row and row.question_id in plan._question_scope(person):
-                return self._updated_answers(page_question(row), dict(error=str(error)), status=409)
+            # Flush the attempt before the optional page refresh. A failed
+            # render must roll back only its own reads and writes.
+            try:
+                with request.env.cr.savepoint():
+                    plan, person = service._answer_actor()
+                    row = plan.env['pb.cs.answer'].search([
+                        ('plan_id', '=', plan.id), ('id', '=', key)], limit=1)
+                    if row and row.question_id in plan._question_scope(person):
+                        return self._updated_answers(page_question(row), dict(error=str(error)), status=409)
+            except (ConcurrencyError, OperationalError):
+                raise
+            except Exception:
+                pass  # Keep the original safe refusal, without page details.
             return self._response({'error': str(error)}, 409)
         message = (request.env._('Done. This is now on your site.') if row._current_requirement().applied_by_client
                    else request.env._('This is already set on your site.'))

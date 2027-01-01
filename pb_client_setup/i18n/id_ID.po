@@ -29738,6 +29738,7 @@ msgstr "Jika kata sandi salah sekali lagi, izin Anda akan dinonaktifkan."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/plan.py:0
+#: code:addons/pb_client_setup/controllers/confirmation.py:0
 msgid "Check your password and try again."
 msgstr "Periksa kata sandi Anda dan coba lagi."
 
@@ -30534,3 +30535,158 @@ msgstr "Gunakan pilihan umum sebagai gantinya"
 #: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "%s is in use: %s in %s."
 msgstr "%s sedang digunakan: %s dalam %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Ask your administrator to check the site address."
+msgstr "Minta administrator Anda memeriksa alamat situs."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Client permission ended because the site switch was turned off."
+msgstr "Izin klien berakhir karena fitur ini dinonaktifkan di situs."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Ten incorrect passwords in 24 hours. Ask the Payobook team to switch this on again."
+msgstr "Kata sandi salah 10 kali dalam 24 jam. Minta tim Payobook mengaktifkan kembali izin ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The email on the plan is different. It is %(email)s."
+msgstr "Alamat email di rencana berbeda. Alamat yang tercantum adalah %(email)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The email or sign-in changed on %(date)s. Check with the contact before sending a link."
+msgstr "Email atau data masuk berubah pada %(date)s. Konfirmasikan dengan kontak tersebut sebelum mengirim tautan."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "This link opens"
+msgstr "Tautan ini membuka"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__apply_sign_in_changed
+msgid "Last sign-in detail change"
+msgstr "Perubahan terakhir data masuk"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Only administrators can have staff logins while the client applies answers. There is 1 other staff login. Check the list or let the team apply answers."
+msgstr "Saat klien menerapkan jawaban, hanya administrator yang boleh memiliki akun staf. Ada 1 akun staf lainnya. Periksa daftar atau minta tim Anda menerapkan jawaban."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Only administrators can have staff logins while the client applies answers. There are %(count)s other staff logins. Check the list or let the team apply answers."
+msgstr "Saat klien menerapkan jawaban, hanya administrator yang boleh memiliki akun staf. Ada %(count)s akun staf lainnya. Periksa daftar atau minta tim Anda menerapkan jawaban."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Check the site address and choose “Keep this address” first."
+msgstr "Periksa alamat situs dan pilih “Pertahankan alamat ini” dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The site address changed. Open the plan again to check it."
+msgstr "Alamat situs berubah. Buka kembali rencana untuk memeriksanya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "%(name)s chose to keep %(address)s for links in emails."
+msgstr "%(name)s memilih untuk tetap menggunakan %(address)s untuk tautan dalam email."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "On %(date)s, someone other than an administrator got a staff login. Your team now checks and applies answers."
+msgstr "Pada %(date)s, seseorang selain administrator mendapat akun staf. Sekarang tim Anda yang memeriksa dan menerapkan jawaban."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The site address was unlocked on %(date)s. Your team now checks and applies answers."
+msgstr "Kunci alamat situs dibuka pada %(date)s. Sekarang tim Anda yang memeriksa dan menerapkan jawaban."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "We cannot tell if the email or sign-in changed in the last 30 days. Check with the contact before sending a link."
+msgstr "Kami tidak tahu apakah email atau data masuk berubah dalam 30 hari terakhir. Konfirmasikan dengan kontak tersebut sebelum mengirim tautan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Your answers are saved. The team will check them and apply them."
+msgstr "Jawaban Anda sudah disimpan. Tim akan memeriksa dan menerapkannya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/access.py:0
+msgid "Too many wrong passwords. Please wait 15 minutes before signing in again."
+msgstr "Kata sandi terlalu sering salah. Tunggu 15 menit sebelum masuk lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/access.py:0
+msgid "Use a separate email for the agency. This one is for client set-up."
+msgstr "Gunakan email lain untuk agen. Email ini digunakan untuk penyiapan klien."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Links in e-mails will always use this address."
+msgstr "Tautan dalam email akan selalu menggunakan alamat ini."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Keep this address"
+msgstr "Pertahankan alamat ini"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "See staff logins"
+msgstr "Lihat akun staf"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_pb_cs_login_attempts
+msgid "Failed client sign-ins"
+msgstr "Percobaan masuk klien yang gagal"
+
+#. module: pb_client_setup
+#: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_login_attempts_one_account
+msgid "This account already has a sign-in count."
+msgstr "Jumlah percobaan masuk untuk akun ini sudah ada."
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_login_attempts__account
+msgid "Account"
+msgstr "Akun"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_login_attempts__grant
+msgid "Grant"
+msgstr "Izin"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_login_attempts__failures
+msgid "Failures"
+msgstr "Kegagalan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan__apply_login_epoch
+msgid "Client permission record"
+msgstr "Masa izin penerapan"

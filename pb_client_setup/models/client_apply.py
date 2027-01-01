@@ -189,6 +189,8 @@ class ClientApply(models.Model):
             raise AccessError(self.env._('Only the main contact can apply answers.'))
         plan = plan.sudo().with_context(allowed_company_ids=plan.company_id.ids)
         plan._lock_for_change()
+        if not plan._client_apply_site_ok()[0]:
+            raise UserError(self.env._('Your answers are saved. The team will check them and apply them.'))
         try:
             plan._verify_apply_password(person, password)
         except (UserError, ConcurrencyError, OperationalError):
@@ -202,12 +204,10 @@ class ClientApply(models.Model):
             answer = answers.search([('plan_id', '=', plan.id), ('id', '=', answer_id)], limit=1)
         if not answer or answer.question_id not in plan._plan_questions():
             raise UserError(self.env._('Choose an answer on your plan.'))
-        if plan._is_live():
-            raise UserError(self.env._('Your site is live. Ask the Payobook team for help.'))
         if plan.mode != 'client':
             raise UserError(self.env._('Your analyst is filling in this plan.'))
         pack = answer.question_id._pack()
-        if plan.apply_reset_reason in ('password', 'attempts'):
+        if plan.apply_reset_reason in ('password', 'attempts', 'daily'):
             raise UserError(plan._password_refusal(locked=True))
         if plan.apply_contact_id != person or not plan._allows_application(answer.question_id, pack):
             raise UserError(self.env._('The Payobook team will check this and turn it on.'))
