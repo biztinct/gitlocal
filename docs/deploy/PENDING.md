@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| PayAI fixes found by the owner on 1 Jan: (1) "Explain this report" said "PayAI needs an AI connection" in a company that uses a connection shared by another company — reports now use the same connection the chat uses; (2) "create a chart with count of employees per department" was answered with "Which screen do you mean?" — it is now a chart request | **READY, waiting for the owner's word (out of hours).** Normal tier (server code only, no scripts or styles). Local: 68 tests (PayAI reports + chart wording), 0 failed | on 19.1 (commit "PayAI reports use the AI connection the chat uses…") | pb_payai_reports 19.0.1.1.1, pb_payai_actions 19.0.4.3.1 on all six databases | 1 Jan 2027, 8:25 pm Sydney (Claude) |
 
 ## Released
 
