@@ -18,7 +18,7 @@ class HrFullFinalGenerateWizard(models.TransientModel):
     formula_config_id = fields.Many2one(
         'hr.formula.config',
         string='Salary Structure',
-        domain="[('active', '=', True)]",
+        domain="[('active', '=', True), ('state', '=', 'active')]",
         default=lambda self: self._default_formula_config(),
     )
     employee_ids = fields.Many2many(
@@ -35,8 +35,8 @@ class HrFullFinalGenerateWizard(models.TransientModel):
     @api.model
     def _default_formula_config(self):
         return self.env['hr.formula.config'].search(
-            [('active', '=', True)],
-            order='write_date desc',
+            [('active', '=', True), ('state', '=', 'active'), ('company_id', '=', self.env.company.id)],
+            order='write_date desc, id desc',
             limit=1,
         )
 
@@ -99,8 +99,8 @@ class HrFullFinalGenerateWizard(models.TransientModel):
     def action_generate(self):
         self.ensure_one()
         config = self.formula_config_id or self._default_formula_config()
-        if not config:
-            raise UserError(_("Please select a salary structure."))
+        if not config or not config.active or config.state != "active":
+            raise UserError(_("Choose an active pay scheme for the final settlement."))
 
         FullFinal = self.env['hr.full.final.settlement']
         raw_map = self._load_raw_data_map(config)

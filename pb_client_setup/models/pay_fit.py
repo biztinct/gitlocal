@@ -546,6 +546,25 @@ def _confirm(rule, pairs, months, labels, tolerance, end):
     return rule
 
 
+def matching_rows(rule, rows, target):
+    """Yield only match flags, using the same tolerance and rounding as _confirm."""
+    values = sorted(r["values"][target] for r in rows if target in r["values"])
+    if not values:
+        return
+    tolerance = _tolerance(values, _default_tolerance("currency"))
+    rounding = rule.get("rounding")
+    for row in rows:
+        expected = row["values"].get(target)
+        actual = _prediction(rule, row["values"])
+        if expected is None or actual is None:
+            yield False
+            continue
+        if rounding:
+            digits = {1: 0, 10: -1, 100: -2, 1000: -3, .01: 2}[rounding["unit"]]
+            actual = _ROUND[rounding["mode"]](actual, digits)
+        yield abs(actual - expected) <= tolerance
+
+
 def _timeout():
     return {"suggestion": None, "status": "not searched: out of time",
             "problems": ["We ran out of time. Choose fewer pay columns and try again."]}

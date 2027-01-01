@@ -22,7 +22,8 @@
   </template>
   <template id="start_filename">
     <div class="cs-controls">
-      <a class="cs-link" t-attf-href="/client-setup/start/file?item={{ upload.id }}" t-out="upload.name"/>
+      <a t-if="upload._can_download_start()" class="cs-link" t-attf-href="/client-setup/start/file?item={{ upload.id }}" t-out="upload.name"/>
+      <b t-else="" t-out="upload.name"/>
       <span class="pbgs-chip" t-out="upload._start_status()"/>
     </div>
     <small t-if="upload.kind in replaced">
@@ -116,6 +117,7 @@
     <html t-att-lang="lang.replace('_', '-')">
       <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title t-out="page_title"/>
+        <script defer="defer" src="/pb_client_setup/static/src/start_pay.js"></script>
         <t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
       </head>
       <body class="pbim pbgs cs-welcome cs-start">
@@ -177,13 +179,23 @@
             </section>
             <section id="pay" class="pbgs-card pbgs-pad pbgs-col">
               <h2 id="label-pay"><img alt="" src="/biz_theme/static/src/img/lucide/credit-card.svg"/>Past pay months</h2>
-              <p>We will use these to build and check your pay set-up.</p>
-              <p>Keep up to six Excel, CSV or PDF files. We store them here without reading them.</p>
-              <form class="cs-controls" t-foreach="pay" t-as="upload" action="/client-setup/start/check" method="post">
+              <p>Keep up to six Excel, CSV or PDF files. We keep PDFs but cannot read them.</p>
+              <p>We read Excel and CSV files to rebuild your pay. Nothing is sent outside Payobook.</p>
+              <p class="cs-pay-error pbgs-hint pbgs-hint--err" role="alert" hidden="hidden">We could not save your change. Check the file and try again.</p>
+              <p class="cs-pay-busy" role="status" hidden="hidden">Checking your file…</p>
+              <form class="pbgs-col cs-pay-month" t-foreach="pay" t-as="upload" action="/client-setup/start/check" method="post">
                 <t t-call="pb_client_setup.start_checks"/>
                 <t t-call="pb_client_setup.start_filename"/>
-                <button class="pbgs-btn pbgs-btn--sm" name="action" value="remove_pay">Remove</button>
+                <div class="cs-controls">
+                  <label>Which month is this file for?
+                    <input type="month" name="month" required="required" placeholder="2027-01"
+                           t-att-value="upload.pay_month.isoformat()[:7] if upload.pay_month else ''"/>
+                  </label>
+                  <button class="pbgs-btn pbgs-btn--sm" name="action" value="pay_month">Save month</button>
+                  <button class="pbgs-btn pbgs-btn--sm" name="action" value="remove_pay" formnovalidate="formnovalidate">Remove</button>
+                </div>
               </form>
+              <a t-if="pay and plan._can_review_pay()" class="cs-link" href="/bizapp/client-setup-pay">Check what we read</a>
               <t t-if="len(pay) &lt; 6" t-call="pb_client_setup.start_upload"><t t-set="kind" t-value="'pay'"/><t t-set="accept" t-value="'.xlsx,.xls,.csv,.pdf'"/></t>
             </section>
             <section id="handbook" class="pbgs-card pbgs-pad pbgs-col">

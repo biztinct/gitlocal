@@ -1075,3 +1075,57 @@
     outline: 2px solid var(--pbgs-p);
     outline-offset: 3px;
 }
+
+.pbim.pbgs.cs-start #pay, .pbim.pbgs.cs-pay {
+    [hidden] { display: none !important; }
+    .cs-pay-month, .cs-pay-row { border-top: 1px solid var(--pbgs-line); padding-block: 12px; }
+    .cs-controls { align-items: center; }
+    label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 550; }
+    input:not([type=hidden]):not([type=checkbox]):not([type=file]), select {
+        background: var(--pbgs-card); color: var(--pbgs-ink); font: inherit;
+        max-width: 100%; min-width: 0; border: 1px solid #847f97; border-radius: 8px; padding: 7px 9px;
+    }
+    button, .pbgs-btn { max-width: 100%; height: auto; white-space: normal; overflow-wrap: anywhere; }
+    :focus-visible { outline: 3px solid var(--pbgs-p-h); outline-offset: 2px; }
+    .pbgs-btn:disabled { opacity: 1; color: var(--pbgs-ink); background: var(--pbgs-soft); cursor: default; }
+    [aria-pressed="true"], [aria-pressed="true"]:disabled { background: var(--pbgs-p-soft); color: var(--pbgs-p-h); border-color: var(--pbgs-p); }
+}
+.pbim.pbgs.cs-review.cs-pay {
+    main, main * { min-width: 0; overflow-wrap: anywhere; }
+    fieldset { padding: 0; margin: 0; border: 0; }
+    [tabindex="-1"] { scroll-margin-top: 90px; }
+    h1 { font-size: 25px; }
+    h2 { font-size: 20px; }
+    h3 { font-size: 16px; }
+    h1, h2, h3, p, label, table, small { margin: 0; color: var(--pbgs-ink); }
+    .pbgs-hint { display: block; }
+    ul { padding-inline-start: 20px; margin: 6px 0 0; }
+    summary, .cs-link { cursor: pointer; color: var(--pbgs-p-h); font-weight: 650; padding-block: 6px; }
+    .cs-pay-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .cs-pick { flex-basis: 100%; padding: 12px; background: var(--pbgs-soft); }
+    .cs-grid label, td label { display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; }
+    td label + label { margin-top: 8px; }
+    table { table-layout: fixed; }
+    th:last-child { width: 32%; }
+    @media (max-width: 840px) {
+        main { padding: 14px 12px 80px; }
+        table, tbody, tr, td { display: block; width: 100%; }
+        thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        tr { padding: 12px 0; border-top: 1px solid var(--pbgs-line); }
+        td, td:first-child:not([colspan]) { width: 100%; padding: 4px; border: 0; }
+    }
+}
+
+.pbim.pbgs.cs-review.cs-pay {
+    // The general review screen overrides the studio heading font.
+    --pbgs-display: 'Manrope', 'Inter', system-ui, sans-serif;
+    h1, h2, h3, .pbgs-q h1, .pbgs-q h2 { font-family: var(--pbgs-display); }
+    input::placeholder, textarea::placeholder { color: var(--pbgs-ink); opacity: 1; }
+    select:disabled, input:disabled { color: var(--pbgs-ink); opacity: 1; }
+    .cs-pay-row > .pbgs-col { flex: 1 1 280px; }
+    .cs-pay-row label { max-width: 100%; }
+    .cs-pay-row > div { min-width: 0; max-width: 100%; }
+    .pbgs-num { font-weight: 650; margin-top: 6px; }
+    [aria-disabled="true"] { color: var(--pbgs-ink); background: var(--pbgs-soft); }
+    :focus-visible { scroll-margin-block: 100px; }
+}

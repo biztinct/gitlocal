@@ -10,6 +10,7 @@ from odoo.tools import file_open, format_datetime
 
 from ..credentials import check_credentials
 from . import start_files
+from .pay_reader import oversized_pay_file
 from .approval_page import routes
 from .start_changes import StartError, apply_people, optional_step, undo_people
 from .start_people import MODELS, PeoplePlan, lookalikes
@@ -64,10 +65,43 @@ class SetupUpload(models.Model):
     removals_saved = fields.Boolean(default=False)
     merged = fields.Json()
     read_lang = fields.Char()
+    pay_month = fields.Date()
+    _month_start = models.Constraint(
+        "CHECK (pay_month IS NULL OR (kind = 'pay' AND EXTRACT(DAY FROM pay_month) = 1))",
+        'Choose the first day of the pay month.')
+    _one_month = models.UniqueIndex("(plan_id, pay_month) WHERE current AND kind = 'pay'")
     _one_current = models.UniqueIndex("(plan_id, kind) WHERE current AND kind != 'pay'")
+
+    def _drop_readings(self):
+        # Include previous drafts kept after a reviewer's explicit copy.
+        uploads = self.sudo().filtered(lambda u: u.kind == 'pay')
+        if uploads:
+            ids = set(uploads.ids)
+            drafts = uploads.env['pb.cs.pay.draft'].search([('plan_id', 'in', uploads.plan_id.ids)])
+            drafts.filtered(lambda d: any(v[0] in ids for v in d.sources or [])).unlink()
+            uploads.env['pb.cs.pay.read'].search([('upload_id', 'in', uploads.ids)]).unlink()
+
+    def unlink(self):
+        self.check_access('unlink')
+        self._drop_readings()
+        originals = self.env['ir.attachment'].sudo()
+        for upload in self.sudo().filtered(lambda u: u.kind == 'pay' and u.attachment_id):
+            originals |= upload._attachment()
+        result = super().unlink()
+        originals.exists().unlink()
+        return result
+
+    def _can_download_start(self):
+        if self.kind != 'pay':
+            return True
+        # Before assigning a month the sender can still check their own upload.
+        return not self.plan_id._is_live() and (self.plan_id._can_review_pay() or (
+            self.env.user.share and self.current and not self.pay_month and self.uploaded_by.id == self.env.uid))
 
     def _start_status(self):
         self.ensure_one()
+        if self.kind == 'pay' and self.current and self.pay_month and not self.plan_id._is_live():
+            return self.env['pb.cs.pay.read'].search([('upload_id', '=', self.id)])._status()
         if self.state == 'removed' and not self.confirmed_by and self.kind != 'pay':
             return self.env._('Replaced')
         if self.kind == 'calendar' and self.state == 'read':
@@ -188,7 +222,7 @@ class StartPack(models.Model):
 
     @api.model
     def _start_upload(self, kind, filename, data):
-        plan, person = self._start_scope(changing=True)
+        plan, person = self._start_scope(changing=kind != 'pay')
         if kind not in ('people', 'calendar', 'pay', 'handbook'):
             raise UserError(self.env._('Choose a file type.'))
         if not isinstance(filename, str) or not isinstance(data, bytes):
@@ -199,6 +233,10 @@ class StartPack(models.Model):
             raise UserError(self.env._('Give the file a name and try again.'))
         if not data or len(data) > start_files.MAX_SIZE:
             raise UserError(self.env._('Choose a file with some content, up to 10 MB.'))
+        if kind == 'pay':
+            if oversized_pay_file(data, name):
+                raise UserError(self.env._('Use no more than 5,000 people on each sheet.'))
+            plan._lock_for_change()
         if kind == 'handbook':
             source = self._collect('files', upload=(name, data))
             source.start_pack = True
@@ -210,9 +248,12 @@ class StartPack(models.Model):
         if kind == 'pay':
             if len(previous) >= 6:
                 raise UserError(self.env._('Keep up to six pay files. Remove one before adding another.'))
-            if ext not in ('pdf', 'xls', 'xlsx', 'csv'):
-                raise UserError(self.env._('Choose an Excel, CSV or PDF file.'))
-            mime = 'text/csv' if ext == 'csv' else plan._file_type(name, data, False)
+            try:
+                if ext not in ('pdf', 'xls', 'xlsx', 'csv'):
+                    raise UserError('')
+                mime = 'text/csv' if ext == 'csv' else plan._file_type(name, data, False)
+            except UserError:
+                raise UserError(self.env._('Choose an Excel or CSV file. We keep PDF files but cannot read them.')) from None
             values = dict(state='kept')
         else:
             if ext != 'xlsx':
@@ -294,7 +335,10 @@ class StartPack(models.Model):
         if (type(revision) is not int or upload.revision != revision or not undo and not upload.current):
             raise UserError(self.env._('This file changed. Open Start pack again.'))
         if action == 'remove_pay' and upload.kind == 'pay' and upload.state == 'kept':
-            upload.write(dict(state='removed', current=False, revision=revision + 1))
+            original = upload._attachment()
+            upload._drop_readings()
+            upload.write(dict(attachment_id=False, state='removed', current=False, revision=revision + 1))
+            original.unlink()
             return True
         if upload.kind != 'people' or action not in ('confirm', 'undo'):
             raise UserError(self.env._('Choose a people file.'))
@@ -370,7 +414,7 @@ class StartPack(models.Model):
                 raise AccessError(self.env._('This file is not available.'))
             return source.attachment_id
         upload = plan._start_item(person, item)
-        if not upload.current and person:
+        if (not upload.current and person) or not upload._can_download_start():
             raise AccessError(self.env._('This file is not available.'))
         return upload._attachment()
 
@@ -414,7 +458,9 @@ class StartPack(models.Model):
                 removed_by=u.removed_by.name or '', removed_at=_when(self.env, u.removed_at),
                 result=self._removed_summary(u.created, (u.summary or {}).get('unrestored')) if u.removed_by else '',
                 counts=' · '.join(counts), undo=can_undo and u == newest,
-                url='/client-setup/start/file?item=%s&company=%s' % (u.id, self.company_id.id)))
+                pay_review=u.kind == 'pay' and u.current and bool(u.pay_month) and self._can_review_pay() and not self._is_live(),
+                url=('/client-setup/start/file?item=%s&company=%s' % (u.id, self.company_id.id)
+                     if u._can_download_start() else False)))
         for source in self.env['pb.cs.source'].search([('plan_id', '=', self.id), ('start_pack', '=', True)]):
             rows.append(dict(id='source-%s' % source.id, name=source.name, status=self.env._('Handbook and policies'),
                              url='/client-setup/start/file?item=%s&company=%s&handbook=1' % (source.id, self.company_id.id)))

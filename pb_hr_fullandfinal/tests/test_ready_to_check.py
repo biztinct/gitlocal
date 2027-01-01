@@ -146,3 +146,19 @@ class TestReadyToCheck(TransactionCase):
             'computed_values_json': json.dumps(self.FIGS)})
         found = self.FF.with_user(self.officer).search([('id', '=', rec.id)])
         self.assertEqual(found, rec)
+
+    def test_only_active_schemes_can_supply_a_settlement(self):
+        wizard = self.env['hr.full.final.generate.wizard']
+        schemes = self.env['hr.formula.config']
+        active = schemes.create(dict(name='Current pay', company_id=self.company.id,
+                                     country_code='VN', state='active'))
+        later = schemes.create(dict(name='Later changes', company_id=self.company.id,
+                                    country_code='VN', state='draft'))
+        self.assertEqual(wizard._default_formula_config(), active)
+        for state in ('draft', 'testing', 'validated', 'archived'):
+            later.state = state
+            with self.assertRaisesRegex(UserError, 'active pay scheme'):
+                self.FF._compute_from_config(later, self.emp, False)
+        active.active = False
+        with self.assertRaisesRegex(UserError, 'active pay scheme'):
+            self.FF._compute_from_config(active, self.emp, False)

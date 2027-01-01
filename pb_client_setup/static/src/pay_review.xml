@@ -1,0 +1,331 @@
+<templates xml:space="preserve">
+  <t t-name="pb_client_setup.PayReview">
+    <div class="pbim pbgs cs-plan cs-review cs-pay" t-att-aria-busy="state.busy">
+      <header class="pbgs-top">
+        <span class="pbgs-crumb"><b t-if="state.data" t-esc="state.data.company"/> · Check what we read</span>
+        <div class="pbgs-sp"/>
+        <span t-if="state.busy" role="status">Checking your file…</span>
+      </header>
+      <main class="pbgs-col">
+        <div tabindex="-1" t-ref="top" class="pbgs-col">
+          <div t-if="state.error" class="pbgs-hint pbgs-hint--err" role="alert">
+            <span t-esc="state.error"/> <button class="cs-link" t-on-click="() => this.load('open', {item: null})">Reload</button>
+          </div>
+          <p t-if="state.notice" class="pbgs-hint" role="status" t-esc="state.notice"/>
+          <div class="pbgs-q"><h1>Your pay files</h1></div>
+        </div>
+        <t t-if="state.data">
+          <p t-if="!state.data.files.length" class="pbgs-hint">Add a past pay file in Start pack first. <a href="/client-setup/start#pay" class="cs-link">Open Start pack</a></p>
+          <div class="cs-controls">
+            <button t-foreach="state.data.files" t-as="file" t-key="file.id" class="pbgs-btn"
+                    t-att-disabled="state.busy || state.dirty" t-att-aria-pressed="file.id === state.data.item"
+                    t-on-click="() => this.load('open', {item: file.id})">
+              <t t-out="icon('file')"/> <b t-esc="file.month"/> <t t-esc="file.name"/>
+            </button>
+          </div>
+          <p t-if="state.data.item and !reading" class="pbgs-hint">Save the month for this file in Start pack first.</p>
+          <t t-if="reading">
+            <div class="pbgs-q"><h2>Check what we read</h2></div>
+            <fieldset t-att-disabled="state.busy" class="pbgs-col" t-key="state.data.item + '-' + state.data.revision">
+              <section class="pbgs-card pbgs-pad pbgs-col">
+                <div class="cs-controls" t-if="reading.sheet">
+                  <b>Sheet</b>
+                  <button t-foreach="reading.candidates" t-as="c" t-key="c.sheet" class="pbgs-btn pbgs-btn--sm"
+                          t-att-disabled="state.dirty || c.sheet === reading.sheet" t-att-aria-pressed="c.sheet === reading.sheet"
+                          t-on-click="() => this.load('sheet', {sheet: c.sheet})">
+                    <t t-esc="c.sheet"/> <span t-if="c.hidden">Hidden</span>
+                  </button>
+                </div>
+                <div t-if="reading.problems.length" t-att-class="reading.state === 'not_read' ? 'pbgs-hint' : 'pbgs-hint pbgs-hint--err'" role="status">
+                  <p t-foreach="reading.problems" t-as="issue" t-key="issue_index" t-esc="issue"/>
+                </div>
+                <div t-if="headline.length" class="cs-grid">
+                  <div t-foreach="headline" t-as="h" t-key="h.name" class="pbgs-card pbgs-pad">
+                    <b t-esc="h.name"/><t t-call="pb_client_setup.PaySum"><t t-set="c" t-value="h.column"/></t>
+                  </div>
+                </div>
+                <div t-if="(reading.warnings.length || Object.keys(reading.rowNotes).length) and !reading.confirmed" class="pbgs-hint pbgs-hint--warn">
+                  <b>Notes</b><ul><li t-foreach="shown('notes', reading.warnings)" t-as="note" t-key="note_index" t-esc="note"/></ul>
+                  <div class="cs-pay-row" t-foreach="Object.keys(reading.rowNotes)" t-as="n" t-key="n">
+                    <span t-esc="reading.rowNotes[n]"/>
+                    <label><input type="checkbox" t-att-aria-label="labels.exclude(n)" t-att-checked="state.edit.rows[n]?.person === false"
+                                  t-on-change="ev => this.row(n, false, ev.target.checked)"/> Not a person</label>
+                  </div>
+                  <button class="cs-link" t-if="shown('notes', reading.warnings).length &lt; reading.warnings.length" t-on-click="() => this.more('notes')">Show more notes</button>
+                </div>
+                <t t-if="reading.columns.length">
+                  <h3>People · <t t-esc="reading.people.length"/></h3>
+                  <div class="cs-grid">
+                    <div t-foreach="['first','last']" t-as="part" t-key="part">
+                      <b t-if="part === 'first'">First rows</b><b t-else="">Last rows</b>
+                      <p t-foreach="reading[part]" t-as="p" t-key="p.row"><t t-call="pb_client_setup.PayPerson"/></p>
+                    </div>
+                  </div>
+                </t>
+              </section>
+              <t t-if="reading.columns.length">
+                <section class="pbgs-card pbgs-pad pbgs-col">
+                  <h3>Rows we left out · <t t-esc="reading.excluded.length"/></h3>
+                  <div t-foreach="shown('excluded', reading.excluded)" t-as="p" t-key="p.row" class="cs-pay-row">
+                    <span>Row <t t-esc="p.row"/><t t-if="p.end_row">–<t t-esc="p.end_row"/></t> · <t t-if="p.reason === 'total'">Total row</t><t t-else=""><t t-esc="p.label"/> <small t-esc="p.why"/></t></span>
+                    <label t-if="p.reason !== 'blank'"><input type="checkbox" t-att-aria-label="labels.include(p.row)" t-att-checked="state.edit.rows[p.row]?.person === true"
+                           t-on-change="ev => this.row(p.row, true, ev.target.checked)"/> This is a person</label>
+                  </div>
+                  <button t-if="shown('excluded', reading.excluded).length &lt; reading.excluded.length" class="cs-link" t-on-click="() => this.more('excluded')">Show more rows</button>
+                  <details>
+                    <summary>Rows we read as people · <t t-esc="reading.people.length"/></summary>
+                    <div t-foreach="shown('people', reading.people)" t-as="p" t-key="p.row" class="cs-pay-row">
+                      <span><t t-call="pb_client_setup.PayPerson"/></span>
+                      <label><input type="checkbox" t-att-aria-label="labels.exclude(p.row)" t-att-checked="state.edit.rows[p.row]?.person === false"
+                             t-on-change="ev => this.row(p.row, false, ev.target.checked)"/> Not a person</label>
+                    </div>
+                    <button t-if="shown('people', reading.people).length &lt; reading.people.length" class="cs-link" t-on-click="() => this.more('people')">Show more rows</button>
+                  </details>
+                </section>
+                <section class="pbgs-card pbgs-pad pbgs-col">
+                  <h3>Columns</h3>
+                  <div class="cs-grid">
+                    <label>Heading rows
+                      <input t-model="state.headings" t-on-input="ev => this.list('heading_rows', ev.target.value)" placeholder="1, 2"/>
+                    </label>
+                    <label>Staff number
+                      <select t-on-change="ev => this.change('key_column', ev.target.value)">
+                        <option value="">Find it for me</option>
+                        <option t-foreach="available" t-as="c" t-key="c.column" t-att-value="c.column"
+                                t-att-selected="(state.edit.key_column || reading.key) === c.column and ![reading.names].flat().includes(c.column)" t-esc="c.column + ' · ' + c.label"/>
+                      </select>
+                    </label>
+                    <label>Name columns in order
+                      <input t-model="state.names" t-on-input="ev => this.list('name_column', ev.target.value)" placeholder="B, C"/>
+                    </label>
+                  </div>
+                  <small>Separate row numbers or column letters with commas. Clear a box to let us choose.</small>
+                  <table>
+                    <thead><tr><th>Heading</th><th>What we read</th><th>Why</th><th>Change how we use it</th></tr></thead>
+                    <tbody>
+                      <tr t-foreach="reading.columns" t-as="c" t-key="c.column">
+                        <td><b t-esc="c.column"/> · <t t-esc="c.label"/><small t-if="c.hidden and c.use !== 'private'">Hidden</small></td>
+                        <td t-if="c.use === 'private'" colspan="3">Private</td>
+                        <t t-else="">
+                          <td><span t-esc="c.meaning"/><t t-if="c.use === 'pay'" t-call="pb_client_setup.PaySum"/></td>
+                          <td><t t-esc="c.why"/>
+                            <t t-if="!reading.confirmed">
+                              <p class="pbgs-hint pbgs-hint--warn" t-foreach="reading.columnNotes[c.column] || []" t-as="note" t-key="note_index" t-esc="note"/>
+                            </t>
+                          </td>
+                          <td t-if="c.source_sheet" t-esc="c.source_sheet"/>
+                          <td t-else="">
+                            <t t-set="spec" t-value="state.edit.columns[c.column] || {}"/>
+                            <label>Use as
+                              <select t-att-aria-label="labels.use(c.column)" t-on-change="ev => this.column(c, 'use', ev.target.value)">
+                                <option value="pay" t-att-selected="(spec.use || c.use) === 'pay'">Pay</option>
+                                <option value="detail" t-att-selected="(spec.use || c.use) === 'detail'">A detail of the person</option>
+                                <option value="leave_out" t-att-selected="(spec.use || c.use) === 'leave_out'">Leave out</option>
+                              </select>
+                            </label>
+                            <label>Rename <input t-att-aria-label="labels.rename(c.column)" maxlength="160" t-att-value="spec.label || ''" t-att-placeholder="c.label"
+                                   t-on-input="ev => this.column(c, 'label', ev.target.value)"/></label>
+                            <details t-if="(spec.use || c.use) === 'pay'">
+                              <summary>Number format</summary>
+                              <label>Read as
+                                <select t-att-aria-label="labels.format(c.column)" t-on-change="ev => this.column(c, 'number_format', ev.target.value)">
+                                  <option value="">Find it for me</option>
+                                  <option value="number" t-att-selected="spec.number_format === 'number'">Number</option>
+                                  <option value="hours" t-att-selected="spec.number_format === 'hours'">Hours</option>
+                                </select>
+                              </label>
+                              <label>Decimal mark
+                                <select t-att-aria-label="labels.decimal(c.column)" t-on-change="ev => this.column(c, 'decimal_mark', ev.target.value)">
+                                  <t t-call="pb_client_setup.PayDecimal"><t t-set="mark" t-value="spec.decimal_mark"/></t>
+                                </select>
+                              </label>
+                            </details>
+                          </td>
+                        </t>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <h3>Totals</h3>
+                  <div class="cs-grid">
+                    <label t-foreach="roles" t-as="role" t-key="role.key">
+                      <span t-esc="role.name"/>
+                      <t t-set="selected" t-value="state.edit.totals[role.key] !== undefined ? state.edit.totals[role.key] : reading.totals[role.key]"/>
+                      <select t-on-change="ev => this.total(role.key, ev.target.value)">
+                        <option value="auto">Find it for me</option>
+                        <option value="" t-att-selected="selected === null">No column</option>
+                        <option t-foreach="available" t-as="c" t-key="c.column" t-att-value="c.column" t-att-selected="selected === c.column" t-esc="c.column + ' · ' + c.label"/>
+                      </select>
+                    </label>
+                    <label>Decimal mark for this sheet
+                      <select t-on-change="ev => this.change('decimal_mark', ev.target.value)">
+                        <t t-call="pb_client_setup.PayDecimal"><t t-set="mark" t-value="state.edit.decimal_mark"/></t>
+                      </select>
+                    </label>
+                  </div>
+                </section>
+              </t>
+              <t t-if="reading.state === 'read'" t-call="pb_client_setup.PayMatches"/>
+              <section t-if="reading.state !== 'not_read'" class="pbgs-card pbgs-pad pbgs-col">
+                <p t-if="reading.corrected">Changed by <t t-esc="reading.corrected"/> · <t t-esc="reading.correctedAt"/></p>
+                <p t-if="reading.confirmed">Confirmed by <t t-esc="reading.confirmed"/> · <t t-esc="reading.confirmedAt"/></p>
+                <p t-if="reading.confirmed">Reading again clears confirmation and person choices.</p>
+                <div class="cs-controls">
+                  <button class="pbgs-btn" t-on-click="read">Read again</button>
+                  <button t-if="state.dirty" class="cs-link" t-on-click="reset">Undo changes</button>
+                  <button t-elif="Object.keys(reading.corrections).length" class="cs-link"
+                          t-on-click="() => this.load('read', {corrections: {}})">Clear my choices and read again</button>
+                  <button t-if="reading.state === 'read' and !reading.confirmed" class="pbgs-btn pbgs-btn--pri"
+                          t-att-aria-disabled="state.dirty || reading.conflicts.length > 0" t-on-click="confirmReading"><t t-out="icon('check')"/> This is right</button>
+                </div>
+              </section>
+
+            </fieldset>
+          </t>
+          <t t-set="draft" t-value="state.data.draft"/>
+          <t t-if="draft and (draft.ready or draft.exists)" t-call="pb_client_setup.PayDraft"/>
+        </t>
+      </main>
+    </div>
+  </t>
+  <t t-name="pb_client_setup.PayDecimal">
+    <option value="">Find it for me</option>
+    <option value="." t-att-selected="mark === '.'">Point (1.50)</option>
+    <option value="," t-att-selected="mark === ','">Comma (1,50)</option>
+  </t>
+  <t t-name="pb_client_setup.PayPerson">
+    Row <t t-esc="p.row"/> · <t t-esc="p.key"/><t t-if="p.name and p.name !== p.key"> · <t t-esc="p.name"/></t>
+  </t>
+  <t t-name="pb_client_setup.PaySum">
+    <p class="pbgs-num" t-esc="amount(c.sum)"/>
+    <t t-if="c.file">
+      <small>File total · <t t-esc="amount(c.file.value)"/></small>
+      <small t-if="c.sum !== null" t-esc="difference(c)"/>
+    </t>
+  </t>
+  <t t-name="pb_client_setup.PayMatches">
+    <section class="pbgs-card pbgs-pad pbgs-col">
+      <p t-if="reading.stale" class="pbgs-hint pbgs-hint--warn">The staff list changed. Check matches again.</p>
+      <t t-if="reading.conflicts.length">
+        <h3>The number matches but the name is different — check these</h3>
+        <t t-foreach="reading.conflicts" t-as="p" t-key="p.row" t-call="pb_client_setup.PayPair"/>
+      </t>
+      <details>
+        <summary>Matched · <t t-esc="reading.matched"/> — Show</summary>
+        <label>Find a name or staff number <input type="search" t-model="state.search"/></label>
+        <t t-foreach="shown('pairs', pairs)" t-as="p" t-key="p.row" t-call="pb_client_setup.PayPair"/>
+        <button t-if="shown('pairs', pairs).length &lt; pairs.length" class="cs-link" t-on-click="() => this.more('pairs')">Show more rows</button>
+      </details>
+      <h3>In your file but not in Payobook · <t t-esc="reading.unmatched.length"/></h3>
+      <p>A row that is not a person? Tick 'not a person' in Check what we read.</p>
+      <t t-foreach="shown('unmatched', reading.unmatched)" t-as="p" t-key="p.row" t-call="pb_client_setup.PayPair"/>
+      <button t-if="shown('unmatched', reading.unmatched).length &lt; reading.unmatched.length" class="cs-link" t-on-click="() => this.more('unmatched')">Show more rows</button>
+      <details t-if="reading.omitted.length">
+        <summary>Rows you left out · <t t-esc="reading.omitted.length"/></summary>
+        <t t-foreach="reading.omitted" t-as="p" t-key="p.row" t-call="pb_client_setup.PayPair"/>
+      </details>
+      <details>
+        <summary>In Payobook but not in this file · <t t-esc="reading.missing.length"/></summary>
+        <p t-foreach="shown('missing', reading.missing)" t-as="e" t-key="e.id" t-esc="employee(e)"/>
+        <button t-if="shown('missing', reading.missing).length &lt; reading.missing.length" class="cs-link" t-on-click="() => this.more('missing')">Show more rows</button>
+      </details>
+      <button class="cs-link" t-att-disabled="state.dirty" t-on-click="() => this.load('match', {decisions: {}})">Check matches again</button>
+    </section>
+  </t>
+  <t t-name="pb_client_setup.PayPair">
+    <div class="cs-pay-row">
+      <div>
+        <span>Row <t t-esc="p.row"/> · <t t-esc="p.staff"/> <t t-esc="p.name"/></span>
+        <p t-if="p.employee">Payobook · <t t-esc="employee(p.employee)"/></p>
+        <small t-if="p.byName and p.employee">No staff number. We matched this row by name.</small>
+        <small t-if="p.byName and !p.employee">No staff number. We could not match this row.</small>
+        <small t-if="p.taken">This person already has a row. Check both rows.</small>
+      </div>
+      <div class="cs-controls">
+        <button t-if="p.taken === false" class="pbgs-btn pbgs-btn--sm" t-att-disabled="state.dirty"
+                t-att-aria-label="labels.same(p.row)" t-on-click="() => this.decide(p.row, p.employee.id)">Yes, same person</button>
+        <button t-if="p.former" class="pbgs-btn pbgs-btn--sm" t-att-disabled="state.dirty"
+                t-att-aria-label="labels.pick(p.row) + ' ' + employee(p.former)" t-on-click="() => this.decide(p.row, p.former.id)" t-esc="employee(p.former)"/>
+        <button class="pbgs-btn pbgs-btn--sm" t-att-disabled="state.dirty" t-att-aria-label="labels.pick(p.row)"
+                t-on-click="() => this.pick(p)"><t t-if="p.employee">Pick another person</t><t t-else="">Pick the person</t></button>
+        <button t-if="!p.manual || p.employee" class="cs-link" t-att-disabled="state.dirty"
+                t-att-aria-label="labels.leave(p.row)" t-on-click="() => this.decide(p.row, 0)">Leave this row out</button>
+        <button t-if="p.manual" class="cs-link" t-att-disabled="state.dirty" t-att-aria-label="labels.undo(p.row)"
+                t-on-click="() => this.decide(p.row, null)">Undo choice</button>
+      </div>
+      <div class="pbgs-col cs-pick" t-if="state.picker === p.row">
+        <label>Find a name or staff number <input type="search" t-att-aria-label="labels.find(p.row)" t-model="state.query"/></label>
+        <div class="cs-controls">
+          <button t-foreach="shown('choices', choices)" t-as="e" t-key="e.id" class="pbgs-btn" t-att-disabled="state.dirty"
+                  t-att-aria-label="labels.pick(p.row) + ' ' + employee(e)" t-on-click="() => this.decide(p.row, e.id)" t-esc="employee(e)"/>
+          <button t-if="shown('choices', choices).length &lt; choices.length" class="cs-link" t-on-click="() => this.more('choices')">Show more rows</button>
+          <span t-if="!choices.length">No available person found.</span>
+          <button class="cs-link" t-on-click="() => state.picker = null">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </t>
+  <t t-name="pb_client_setup.PayDraft">
+    <div class="pbgs-q"><h2>Draft from your pay files</h2></div>
+    <fieldset class="pbgs-col" t-att-disabled="state.busy || state.dirty">
+      <section class="pbgs-card pbgs-pad pbgs-col">
+        <h3>Checked months · <t t-esc="draft.months"/> · Matched rows · <t t-esc="draft.people"/></h3>
+        <p>Only matched rows from checked files are used. This draft does not change anyone’s pay.</p>
+        <p t-if="draft.stale" class="pbgs-hint pbgs-hint--warn">The files or matches changed. Check them and build again.</p>
+        <p t-if="draft.changed" class="pbgs-hint pbgs-hint--warn">Someone changed the draft. We will keep their changes.</p>
+        <p t-if="state.dirty">Read again to save your choices.</p>
+        <div t-if="draft.ask" class="pbgs-hint pbgs-hint--warn" role="alert">
+          <p>Keep the edited draft and make a second one?</p>
+          <div class="cs-controls">
+            <button class="pbgs-btn pbgs-btn--pri" t-on-click="() => this.draftAction('copy')">Make a second draft</button>
+            <button class="cs-link" t-on-click="() => state.data.draft.ask = false">Cancel</button>
+          </div>
+        </div>
+        <div t-elif="draft.ready" class="cs-controls">
+          <button class="pbgs-btn pbgs-btn--pri" t-on-click="() => this.draftAction('build')">
+            <t t-if="draft.exists">Build again</t><t t-else="">Build draft</t>
+          </button>
+        </div>
+        <p t-if="!draft.ready">Check a file with at least one matched person first.</p>
+        <t t-if="draft.items and !draft.changed">
+          <div class="cs-controls" role="status">
+            <span t-foreach="Object.keys(status)" t-as="k" t-key="k"><b t-esc="status[k]"/> · <t t-esc="draft.counts[k]"/></span>
+          </div>
+          <p>We use the file amounts until you accept a suggestion or add a rule.</p>
+          <div t-foreach="draft.items" t-as="entry" t-key="entry.key" class="cs-pay-row">
+            <div class="pbgs-col">
+              <h3 t-esc="entry.label"/>
+              <b t-esc="status[entry.state]"/>
+              <small t-if="entry.reason" t-esc="entry.reason"/>
+              <small t-if="entry.state === 'converted' and entry.kind === 'typed'">Amount from the file</small>
+              <small t-if="entry.kind === 'fixed'">Fixed amount</small>
+              <small t-if="entry.note" t-esc="entry.note"/>
+              <small t-if="entry.detail">Already included in another total</small>
+              <small t-if="entry.typed">Rows entered by hand · <t t-esc="entry.typed"/></small>
+              <small t-if="entry.changed.length">We used <t t-esc="month(entry.month)"/>. Different in <t t-esc="entry.changed.map(m => this.month(m)).join(', ')"/>.</small>
+              <small t-if="entry.timeout">We ran out of time to check the numbers for this column.</small>
+              <t t-if="entry.suggestion">
+                <t t-set="s" t-value="entry.suggestion"/>
+                <strong t-esc="suggestion(s)"/>
+                <span>Matches <t t-esc="s.matched_people"/> of <t t-esc="s.people"/> people · Months checked · <t t-esc="s.months"/></span>
+                <small t-if="s.unmatched">Rows that did not match · <t t-esc="s.unmatched"/></small>
+                <small t-if="entry.ambiguous">Check the exceptions before using this rule.</small>
+                <div t-if="entry.state === 'waiting'">
+                  <button class="pbgs-btn" t-att-aria-label="labels.accept(entry.label)"
+                          t-on-click="() => this.draftAction('accept', entry.key)">Accept this rule</button>
+                </div>
+              </t>
+            </div>
+            <label t-if="entry.pay and entry.kind !== 'fixed'">What does this amount do?
+              <select t-key="draft.token + entry.key" t-att-aria-label="labels.role(entry.label)"
+                      t-on-change="ev => this.draftAction('role', entry.key, ev.target.value)">
+                <option t-if="entry.review_role" disabled="disabled" selected="selected">Please choose</option>
+                <option t-foreach="Object.keys(payRoles)" t-as="r" t-key="r" t-att-value="r"
+                        t-att-selected="!entry.review_role and r === entry.role" t-esc="payRoles[r]"/>
+              </select>
+            </label>
+          </div>
+        </t>
+      </section>
+    </fieldset>
+  </t>
+</templates>

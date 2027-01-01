@@ -761,7 +761,13 @@ class SetupPlan(models.Model):
         editable = not self._is_live() and self.env.user.has_group('base.group_system')
         if editable and self._client_apply_on() and self.apply_mode != 'team' and self._identity_matches():
             self._password_refusal()
-        return {**self._set_snapshot(editable=editable), 'journey': self._journey('plan'),
+        pay_files = []
+        if self._can_review_pay() and not self._is_live():
+            pay_files = [dict(id=u.id, name=u.name, status=u._start_status())
+                         for u in self.env['pb.cs.upload'].sudo().search([
+                             ('plan_id', '=', self.id), ('current', '=', True), ('kind', '=', 'pay'),
+                             ('pay_month', '!=', False)])]
+        return {**self._set_snapshot(editable=editable), 'journey': self._journey('plan'), 'pay_files': pay_files,
                 'company': self.company_id.name, 'live': self._is_live(), 'mode': self.mode,
                 **self._application_snapshot(editable),
                 'analyst': self.analyst_id.name or '',
