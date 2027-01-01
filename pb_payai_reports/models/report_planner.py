@@ -32,7 +32,9 @@ from odoo import api, models
 from odoo.addons.pb_payroll_ai_insights.models.ai_redaction import generic_scrub
 
 from ..reports.catalogue import MEASURES
-from ..reports.insights import check_items, fact_sheet, fill, prompt as insights_prompt
+from ..reports.insights import (
+    CHART_WORDS_OK, _TIME_WORDS as TIME_WORDS, check_items, fact_sheet, fill, prompt as insights_prompt,
+    strict_cleaner)
 from ..reports.plan import PlanError, validate_plan
 from ..reports.rules_planner import fold, rules_plan
 from ..reports.wording import (
@@ -49,13 +51,15 @@ class PayaiReportPlanner(models.AbstractModel):
     @api.private
     @api.model
     def _config(self):
-        """The company's AI connection record, or None. Never raises."""
+        """The AI connection PayAI uses for this company, or None. Never raises.
+
+        The SAME connection the chat uses (`get_active_config`): the company's own, or else
+        one shared by another company of the same database — the settings screen says so
+        ("This company may be using a connection shared by another company"). Reports used
+        to refuse a shared connection, so a company without its own got no AI plan, no
+        commentary and "PayAI needs an AI connection" while its chat answered normally."""
         try:
-            config = self.env['payroll.ai.config'].get_active_config()
-            if not config or (config.company_id and config.company_id != self.env.company):
-                # another company's connection never answers for this one
-                return None
-            return config
+            return self.env['payroll.ai.config'].get_active_config() or None
         except Exception:                                   # noqa: BLE001
             _logger.warning("PayAI reports: no usable AI connection", exc_info=True)
             return None
@@ -284,9 +288,60 @@ class PayaiReportPlanner(models.AbstractModel):
         return doc, state
 
     # ------------------------------------------------------------- insights
+    def _chart_words(self):
+        """`(known, words)` for `strict_cleaner`: the folded names of things that are not people
+        (departments, jobs, leave types…), whole and as single words. A name or a word that is
+        also part of an employee's name or of a sign-in name is left out: it goes under a stand-in.
+
+        Read with full rights on purpose, like `_names`; nothing from it is returned or shown."""
+        companies = self.env.user.company_ids
+        names = set()
+        for model in ('hr.department', 'hr.job', 'hr.work.location', 'hr.contract.type', 'hr.leave.type',
+                      'hr.salary.rule.category', 'hr.payroll.structure', 'res.country'):
+            if model not in self.env:
+                continue
+            Model = self.env[model].sudo()
+            domain = [('company_id', 'in', companies.ids + [False])] if 'company_id' in Model._fields else []
+            try:
+                names.update(n for n in Model.search(domain, limit=3000).mapped('name') if isinstance(n, str))
+            except Exception:                               # noqa: BLE001 — a list less is a label more under a stand-in
+                _logger.warning("PayAI reports: could not read the names of %s", model, exc_info=True)
+        people = set()          # words of employees' names; a company's whole name is hidden by the sheet itself
+        self.env.cr.execute("SELECT DISTINCT name FROM hr_employee WHERE company_id = ANY(%s)", (companies.ids,))
+        for (name,) in self.env.cr.fetchall():               # short names too: "Mai" is a person here
+            people.update(fold(p) for p in re.findall(r'[^\W\d_]+', unicodedata.normalize('NFC', name or '')))
+        # sign-in names whole, however short or oddly spelt ("t42", "js7")
+        self.env.cr.execute(
+            "SELECT DISTINCT u.login FROM res_users u JOIN res_company_users_rel r ON r.user_id = u.id "
+            "WHERE r.cid = ANY(%s)", (companies.ids,))
+        # — but not a sign-in that is an ordinary chart word ("pay", "staff", "sales" from
+        # pay@…, staff@…): as a word in a title it names nobody, and hiding it would hide half
+        # of every title
+        for (login,) in self.env.cr.fetchall():
+            people.update(c for c in (fold(c) for c in re.findall(
+                r'[^\W_]+', unicodedata.normalize('NFC', (login or '').split('@')[0])))
+                if c not in CHART_WORDS_OK and c not in TIME_WORDS)
+        known, words = set(), set()
+        for name in names:
+            parts = [fold(p) for p in re.findall(r'[^\W\d_]+', unicodedata.normalize('NFC', name))]
+            if parts and not people.intersection(parts):
+                known.add(fold(name))
+                words.update(parts)
+        return known, words, people
+
+    def _insights_on(self, company):
+        """Has this company switched "explain reports" on? Its own connections decide, also one
+        that is not in use right now; a company with none follows the connection it borrows."""
+        own = self.env['payroll.ai.config'].sudo().search(
+            [('company_id', '=', company.id), ('purpose', '=', 'insights')])
+        if own:
+            return all(own.mapped('report_insights'))
+        config = self.with_company(company)._config()
+        return bool(config is not None and config.report_insights)
+
     @api.private
     @api.model
-    def explain(self, doc, question='', companies=()):
+    def explain(self, doc, question='', companies=(), chart=False):
         """`(items, state)` — what the report means, as `{'kind', 'text'}` entries for the person
         who asked. The rules of what leaves and what comes back are in `reports/insights.py`.
 
@@ -295,16 +350,15 @@ class PayaiReportPlanner(models.AbstractModel):
         none of its sentences passed the check). `doc` must already be one the person may see:
         the caller checks that. `companies` are the ids of the companies whose figures are in the
         document: EVERY one of them must have switched this on, not only the one the person is
-        working in. Real names are put back here, after the answer has been checked,
+        working in. `chart=True` is for the table built from a chat chart by `chart_document`:
+        it is not a stored report, so the report kit cannot validate it, and nobody vouches for
+        its labels, so they pass the closed-by-default `strict_cleaner`. Real names are put back here, after the answer has been checked,
         and are never part of anything sent."""
         config = self._config()
         if config is None:
             return [], 'no_ai'
-        if not config.report_insights:
-            return [], 'off'
-        for company in self.env['res.company'].browse([c for c in companies if c != self.env.company.id]):
-            theirs = self.with_company(company)._config()
-            if theirs is None or not theirs.report_insights:
+        for company in self.env.company | self.env['res.company'].browse(list(companies)):
+            if not self._insights_on(company):
                 return [], 'off'
         provider = self._provider()
         try:
@@ -323,11 +377,17 @@ class PayaiReportPlanner(models.AbstractModel):
                 # a long number, also one written in groups ("1234 5678 9012"): an account, a staff number
                 return re.sub(r'\d(?:[ .\-]?\d){4,}', '[number]', text)
 
-            doc = self.env['biz.report.kit'].validate(doc)   # a damaged row is not sent in any part
+            typed = clean                                    # the person's own words: cleaned as for a report
+            if chart:
+                clean = strict_cleaner(clean, *self._chart_words())
+            else:
+                doc = self.env['biz.report.kit'].validate(doc)   # a damaged row is not sent in any part
             lang = (doc.get('meta') or {}).get('lang') or 'en_US'
             sheet = fact_sheet(doc, lambda value, spec: format_value(value, spec, lang), figure_text,
                                hide=self.env.user.company_ids.sudo().mapped('name'),
-                               plain=(self.env._('Other'), self.env._('Total'), 'Other', 'Total'), clean=clean)
+                               # a chart's "Other" is a label like any other: nobody vouches for it
+                               plain=() if chart else (self.env._('Other'), self.env._('Total'), 'Other', 'Total'),
+                               clean=clean)
             language = {'vi': 'Vietnamese', 'id': 'Indonesian'}.get(str(lang)[:2], 'English')
         except Exception:                                   # noqa: BLE001 — a damaged row: nothing leaves
             _logger.warning("PayAI reports: the report could not be read for insights", exc_info=True)
@@ -336,7 +396,10 @@ class PayaiReportPlanner(models.AbstractModel):
             return [], 'empty'
         try:
             # a staff number or a phone number typed into the question stays here as well
-            question = re.sub(r'\d{3,}', ' ', sheet.scrub((question or '').strip()[:MAX_QUESTION * 2]))[:MAX_QUESTION]
+            question = unicodedata.normalize('NFC', (question or '').strip()[:MAX_QUESTION * 2])
+            if sheet._hide:
+                question = sheet._hide.sub('[company]', question)
+            question = re.sub(r'\d{3,}', ' ', typed(question) if question else '')[:MAX_QUESTION]
         except Exception:                                   # noqa: BLE001 — cannot clean it: it does not leave
             _logger.warning("PayAI reports: the question could not be cleaned; explained without it", exc_info=True)
             question = ''

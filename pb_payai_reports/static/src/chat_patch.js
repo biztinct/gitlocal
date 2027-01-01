@@ -5,6 +5,7 @@ import { patch } from "@web/core/utils/patch";
 import { AiInsightChat, AiInsightChatEmbedded } from "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat";
 import { AiInsightChatFull } from "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat_full";
 import { ReportPage } from "./report_page";
+import { requestChartExplanation } from "./chart_explain_patch";
 
 // Each patch needs its own super chain. The helper inherits the floating chat.
 function reportChat(full) {
@@ -24,6 +25,7 @@ function reportChat(full) {
             // A protected service call can stay unresolved once its owner
             // unmounts. Hand an undecided question back to chat immediately.
             onWillUnmount(() => {
+                this.reportChatUnmounted = true;
                 this.finishReportCheck?.(false);
                 this.reportTurn++;
             });
@@ -52,7 +54,7 @@ function reportChat(full) {
             }
         },
 
-        reportMessage(role, content, extra = {}) {
+        reportMessage(role, content, extra = {}, scroll = true) {
             if (this.reportBlocked) {
                 return;
             }
@@ -61,9 +63,11 @@ function reportChat(full) {
             if (full) {
                 this.state.messages.push(msg);
             } else {
-                this._pushMessage(msg);
+                this._pushMessage(msg, scroll);
             }
-            this._scrollToBottom(true);
+            if (scroll) {
+                this._scrollToBottom(true);
+            }
             return this.state.messages.at(-1);
         },
 
@@ -79,9 +83,10 @@ function reportChat(full) {
 
         closeReport() {
             this.finishReportCheck?.(false);
-            if (this.report.pending) {
+            if (this.report.pending || this.chartTurnPending) {
                 this.reportTurn++;
                 this.state.isLoading = false;
+                this.chartTurnPending = false;
             }
             Object.assign(this.report, { page: null, pending: "", error: "" });
             this.inputRef.el?.focus();
@@ -132,12 +137,30 @@ function reportChat(full) {
             // Both leaving and a failed check choose ordinary chat. Only an
             // explicit history clear discards the question. First answer wins.
             const closed = new Promise((resolve) => { this.finishReportCheck = resolve; });
-            const check = this.reportCall("rpc_is_report", [text]).catch(() => false);
-            const requested = await Promise.race([closed, check]);
+            const finishCheck = this.finishReportCheck;
+            const chart = !this.reportBlocked && this.state.messages.findLast(
+                (message) => message.chart && Number.isInteger(message.id) && message.id > 0
+            );
+            const check = async () => {
+                if (chart) {
+                    const wantsInsight = await this.reportCall("rpc_wants_insight", [text]).catch(() => false);
+                    if (this.finishReportCheck !== finishCheck || this.reportBlocked) {
+                        return false;
+                    }
+                    if (wantsInsight && this.state.messages.includes(chart)) {
+                        return chart;
+                    }
+                }
+                return this.reportCall("rpc_is_report", [text]).catch(() => false);
+            };
+            const requested = await Promise.race([closed, check()]);
             this.finishReportCheck = null;
             this.state.isLoading = false;
             if (requested === null) {
                 return;
+            }
+            if (chart && requested === chart && !this.reportBlocked) {
+                return this.explainChartTurn(chart, text);
             }
             if (requested && !this.reportBlocked) {
                 return this.askReport(text, spoken, bubble);
@@ -154,6 +177,41 @@ function reportChat(full) {
                 return this.deskAsk(text, { spoken });
             }
             return ordinary();
+        },
+
+        async explainChartTurn(chart, text) {
+            const turn = ++this.reportTurn;
+            const messages = this.state.messages;
+            this.chartTurnPending = true;
+            this.state.isLoading = true;
+            this._stopSpeaking?.();
+            this._dropKeptAudio?.();
+            if (!full) {
+                this.state.voiceHint = this.state.voiceError = "";
+            }
+            const note = await requestChartExplanation(this.env, chart, text, this._rpcContext?.() || {});
+            const mounted = !this.reportChatUnmounted;
+            if (!this.chartTurnPending || (mounted && turn !== this.reportTurn)) {
+                return;
+            }
+            this.chartTurnPending = false;
+            this.state.isLoading = false;
+            if (this.reportBlocked || this.state.messages !== messages || !messages.includes(chart)) {
+                return;
+            }
+            this.reportMessage("assistant", note || _t("I have explained the chart above."), {}, mounted);
+            if (note || !mounted) {
+                return;
+            }
+            // Let the stream render and finish its usual bottom scroll first.
+            setTimeout(() => {
+                if (turn === this.reportTurn && !this.reportBlocked && this.state.messages.includes(chart)) {
+                    const explanation = this.chatBodyRef.el?.querySelector(
+                        `[data-par-chart-id="${chart.id}"]`
+                    );
+                    explanation?.scrollIntoView({ block: "nearest" });
+                }
+            }, 120);
         },
 
         askReport(text, spoken = false, bubble) {
@@ -287,7 +345,7 @@ patch(AiInsightChatEmbedded.prototype, {
     setup() {
         super.setup(...arguments);
         useEffect((blocked) => {
-            if (blocked && (this.report.page || this.report.pending)) {
+            if (blocked && (this.report.page || this.report.pending || this.chartTurnPending)) {
                 this.closeReport();
             }
         }, () => [this.reportBlocked]);

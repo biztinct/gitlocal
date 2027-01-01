@@ -217,6 +217,17 @@ class TestInsights(TestReportStore):
         self.assertNotIn('Sample', sent)
         self.assertIn('Loan - Person Two12345 p.two@example.invalid is the largest at', out['insights'][0]['text'])
 
+    def test_i03d_a_connection_shared_by_another_company_is_used(self):
+        """Reports use the connection the chat uses. A company without its own connection
+        works through the one another company shares, as the settings screen says."""
+        Cfg = self.env['payroll.ai.config'].sudo()
+        Cfg.search([]).write({'is_active': False})
+        shared = Cfg.create({'provider_type': 'openai', 'purpose': 'insights', 'is_active': True,
+                             'company_id': self.b.id, 'api_key': 'made-up-for-a-test'})
+        planner = self.env['pb.payai.report.planner'].with_user(self.manager).with_company(self.a)
+        self.assertEqual(planner._config(), shared)
+        self.assertEqual(planner._config(), Cfg.with_company(self.a).get_active_config())
+
     # ----------------------------------------------------------- who may ask
     def test_i04_only_the_owner_with_the_payai_role(self):
         page = self.ask(self.manager, BY_PERSON)
@@ -286,6 +297,212 @@ class TestInsights(TestReportStore):
         self.explain(self.manager, page['report_id'], ai=InsightAI([self.good]))
         fresh = self.Report.with_user(self.manager).rpc_refresh(page['report_id'])
         self.assertEqual(fresh['insights'], [])
+
+    # ------------------------------------------------------------ chat charts
+    def chart_message(self, user, labels, values, title='Gross pay by person', role='assistant'):
+        chat = self.env['payroll.ai.conversation'].with_user(user).create({'name': 'Charts', 'user_id': user.id})
+        chart = {'type': 'bar', 'data': {'labels': labels, 'datasets': [{'label': 'Gross pay', 'data': values}]},
+                 'options': {'plugins': {'title': {'display': True, 'text': title}}}}
+        return chat, chat.add_message(role, 'Here is the chart.', chart_config=chart)
+
+    def explain_chart(self, user, message_id, ai=None, on=True, question=None):
+        Report = self.Report.with_user(user).with_context(allowed_company_ids=user.company_ids.ids)
+        planner = type(self.env['pb.payai.report.planner'])
+        with patch(PLANNER, return_value=ai), patch.object(
+                planner, '_config', lambda this: SimpleNamespace(report_insights=on) if ai is not None else None):
+            return Report.rpc_explain_chart(message_id, question)
+
+    def test_i10_a_chat_chart_is_explained_with_names_kept_home(self):
+        self.env['hr.department'].create({'name': 'Sales', 'company_id': self.a.id})
+        chat, message = self.chart_message(self.manager, ['Person One', 'Sales', 'Person Two'], [120, 300, 80])
+
+        def answer(prompt):
+            row = re.search(r'\{\{fig:(x_t1r\d+)\}\} "Item 1"', prompt).group(1)
+            return json.dumps({'insights': [
+                {'kind': 'finding', 'text': '{{fig:%s}} is at {{fig:%sc1}}, which is {{fig:%sc1pct}} of the total.' % (row, row, row)},
+                {'kind': 'check', 'text': 'Person Two is low.'}]})
+        ai = InsightAI([answer])
+        out = self.explain_chart(self.manager, message.id, ai=ai)
+        self.assertTrue(out['ok'], out)
+        sent = '\n'.join(ai.prompts)
+        self.assertNotIn('Person One', sent)
+        self.assertNotIn('Person Two', sent)
+        self.assertIn('"Sales"', sent)                       # a department's name goes as it is
+        self.assertIn('Item 2', sent)
+        self.assertEqual(out['insights'], [{'kind': 'finding', 'text': 'Person One is at 120, which is 24.0% of the total.'}])
+        # kept with the message and handed back with the chat's history, which now names its rows
+        row = chat.get_history(limit=5)[-1]
+        self.assertEqual((row['id'], row['explained']), (message.id, out['insights']))
+        # switched off, or no chart, or not an answer: nothing leaves
+        quiet = InsightAI([answer])
+        self.assertIn('switched off', self.explain_chart(self.manager, message.id, ai=quiet, on=False)['messages'][0])
+        plain = chat.add_message('assistant', 'No chart here.')
+        asked = chat.add_message('user', 'mine', chart_config={'data': {'labels': ['a'], 'datasets': [{'data': [1]}]}})
+        for other in (plain.id, asked.id, 0, 'x', None, 10 ** 9, 1e309):
+            self.assertFalse(self.explain_chart(self.manager, other, ai=quiet)['ok'])
+        self.assertFalse(quiet.prompts)
+        # somebody else's chat is refused outright
+        with self.assertRaises(AccessError):
+            self.explain_chart(self.officer, message.id, ai=quiet)
+        self.assertFalse(quiet.prompts)
+        get_public_method(self.Report, 'rpc_explain_chart')
+        Report = self.Report.with_user(self.manager)
+        self.assertTrue(Report.rpc_wants_insight('explain this chart'))
+        for yes in ('give me insights and recommendations', 'Explain the chart above', 'what stands out in this graph?',
+                    'giải thích biểu đồ này', 'jelaskan grafik ini', 'any recommendations?', 'Explain this bar chart',
+                    'What does this chart mean?', 'Explain this stacked bar chart', 'Biểu đồ này có ý nghĩa gì?',
+                    'Apa arti grafik ini?', 'Tolong jelaskan grafik batang ini', 'How should I interpret this chart?',
+                    'Biểu đồ này cho thấy điều gì?', 'Jelaskan grafik di atas'):
+            self.assertTrue(Report.rpc_wants_insight(yes), yes)
+        for no in ('create a report with insights', 'show headcount by department as a bar chart', 'hello', 5,
+                   'create a chart of pay by department and explain it', 'explain this chart by department',
+                   'analysis of gross pay for last year', 'Explain my payslip', 'Can you explain gross pay?',
+                   'Tell me more about maternity leave', 'Explain the chart of accounts', 'Explain 2 + 2',
+                   'Giải thích cách tạo biểu đồ này', 'Jelaskan cara menghapus grafik ini',
+                   'Create the chart and explain it', 'Hãy tạo biểu đồ này và giải thích nó',
+                   'Buat grafik ini dan jelaskan hasilnya'):
+            self.assertFalse(Report.rpc_wants_insight(no), no)
+
+    def test_i11_a_chart_of_averages_has_no_shares(self):
+        from ..reports.insights import chart_document
+        fmt = lambda value, spec: ('%%.%df' % spec.get('decimals', 0)) % value    # noqa: E731
+        doc = chart_document({'type': 'bar', 'data': {'labels': ['A', 'B'], 'datasets': [{'label': 'Average pay', 'data': [10.5, 20]}]}})
+        sheet = fact_sheet(doc, fmt, lambda d, i: '')
+        self.assertEqual(sheet.facts['x_t1r1c1']['real'], '10.5')
+        self.assertFalse([k for k in sheet.facts if k.endswith(('pct', 'sum', 'avg', 'xavg'))])
+        # a head count month after month does not add up; pay month after month does
+        months = ['Jan 2026', 'Feb 2026']
+        for label, when in (('Headcount', months), ('Employee Count', months), ('Headcount', ['31 Jan 2026', '28 Feb 2026']),
+                            ('Headcount', ['2026Q1', '2026Q2']), ('Headcount', ['01/26', '02/26']), ('Headcount', ['Mon', 'Tue']),
+                            (['Headcount', 'by month'], ['Apr', 'May'])):
+            stock = chart_document({'data': {'labels': when, 'datasets': [{'label': label if isinstance(label, str) else 'Sales', 'data': [100, 101]}]},
+                                    'options': {'plugins': {'title': {'text': label}}}})
+            self.assertNotIn('x_t1c1sum', fact_sheet(stock, fmt, lambda d, i: '').facts)
+        flow = chart_document({'data': {'labels': months, 'datasets': [{'label': 'Gross pay', 'data': [1, 2]}]}})
+        sheet = fact_sheet(flow, fmt, lambda d, i: '')
+        self.assertEqual((sheet.facts['x_t1c1sum']['real'], sheet.facts['x_t1c1avg']['real'], sheet.facts['x_t1r1c1']['real']),
+                         ('3', '1.5', '1'))
+        two = chart_document({'data': {'labels': ['A', ['West', 'Coast']], 'datasets': [
+            {'label': 'Net', 'data': [1, 2]}, {'label': 'Gross', 'data': [3, 4]}]}})
+        sheet = fact_sheet(two, fmt, lambda d, i: '')
+        self.assertEqual(sheet.facts['x_t1r2']['real'], 'West Coast')
+        # several data sets: no whole-column figure at all (too easily said of the wrong one)
+        self.assertFalse([k for k in sheet.facts if re.fullmatch(r'x_t1c\d+(sum|avg)', k)])
+        self.assertIn('x_t1r1c2pct', sheet.facts)
+        self.assertEqual(sheet.row_names & {'net', 'gross'}, {'net', 'gross'})      # nor typed by name
+        # one data set: a total is a total and an average an average, also with the column named between
+        one = fact_sheet(chart_document({'data': {'labels': ['East', 'West'], 'datasets': [
+            {'label': 'Gross', 'data': [70, 110]}]}}), fmt, lambda d, i: '')
+        good = ['{{fig:x_t1c1}} totals {{fig:x_t1c1sum}}.', '{{fig:x_t1c1}} averages {{fig:x_t1c1avg}}.',
+                'The total for {{fig:x_t1c1}} is {{fig:x_t1c1sum}}.',
+                '{{fig:x_t1r1}} is at {{fig:x_t1r1c1}}, of a total of {{fig:x_t1c1sum}}.',
+                '{{fig:x_t1r1}} is at {{fig:x_t1r1c1}}, against {{fig:x_t1r2}} at {{fig:x_t1r2c1}}.',
+                'The total is {{fig:x_t1c1sum}} and the average is {{fig:x_t1c1avg}}.',
+                'The highest value, {{fig:x_t1r2c1}}, is for {{fig:x_t1r2}}.']
+        wrong = ['{{fig:x_t1c1}} totals {{fig:x_t1c1avg}}.', '{{fig:x_t1c1}} averages {{fig:x_t1c1sum}}.',
+                 'The total for {{fig:x_t1c1}} is {{fig:x_t1c1avg}}.', 'Tổng của {{fig:x_t1c1}} là {{fig:x_t1c1avg}}.',
+                 '{{fig:x_t1c1}} totals {{fig:x_t1c1sum}} for {{fig:x_t1r1}}.',
+                 'The total and average are {{fig:x_t1c1avg}} and {{fig:x_t1c1sum}}.',
+                 'The amount is {{fig:x_t1c1sum}} on average.',
+                 '{{fig:x_t1r1}} has {{fig:x_t1r1c1}}. It is {{fig:x_t1r1c1}} for {{fig:x_t1r2}} with a share of {{fig:x_t1r2c1pct}}.',
+                 'The total is {{fig:x_t1c1sum}} for {{fig:x_t1r1}}. Its share is {{fig:x_t1r1c1pct}}.',
+                 '{{fig:x_t1r1}} is at {{fig:x_t1r1c1}}. West is at {{fig:x_t1r1c1}}.']
+        for text in good + wrong:
+            kept, _refused = check_items({'insights': [{'kind': 'finding', 'text': text}]}, one.facts, one.row_names)
+            self.assertEqual(bool(kept), text in good, text)
+        # a chart that cannot be read whole is not read at all
+        ok = {'label': 'x', 'data': [1]}
+        for junk in (None, {}, {'data': {}}, {'data': {'labels': [], 'datasets': [ok]}},
+                     {'data': {'labels': ['a'], 'datasets': True}}, {'data': {'labels': ['a'], 'datasets': [True]}},
+                     {'data': {'labels': ['a'], 'datasets': [{'data': ['x']}]}},
+                     {'data': {'labels': ['a'], 'datasets': [{'data': [{'x': 1, 'y': 2}]}]}},
+                     {'data': {'labels': ['a', 'b'], 'datasets': [{'data': [1]}]}},
+                     {'data': {'labels': ['a', {'k': 1}], 'datasets': [{'data': [1, 2]}]}},
+                     {'data': {'labels': ['a'] * 51, 'datasets': [{'data': [1] * 51}]}},
+                     {'data': {'labels': ['a', 'b'], 'datasets': [{'data': [0.00001, 2]}]}},
+                     {'data': {'labels': ['a', 'b'], 'datasets': [{'data': [0.00011, -0.0001]}]}},
+                     {'data': {'labels': ['a', 'b'], 'datasets': [{'data': [1, 10 ** 320]}]}},
+                     {'data': {'labels': ['a', 'b', 'c'], 'datasets': [{'data': [36, None, 92]}]}},
+                     {'data': {'labels': ['a'], 'datasets': [{'label': 'x' * 200 + 'Net', 'data': [1]},
+                                                              {'label': 'x' * 200 + 'Gross', 'data': [2]}]}},
+                     {'data': {'labels': ['a'], 'datasets': [{'label': ['Gross'], 'data': [1]}, {'label': ['Net'], 'data': [2]}]}},
+                     {'data': {'labels': ['a'], 'datasets': [{'label': 'Pay', 'data': [1]}, {'label': 'pay', 'data': [2]}]}},
+                     {'data': {'labels': ['a'], 'datasets': [ok] * 8}},
+                     {'data': {'labels': ['a'], 'datasets': [{'data': [float('nan')]}]}}):
+            self.assertIsNone(chart_document(junk), junk)
+
+    def test_i12_chart_words_go_out_only_when_known(self):
+        from ..reports.insights import strict_cleaner
+        strict = strict_cleaner(lambda text: text, known={'sales', 'research and development'}, words={'sales'})
+        for same in ('Sales', 'Research and Development', 'Gross pay by department', 'Jan 2026', '2026-01',
+                     'T1/2026', 'Q2', 'Lương theo phòng ban', 'Full time', '31 Jan 2026', '20-29', '60+', '2026'):
+            self.assertEqual(strict(same), same)
+        for text, out in (('Mai', '…'), ('Pay for Mai (js7)', 'Pay for … (…)'), ('Mai E1234', '… …'),
+                          ('1234/5678/9012', '…/…/…'), ('1234\u00a05678\u00a09012', '…\u00a0…\u00a0…'),
+                          ('"alex smith"@example.com', '"… …"@….…'), ('Maria', '…'), ('Marketing', '…'),
+                          ('Sales 123', 'Sales …'), ('Staff 42', 'Staff …'), ('Staff 2025', 'Staff …'),
+                          ('Top 10 departments', 'Top … departments'), ('Staff 12/34/56/78', 'Staff …/…/…/…'),
+                          ('Staff 12_34_56_78', 'Staff …_…_…_…'), ('Pay for "bao chi"@pay.net', '… … "… …"@….…'),
+                          ('bao!@pay.net', '…!@….…'), ('²²²²', '…'), ('57%', '…%'), ('$74.19', '$….…'), ('87.34', '….…')):
+            self.assertEqual(strict(text), out)
+        # a word of somebody's name or sign-in is never an ordinary word
+        for text, out in (('Staff 73 in June', 'Staff … in June'), ('Pay for 73 per week', 'Pay for … per week'),
+                          ('Staff 73 in June <pay@example.org>', '… … … … <…@….…>'), ('june!smith@example.org', '…!…@….…')):
+            self.assertEqual(strict(text), out)
+        strict = strict_cleaner(lambda text: text, known={'js7', 'sales@hq', 'other'}, people={'bao', 'chi', 't42', 'may', 'js7', 'other'})
+        for text, out in (('Bảo Chi', '… …'), ('Staff T42', 'Staff …'), ('Chi phí lương', '… phí lương'), ('May 2026', '… …'),
+                          ('JS7', '…'), ('Sales@HQ', '…@…'), ('Other', '…')):
+            self.assertEqual(strict(text), out)
+        # in the flow: the title, the data set's name and the labels of one chart
+        self.env['hr.department'].create({'name': 'Zebra Logistics', 'company_id': self.a.id})
+        self.env['hr.employee'].create({'name': 'Mai', 'company_id': self.a.id})
+        chat, message = self.chart_message(self.manager, ['Zebra Logistics', 'Mai', 'E1234', 'Quokka'], [1, 2, 3, 4],
+                                           title='Pay for Mai (js7)')
+        ai = InsightAI([lambda prompt: json.dumps({'insights': [
+            {'kind': 'finding', 'text': '{{fig:x_t1r2}} is at {{fig:x_t1r2c1}}.'}]})])
+        out = self.explain_chart(self.manager, message.id, ai=ai)
+        self.assertEqual(out['insights'], [{'kind': 'finding', 'text': 'Mai is at 2.'}])
+        sent = '\n'.join(ai.prompts)
+        for gone in ('Mai', 'js7', 'E1234', 'Quokka'):
+            self.assertNotIn(gone, sent)
+        self.assertIn('"Zebra Logistics"', sent)
+        self.assertIn('Item 3', sent)
+
+    def test_i13_the_companies_of_the_chart_must_be_on(self):
+        planner = type(self.env['pb.payai.report.planner'])
+        ai = InsightAI(['{}'] * 6)
+
+        def run(user, message, companies, on):
+            Report = self.Report.with_user(user).with_context(allowed_company_ids=companies.ids)
+            with patch(PLANNER, return_value=ai), patch.object(
+                    planner, '_config', lambda this: SimpleNamespace(report_insights=this.env.company in on)):
+                return Report.rpc_explain_chart(message.id)
+        # made while working in both companies; only one has switched this on. Changing the
+        # company ticked now changes nothing.
+        Chat = self.env['payroll.ai.conversation'].with_user(self.both).with_context(
+            allowed_company_ids=(self.a | self.b).ids)
+        chat = Chat.create({'name': 'Charts', 'user_id': self.both.id})
+        message = chat.add_message('assistant', 'Here.', chart_config={
+            'data': {'labels': ['A', 'B'], 'datasets': [{'label': 'Gross pay', 'data': [1, 2]}]}})
+        self.assertEqual(json.loads(message.chart_companies_json), (self.a | self.b).ids)
+        self.assertIn('switched off', run(self.both, message, self.a, self.a)['messages'][0])
+        self.assertFalse(ai.prompts)
+        run(self.both, message, self.a, self.a | self.b)
+        self.assertEqual(len(ai.prompts), 2)                 # sent (and the empty answer asked again)
+        # a company's own connection decides, also one that is not in use: it does not borrow another's "on"
+        self.env['payroll.ai.config'].sudo().create({
+            'provider_type': 'ollama', 'purpose': 'insights', 'company_id': self.b.id,
+            'is_active': False, 'report_insights': False})
+        self.assertIn('switched off', run(self.both, message, self.a, self.a | self.b)['messages'][0])
+        # a chart from before its companies were recorded, or with a damaged record: not explained
+        for old in (False, '[1, "2"]', 'x', '[]'):
+            message.sudo().write({'chart_companies_json': old})
+            self.assertIn('too old', run(self.both, message, self.a | self.b, self.a | self.b)['messages'][0])
+        message.sudo().write({'chart_companies_json': json.dumps((self.a | self.b).ids)})
+        # no longer a member of one of the chart's companies: the chart is not explained at all
+        self.both.sudo().write({'company_ids': [(3, self.b.id)]})
+        self.assertIn('could not find', run(self.both, message, self.a, self.a | self.b)['messages'][0])
+        self.assertEqual(len(ai.prompts), 2)
 
     # ------------------------------------------------------- the pure parts
     def test_i08_words_that_ask_for_insights(self):

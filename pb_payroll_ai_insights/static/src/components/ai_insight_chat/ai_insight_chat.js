@@ -431,6 +431,7 @@ export function markerOf(row) {
     if (row && (row.intent === "helper_note"
             || (kind && NOTE_KINDS.includes(kind) && !card.task_id && !card.actions))) {
         return {
+            id: row.id, explained: row.explained,
             role: "assistant", kind: "marker", mkind: kind || "note",
             key: (card && card.key) || "", label: row.content || "",
             content: row.content || "", card: null, chart: null, insights: [],
@@ -941,6 +942,7 @@ export class AiInsightChat extends Component {
             if (!(result.intent === "error" && o.fallbackKey
                     && await this._fallbackAnswer(o.fallbackKey, o.spoken))) {
                 const reply = this._pushMessage({
+                    id: result.message_id,
                     role: "assistant",
                     content: result.response || "",
                     chart: result.chart || null,
@@ -2202,12 +2204,14 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         return `c${TURN_SEQ}`;
     }
 
-    _pushMessage(msg) {
+    _pushMessage(msg, scroll = true) {
         msg.id = msg.id || this._turnId();
         msg.screen = msg.screen === undefined ? (this.props.screen || null) : msg.screen;
         msg.isNew = true;
         this.state.messages.push(msg);
-        this._scrollToBottom();
+        if (scroll) {
+            this._scrollToBottom();
+        }
         return this.state.messages[this.state.messages.length - 1];
     }
 
@@ -2221,7 +2225,7 @@ export class AiInsightChatEmbedded extends AiInsightChat {
     }
 
     findTurn(id) {
-        return this.state.messages.find((m) => m.id === id) || null;
+        return this.state.messages.find((m) => String(m.id) === String(id)) || null;
     }
 
     /** Draw a helper turn through the drawer's renderer (one visual

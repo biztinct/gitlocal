@@ -1293,6 +1293,7 @@ msgstr "các bộ lọc này"
 #. module: pb_payai_reports
 #. odoo-javascript
 #: code:addons/pb_payai_reports/static/src/report_page.js:0
+#: code:addons/pb_payai_reports/static/src/chart_explain_patch.js:0
 msgid "AI"
 msgstr "AI"
 
@@ -1431,3 +1432,61 @@ msgstr "Phần giải thích báo cáo"
 #: model:ir.model.fields,help:pb_payai_reports.field_pb_payai_report__insights_json
 msgid "What the report means, as last explained to its owner. Cleared whenever the figures are made again."
 msgstr "Nội dung giải thích báo cáo gần nhất cho người tạo báo cáo. Nội dung này bị xóa mỗi khi tính lại số liệu."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payai_reports/static/src/chart_explain_patch.js:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Explain this chart"
+msgstr "Giải thích biểu đồ này"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chart_explain_patch.js:0
+msgid "Explaining…"
+msgstr "Đang giải thích…"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chart_explain_patch.js:0
+msgid "Explain again"
+msgstr "Giải thích lại"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chart_explain_patch.js:0
+msgid "What this chart shows"
+msgstr "Biểu đồ này cho thấy điều gì"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chart_explain_patch.js:0
+msgid "Written by AI from the figures in this chart. Every number comes from the chart itself."
+msgstr "AI viết phần giải thích dựa trên số liệu trong biểu đồ. Mọi con số đều lấy từ biểu đồ này."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payai_reports/static/src/chart_explain_patch.js:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "I could not explain this chart this time. Please try again."
+msgstr "Lần này tôi chưa thể giải thích biểu đồ. Vui lòng thử lại."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chat_patch.js:0
+msgid "I have explained the chart above."
+msgstr "Tôi đã giải thích biểu đồ ở trên."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "I could not find that chart. Please ask for it again."
+msgstr "Tôi không tìm thấy biểu đồ đó. Vui lòng yêu cầu lại."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "There are no figures in this chart to explain."
+msgstr "Biểu đồ này không có số liệu để giải thích."

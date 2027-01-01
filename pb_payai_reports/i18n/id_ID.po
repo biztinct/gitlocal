@@ -1293,6 +1293,7 @@ msgstr "filter ini"
 #. module: pb_payai_reports
 #. odoo-javascript
 #: code:addons/pb_payai_reports/static/src/report_page.js:0
+#: code:addons/pb_payai_reports/static/src/chart_explain_patch.js:0
 msgid "AI"
 msgstr "AI"
 
@@ -1431,3 +1432,61 @@ msgstr "Penjelasan laporan"
 #: model:ir.model.fields,help:pb_payai_reports.field_pb_payai_report__insights_json
 msgid "What the report means, as last explained to its owner. Cleared whenever the figures are made again."
 msgstr "Penjelasan terakhir untuk pemilik laporan. Penjelasan dihapus setiap kali angka dihitung ulang."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payai_reports/static/src/chart_explain_patch.js:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Explain this chart"
+msgstr "Jelaskan grafik ini"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chart_explain_patch.js:0
+msgid "Explaining…"
+msgstr "Sedang menjelaskan…"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chart_explain_patch.js:0
+msgid "Explain again"
+msgstr "Jelaskan lagi"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chart_explain_patch.js:0
+msgid "What this chart shows"
+msgstr "Apa yang ditunjukkan grafik ini"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chart_explain_patch.js:0
+msgid "Written by AI from the figures in this chart. Every number comes from the chart itself."
+msgstr "AI menulis penjelasan ini berdasarkan angka dalam grafik. Semua angka berasal dari grafik ini."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payai_reports/static/src/chart_explain_patch.js:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "I could not explain this chart this time. Please try again."
+msgstr "Kali ini saya belum bisa menjelaskan grafik ini. Silakan coba lagi."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chat_patch.js:0
+msgid "I have explained the chart above."
+msgstr "Saya sudah menjelaskan grafik di atas."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "I could not find that chart. Please ask for it again."
+msgstr "Saya tidak dapat menemukan grafik itu. Silakan minta grafik itu lagi."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "There are no figures in this chart to explain."
+msgstr "Grafik ini tidak memiliki angka untuk dijelaskan."

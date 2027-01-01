@@ -38,7 +38,7 @@ from odoo.addons.pb_payroll_ai_insights.models.payroll_ai_conversation import RE
 
 from .report_access import ReportAccessRefused
 from ..reports.plan import PlanError
-from ..reports.insights import is_insight_request
+from ..reports.insights import chart_document, is_chart_insight_request, is_insight_request
 from ..reports.rules_planner import find_measures, fold, is_report_request, wanted_format
 
 _logger = logging.getLogger(__name__)
@@ -297,6 +297,58 @@ class PayaiReport(models.Model):
         """Say what the report on screen means: findings, unusual values, things to check."""
         self._gate()
         return self._explain(self._mine(report_id), question if isinstance(question, str) else '', session_id)
+
+    @api.model
+    def rpc_wants_insight(self, message):
+        """Does this chat line ask what a chart or a report MEANS? The chat asks before it sends."""
+        user = self.env.user
+        if self.env.su or user._is_public() or not user.has_group(PAYAI_USER):
+            return False
+        return isinstance(message, str) and is_chart_insight_request(message[:2000]) \
+            and not is_report_request(message[:2000]) and not wanted_format(message[:2000])
+
+    @api.model
+    def rpc_explain_chart(self, message_id, question=None):
+        """Say what the chart of one chat answer means: findings, unusual values, what to check.
+
+        Only for a chart in the caller's OWN chat: the figures are the ones that answer already
+        showed them. `{ok: True, insights, message_id}` or `{ok: False, messages}`."""
+        self._gate()
+        _ = self.env._
+        refused = {'ok': False, 'messages': [_("I could not find that chart. Please ask for it again.")]}
+        try:
+            message = self.env['payroll.ai.message'].browse(int(message_id)).exists()
+        except (TypeError, ValueError, OverflowError):
+            return refused
+        if not message or message.role != 'assistant' or not message.chart_config:
+            return refused
+        message.conversation_id._check_owner()               # somebody else's chat: AccessError
+        # the companies the person was working in when the chart was made: its figures are
+        # theirs. All must still be the person's, and all must have switched this on.
+        mine = self.env.user.company_ids.ids
+        made_in = _json(message.chart_companies_json, [])
+        if not made_in or not all(type(c) is int for c in made_in):
+            # made before this was recorded: nobody can say whose figures these are
+            return {'ok': False, 'message_id': message.id, 'messages': [
+                _("This chart is too old to explain. Please ask for the chart again.")]}
+        if not set(made_in) <= set(mine):
+            return refused
+        doc = chart_document(_json(message.chart_config, {}), self.env.lang or 'en_US')
+        if doc is None:
+            return {'ok': False, 'message_id': message.id, 'messages': [
+                _("I cannot explain this chart. It has too many points, or figures I cannot read.")]}
+        question = question if isinstance(question, str) else ''
+        items, how = self.env['pb.payai.report.planner'].explain(doc, question, companies=made_in, chart=True)
+        if how != 'written':
+            return {'ok': False, 'message_id': message.id, 'messages': [{
+                'off': _("Explaining reports with AI is switched off for a company in this report. "
+                         "An administrator can switch it on in Settings, under AI providers."),
+                'no_ai': _("PayAI needs an AI connection to explain a report. Please ask your administrator."),
+                'empty': _("There are no figures in this chart to explain."),
+            }.get(how) or _("I could not explain this chart this time. Please try again.")]}
+        message.sudo().write({'explained_json': json.dumps(items)})
+        self._log('explained', question=(question or _("Explain this chart"))[:2000])
+        return {'ok': True, 'message_id': message.id, 'insights': items}
 
     def _explain(self, report, question, session_id=None):
         """The page again with `insights`, or `ok: False` with plain `messages`.

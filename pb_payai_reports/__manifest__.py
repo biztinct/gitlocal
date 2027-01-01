@@ -1,7 +1,7 @@
 {
     'name': 'PayAI Reports',
     'summary': 'Build reports from the figures you can see.',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Human Resources/Payroll',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -16,6 +16,8 @@
         'web.assets_backend': [
             'pb_payai_reports/static/src/report_page.js',
             'pb_payai_reports/static/src/chat_patch.js',
+            'pb_payai_reports/static/src/chart_explain_patch.js',
+            'pb_payai_reports/static/src/chart_explain_patch.xml',
             'pb_payai_reports/static/src/provider_settings_patch.js',
             'pb_payai_reports/static/src/provider_settings_patch.xml',
             'pb_payai_reports/static/src/report_page.xml',
