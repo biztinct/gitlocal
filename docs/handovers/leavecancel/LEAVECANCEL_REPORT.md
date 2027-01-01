@@ -100,3 +100,26 @@ Use a private test database with outgoing mail, integrations and scheduled jobs 
 - **Chrome workflow** — As a leave officer, shorten five working days to three, reopen, then cancel. Check balances, records, calendar, email and alert after each save. Repeat for a half day, hours and an older calendar booking. Confirm the buttons are hidden for an unauthorised user. Check both translations, loading, errors and empty lists.
 - **Chrome measurements** — At 1440, 1280, 768 and 390 px check focus, text, scrolling, spacing, overflow and contrast in each state. The source colours give 5.05 to 1 for white on green, 6.53 to 1 on hover, 6.29 to 1 for white on red and 6.15 to 1 for disabled text. Rendered contrast still needs measurement.
 - **Visual review** — Compare the person drawer and both forms with the existing **Change a balance** screen at each width. Check the last action is reachable and the selected employee and dates stay clear. No browser screenshots were created offline.
+
+## Finished pay · owner decision of 1 January 2027
+
+**Refuse the change if any date losing leave falls inside finished pay for the same employee and company.** This replaces the earlier rule about saved leave evidence. The payslip's first and last dates both count. A leave link, a saved payroll snapshot and recorded leave hours are no longer required.
+
+A payslip counts when its state is `done` or `paid`, or its pay run is `done` or `close`. A draft, cancelled or rejected slip never counts, even in a finished run. The base payroll module uses `cancel` for a rejected slip. Without pay runs, the check uses the slip's own status. Without payslips, the other leave locks still apply.
+
+For example, shortening 2–4 November to 2–3 November checks only 4 November. Removing part of a day also checks that date. Keeping the paid days in the middle of a request is allowed. The previous day's overnight shift can still affect the separate lock checks.
+
+Preview and Save each make one search for overlapping payslips, reading only their dates. Save checks again before changing the request. The dialog names the affected dates, asks the officer to contact payroll and disables Save. The existing English, Vietnamese and Indonesian messages are unchanged.
+
+### Files and version
+
+- `pb_timeoff/__manifest__.py` raises **pb_timeoff** from **19.0.1.29.3** to **19.0.1.29.4**.
+- `pb_timeoff/models/leave_change.py` checks finished periods. `pb_timeoff/models/leave_change_rules.py` drops the old snapshot reader.
+- `pb_timeoff/tests/test_leave_change.py` adds server tests. `pb_timeoff/tests/leave_change_offline.py` replaces the superseded snapshot test with period, search-count, optional payroll and overnight shift checks.
+- This report records the decision and checks. No payroll module, screen or translation file changed.
+
+### Verification
+
+**Passed offline** — 87 Python tests, 136 Node tests and five recorder helper suites. These include the 11 checks in `leave_change_offline.py`. A separate simulation checked 1,080 combinations of slip and run status, dates, employee and company. A dialog simulation confirmed that a refusal on preview or save shows the message and disables Save. Python syntax, translation format and whitespace checks passed. Unchanged translation files still have some missing header details.
+
+**Still to run on the practice copy** — The app and database were unavailable. The server tests now create payslips without leave links. They cover pay finishing between preview and save for both actions, unchanged leave, balance, calendar meeting and history after refusal, draft and rejected slips, a finished run, another employee, and paid days kept during shortening. The existing half-day test now uses a real payslip fixture. Run the server tests above and check the rendered dialog in Chrome after upgrading. No commit, push or deployment was made.

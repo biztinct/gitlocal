@@ -2,13 +2,13 @@
 import ast
 from datetime import date, timedelta
 from itertools import product
-import json
 import os
 from pathlib import Path
 import re
 import runpy
 import unittest
 from types import SimpleNamespace
+from unittest.mock import Mock
 from xml.etree import ElementTree
 
 import polib
@@ -17,7 +17,6 @@ import polib
 ROOT = Path(__file__).resolve().parents[1]
 rules = runpy.run_path(str(ROOT / 'models/leave_change_rules.py'))
 removed_dates = rules['removed_dates']
-snapshot_days = rules['snapshot_days']
 
 
 def model_method(file, name, translate=lambda text, *args: text % args):
@@ -25,7 +24,7 @@ def model_method(file, name, translate=lambda text, *args: text % args):
     method = next(n for n in ast.walk(ast.parse(source.read_text()))
                   if isinstance(n, ast.FunctionDef) and n.name == name)
     method.decorator_list = []
-    scope = dict(_=translate, fields=SimpleNamespace(Date=SimpleNamespace(to_date=date.fromisoformat)))
+    scope = dict(_=translate, timedelta=timedelta, fields=SimpleNamespace(Date=SimpleNamespace(to_date=date.fromisoformat)))
     exec(compile(ast.Module(body=[method], type_ignores=[]), str(source), 'exec'), scope)
     return scope[name]
 
@@ -92,25 +91,54 @@ class TestLeaveChangeOffline(unittest.TestCase):
             with self.assertRaises(ValueError):
                 removed_dates(*hours, (self.first, self.first, a, b))
 
-    def test_payroll_requires_a_saved_approved_source(self):
-        dates = {self.first, self.day(1)}
-        sources = [['hr.leave', 13, 'stamp', 'validate'], ['hr.leave', 14, 'stamp', 'confirm'],
-                   ['hr.employee', 15, 'stamp', 'validate']]
-        daily = {str(self.first): {'leave_hours': 4}, str(self.day(1)): {'leave_hours': 0}}
-        for evidence in [{'daily_facts': daily}, {'facts': {'days': daily}}]:
-            payload = json.dumps(dict(inputs=[dict(source_ids=sources),
-                                              dict(source_ids=sources, evidence=evidence)]))
-            self.assertEqual(snapshot_days(payload, 13, dates), {self.first})
-            self.assertEqual(snapshot_days(payload, 13, {self.day(1)}), set())
-            for other in (14, 15, 16):
-                self.assertEqual(snapshot_days(payload, other, dates), set())
-        payload = json.dumps(dict(inputs=[dict(source_ids=sources)]))
-        self.assertEqual(snapshot_days(payload, 13, dates), dates)
-        incomplete = {'daily_facts': {str(self.first): {}}}
-        payload = json.dumps(dict(inputs=[dict(source_ids=sources, evidence=incomplete)]))
-        self.assertEqual(snapshot_days(payload, 13, dates), dates)
-        with self.assertRaises(ValueError):
-            snapshot_days('broken', 13, dates)
+    def test_finished_pay_uses_one_scoped_lookup_and_only_removed_dates(self):
+        check = model_method('leave_change', '_finished_leave_days')
+        leave = SimpleNamespace(employee_id=SimpleNamespace(id=13), company_id=SimpleNamespace(id=5))
+        # Both ends are removed. The middle period is inside the query range
+        # but entirely retained. The overlapping periods must not duplicate days.
+        removed = removed_dates(self.first, self.day(9), 0, 1, (self.day(2), self.day(7), 0, 1))
+        periods = [SimpleNamespace(date_from=self.day(a), date_to=self.day(b))
+                   for a, b in [(-3, 0), (2, 7), (7, 8), (8, 8)]]
+        slips = SimpleNamespace(_fields={'payslip_run_id'}, sudo=lambda: slips,
+                                search_fetch=Mock(return_value=periods))
+        board = SimpleNamespace(env={'hr.payslip': slips, 'hr.payslip.run': object()})
+        self.assertEqual(check(board, leave, removed), {self.first, self.day(8)})
+        slips.search_fetch.assert_called_once_with([
+            ('employee_id', '=', 13), ('company_id', '=', 5),
+            ('date_from', '<=', self.day(9)), ('date_to', '>=', self.first),
+            '|', ('state', 'in', ('done', 'paid')), '&',
+            ('state', 'not in', ('draft', 'cancel', 'cancelled', 'rejected')),
+            ('payslip_run_id.state', 'in', ('done', 'close')),
+        ], ['date_from', 'date_to'])
+
+    def test_without_payroll_or_without_the_pay_run_extension(self):
+        check = model_method('leave_change', '_finished_leave_days')
+        board = SimpleNamespace(env={})
+        leave = SimpleNamespace(employee_id=SimpleNamespace(id=13), company_id=SimpleNamespace(id=5))
+        self.assertEqual(check(board, leave, {self.first}), set())
+        slip = SimpleNamespace(date_from=self.first, date_to=self.first)
+        slips = SimpleNamespace(_fields={}, sudo=lambda: slips, search_fetch=Mock(return_value=[slip]))
+        board.env['hr.payslip'] = slips
+        self.assertEqual(check(board, leave, set()), set())
+        slips.search_fetch.assert_not_called()
+        self.assertEqual(check(board, leave, {self.first}), {self.first})
+        domain, fields = slips.search_fetch.call_args.args
+        self.assertEqual(fields, ['date_from', 'date_to'])
+        self.assertIn(('state', 'in', ('done', 'paid')), domain)
+        self.assertNotIn('payslip_run_id', str(domain))
+
+    def test_overnight_shift_extends_locks_but_not_the_paid_period(self):
+        check = model_method('leave_change', '_check_removed_days')
+        prior = self.day(-1)
+        leave = SimpleNamespace(employee_id=SimpleNamespace(id=13), company_id=SimpleNamespace(id=5),
+                                request_unit_hours=True, request_date_from=self.first, date_from=self.first)
+        shifts = SimpleNamespace(sudo=lambda: shifts, search_count=lambda domain: 1)
+        locks = SimpleNamespace(_locked_dates=Mock(return_value=set()))
+        board = SimpleNamespace(env={'hr.shift.planning': shifts, 'pb.wf.lock': locks},
+                                _finished_leave_days=Mock(return_value=set()))
+        check(board, leave, {self.first})
+        board._finished_leave_days.assert_called_once_with(leave, {self.first})
+        locks._locked_dates.assert_called_once_with(leave.company_id, {prior, self.first})
 
     def test_employee_notes_are_private_and_escaped(self):
         company = SimpleNamespace(id=4)

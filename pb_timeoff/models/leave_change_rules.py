@@ -1,6 +1,5 @@
-"""Calendar boundaries and saved payroll evidence. No balance arithmetic here."""
+"""Calendar boundaries for approved leave changes. No balance arithmetic here."""
 from datetime import timedelta
-import json
 
 
 def can_shorten(unit, amount):
@@ -33,27 +32,3 @@ def removed_dates(first, last, start, end, keep=None):
     if not removed:
         raise ValueError
     return removed
-
-
-def snapshot_days(payload, leave_id, dates):
-    """Only approved sources in the saved inputs of this employee's payslip."""
-    matched = False
-    daily = None
-    for item in json.loads(payload)['inputs']:
-        if not any(ref[0] == 'hr.leave' and ref[1] == leave_id and ref[3] == 'validate'
-                   for ref in item.get('source_ids', []) if isinstance(ref, list) and len(ref) >= 4):
-            continue
-        matched = True
-        evidence = item.get('evidence') or {}
-        # Some derived inputs repeat the source list without day details.
-        # Prefer the original daily evidence whenever it is available.
-        daily = evidence.get('daily_facts') or (evidence.get('facts') or {}).get('days')
-        if daily:
-            break
-    if not matched:
-        return set()
-    if not daily:
-        return set(dates)
-    # Only an explicit zero is evidence that this day was unused.
-    return {day for day in dates if day.isoformat() not in daily
-            or daily[day.isoformat()].get('leave_hours') != 0}

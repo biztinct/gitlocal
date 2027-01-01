@@ -5,7 +5,7 @@ from odoo import _, api, fields, models
 from odoo import __name__ as _ENGINE_NAME
 from odoo.exceptions import AccessError, UserError
 
-from .leave_change_rules import can_shorten, removed_dates, snapshot_days
+from .leave_change_rules import can_shorten, removed_dates
 from .rize_policy import _APPROVED_TRIM
 from .timeoff_request import _Rollback
 
@@ -116,28 +116,30 @@ class ApprovedLeave(models.AbstractModel):
         return vals, dates
 
     def _finished_leave_days(self, lv, days):
-        Slip = self.env['hr.payslip'].sudo()
-        if 'application_snapshot_id' not in Slip._fields:
+        """Return only removed dates inside this employee's finished pay periods."""
+        if not days or 'hr.payslip' not in self.env:
             return set()
-        slips = Slip.search([
+        Slip = self.env['hr.payslip'].sudo()
+        finished = [('state', 'in', ('done', 'paid'))]
+        if 'hr.payslip.run' in self.env and 'payslip_run_id' in Slip._fields:
+            # A finished run also counts, but cannot make a draft or rejected
+            # slip count. The base payroll module calls rejection "cancel".
+            finished = ['|', *finished, '&',
+                        ('state', 'not in', ('draft', 'cancel', 'cancelled', 'rejected')),
+                        ('payslip_run_id.state', 'in', ('done', 'close'))]
+        # Fetch just the period boundaries once. A trim can remove both ends
+        # with fully retained days between them. No leave link is required.
+        slips = Slip.search_fetch([
             ('employee_id', '=', lv.employee_id.id), ('company_id', '=', lv.company_id.id),
-            ('application_snapshot_id', '!=', False), ('state', '!=', 'cancel'),
             ('date_from', '<=', max(days)), ('date_to', '>=', min(days)),
-            '|', ('state', 'in', ['done', 'paid']), ('payslip_run_id.state', 'in', ['done', 'close']),
-        ])
-        paid = set()
-        for slip in slips:
-            overlap = {d for d in days if slip.date_from <= d <= slip.date_to}
-            if overlap:
-                try:
-                    paid.update(snapshot_days(slip.application_snapshot_id.payload_json, lv.id, overlap))
-                except (ValueError, KeyError, AttributeError, TypeError):
-                    raise UserError(_('The saved pay details could not be checked. Ask payroll to review them first.'))
-        return paid
+            *finished,
+        ], ['date_from', 'date_to'])
+        return {day for slip in slips for day in days if slip.date_from <= day <= slip.date_to}
 
     def _check_removed_days(self, lv, days):
         company, emp = lv.company_id, lv.employee_id
-        # Hours after midnight can belong to yesterday's night shift.
+        paid = self._finished_leave_days(lv, days)
+        # Only the shift locks extend to the previous day for overnight work.
         if lv.request_unit_hours and 'hr.shift.planning' in self.env:
             prior = lv.request_date_from - timedelta(days=1)
             if self.env['hr.shift.planning'].sudo().search_count([
@@ -149,7 +151,6 @@ class ApprovedLeave(models.AbstractModel):
         if 'pb.timesheet.freeze' in self.env:
             frozen = self.env['pb.timesheet.freeze'].sudo().frozen_map([(emp.id, d) for d in days])
             locked.update(d for _, d in frozen)
-        paid = self._finished_leave_days(lv, days)
         if hasattr(lv, '_regen_work_entries'):
             locked.update(self.env['hr.work.entry'].sudo().search([
                 ('leave_id', '=', lv.id), ('date', 'in', list(days)), ('state', '=', 'validated')
