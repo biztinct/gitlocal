@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Client set-up, self-service stage 1: a Start pack step (company basics, People file, Calendar and shifts, past pay months, handbook) with templates; one confirm creates departments, jobs and people on a site that is not live; answers filled from the files ("Looks right" / edit / "Start empty instead"); questions ordered From your files, Your answers, Can wait; administrator can remove what a file created | **ON HOLD — owner's word needed. NOT on 19.1.** Built and checked locally: full Client set-up suite 567/567 and 205/205, browser 11/13 (the two that fail on unchanged main), five independent reviews, three browser walks. Remaining before release: bring onto the latest 19.1; risky-tier server clone check (new fields on every question, a new model, every tenant; timed upgrade); then the owner's approval. Do not include in a combined release until this row says ready | parked/selfserve-s1 at 0e3b76c32 (docs/handovers/clientsetup/SELFSERVE_PROGRAM.md section 7) | pb_client_setup 19.0.19.2.0 (upgrade) · all six databases | 1 Jan 2027, 9:15 pm Sydney · parked by Claude; no approval yet |
 
 ## Released
 
