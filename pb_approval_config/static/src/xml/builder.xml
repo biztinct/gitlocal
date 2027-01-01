@@ -42,6 +42,7 @@
             <t t-out="ic('back',16)"/>
           </button>
           <h1 class="pbam-bname" contenteditable="true" spellcheck="false"
+              t-on-keydown="onNameKeydown"
               t-on-blur="renameWorkflow" t-esc="displayName"/>
           <span t-if="state.published" class="pbim-badge pbam-ok">Published v<t t-esc="state.published.revision"/></span>
           <span t-else="" class="pbim-badge pbam-muted" t-esc="editingDraftLabel"/>
@@ -104,7 +105,7 @@
                 <div class="pbam-field pbam-wide">
                   <label>Name</label>
                   <input class="pbam-input" t-att-value="workflow.process_key === 'payrun' ? displayName : workflow.name"
-                         t-on-change="renameWorkflow"/>
+                         t-on-keydown="onNameKeydown" t-on-blur="renameWorkflow"/>
                 </div>
                 <div class="pbam-field">
                   <label>Kind of request</label>
@@ -197,6 +198,7 @@
                     <div class="pbam-sh">
                       <div>
                         <div class="pbam-st" contenteditable="true" spellcheck="false"
+                             t-on-keydown="onNameKeydown"
                              t-on-blur="(ev) => this.renameStep(st.key, ev)" t-esc="stepLabel(st)"/>
                         <div class="pbam-kind"><t t-if="st.kind !== 'notify'">Approval level <t t-esc="stepNumber(st)"/> · </t><t t-esc="kindLabel(st.kind)"/></div>
                       </div>

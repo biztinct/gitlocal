@@ -605,3 +605,15 @@ msgstr "Staf"
 #: code:addons/biz_access/static/src/xml/access_board.xml:0
 msgid "Give a role"
 msgstr "Berikan peran"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "%s to %s"
+msgstr "%s sampai %s"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "From %s"
+msgstr "Mulai %s"

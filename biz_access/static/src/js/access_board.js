@@ -474,6 +474,11 @@ export class PbAccessBoard extends Component {
         return _t("%s days left.", d.days_left);
     }
 
+    handoverDates(hv) {
+        const start = this.day(hv.date_start);
+        return hv.date_end ? _t("%s to %s", start, this.day(hv.date_end)) : _t("From %s", start);
+    }
+
     day(s) {
         if (!s) { return ""; }
         const d = new Date(`${s}T00:00:00`);

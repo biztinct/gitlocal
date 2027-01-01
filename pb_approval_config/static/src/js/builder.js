@@ -299,9 +299,16 @@ export class ApprovalBuilder extends Component {
         await this.save();
     }
 
+    onNameKeydown(ev) {
+        if (ev.key === "Enter" && !ev.isComposing) {
+            ev.preventDefault();
+            ev.currentTarget.blur(); // Blur is the only save path, including for Enter.
+        }
+    }
+
     async renameWorkflow(ev) {
-        const name = (ev.target.textContent || "").trim();
-        if (!name || name === this.displayName) { return; }
+        const name = (ev.target.value ?? ev.target.textContent ?? "").trim();
+        if (!name || name === this.workflow.name || name === this.displayName) { return; }
         this.state.data.workflow.name = name;
         await this.save();
     }
@@ -309,7 +316,7 @@ export class ApprovalBuilder extends Component {
     async renameStep(key, ev) {
         const title = (ev.target.textContent || "").trim();
         const step = this.steps.find((one) => one.key === key);
-        if (!step || !title || title === this.stepLabel(step)) { return; }
+        if (!step || !title || title === step.title || title === this.stepLabel(step)) { return; }
         await this.edit(() => { step.title = title; });
     }
 

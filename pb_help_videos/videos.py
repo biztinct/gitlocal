@@ -631,7 +631,9 @@ _SETUP_TASKS = {
         r'company|business|cong ty|perusahaan', r'name|address|details|logo|ten|dia chi|thong tin|nama|alamat|detail'),
     'office.set-up-shifts-and-working-weeks': (
         r'set up|create|define|add|tao|them|thiet lap|buat|atur|tambah',
-        r'shift template|new shift|set up (?:a )?shift|working week|ca moi|mau ca|ca lam viec|tuan lam viec|sif baru|minggu kerja'),
+        r'shift templates?|new shifts?|set up (?:a )?shifts?|working weeks?|'
+        r'ca moi|mau ca|ca lam viec|thiet lap (?:cac |nhung )?ca|tuan lam viec|'
+        r'sif baru|atur (?:beberapa )?sif|minggu kerja'),
     'office.set-up-a-pay-scheme': (
         r'copy|set up|clone|duplicate|create|sao chep|thiet lap|nhan ban|salin|buat|atur',
         r'pay(?:roll)? scheme|che do luong|cong thuc luong|skema (?:gaji|penggajian)'),
@@ -803,7 +805,7 @@ _EXCLUDE = {
     'office.set-up-the-bank-file': r'account|tai khoan|rekening|download|tai xuong|unduh',
     'office.set-up-shifts-and-working-weeks': (
         r'roster|schedule|assign|phan ca|jadwal|patterns?|repeat(?:ing)?|recurring|rotation|'
-        r'(?:thiet lap|tao) (?:mot )?mau ca|mau ca (?:lap lai|lam viec)|xoay|luan phien|lap lai|pola|berulang|rotasi'),
+        r'(?:thiet lap|tao) (?:mot |cac |nhung )?mau ca|mau ca (?:lap lai|lam viec)|xoay|luan phien|lap lai|pola|berulang|rotasi'),
     'office.ask-for-a-hiring-request': r'approve|reject|withdraw|cancel|delete|edit|duyet|huy|xoa|sua|'
                                        r'setujui|menyetujui|tolak|(?:mem)?batalkan|hapus|ubah',
     'office.open-a-role': r'permission|access|security|publish|careers|phan quyen|hak akses',

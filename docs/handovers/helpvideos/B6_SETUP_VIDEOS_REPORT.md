@@ -1,6 +1,6 @@
 # Ten Set-up guides · batch 6
 
-**Re-record only the Vietnamese takes for 85 and 86.** All ten guides passed the previous recording round. [Round 2](#round-2) replaces the earlier retry instructions. No task was replaced. No access policy, payroll calculation or bank processing changed.
+**No new recordings are needed for [Round 3](#round-3).** Keep the existing takes. The recording instructions below are for earlier rounds. No task was replaced. No access policy, payroll calculation or bank processing changed.
 
 ## Run 1 fixes · 1 January 2027
 
@@ -219,3 +219,14 @@ export HV_BASE=http://127.0.0.1:8169 &&
 node run.js office.change-who-approves-something --lang vi &&
 node run.js office.update-company-details-and-logo --lang vi
 ```
+
+## Round 3
+
+1. **Search · `pb_help_videos` 19.0.1.9.2.** In `videos.py`, plural searches for shifts and working weeks now find the setup guide. Shift patterns still lead to the pattern guide. Added 14 examples in English, Vietnamese and Indonesian to `tests/offers.tsv`. Extended `tests/office_offline.py` to check pattern searches with and without setup access.
+2. **Approvals · `pb_approval_config` 19.0.1.18.12.** In `static/src/js/builder.js` and `static/src/xml/builder.xml`, the Name box reads the typed value. The box, heading and step title save a changed name once when the user leaves the field or presses Enter. Leaving a translated default untouched preserves the stored name.
+3. **Delegation · `biz_access` 19.0.1.15.4.** In `static/src/js/access_board.js`, `static/src/xml/access_board.xml` and both language files, date ranges and start dates without an end date now use Vietnamese or Indonesian wording. In `static/src/xml/access_studio.xml` and `static/src/scss/access_studio.scss`, the hand-over bar has the same 12 px gap as the cards. All three versions are in the respective `__manifest__.py` files.
+4. **Access Studio test.** `tools/tests/test_access_studio_ui.cjs` now reports a skip when the documented `NODE_PATH` lacks jsdom. To run it with an existing installation, set `STUDIO_NODE_MODULES` to the folder containing jsdom. An invalid explicit path or a broken installation still fails.
+
+**Offline checks.** 119 JavaScript and 76 Python tests passed. Only the Access Studio simulation skipped because jsdom was unavailable. The checks in `tools/help-video/test/b6-check.js` covered name edits, unchanged translations, date wording and the gap without jsdom. The translation reader loaded both date formats in both languages. The XML, stylesheets and language files passed validation with existing Indonesian header warnings. No app, database or recorder was run. The remaining wording issues are listed in [B6_NEEDS.md](B6_NEEDS.md).
+
+**Recordings.** Keep every take. Guide 83 points to the dates without quoting the separator. Guide 85 changes a reviewer without renaming the flow. No caption names a changed label.

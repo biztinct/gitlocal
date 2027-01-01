@@ -1166,7 +1166,7 @@
               <div class="pbva-hand-f">
                 <span class="pbva-when">
                   <t t-out="ic('calendar',13)"/>
-                  <t t-esc="hv.date_end ? day(hv.date_start) + ' to ' + day(hv.date_end) : 'From ' + day(hv.date_start)"/>
+                  <t t-esc="handoverDates(hv)"/>
                 </span>
                 <span class="pbva-hand-days" t-esc="daysLine(hv)"/>
               </div>

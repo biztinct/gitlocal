@@ -73,3 +73,21 @@ each of these strings genuinely translatable at its source (or remove an entry w
 way that cannot be translated, and say so). Check every other entry added in item 10 (biz_access, pb_statutory,
 pb_formula_studio, Indonesian files too) against the same rule. Do not edit the test. All ten videos
 re-recorded and pass after the fix round; say which vi takes must be recorded again once labels change.
+
+## Round 3 (second independent check, 1 Jan 2027 night) — small, then done
+1. Search plurals: `offer("set up shifts")`, `offer("set up working weeks")`, `offer("set up shifts and working
+   weeks")` return nothing; only the singular works. Fix the second pattern of
+   `office.set-up-shifts-and-working-weeks` in `_SETUP_TASKS` (`pb_help_videos/videos.py`) for plurals (en; check
+   the vi/id patterns for the same gap) without stealing "shift pattern(s)" from `office.make-a-shift-pattern`.
+   Add corpus lines.
+2. Approvals editor: the "Name" box of a step/flow does nothing (older fault, also on main): `renameWorkflow`
+   reads `textContent`, which is empty for an input. Read the input's value, save on blur/Enter only when it
+   changed, never save the translated display text back over the stored name when nothing was typed. Test.
+3. Delegation list (biz_access screen): the date range reads "1 thg 1, 2027 to 7 thg 1, 2027" — make "to"
+   translatable (vi, id). The new "Hand my access over" bar touches the first hand-over card: add the normal
+   list gap.
+4. `tools/tests/test_access_studio_ui.cjs` needs `jsdom`, which is not in the documented NODE_PATH; make the
+   test run with what is available (or guard it to skip with a clear message) and say which.
+List only (B6_NEEDS.md): remaining English on Vietnamese Approvals / Access / Pay scheme hover tips / older odd
+Vietnamese on Your company (owner priority: Vietnamese on back-office screens is "basic").
+No video needs re-recording unless you change a label a caption names — say so.

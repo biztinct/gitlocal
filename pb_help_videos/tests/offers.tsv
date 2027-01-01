@@ -1022,6 +1022,16 @@ office.change-who-approves-something	How can I switch the approver for pay runs?
 office.change-who-approves-leave	Change who approves annual leave requests
 office.update-company-details-and-logo	Replace our company logo
 office.set-up-shifts-and-working-weeks	How do I define a new shift for mornings?
+office.set-up-shifts-and-working-weeks	set up shifts
+office.set-up-shifts-and-working-weeks	set up working weeks
+office.set-up-shifts-and-working-weeks	set up shifts and working weeks
+office.set-up-shifts-and-working-weeks	add shift templates
+office.set-up-shifts-and-working-weeks	create new shifts
+office.set-up-shifts-and-working-weeks	thiết lập các ca
+office.set-up-shifts-and-working-weeks	thiết lập các tuần làm việc
+office.set-up-shifts-and-working-weeks	atur beberapa sif
+office.set-up-shifts-and-working-weeks	atur sif dan minggu kerja
+office.set-up-shifts-and-working-weeks	atur minggu-minggu kerja
 office.set-up-a-pay-scheme	Duplicate our pay scheme
 office.update-an-insurance-rate	Change the employer insurance rate next month
 office.change-a-letters-wording	Update the text in a letter template
@@ -1031,6 +1041,10 @@ office.set-up-the-bank-file	Configure the columns in a bank payment file
 -	What is our current insurance rate?
 -	Can I change my bank account number?
 office.make-a-shift-pattern	set up a shift pattern
+office.make-a-shift-pattern	set up shift patterns
+office.make-a-shift-pattern	set up new shift patterns
+office.make-a-shift-pattern	thiết lập các mẫu ca
+office.make-a-shift-pattern	atur pola sif
 office.make-a-shift-pattern	add a new shift pattern
 office.make-a-shift-pattern	create a new shift pattern
 office.make-a-shift-pattern	thiết lập mẫu ca

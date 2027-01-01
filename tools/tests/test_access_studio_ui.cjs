@@ -1,4 +1,13 @@
-const fs=require('fs'),assert=require('assert/strict'),{JSDOM}=require(process.env.STUDIO_NODE_MODULES ? process.env.STUDIO_NODE_MODULES + '/jsdom' : 'jsdom');
+const fs = require('fs'), assert = require('assert/strict');
+const jsdom = process.env.STUDIO_NODE_MODULES ? process.env.STUDIO_NODE_MODULES + '/jsdom' : 'jsdom';
+try {
+    require.resolve(jsdom);
+} catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND' || process.env.STUDIO_NODE_MODULES) throw error;
+    require('node:test').skip('Access Studio UI — jsdom is missing. Set STUDIO_NODE_MODULES to the node_modules folder containing jsdom.');
+    return;
+}
+const { JSDOM } = require(jsdom);
 const dom=new JSDOM('<html><body><div id="app"></div></body></html>',{runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window;
 const read=p=>fs.readFileSync(p,'utf8');w.eval(read('web/static/lib/owl/owl.js'));const o=w.owl;
 const registrations = new Map();

@@ -642,6 +642,7 @@ class Office(unittest.TestCase):
         setup = self.rows['office.set-up-shifts-and-working-weeks']
         for rows in ([pattern], [setup, pattern], [setup]):
             for query in ('set up a shift pattern', 'add a new shift pattern', 'create a new shift pattern',
+                          'set up shift patterns', 'thiết lập các mẫu ca', 'atur pola sif',
                           'thiết lập mẫu ca', 'tạo mẫu ca', 'Buat pola sif baru'):
                 with self.subTest(query=query, setup=setup in rows, planner=pattern in rows):
                     self.assertEqual(v._rank(rows, query, None, 2), [pattern] if pattern in rows else [])

@@ -75,7 +75,7 @@
     </section>
 
     <section t-if="state.lens === 'screens'" class="pbva-studio-info"><div class="pbva-studio-title"><div><strong>Shared menu</strong><br/>Choose a menu to see which roles and people can open it. Changes here affect everyone.</div><button t-if="state.studioMenuReturn" class="pbim-btn ghost" t-on-click="() => this.studioOpenPassport(state.studioMenuReturn)">Back to <t t-esc="state.studioMenuReturn.name"/>’s access</button></div></section>
-    <section t-if="state.lens === 'handovers' &amp;&amp; (delegations.length || (canManage &amp;&amp; !studioLocal))" class="pbva-studio-actions">
+    <section t-if="state.lens === 'handovers' &amp;&amp; (delegations.length || (canManage &amp;&amp; !studioLocal))" class="pbva-studio-actions pbva-handover-bar">
       <button t-if="delegations.length" class="pbim-btn primary" t-on-click="openDelegate" data-coach="ac-handover">Hand my access over</button>
       <button t-if="canManage &amp;&amp; !studioLocal" class="pbim-btn ghost" t-on-click="runRevert">Take back expired access now</button>
     </section>

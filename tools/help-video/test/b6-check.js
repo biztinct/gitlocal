@@ -17,7 +17,8 @@ test('the company toolbar wraps when its 369 px of controls exceed the 330 px av
 
 const labels = {
   biz_access: ['Access Studio', 'Access category', 'Shared access catalogue', 'Category owners',
-    'Give a role to %s', 'Give selected roles', 'Take back expired access now', 'Staff', 'Hand my access over'],
+    'Give a role to %s', 'Give selected roles', 'Take back expired access now', 'Staff', 'Hand my access over',
+    '%s to %s', 'From %s'],
   pb_settings: ['Save changes', 'Saving…', 'not filled in', 'Your logo',
     'Returns are checked against these. A wrong number here is a\n              rejected filing.'],
   pb_approval_config: ['Pay run approval', 'Editing draft v%s', 'Compare published v%s with draft v%s',
@@ -45,10 +46,16 @@ for (const [module, words] of Object.entries(labels)) test(module + ' loads the 
   }
 });
 
-test('the approval editor translates default names without renaming a saved route or reviewer', async () => {
+test('approval names save once on blur or Enter and never save untouched translations', async () => {
   const js = read('pb_approval_config/static/src/js/builder.js');
+  const xml = read('pb_approval_config/static/src/xml/builder.xml');
+  const fields = xml.match(/<[^<]*t-on-keydown="onNameKeydown"[^<]*\/>/g);
+  assert.equal(fields.length, 3);
+  assert.equal(fields.filter(tag => tag.includes('t-on-blur="renameWorkflow"')).length, 2);
+  assert.ok(fields.some(tag => tag.includes('t-on-blur="(ev) => this.renameStep')));
+  assert.doesNotMatch(xml, /t-on-change="renameWorkflow"/);
   const labels = js.slice(js.indexOf('    get editingDraftLabel()'), js.indexOf('    get bankRoute()'));
-  const rename = js.slice(js.indexOf('    async renameWorkflow('), js.indexOf('    async renameStep('));
+  const rename = js.slice(js.indexOf('    onNameKeydown('), js.indexOf('    async renameStep('));
   const step = js.match(/    async renameStep\([\s\S]*?\n    \}/)[0];
   const Editor = vm.runInNewContext('(class {\n' + labels + rename + step + '\n})', {
     _t: (text, ...args) => 'translated ' + text.replace(/%s/g, () => args.shift()),
@@ -56,18 +63,60 @@ test('the approval editor translates default names without renaming a saved rout
   const editor = new Editor();
   editor.workflow = { process_key: 'payrun', name: 'Pay run approval' };
   editor.steps = [{ key: 's1', title: 'Payroll check' }];
-  editor.state = { data: { draft: { revision: 3 }, published: { revision: 2 } } };
+  editor.state = { data: { workflow: editor.workflow, draft: { revision: 3 }, published: { revision: 2 } } };
+  const saves = [];
+  editor.save = async () => saves.push([editor.workflow.name, editor.steps[0].title]);
+  editor.edit = async change => { change(); await editor.save(); };
   assert.equal(editor.editingDraftLabel, 'translated Editing draft v3');
   assert.equal(editor.compareDraftLabel, 'translated Compare published v2 with draft v3');
   assert.equal(editor.displayName, 'translated Pay run approval');
   assert.equal(editor.stepLabel(editor.steps[0]), 'translated Payroll check');
+  const input = { value: editor.displayName, textContent: '', blur: () => editor.renameWorkflow({ target: input }) };
+  await input.blur();
   await editor.renameWorkflow({ target: { textContent: editor.displayName } });
   await editor.renameStep('s1', { target: { textContent: editor.stepLabel(editor.steps[0]) } });
+  assert.deepEqual(saves, []);
   assert.equal(editor.workflow.name, 'Pay run approval');
   assert.equal(editor.steps[0].title, 'Payroll check');
-  editor.workflow.name = 'Our monthly pay';
+  input.value = '  Our monthly pay  ';
+  let prevented = 0;
+  const enter = { key: 'Enter', currentTarget: input, preventDefault: () => prevented++ };
+  editor.onNameKeydown({ ...enter, key: 'a' });
+  editor.onNameKeydown({ ...enter, isComposing: true });
+  assert.deepEqual(saves, []);
+  editor.onNameKeydown(enter);
+  assert.equal(prevented, 1);
+  assert.deepEqual(saves, [['Our monthly pay', 'Payroll check']]);
   assert.equal(editor.displayName, 'Our monthly pay');
+  await input.blur();
+  input.value = 'Weekly pay';
+  await input.blur();
+  await editor.renameWorkflow({ target: { textContent: 'New heading' } });
+  await editor.renameStep('s1', { target: { textContent: 'Team lead' } });
+  await editor.renameStep('s1', { target: { textContent: 'Team lead' } });
+  assert.deepEqual(saves.slice(1), [['Weekly pay', 'Payroll check'], ['New heading', 'Payroll check'],
+    ['New heading', 'Team lead']]);
   assert.equal(editor.stepLabel({ title: 'Team lead' }), 'Team lead');
+});
+
+test('hand-over cards translate both date formats and keep the list gap below the actions', () => {
+  const js = read('biz_access/static/src/js/access_board.js');
+  const dates = js.match(/    handoverDates\([\s\S]*?\n    \}/)[0];
+  for (const [lang, range, open] of [['vi_VN', '1 đến 7', 'Từ 1'], ['id_ID', '1 sampai 7', 'Mulai 1']]) {
+    const po = read('biz_access/i18n/' + lang + '.po');
+    const board = vm.runInNewContext('({' + dates + '})', {
+      _t: (key, ...args) => {
+        const block = po.split(/\n\s*\n/).find(b => b.includes('\nmsgid ' + JSON.stringify(key) + '\n'));
+        return JSON.parse(block.match(/^msgstr (".*")$/m)[1]).replace(/%s/g, () => args.shift());
+      },
+    });
+    board.day = date => Number(date.slice(-2));
+    assert.equal(board.handoverDates({ date_start: '2027-01-01', date_end: '2027-01-07' }), range);
+    assert.equal(board.handoverDates({ date_start: '2027-01-01' }), open);
+  }
+  assert.match(read('biz_access/static/src/xml/access_board.xml'), /t-esc="handoverDates\(hv\)"/);
+  assert.match(read('biz_access/static/src/xml/access_studio.xml'), /class="pbva-studio-actions pbva-handover-bar"/);
+  assert.match(read('biz_access/static/src/scss/access_studio.scss'), /\.pbva-handover-bar\s*\{\s*margin-bottom:\s*12px;/);
 });
 
 test('button and hint translations are used by the templates', () => {

@@ -4541,3 +4541,15 @@ msgstr "Giao các vai trò đã chọn"
 #: code:addons/biz_access/static/src/js/access_board.js:0
 msgid "Staff"
 msgstr "Nhân viên"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "%s to %s"
+msgstr "%s đến %s"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "From %s"
+msgstr "Từ %s"
