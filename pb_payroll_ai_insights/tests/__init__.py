@@ -26,3 +26,4 @@ from . import test_payai_desk_settings
 # PAYAIPRIVACY — saved chats, pinned charts, alerts, the provider key, company reach.
 from . import test_payaiprivacy
 from . import test_chatlook_bar
+from . import test_past_chats

@@ -106,6 +106,18 @@ class PayrollAIConversation(models.Model):
             session.write({'payai_doors_json': blob})
         return {'session_id': session.id, 'count': len(clean)}
 
+    @api.private
+    @api.model
+    def _start_chat(self):
+        """CLEANWIN — a clean chat knows the same screens as the one before:
+        the browser registers them once a page, on the chat of that moment."""
+        before = self.search([('user_id', '=', self.env.uid), ('payai_doors_json', '!=', False)],
+                             order='write_date desc, id desc', limit=1)
+        session = super()._start_chat()
+        if before and before != session and session.payai_doors_json != before.payai_doors_json:
+            session.write({'payai_doors_json': before.payai_doors_json})
+        return session
+
     def payai_doors(self):
         """The registered rows, or [] on any shape problem."""
         self.ensure_one()
