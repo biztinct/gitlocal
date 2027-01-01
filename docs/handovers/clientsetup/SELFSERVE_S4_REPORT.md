@@ -1,6 +1,6 @@
 # Stage 4 · PayAI beside each question
 
-Tasks 1, 2 and 4 are built locally. See [Send-back 1](#send-back-1) for current checks and data sharing.
+Tasks 1, 2 and 4 are built locally. See [Send-back 2](#send-back-2) for the latest checks and changes to Fill.
 
 ## Decisions
 
@@ -103,3 +103,40 @@ Every provider call includes instructions and language. Text is masked locally.
 - `pb_client_setup/tests/test_payai.py`
 - `pb_client_setup/tests/test_payai_reader.py`
 - `pb_client_setup/views/answers.xml`
+
+
+## Send-back 2
+
+**Built and checked locally. Database and browser checks remain open.** No change to the module version, routes, models or fields. No commit, push or deployment.
+
+Masking was reworked. PayAI skips tables and lists of people or pay. The person reading the file can see what was skipped. See the reader tests.
+
+### Fill and the question page
+
+- This replaces the earlier Fill row. The request contains the language, the question, the allowed answer format with labels, temporary document labels and permitted text. The site matches labels to records. The prompt and the reply check use the same format.
+- Fill supports text, simple choices and lists, time windows, overtime rates and limits, and selected leave fields. The leave fields cover who can enter leave, units, days per year, service steps, balance limits, past dates and documents. Other guided editors, including late arrivals, keep Explain only. Drafts must pass the evidence check without the editor adding values.
+- The card shows remaining reads and keeps saved explanations available at the limit. It has a retry button and keeps draft actions outside the scrolling text. Message times use the reader’s time zone. Daily counts use the company calendar’s time zone, then the company contact’s time zone, then UTC.
+- A busy plan lock gets one retry. A provider call is never repeated for a lock retry. The Files page and the administrator’s Plan screen have updated guidance.
+
+### Performance and checks
+
+| Check | Result |
+| --- | --- |
+| AP-17 page reads before | 226 in the supplied run. The existing test requires fewer than 225. |
+| AP-17 page reads after | Unmeasured here. The card now shares one settings and usage check and reuses the page’s usual choice. The database test still logs the count and enforces the original budget. |
+| Local file timing | Five runs on an invented 600-row workbook with 59,399 characters. Median extraction took 34.8 ms and screening took 194.4 ms, both before the plan lock. A cache lookup took 0.009 ms. These figures exclude database work, preparing the company vocabulary, the provider and page rendering. The full request time still needs a database run. |
+| File reuse | Each worker holds up to 12 file results for five minutes. Access is checked again. The key includes the database, plan, reader, language, file version, content checksum and local reading rules. |
+| Passed locally | 27 plain tests in 1.107 seconds. Compiled 119 Python files, parsed 15 XML files and all eight vocabulary files, checked JavaScript syntax and both translation files for duplicates and format errors. The diff check passed. |
+| Written but not run | The 29 database and HTTP cases in `test_payai.py`, including the question bank, translated card, daily reset, cache, retries and competing requests. The document regression and page budget tests also need the database. |
+| Other checks not run | Module upgrade, full database suite, server stylesheet and asset builds, browser tests, Chrome walkthrough, layout measurements and contrast checks. No database or browser was available here. No real provider was called. |
+
+### Files changed in this round
+
+- `docs/handovers/clientsetup/SELFSERVE_S4_REPORT.md`
+- `pb_client_setup/controllers/answers.py`
+- `pb_client_setup/data/reading/` — `ID.json`, `IN.json`, `KH.json`, `MY.json`, `PH.json`, `SG.json`, `TH.json`, `VN.json`
+- `pb_client_setup/i18n/` — `id_ID.po`, `vi_VN.po`
+- `pb_client_setup/models/` — `answers.py`, `fill.py`, `payai.py`, `reader.py`, `reading.py`
+- `pb_client_setup/static/src/` — `answers_page.js`, `review.xml`, `setup.scss`
+- `pb_client_setup/tests/` — `test_document.py`, `test_payai.py`, `test_payai_reader.py`
+- `pb_client_setup/views/` — `answers.xml`, `requirements.xml`

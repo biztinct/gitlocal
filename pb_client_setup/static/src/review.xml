@@ -6,12 +6,13 @@
         <summary>PayAI during set-up</summary>
         <form class="pbgs-col" t-on-submit.prevent="() => this.payaiSubmit(panel)">
           <label class="cs-controls"><input type="checkbox" t-model="panel.values.enabled"/> PayAI help during set-up</label>
+          <p>For ordinary files, PayAI skips staff lists and pay sheets. Pay amounts and personal details stay here.</p>
           <fieldset class="pbgs-col">
             <legend>What PayAI may read in pay files</legend>
             <label class="cs-area">
               <input type="radio" name="payaiMode" value="formulas" t-model="panel.values.mode"/>
               <span><b>Formulas and headings only</b>
-                <small>PayAI receives headings, formulas and counts. Pay amounts and personal details stay here.</small>
+                <small>PayAI receives headings, formulas and counts.</small>
               </span>
             </label>
             <label class="cs-area">

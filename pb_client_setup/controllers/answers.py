@@ -6,6 +6,7 @@ from odoo.http import request
 from odoo.modules.module import Manifest
 from werkzeug.exceptions import BadRequest, Forbidden
 
+from ..models.payai import _BUSY
 from ..models.money import money_digits, money_labels
 from ..models.approval_page import routes
 from ..models.question_editor import APPROVERS, LATE
@@ -497,7 +498,14 @@ class ClientAnswers(http.Controller):
                 else:
                     data['card_choice'] = extra
             data.setdefault('card_choice', data['usual'])
-            data['payai'] = plan._payai_card(current, person, answer, data['card_choice'])
+            data['payai'] = plan._payai_card(current, person, answer, data['card_choice'], usual_cache)
+            data['ai_labels'] = dict(
+                simple=request.env._('In simple words'),
+                busy=request.env._('PayAI is reading…'),
+                draft=request.env._('PayAI draft · not checked yet'),
+                use=request.env._('Use this'),
+                fill=request.env._('Fill it from my files'),
+                files=request.env._('PayAI reads the shared files you can open and files on this question. This uses one read.'))
             data['payai_drafts_json'] = json.dumps(data['payai']['drafts'], ensure_ascii=False)
             data['ai_pending'] = bool(answer and answer.state == 'open' and answer.value and
                                       plan.env['pb.cs.line'].sudo().search_count([
@@ -691,12 +699,19 @@ class ClientAnswers(http.Controller):
             service = self._start()
             args = (self._integer(question), self._integer(revision), action, text, self._integer(item))
             if action in ('explain', 'follow', 'fill'):
-                result = service._payai_transaction(lambda reader: reader._payai_action(*args))
+                result = service._payai_transaction(lambda reader: reader._payai_request(*args))
             else:
-                with request.env.cr.savepoint():
-                    result = service._payai_action(*args)
-                    if action in ('ask', 'close', 'use') and 'draft' not in result:
-                        return self._updated_answers(question, result)
+                for attempt in range(2):
+                    try:
+                        with request.env.cr.savepoint():
+                            request.env.cr.execute("SET LOCAL lock_timeout = '3s'")
+                            result = service._payai_action(*args)
+                            if action in ('ask', 'close', 'use') and 'draft' not in result and 'error' not in result:
+                                return self._updated_answers(question, result)
+                        break
+                    except _BUSY:
+                        if attempt:
+                            raise service._payai_busy() from None
             return self._response(result, 409 if result.get('error') else 200)
         except AccessError:
             raise Forbidden() from None

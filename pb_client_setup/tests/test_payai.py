@@ -1,4 +1,5 @@
 """Question help through the real client and staff gates, with a fake provider."""
+from datetime import date, datetime
 import json
 import unicodedata
 from io import BytesIO
@@ -8,7 +9,9 @@ from unittest.mock import patch
 from lxml import html
 from openpyxl import Workbook
 
-from odoo import Command, api, SUPERUSER_ID
+from psycopg2.errors import LockNotAvailable, SerializationFailure
+
+from odoo import Command, api, fields, SUPERUSER_ID
 from odoo.exceptions import AccessError, UserError
 from odoo.modules.registry import Registry
 from odoo.tests import BaseCase, HttpCase, tagged, TransactionCase
@@ -66,7 +69,7 @@ class HelpFixture:
         book.close()
         source = self.client._start_upload('handbook', 'Private policy title.xlsx', data.getvalue())
         self.provider.return_value = json.dumps(dict(requirements=[dict(
-            source='s%s' % source.id, target=self.question.bank_key, kind='draft', topic='leave',
+            source='document_1', kind='draft', topic='leave',
             quote='Review every Monday.', statement='Review on Monday.', payload={})]))
         return source
 
@@ -123,14 +126,12 @@ class TestPayai(HelpFixture, TransactionCase):
         self.client._start_upload('pay', 'Wages.csv', b'Person,Pay\nBluebell,876543')
         another = self.env.ref('pb_client_setup.q_ws_01')
         self.client._attach_answer_file(another.id, 0, 'Elsewhere.txt', b'Unrelated address suggestion.')
+        self.provider.return_value = self.provider.return_value.replace('document_1', 'document_2')
         draft, = self.ask('fill')['drafts']
         sent = str(self.provider.call_args)
         self.assertEqual(json.loads(self.provider.call_args.args[-1][1]['content']), {
-            'language': 'English', 'areas': {str(self.question.area_id.id): self.question.area_id.name},
-            'targets': {'TEST-HELP': {'question': self.question.name, 'rows': {'0': 'Your answer'}}},
-            'focus': {'question': self.question.name, 'target': 'TEST-HELP', 'fields': []},
-            'sources': {'f%s' % own.file_ids.id: 'Head Office only.',
-                        's%s' % handbook.id: 'Review every Monday.'}})
+            'language': 'English', 'question': self.question.name, 'format': {},
+            'sources': {'document_1': 'Head Office only.', 'document_2': 'Review every Monday.'}})
         self.assertIn('Head Office', sent)
         self.assertNotIn('Private policy title', sent)
         self.assertNotIn('Unrelated confidential note', sent)
@@ -191,11 +192,15 @@ class TestPayai(HelpFixture, TransactionCase):
         body = ' | '.join(examples)
         self.client._attach_answer_file(self.question.id, 0, 'Rules.txt', body.encode())
         self.provider.return_value = '{"requirements":[]}'
+        self.assertIn('Rules.txt', self.ask('fill')['message'])
+        self.provider.assert_not_called()
+        prose = ('Review the leave policy before the end of every month. ' * 6 + 'Ask siti putri first.')
+        self.client._attach_answer_file(self.question.id, 1, 'Guide.txt', prose.encode())
         self.ask('fill')
         sent = json.loads(self.provider.call_args.args[-1][1]['content'])
         masked, = sent['sources'].values()
-        for token in masked.split(' | '):
-            self.assertRegex(token, r'^\[(?:person-\d+|amount|number|phone)\]$')
+        self.assertIn('Ask [person-1] first.', masked)
+        self.assertNotIn('siti', masked)
         self.provider.return_value = 'Check the leave policy.'
         for item in examples:
             if '\n' in item:
@@ -217,6 +222,39 @@ class TestPayai(HelpFixture, TransactionCase):
         policy = 'Do we allow 14 days after 3 months, at 25% from 1 January 2027?'
         self.ask('follow', policy)
         self.assertEqual(json.loads(self.provider.call_args.args[-1][1]['content'])['follow_up'], policy)
+
+    def test_mixed_workbook_on_both_routes(self):
+        book, data = Workbook(), BytesIO()
+        book.active.append(['Name', 'Bank account', 'Salary'])
+        book.active.append(['Jono bin Teru', 376185, 850000])
+        book.active.append(['Talu', 482936, 3500])
+        book.active.append(['rivo', 420193, 4200])
+        book.active.append(['Roe', 371852, '5,250.00'])
+        book.active.append(['Hazel Reed', 693141, 925000])
+        book.create_sheet('Policy').append(['Review every Monday.'])
+        book.create_sheet('Note').append(['Your contact is Perin in Human Resources.'])
+        book.save(data)
+        book.close()
+        self.client._collect('files', upload=('Guide.xlsx', data.getvalue()))
+        self.provider.return_value = '{"requirements":[]}'
+        for read, field in [(lambda: self.ask('fill'), 'message'), (self.client._read_collection, 'warning')]:
+            result = read()
+            self.assertIn('Guide.xlsx, Sheet Sheet', result[field])
+            self.assertIn('Sheet Note', result[field])
+            sent = json.loads(self.provider.call_args.args[-1][1]['content'])
+            self.assertEqual(list(sent['sources'].values()), ['Review every Monday.'])
+        self.assertEqual(self.provider.call_count, 2)
+        plan, person = self.client._document_actor()
+        self.assertIn('Guide.xlsx', str(plan._read_status(person)['private_warnings']))
+
+    def test_typed_questions_before_dispatch(self):
+        for question in ['Jam kerja 08.00 - 17.00?', 'What is Severance Pay?', 'Is Christmas Day a holiday?']:
+            self.assertIn('text', self.ask('follow', question))
+            self.assertEqual(json.loads(self.provider.call_args.args[-1][1]['content'])['follow_up'], question)
+        for question in ['Teru earns 3500 a month here, what applies?',
+                         'Gaji karyawan saya Tala Rp. 850.000 per minggu', 'Hazel Reed gets 925000 a month']:
+            self.assertIn('error', self.ask('follow', question))
+        self.assertEqual(self.provider.call_count, 3)
 
     def test_changed_during_extraction_never_sends(self):
         self.upload()
@@ -244,7 +282,7 @@ class TestPayai(HelpFixture, TransactionCase):
         result = self.ask('fill')
         self.assertIn('Handbook.docx (too long)', result['message'])
         self.assertEqual(list(json.loads(self.provider.call_args.args[-1][1]['content'])['sources']),
-                         ['f%s' % row.file_ids.id])
+                         ['document_1'])
 
     @staticmethod
     def large_handbook():
@@ -259,11 +297,13 @@ class TestPayai(HelpFixture, TransactionCase):
     def test_list_name_restored_amount_explained(self):
         self.question.write(dict(shape='list', answer_hint='Reviewer'))
         self.pending_people()
-        row = self.client._attach_answer_file(self.question.id, 0, 'Rule.txt', b'siti putri | USD 5000')
+        row = self.client._attach_answer_file(self.question.id, 0, 'Rule.txt', b'Check the document with the reviewer before the end of each month. ' * 5
+                                               + b'Our reviewer is siti putri. The total is USD 5000.')
         for token in ['[person-1]', '[amount]']:
             self.provider.return_value = json.dumps(dict(requirements=[dict(
-                source='f%s' % row.file_ids.id, target=self.question.bank_key, kind='draft', topic='review',
-                quote=token, statement='Check the reviewer.', payload={'rows': [{'0': token}]})]))
+                source='document_1', kind='draft', topic='review',
+                quote=('Our reviewer is ' if token.startswith('[person') else 'The total is ') + token + '.',
+                statement='Check the reviewer.', payload={'rows': [{'Reviewer': token}]})]))
             result = self.ask('fill')
             if token == '[amount]':
                 self.assertFalse(result['drafts'])
@@ -272,7 +312,61 @@ class TestPayai(HelpFixture, TransactionCase):
                 draft, = result['drafts']
                 line = self.env['pb.cs.line'].browse(draft['id'])
                 self.assertEqual(line.proposal['rows'], [{'0': 'siti putri'}])
-                self.assertEqual(draft['proof'][0]['quote'], 'siti putri')
+                self.assertEqual(draft['proof'][0]['quote'], 'Our reviewer is siti putri.')
+
+    def test_bank_fill_formats(self):
+        from ..models.reader import validated
+        if 'pb.leave.setup' in self.env:
+            self.company.country_id = self.env.ref('base.in')
+            self.plan.env['pb.leave.setup'].save_kind(0, dict(
+                name='Workshop break', counted=True, unit='day', pay='paid', funding='employer',
+                earning='monthly', days_per_year=12, earn_from='2025-01-01',
+                hr_only=False, backdate_ok=False, backdate_alert=True, document=False))
+        masker = self.plan._payai_masker()
+        offered = set()
+
+        def example(node):
+            if isinstance(node, list):
+                return [example(node[0])]
+            if 'options' in node:
+                options = node['options']
+                return 'Workshop break' if 'Workshop break' in options else options[0]
+            if node.get('type') == 'text':
+                return 'office'
+            if node.get('type') == 'number':
+                return max(node.get('min', 0), min(2, node.get('max', 2)))
+            return {label: example(field) for label, field in node.items()}
+
+        for question in self.plan.env['pb.cs.question'].search([]):
+            with self.subTest(question=question.bank_key):
+                shape = self.plan._card_format(question)
+                if not shape:
+                    continue
+                offered.add(question.bank_key)
+                request = shape.request('English', {}, masker)
+                self.assertTrue(request)
+                raw = example(request['format'])
+                quote = 'We use this rule ' + json.dumps(raw, ensure_ascii=False)
+                text, mapping = masker.prepare(quote)
+                request['sources']['document_1'] = text
+                reply = dict(source='document_1', quote=text, statement='Check this rule.',
+                             kind='draft', topic='answer', payload=example(request['format']))
+                checked, = validated(json.dumps(dict(requirements=[reply])), {
+                    'document_1': dict(text=quote, safe=text, mapping=mapping)})
+                self.assertTrue(shape.decode(checked['payload'], checked['quote']), request['format'])
+                self.assertFalse(shape.decode(dict(raw, unexpected=True), quote))
+        self.assertIn(self.question.bank_key, offered)
+        self.assertNotIn('WF-07', offered)
+        if 'pb.leave.setup' in self.env:
+            self.assertIn('LV-07', offered)
+        self.provider.assert_not_called()
+
+    def test_editor_with_automatic_rows_is_explain_only(self):
+        q = self.plan.env.ref('pb_client_setup.q_wf_07')
+        self.assertFalse(self.plan._card_format(q))
+        card = self.plan._payai_card(q, self.main, self.env['pb.cs.answer'], None)
+        self.assertIn('cannot fill', card['file_reason'])
+        self.provider.assert_not_called()
 
     def test_rejected_replies_still_cost_one_read(self):
         self.upload()
@@ -314,6 +408,42 @@ class TestPayai(HelpFixture, TransactionCase):
             with self.assertRaises(UserError):
                 self.ask('use', item=other_line.id)
         self.provider.assert_not_called()
+
+    def test_company_day_and_reader_time(self):
+        self.company.resource_calendar_id.tz = 'Asia/Jakarta'
+        self.main.user_id.tz = 'Asia/Singapore'
+        instant = datetime(2027, 1, 1, 17, 29, 6)
+        with patch.object(fields.Datetime, 'now', return_value=instant):
+            self.assertEqual(self.plan._payai_day(), date(2027, 1, 2))
+            self.assertEqual(self.plan._payai_day(midnight=True), datetime(2027, 1, 1, 17))
+            plan, _ = self.client._answer_actor()
+            self.assertEqual(plan._payai_when(instant), '2 Jan 2027, 1:29 am')
+            self.assertEqual(plan._payai_log(self.question, 'explain', 'cached').day, date(2027, 1, 2))
+
+    def test_saved_explanation_at_limit(self):
+        self.admin.save_payai_settings(dict(self.plan._payai_settings(), setup=1))
+        self.assertEqual(self.ask('explain'), self.ask('explain'))
+        plan, person, _, question, answer = self.client._answer_for(self.question.id)
+        card = plan._payai_card(question, person, answer, None)
+        self.assertIn('tomorrow', card['reason'])
+        self.assertEqual(card['saved'], 'Choose a weekday.')
+        self.assertIn('0', card['remaining'])
+        self.assertIn('error', self.ask('follow', 'Why?'))
+        self.provider.assert_called_once()
+
+    def test_file_cache_tracks_version_and_people(self):
+        self.upload()
+        model = type(self.plan)
+        with patch.object(model, '_source_text', autospec=True, side_effect=model._source_text) as extract:
+            self.ask('fill')
+            self.ask('fill')
+            self.assertEqual(extract.call_count, 1)
+            self.pending_people()
+            self.ask('fill')
+            self.assertEqual(extract.call_count, 2)
+            self.client._attach_answer_file(self.question.id, 0, 'Rule.txt', b'Review every Friday.')
+            self.ask('fill')
+            self.assertEqual(extract.call_count, 3)
 
     def test_fallback_history_and_admin_only(self):
         self.assertEqual(self.plan._payai_usage(), (0, 200))
@@ -467,6 +597,57 @@ class TestPayaiHttp(HelpFixture, HttpCase):
         page = html.fromstring(self.url_open('/client-setup/answers').content)
         self.csrf = page.xpath('//input[@name="csrf_token"]/@value')[0]
 
+    def test_card_language_on_regular_and_private_questions(self):
+        start_pay_scheme(self.plan)
+        self.login_card(self.main)
+        private = self.env.ref('pb_client_setup.q_py_02')
+        for lang in ('vi_VN', 'id_ID'):
+            self.env['res.lang']._activate_lang(lang)
+            self.env['ir.module.module']._load_module_terms(['pb_client_setup'], [lang])
+            self.url_open('/client-setup/language', data=dict(
+                csrf_token=self.csrf, lang=lang, stage='answers', question=self.question.id))
+            for question in (self.question, private):
+                doc = html.fromstring(self.url_open('/client-setup/answers?question=%s' % question.id).content)
+                card, = doc.xpath('//*[@data-payai]')
+                text = card.text_content()
+                for english in ('In simple words', 'PayAI is reading', 'PayAI draft', 'Use this',
+                                'PayAI reads the shared files', 'Fill it from my files', 'Try again',
+                                'Ask about this question only', 'PayAI reads left today'):
+                    self.assertNotIn(english, text)
+                self.assertIn('Dùng nội dung này' if lang == 'vi_VN' else 'Gunakan ini', text)
+                self.assertTrue(card.xpath('.//*[@data-ai-action="explain"]'))
+                self.assertEqual(bool(card.xpath('.//*[@data-ai-action="fill"]')), question == self.question)
+                self.assertFalse(card.xpath('.//*[@class="cs-ai-evidence"]//*[@data-ai-action]'))
+        self.provider.assert_not_called()
+
+    def test_card_retries_before_sending(self):
+        self.login_card(self.main)
+        data = dict(csrf_token=self.csrf, action='explain', question=self.question.id, revision=0)
+        model = type(self.plan)
+        for error in (SerializationFailure, LockNotAvailable):
+            with patch.object(model, '_lock_for_change', side_effect=error) as lock:
+                response = self.url_open('/client-setup/payai', data=data)
+                self.assertEqual(response.status_code, 409)
+                self.assertIn('PayAI is busy', response.json()['error'])
+                self.assertEqual(lock.call_count, 2)
+                self.provider.assert_not_called()
+        with patch.object(model, '_lock_for_change', side_effect=[SerializationFailure(), None, None]):
+            response = self.url_open('/client-setup/payai', data=data)
+            self.assertEqual(response.status_code, 200)
+        self.provider.assert_called_once()
+
+    def test_busy_after_reply_refunds_without_repeating_the_call(self):
+        self.login_card(self.main)
+        data = dict(csrf_token=self.csrf, action='explain', question=self.question.id, revision=0)
+        with patch.object(type(self.plan), '_lock_for_change',
+                          side_effect=[None, LockNotAvailable(), SerializationFailure()]) as lock:
+            response = self.url_open('/client-setup/payai', data=data)
+        self.assertEqual(response.status_code, 409)
+        self.assertIn('PayAI is busy', response.json()['error'])
+        self.assertEqual(lock.call_count, 3)
+        self.provider.assert_called_once()
+        self.assertEqual(self.plan._payai_usage()[0], 0)
+
     def test_off_blocks_legacy_and_guided_routes(self):
         start_pay_scheme(self.plan)
         self.upload()
@@ -553,7 +734,7 @@ class TestPayaiReservation(BaseCase):
 
         self.addCleanup(cleanup)
 
-        def scope(plan, person):
+        def scope(plan, person, **kwargs):
             return plan.env['pb.cs.question'].browse(qid)
 
         def inventory(plan, *args, **kwargs):

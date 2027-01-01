@@ -1104,7 +1104,12 @@
     [data-ai-status]:empty, [data-ai-reply]:empty, [data-ai-words]:empty,
     [data-ai-drafts]:empty:not(.cs-ai-reading) { display: none; }
     [data-ai-reply]:not(:empty) { height: 8em; overflow: auto; padding: 5px; }
-    [data-ai-drafts].cs-ai-reading, [data-ai-drafts]:not(:empty) {
-        height: unquote("min(22em, 45vh)"); overflow: auto; padding: 5px; scrollbar-gutter: stable;
+    .cs-ai-evidence {
+        max-height: unquote("min(18em, 35vh)"); overflow-y: scroll; scrollbar-gutter: stable;
+        padding-inline-end: 8px; overflow-wrap: anywhere; scrollbar-color: #766ba2 #eeedf5;
+        &::-webkit-scrollbar { width: 10px; }
+        &::-webkit-scrollbar-thumb { background: #766ba2; border-radius: 6px; }
+        &::-webkit-scrollbar-track { background: #eeedf5; }
     }
+    [data-ai-drafts] .cs-controls { display: flex; flex-wrap: wrap; gap: 8px; }
 }

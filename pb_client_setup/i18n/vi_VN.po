@@ -30330,7 +30330,9 @@ msgid "Explain this question"
 msgstr "Giải thích câu hỏi này"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "In simple words"
 msgstr "Nói đơn giản"
 
@@ -30345,17 +30347,23 @@ msgid "Ask PayAI"
 msgstr "Hỏi PayAI"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Fill it from my files"
 msgstr "Điền từ tệp của tôi"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "PayAI reads the shared files you can open and files on this question. This uses one read."
 msgstr "PayAI đọc các tệp được chia sẻ mà bạn có thể mở và các tệp đính kèm câu hỏi này. Bạn sẽ dùng một lượt đọc."
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "PayAI draft · not checked yet"
 msgstr "Bản nháp của PayAI · chưa kiểm tra"
 
@@ -30395,7 +30403,9 @@ msgid "Thanks, this is clear"
 msgstr "Cảm ơn, tôi đã hiểu"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "PayAI is reading…"
 msgstr "PayAI đang đọc…"
 
@@ -30560,3 +30570,51 @@ msgstr "Không đọc: %s (quá dài)."
 #: code:addons/pb_client_setup/models/reading.py:0
 msgid "PayAI hid an amount. Please enter it yourself."
 msgstr "PayAI đã ẩn một khoản tiền. Vui lòng tự nhập số tiền đó."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Ask about this question only. Do not type names or pay amounts."
+msgstr "Chỉ hỏi về câu này. Không nhập tên hoặc số tiền lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Not read: %s (this looks like a list of people or pay)."
+msgstr "Không đọc: %s (có vẻ đây là danh sách nhân viên hoặc bảng lương)."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "PayAI can explain this question. It cannot fill this kind of answer yet."
+msgstr "PayAI có thể giải thích câu hỏi này. PayAI chưa thể điền loại câu trả lời này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "PayAI is busy. Try again in a moment."
+msgstr "PayAI đang bận. Vui lòng thử lại sau ít phút."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "PayAI reads left today: %s"
+msgstr "Số lượt đọc PayAI còn lại hôm nay: %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Do not upload staff lists or pay sheets here. PayAI skips them."
+msgstr "Không tải danh sách nhân viên hoặc bảng lương lên đây. PayAI sẽ bỏ qua các tệp này."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "For ordinary files, PayAI skips staff lists and pay sheets. Pay amounts and personal details stay here."
+msgstr "Với tệp thông thường, PayAI bỏ qua danh sách nhân viên và bảng lương. Số tiền lương và thông tin cá nhân được giữ tại đây."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "PayAI receives headings, formulas and counts."
+msgstr "PayAI nhận tiêu đề, công thức và số lượng."

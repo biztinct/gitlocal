@@ -263,6 +263,7 @@ class TestDocument(TransactionCase):
         book.save(data)
         file = self.client._collect('files', upload=('Sign-in.xlsx', data.getvalue()))
         book = Workbook()
+        book.active.append(['For questions about refunds, contact the office during working hours.'])
         book.active.append(['Email:hr@company.com'])
         book.active.append(['Pay on Friday.'])
         data = BytesIO()
@@ -491,7 +492,9 @@ class TestDocument(TransactionCase):
             'rows': [{'from': '10', 'to': '', 'who': 'all', 'outcome': 'hour'}]})
         with self._reader([rule]):
             result = self.client._read_collection()
-        self.assertFalse(self.doc()['lines'][0]['proposal'])
+        lines = self.doc()['lines']
+        self.assertEqual(len(lines), 1)
+        self.assertFalse(lines[0]['proposal'])
         self.client._decide_proposal(result['ids'][0], 1, 'accept')
         self.assertFalse(self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id)]))
 

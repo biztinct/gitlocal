@@ -30650,7 +30650,9 @@ msgid "Explain this question"
 msgstr "Jelaskan pertanyaan ini"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "In simple words"
 msgstr "Dengan kata sederhana"
 
@@ -30665,17 +30667,23 @@ msgid "Ask PayAI"
 msgstr "Tanya PayAI"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Fill it from my files"
 msgstr "Isi dari berkas saya"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "PayAI reads the shared files you can open and files on this question. This uses one read."
 msgstr "PayAI membaca berkas bersama yang dapat Anda buka dan berkas pada pertanyaan ini. Ini memakai satu jatah baca."
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "PayAI draft · not checked yet"
 msgstr "Draf PayAI · belum diperiksa"
 
@@ -30715,7 +30723,9 @@ msgid "Thanks, this is clear"
 msgstr "Terima kasih, sudah jelas"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "PayAI is reading…"
 msgstr "PayAI sedang membaca…"
 
@@ -30880,3 +30890,51 @@ msgstr "Tidak dibaca: %s (terlalu panjang)."
 #: code:addons/pb_client_setup/models/reading.py:0
 msgid "PayAI hid an amount. Please enter it yourself."
 msgstr "PayAI menyembunyikan jumlah uang. Silakan masukkan sendiri."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Ask about this question only. Do not type names or pay amounts."
+msgstr "Tanyakan hanya tentang pertanyaan ini. Jangan ketik nama atau jumlah gaji."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Not read: %s (this looks like a list of people or pay)."
+msgstr "Tidak dibaca: %s (tampaknya ini daftar karyawan atau gaji)."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "PayAI can explain this question. It cannot fill this kind of answer yet."
+msgstr "PayAI dapat menjelaskan pertanyaan ini. PayAI belum bisa mengisi jawaban seperti ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "PayAI is busy. Try again in a moment."
+msgstr "PayAI sedang sibuk. Coba lagi sebentar lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "PayAI reads left today: %s"
+msgstr "Sisa pembacaan PayAI hari ini: %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Do not upload staff lists or pay sheets here. PayAI skips them."
+msgstr "Jangan unggah daftar karyawan atau lembar gaji di sini. PayAI akan melewatinya."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "For ordinary files, PayAI skips staff lists and pay sheets. Pay amounts and personal details stay here."
+msgstr "Untuk berkas biasa, PayAI melewati daftar karyawan dan lembar gaji. Jumlah gaji dan data pribadi tetap di sini."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "PayAI receives headings, formulas and counts."
+msgstr "PayAI menerima judul, rumus, dan jumlah data."

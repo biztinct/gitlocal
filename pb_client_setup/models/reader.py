@@ -1,16 +1,21 @@
 """Local file reading and quote verification. No attachment bytes leave the server."""
+import csv
+import json
+import logging
+import re
+import unicodedata
+from collections import OrderedDict
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import date
 from functools import lru_cache
-import unicodedata
 from importlib.util import module_from_spec, spec_from_file_location
-from io import BytesIO
-from zipfile import ZipFile
-import json
-import logging
+from io import BytesIO, StringIO
 from pathlib import Path
-import re
+from threading import Lock
+from time import monotonic
+from xml.etree import ElementTree
+from zipfile import ZipFile
 
 from PIL import Image
 import polib
@@ -125,14 +130,57 @@ def _file_text(file, places=None):
         return '\n'.join(content)
     if suffix == 'xlsx':
         return workbook_text(raw, places=places)
-    if suffix in ('docx', 'txt', 'pptx'):
-        kind = {'docx': 'word', 'txt': 'text', 'pptx': 'slides'}[suffix]
+    if suffix == 'csv':
+        text = raw.decode('utf-8-sig')
+        try:
+            dialect = csv.Sniffer().sniff(text[:4000], delimiters=',;\t|')
+        except csv.Error:
+            dialect = 'excel'
+        rows = csv.reader(StringIO(text), dialect)
+        return '\n'.join(' | '.join(' '.join(cell.split()) for cell in row) for row in rows)
+    if suffix in ('docx', 'pptx'):
+        # The generic extractor flattens table cells into separate paragraphs.
+        # Preserve the row boundaries needed by the local screening step.
+        with ZipFile(BytesIO(raw)) as archive:
+            if len(archive.infolist()) > 2000 or sum(e.file_size for e in archive.infolist()) > 40 * 1024 ** 2:
+                raise WorkbookLimit()
+            slides = suffix == 'pptx'
+            files = (sorted((int(m[1]), path) for path in archive.namelist()
+                            if (m := re.fullmatch(r'ppt/slides/slide(\d+)\.xml', path)))
+                     if slides else [(1, 'word/document.xml')])
+            if len(files) > 40:
+                raise WorkbookLimit()
+            parts = []
+
+            def lines(node):
+                if node.tag.endswith('}tr'):
+                    yield ' | '.join(' '.join(t.text or '' for t in cell.iter() if t.tag.endswith('}t'))
+                                     for cell in node if cell.tag.endswith('}tc'))
+                elif node.tag.endswith('}p') and not any(t.tag.endswith('}tbl') for t in node.iter()):
+                    paragraph = ''.join((t.text or '') if t.tag.endswith('}t') else '\t' if t.tag.endswith('}tab') else ''
+                                        for t in node.iter())
+                    yield paragraph
+                    if not _COLUMN.search(paragraph.strip()):
+                        yield ''
+                elif node.tag.endswith('}t'):
+                    yield node.text or ''
+                else:
+                    for child in node:
+                        yield from lines(child)
+            for number, path in files:
+                content = '\n'.join(lines(ElementTree.fromstring(archive.read(path)))).strip()
+                parts.append((('slide ' if slides else 'part ') + str(number), content))
+            if places is not None:
+                places.extend(parts)
+            return '\n'.join(t for _, t in parts)
+    if suffix == 'txt':
+        kind = 'text'
         _, parts, total = _reader().read_places(kind, raw)
         if len(parts) < total:
             raise WorkbookLimit()
         if places is not None:
             places.extend(parts)
-        return '\n'.join(text for _, text in parts)
+        return ''.join(text for _, text in parts)
     return ''
 
 
@@ -171,6 +219,7 @@ def _fold(word):
 
 _WORD = re.compile(r'[^\W\d_]+')
 _POLICY = """
+is are does do what when how will can the on for in during about please explain
 annual leave head office sick paid unpaid parental maternity paternity compassionate casual
 holiday public holidays personal medical time off work working hours days weeks months years
 standard normal base basic gross net salary pay payment allowance overtime rate regular shift bonus contribution
@@ -193,16 +242,47 @@ minggu akhir pekan kebijakan peraturan persetujuan pembayaran penggajian manusia
 januari februari maret april mei juni juli agustus september oktober november desember
 senin selasa rabu kamis jumat sabtu minggu
 """
-_CURRENCY = r'(?:S\$|Rp|IDR|VND|₫|đ|USD|\$|SGD|MYR|RM|THB|฿|INR|₹|PHP|₱|KHR|AUD|EUR|€|GBP|£)'
-_UNIT = r'(?:triệu|tr|nghìn|juta|jt|ribu|rb|k|million|lakh|crore)'
-# Bound the grouped suffix so a long column of three-digit cells is linear.
-_FIGURE = r'\d+(?:[.,]\d+|\s+\d{3}(?!\d)){0,6}'
-_MONEY = re.compile(rf'(?<![^\W\d_]){_CURRENCY}\s*{_FIGURE}|(?<!\d){_FIGURE}\s*(?:{_CURRENCY}|{_UNIT})(?![^\W\d_])', re.I)
-_PHONE = re.compile(r'\+\s*\d(?:[\s().-]*\d){5,}')
-_LONG = re.compile(r'\d(?:[.\s-]*\d){6,}')
-_GROUPED = re.compile(r'(?<!\d)\d{1,3}(?:,\d{3}){2,}(?!\d)')
-_ID = re.compile(r'(?<![^\W_])(?=[^\W_]{6,}(?![^\W_]))(?=[^\W_]*\d)(?=[^\W_]*[^\W\d_])[^\W_]+')
-_DATE = re.compile(r'(\d{1,4})([.-])(\d{1,2})\2(\d{1,4})')
+_CURRENCY = (r'(?:S\$|HKD|Rp|Rs|IDR|VND|₫|đồng|dong|đ|USD|\$|SGD|MYR|RM|THB|฿|INR|₹|PHP|₱|KHR|AUD|'
+             r'EUR|€|GBP|£|ringgit|rupiah|baht|pesos?|dollars?|triệu|tr|ngàn|nghìn|tỷ|củ|juta|jt|ribu|rb|'
+             r'k|million|mio|m|lakhs?|crores?)')
+_FIGURE = r'\d+(?:[.,]\d+|[ \u00a0]+\d{3}(?!\d)){0,6}'
+_SPACE = r'(?:[ \u00a0]*\.)?[ \u00a0]*'
+_MONEY = re.compile(rf'(?<!\w){_CURRENCY}{_SPACE}{_FIGURE}|(?<!\d){_FIGURE}{_SPACE}{_CURRENCY}(?![^\W\d_])', re.I)
+_PAY = re.compile(r'\b(?:salar(?:y|ies)|wages?|pay|paid|earns?|earned|earning[s]?|gaji|upah|lương|thu nhập|'
+                  r'penghasilan|bonuses|bonus|allowances?|tunjangan|phụ cấp)\b', re.I)
+_EMAIL = re.compile(r'\b[\w.+-]{1,64}@[\w-]{1,63}\.[\w.]{1,253}\b')
+_PHONE = re.compile(r'\+[ \t]*\d(?:[ ()./\u00a0’\x27–‑-]*\d){5,}')
+_LONG = re.compile(r'(?<!\d)\d(?:[ .\u00a0/\x27’–‑-]*\d){6,}')
+_GROUPED = re.compile(r'(?<!\d)\d{1,3}(?:,\d{2,3})+,\d{3}(?!\d)')
+_ID = re.compile(r'(?<![^\W_])[^\W_]+(?:[-–‑][^\W_]+)?(?![^\W_])')
+_DATE = re.compile(r'(\d{1,4})([./-])(\d{1,2})\2(\d{1,4})')
+_RULE = re.compile(r'(?<!\w)(?:(?:19|20)\d\d[ \u00a0]*[-–][ \u00a0]*(?:19|20)\d\d|FY\d{4}|ISO\d{3,6}|'
+                   r'\d{1,3}(?:days?|hours?|minutes?|weeks?|months?|years?|ngày|giờ|hari|jam)|'
+                   r'(?:[01]?\d|2[0-3])[:.][0-5]\d(?::[0-5]\d)?)(?!\w)', re.I)
+
+
+def _values(text):
+    for pattern, kind in ((_EMAIL, 'email'), (_MONEY, 'amount'), (_PHONE, 'phone'),
+                          (_GROUPED, 'amount'), (_VALUE_SCRUB[2][0], 'record')):
+        for m in pattern.finditer(text):
+            yield m.start(), m.end(), kind
+    # Keep the character positions unchanged when separating adjacent rules.
+    plain = _RULE.sub(lambda m: '!' * len(m[0]), text)
+    plain = _DATE.sub(lambda m: '!' * len(m[0]) if _date(m[0]) else m[0], plain)
+    for m in _LONG.finditer(plain):
+        if not (re.fullmatch(r'\d+(?:\.\d+)?', m[0]) and plain.startswith('%', m.end())):
+            yield m.start(), m.end(), 'number'
+    for m in _ID.finditer(plain):
+        value = re.sub('[-–‑]', '', m[0])
+        if not re.fullmatch(r'person-\d+', m[0], re.I) and len(value) >= 6 and any(c.isdigit() for c in value) and any(c.isalpha() for c in value):
+            yield m.start(), m.end(), 'number'
+    for m in re.finditer(r'(?<!\d)\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?(?!\d)|(?<!\d)\d{4,}', plain):
+        context = plain[max(0, m.start()-120):m.start()] + ' # ' + plain[m.end():m.end()+120]
+        before, _, after = context.partition(' # ')
+        if (re.search(r'\b(?:bank|account|id|nik|npwp|rekening|cccd|cmnd|passport|tài khoản)\W*$', before, re.I)
+                or any(len(_WORD.findall(before[p.end():])) <= 3 for p in _PAY.finditer(before))
+                or any(len(_WORD.findall(after[:p.start()])) <= 3 for p in _PAY.finditer(after))):
+            yield m.start(), m.end(), 'amount'
 
 
 def _date(value):
@@ -232,6 +312,7 @@ class _ProofMap(dict):
         super().__init__()
         self.offsets = [0]
         self.covered = 0
+        self.originals = {}
 
 
 @lru_cache(maxsize=2)
@@ -245,59 +326,149 @@ def catalogue_terms(language):
                      or ref.endswith('/models/question_editor.py') for ref, _ in entry.occurrences))
 
 
+_INVISIBLE = re.compile(r'[\u00ad\u200b-\u200f\u2060\ufeff]')
+_HONOR = re.compile(r'\b(?:anh|chị|em|cô|chú|bác|ông|bà|mr|mrs|ms|miss|mdm|dr|pak|bapak|bpk|bu|ibu|'
+                    r'mas|mbak|sdr|sdri|encik|puan|khun|contact is|contact person is|người liên hệ là|'
+                    r'narahubung adalah)\.?[^\S\r\n]+', re.I)
+_FAMILY = set('nguyen tran le pham hoang huynh phan vu vo dang bui do ho ngo duong ly'.split())
+_CONNECTOR = re.compile(r'[^\S\r\n]+(?:(?:bin|binti|bt|de|dela|de la|da|van|[sd]/o|a/[lp])[^\S\r\n]+)?', re.I)
+_KNOWN_GAP = re.compile(r"[\s,.’'|;/_-]+")
+_COMMON = {'nam', 'mai', 'an', 'hoa', 'cong', 'ty'}
+
+
+def _visible(text):
+    return _INVISIBLE.sub('', text)
+
+
+@lru_cache(maxsize=1)
+def _policy_phrases():
+    return frozenset(_plain(term) for path in (Path(__file__).resolve().parents[1] / 'data/reading').glob('*.json')
+                     for term in json.loads(path.read_text(encoding='utf-8')))
+
+
+@lru_cache(maxsize=1)
+def _regional_index():
+    index = {}
+    for phrase in _policy_phrases():
+        words = phrase.split()
+        if len(words) > 1:
+            index.setdefault(words[0], []).append(words)
+    return index
+
+
 class Masker:
     """Index names once per request. Never use a global cache for company data."""
 
     def __init__(self, names, vocabulary=(), *, explicit=()):
         self.safe = {word.casefold() for text in (_POLICY, *vocabulary) if text
                      for word in _WORD.findall(nfc(text))}
-        # An explicitly supplied one-word approver or message author is a
-        # complete identity, even if their spelling also occurs in guidance.
+        self.phrases = _policy_phrases() | {_plain(t) for t in vocabulary if t and len(t) <= 100}
         self.explicit = {_fold(nfc(name.strip())) for name in explicit if name}
         self.parts = {}
+        self.joined = set()
         for index, name in enumerate(names):
             if name:
-                for word in _WORD.findall(nfc(name)):
-                    self.parts.setdefault(_fold(word), set()).add(index)
+                words = [_fold(w) for w in _WORD.findall(_visible(nfc(name)))]
+                for word in words:
+                    self.parts.setdefault(word, set()).add(index)
+                if len(words) > 1:
+                    self.joined.update((''.join(words), ''.join(reversed(words))))
+        self.joined_lengths = sorted({len(w) for w in self.joined if 4 <= len(w) <= 100})
+
+    def _safe_heading(self, text, words, folded, start, end):
+        if ' '.join(folded[start:end+1]) in self.phrases:
+            return True
+        # A regional phrase can include punctuation or lower-case connectors.
+        # Never treat its individual words as a dictionary of safe names.
+        for at in range(max(0, start-12), end+1):
+            for phrase in _regional_index().get(folded[at], ()):
+                stop = at + len(phrase)
+                if stop <= end or folded[at:stop] != phrase:
+                    continue
+                if at > start and (folded[start] in _FAMILY or any(
+                        m[0].casefold() not in self.safe for m in words[start:at])):
+                    continue
+                if not re.search(r'[\n\r|;\t]', text[words[at].start():words[stop-1].end()]):
+                    return True
+        return folded[start] not in _FAMILY and all(
+            w[0].casefold() in self.safe for w in words[start:end+1])
 
     def _people(self, text):
-        # Consecutive parts from the same person cover any order, including
-        # omitted middle names. Test the original spans, not folded offsets.
-        previous = None
-        run = []
-        unsafe = False
-        for match in _WORD.finditer(text):
-            word = match[0]
-            folded = _fold(word)
-            ids = self.parts.get(folded)
-            safe = word.casefold() in self.safe
-            if folded in self.explicit or (ids and len(word) >= 4 and not safe):
-                yield match.start(), match.end(), 'person'
-            gap = text[previous.end():match.start()] if previous else ''
-            if (previous and ids and re.fullmatch(r'[\s,\u2019\x27-]+', gap)
-                    and not ids.isdisjoint(self.parts.get(_fold(previous[0]), ()))):
-                yield previous.start(), match.end(), 'person'
-            capital = word[0].isupper()
-            if not capital or not gap.isspace():
-                if len(run) >= 2 and unsafe:
-                    yield run[0].start(), run[-1].end(), 'person'
-                run, unsafe = [], False
-            if capital:
-                run.append(match)
-                unsafe |= not safe
-            previous = match
-        if len(run) >= 2 and unsafe:
-            yield run[0].start(), run[-1].end(), 'person'
+        words = list(_WORD.finditer(text))
+        folded = [_fold(m[0]) for m in words]
+        known = [self.parts.get(w, set()) for w in folded]
+        # Known identities can span punctuation in an import. Shape guesses
+        # are confined to one cell on one line.
+        for i, m in enumerate(words):
+            word, part = m[0], folded[i]
+            latin = 'LATIN' in unicodedata.name(word[0], '')
+            embedded = (m.end() < len(text) and text[m.end()] in '.@' and len(part) <= 255 and
+                        any(part[j:j+n] in self.joined for n in self.joined_lengths
+                            for j in range(len(part)-n+1)))
+            if (part in self.joined or embedded or part not in _COMMON and
+                    (part in self.explicit or known[i] and (not latin or len(word) >= 4)
+                     and word.casefold() not in self.safe)):
+                yield m.start(), m.end(), 'person'
+            if not known[i]:
+                continue
+            for j in range(i+1, min(i+5, len(words))):
+                gap = text[m.end():words[j].start()]
+                if (j == i+1 and _KNOWN_GAP.fullmatch(gap)) or _CONNECTOR.fullmatch(gap):
+                    if (not known[i].isdisjoint(known[j])
+                            and (part, folded[j]) not in {('nam', 'nam'), ('cong', 'ty')}):
+                        yield m.start(), words[j].end(), 'person'
+            for direction in (-1, 1):
+                j = i
+                while 0 <= j+direction < len(words) and abs(j-i) < 4:
+                    k = j+direction
+                    if len(words[k][0]) != 1 or not re.fullmatch(
+                            r'[. \u00a0]+', text[words[min(k,j)].end():words[max(k,j)].start()]):
+                        break
+                    j = k
+                if j != i:
+                    yield words[min(i,j)].start(), words[max(i,j)].end(), 'person'
+
+        for title in _HONOR.finditer(text):
+            local = _plain(text[title.start():title.start()+100].splitlines()[0]).split()
+            if any(' '.join(local[:n]) in _policy_phrases() for n in range(2, min(len(local), 8)+1)):
+                continue
+            start = end = title.end()
+            contact = len(title[0].strip().split()) > 1
+            for _ in range(4):
+                match = _WORD.match(text, end)
+                if not match or (match[0].casefold() in self.safe and _fold(match[0]) not in self.parts
+                                 and not (start == end and (contact or _fold(match[0]) in _COMMON))):
+                    break
+                yield start, match.end(), 'person'
+                end = re.compile(r'[^\S\r\n]*').match(text, match.end()).end()
+
+        i = 0
+        while i < len(words):
+            if not words[i][0][0].isupper():
+                i += 1
+                continue
+            j = i
+            while j+1 < len(words):
+                k = j+1
+                if not words[k][0][0].isupper():
+                    while k < len(words) and k-j <= 3 and folded[k] in (
+                            'de', 'la', 'da', 'dela', 'bin', 'binti', 'bt', 'van', 's', 'a', 'd', 'o', 'p', 'l'):
+                        k += 1
+                if (k >= len(words) or not words[k][0][0].isupper()
+                        or not _CONNECTOR.fullmatch(text[words[j].end():words[k].start()])):
+                    break
+                j = k
+            if j > i and not self._safe_heading(text, words, folded, i, j):
+                yield words[i].start(), words[j].end(), 'person'
+            i = j+1
 
     def _spans(self, text):
+        positions = None
+        if _INVISIBLE.search(text):
+            positions = [i for i, c in enumerate(text) if not _INVISIBLE.fullmatch(c)]
+            text = _visible(text)
         spans = list(self._people(text))
-        for pattern, kind in [(_VALUE_SCRUB[0][0], 'email'), (_PHONE, 'phone'), (_MONEY, 'amount'),
-                              (_GROUPED, 'amount'), (_LONG, 'number'), (_ID, 'number'), (_VALUE_SCRUB[2][0], 'record')]:
-            for m in pattern.finditer(text):
-                if pattern is _LONG and (_date(m[0]) or (
-                        re.fullmatch(r'\d+(?:\.\d+)?', m[0]) and text.startswith('%', m.end()))):
-                    continue
-                spans.append((m.start(), m.end(), kind))
+        spans.extend(_values(text))
         # Overlapping masks must never leave a prefix or tail exposed. A
         # number/email is never restorable through a person placeholder.
         merged = []
@@ -308,6 +479,8 @@ class Masker:
                 end = max(end, last)
                 kind = max(prior, kind, key=priority.index)
             merged.append((start, end, kind))
+        if positions:
+            return [(positions[a], positions[b-1]+1, kind) for a, b, kind in merged]
         return merged
 
     def prepare(self, text):
@@ -328,6 +501,7 @@ class Masker:
                     tokens[original] = f'[person-{index}]'
                     mapping[tokens[original]] = original
                 token = tokens[original]
+            mapping.originals[' '.join(text[start:end].split())] = token
             chunks.extend((text[last:start], token))
             mapping.covered += end - start
             mapping.offsets.extend(range(last + 1, start + 1))
@@ -356,42 +530,81 @@ def prepare(text, names, vocabulary=()):
 def follow_up(masker, text):
     line = nfc(text.strip())
     safe, mapping = masker.prepare(line)
-    return None if mapping.covered * 3 > len(line) else safe
+    visible = _visible(line)
+    if mapping.covered * 3 > len(line):
+        return None
+    pay = _PAY.search(visible) or re.search(r'\b(?:gets|receives)\b', visible, re.I)
+    if (pay or '[person-' in safe) and re.search(r'\d{3}', visible):
+        return None
+    if re.search(r'\d', visible) and _HONOR.search(visible):
+        if '[person-' in safe:
+            return None
+        for title in _HONOR.finditer(safe):
+            word = _WORD.match(safe, title.end())
+            if _MASK.match(safe, title.end()) or word and word[0].casefold() not in masker.safe:
+                return None
+    return safe
+
+
+def _proof(source, quote):
+    safe, text = source['safe'], nfc(source['text'])
+    mapping = source['mapping']
+    offsets = getattr(mapping, 'offsets', None)
+    if safe == text:
+        offsets = range(len(text)+1)
+    if not offsets or len(offsets) != len(safe)+1:
+        return
+    # Normalise the supplied excerpt using only whole masks from this source.
+    # Recheck each match against the actual originals at that position below.
+    supplied = ' '.join(nfc(quote).split())
+    if not supplied:
+        return
+    folded = supplied
+    for original, token in sorted(getattr(mapping, 'originals', {}).items(), key=lambda p: -len(p[0])):
+        if original and original in folded:
+            folded = re.sub(r'(?<!\w)' + re.escape(original) + r'(?!\w)', lambda _: token, folded)
+    pattern = r'\s+'.join(re.escape(w) for w in folded.split(' '))
+    found = None
+    for match in re.finditer('(?=(' + pattern + '))', safe):
+        start, end = match.span(1)
+        a, b = offsets[start], offsets[end]
+        if a is None or b is None:
+            continue
+        candidate = text[a:b]
+        names = {}
+        pos = 0
+        at = start
+        for mask in _MASK.finditer(safe, start, end):
+            left, right = offsets[mask.start()], offsets[mask.end()]
+            if left is None or right is None:
+                break
+            prefix = re.sub(r'\s+', ' ', safe[at:mask.start()])
+            if not supplied.startswith(prefix, pos):
+                break
+            pos += len(prefix)
+            value = text[left:right]
+            original = ' '.join(value.split())
+            if supplied.startswith(mask[0], pos):
+                pos += len(mask[0])
+            elif supplied.startswith(original, pos):
+                pos += len(original)
+            else:
+                break
+            if mapping.get(mask[0]) == value:
+                names[mask[0]] = value
+            at = mask.end()
+        else:
+            if supplied[pos:] != re.sub(r'\s+', ' ', safe[at:end]):
+                continue
+            if found and found[0] != candidate:
+                return
+            found = candidate, folded, names
+    return found
 
 
 def _quote_source(source, quote):
-    # Use the very same offsets that produced the prompt. A partial token
-    # can never prove a quote, even when its apparent spelling is plausible.
-    safe, text = source['safe'], nfc(source['text'])
-    quote = nfc(quote)
-    if safe == text:
-        return quote if quote in text else None
-    offsets = getattr(source['mapping'], 'offsets', None)
-    if not offsets or len(offsets) != len(safe) + 1:
-        return
-    if quote not in safe:
-        # Also accept an exact restored quote at complete mask boundaries.
-        if quote not in text:
-            return
-        inverse = {offset: i for i, offset in enumerate(offsets) if offset is not None}
-        a = text.index(quote)
-        b = a + len(quote)
-        if a in inverse and b in inverse:
-            masked = safe[inverse[a]:inverse[b]]
-            if masked and _quote_source(source, masked) == quote:
-                return quote
-        return
-    original = None
-    start = safe.find(quote)
-    while start >= 0:
-        a, b = offsets[start], offsets[start + len(quote)]
-        if a is not None and b is not None:
-            candidate = text[a:b]
-            if original is not None and original != candidate:
-                return
-            original = candidate
-        start = safe.find(quote, start + 1)
-    return original
+    match = _proof(source, quote)
+    return match[0] if match else None
 
 
 def validated(reply, sources, stats=None):
@@ -416,10 +629,15 @@ def validated(reply, sources, stats=None):
         if key not in sources or not 3 <= len(quote.strip()) <= 800 or len(statement) > 1500:
             continue
         source = sources[key]
-        original = _quote_source(source, quote)
+        proof = _proof(source, quote)
+        if not proof:
+            continue
+        original, folded, names = proof
+        if len(_WORD.findall(_MASK.sub(' ', folded))) < 3:
+            continue
         if not original or len(original) > 800 or original not in nfc(source['text']) or re.search('odoo', original, re.I):
             continue
-        text = restore_names(statement.strip(), source['mapping'])
+        text = restore_names(statement.strip(), names)
         if re.search(r'odoo|<[^>]+>|\b[a-z]+\.[a-z]+\.[a-z]+|[\x00-\x08\x0b-\x1f]', text, re.I):
             continue
         if proposal.get('kind') not in ('set', 'draft', 'ask', 'todo'):
@@ -430,5 +648,128 @@ def validated(reply, sources, stats=None):
         place = next((label for label, part in places if original in nfc(part)), '')
         if places and not place:
             continue
-        rows.append(dict(proposal, statement=text, quote=original, place=place))
+        rows.append(dict(proposal, statement=text, quote=original, place=place, quoted_names=names))
     return rows
+
+
+def _plain(value):
+    return ' '.join(re.findall(r'[^\W\d_]+', _fold(_visible(value))))
+
+
+def private_file(*labels):
+    for label in labels:
+        if not label:
+            continue
+        words = _plain(re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', label))
+        if re.search(r'\b(?:people|personnel|employees?|staff|payrolls?|pay|payslips?|wages?|salar(?:y|ies)|'
+                     r'stafflist|employeelist|paylist|bankaccounts?|banks?|banking|nhan vien|nhan su|luong|ngan hang|gaji|penggajian|upah|'
+                     r'karyawan|pegawai|rekening|pembayaran|tien cong)\b', words):
+            return True
+    return False
+
+
+_HEADERS = set("""
+name|names|full name|first|last|first name|given name|last name|last first|first last|family name|surname|employee|staff|
+person|worker|ho|ten|ho ten|ho va ten|ten day du|nhan vien|ma nhan vien|ma so thue|so tai khoan|
+nama|nama lengkap|nama depan|nama belakang|karyawan|pegawai|nik|npwp|ktp|cccd|cmnd|passport|id|
+tax|bank|account|acct|rekening|tai khoan|salary|wage|wages|pay|payroll|gaji|upah|luong|net|gross|
+amount|so tien|jumlah|penghasilan|thu nhap|pajak|thue|ngan hang|ho chieu|paspor|iban|identity|
+identifier|no ktp|ma nv|ten nv|ho dem|ten rieng|ten dem|ho va chu lot|thuong|bonus|nominal
+""".strip().replace('\n', '').split('|'))
+_COLUMN = re.compile(r'\s*(?:[|;\t]| {2,})\s*')
+_MASK = re.compile(r'\[(?:person-\d+|amount|number|email|phone|record)\]')
+
+
+def _sensitive_header(lines):
+    rows = [_COLUMN.split(line.strip()) for line in lines]
+    for i, row in enumerate(rows):
+        for j, cell in enumerate(row):
+            if not cell or len(cell) > 100 or not any(c.isalpha() for c in cell):
+                continue
+            label = _plain(cell)
+            if label in _HEADERS or (len(row) > 1 and len(label.split()) <= 6 and
+                                      any(w in _HEADERS for w in label.split())):
+                return True
+            if re.search(r'\b(?:allowances?|phu cap|tunjangan)\b', label) and any(
+                    j < len(r) and re.search(r'\d', r[j]) for r in rows[i+1:]):
+                return True
+    return False
+
+
+def _blocks(text):
+    run, table = [], False
+    for line in text.splitlines():
+        columns = bool(_COLUMN.search(line.strip()))
+        if not line.strip() or columns != table:
+            if run:
+                yield run, table
+            run = []
+        if line.strip():
+            run.append(line)
+        table = columns
+    if run:
+        yield run, table
+
+
+class DocumentCache:
+    """Small worker-local cache. The caller must check file access on every hit."""
+
+    def __init__(self):
+        self.entries = OrderedDict()
+        self.lock = Lock()
+
+    def get(self, key):
+        with self.lock:
+            now = monotonic()
+            while self.entries and next(iter(self.entries.values()))[0] <= now:
+                self.entries.popitem(last=False)
+            return self.entries.get(key, (None, None))[1]
+
+    def put(self, key, result):
+        with self.lock:
+            self.entries.pop(key, None)
+            self.entries[key] = (monotonic() + 300, result)
+            while len(self.entries) > 12:
+                self.entries.popitem(last=False)
+
+
+def screen_document(masker, text, places=(), filename=''):
+    """Only retained blocks can be used for the prompt or local proof."""
+    kept, skipped = [], []
+    if private_file(filename):
+        return None, ['']
+    if filename.lower().endswith('.txt'):
+        # Fixed-size text chunks are not boundaries between rows or paragraphs.
+        places = []
+    for label, part in places or [('', text)]:
+        if not part.strip():
+            continue
+        sheet = label.startswith('sheet ') or filename.lower().endswith(('.xlsx', '.csv'))
+        if sheet and (private_file(label) or _sensitive_header(part.splitlines())):
+            skipped.append(label)
+            continue
+        for index, (lines, table) in enumerate(_blocks(part), 1):
+            block = '\n'.join(lines)
+            location = label or 'part %s' % index
+            if table and _sensitive_header(lines):
+                skipped.append(location)
+                continue
+            safe, mapping = masker.prepare(block)
+            data = safe.splitlines()
+            if table and len(lines) >= 3:
+                if not re.search(r'\d', lines[0]):
+                    data = data[1:]
+                hits = sum(bool(_MASK.search(row) or re.search(r'\d{5}', row)) for row in data)
+                if not data or hits * 10 > len(data) * 3:
+                    skipped.append(location)
+                    continue
+            if safe.count('[person-') * 1000 > len(block) * 4 or mapping.covered * 4 > len(block):
+                skipped.append(location)
+                continue
+            kept.append((location, block))
+            retained = safe, mapping
+    if not kept:
+        return None, list(dict.fromkeys(skipped))
+    original = '\n\n'.join(block for _, block in kept)
+    safe, mapping = retained if len(kept) == 1 else masker.prepare(original)
+    return dict(text=original, places=kept, safe=safe, mapping=mapping), list(dict.fromkeys(skipped))

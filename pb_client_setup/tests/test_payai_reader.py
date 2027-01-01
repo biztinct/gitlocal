@@ -46,25 +46,25 @@ class TestPayaiReader(unittest.TestCase):
     def test_places_on_the_original_sheet(self):
         book, file = Workbook(), BytesIO()
         book.active.append(['Other rules'])
-        book.create_sheet('Annual Leave').append(['Use 20 days.'])
+        book.create_sheet('Annual Leave').append(['Use 20 days annually.'])
         book.save(file)
         book.close()
         places = []
         source = reader.file_text(SimpleNamespace(file_size=file.tell(), name='Rules.xlsx', raw=file.getvalue()), places)
-        proposal, = self.proposals(source, 'Use 20 days.', places)
+        proposal, = self.proposals(source, 'Use 20 days annually.', places)
         self.assertEqual(proposal['place'], 'sheet Annual Leave')
-        self.assertFalse(self.proposals(source, 'Other rules\nUse 20 days.', places))
+        self.assertFalse(self.proposals(source, 'Other rules\nUse 20 days annually.', places))
 
     def test_masked_and_original_quotes(self):
-        text = 'Annual Leave at Head Office. Lime Moss gets 25,000 VND. Ask lime@example.invalid.'
+        text = 'Annual Leave at Head Office. Lime Moss gets a total of 25,000 VND. Please ask by email lime@example.invalid.'
         safe, mapping = reader.prepare(text, ['Lime Moss', 'Hidden River'])
         self.assertIn('Annual Leave at Head Office', safe)
         self.assertNotIn('Lime Moss', safe)
         self.assertNotIn('Hidden River', mapping.values())
         self.assertNotIn('25,000', safe)
         self.assertNotIn('@', safe)
-        for masked, expected in [('Ask [email].', 'Ask lime@example.invalid.'),
-                                 ('gets [amount].', 'gets 25,000 VND.'), (safe, text)]:
+        for masked, expected in [('Please ask by email [email].', 'Please ask by email lime@example.invalid.'),
+                                 ('gets a total of [amount].', 'gets a total of 25,000 VND.'), (safe, text)]:
             proposal, = self.proposals(text, masked, [('page 12', text)])
             self.assertEqual((proposal['quote'], proposal['place']), (expected, 'page 12'))
         self.assertEqual(self.proposals(text, text)[0]['quote'], text)
@@ -90,7 +90,7 @@ class TestPayaiReader(unittest.TestCase):
         source = reader.file_text(SimpleNamespace(file_size=len(raw), raw=raw, name='Rules.txt'), places)
         proposal, = self.proposals(source, 'A later rule.', places)
         self.assertEqual(proposal['place'], 'part 2')
-        self.assertEqual(self.proposals('Old rule.', 'Old rule.')[0]['place'], '')
+        self.assertEqual(self.proposals('An old rule.', 'An old rule.')[0]['place'], '')
 
     def test_slide_number_from_the_file(self):
         data = BytesIO()
@@ -184,6 +184,185 @@ class TestPayaiReader(unittest.TestCase):
             self.assertEqual(masker.clean(line), line)
             self.assertEqual(reader.follow_up(masker, line), line)
 
+    def test_sheet_boundaries(self):
+        book = Workbook()
+        book.remove(book.active)
+        examples = [
+            [['Name', 'Bank account', 'Salary'], ['Farel bin Nusa', 473802, 850000],
+             ['Tavi', 891024, 3500], ['sivon', 720163, 4200], ['Rial', 491015, '5,250.00'],
+             ['Pine Vale', 380184, 925000]],
+            [['First name', 'Last name'], ['Bex', 'Meadow']],
+            [['Last, First', 'Account'], ['Grove, Tina', 451029]],
+            [['Nama lengkap', 'NIK'], ['Patri binti Surya', 107082]],
+            [['Họ và tên', 'TÀI KHOẢN'], ['Minh An', 607128]],
+            [['Group', 'Allowance'], ['Tala', 1500]]]
+        for i, rows in enumerate(examples):
+            sheet = book.create_sheet('Tab %d' % i)
+            for row in rows:
+                sheet.append(row)
+        tab = book.create_sheet('Rules')
+        for row in [('Service years', 'Days'), (1, 12), (2, 13)]:
+            tab.append(row)
+        raw = BytesIO()
+        book.save(raw)
+        book.close()
+        places = []
+        text = reader.file_text(SimpleNamespace(name='Guide.xlsx', file_size=raw.tell(), raw=raw.getvalue()), places)
+        source, skipped = reader.screen_document(reader.Masker(['Pine Vale']), text, places, 'Guide.xlsx')
+        self.assertEqual(skipped, ['sheet Tab %s' % i for i in range(len(examples))])
+        self.assertEqual(source['safe'], 'Service years | Days\n1 | 12\n2 | 13')
+        self.assertEqual(source['safe'], source['text'])
+        self.assertEqual(source['places'], [places[-1]])
+
+    def test_columns_and_density(self):
+        masker = reader.Masker([])
+        rule = 'Check the timetable each month.'
+        for sep in [' | ', '\t', ';', '   ']:
+            for header in [('Name', 'Bank', 'Amount'), ('A', 'B', 'C')]:
+                table = '\n'.join(sep.join(row) for row in [header, ('tiva', '479102', '500'),
+                                                          ('ali bin jovi', '893410', '600')])
+                source, skipped = reader.screen_document(masker, table + '\n' + rule)
+                self.assertTrue(skipped)
+                self.assertEqual(source['safe'], rule)
+        for text in ['Marti Meadow can help.', 'Use USD 1250.', 'Your contact is Laris in Human Resources.']:
+            self.assertIsNone(reader.screen_document(masker, text)[0])
+        for text in ['Grade | Days\nA | 14\nB | 16', 'Start\tEnd\n08.00\t17.00\n09.00\t18.00']:
+            source, skipped = reader.screen_document(masker, text)
+            self.assertEqual((source['safe'], skipped), (text, []))
+
+    def test_source_hints_and_csv(self):
+        for name in ['Staff_2026.txt', 'PayrollGuide.pdf', 'monthly-pay.xlsx', 'BẢNG LƯƠNG.csv',
+                     'danh_sach_nhan_vien.docx', 'Gaji Juni', 'BANK', 'people', 'wages', 'slip_upah.txt']:
+            self.assertTrue(reader.private_file(name), name)
+        for header in ['Ho va ten', 'CCCD', 'NAMA', 'NPWP', 'KTP', 'Rekening', 'Passport', 'ID', 'Gaji']:
+            raw = (header + ',team\nRani,west').encode()
+            text = reader.file_text(SimpleNamespace(name='Rows.csv', file_size=len(raw), raw=raw))
+            self.assertIsNone(reader.screen_document(reader.Masker([]), text, filename='Rows.csv')[0])
+
+    def test_known_variations(self):
+        mask = reader.Masker(['Tika Nusa', 'Li Wu', 'Nguyễn Thị Mai', '范', 'Mai Hoa', 'Công Ty'])
+        examples = ['Ti\u200bka Nu\u00adsa', 'Tika-\nNusa', 'TikaNusa', 'LiWu', 'T. Nusa', 'N. T. Mai',
+                    'Nusa, Tika', '范', 'Mai Hoa', 'Li_Wu', 'Tika/Nusa']
+        examples.extend('Li' + sep + 'Wu' for sep in ['.', '|', ';', ' ', '-', '_'])
+        for name in examples:
+            with self.subTest(name=name):
+                safe, mapping = mask.prepare(name)
+                self.assertEqual(safe, '[person-1]')
+                self.assertEqual(reader._quote_source(dict(text=name, safe=safe, mapping=mapping), safe), name)
+        self.assertEqual(mask.clean('liwu@example.invalid'), '[email]')
+        self.assertEqual(mask.clean('liwu.pdf'), '[person-1].pdf')
+        self.assertEqual(mask.clean('draftLiWu.pdf'), '[person-1].pdf')
+        self.assertEqual(mask.clean('năm năm và Công ty'), 'năm năm và Công ty')
+        self.assertEqual(mask.clean('Salary\nLaris | Romi'), 'Salary\nLaris | Romi')
+
+    def test_titles_and_connectors(self):
+        masker = reader.Masker(['Li Wu', 'Mai Hoa'])
+        for title in ('anh chị em cô chú bác ông bà Mr Mrs Ms Miss Mdm Dr Pak Bapak Bpk Bu Ibu Mas Mbak '
+                      'Sdr Sdri Encik Puan Khun').split():
+            line = title.upper() + ' mai'
+            self.assertNotIn('mai', masker.clean(line))
+        for connector in ('bin', 'binti', 'bt', 'de', 'dela', 'de la', 'da', 'van', 's/o', 'd/o', 'a/l', 'a/p'):
+            for pair in [('Li', 'Wu'), ('Tomo', 'Rani')]:
+                self.assertEqual(masker.clean((' ' + connector + ' ').join(pair)), '[person-1]', connector)
+        vocab = reader.Masker([], ['Nguyen', 'Tran', 'Van', 'Nam', 'Hoa'])
+        self.assertEqual(vocab.clean('Nguyen Van Nam'), '[person-1]')
+        self.assertEqual(vocab.clean('Tran Hoa'), '[person-1]')
+
+    def test_regional_terms(self):
+        masker = reader.Masker([])
+        for text in ['Tết Nguyên Đán', 'Quốc Khánh', 'Hari Raya Idul Fitri', 'Nyepi', 'Deepavali',
+                     'Christmas Day', 'Severance Pay', 'Bereavement Leave', 'Cuti Haid', 'Cuti Menikah',
+                     'Hồ Chí Minh', 'Chiang Mai', 'Phnom Penh', 'New Delhi', 'Kuala Lumpur', 'Cebu City',
+                     'West Java', 'BPJS Kesehatan', 'BPJS Ketenagakerjaan', 'PhilHealth', 'Pag-IBIG',
+                     'PPh 21', 'CPF', 'SOCSO', 'SSS', 'EPF', 'BHXH', 'BHYT', 'BHTN', 'PIT']:
+            line = 'Please check the rules for ' + text + '.'
+            self.assertEqual(reader.screen_document(masker, line)[0]['safe'], line)
+
+        files = list((ROOT / 'data/reading').glob('*.json'))
+        self.assertEqual({p.stem for p in files}, set('VN ID SG MY TH PH IN KH'.split()))
+        for path in files:
+            for phrase in json.loads(path.read_text()):
+                self.assertEqual(masker.clean(phrase), phrase)
+
+    def test_currency_forms_and_context(self):
+        masker = reader.Masker([])
+        for unit in 'đồng dong ngàn nghìn tỷ củ M mio lakh lakhs crore crores Rs ringgit rupiah baht peso dollar dollars HKD Rp'.split():
+            for separator in ('', '.', ' ', '. '):
+                for value in (unit + separator + '3500', '3500' + separator + unit):
+                    self.assertEqual(masker.clean(value), '[amount]', value)
+        self.assertEqual(masker.clean('12,00,000'), '[amount]')
+        for word in ('salary', 'wage', 'pay', 'earns', 'gaji', 'upah', 'lương', 'thu nhập',
+                     'penghasilan', 'bonus', 'allowance', 'tunjangan', 'phụ cấp'):
+            self.assertIn('[amount]', masker.clean(word + ' for this month 4210'))
+            self.assertIn('[amount]', masker.clean('5,250.00 in the monthly ' + word))
+
+    def test_number_boundaries(self):
+        masker = reader.Masker([])
+        for value in ['ABX-1083', 'X-104824', '108–245–394', '108‑245‑394', '108/245/394',
+                      '108\u200b245\u200b394', "108'245'394"]:
+            self.assertEqual(masker.clean(value), '[number]', value)
+        for line in ['08.00 - 17.00', '2026-2027', 'FY2027', '14days', '24hours', 'ISO27001',
+                     '2027-03-15 00:00:00', '17/04/2027 16:00', '1 | 12\n2 | 13', 'a.' * 5000]:
+            self.assertEqual(masker.clean(line), line)
+
+    def test_follow_up_scope(self):
+        masker = reader.Masker([])
+        for line in ['Jam kerja 08.00 - 17.00?', 'What is Severance Pay?', 'Is Hari Raya Idul Fitri a holiday?']:
+            self.assertEqual(reader.follow_up(masker, line), line)
+        for line in ['Can you tell me what applies when Liro earns 3500 a month here?',
+                     'Gaji karyawan saya Yali Rp. 850.000 per minggu, bagaimana dengan cuti?',
+                     '[person-1] gets 925000 a month', 'Is this right for Mr. Rovi after 2 years of service?']:
+            self.assertIsNone(reader.follow_up(masker, line), line)
+
+    def test_proof_scope_and_spacing(self):
+        text = 'Lime Moss can take\u00a0three days\nfrom USD 5000. Hidden River can take five days.'
+        safe, mapping = reader.prepare(text, ['Lime Moss', 'Hidden River'])
+        source = dict(text=text, safe=safe, mapping=mapping)
+        for excerpt in ('[amount]', '[person-1]', '[person-1] can take', 'Lime Moss can take'):
+            self.assertFalse(self.proposals(text, excerpt))
+        for quote in ('[person-1] can take three days from USD 5000.', 'Lime Moss can take three days from [amount].'):
+            entry = dict(kind='set', source='one', topic='time', quote=quote, statement='[person-1] or [person-2]')
+            item, = reader.validated(json.dumps(dict(requirements=[entry])), {'one': source})
+            self.assertEqual(item['statement'], 'Lime Moss or [person-2]')
+            self.assertEqual(item['quote'], text.split('. ')[0]+'.')
+            self.assertEqual(item['quoted_names'], {'[person-1]': 'Lime Moss'})
+
+    def test_file_cache_is_bounded_and_expires(self):
+        cache = reader.DocumentCache()
+        with patch.object(reader, 'monotonic', return_value=10):
+            for i in range(13):
+                cache.put(('site', i), 'checked')
+            self.assertIsNone(cache.get(('site', 0)))
+            self.assertIsNone(cache.get(('elsewhere', 12)))
+            self.assertEqual(cache.get(('site', 12)), 'checked')
+        with patch.object(reader, 'monotonic', return_value=311):
+            self.assertIsNone(cache.get(('site', 12)))
+
+    def test_office_rows_and_policy_paragraph(self):
+        data = BytesIO()
+        with ZipFile(data, 'w') as archive:
+            rows = [['Nama', 'Gaji'], ['saro', '4170'], ['kiri', '5260']]
+            body = ''.join('<w:tr>' + ''.join('<w:tc><w:p><w:t>' + value + '</w:t></w:p></w:tc>'
+                                              for value in row) + '</w:tr>' for row in rows)
+            archive.writestr('word/document.xml', '<w:document xmlns:w="urn:sample"><w:tbl>' + body +
+                             '</w:tbl><w:p><w:t>Check the leave rules.</w:t></w:p></w:document>')
+        places = []
+        source = SimpleNamespace(name='Guide.docx', file_size=data.tell(), raw=data.getvalue())
+        text = reader.file_text(source, places)
+        kept, omitted = reader.screen_document(reader.Masker([]), text, places, source.name)
+        self.assertEqual(kept['safe'], 'Check the leave rules.')
+        self.assertEqual(omitted, ['part 1'])
+
+    def test_headings_do_not_merge_with_body(self):
+        text = 'Time\nArrive late and lose one hour.'
+        source, skipped = reader.screen_document(reader.Masker([]), text)
+        self.assertFalse(skipped)
+        self.assertEqual(source['safe'], text)
+        self.assertTrue(self.proposals(text, text.splitlines()[1]))
+        masker = reader.Masker([], ['Kira'])
+        self.assertNotIn('Kira', masker.clean('Your contact is Kira in Human Resources.'))
+        self.assertEqual(masker.clean('mbak nari rio miko tala'), 'mbak [person-1]')
+
     def test_style_math_is_quoted_for_the_server(self):
         text = (ROOT / 'static/src/setup.scss').read_text()
         unquoted = re.sub(r'unquote\("(?:[^"\\]|\\.)*"\)', '', text)
@@ -193,7 +372,13 @@ class TestPayaiReader(unittest.TestCase):
         calls = ast.walk(ast.parse((ROOT / 'models/payai.py').read_text()))
         strings = {c.args[0].value for c in calls if isinstance(c, ast.Call) and
                    getattr(c.func, 'attr', '') == '_' and isinstance(c.args[0], ast.Constant)}
-        strings.update(['Not read: %s (too long).', 'PayAI hid an amount. Please enter it yourself.'])
+        strings.update(['Not read: %s (too long).', 'PayAI hid an amount. Please enter it yourself.',
+                        'Not read: %s (this looks like a list of people or pay).',
+                        'PayAI can explain this question. It cannot fill this kind of answer yet.',
+                        'Do not upload staff lists or pay sheets here. PayAI skips them.'])
+        controller = (ROOT / 'controllers/answers.py').read_text()
+        labels = controller.split("data['ai_labels'] = dict(", 1)[1].split("data['payai_drafts_json']", 1)[0]
+        strings.update(re.findall(r"request.env._\('([^']+)'\)", labels))
         for path, query in [('views/answers.xml', './/*[@data-payai]'),
                             ('static/src/review.xml', './/*[@t-name="pb_client_setup.PayaiPanel"]')]:
             root = ElementTree.parse(ROOT / path).find(query)

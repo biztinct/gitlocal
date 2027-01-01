@@ -3333,6 +3333,7 @@ function mountAnswers() {
         const liveDraft = find(".cs-ongoing textarea[name=text]");
         const words = ai.querySelector("[data-ai-words]");
         const explain = ai.querySelector("[data-ai-explain]");
+        const retry = ai.querySelector('[data-ai-action="explain"]');
         function drawDrafts(items) {
             drafts.replaceChildren();
             for (const item of items) {
@@ -3357,6 +3358,7 @@ function mountAnswers() {
                 [...(card || ai).querySelectorAll("[data-ai-action=" + action + "]")];
             if (buttons.some(button => button.disabled)) return;
             buttons.forEach(button => button.disabled = true);
+            if (action === "explain" && retry) retry.hidden = true;
             const changesAnswer = ["ask", "close", "use"].includes(action);
             const main = find("main");
             const data = form ? new FormData(form) : new FormData();
@@ -3378,7 +3380,9 @@ function mountAnswers() {
                 const response = await fetch("/client-setup/payai", {method: "POST", body: data, signal: controller.signal});
                 const result = await response.json();
                 if (!ai.isConnected) return;
+                if (result.remaining !== undefined) ai.querySelector("[data-ai-remaining]").textContent = result.remaining;
                 if (!response.ok || result.error) {
+                    if (action === "explain" && retry) retry.hidden = false;
                     output.textContent = result.error || networkMessage;
                     return;
                 }
@@ -3406,6 +3410,7 @@ function mountAnswers() {
                     }
                 }
             } catch {
+                if (action === "explain" && retry) retry.hidden = false;
                 output.textContent = networkMessage;
             } finally {
                 clearTimeout(timeout);
@@ -3418,7 +3423,7 @@ function mountAnswers() {
             if (!explain.open) return;
             help.detail[question] = help.example[question] = true;
             showHelp();
-            if (!words || !words.textContent) ask("explain");
+            if (words && !words.textContent) ask("explain");
         });
         const usual = ai.querySelector("[data-ai-usual]");
         usual.addEventListener("toggle", () => { if (usual.open) ask("usual"); });

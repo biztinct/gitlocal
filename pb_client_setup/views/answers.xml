@@ -467,6 +467,8 @@
           <aside class="pbgs-col">
             <section class="pbgs-card pbgs-pad pbgs-col cs-payai" data-payai="" t-att-data-last="payai['last']">
               <h2>PayAI</h2>
+              <small data-ai-remaining="" t-out="payai['remaining']"/>
+              <p t-if="payai['reason']" t-out="payai['reason']"/>
               <t t-set="can_ask" t-value="not locked or (live and current.band == 'later' and can_reply)"/>
               <details data-ai-explain="">
                 <summary>Explain this question</summary>
@@ -478,35 +480,41 @@
                 <p id="cs-example" data-help-copy="example" data-guided-example="" class="cs-copy"><b t-out="example_label"/> <t t-out="pack_help[1] if pack else current.example"/></p>
                 <p t-if="payai['usual']"><b>Usual choice</b> · <t t-out="payai['usual']"/></p>
                 <t t-if="not payai['reason']">
-                  <b>In simple words</b>
+                  <b t-out="ai_labels['simple']"/>
                   <p class="cs-ai-result" role="status" data-ai-words=""/>
+                  <button hidden="hidden" class="cs-link" type="button" data-ai-action="explain">Try again</button>
                   <form data-ai-form="follow">
                     <label>Ask PayAI about this question<input name="text" required="required" maxlength="300" autocomplete="off"/></label>
-                    <small t-out="secret_hint"/>
+                    <small t-out="payai['hint']"/>
                     <button class="pbgs-btn pbgs-btn--sm">Ask PayAI</button>
                     <p role="status" data-ai-reply=""/>
                   </form>
                 </t>
-                <small t-else="" t-out="payai['reason']"/>
+                <t t-elif="payai['saved']">
+                  <b t-out="ai_labels['simple']"/>
+                  <p class="cs-ai-result" t-out="payai['saved']"/>
+                </t>
               </details>
               <div class="cs-ai-fill">
                 <t t-if="payai['file_reason'] or not can_ask">
-                  <b>Fill it from my files</b>
-                  <p t-if="payai['file_reason']" t-out="payai['file_reason']"/>
-                  <p t-else="">The person assigned to this question can answer it.</p>
+                  <b t-out="ai_labels['fill']"/>
+                  <p t-if="payai['file_reason'] and payai['file_reason'] != payai['reason']" t-out="payai['file_reason']"/>
+                  <p t-elif="not can_ask">The person assigned to this question can answer it.</p>
                 </t>
                 <t t-else="">
-                  <button type="button" class="cs-link" data-ai-action="fill">Fill it from my files</button>
-                  <small>PayAI reads the shared files you can open and files on this question. This uses one read.</small>
+                  <button type="button" class="cs-link" data-ai-action="fill" t-out="ai_labels['fill']"/>
+                  <small t-out="ai_labels['files']"/>
                 </t>
                 <div data-ai-drafts="" t-att-data-initial="payai_drafts_json"/>
                 <template data-ai-template="">
                   <article class="pbgs-col">
-                    <b>PayAI draft · not checked yet</b>
-                    <p data-ai-preview=""/>
-                    <div data-ai-proof=""/>
+                    <b t-out="ai_labels['draft']"/>
+                    <div class="cs-ai-evidence" tabindex="0">
+                      <p data-ai-preview=""/>
+                      <div data-ai-proof=""/>
+                    </div>
                     <div class="cs-controls">
-                      <button type="button" class="pbgs-btn pbgs-btn--sm" data-ai-action="use" t-out="request.env._('Use this')"/>
+                      <button type="button" class="pbgs-btn pbgs-btn--sm" data-ai-action="use" t-out="ai_labels['use']"/>
                       <button type="button" class="cs-link" data-ai-action="drop"><span>Not right</span></button>
                     </div>
                   </article>
@@ -538,7 +546,7 @@
                 </form>
                 <p t-else="">The person assigned to this question can answer it.</p>
               </details>
-              <span hidden="hidden" data-ai-wait="">PayAI is reading…</span>
+              <span hidden="hidden" data-ai-wait="" t-out="ai_labels['busy']"/>
               <p role="status" data-ai-status=""/>
             </section>
             <section t-if="live" class="pbgs-card pbgs-pad"><h2>Questions</h2><p>Choose a question to see earlier answers and request a change.</p><a t-if="person" class="cs-link" href="/client-setup">Welcome page</a></section>
