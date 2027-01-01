@@ -430,7 +430,7 @@ class PayPlan(models.Model):
         if plan and draft is None:
             draft = plan._draft_page()
         status = {r.upload_id.id:r for r in readings.search([('upload_id','in',uploads.ids)])}
-        return dict(company=company.name, draft=draft, reused=reused,
+        return dict(company=company.name, draft=draft, reused=reused, renewed=action == 'sign_again' and not reused,
                     month=upload.pay_month.isoformat()[:7] if upload.pay_month else '',
                     replay=plan._replay_page(draft) if plan else None,
                     files=[dict(id=u.id, name=u.name, checked=bool(status.get(u.id) and status[u.id].confirmed_by),

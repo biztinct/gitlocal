@@ -32479,8 +32479,8 @@ msgstr "Ghi chú · Đã xử lý"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.xml:0
-msgid "No total deductions column in this file"
-msgstr "Tệp này không có cột tổng khấu trừ"
+msgid "Not in this file"
+msgstr "Không có trong tệp này"
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -33442,7 +33442,7 @@ msgstr ""
 #: code:addons/pb_client_setup/models/pay_client.py:0
 msgid "%(matches)s of %(total)s people match or have a note for %(month)s."
 msgstr ""
-"%(month)s có %(matches)s trong số %(total)s người có số liệu khớp hoặc có "
+"Trong %(month)s, %(matches)s trong số %(total)s người có số liệu khớp hoặc có "
 "ghi chú."
 
 #. module: pb_client_setup
@@ -33735,6 +33735,12 @@ msgstr "Tỷ lệ"
 #: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Signed off again. The pay scheme did not need to change."
 msgstr "Đã xác nhận lại. Không cần thay đổi phương án lương."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Signed off again. We saved a new draft pay scheme. The older one is still there."
+msgstr "Đã xác nhận lại. Chúng tôi đã lưu một bản nháp phương án lương mới. Bản cũ vẫn còn."
 
 #. module: pb_client_setup
 #. odoo-javascript

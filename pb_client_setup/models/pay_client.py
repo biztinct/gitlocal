@@ -123,7 +123,7 @@ class ClientPay(models.Model):
             if not remaining and not self.env['pb.cs.upload'].search_count([
                     ('plan_id', '=', self.id), ('kind', '=', 'pay'), ('current', '=', True), ('state', '=', 'kept')]):
                 return None
-            return dict(allowed=False, people=[], opened=False, questions=[], settled=[], signed=False,
+            return dict(allowed=False, people=[], opened=False, differs=False, questions=[], settled=[], signed=False,
                         reading=True, counts=[format_date(self.env, r.upload_id.pay_month, date_format='MMMM y')
                                               for r in remaining])
         review = self._replay_page(page)
@@ -140,7 +140,9 @@ class ClientPay(models.Model):
                 raise AccessError(self.env._('This question is not available.'))
             ask = self.env['pb.cs.pay.ask'].browse(question)
             change = {}
-            if ask.kind != 'typed' and answer != 'discuss':
+            # An answer that changes nothing must not undo a finished check.
+            same = ask.kind == 'role' and draft.account[ask.component]['role'] == answer
+            if ask.kind != 'typed' and answer != 'discuss' and not same:
                 action = 'role' if ask.kind == 'role' else answer
                 before = draft.account[ask.component]
                 self._draft_page(action, page['token'], ask.component, answer)
@@ -182,7 +184,9 @@ class ClientPay(models.Model):
                             column=item.get('label') or dict(gross=self.env._('Gross pay'),
                                 deductions=self.env._('Total deductions'), net=self.env._('Net pay'))[cause.component],
                             file=pair[0], rebuilt=pair[1]))
-        return dict(counts=counts, reading=not (review and review.get('done')), allowed=allowed, people=details, opened=people,
+        differs = bool(review and review.get('done') and any(
+            m['matched'] + m['notes'] < m['total'] for m in review['months'] if not m.get('excluded')))
+        return dict(counts=counts, reading=not (review and review.get('done')), allowed=allowed, people=details, opened=people, differs=differs,
                     questions=questions, signed=signed, settled=[q['text'] for q in asks if q['settled']])
 
     def _fill_pay(self):
