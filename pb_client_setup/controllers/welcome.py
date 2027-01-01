@@ -79,7 +79,7 @@ class ClientWelcome(http.Controller):
     def _render_welcome(self, data, lang, *, preview):
         languages = request.env['res.lang'].sudo().search([('code', 'in', ['en_US', 'vi_VN', 'id_ID'])])
         response = request.render('pb_client_setup.welcome', {'welcome': data, 'languages': languages, 'lang': lang,
-            'preview': preview, 'change_password': not preview and request.env['pb.cs.plan']._client_apply_on(),
+            'preview': preview,
             'page_title': request.env._('Getting set up') + ' · Payobook',
             'icons': {'shield': 'shield', 'building': 'building', 'users': 'users',
                 'banknote': 'money', 'clock': 'clock-o', 'calendar': 'calendar', 'fileText': 'file-text-o',

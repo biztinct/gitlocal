@@ -576,9 +576,9 @@ class TestSetupPacks(ClaimCase, TransactionCase):
                 (scores, 'pay', dict(cycle=cycle, share_goals=52, share_skills=33, share_questions=15)),
                 (date, 'access', dict(cycle=cycle, reveal='date', reveal_date='2031-04-01'))]:
             self.assertEqual(pack.sensitivity, sensitivity)
-            answer, card = application_offer(client, pack.question, value)
-            self.assertFalse(card)
-            refuse_offer(self, client, answer, 'team will check',
+            answer, card = application_offer(self, client, pack.question, value)
+            self.assertTrue(card['team'])
+            refuse_offer(self, answer, 'changed while',
                          lambda: pack.current(self.company, answer.value))
 
     def test_scores(self):

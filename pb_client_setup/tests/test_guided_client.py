@@ -600,7 +600,7 @@ class TestGuidedClient(HttpCase):
             with patch.object(type(self.plan), '_usual_choices', return_value={}):
                 baseline = self.url_open(url)
             model = type(self.plan)
-            with patch.object(model, '_application_card', autospec=True, side_effect=model._application_card) as card:
+            with patch.object(model, '_review_note', autospec=True, side_effect=model._review_note) as card:
                 full = self.url_open(url)
         self.assertEqual((baseline.status_code, full.status_code), (200, 200))
         # There are no saved paths in these fixtures. Other pages only look
@@ -2352,123 +2352,70 @@ class TestGuidedClient(HttpCase):
             })();
         """ % json.dumps(self.page_url), cookies={'session_id': cookie})
 
-    def test_apply_post_csrf_scope_and_no_administrator_routes(self):
+    def test_signed_in_manager_only_through_review_rpc(self):
+        company = self.plan.company_id
+        other = self.env['res.company'].create({'name': 'Other workshop'})
+        manager = 'pb_client_setup.group_cs_manager'
+        accounts = {}
+        for label, group, site in [('team', 'base.group_system', company), ('chosen', manager, company),
+                                   ('second', manager, company), ('hr', 'hr.group_hr_manager', company),
+                                   ('other', manager, other)]:
+            password = token_urlsafe(28)
+            user = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+                name=label, login='review-' + label + '@example.invalid', password=password,
+                company_id=site.id, company_ids=[Command.set(site.ids)], lang='en_US',
+                group_ids=[Command.set([self.env.ref('base.group_user').id, self.env.ref(group).id])]))
+            accounts[label] = user, password
+        accounts['contact'] = self.user, self.password
         self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '1')
-        if 'pb.leave.setup' not in self.env:
-            self.skipTest('Leave set-up is optional.')
-        leave = self.plan.env['pb.leave.setup']
-        kind = leave.save_kind(0, dict(name='Study break', counted=False, document=False))['id']
-        self.q = self.env.ref('pb_client_setup.q_lv_11')
-        admin = self.env['res.users'].with_context(no_reset_password=True).create(dict(
-            name='Example plan administrator', login='plan-admin@example.invalid',
-            company_id=self.plan.company_id.id, company_ids=[Command.set(self.plan.company_id.ids)],
-            group_ids=[Command.set([self.env.ref('base.group_user').id, self.env.ref('base.group_system').id])]))
-        self._sign_in_reader(self.user, self.password)
-        owner = self.plan.with_user(admin).with_context(allowed_company_ids=self.plan.company_id.ids)
-        page = owner.change_plan('apply_mode', key=owner.read_plan()['apply_target'], value='everyday')
-        self.assertEqual(page['apply_mode'], 'team')
-        self.assertIn('Waiting for', page['apply_notice'])
-        path = '/client-setup/confirm/' + page['apply_link'].rsplit('/', 1)[-1]
-        self.authenticate(None, None)
-        response = self.url_open(path)
-        self.assertEqual(response.headers['Referrer-Policy'], 'no-referrer')
-        doc = html.fromstring(response.content)
-        self.assertIn(self.plan.company_id.name, doc.text_content())
-        csrf = doc.xpath('//input[@name="csrf_token"]/@value')[0]
-        self.password = token_urlsafe(28)
-        data = dict(password=self.password, repeat=self.password)
-        self.assertEqual(self.url_open(path, data=data).status_code, 400)
-        welcome = self.url_open(path, data=dict(data, csrf_token=csrf))
-        self.assertTrue(welcome.url.endswith('/client-setup'))
-        self.assertIn('Change my password', welcome.text)
-        self.assertNotIn(self.password, welcome.text)
-        self.assertIn('no longer valid', self.url_open(path).text)
-        mark = self.plan.sudo().apply_password_mark
-        self.assertTrue(mark)
-        self.assertNotIn(mark, str(page))
-        client = self.plan.with_user(self.user).with_context(allowed_company_ids=self.plan.company_id.ids)
-        answer = client._save_answer(self.q.id, 0, 'confirm', {'kinds': [dict(id=kind, document=True)]})
-        self.open_question()
-        doc = html.fromstring(self.url_open(self.page_url).content)
-        self.assertNotIn(mark, html.tostring(doc, encoding='unicode'))
-        self.assertIn('Apply to my site', doc.text_content())
-        self.assertTrue(doc.xpath('//*[@data-apply-panel and @hidden]'))
-        self.assertFalse(doc.xpath('//*[@data-apply-now and @disabled]'))
-        path = '/client-setup/answers/apply'
-        self.assertTrue(doc.xpath('//input[@data-apply-password and @type="password" and @required]'))
-        data = dict(answer=answer.id, revision=answer.revision, ticks='[]', password=self.password,
-                    token=doc.xpath('//*[@data-apply-token]/@data-apply-token')[0])
-        sources = self.env['pb.settings.source'].sudo()
-        domain = [('company_id', '=', self.plan.company_id.id)]
-        before = sources.search(domain).ids
-        self.assertEqual(self.url_open(path, data=data).status_code, 400)
-        data['csrf_token'] = self.csrf
-        self.assertEqual(self.url_open(path, data=dict(data, client_grant='yes')).status_code, 400)
-        for method in ('change_review', '_client_apply', '_apply_answer', '_apply_pack', '_set_apply_mode'):
-            call = dict(jsonrpc='2.0', method='call', id=1, params=dict(
-                model='pb.cs.plan', method=method, args=['', 'apply', answer.id, None, True],
-                kwargs={'context': {'client_grant': True}}))
-            reply = self.url_open('/web/dataset/call_kw/pb.cs.plan/' + method, json=call)
-            self.assertTrue(reply.status_code == 403 or reply.json().get('error'))
-        self.assertFalse(leave.get_kind(kind)['document'])
-        wrong = self.url_open(path, data=dict(data, password=token_urlsafe(28), revision=0))
-        self.assertEqual(wrong.status_code, 409)
-        self.assertIn('Check your password', wrong.json()['error'])
-        self.assertFalse(leave.get_kind(kind)['document'])
-        stale = self.url_open(path, data=dict(data, revision=0))
-        self.assertEqual(stale.status_code, 409)
-        self.assertEqual(stale.json()['error'], 'This answer changed. Read it again.')
-        self.assertIn('Apply to my site', stale.json()['page'])
-        for token in ('', 'expired'):
-            stale = self.url_open(path, data=dict(data, token=token))
-            self.assertEqual(stale.status_code, 409)
-            self.assertEqual(stale.json()['error'], 'This changed while you were reading. Read it again.')
-            fresh = html.fromstring(stale.json()['page'])
-            self.assertEqual(fresh.xpath('//*[@data-apply-token]/@data-apply-token'), [data['token']])
-            self.assertFalse(leave.get_kind(kind)['document'])
-            self.assertFalse(answer._current_requirement())
-            self.assertEqual(sources.search(domain).ids, before)
-        with patch.object(type(self.q._pack()), 'apply', side_effect=IntegrityError('private detail')) as save:
-            failed = self.url_open(path, data=data)
-            save.assert_called_once()
-        self.assertEqual(failed.status_code, 409)
-        self.assertEqual(failed.json()['error'], 'The Payobook team needs to help with this one.')
-        self.assertNotIn('private detail', failed.text)
-        self.assertIn('Apply to my site', failed.json()['page'])
-        self.assertFalse(leave.get_kind(kind)['document'])
+        chosen, password = accounts['chosen']
+        self._sign_in_reader(chosen, password)
+        chosen.invalidate_recordset(['login_date', 'log_ids'])
+        owner = self.plan.with_user(accounts['team'][0]).with_context(allowed_company_ids=company.ids)
+        owner.change_plan('apply_mode', chosen.id, 'everyday')
+        question = self.env.ref('pb_client_setup.q_co_03')
+        answer = self.plan.with_user(self.user).with_context(allowed_company_ids=company.ids)._save_answer(
+            question.id, 0, 'confirm', dict(phone='123456', email='', website=''))
+
+        def rpc(method, args, **kwargs):
+            kwargs['context'] = {'allowed_company_ids': company.ids, 'client_grant': True}
+            call = dict(jsonrpc='2.0', method='call', id=1,
+                        params=dict(model='pb.cs.plan', method=method, args=args, kwargs=kwargs))
+            response = self.url_open('/web/dataset/call_kw/pb.cs.plan/' + method, json=call)
+            return {'error': 'denied'} if response.status_code in (403, 404) else response.json()
+
+        review = rpc('review_settings', [answer.id])['result']
+        self.assertTrue(review['manager'])
+        row = next(r for r in review['rows'] if r['id'] == answer.id)
+        args = [answer.id, answer.revision, [t['code'] for t in row['confirmations']], row['token']]
+        for label in ('chosen', 'second', 'contact', 'hr', 'other'):
+            user, secret = accounts[label]
+            self._sign_in_reader(user, secret)
+            if label == 'contact':
+                page = html.fromstring(self.url_open('/client-setup/answers?question=%s' % question.id).content)
+                self.assertIn('Your administrator will check this', page.text_content())
+                self.assertFalse(page.xpath('//*[@data-review-note]//button | //input[@type="password"]'))
+            for method, values in [('change_plan', ['apply_mode', user.id, 'all']),
+                                   ('change_review', [review['token'], 'apply', answer.id]),
+                                   ('write', [self.plan.ids, {'apply_user_id': user.id}]),
+                                   ('create', [[{'company_id': company.id, 'apply_mode': 'all'}]]),
+                                   ('_set_apply_mode', [self.plan.ids, 'all', user.id]),
+                                   ('_application_operation', [self.plan.ids, answer.id]),
+                                   ('_apply_answer', []), ('_record_failures', [self.plan.ids, []]),
+                                   ('_revoke_application', [self.plan.ids, 'stop'])]:
+                self.assertIn('error', rpc(method, values), (label, method))
+            if label != 'chosen':
+                result = rpc('use_answer', args, password=secret)
+                self.assertTrue(result.get('error') or result['result'].get('error'), label)
+                self.assertIn('error', rpc('change_plan', ['stop_apply']))
+        self._sign_in_reader(chosen, password)
+        self.assertTrue(rpc('use_answer', args)['result']['password'])
+        for _ in range(4):
+            self.assertTrue(rpc('use_answer', args, password=token_urlsafe(24))['result']['password'])
+        self.assertTrue(rpc('use_answer', args, password=token_urlsafe(24))['result']['stopped'])
+        self.plan.invalidate_recordset()
+        self.assertEqual(self.plan.apply_reset_reason, 'attempts')
         self.assertFalse(answer._current_requirement())
-        self.assertEqual(sources.search(domain).ids, before)
-        reply = self.url_open(path, data=data).json()
-        self.assertNotIn(mark, str(reply))
-        page = html.fromstring(reply['page'])
-        self.assertEqual(reply['message'], 'Done. This is now on your site.')
-        self.assertFalse(page.xpath('//*[@data-apply-now]'))
-        self.assertIn('On your site ·', page.text_content())
-        self.assertIn(self.user.name, page.text_content())
-        for route in ('/bizapp/client-setup-review', '/bizapp/client-setup-plan', '/client-setup/preview', path):
-            self.assertTrue(self.url_open(route).url.endswith('/client-setup'))
-
-        change = '/client-setup/change-password'
-        form = html.fromstring(self.url_open(change).content)
-        new = token_urlsafe(28)
-        reply = self.url_open(change, data=dict(old_password=self.password, password=new, repeat=new,
-            csrf_token=form.xpath('//input[@name="csrf_token"]/@value')[0]))
-        self.assertTrue(reply.url.endswith('/client-setup'))
-        self.assertNotEqual(self.plan.sudo().apply_password_mark, mark)
-        self.assertTrue(self.plan.sudo()._password_matches())
-        self.assertEqual(self.plan.apply_mode, 'everyday')
-
-    def test_default_off_has_no_client_password_page_or_apply_route(self):
-        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', False)
-        self._sign_in_reader(self.user, self.password)
-        welcome = html.fromstring(self.url_open('/client-setup').content)
-        self.assertFalse(welcome.xpath('//a[@href="/client-setup/change-password"]'))
-        csrf = welcome.xpath('//input[@name="csrf_token"]/@value')[0]
-        response = self.url_open('/client-setup/answers/apply', data=dict(
-            csrf_token=csrf, answer='1', ticks='[]', revision='1', token=token_urlsafe(32)))
-        self.assertEqual(response.status_code, 403)
-        self.assertIn('not available', response.json()['error'])
-        self.assertTrue(self.url_open('/client-setup/change-password').url.endswith('/client-setup'))
 
     def test_forced_password_page_reachable_for_client(self):
         self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '1')
@@ -2804,33 +2751,6 @@ class TestGuidedClient(HttpCase):
             'action': action, 'value': json.dumps(dict(rows=rows))})
         self.assertEqual(response.status_code, status, response.text[:500])
         return response.json()
-
-    def test_route_cards_are_separate_and_keep_the_table_open(self):
-        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '1')
-        paths = [r for r in self.approval_table() if not r['fixed']]
-        first, second = [r for r in paths if r['id'] != self.q.id][:2]
-        answers = self.env['pb.cs.answer'].create([
-            dict(plan_id=self.plan.id, question_id=line['id'], state='answered', revision=1,
-                 value=dict(mode='steps', steps=[dict(who='manager')]), answered_by=self.user.id)
-            for line in (first, second)])
-        page = html.fromstring(self.url_open(self.page_url).content)
-        self.assertCountEqual(page.xpath('//*[@data-application]/@data-application'), list(map(str, answers.ids)))
-        for row in answers:
-            self.assertIn(row.question_id.name, page.text_content())
-        sources = self.env['pb.settings.source'].sudo()
-        domain = [('company_id', '=', self.plan.company_id.id)]
-        before = sources.search(domain).ids
-        route = answers[1].question_id._pack()
-        current = route.current(self.plan.company_id)
-        response = self.url_open('/client-setup/answers/apply', data=dict(
-            csrf_token=self.csrf, answer=answers[1].id, revision=1, ticks='[]', question=self.q.id))
-        self.assertEqual(response.status_code, 409)
-        refreshed = html.fromstring(response.json()['page'])
-        self.assertEqual(refreshed.xpath('string(//body/@data-question)'), str(self.q.id))
-        self.assertFalse(any(answers.mapped('usual_kept')))
-        self.assertFalse(answers[1]._current_requirement())
-        self.assertEqual(route.current(self.plan.company_id), current)
-        self.assertEqual(sources.search(domain).ids, before)
 
     def test_route_table_scope_leave_link_and_progress(self):
         routes = self.approval_table()

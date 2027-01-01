@@ -16,6 +16,8 @@ export class SetupReview extends Component {
         onMounted(() => queueMicrotask(() => this.title.setParts({ action: _t("Settings from the set-up") })));
         this.state = useState({ data: null, clientOnly: false, checked: [], count: 40, todos: 40, busy: false, error: "", selected: null, edit: null, asIs: false, returnReason: "", acknowledged: [], shared: {}, people: {}, matches: {}, queries: {}, checkError: "", errorArea: "", example: {}, result: "", employees: [], search: "", searched: false });
         this.pageBar = useRef("pageBar");
+        this.password = useRef("password");
+        this.progress = useRef("progress");
         const result = useRef("resultStatus");
         useEffect(() => {
             if (!this.state.focusResult || !result.el) return;
@@ -62,6 +64,9 @@ export class SetupReview extends Component {
     }
 
     icon = gsIcon;
+    get progressLabel() {
+        return _t("%s of %s questions are in use", this.rows("updated").length, this.state.data.total);
+    }
     get readOnly() {
         return !this.state.data.admin || this.state.data.live;
     }
@@ -207,8 +212,51 @@ export class SetupReview extends Component {
             this.state.checked = this.state.checked.filter(id => this.selectable.some(item => item.id === id));
             const refreshed = this.state.data.rows.find(item => item.id === row.id);
             this.state.example = this.exampleDefaults(refreshed);
+            if (this.state.data.manager) {
+                if (refreshed && !refreshed.team && refreshed.kind === "draft") this.state.focusResult = true;
+                else this.select(null);
+            }
         } catch (error) {
-            this.showCheckError(this.errorText(error), "action");
+            if (this.state.data.manager) {
+                this.select(null);
+                this.state.error = _t("The Payobook team needs to help with this one.");
+            } else {
+                this.showCheckError(this.errorText(error), "action");
+            }
+        } finally {
+            this.state.busy = false;
+        }
+    }
+    async useAnswer(row) {
+        if (this.state.busy || !row.token || this.confirmationsIncomplete(row)) return;
+        const input = this.password.el;
+        if (input && !input.reportValidity()) return;
+        this.state.busy = true;
+        this.state.checkError = "";
+        const ticks = row.confirmations.map(item => item.code);
+        const password = input?.value || null;
+        if (input) input.value = "";
+        try {
+            const result = await this.orm.call("pb.cs.plan", "use_answer",
+                [row.id, row.revision, ticks, row.token], {password});
+            if (!result.saved) {
+                if (result.password) {
+                    this.state.data.password = true;
+                    this.showCheckError(result.error, "action");
+                } else {
+                    this.select(null);
+                    this.state.error = result.error;
+                    if (result.stopped) this.state.data = null;
+                    requestAnimationFrame(() => this.focusInReview(this.pageBar.el?.parentElement?.querySelector("[role=alert] button")));
+                }
+                return;
+            }
+            this.select(null);
+            this.state.data = await this.orm.call("pb.cs.plan", "review_settings", []);
+            requestAnimationFrame(() => this.focusInReview(this.progress.el));
+        } catch {
+            this.select(null);
+            this.state.error = _t("Reload to check whether this was saved.");
         } finally {
             this.state.busy = false;
         }
@@ -374,6 +422,7 @@ export class SetupReview extends Component {
         return this.load(action, row.id, codes.length ? {confirm: codes} : null);
     }
     select(row) {
+        if (this.password?.el) this.password.el.value = "";
         this.state.returnReason = "";
         this.state.focusResult = false;
         this.state.selected = row?.id || null;

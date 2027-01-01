@@ -2,6 +2,7 @@
 import ast
 from collections import Counter, defaultdict
 from pathlib import Path
+from runpy import run_path
 from types import SimpleNamespace
 from xml.etree import ElementTree
 
@@ -73,7 +74,7 @@ def check():
     # Run the actual policy method without importing database services.
     tree = ast.parse((MODULE / 'models/client_apply.py').read_text())
     tree.body = [next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == '_allows_application')]
-    ns = {'Pack': type('Pack', (), {})}
+    ns = {'Pack': type('Pack', (), {}), 'permitted': run_path(str(MODULE / 'apply_policy.py'))['permitted']}
     exec(compile(tree, 'client_apply.py', 'exec'), ns)
     assert {key for key, mode in table.items() if mode == 'team'} == {
         'site_brand', 'clock_handling', 'interview_rules', 'sheet_details',
@@ -91,15 +92,16 @@ def check():
                 for peers in (False, True):
                     companies = SimpleNamespace(sudo=lambda: companies, with_context=lambda **kw: companies,
                                                 search_count=lambda domain, limit: int(peers))
-                    plan = SimpleNamespace(apply_mode=mode, env={'res.company': companies},
+                    plan = SimpleNamespace(apply_mode=mode, _client_apply_on=lambda: True, env={'res.company': companies},
                                            company_id=SimpleNamespace(id=1))
                     assert ns['_allows_application'](plan, SimpleNamespace(bank_key=bank_key), pack) == (
-                        sensitivity in allowed and not private and not (shared and peers)), (key, mode, peers)
+                        sensitivity in allowed and not private and key != 'self_service_time' and not (shared and peers)), (key, mode, peers)
                 pack.private_current = True
                 assert not ns['_allows_application'](plan, SimpleNamespace(bank_key=bank_key), pack)
                 pack.private_current = private
     # Attribution must never become an extra public parameter or guard.
-    for source, method in [('packs', 'apply'), ('review', 'change_review'), ('plan', 'change_plan')]:
+    for source, method in [('packs', 'apply'), ('review', 'change_review'), ('plan', 'change_plan'),
+                           ('client_apply', 'use_answer')]:
         tree = ast.parse((MODULE / 'models' / (source + '.py')).read_text())
         public = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == method)
         assert not any(a.arg in ('pressed_by', 'client_grant') for a in ast.walk(public) if isinstance(a, ast.arg))
@@ -111,18 +113,22 @@ def check():
         tree = ast.parse((MODULE / source).read_text())
         messages = [node.args[0].value for node in ast.walk(tree)
                     if isinstance(node, ast.Call) and getattr(node.func, 'attr', None) == '_']
-        template = ElementTree.parse(MODULE / 'views/answers.xml').find("template[@id='client_application']")
-        resets = ['Client applying was switched off because the main contact changed. Choose it again.',
-                  'Client applying was switched off because who answers changed. Choose it again.']
+        resets = ['The account was archived.', 'The company changed.', 'The site went live.',
+                  'Our team now fills in the answers.', 'The chosen administrator gave up permission.',
+                  'This person became a full administrator.', 'The Payobook team stopped this permission.',
+                  'This person no longer qualifies as a Client Set-up Manager.',
+                  'Five incorrect passwords. Ask the Payobook team to switch this on again.']
         for ref, texts in [('code:addons/pb_client_setup/' + source, messages),
                            ('code:addons/pb_client_setup/models/plan.py', resets),
-                           ('code:addons/pb_client_setup/controllers/answers.py', ['This is already set on your site.']),
-                           ('model_terms:ir.ui.view,arch_db:pb_client_setup.client_application',
-                            [text.strip() for text in template.itertext() if text.strip()])]:
+                           ('code:addons/pb_client_setup/static/src/plan.xml', ['Save choice', 'Stop this']),
+                           ('code:addons/pb_client_setup/static/src/review.xml',
+                            ['Use this on our site', 'Check answer', 'Your password', 'Send back',
+                             'The Payobook team will do this one', 'There are no answers to check yet.']),
+                           ('code:addons/pb_client_setup/static/src/review.js', ['%s of %s questions are in use'])]:
             for text in texts:
                 entry = po.find(text)
                 assert entry and entry.translated() and ref in dict(entry.occurrences), (lang, ref, text)
-    effective = Counter('team' if packs[key][4] else value for key, value in table.items())
+    effective = Counter('team' if packs[key][4] or key == 'self_service_time' else value for key, value in table.items())
     print(len(packs), 'packs,', sum(map(len, questions.values())), 'visible questions in three modes.')
     print('Declared', Counter(table.values()), 'One active company', effective)
 

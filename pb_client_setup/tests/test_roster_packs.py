@@ -94,9 +94,9 @@ class TestRosterPacks(TimePackCase, TransactionCase):
                 ('wf_05', dict(name='Closure', date=day, kind='company'))]:
             pack = self.pack(key)
             self.assertEqual(pack.sensitivity, 'pay')
-            answer, card = application_offer(client, pack.question, dict(rows=[row]))
+            answer, card = application_offer(self, client, pack.question, dict(rows=[row]))
             self.assertTrue(card['team'])
-            refuse_offer(self, client, answer, 'team will check',
+            refuse_offer(self, answer, 'changed while',
                          lambda: pack.current(self.company, answer.value))
 
     def test_client_cards_never_show_resolved_people_or_earlier_weeks(self):
@@ -122,15 +122,15 @@ class TestRosterPacks(TimePackCase, TransactionCase):
             application_client(self, mode)
             pack = self.pack(key)
             value = dict(rows=[dict(changes, audience='departments', departments=dept.ids)])
-            answer, card = application_offer(client, pack.question, value)
-            self.assertNotIn('before', card)
+            answer, card = application_offer(self, client, pack.question, value)
+            self.assertFalse(card['before_lines'])
             self.assertNotIn(employee.name, str(card))
             self.assertNotIn('Private earlier week', str(card))
-            self.assertIn(dept.name, card['after'])
+            self.assertIn(dept.name, str(card['after_lines']))
             payload = pack.review_payload(self.company, answer.value)
             before = pack.hidden(self.company, payload)
-            refuse_offer(self, client, answer, 'changed while', lambda: pack.hidden(self.company, payload))
-            apply_offer(self, client, answer, card)
+            refuse_offer(self, answer, 'changed while', lambda: pack.hidden(self.company, payload))
+            apply_offer(self, answer, card)
             self.assertNotEqual(pack.hidden(self.company, payload), before)
 
     def test_review_matches_each_person_and_department_to_their_previous_week(self):

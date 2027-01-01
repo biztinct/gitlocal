@@ -1,6 +1,4 @@
-import logging
-
-from odoo import SUPERUSER_ID, api, models
+from odoo import api, models
 from odoo.exceptions import AccessDenied, AccessError, ValidationError
 from odoo.http import request
 from werkzeug.exceptions import Forbidden, abort
@@ -8,332 +6,29 @@ from werkzeug.utils import redirect
 
 
 CLIENT_GROUP = 'pb_client_setup.group_cs_client'
-_INVITATION = object()
-_OWN_PASSWORD = object()
 
 
-_TOKEN_SIGNUP = object()
-_logger = logging.getLogger(__name__)
-
-
-def _administrator(env):
-    return env.uid != SUPERUSER_ID and env.user._has_group('base.group_system')
-
-
-def _protected(users):
-    users = users.sudo().with_context({}, active_test=False)
-    if not users:
-        return users
-    linked = users.env['pb.cs.contact'].search([('user_id', 'in', users.ids)]).user_id
-    group = users.env.ref(CLIENT_GROUP)
-    return linked | users.filtered(lambda user: group in user.group_ids or user._has_group(CLIENT_GROUP))
-
-
-def _trusted(env, users):
-    return (_administrator(env) or env.context.get('_cs_invitation') is _INVITATION
-            or (env.uid != SUPERUSER_ID and users.ids == [env.uid] and not env.user._is_public()))
-
-
-def _guard_sign_in(users):
-    if not _trusted(users.env, users) and _protected(users):
-        raise AccessError(users.env._('Only a Payobook administrator can change the sign-in details of a set-up contact.'))
-
-
-def _different(row, vals, names):
-    for name in names.intersection(vals):
-        old = row[name]
-        if (old.id if isinstance(old, models.BaseModel) else old or False) != (vals[name] or False):
-            return True
-    return False
-
-
-def _scheduled(env):
-    # Can only narrow a write to a no-op. Never use context to grant access.
-    return bool(env.context.get('cron_id') or env.context.get('lastcall'))
-
-
-class AccessDesk(models.AbstractModel):
-    _inherit = 'pb.access'
-
-    @api.model
-    def _password_refusal(self, user):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super()._password_refusal(user)
-        # Shared by single and batch password changes and by _desk_user
-        # before change_sign_in and send_invitation can write or send mail.
-        why = super()._password_refusal(user)
-        if not why and _protected(user) and not _administrator(self.env):
-            return self.env._('Only an administrator can change a client set-up sign-in or send another invitation.')
-        return why
-
-    @api.model
-    def set_account_type(self, user_id, kind, reason=None):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super().set_account_type(user_id, kind, reason)
-        if not _administrator(self.env) and _protected(self.env['res.users'].browse(int(user_id or 0)).sudo().exists()):
-            if _scheduled(self.env):
-                _logger.warning('Skipped a scheduled account type change for a set-up contact.')
-                return {'ok': False}
-            raise AccessError(self.env._('Only an administrator can change a client set-up sign-in or send another invitation.'))
-        return super().set_account_type(user_id, kind, reason)
-
-
-class Partner(models.Model):
-    _inherit = 'res.partner'
-
-    def _setup_users(self):
-        return self.env['res.users'].sudo().with_context({}, active_test=False).search([
-            ('partner_id', 'in', self.ids)])
-
-    def _check_setup_link(self):
-        accounts = self._setup_users()
-        if not _trusted(self.env, accounts) and _protected(accounts):
-            if _scheduled(self.env):
-                _logger.warning('Skipped a scheduled sign-in link for a set-up contact.')
-                return False
-            raise AccessError(self.env._('Only a Payobook administrator can send a sign-in link to a set-up contact.'))
-
-        return True
-
-    def _get_signup_url_for_action(self, *args, **kwargs):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super()._get_signup_url_for_action(*args, **kwargs)
-        if not _scheduled(self.env):
-            return super()._get_signup_url_for_action(*args, **kwargs)
-        # Scheduled mailers must not get a URL, even one with an empty token.
-        blocked = self.filtered(lambda partner: not partner._check_setup_link())
-        result = super(Partner, self - blocked)._get_signup_url_for_action(*args, **kwargs)
-        return {**result, **dict.fromkeys(blocked.ids, False)}
-
-    def signup_prepare(self, signup_type="signup"):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super().signup_prepare(signup_type=signup_type)
-        # Do not even change the type of an outstanding invitation.
-        if not self._check_setup_link():
-            return False
-        return super().signup_prepare(signup_type=signup_type)
-
-    def _generate_signup_token(self, expiration=None):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super()._generate_signup_token(expiration=expiration)
-        # Template previews can mint directly, without signup_prepare.
-        if not self._check_setup_link():
-            return False
-        return super()._generate_signup_token(expiration=expiration)
-
-    def write(self, vals):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super().write(vals)
-        watched = {'email', 'parent_id', 'type'}
-        if watched.isdisjoint(vals):
-            return super().write(vals)
-        changed = self.sudo().filtered(lambda row: _different(row, vals, watched)).with_env(self.env)
-        if not changed:
-            return super().write(vals)
-        try:
-            _guard_sign_in(changed._setup_users().with_env(self.env))
-            with self.env.cr.savepoint():
-                result = super().write(vals)
-                _guard_sign_in(changed._setup_users().with_env(self.env))
-        except AccessError:
-            if not _scheduled(self.env):
-                raise
-            _logger.warning('Skipped a scheduled sign-in change for a set-up contact.')
-            return False
-        self.env['pb.cs.plan']._account_changed('apply_account_id.partner_id', changed.ids)
-        return result
-
-
-class Employee(models.Model):
-    _inherit = 'hr.employee'
-
-    @api.model
-    def _guard_employee_links(self, vals, employee=None):
-        if _administrator(self.env):
-            return
-        for key in ('user_id', 'pb_portal_user_id', 'work_contact_id'):
-            if not vals.get(key) or (employee and employee[key].id == vals[key]):
-                continue
-            if key == 'work_contact_id':
-                users = self.env['res.partner'].browse(vals[key])._setup_users()
-            else:
-                users = self.env['res.users'].browse(vals[key])
-            if _protected(users):
-                raise AccessError(self.env._('Only a Payobook administrator can change the sign-in details of a set-up contact.'))
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super().create(vals_list)
-        try:
-            for vals in vals_list:
-                self._guard_employee_links(vals)
-            with self.env.cr.savepoint():
-                rows = super().create(vals_list)
-                for row in rows.sudo():
-                    self._guard_employee_links({k: row[k].id for k in ('user_id', 'work_contact_id', 'pb_portal_user_id')
-                                                if k in row._fields})
-                return rows
-        except AccessError:
-            if not _scheduled(self.env):
-                raise
-            _logger.warning('Skipped a scheduled account or employee creation for a set-up contact.')
-            return self.browse()
-
-    def write(self, vals):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super().write(vals)
-        if {'user_id', 'pb_portal_user_id', 'work_contact_id', 'work_email'}.isdisjoint(vals):
-            return super().write(vals)
-        skipped = self.browse()
-        for row in self.sudo():
-            try:
-                self._guard_employee_links(vals, row)
-            except AccessError:
-                if not _scheduled(self.env):
-                    raise
-                _logger.warning('Skipped a scheduled employee link to a set-up contact.')
-                return False
-            if ('work_email' in vals and row.work_contact_id and row.work_email != vals['work_email']
-                    and _protected(row.work_contact_id._setup_users())):
-                if self.env.uid == SUPERUSER_ID or self.env.user._is_public() or _scheduled(self.env):
-                    skipped |= self.browse(row.id)
-                else:
-                    _guard_sign_in(row.work_contact_id._setup_users().with_env(self.env))
-        if skipped:
-            _logger.warning('Skipped an email update for a set-up contact during staff sync.')
-            other = {k: v for k, v in vals.items() if k != 'work_email'}
-            if other:
-                super(Employee, skipped).write(other)
-        remaining = self - skipped
-        return super(Employee, remaining).write(vals) if remaining else True
-
-    @api.depends_context('uid')
-    @api.depends('pb_portal_user_id')
-    def _compute_pb_portal_signup_url(self):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super()._compute_pb_portal_signup_url()
-        # The optional bridge's field is per viewer. Skip protected rows before
-        # its compute tries to prepare a link, including on mixed lists.
-        allowed = self
-        if not _administrator(self.env):
-            hidden = self.filtered(lambda e: e.pb_portal_user_id and _protected(e.pb_portal_user_id))
-            hidden.pb_portal_signup_url = False
-            allowed -= hidden
-        if allowed:
-            super(Employee, allowed)._compute_pb_portal_signup_url()
+def _check_grants(env, reason=None):
+    plans = env['pb.cs.plan'].sudo().with_context({})
+    if not plans._client_apply_on():
+        return
+    # Lock even team plans. A concurrent grant must retry against the new
+    # memberships, including changes through the other side of a relation.
+    for plan in plans.search([], order='id'):
+        plan._lock_for_change()
+        if plan.apply_user_id:
+            why = reason or plan._ineligible(plan.apply_user_id)
+            if why:
+                plan._revoke_application(why)
 
 
 class Users(models.Model):
     _inherit = 'res.users'
 
-    @api.model
-    def signup(self, values, token=None):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super().signup(values, token)
-        if token and self.env.user._is_public():
-            partner = self.env['res.partner']._signup_retrieve_partner(token, check_validity=True, raise_exception=True)
-            if _protected(partner._setup_users()):
-                if not values.get('password'):
-                    raise AccessDenied()
-                scoped = self.with_context(_cs_token_signup=_TOKEN_SIGNUP)
-                return super(Users, scoped).signup({'password': values['password']}, token)
-        return super().signup(values, token)
-
-    def reset_password(self, login):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super().reset_password(login)
-        if (self.env.user._is_public() and request and request.httprequest.path == '/web/reset_password'
-                and request.httprequest.method == 'POST'):
-            return super(Users, self.with_context(_cs_invitation=_INVITATION)).reset_password(login)
-        return super().reset_password(login)
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super().create(vals_list)
-        if _administrator(self.env) or self.env.context.get('_cs_invitation') is _INVITATION:
-            return super().create(vals_list)
-        try:
-            with self.env.cr.savepoint():
-                rows = super().create(vals_list)
-                _guard_sign_in(rows)
-                return rows
-        except AccessError:
-            if not _scheduled(self.env):
-                raise
-            _logger.warning('Skipped a scheduled account or employee creation for a set-up contact.')
-            return self.browse()
-
     def write(self, vals):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super().write(vals)
-        watched = {'login', 'partner_id', 'active', 'email', 'oauth_uid', 'oauth_provider_id', 'oauth_access_token'}
-        passwords = {'password', 'new_password'}.intersection(vals)
-        membership = {'group_ids', 'all_group_ids'}.intersection(vals)
-        if not passwords and not membership and watched.isdisjoint(vals):
-            return super().write(vals)
-        signup = set(vals) == {'password'} and self.env.context.get('_cs_token_signup') is _TOKEN_SIGNUP
-        changed = self if passwords else self.sudo().filtered(lambda u: _different(u, vals, watched)).with_env(self.env)
-        before = {u.id: set(u.group_ids.ids) for u in self.sudo()} if membership else {}
-        protected = _protected(self).ids if membership else []
-        try:
-            with self.env.cr.savepoint():
-                if not signup and changed:
-                    _guard_sign_in(changed)
-                result = super().write(vals)
-                if membership:
-                    for user in self.sudo():
-                        if before[user.id] != set(user.group_ids.ids):
-                            if user.id in protected and not _trusted(self.env, user):
-                                raise AccessError(self.env._('Only a Payobook administrator can change the sign-in details of a set-up contact.'))
-                            changed |= self.browse(user.id)
-                if not signup and changed:
-                    _guard_sign_in(changed)
-        except AccessError:
-            if not _scheduled(self.env):
-                raise
-            _logger.warning('Skipped a scheduled account change for a set-up contact.')
-            return False
-        if changed:
-            self.env['pb.cs.plan']._account_changed('apply_account_id', changed.ids)
-        if passwords and self.env.context.get('_cs_own_password') is not _OWN_PASSWORD:
-            self.env['pb.cs.plan']._password_changed(self.ids)
-        return result
-
-    @api.model
-    def change_password(self, old_passwd, new_passwd):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super().change_password(old_passwd, new_passwd)
-        # Only the authenticated session can preserve an existing, still
-        # valid grant. The framework verifies the old password before writing.
-        if not (request and request.session.uid == self.env.uid == request.env.uid
-                and not self.env.su and self.env.user._has_group(CLIENT_GROUP)):
-            return super().change_password(old_passwd, new_passwd)
-        plans = self.env['pb.cs.plan']._password_plans([self.env.uid])
-        valid = plans.filtered(lambda p: p._identity_matches() and p._password_matches())
-        result = super(Users, self.with_context(_cs_own_password=_OWN_PASSWORD)).change_password(
-            old_passwd, new_passwd)
-        if result:
-            for plan in valid:
-                plan._restamp_password()
-            for plan in plans - valid:
-                plan._revoke_application('password')
-        return result
-
-    def _change_password(self, new_passwd):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super()._change_password(new_passwd)
-        try:
-            _guard_sign_in(self)
-        except AccessError:
-            if not _scheduled(self.env):
-                raise
-            _logger.warning('Skipped a scheduled password change for a set-up contact.')
-            return False
-        result = super()._change_password(new_passwd)
-        # Also cover password backends that bypass the normal field write.
-        self.env['pb.cs.plan']._account_changed('apply_account_id', self.ids)
+        result = super().write(vals)
+        if {'active', 'share', 'company_ids', 'company_id', 'group_ids', 'all_group_ids'}.intersection(vals):
+            _check_grants(self.env)
         return result
 
     @api.constrains('group_ids')
@@ -342,52 +37,10 @@ class Users(models.Model):
             if user._has_group(CLIENT_GROUP) and user._has_group('base.group_user'):
                 raise ValidationError(self.env._('Use a separate sign-in for client set-up and staff work.'))
 
-    def _login(self, credential, user_agent_env):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super()._login(credential, user_agent_env)
-        # Some identity providers catch AccessDenied and supply a different
-        # credential. Check the final result before a session can be created.
-        with self.env.cr.savepoint():
-            info = super()._login(credential, user_agent_env)
-            if (info.get('auth_method') != 'password' or credential.get('type') != 'password') and _protected(
-                    self.browse(info['uid'])):
-                raise AccessDenied()
-            return info
-
     def _check_credentials(self, credential, env):
-        enabled = self.env['pb.cs.plan']._client_apply_on()
-        # The restricted account's existing interactive-only rule predates Apply.
         if self._has_group(CLIENT_GROUP) and not env.get('interactive'):
             raise AccessDenied()
-        if not enabled:
-            return super()._check_credentials(credential, env)
-        account = self.env.user
-        if not env.get('interactive') or credential.get('type') != 'password':
-            if _protected(account):
-                raise AccessDenied()
-            return super()._check_credentials(credential, env)
-        try:
-            with self.env.cr.savepoint():
-                plans = self.env['pb.cs.plan']._password_plans(account.ids) if _protected(account) else self.env['pb.cs.plan']
-                valid = plans.filtered(lambda p: p._password_matches())
-        except Exception:
-            _logger.warning('Could not check a set-up permission at sign-in.')
-            valid = self.env['pb.cs.plan']
-        info = super()._check_credentials(credential, env)
-        if valid and (info.get('auth_method') != 'password' or info.get('uid') != account.id):
-            raise AccessDenied()
-        # Only a successful password verification can upgrade a matching old
-        # mark. A password replaced outside this check must never be blessed.
-        if valid:
-            try:
-                with self.env.cr.savepoint():
-                    for plan in valid:
-                        if (not plan._password_matches()
-                                and plan._matches_stored_password(account, credential.get('password'))):
-                            plan._restamp_password()
-            except Exception:
-                _logger.warning('Could not update a set-up permission after sign-in.')
-        return info
+        return super()._check_credentials(credential, env)
 
 
 class Groups(models.Model):
@@ -395,44 +48,31 @@ class Groups(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super().create(vals_list)
-        if _administrator(self.env):
-            return super().create(vals_list)
-        try:
-            with self.env.cr.savepoint():
-                groups = super().create(vals_list)
-                members = groups.sudo().with_context(active_test=False).user_ids
-                _guard_sign_in(members.with_env(self.env))
-                return groups
-        except AccessError:
-            if not _scheduled(self.env):
-                raise
-            _logger.warning('Skipped a scheduled group creation for a set-up contact.')
-            return self.browse()
+        groups = super().create(vals_list)
+        if any({'user_ids', 'implied_ids', 'implied_by_ids'}.intersection(vals) for vals in vals_list):
+            _check_grants(self.env)
+        return groups
 
     def write(self, vals):
-        if not self.env['pb.cs.plan']._client_apply_on():
-            return super().write(vals)
-        if {'user_ids', 'all_user_ids'}.isdisjoint(vals) or _administrator(self.env):
-            return super().write(vals)
-        groups = self.sudo().with_context(active_test=False)
-        previous = {g.id: g.user_ids for g in groups}
-        protected = set(_protected(groups.user_ids).ids)
-        try:
-            with self.env.cr.savepoint():
-                result = super().write(vals)
-                for group in groups:
-                    removed = previous[group.id] - group.user_ids
-                    added = group.user_ids - previous[group.id]
-                    if protected.intersection(removed.ids) or _protected(added):
-                        raise AccessError(self.env._('Only a Payobook administrator can change the sign-in details of a set-up contact.'))
-                return result
-        except AccessError:
-            if not _scheduled(self.env):
-                raise
-            _logger.warning('Skipped a scheduled group change for a set-up contact.')
-            return False
+        result = super().write(vals)
+        if {'user_ids', 'all_user_ids', 'implied_ids', 'implied_by_ids'}.intersection(vals):
+            _check_grants(self.env)
+        return result
+
+    def unlink(self):
+        result = super().unlink()
+        _check_grants(self.env)
+        return result
+
+
+class Company(models.Model):
+    _inherit = 'res.company'
+
+    def write(self, vals):
+        result = super().write(vals)
+        if 'user_ids' in vals:
+            _check_grants(self.env)
+        return result
 
 
 class ModelAccess(models.Model):
@@ -457,11 +97,8 @@ class Routing(models.AbstractModel):
         method = request.httprequest.method
         if path in ('/client-setup', '/client-setup/language', '/client-setup/logout', '/web/session/logout', '/pb_tenancy/paused'):
             return
-        if (method in ('GET', 'POST', 'HEAD') and (
-                path in ('/biz_access/first-password', '/client-setup/change-password', '/web/two-step')
-                or path.startswith('/client-setup/confirm/')) and request.env['pb.cs.plan']._client_apply_on()):
-            return
-        if path == '/client-setup/answers/apply' and method == 'POST':
+        if (method in ('GET', 'POST', 'HEAD') and path in ('/biz_access/first-password', '/web/two-step')
+                and request.env['pb.cs.plan']._client_apply_on()):
             return
         if path in ('/client-setup/start', '/client-setup/start/template', '/client-setup/start/file',
                     '/client-setup/pay',
@@ -497,13 +134,8 @@ class Parameters(models.Model):
     _inherit = 'ir.config_parameter'
 
     def _end_setup_permissions(self):
-        # The main live flag is site-wide. set_param uses create or write.
         if any(p.key == 'pb_settings.live' and p.value for p in self):
-            plans = self.env['pb.cs.plan'].sudo().with_context({})
-            # Also serialize a concurrent switch-on from a team plan.
-            for plan in plans.search([], order='id'):
-                plan._lock_for_change()
-                plan._revoke_application('live')
+            _check_grants(self.env, 'live')
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -514,10 +146,21 @@ class Parameters(models.Model):
             records._end_setup_permissions()
         return records
 
+    def _before_switch_off(self):
+        if self.env['pb.cs.plan']._client_apply_on() and any(
+                p.key == 'pb_client_setup.client_apply' for p in self):
+            _check_grants(self.env, 'off')
+
     def write(self, vals):
         if not self.env['pb.cs.plan']._client_apply_on():
             return super().write(vals)
+        if 'key' in vals or ('value' in vals and vals['value'] != '1'):
+            self._before_switch_off()
         result = super().write(vals)
         if 'value' in vals or 'key' in vals:
             self._end_setup_permissions()
         return result
+
+    def unlink(self):
+        self._before_switch_off()
+        return super().unlink()

@@ -1327,7 +1327,7 @@ function removeUsualOffer(page, id, move = true) {
 }
 
 function clearUsualResult(page) {
-    const report = page.querySelector("[data-usual-result]:not([data-apply-result])");
+    const report = page.querySelector("[data-usual-result]");
     if (report) { report.hidden = true; report.textContent = ""; }
 }
 
@@ -1563,14 +1563,8 @@ function mountAnswers() {
                 return false;
             }
             revision = result.revision;
-            const application = find("[data-client-application]");
-            if (application && typeof result.application === "string") {
-                // This is the same escaped server template as the initial page.
-                const fragment = new DOMParser().parseFromString(result.application, "text/html");
-                application.replaceChildren(...fragment.body.childNodes);
-                const report = find("[data-usual-result]");
-                if (report?.hasAttribute("data-apply-result")) report.hidden = true;
-            }
+            const note = find("[data-review-note]");
+            if (note && typeof result.review_note === "string") note.textContent = result.review_note;
             updateAnswerStatus(page, question, result, data.get("action"));
             if (data.get("action") === "start_empty" && !result.pack_view) {
                 const rows = find("[data-rows]");
@@ -3257,54 +3251,6 @@ function mountAnswers() {
     // Reuse the server's scope, counts, summaries and editor after a keep.
     // No navigation, speculative counters or competing writes from a pending draft.
     let keeping = false;
-    const application = find("[data-client-application]");
-    application?.addEventListener("change", event => {
-        const card = event.target.closest("[data-application]");
-        const submit = card?.querySelector("[data-apply-now]");
-        if (submit) submit.disabled = !!card.querySelector("input[type=checkbox]:not(:checked)");
-    });
-    application?.addEventListener("click", async event => {
-        const open = event.target.closest("[data-show-apply]");
-        if (open) {
-            const panel = open.closest("[data-application]").querySelector("[data-apply-panel]");
-            panel.hidden = !panel.hidden;
-            open.setAttribute("aria-expanded", String(!panel.hidden));
-            if (!panel.hidden) panel.querySelector("input, button")?.focus();
-            return;
-        }
-        const submit = event.target.closest("[data-apply-now]");
-        if (!submit || submit.disabled || keeping) return;
-        const card = submit.closest("[data-application]");
-        const password = card.querySelector("[data-apply-password]");
-        if (!password.reportValidity()) return;
-        keeping = page.inert = true;
-        try {
-            if (!await saveDetails() || !card.isConnected) return;
-            const form = new FormData();
-            form.set("csrf_token", csrf);
-            form.set("answer", card.dataset.application);
-            form.set("password", password.value);
-            password.value = "";
-            form.set("token", card.dataset.applyToken);
-            form.set("question", question);
-            form.set("revision", card.dataset.revision);
-            form.set("ticks", JSON.stringify(Array.from(card.querySelectorAll("input:checked"), box => box.value)));
-            const response = await fetch("/client-setup/answers/apply", {method: "POST", body: form});
-            const result = await response.json();
-            if (!result.page) return notice(result.error || networkMessage);
-            const next = refreshAnswers(result.page);
-            const report = next.querySelector("[data-usual-result]");
-            report.dataset.applyResult = "";
-            report.textContent = result.error || result.message;
-            if (!response.ok) report.setAttribute("role", "alert");
-            report.hidden = false;
-            report.focus();
-        } catch {
-            notice(networkMessage);
-        } finally {
-            keeping = page.inert = false;
-        }
-    });
     async function submitUsual(area, choices, action = "usual_keep") {
         if (keeping) return;
         keeping = true;

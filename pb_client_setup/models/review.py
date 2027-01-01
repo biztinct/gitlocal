@@ -6,7 +6,7 @@ import logging
 
 from psycopg2 import OperationalError
 
-from odoo import api, fields, models
+from odoo import api, fields, models, tools
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date, format_datetime
 
@@ -48,7 +48,6 @@ class Requirement(models.Model):
     applied_by_client = fields.Boolean(copy=False)
     permission_user_id = fields.Many2one('res.users', ondelete='restrict', copy=False)
     taken_back = fields.Char(copy=False)
-    client_undo = fields.Boolean(copy=False)
     reviewed = fields.Json()  # May contain a settings read-back or matched people.
     accepted_correction = fields.Json(copy=False)  # Only the instructions changed at acceptance.
     correction_base = fields.Json(copy=False)  # Client value at acceptance, including an empty file-only answer.
@@ -1161,6 +1160,8 @@ class Review(models.Model):
         # Hash the values, not their transient in-memory order.
         data.sort(key=lambda row: row[0])
         encoded = json.dumps([self.env.company.id, plan.id, data], sort_keys=True).encode()
+        if plan and plan.apply_user_id.id == self.env.uid and plan._client_apply_on():
+            return tools.hmac(plan.env, 'client-setup-return', plan.apply_guard['grant'] + encoded.decode())
         return hashlib.sha256(encoded).hexdigest()
 
     @api.model
@@ -1265,6 +1266,20 @@ class Review(models.Model):
     @api.model
     def review_settings(self, check_id=False, person_search=''):
         plan = self._review_plan()
+        if plan and plan.apply_user_id.id == self.env.uid and plan._client_apply_on():
+            self = self.with_context({'allowed_company_ids': [self.env.company.id], 'lang': self.env.lang,
+                                      'tz': self.env.user.tz or 'UTC'})
+            plan = self._review_plan()
+            if not self.env.su and plan._signed_in_manager():
+                try:
+                    with self.env.cr.savepoint():
+                        lines, _ = self._review_lines(plan, record_matches=False)
+                        return plan._manager_review(self, lines, check_id)
+                except OperationalError:
+                    raise
+                except Exception as error:
+                    _logger.warning('Could not open the company review (%s)', type(error).__name__)
+            raise AccessError(self.env._('The Payobook team needs to help with this one.'))
         lines, skipped = self._review_lines(plan)
         if check_id:
             for row, answer, requirement, pack in lines:
@@ -1412,6 +1427,9 @@ class Review(models.Model):
             if row['id'] != answer_id:
                 continue
             returning = action == 'send_back' and row.get('can_send_back')
+            if action == 'send_back' and plan.apply_user_id.id == self.env.uid and plan._client_apply_on():
+                returning = (plan._signed_in_manager() and type(answer_id) is int and row['kind'] == 'draft'
+                             and plan._allows_application(answer.question_id, adapter))
             if not returning and not self.env.user.has_group('base.group_system'):
                 raise AccessError(self.env._('Only a platform administrator can update settings.'))
             if action in ('send_back', 'accept'):
@@ -1637,7 +1655,7 @@ class Review(models.Model):
             'records': records, 'fingerprint': self._fingerprint(answer, actual), 'problem': False})
         saved.write(dict(applied_by=pressed_by or self.env.uid, applied_at=fields.Datetime.now(),
                          permission_user_id=self.env.uid if pressed_by else False,
-                         applied_by_client=bool(pressed_by), taken_back=False, client_undo=False))
+                         applied_by_client=bool(pressed_by), taken_back=False))
         self._review_source(saved, pack, actual)
         return saved
 
@@ -1692,18 +1710,19 @@ class Review(models.Model):
             requirement.write(dict(decision='accepted' if correction else False, fingerprint=False,
                                    reviewed=correction, accepted_correction=correction, records=False,
                                    before=history, save_failed=False,
-                                   client_undo=requirement.applied_by_client,
                                    taken_back=message if protected else 'This change was undone.',
                                    applied_by=False, applied_at=False, applied_by_client=False, permission_user_id=False,
                                    problem=False if protected else 'This change was undone.'))
 
     @api.model
     def _application_history(self, saved):
-        if not saved.permission_user_id:
+        enabled = self._client_apply_on()
+        when = self._review_datetime(saved.applied_at) if enabled else format_date(self.env, saved.applied_at)
+        if not saved.permission_user_id or (enabled and not self.env.user.has_group('base.group_system')):
             return self.env._('Applied by the client: %(name)s, %(date)s',
-                              name=saved.applied_by.name, date=format_date(self.env, saved.applied_at))
+                              name=saved.applied_by.name, date=when)
         return self.env._('Applied by the client: %(name)s, %(date)s. Permission given by %(admin)s.',
-                          name=saved.applied_by.name, date=format_date(self.env, saved.applied_at),
+                          name=saved.applied_by.name, date=when,
                           admin=saved.permission_user_id.name)
 
     @api.model

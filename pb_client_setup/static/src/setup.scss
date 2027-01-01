@@ -1055,22 +1055,32 @@
     .cs-row > div, .pbgs-btn { min-width: 0; max-width: 100%; white-space: normal; }
 }
 
-.cs-answers .cs-application {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    [hidden] { display: none; }
-    .pbgs-btn { align-self: flex-start; white-space: normal; max-width: 100%; }
-    label { display: flex; gap: 8px; align-items: baseline; }
-    input { flex: none; }
+.pbim.pbgs.cs-plan {
+    .cs-permission, .cs-manager {
+        overflow-wrap: anywhere;
+        min-width: 0;
+        .pbgs-btn, select, input[type=password], textarea {
+            font: inherit;
+            height: auto;
+            max-width: 100%;
+            min-width: 0;
+            white-space: normal;
+        }
+        select, input[type=password] {
+            padding: 9px 12px;
+            color: var(--pbgs-ink);
+            background: var(--pbgs-card);
+            border: 1px solid #847f97;
+            border-radius: 8px;
+        }
+        :focus-visible { outline: 3px solid var(--pbgs-p-h); outline-offset: 3px; }
+        [aria-pressed="true"] { background: var(--pbgs-p-soft); color: var(--pbgs-p-h); border-color: var(--pbgs-p); }
+        @media (max-width: 520px) {
+            .cs-controls, .cs-draft-row { display: flex; flex-direction: column; align-items: stretch; }
+            .cs-controls > *, .cs-draft-row > * { min-width: 0; width: 100%; max-width: 100%; }
+        }
+    }
 }
-.cs-plan [aria-labelledby="cs-apply-mode"] .pbgs-btn {
-    white-space: normal;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-}
-
-.cs-plan [aria-labelledby="cs-apply-mode"] button:focus-visible,
-.cs-answers .cs-application :focus-visible,
 .cs-review .cs-controls button:focus-visible {
     outline: 2px solid var(--pbgs-p);
     outline-offset: 3px;

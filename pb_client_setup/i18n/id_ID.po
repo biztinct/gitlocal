@@ -15920,6 +15920,7 @@ msgstr "Aturan keterlambatan belum diatur."
 #: code:addons/pb_client_setup/models/company_packs.py:0
 #: code:addons/pb_client_setup/models/people_packs.py:0
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
+#: code:addons/pb_client_setup/models/client_apply.py:0
 msgid "Not set yet"
 msgstr "Belum diatur"
 
@@ -25249,6 +25250,8 @@ msgstr "Tambah biaya perjalanan"
 
 #. module: pb_client_setup
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "In use"
 msgstr "Aktif"
@@ -29328,27 +29331,6 @@ msgstr "sekitar %s pertanyaan"
 
 #. module: pb_client_setup
 #. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.js:0
-#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__apply_mode__team
-msgid "Our team checks everything"
-msgstr "Tim kami memeriksa semuanya"
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.js:0
-#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__apply_mode__everyday
-msgid "Client applies everyday settings"
-msgstr "Klien menerapkan pengaturan sehari-hari"
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.js:0
-#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__apply_mode__all
-msgid "Client applies everything"
-msgstr "Klien menerapkan semua pengaturan"
-
-#. module: pb_client_setup
-#. odoo-javascript
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 msgid "Who turns answers into settings?"
 msgstr "Siapa yang menerapkan jawaban sebagai pengaturan?"
@@ -29358,12 +29340,6 @@ msgstr "Siapa yang menerapkan jawaban sebagai pengaturan?"
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 msgid "Our team still checks pay, who approves what and who can see what."
 msgstr "Tim kami tetap memeriksa penggajian, siapa yang menyetujui apa dan siapa yang dapat melihat informasi tertentu."
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.xml:0
-msgid "Only the main contact can apply answers. Some changes still need our team."
-msgstr "Hanya kontak utama yang dapat menerapkan jawaban. Beberapa perubahan masih memerlukan bantuan tim kami."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -29386,99 +29362,18 @@ msgstr "Diubah dari “%(old)s” menjadi “%(new)s”."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/client_apply.py:0
-msgid "On your site · %(date)s · %(name)s"
-msgstr "Sudah diterapkan di situs Anda · %(date)s · %(name)s"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/client_apply.py:0
-msgid "Only the main contact can apply answers."
-msgstr "Hanya kontak utama yang dapat menerapkan jawaban."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/client_apply.py:0
-msgid "Choose an answer on your plan."
-msgstr "Pilih jawaban dalam rencana Anda."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/client_apply.py:0
-msgid "Your site is live. Ask the Payobook team for help."
-msgstr "Situs Anda sudah aktif. Minta bantuan tim Payobook."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/client_apply.py:0
-msgid "Check and confirm this answer before applying it."
-msgstr "Periksa dan konfirmasi jawaban ini sebelum menerapkannya."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/client_apply.py:0
-msgid "This answer changed. Read it again."
-msgstr "Jawaban ini berubah. Baca kembali."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/client_apply.py:0
 msgid "Read the changes and tick each box shown."
 msgstr "Baca perubahan dan centang setiap kotak yang ditampilkan."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/client_apply.py:0
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "The Payobook team will check this and turn it on."
-msgstr "Tim Payobook akan memeriksa dan mengaktifkannya."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/client_apply.py:0
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/static/src/review.js:0
 msgid "The Payobook team needs to help with this one."
 msgstr "Untuk hal ini Anda perlu bantuan tim Payobook."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "Changed since it was applied."
-msgstr "Berubah sejak diterapkan."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "The Payobook team took this back."
-msgstr "Tim Payobook telah membatalkan perubahan ini."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "You can turn this on yourself."
-msgstr "Anda dapat mengaktifkannya sendiri."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "Apply to my site"
-msgstr "Terapkan di situs saya"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "On your site now"
-msgstr "Saat ini di situs Anda"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "What will change"
-msgstr "Yang akan berubah"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "Apply now"
-msgstr "Terapkan sekarang"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/controllers/answers.py:0
-msgid "Done. This is now on your site."
-msgstr "Selesai. Pengaturan ini sudah diterapkan di situs Anda."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -29564,24 +29459,6 @@ msgstr "Kode pilihan umum"
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "The previous administrator"
-msgstr "Administrator sebelumnya"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Client applying is paused: %(name)s can no longer change settings. Choose the setting again to take over."
-msgstr "Penerapan oleh klien dijeda karena %(name)s tidak lagi dapat mengubah pengaturan. Pilih kembali pengaturan untuk mengambil alih."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Switched on by %(name)s on %(date)s. The client can turn on what %(name)s can turn on. Main contact: %(contact)s, %(email)s."
-msgstr "Diaktifkan oleh %(name)s pada %(date)s. Klien dapat mengaktifkan pengaturan yang boleh diaktifkan oleh %(name)s. Kontak utama: %(contact)s, %(email)s."
-
-#. module: pb_client_setup
-#. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Applied by the client: %(name)s, %(date)s. Permission given by %(admin)s."
 msgstr "Diterapkan oleh klien: %(name)s, %(date)s. Izin diberikan oleh %(admin)s."
@@ -29604,88 +29481,14 @@ msgstr "Pemberi izin"
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Client applying was switched off because the main contact changed. Choose it again."
-msgstr "Hak klien untuk menerapkan pengaturan dinonaktifkan karena kontak utama berubah. Pilih lagi."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Client applying was switched off because who answers changed. Choose it again."
-msgstr "Hak klien untuk menerapkan pengaturan dinonaktifkan karena pihak yang menjawab berubah. Pilih lagi."
-
-#. module: pb_client_setup
-#. odoo-python
 #: code:addons/pb_client_setup/models/client_apply.py:0
 msgid "This changed while you were reading. Read it again."
 msgstr "Ada perubahan saat Anda membaca. Baca lagi."
 
 #. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/controllers/answers.py:0
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "This is already set on your site."
-msgstr "Pengaturan ini sudah berlaku di situs Anda."
-
-#. module: pb_client_setup
-#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_contact_id
-msgid "Apply Contact"
-msgstr "Kontak yang boleh menerapkan pengaturan"
-
-#. module: pb_client_setup
 #: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_reset_reason
 msgid "Apply Reset Reason"
 msgstr "Alasan hak menerapkan pengaturan dinonaktifkan"
-
-#. module: pb_client_setup
-#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_requirement__client_undo
-msgid "Client Undo"
-msgstr "Perubahan klien telah dibatalkan"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/access.py:0
-msgid "Only an administrator can change a client set-up sign-in or send another invitation."
-msgstr "Hanya administrator yang dapat mengubah data masuk untuk penyiapan klien atau mengirim ulang undangan."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Client applying was switched off because the main contact's sign-in was changed by %(name)s. Choose it again."
-msgstr "Hak klien untuk menerapkan pengaturan dinonaktifkan karena %(name)s mengubah data masuk kontak utama. Pilih lagi."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Client applying is paused because the main contact's sign-in changed. Check the email and choose again."
-msgstr "Hak klien untuk menerapkan pengaturan dijeda karena data masuk kontak utama berubah. Periksa email lalu pilih lagi."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Check the main contact’s email and invite them before switching this on."
-msgstr "Periksa email kontak utama dan kirim undangan sebelum mengaktifkan pilihan ini."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Main contact: %(name)s, %(email)s"
-msgstr "Kontak utama: %(name)s, %(email)s"
-
-#. module: pb_client_setup
-#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_account_id
-msgid "Apply Account"
-msgstr "Akun yang berhak menerapkan pengaturan"
-
-#. module: pb_client_setup
-#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_identity
-msgid "Apply Identity"
-msgstr "Data masuk yang diberi izin"
-
-#. module: pb_client_setup
-#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_reset_name
-msgid "Apply Reset Name"
-msgstr "Nama orang yang mengubah data masuk"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -29695,100 +29498,19 @@ msgstr "Salah satu departemen dalam jawaban ini telah dihapus. Periksa jawaban i
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/access.py:0
 #: code:addons/pb_client_setup/models/plan.py:0
-msgid "Only a Payobook administrator can change the sign-in details of a set-up contact."
-msgstr "Hanya administrator Payobook yang dapat mengubah detail masuk kontak penyiapan."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/access.py:0
-msgid "Only a Payobook administrator can send a sign-in link to a set-up contact."
-msgstr "Hanya administrator Payobook yang dapat mengirim tautan masuk kepada kontak penyiapan."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Ask %(name)s to sign in once first. Then switch this on."
-msgstr "Minta %(name)s untuk masuk sekali terlebih dahulu. Lalu aktifkan pengaturan ini."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "The contact's password changed after this was switched on."
-msgstr "Kata sandi kontak berubah setelah pengaturan ini diaktifkan."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Your password changed. For your safety, the Payobook team must switch this on again."
-msgstr "Kata sandi Anda berubah. Demi keamanan Anda, tim Payobook harus mengaktifkan kembali pengaturan ini."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "The main contact changed. Check and choose again."
-msgstr "Kontak utama berubah. Periksa dan pilih lagi."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Client applying was switched off because the site went live."
-msgstr "Izin klien untuk menerapkan jawaban dinonaktifkan karena situs sudah mulai digunakan."
-
-
-#. module: pb_client_setup
-#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_password_mark
-msgid "Apply Password Mark"
-msgstr "Penanda kata sandi saat izin diberikan"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "This sign-in check cannot be exported."
-msgstr "Pemeriksaan masuk ini tidak dapat diekspor."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-#: code:addons/pb_client_setup/models/client_apply.py:0
-#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "This is not available on this site yet."
 msgstr "Fitur ini belum tersedia di situs ini."
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Waiting for %(name)s to confirm (link sent %(sent)s, valid until %(until)s)"
-msgstr "Menunggu konfirmasi %(name)s (tautan dikirim %(sent)s, berlaku hingga %(until)s)"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "On since %(date)s, confirmed by %(name)s"
-msgstr "Aktif sejak %(date)s, dikonfirmasi oleh %(name)s"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Confirm your permission to change settings"
-msgstr "Konfirmasikan izin Anda untuk mengubah pengaturan"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Choose a new password within 72 hours to start changing settings for %(company)s."
-msgstr "Pilih kata sandi baru dalam 72 jam untuk mulai mengubah pengaturan %(company)s."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
+#: code:addons/pb_client_setup/models/client_apply.py:0
 msgid "One more incorrect password will turn off your permission."
 msgstr "Jika kata sandi salah sekali lagi, izin Anda akan dinonaktifkan."
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
+#: code:addons/pb_client_setup/models/client_apply.py:0
 msgid "Check your password and try again."
 msgstr "Periksa kata sandi Anda dan coba lagi."
 
@@ -29797,104 +29519,6 @@ msgstr "Periksa kata sandi Anda dan coba lagi."
 #: code:addons/pb_client_setup/models/plan.py:0
 msgid "Five incorrect passwords. Ask the Payobook team to switch this on again."
 msgstr "Kata sandi salah lima kali. Minta tim Payobook mengaktifkan izin ini kembali."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "This link was cancelled after five attempts. Send a new link."
-msgstr "Tautan ini dibatalkan setelah lima kali percobaan. Kirim tautan baru."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Confirmed by %(name)s with permission from %(admin)s."
-msgstr "Dikonfirmasi oleh %(name)s dengan izin dari %(admin)s."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Anyone who can sign in as %(name)s will be able to change these settings. Switch it on only for a contact you trust, after checking this is their address: %(email)s."
-msgstr "Siapa pun yang dapat masuk sebagai %(name)s akan dapat mengubah pengaturan ini. Aktifkan hanya untuk orang yang Anda percayai setelah memastikan ini alamatnya: %(email)s."
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.xml:0
-msgid "Copy link"
-msgstr "Salin tautan"
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.xml:0
-msgid "Send a new link"
-msgstr "Kirim tautan baru"
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.js:0
-msgid "Allow copying in your browser and try again."
-msgstr "Izinkan penyalinan di peramban Anda dan coba lagi."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "Type your password to apply"
-msgstr "Ketik kata sandi Anda untuk menerapkan"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "Change my password"
-msgstr "Ubah kata sandi saya"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "Set your password"
-msgstr "Atur kata sandi Anda"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "This link is no longer valid. Ask for a new link."
-msgstr "Tautan ini sudah tidak berlaku. Minta tautan baru."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "You can turn answers into settings for this site. Some changes still need the Payobook team."
-msgstr "Anda dapat menerapkan jawaban sebagai pengaturan situs ini. Beberapa perubahan masih memerlukan bantuan tim Payobook."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "Choose a different password with at least 8 characters. Do not use your name or sign-in."
-msgstr "Pilih kata sandi lain dengan minimal 8 karakter. Jangan gunakan nama atau nama pengguna Anda."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "Check your passwords and try again. Make sure both new passwords match."
-msgstr "Periksa kata sandi Anda dan coba lagi. Pastikan kedua kata sandi baru sama."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "Current password"
-msgstr "Kata sandi saat ini"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "New password"
-msgstr "Kata sandi baru"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "Type the new password again"
-msgstr "Ketik ulang kata sandi baru"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "Save password"
-msgstr "Simpan kata sandi"
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.xml:0
-msgid "Confirmation link"
-msgstr "Tautan konfirmasi"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -34122,3 +33746,210 @@ msgstr "Tim Payobook Anda sedang membaca file gaji Anda."
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.client_pay
 msgid "1 question for you"
 msgstr "1 pertanyaan untuk Anda"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__apply_mode__team
+msgid "Our team checks all"
+msgstr "Tim kami memeriksa semuanya"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__apply_mode__everyday
+msgid "Client's administrator, everyday questions"
+msgstr "Administrator klien, pertanyaan sehari-hari"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__apply_mode__all
+msgid "Client's administrator, all questions"
+msgstr "Administrator klien, semua pertanyaan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "No one qualifies yet. Choose an active Client Set-up Manager in this company who has signed in at least once and is not a full administrator."
+msgstr "Belum ada yang memenuhi syarat. Pilih pengelola penyiapan klien yang aktif di perusahaan ini, sudah pernah masuk, dan tidak memiliki hak administrator penuh."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Client’s administrator"
+msgstr "Administrator klien"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Save choice"
+msgstr "Simpan pilihan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Stop this"
+msgstr "Hentikan izin ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The account was archived."
+msgstr "Akun telah diarsipkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The company changed."
+msgstr "Perusahaan berubah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This person no longer qualifies as a Client Set-up Manager."
+msgstr "Orang ini tidak lagi memenuhi syarat sebagai pengelola penyiapan klien."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This person became a full administrator."
+msgstr "Orang ini sekarang memiliki hak administrator penuh."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The site went live."
+msgstr "Situs sudah mulai digunakan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Our team now fills in the answers."
+msgstr "Tim kami sekarang mengisi jawaban."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The chosen administrator gave up permission."
+msgstr "Administrator yang dipilih melepaskan izin ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The Payobook team stopped this permission."
+msgstr "Tim Payobook mencabut izin ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This option was switched off for the site."
+msgstr "Pilihan ini dinonaktifkan untuk situs ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Choose a Client Set-up Manager who has signed in to this company."
+msgstr "Pilih pengelola penyiapan klien yang pernah masuk ke perusahaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Permission ended on %(date)s. %(reason)s"
+msgstr "Izin berakhir pada %(date)s. %(reason)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "%(person)s was chosen by %(owner)s on %(date)s."
+msgstr "%(owner)s memilih %(person)s pada %(date)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "%(person)s has had permission since %(date)s."
+msgstr "%(person)s memiliki izin sejak %(date)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Only the chosen administrator can give up permission."
+msgstr "Hanya administrator yang dipilih yang dapat melepaskan izin ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Your administrator will check this"
+msgstr "Administrator Anda akan memeriksa jawaban ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "The Payobook team will check this"
+msgstr "Tim Payobook akan memeriksa jawaban ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Enter your password to continue."
+msgstr "Masukkan kata sandi Anda untuk melanjutkan."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "There are no answers to check yet."
+msgstr "Belum ada jawaban untuk diperiksa."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Waiting for an answer"
+msgstr "Menunggu jawaban"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "The Payobook team will do this one"
+msgstr "Tim Payobook akan menangani pertanyaan ini"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Check answer"
+msgstr "Periksa jawaban"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Your password"
+msgstr "Kata sandi Anda"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Use this on our site"
+msgstr "Terapkan di situs kami"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Send back"
+msgstr "Kirim kembali"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "%s of %s questions are in use"
+msgstr "%s dari %s pertanyaan sudah diterapkan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "Reload to check whether this was saved."
+msgstr "Muat ulang untuk memeriksa apakah perubahan sudah disimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This sign-in check cannot be exported."
+msgstr "Pemeriksaan masuk ini tidak dapat diekspor."
