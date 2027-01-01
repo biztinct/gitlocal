@@ -232,8 +232,12 @@ _PAY = re.compile(r'\b(?:salary|wages?|earns?|earnings?|allowance|pay|gaji|upah|
 _BIRTH = re.compile(r'\b(?:birth(?:day)?|born|dob|sinh|lahir|kelahiran)\b', re.I)
 _LEAVE_EVENT = re.compile(r'\b(?:leave|days? off|birth of|nghỉ|sinh (?:con|nhật|thường|mổ|đôi)|'
                           r'cuti|izin|libur|melahirkan|anak)\b', re.I)
-_PERSONAL_DATE = re.compile(r'\b(?:born|dob|date of birth|birth date|ngày sinh|năm sinh|'
-                            r'(?:tanggal|tahun|tgl\.?) lahir|age|umur|usia|tuổi)\b|\bbirthday\s*:', re.I)
+_PERSONAL_DATE = re.compile(r'\b(?:born|dob|date of birth|birth date|ngày sinh(?! con\b)|năm sinh|'
+                            r'(?:tanggal|tahun|tgl\.?) lahir(?! anak\b))\b|\bbirthday\s*:', re.I)
+_AGE = re.compile(r'\b(?:age|umur|usia|tuổi)\b', re.I)
+_AGE_LIMIT = re.compile(r'\b(?:(?:under|over|below|above)(?: (?:the )?age of)?|at least|younger than|older than|'
+                        r'retirement age|minimum age|maximum age|dưới|trên|từ|tuổi nghỉ hưu|'
+                        r'di bawah|di atas|usia pensiun|umur pensiun)(?: is| of| là)?[ :=]*$', re.I)
 _BIRTH_LABEL = re.compile(r'(?:date of birth|birth(?: date|day)?|born|dob|ngày sinh|năm sinh|'
                           r'(?:tanggal|tahun|tgl\.?) lahir|kelahiran)', re.I)
 _ACCOUNT = re.compile(r'\b(?:account|acct|bank|dbs|rekening|tài khoản|phone|mobile|tel|nik|cccd|passport|id)\b', re.I)
@@ -244,6 +248,16 @@ _UNIT = r'(?:days?|hours?|hrs?|minutes?|mins?|weeks?|months?|years?|ngày|giờ|
 _MONTH = (r'(?:january|february|march|april|may|june|july|august|september|october|november|december|'
           r'januari|februari|maret|mei|juni|juli|agustus|oktober|desember)')
 _DAY = r'(?:0?[1-9]|[12]\d|3[01])'
+_WRITTEN_MONTH = rf'(?:{_MONTH}|(?:jan|feb|mar|apr|jun|jul|aug|agu|agt|sept?|oct|okt|nov|dec|des)\.?)'
+_ORDINAL = rf'{_DAY}(?:st|nd|rd|th)?'
+_SEP = r'(?:[ \u00a0]*[./–‑,-][ \u00a0]*|[ \u00a0]+)'
+_NAMED_DATE = (rf'(?:{_ORDINAL}{_SEP}(?:of +)?{_WRITTEN_MONTH}|{_WRITTEN_MONTH}{_SEP}{_ORDINAL}|'
+               rf'{_DAY} +(?:tháng|thg) +{_DAY}(?: +năm)?)')
+_DAY_MONTH = rf'(?:{_DAY}{_SEP}{_DAY}|{_NAMED_DATE})'
+_FULL_DATE = re.compile(
+    rf'(?<!\d)(?=(?P<value>(?P<first>\d{{4}}){_SEP}{_DAY_MONTH}|{_DAY_MONTH}{_SEP}(?P<last>\d{{4}})|'
+    rf'(?:{_NAMED_DATE}{_SEP}|{_DAY}(?P<sep>[./-]){_DAY}(?P=sep))\d{{2}})(?!\d))', re.I)
+_DATE_CELL = re.compile(rf'\d{{4}}|\d[ ./–‑-]+\d|\b{_WRITTEN_MONTH}\b|\d+ +tháng +\d', re.I)
 _DATE = re.compile(r'(\d{1,4})([./-])(\d{1,2})\2(\d{1,4})')
 _RULE = re.compile(rf'(?:{_YEAR}(?:\s*[-–]\s*{_YEAR})?|{_TIME}(?:\s*[-–]\s*{_TIME})?|'
                    rf'\d{{1,3}}(?:\.\d{{1,2}}){{2,4}}|\d+(?:[.,]\d+)?(?:%|x)|x\d+(?:[.,]\d+)?|'
@@ -275,8 +289,16 @@ def _rule(raw, before, after):
         except ValueError:
             return False
     context = re.split(r'[;\n!?]|\.\s+(?=[A-Z])', before)[-1]
-    if _PERSONAL_DATE.search(context) or re.match(r'\s*(?:years? old|tuổi)\b', after, re.I):
+    if _PERSONAL_DATE.search(context):
         return False
+    if not _AGE_LIMIT.search(context):
+        if re.match(r'\s*(?:years? old|tuổi)\b', after, re.I):
+            return False
+        if age := _AGE.search(context):
+            # A later duration can be part of the rule, even on the same line.
+            earlier = re.search(r'\d', context[age.end():]) or re.search(r'\d +(?:tuổi|years? of age)\b', context, re.I)
+            if not earlier or not re.match(rf'\s*{_UNIT}\b', after, re.I):
+                return False
     if _BIRTH.search(context):
         duration = re.match(rf'\s*{_UNIT}\b', after, re.I) and re.search(
             r'\b(?:after birth|sau sinh|setelah kelahiran)\b', context, re.I)
@@ -323,12 +345,14 @@ _NAME_RIGHT = re.compile(r'[ \u00a0-]+(\[(?:person|name)-\d+\]|[^\W\d_]+)')
 
 def _columns(text, sheet):
     short, labels, private = set(), set(), []
-    offset, birth = 0, set()
+    offset, birth, events = 0, set(), set()
     for line in text.splitlines(keepends=True):
         row = line.rstrip('\r\n')
         if not row.strip():
             birth.clear()
-        elif sheet or _COLUMN.search(row.strip()) or birth or _BIRTH_LABEL.fullmatch(row.strip()):
+            events.clear()
+        elif (sheet or _COLUMN.search(row.strip()) or birth or events
+              or _BIRTH.search(row) and len(row.split()) <= 5 and not re.search(r'\d', row)):
             header = offset == 0 and re.search(r'\b(?:probation|department|grade|days|hours)\b', row, re.I)
             start = 0
             for index, sep in enumerate([*_CELL_BREAK.finditer(row), None]):
@@ -337,12 +361,14 @@ def _columns(text, sheet):
                 a = offset + start + len(cell) - len(cell.lstrip())
                 cell = cell.strip()
                 if cell:
-                    if index in birth:
+                    if index in birth or index in events and _DATE_CELL.search(cell):
                         private.append((a, a + len(cell), 'number'))
                     elif (_BIRTH.search(cell) and not _LEAVE_EVENT.search(cell)
                           and not re.search(r'\d', cell) and len(cell.split()) <= 5
                           and (_BIRTH_LABEL.fullmatch(cell) or cell.casefold() not in _policy_phrases())):
                         birth.add(index)
+                    elif _BIRTH.search(cell) and not re.search(r'\d', cell):
+                        events.add(index)
                     if len(cell.split()) <= 3 and not (header and cell.casefold() == 'job'):
                         short.update(a + w.start() for w in _WORD.finditer(cell))
                     if (offset == 0 and cell.casefold() == 'hari' and not re.search(r'\d', row)
@@ -357,6 +383,8 @@ def _columns(text, sheet):
 
 
 def _near_name(before, after, rules):
+    if re.search(r'\b(?:chị|anh|ông|bà)[ \u00a0-]+$', before, re.I):
+        return True
     for m in (_NAME_LEFT.search(before), _NAME_RIGHT.match(after)):
         if m:
             w = m[1]
@@ -452,15 +480,28 @@ def gate(text, rules, *, sheet=False):
             a, _, prev = spans.pop()
             kind = 'person' if 'person' in (prev, kind) else 'name'
         spans.append((a, b, kind))
+    # Check complete dates independently of table layout and recognised phrases.
+    # Keep a longer mask intact if the date is part of a private identifier.
+    for match in _FULL_DATE.finditer(visible):
+        year = match['first'] or match['last']
+        if not year or int(year) <= rules.today.year - 14:
+            private.append((*match.span('value'), 'number'))
     if private:
-        spans = sorted(spans + private)
+        merged = []
+        for a, b, kind in sorted(spans + private):
+            if merged and a < merged[-1][1]:
+                start, end, _ = merged.pop()
+                a, b, kind = start, max(end, b), 'number'
+            merged.append((a, b, kind))
+        spans = merged
     return [(positions[a], positions[b-1]+1, k) for a, b, k in spans] if positions else spans
 
 
 class Masker:
     """Request-local numbering, shared across sources but never across readers."""
 
-    def __init__(self, names, vocabulary=(), *, explicit=()):
+    def __init__(self, names, vocabulary=(), *, explicit=(), today=None):
+        self.today = today or date.today()
         self.safe, self.vi, self.given = _dictionary()
         self.tokens = {'person': {}, 'name': {}}
         self.parts, self.joined = {}, set()
@@ -613,8 +654,8 @@ def _fixed_phrases():
     return {key: _compile(phrases) for key, phrases in _fixed_groups().items()}
 
 
-def prepare(text, names, vocabulary=()):
-    return Masker(names, vocabulary).prepare(text)
+def prepare(text, names, vocabulary=(), *, today=None):
+    return Masker(names, vocabulary, today=today).prepare(text)
 
 
 def follow_up(masker, text):

@@ -126,7 +126,9 @@ _OTHER_RULE = re.compile(
     r'advance|trước|báo trước|chuyển sang|cộng dồn|sebelum|pemberitahuan|dibawa|dialihkan)\b', re.I)
 _NOT_ALLOWANCE = re.compile(
     r'\b(?:requests?|applications?|approvals?|process(?:ed|ing)?|takes?|go(?:es)? up|increase[ds]?|'
+    r'longer than|more than|over|hơn|trên|quá|lebih dari|melebihi|'
     r'additional|extra|added|adds?|tăng|xét duyệt|thêm|permohonan|bertambah|tambahan)\b', re.I)
+_UNPAID = re.compile(r'\b(?:unpaid|without pay|không (?:hưởng )?lương|tanpa (?:gaji|upah)|tidak dibayar)\b', re.I)
 _MONTHLY = re.compile(r'\b(?:(?:per|each|every|a)\s+month|monthly|(?:mỗi|hàng)\s+tháng|'
                       r'(?:per|setiap)\s+bulan|bulanan)\b|/\s*(?:month|tháng|bulan)\b', re.I)
 _FREQUENCY = re.compile(r'\b(?:daily|weekly|fortnightly|biweekly|monthly|annually|yearly|'
@@ -156,7 +158,7 @@ def _service_rows(quote, aliases, kind):
     # Keep a continued schedule within a single sentence and table row.
     for line in re.split(r'[\n!?]+|\.(?=\s|$)', quote):
         current = set()
-        for clause in re.split(r';|(?<=\D),(?=\s*\d+(?:[.,]\d+)?\s+(?:extra|additional)\b)', line, flags=re.I):
+        for clause in re.split(r';|(?<=\D),(?=\s*\d+(?:[.,]\d+)?\s+(?:extra|additional) days?\b[^,;]*\d)', line, flags=re.I):
             named = {k for k, names in aliases.items() if any(_literal(a, clause) for a in names)}
             if named:
                 current = named
@@ -171,14 +173,17 @@ def _service_rows(quote, aliases, kind):
     return rows
 
 
-def _annual_days(clause, days, label):
-    if _OTHER_RULE.search(clause) or _MONTHLY.search(clause) or _NOT_ALLOWANCE.search(clause):
+def _annual_days(clause, days):
+    if _OTHER_RULE.search(clause) or _NOT_ALLOWANCE.search(clause):
         return False
     if _numbers(clause) == [days]:
-        tail = clause[_QUANTITY.search(clause).end():].strip()
+        number = _QUANTITY.search(clause)
+        head, tail = clause[:number.start()].rstrip(), clause[number.end():].lstrip()
         if re.match(r'[- ]*(?:months?|years?|tháng|năm|bulan|tahun)\b', tail, re.I):
             return False
-        if not tail.strip(' |') or _literal(label, clause) or re.match(r'working days?\b', tail, re.I):
+        if head.endswith(('|', ':')) and (not tail or tail.startswith('|')):
+            return True
+        if re.match(r'working days?\b', tail, re.I):
             return True
     amounts = _quantities(clause)
     if amounts.get('days') != days:
@@ -300,6 +305,9 @@ class Fill:
             matches = [c for c in clauses if (not _NEGATIVE.search(c) or hasattr(self, 'options')) and
                        {k for k, aliases in self.aliases.items() if any(_literal(a, c) for a in aliases)} == {kind}]
             cell = raw[self.label]
+            if (self.field in ('steps', 'days_per_year') and _UNPAID.search(quote)
+                    and not any(_UNPAID.search(name) for name in self.aliases[kind])):
+                return {}
             if self.field == 'steps':
                 if not isinstance(cell, list) or not cell or not all(
                         isinstance(row, dict) and row.keys() == self.keys.keys()
@@ -320,7 +328,7 @@ class Fill:
             elif type(cell) not in (int, float):
                 return {}
             elif self.field == 'days_per_year':
-                if not any(_annual_days(c, cell, self.label) for c in matches):
+                if _MONTHLY.search(quote) or not any(_annual_days(c, cell) for c in matches):
                     return {}
             elif not any(_numbers(c) == [cell] for c in matches):
                 return {}

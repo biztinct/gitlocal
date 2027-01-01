@@ -1,5 +1,6 @@
 """Run directly with Python, or as part of the module suite. No provider or database."""
 import ast
+from datetime import date
 from importlib.util import module_from_spec, spec_from_file_location
 from io import BytesIO
 import json
@@ -175,7 +176,7 @@ class TestPayaiReader(unittest.TestCase):
         self.assertIsNone(reader.follow_up(masker, '1234567 ' + 'b' * 13))
 
     def test_small_numbers_dates_and_percentages_are_rules(self):
-        masker = reader.Masker([])
+        masker = reader.Masker([], today=date(2027, 2, 1))
         for line in ['We allow 14 days after 3 months, at 25% from 1 January 2027.',
                      'Dates from 2027-01-01, 31.12.2026, 01/02/2027, 15-03-2027.',
                      'Counts of 123 or 125 people aged 18 or over work 7.5 hours.']:
@@ -397,7 +398,7 @@ class TestPayaiReader(unittest.TestCase):
 
 class TestReadingGate(unittest.TestCase):
     def setUp(self):
-        self.mask = reader.Masker([])
+        self.mask = reader.Masker([], today=date(2027, 2, 1))
 
     def test_private_examples(self):
         names = 'Suharto Kumar Wulandari Devi Siti Aminah Rajesh Tuấn Nguyen Hương Budi Price'.split()
@@ -587,6 +588,11 @@ class TestReadingGate(unittest.TestCase):
                 for text in (name + ' ' + location, location + ' ' + name):
                     with self.subTest(text=text):
                         self.assertNotIn(location, self.mask.clean(text))
+        for title in ('Ông', 'Chị', 'Anh', 'Bà'):
+            text = title + ' Hải Dương duyệt đơn'
+            self.assertNotIn('Hải Dương', self.mask.clean(text))
+        for name in ('Lành', 'Bạch', 'Nghiêm', 'Lập', 'Cầm', 'Quản', 'Mạch', 'Nông'):
+            self.assertNotIn(name, self.mask.clean(name + ' xin nghỉ'))
 
     def test_names_on_file_come_first(self):
         mask = reader.Masker(['Hà Giang', 'Trần Nguyệt', 'Daily Review', 'Công Ty', 'Nam Nam'])
@@ -642,6 +648,75 @@ class TestReadingGate(unittest.TestCase):
                 self.assertNotRegex(reader._MASK.sub('', safe), r'\d')
                 self.assertIn('[number]', safe)
                 self.assertEqual(reader._quote_source(dict(safe=safe, mapping=mapping, text=text), safe), text)
+
+    def test_age_limits_and_working_time(self):
+        for line, numbers in [('Trẻ dưới 6 tuổi được nghỉ 13 ngày', ['6', '13']),
+                              ('Trẻ dưới 6 tuổi được nghỉ 3 tuần', ['6', '3']),
+                              ('Workers under 17 years of age work 6 hours.', ['17', '6']),
+                              ('Under the age of 16, allow 35 minutes.', ['16', '35']),
+                              ('The retirement age is 62.', ['62']),
+                              ('Usia pensiun 57 tahun', ['57']),
+                              ('Age: 6 days', []),
+                              ('Age: 36 years, leave is 9 days.', ['9']),
+                              ('Staff aged 28 years old work 7 hours.', ['7'])]:
+            with self.subTest(line=line):
+                self.assertEqual(re.findall(r'\d+', reader._MASK.sub('', self.mask.clean(line))), numbers)
+
+    def test_calendar_cutoff_and_local_proof(self):
+        for value in ('31/12/2013', '12/31/2013', '2013-12-31', '30.11.1996', '1996/9/5',
+                      '4th of June, 1996', 'September 2nd, 1996', '21 Sep. 1996', '1996-Oct-09',
+                      '8 Agustus 1996', '2 tháng 9 năm 1996', '03-Des-96', '06/04/96'):
+            with self.subTest(value=value):
+                text = 'The law took effect on ' + value + '.'
+                safe, mapping = self.mask.prepare(text)
+                self.assertIn(' [number].', safe)
+                self.assertNotRegex(reader._MASK.sub('', safe), r'\d')
+                self.assertEqual(reader._quote_source(dict(text=text, safe=safe, mapping=mapping), safe), text)
+        for value in ('01/01/2014', '2014-01-01', '1 January 2014', 'January 1, 2014', '8.30 - 17.30'):
+            self.assertEqual(self.mask.clean(value), value)
+        self.assertEqual(reader.prepare('01/01/2014', [], today=date(2028, 1, 1))[0], '[number]')
+        self.assertEqual(self.mask.clean('2009'), '2009')
+
+    def test_leave_columns_with_mixed_values(self):
+        for label in ('Sinh nhật', 'Birthday leave', 'Ngày sinh con', 'Tanggal lahir anak'):
+            for sep in (' | ', '\t', '   '):
+                table = '\n'.join('Staff' + sep + value + sep + 'Work' for value in
+                                  (label, '2025', 'April 8', '09/04', '2019-04-09', '6', '11 days'))
+                with self.subTest(label=label, sep=sep):
+                    safe, mapping = self.mask.prepare(table)
+                    self.assertEqual([line.split(sep)[1] for line in safe.splitlines()[1:]],
+                                     ['[number]'] * 4 + ['6', '11 days'])
+                    self.assertEqual(reader._quote_source(dict(text=table, safe=safe, mapping=mapping), safe), table)
+            self.assertTrue(self.mask.clean(label + '\n2025\n3').endswith('\n[number]\n3'))
+
+    def test_dates_in_office_documents(self):
+        rows = [('Department', 'Birthday leave', 'Hours'), ('Sales', '2023-06-29', '7'),
+                ('Training', '26 July 1994', '8'), ('Finance', '3', '9')]
+        book = Workbook()
+        for row in rows:
+            book.active.append(row)
+        book.active['B2'] = date(2023, 6, 29)
+        excel = BytesIO()
+        book.save(excel)
+        word = BytesIO()
+        with ZipFile(word, 'w') as archive:
+            body = ''.join('<w:tr>' + ''.join('<w:tc><w:t>' + cell + '</w:t></w:tc>' for cell in row)
+                           + '</w:tr>' for row in rows)
+            archive.writestr('word/document.xml', '<w:tbl xmlns:w="urn:sample">' + body + '</w:tbl>')
+        page = SimpleNamespace(extract_text=lambda: 'Sales\n2011-06-29\n7\nTraining\n26 July 1994\n8\nFinance\n3\n9')
+        pdf = SimpleNamespace(PdfReader=lambda _: SimpleNamespace(pages=[page]))
+        for ext, data in [('xlsx', excel.getvalue()), ('docx', word.getvalue()), ('pdf', b'')]:
+            with self.subTest(ext=ext), patch.dict(sys.modules, {'PyPDF2': pdf}):
+                file = SimpleNamespace(name='Benefits.' + ext, file_size=len(data), raw=data)
+                places = []
+                text = reader.file_text(file, places)
+                self.assertIn('2011' if ext == 'pdf' else '2023', text)
+                self.assertIn('1994', text)
+                doc, skipped = reader.screen_document(self.mask, text, places, file.name)
+                self.assertFalse(skipped)
+                self.assertEqual(doc['safe'].count('[number]'), 2)
+                self.assertEqual(re.findall(r'\d+', doc['safe']), ['7', '8', '3', '9'])
+                self.assertEqual(reader._quote_source(doc, doc['safe']), text)
 
     def test_table_labels_and_sentence_openings(self):
         for text in ['Job level | First name | First approver', 'New staff | Bank holiday | Max days',
@@ -842,6 +917,30 @@ class TestFillProof(unittest.TestCase):
             with self.subTest(quote=quote):
                 self.assertFalse(check(quote, 9))
 
+    def test_annual_totals_in_tables(self):
+        shape = self.shape('leave_allowance', field='days_per_year', label='Days',
+                           kinds={'Annual leave': 11}, aliases={11: {'Annual leave', 'Nghỉ phép năm', 'Cuti tahunan'}},
+                           public={'kind': {}, 'Days': {}})
+        raw = dict(kind='Annual leave', Days=16)
+        for heading, row in [('Category | Days | Notes', 'Annual leave | 16 | Paid'),
+                             ('Loại | Ngày | Ghi chú', 'Nghỉ phép năm | 16 | Có lương'),
+                             ('Jenis | Hari | Catatan', 'Cuti tahunan | 16 | Dibayar')]:
+            with self.subTest(row=row):
+                quote = heading + '\n' + row
+                self.assertEqual(shape.decode(raw, quote), dict(kinds=[dict(id=11, days_per_year=16)]))
+                self.assertFalse(shape.decode(dict(raw, Days=6), quote))
+        for quote in ['Annual leave: refer to paragraph 16', 'Annual leave | 16 forms | Paid',
+                      'Annual leave | see rule 16 | Paid', 'Annual leave 16',
+                      'Type | Days per month | Notes\nAnnual leave | 16 | Paid',
+                      'Loại | Ngày mỗi tháng\nNghỉ phép năm | 16',
+                      'Jenis | Hari per bulan\nCuti tahunan | 16',
+                      'Annual leave longer than 16 days must be confirmed.',
+                      'Annual leave of more than 16 days must be confirmed.',
+                      'Annual leave over 16 days needs a letter.',
+                      'Annual leave and unpaid leave | 16 | Staff']:
+            with self.subTest(quote=quote):
+                self.assertFalse(shape.decode(raw, quote))
+
     def test_leave_options_match_the_request(self):
         kinds = {'Annual leave': 4, 'Arborlake break': 6}
         public = {'kind': {'options': list(kinds)}, 'Days': {'type': 'number'}}
@@ -885,6 +984,17 @@ class TestFillProof(unittest.TestCase):
             self.assertFalse(shape.decode(raw, bad))
         half = dict(kind='Leave', Service=[dict(Years=4, Days=1.5)])
         self.assertTrue(shape.decode(half, 'Annual leave adds 1,5 extra days after 4 years.'))
+
+    def test_service_years_before_days(self):
+        shape = self.shape('leave_service_steps', field='steps', label='Service', kinds={'Annual leave': 17},
+                           aliases={17: {'Annual leave'}}, keys=dict(Years='years', Days='days'),
+                           public=dict(kind={}, Service=[]))
+        raw = dict(kind='Annual leave', Service=[dict(Years=6, Days=3)])
+        self.assertTrue(shape.decode(raw, 'Annual leave after 6 years, 3 extra days.'))
+        for quote in ['Annual leave after 6 years, 3 extra days without pay.',
+                      'Annual leave gives 3 extra days of unpaid leave after 6 years.',
+                      'Annual leave after 3 years, 6 extra days.']:
+            self.assertFalse(shape.decode(raw, quote))
 
     def test_stopped_or_split_choice(self):
         shape = self.shape(options={'Weekly': 'week'}, public={'choice': {}})

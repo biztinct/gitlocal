@@ -133,6 +133,7 @@ bách
 bình
 bích
 bùi
+bạch
 bảo
 bắc
 bằng
@@ -213,6 +214,7 @@ cúc
 cương
 cường
 cảnh
+cầm
 cẩm
 daisy
 dana
@@ -565,6 +567,7 @@ luu
 luân
 luật
 ly
+lành
 lâm
 lê
 lý
@@ -572,6 +575,7 @@ lĩnh
 lưu
 lương
 lại
+lập
 lễ
 lộc
 lợi
@@ -640,6 +644,7 @@ murni
 musa
 my
 mạc
+mạch
 mạnh
 mẫn
 mến
@@ -662,6 +667,7 @@ ng
 nga
 ngan
 nghi
+nghiêm
 nghĩa
 ngo
 ngoc
@@ -704,6 +710,7 @@ note
 nuch
 nur
 nurul
+nông
 oak
 oil
 om
@@ -787,6 +794,7 @@ quyết
 quyền
 quân
 quý
+quản
 quảng
 quế
 quốc

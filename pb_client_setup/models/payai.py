@@ -213,10 +213,10 @@ class Plan(models.Model):
                 for lang in languages:
                     company_terms.extend(rows.with_context(lang=lang).mapped(field))
         identities = self._payai_names()
-        masker = Masker([*identities, *extra], company_terms, explicit=extra)
+        masker = Masker([*identities, *extra], company_terms, explicit=extra, today=self._payai_day())
         masker.add_phrases(vocabulary, company=False)
         masker.identities = identities
-        masker.signature = value_key([identities, sorted(set(filter(None, extra))),
+        masker.signature = value_key([masker.today.year, identities, sorted(set(filter(None, extra))),
                                       sorted((k, v.pattern) for k, v in masker.phrases.items())])
         return masker
 
