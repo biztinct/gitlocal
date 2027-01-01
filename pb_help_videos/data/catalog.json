@@ -5777,7 +5777,7 @@
     "langs": {
       "en": {
         "title": "Give someone a role",
-        "seconds": 77,
+        "seconds": 72,
         "phrases": [
           "give someone access",
           "assign a role to a colleague",
@@ -5796,7 +5796,7 @@
       },
       "vi": {
         "title": "Cấp vai trò cho người khác",
-        "seconds": 117,
+        "seconds": 72,
         "phrases": [
           "cấp quyền cho nhân viên",
           "gán vai trò cho đồng nghiệp",
@@ -5815,7 +5815,7 @@
       },
       "id": {
         "title": "Beri seseorang peran",
-        "seconds": 77,
+        "seconds": 72,
         "phrases": [
           "beri akses kepada karyawan",
           "tetapkan peran untuk rekan kerja",
@@ -5848,7 +5848,7 @@
     "langs": {
       "en": {
         "title": "Hand over access while you are away",
-        "seconds": 88,
+        "seconds": 81,
         "phrases": [
           "hand over my access",
           "delegate my role",
@@ -5867,7 +5867,7 @@
       },
       "vi": {
         "title": "Bàn giao quyền khi vắng mặt",
-        "seconds": 81,
+        "seconds": 80,
         "phrases": [
           "bàn giao quyền của tôi",
           "ủy quyền khi đi vắng",
@@ -5886,7 +5886,7 @@
       },
       "id": {
         "title": "Serahkan akses saat Anda pergi",
-        "seconds": 88,
+        "seconds": 81,
         "phrases": [
           "alihkan akses saya",
           "delegasikan peran saya",
@@ -5919,7 +5919,7 @@
     "langs": {
       "en": {
         "title": "Change someone’s sign-in email",
-        "seconds": 85,
+        "seconds": 83,
         "phrases": [
           "change a sign-in",
           "change a colleague’s sign-in email",
@@ -5938,7 +5938,7 @@
       },
       "vi": {
         "title": "Đổi email đăng nhập của nhân viên",
-        "seconds": 84,
+        "seconds": 82,
         "phrases": [
           "đổi tên đăng nhập cho nhân viên",
           "đổi email đăng nhập cho đồng nghiệp",
@@ -5957,7 +5957,7 @@
       },
       "id": {
         "title": "Ubah email masuk karyawan",
-        "seconds": 85,
+        "seconds": 83,
         "phrases": [
           "ubah email masuk rekan kerja",
           "ganti alamat masuk karyawan",
@@ -6012,7 +6012,7 @@
       },
       "vi": {
         "title": "Đổi người duyệt đợt lương",
-        "seconds": 75,
+        "seconds": 72,
         "phrases": [
           "đổi người duyệt yêu cầu",
           "đổi luồng duyệt bảng lương",
@@ -6063,7 +6063,7 @@
     "langs": {
       "en": {
         "title": "Update your company name, address and logo",
-        "seconds": 75,
+        "seconds": 69,
         "phrases": [
           "change the company logo",
           "edit company details",
@@ -6082,7 +6082,7 @@
       },
       "vi": {
         "title": "Đổi tên, địa chỉ và logo công ty",
-        "seconds": 71,
+        "seconds": 69,
         "phrases": [
           "đổi logo công ty",
           "sửa thông tin công ty",
@@ -6101,7 +6101,7 @@
       },
       "id": {
         "title": "Perbarui nama, alamat dan logo perusahaan",
-        "seconds": 75,
+        "seconds": 69,
         "phrases": [
           "ubah logo perusahaan",
           "edit data perusahaan",
@@ -6132,7 +6132,7 @@
     "langs": {
       "en": {
         "title": "Set up a shift for a working week",
-        "seconds": 69,
+        "seconds": 67,
         "phrases": [
           "add a shift template",
           "set up a shift",
@@ -6151,7 +6151,7 @@
       },
       "vi": {
         "title": "Tạo ca cho tuần làm việc",
-        "seconds": 70,
+        "seconds": 67,
         "phrases": [
           "thêm mẫu ca",
           "thiết lập ca làm việc",
@@ -6170,7 +6170,7 @@
       },
       "id": {
         "title": "Buat sif untuk minggu kerja",
-        "seconds": 69,
+        "seconds": 67,
         "phrases": [
           "tambah templat sif",
           "atur sif baru",
@@ -6204,7 +6204,7 @@
     "langs": {
       "en": {
         "title": "Copy a pay scheme as a draft",
-        "seconds": 79,
+        "seconds": 75,
         "phrases": [
           "copy a pay scheme",
           "set up a pay scheme",
@@ -6223,7 +6223,7 @@
       },
       "vi": {
         "title": "Sao chép chế độ lương thành bản nháp",
-        "seconds": 82,
+        "seconds": 75,
         "phrases": [
           "sao chép chế độ lương",
           "thiết lập chế độ lương",
@@ -6242,7 +6242,7 @@
       },
       "id": {
         "title": "Salin skema gaji sebagai draf",
-        "seconds": 79,
+        "seconds": 75,
         "phrases": [
           "salin skema gaji",
           "buat skema gaji",
@@ -6276,7 +6276,7 @@
     "langs": {
       "en": {
         "title": "Set an insurance rate from a new date",
-        "seconds": 70,
+        "seconds": 66,
         "phrases": [
           "update an insurance rate",
           "change social insurance rates",
@@ -6295,7 +6295,7 @@
       },
       "vi": {
         "title": "Đặt mức đóng bảo hiểm từ ngày mới",
-        "seconds": 69,
+        "seconds": 66,
         "phrases": [
           "cập nhật mức đóng bảo hiểm",
           "đổi tỷ lệ bảo hiểm xã hội",
@@ -6314,7 +6314,7 @@
       },
       "id": {
         "title": "Atur tarif asuransi mulai tanggal baru",
-        "seconds": 70,
+        "seconds": 66,
         "phrases": [
           "ubah tarif asuransi",
           "perbarui iuran asuransi sosial",
@@ -6347,7 +6347,7 @@
     "langs": {
       "en": {
         "title": "Change the wording of a letter",
-        "seconds": 75,
+        "seconds": 69,
         "phrases": [
           "edit a letter template",
           "change a letter’s wording",
@@ -6366,7 +6366,7 @@
       },
       "vi": {
         "title": "Sửa lời văn trong thư",
-        "seconds": 77,
+        "seconds": 70,
         "phrases": [
           "sửa mẫu thư",
           "đổi nội dung thư",
@@ -6385,7 +6385,7 @@
       },
       "id": {
         "title": "Ubah isi surat",
-        "seconds": 75,
+        "seconds": 69,
         "phrases": [
           "edit templat surat",
           "ubah teks surat",
@@ -6417,7 +6417,7 @@
     "langs": {
       "en": {
         "title": "Set up the bank file format",
-        "seconds": 81,
+        "seconds": 77,
         "phrases": [
           "set up the bank file",
           "edit a bank layout",
@@ -6436,7 +6436,7 @@
       },
       "vi": {
         "title": "Thiết lập định dạng tệp ngân hàng",
-        "seconds": 79,
+        "seconds": 77,
         "phrases": [
           "thiết lập tệp ngân hàng",
           "sửa mẫu tệp ngân hàng",
@@ -6455,7 +6455,7 @@
       },
       "id": {
         "title": "Atur format berkas bank",
-        "seconds": 81,
+        "seconds": 77,
         "phrases": [
           "atur berkas bank",
           "ubah tata letak bank",
