@@ -21,7 +21,7 @@ class StartPack(http.Controller):
             if request.httprequest.method == 'POST':
                 raise Forbidden() from None
             return request.redirect('/client-setup/answers', 303)
-        values.update(error=error, lang=request.env.lang, languages=request.env['res.lang'].sudo().search([
+        values.update(pay_removed=request.session.pop('cs_pay_removed', ''), error=error, lang=request.env.lang, languages=request.env['res.lang'].sudo().search([
             ('code', 'in', ['en_US', 'vi_VN', 'id_ID'])]))
         response = request.render('pb_client_setup.start_pack', values, status=status)
         response.headers['Cache-Control'] = 'no-store'
@@ -98,8 +98,16 @@ class StartPack(http.Controller):
                 elif action == 'pay_month':
                     service._start_pay_month(item, revision, kw.get('month'))
                 elif action in ('confirm', 'remove_pay'):
+                    if action == 'remove_pay':
+                        plan, person = service._start_scope(changing=True)
+                        upload = plan._start_item(person, item, revision)
+                        affected = upload._in_pay_draft()
+                        if kw.get('remove_check') != ('draft' if affected else 'file'):
+                            raise UserError(request.env._('Check what will be removed and choose Remove again.'))
                     if not service.start_pack_action(item, revision, action):
                         return self._page(status=409)
+                    if action == 'remove_pay':
+                        request.session['cs_pay_removed'] = 'draft' if affected else 'file'
                 else:
                     raise BadRequest()
         except AccessError as error:

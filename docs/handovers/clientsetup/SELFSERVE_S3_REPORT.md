@@ -314,3 +314,47 @@ OK
 - `pb_client_setup/` — `__manifest__.py`, `security/access.xml` (restored), `models/{pay_draft,pay_fit,pay_read,pay_reader,pay_scheme,pay_words,start_pack}.py`, `static/src/pay_review.xml`, `i18n/{id_ID,vi_VN}.po`, `tests/{pay_reader_cases,pay_scheme_cases,test_pay_read}.py`
 - `pb_hr_fullandfinal/` — `__manifest__.py`, `models/full_and_final.py`, `wizards/full_and_final_wizard.py`, `tests/test_ready_to_check.py`, `i18n/{id_ID,vi_VN}.po`
 - `docs/handovers/clientsetup/SELFSERVE_S3_REPORT.md`
+
+## Send-back 7
+
+The reader records the exact rows that use the main formula. A rule must cover more than half of the full checked sheet, plus at least ten matched people and a majority of the matches. A personal top-up or a different fixed cell for each person stays out. Shared values from another sheet use the cell address internally. The normal view shows a neutral label. Read older files again if they lack row evidence.
+
+- Build uses the stored reading and one 60-second deadline. A timeout discards that build. Countries without formula checks can still review the columns and change roles.
+- **Check what we read** shows rules using file headings, evidence, rounding, rates and bands. Technical details fold away. Totals are counted once. The page identifies missing deductions totals.
+- I chose a draft switcher so the reviewer can return to an edited draft. Reading again, clearing choices, changing month and removing a file explain what will be lost. Removal confirms what went. The person picker keeps the source row visible.
+- Checked dates use the same local time. File buttons show status. Notes stay visible after confirmation. The file error and monthly settlement message explain what to fix. Updated English, Vietnamese and Indonesian.
+- Added checks for temporary record cleanup, callbacks, interruption, generator close, existing values and settlement history. The database checks below are still pending.
+
+## Task 3
+
+**Check against your files** is on the same page. Administrators and Payroll Managers can check the current company before it goes live. No new route. The existing `pay_review` service handles replay, opening a cause, trying or using a fix and recording an exception.
+
+- `pb.cs.pay.replay` holds one run per plan. It records the draft fingerprint, reviewer, months, progress, errors and checklist. `pb.cs.pay.replay.line` keeps one employee’s numbers each month. `pb.cs.pay.replay.cause` groups differences. None has access grants. Removing the source draft or plan removes its results.
+- Each call checks up to 40 person-months. Normal batches stop taking more people after six seconds of calculation. A separate call groups each affected column. Interrupted checks continue. A changed draft starts a fresh check.
+- Temporary engine records roll back before results are saved. Failed rules block dependent comparisons. Later differences fold into their cause. Only opening a cause shows individual amounts. A one-person total or typical difference is hidden.
+- **Try this fix** only previews the change. **Use this fix** updates private draft data and runs another check. An exception needs a reason. The checklist counts each employee once across months. A missing file gross or net leaves the check open. If deductions have no total column, compare their sum or the gap between file gross and net.
+- No sign-off, engine transition, pay run, payslip or client replay page. Version stays `19.0.21.0.0`.
+
+### Checks for both sections
+
+From `pb_client_setup/tests`
+
+```text
+python3 -m unittest pay_reader_cases
+Ran 111 tests in 8.896s
+OK
+python3 -m unittest pay_fit_cases
+Ran 34 tests in 27.313s
+OK
+python3 -m unittest pay_scheme_cases
+Ran 15 tests in 1.204s
+OK
+python3 -m unittest pay_replay_cases
+Ran 8 tests in 0.241s
+OK
+```
+
+- 168 plain tests passed. Also exercised the product’s converter and calculation functions offline with invented rows and stand-in records. Clean and rounded trial results matched all 12 people. The hand entry left one difference. Division by zero produced a failed rule.
+- Passed Python compilation, XML and translation parsing, translation format checks, JavaScript syntax, stylesheet compilation and whitespace checks. The offline component test used the repository’s Owl runtime, simulated service replies and jsdom. Its missing XML name checker used the local xmlchars library.
+- No database or browser here. Did not run the upgrade, the 37 reading and replay database and HTTP tests, neighbouring suites, settlement tests, real rollback and access checks, asset bundles or browser walk. Batch timing, keyboard use, responsive layout and contrast remain unverified on a running site. The earlier 216 passes cover the previous snapshot.
+- No commit, push or deployment.
