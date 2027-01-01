@@ -306,7 +306,7 @@ class PayaiReportPlanner(models.AbstractModel):
                 names.update(n for n in Model.search(domain, limit=3000).mapped('name') if isinstance(n, str))
             except Exception:                               # noqa: BLE001 — a list less is a label more under a stand-in
                 _logger.warning("PayAI reports: could not read the names of %s", model, exc_info=True)
-        people = {part for parts in self._names() for part in parts}
+        people = set()          # words of employees' names; a company's whole name is hidden by the sheet itself
         self.env.cr.execute("SELECT DISTINCT name FROM hr_employee WHERE company_id = ANY(%s)", (companies.ids,))
         for (name,) in self.env.cr.fetchall():               # short names too: "Mai" is a person here
             people.update(fold(p) for p in re.findall(r'[^\W\d_]+', unicodedata.normalize('NFC', name or '')))
