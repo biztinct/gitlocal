@@ -5,7 +5,7 @@ import { patch } from "@web/core/utils/patch";
 import { AiInsightChat, AiInsightChatEmbedded } from "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat";
 import { AiInsightChatFull } from "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat_full";
 import { ReportPage } from "./report_page";
-import { chartExplainFailure } from "./chart_explain_patch";
+import { requestChartExplanation } from "./chart_explain_patch";
 
 // Each patch needs its own super chain. The helper inherits the floating chat.
 function reportChat(full) {
@@ -25,6 +25,7 @@ function reportChat(full) {
             // A protected service call can stay unresolved once its owner
             // unmounts. Hand an undecided question back to chat immediately.
             onWillUnmount(() => {
+                this.reportChatUnmounted = true;
                 this.finishReportCheck?.(false);
                 this.reportTurn++;
             });
@@ -53,7 +54,7 @@ function reportChat(full) {
             }
         },
 
-        reportMessage(role, content, extra = {}) {
+        reportMessage(role, content, extra = {}, scroll = true) {
             if (this.reportBlocked) {
                 return;
             }
@@ -62,9 +63,11 @@ function reportChat(full) {
             if (full) {
                 this.state.messages.push(msg);
             } else {
-                this._pushMessage(msg);
+                this._pushMessage(msg, scroll);
             }
-            this._scrollToBottom(true);
+            if (scroll) {
+                this._scrollToBottom(true);
+            }
             return this.state.messages.at(-1);
         },
 
@@ -178,28 +181,28 @@ function reportChat(full) {
 
         async explainChartTurn(chart, text) {
             const turn = ++this.reportTurn;
+            const messages = this.state.messages;
             this.chartTurnPending = true;
             this.state.isLoading = true;
-            let result;
-            try {
-                result = await this.reportCall("rpc_explain_chart", [chart.id, text]);
-            } catch {
-                // The same short message covers connection and access errors.
-            } finally {
-                if (turn === this.reportTurn) {
-                    this.chartTurnPending = false;
-                    this.state.isLoading = false;
-                }
+            this._stopSpeaking?.();
+            this._dropKeptAudio?.();
+            if (!full) {
+                this.state.voiceHint = this.state.voiceError = "";
             }
-            if (turn !== this.reportTurn || this.reportBlocked || !this.state.messages.includes(chart)) {
+            const note = await requestChartExplanation(this.env, chart, text, this._rpcContext?.() || {});
+            const mounted = !this.reportChatUnmounted;
+            if (!this.chartTurnPending || (mounted && turn !== this.reportTurn)) {
                 return;
             }
-            if (!result?.ok) {
-                this.reportMessage("assistant", chartExplainFailure(result?.messages));
+            this.chartTurnPending = false;
+            this.state.isLoading = false;
+            if (this.reportBlocked || this.state.messages !== messages || !messages.includes(chart)) {
                 return;
             }
-            chart.explained = result.insights;
-            this.reportMessage("assistant", _t("I have explained the chart above."));
+            this.reportMessage("assistant", note || _t("I have explained the chart above."), {}, mounted);
+            if (note || !mounted) {
+                return;
+            }
             // Let the stream render and finish its usual bottom scroll first.
             setTimeout(() => {
                 if (turn === this.reportTurn && !this.reportBlocked && this.state.messages.includes(chart)) {

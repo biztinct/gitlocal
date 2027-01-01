@@ -4,8 +4,8 @@
         <xpath expr="//button[hasclass('payai-expand-chart')]" position="after">
             <div class="par-chart-explanation" t-att-data-par-chart-id="canExplainChart ? props.message.id : false">
                 <button t-if="canExplainChart" type="button" class="par-chart-explain"
-                        t-att-disabled="chartExplanation.busy"
-                        t-att-aria-busy="chartExplanation.busy ? 'true' : 'false'"
+                        t-att-disabled="!!props.message.explaining"
+                        t-att-aria-busy="props.message.explaining ? 'true' : 'false'"
                         t-on-click="explainChatChart">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -13,7 +13,7 @@
                     </svg>
                     <t t-esc="chartExplainLabel"/>
                 </button>
-                <div class="par-chart-explain-note" role="status" t-esc="chartExplanation.error"/>
+                <div class="par-chart-explain-note" role="status" t-esc="props.message.explainNote"/>
                 <t t-set="groups" t-value="chartInsightGroups"/>
                 <section t-if="groups.length" class="par-insights" t-att-aria-label="chartExplanationLabels.title">
                     <header>

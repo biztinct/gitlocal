@@ -2204,12 +2204,14 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         return `c${TURN_SEQ}`;
     }
 
-    _pushMessage(msg) {
+    _pushMessage(msg, scroll = true) {
         msg.id = msg.id || this._turnId();
         msg.screen = msg.screen === undefined ? (this.props.screen || null) : msg.screen;
         msg.isNew = true;
         this.state.messages.push(msg);
-        this._scrollToBottom();
+        if (scroll) {
+            this._scrollToBottom();
+        }
         return this.state.messages[this.state.messages.length - 1];
     }
 
@@ -2223,7 +2225,7 @@ export class AiInsightChatEmbedded extends AiInsightChat {
     }
 
     findTurn(id) {
-        return this.state.messages.find((m) => m.id === id) || null;
+        return this.state.messages.find((m) => String(m.id) === String(id)) || null;
     }
 
     /** Draw a helper turn through the drawer's renderer (one visual
