@@ -18,6 +18,7 @@ function reportChat(full) {
                 changing: _t("Changing this report"),
                 close: _t("Stop changing this report"),
                 open: _t("Open"),
+                explain: _t("Explain this report"),
             };
             this.reportTurn = 0;
             // A protected service call can stay unresolved once its owner
@@ -66,11 +67,14 @@ function reportChat(full) {
             return this.state.messages.at(-1);
         },
 
-        reportRefusal(messages, showOnSheet = true) {
+        reportRefusal(messages, showOnReport = true) {
             const text = messages?.join("\n") || _t("I could not do that. Please try again.");
-            this.reportMessage("assistant", text);
-            // On a sheet the chat bubble is behind the report.
-            this.report.error = showOnSheet ? text : "";
+            if (showOnReport && this.report.page) {
+                this.report.error = text;
+            } else {
+                this.report.error = "";
+                this.reportMessage("assistant", text);
+            }
         },
 
         closeReport() {
@@ -165,6 +169,13 @@ function reportChat(full) {
             return this.loadReport("rpc_refresh", [this.report.page.report_id]);
         },
 
+        explainReport() {
+            const page = this.report.page;
+            if (page && !page.hidden && !page.stale && !this.report.pending) {
+                return this.loadReport("rpc_explain", [page.report_id, null]);
+            }
+        },
+
         async loadReport(method, args, spoken, bubble) {
             if (this.reportBlocked || this.state.isLoading) {
                 return;
@@ -173,8 +184,10 @@ function reportChat(full) {
             this.state.isLoading = true;
             this.report.pending = method;
             this.report.error = "";
+            const explain = method === "rpc_explain";
+            const addsTurn = explain || method === "rpc_ask";
             try {
-                if (method === "rpc_ask") {
+                if (addsTurn) {
                     // A late history response replaces the message array.
                     await this._historyReady;
                     if (turn !== this.reportTurn || this.reportBlocked) {
@@ -187,13 +200,12 @@ function reportChat(full) {
                         this.state.voiceHint = this.state.voiceError = "";
                     }
                     this.state.showSuggestions = false;
-                    if (!bubble || !this.state.messages.includes(bubble)) {
+                    if (!explain && (!bubble || !this.state.messages.includes(bubble))) {
                         this.reportMessage("user", args[0], { spoken: !!spoken });
                     }
                 }
-                // The question and "your report is ready" are kept in this
-                // person's own chat, so they are still there after a reload.
-                const sent = method === "rpc_ask"
+                // The server keeps report turns in this person's own chat.
+                const sent = addsTurn
                     ? [args[0], args[1] ?? null, this.state.sessionId || null] : args;
                 const result = await this.reportCall(method, sent);
                 if (turn !== this.reportTurn || this.reportBlocked) {
@@ -201,7 +213,7 @@ function reportChat(full) {
                 }
                 // Only an answer that is still wanted may name the chat: a
                 // late one must not bring back a chat the person just cleared.
-                if (method === "rpc_ask" && result.session_id && !this.state.sessionId) {
+                if (addsTurn && result.session_id && !this.state.sessionId) {
                     this.state.sessionId = result.session_id;
                 }
                 if (!result.ok) {
@@ -212,10 +224,20 @@ function reportChat(full) {
                 // identity across typing, drawer updates and download polls.
                 this.report.page = result.hidden
                     ? { report_id: result.report_id, hidden: true, notes: result.notes }
-                    : { ...result, html: markup(result.html) };
-                if (method === "rpc_ask") {
-                    const text = result.hidden ? result.notes.join("\n")
-                        : _t("Your report is ready: %s", result.title);
+                    : { ...result, html: markup(result.html), focusInsights: explain && result.explained };
+                const explained = result.explained && !result.hidden;
+                if (explain && explained) {
+                    this.reportMessage("user", this.reportLabels.explain);
+                }
+                if (method === "rpc_ask" || (explain && explained)) {
+                    let text;
+                    if (result.hidden) {
+                        text = result.notes.join("\n");
+                    } else if (explained) {
+                        text = _t("I have explained your report: %s", result.title);
+                    } else {
+                        text = _t("Your report is ready: %s", result.title);
+                    }
                     this.reportMessage("assistant", text, { reportId: result.report_id });
                 }
             } catch {

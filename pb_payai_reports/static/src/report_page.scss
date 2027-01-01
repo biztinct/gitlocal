@@ -245,6 +245,76 @@
     .brk-fig:hover, .brk-fig:focus-visible { text-decoration: underline; }
 }
 
+.par-insights {
+    margin: 16px clamp(12px, 3vw, 24px);
+    padding: clamp(12px, 3vw, 20px);
+    border: 1.5px solid transparent;
+    border-radius: 16px;
+    background: linear-gradient(var(--pc-card), var(--pc-card)) padding-box,
+        linear-gradient(135deg, #b9abff, #8fdfd4) border-box;
+    overflow-wrap: anywhere;
+
+    header {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    h2 { margin: 0; font-size: 18px; font-weight: 700; }
+    h2:focus-visible { outline: 2px solid var(--pc-brand-dark); outline-offset: 2px; border-radius: 2px; }
+    .payai-btn { min-width: 36px; min-height: 36px; margin-inline-start: auto; }
+    svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+    }
+    footer {
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px solid var(--pc-line);
+        color: var(--pc-muted);
+        font-size: 13px;
+    }
+}
+
+.par-insights-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: var(--pc-brand-dark);
+    background: var(--pc-brand-soft);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.par-insights-group {
+    & + & { margin-top: 12px; }
+    h3 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 4px;
+        font-size: 14px;
+        font-weight: 700;
+    }
+    h3::before {
+        content: "";
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--pc-brand);
+    }
+    &[data-kind="unusual"] h3::before { background: #a14c13; }
+    &[data-kind="check"] h3::before { background: #26736d; }
+    ul { margin: 0; padding-inline-start: 22px; }
+    li + li { margin-top: 4px; }
+}
+
 .par-suggestions, .par-compose {
     padding: 14px 20px;
     margin: 0;
@@ -258,6 +328,7 @@
 }
 
 .par-rows {
+    overflow-x: auto;
     &:focus-visible { outline-offset: -3px; }
     table { width: 100%; font-variant-numeric: tabular-nums; }
     th, td {
@@ -269,7 +340,6 @@
     th { position: sticky; top: 0; background: #F7F7FB; white-space: nowrap; }
     // the last columns are the figure and its count: short, never broken mid-word
     td:last-child, th:last-child { white-space: nowrap; }
-    overflow-x: auto;
 }
 
 @media (max-width: 600px) {
@@ -277,4 +347,5 @@
     .par-controls, .par-compose, .par-suggestions { padding: 10px 12px; }
     .par-controls .payai-btn { padding: 8px; }
     .par-controls .par-update { margin-inline-start: auto; }
+    .par-controls .par-explain + .par-update { margin-inline-start: 0; }
 }

@@ -26,11 +26,13 @@ The report is complete either way.
 import json
 import logging
 import re
+import unicodedata
 
 from odoo import api, models
 from odoo.addons.pb_payroll_ai_insights.models.ai_redaction import generic_scrub
 
 from ..reports.catalogue import MEASURES
+from ..reports.insights import check_items, fact_sheet, fill, prompt as insights_prompt
 from ..reports.plan import PlanError, validate_plan
 from ..reports.rules_planner import fold, rules_plan
 from ..reports.wording import (
@@ -46,14 +48,25 @@ class PayaiReportPlanner(models.AbstractModel):
     # ------------------------------------------------------------- provider
     @api.private
     @api.model
-    def _provider(self):
-        """The company's AI connection, or None. Never raises."""
+    def _config(self):
+        """The company's AI connection record, or None. Never raises."""
         try:
             config = self.env['payroll.ai.config'].get_active_config()
             if not config or (config.company_id and config.company_id != self.env.company):
                 # another company's connection never answers for this one
                 return None
-            return config.get_provider()
+            return config
+        except Exception:                                   # noqa: BLE001
+            _logger.warning("PayAI reports: no usable AI connection", exc_info=True)
+            return None
+
+    @api.private
+    @api.model
+    def _provider(self):
+        """The company's AI connection, or None. Never raises."""
+        config = self._config()
+        try:
+            return config.get_provider() if config is not None else None
         except Exception:                                   # noqa: BLE001
             _logger.warning("PayAI reports: no usable AI connection", exc_info=True)
             return None
@@ -99,24 +112,44 @@ class PayaiReportPlanner(models.AbstractModel):
         parts.append("QUESTION: " + question)
         return "\n".join(parts)
 
-    def _without_names(self, question):
-        """The question with the names of employees and of the person's companies replaced.
+    def _names(self, logins=False):
+        """The names of the person's companies and of their employees, each as its folded words.
+        With `logins`, sign-in names as well: for cleaning what is SENT only, because a sign-in
+        name can be an ordinary word ("payroll", "admin") that a written sentence may well use.
 
-        The list of names is read with full rights on purpose: a name the person may not see is
-        still a name that must not leave. Nothing from the list is returned or shown."""
-        words = [(m.start(), m.end(), fold(m.group())) for m in re.finditer(r'\w+', question)]
-        if not words:
-            return question
+        Read with full rights on purpose: a name the person may not see is still a name that
+        must not leave. Nothing from the list is returned or shown."""
         companies = self.env.user.company_ids
         names = set(companies.sudo().mapped('name'))
         self.env.cr.execute("SELECT DISTINCT name FROM hr_employee WHERE company_id = ANY(%s)", (companies.ids,))
         names.update(row[0] for row in self.env.cr.fetchall())
+        if logins:
+            # whole and before the "@": "Advance - knguyen" is a person
+            self.env.cr.execute(
+                "SELECT DISTINCT u.login FROM res_users u JOIN res_company_users_rel r ON r.user_id = u.id "
+                "WHERE r.cid = ANY(%s)", (companies.ids,))
+            for (login,) in self.env.cr.fetchall():
+                names.update({login or '', (login or '').split('@')[0]})
+        out = []
+        for name in names:
+            parts = [fold(p) for p in re.findall(r'[^\W\d_]+', unicodedata.normalize('NFC', name or ''))]
+            # one short word alone ("An", "Mai") is too often an ordinary word
+            if parts and not (len(parts) == 1 and len(parts[0]) < 4):
+                out.append(parts)
+        return out
+
+    def _without_names(self, question, names=None):
+        """The question with the names of employees and of the person's companies replaced."""
+        # one spelling of each accented letter; then runs of LETTERS only: "Lee_E12345" and
+        # "Lee12345" are the word "Lee" and a staff number
+        question = unicodedata.normalize('NFC', question)
+        words = [(m.start(), m.end(), fold(m.group())) for m in re.finditer(r'[^\W\d_]+', question)]
+        if not words:
+            return question
         said = {w[2] for w in words}
         spans = []
-        for name in names:
-            parts = [fold(p) for p in re.findall(r'\w+', name or '')]
-            # one short word alone ("An", "Mai") is too often an ordinary word
-            if not parts or (len(parts) == 1 and len(parts[0]) < 4) or not said.issuperset(parts):
+        for parts in (self._names() if names is None else names):
+            if not said.issuperset(parts):
                 continue
             for at in range(len(words) - len(parts) + 1):
                 if [w[2] for w in words[at:at + len(parts)]] == parts:
@@ -249,3 +282,76 @@ class PayaiReportPlanner(models.AbstractModel):
                 _logger.info("PayAI reports: AI wording refused by the report check")
                 problems = ["The report check refused the wording."]
         return doc, state
+
+    # ------------------------------------------------------------- insights
+    @api.private
+    @api.model
+    def explain(self, doc, question='', companies=()):
+        """`(items, state)` — what the report means, as `{'kind', 'text'}` entries for the person
+        who asked. The rules of what leaves and what comes back are in `reports/insights.py`.
+
+        state: 'written' | 'off' (the company has not switched this on) | 'no_ai' (no AI
+        connection) | 'empty' (nothing in the report to explain) | 'refused' (the AI failed, or
+        none of its sentences passed the check). `doc` must already be one the person may see:
+        the caller checks that. `companies` are the ids of the companies whose figures are in the
+        document: EVERY one of them must have switched this on, not only the one the person is
+        working in. Real names are put back here, after the answer has been checked,
+        and are never part of anything sent."""
+        config = self._config()
+        if config is None:
+            return [], 'no_ai'
+        if not config.report_insights:
+            return [], 'off'
+        for company in self.env['res.company'].browse([c for c in companies if c != self.env.company.id]):
+            theirs = self.with_company(company)._config()
+            if theirs is None or not theirs.report_insights:
+                return [], 'off'
+        provider = self._provider()
+        try:
+            # the factory also hands back a connection it has just found unusable: nothing goes to it
+            if provider is None or not provider.is_available():
+                return [], 'no_ai'
+        except Exception:                                   # noqa: BLE001
+            return [], 'no_ai'
+        from odoo.addons.biz_report_kit.kit.formats import figure_text, format_value
+        try:
+            names, sent_names = self._names(), self._names(logins=True)
+
+            def clean(text):
+                # names, sign-in names, email addresses, phone numbers, amounts
+                text = generic_scrub(self._without_names(text, sent_names))
+                # a long number, also one written in groups ("1234 5678 9012"): an account, a staff number
+                return re.sub(r'\d(?:[ .\-]?\d){4,}', '[number]', text)
+
+            doc = self.env['biz.report.kit'].validate(doc)   # a damaged row is not sent in any part
+            lang = (doc.get('meta') or {}).get('lang') or 'en_US'
+            sheet = fact_sheet(doc, lambda value, spec: format_value(value, spec, lang), figure_text,
+                               hide=self.env.user.company_ids.sudo().mapped('name'),
+                               plain=(self.env._('Other'), self.env._('Total'), 'Other', 'Total'), clean=clean)
+            language = {'vi': 'Vietnamese', 'id': 'Indonesian'}.get(str(lang)[:2], 'English')
+        except Exception:                                   # noqa: BLE001 — a damaged row: nothing leaves
+            _logger.warning("PayAI reports: the report could not be read for insights", exc_info=True)
+            return [], 'empty'
+        if not sheet.facts:
+            return [], 'empty'
+        try:
+            # a staff number or a phone number typed into the question stays here as well
+            question = re.sub(r'\d{3,}', ' ', sheet.scrub((question or '').strip()[:MAX_QUESTION * 2]))[:MAX_QUESTION]
+        except Exception:                                   # noqa: BLE001 — cannot clean it: it does not leave
+            _logger.warning("PayAI reports: the question could not be cleaned; explained without it", exc_info=True)
+            question = ''
+
+        def typed_name(text):
+            return self._without_names(text, names) != text
+
+        problems = []
+        for _attempt in range(2):
+            raw = extract_json(self._ask(provider, insights_prompt(sheet, language, question, problems), 1600))
+            items, refused = check_items(raw, sheet.facts, sheet.row_names, typed_name)
+            if items:
+                return [{'kind': item['kind'], 'text': fill(item['text'], sheet.facts)} for item in items], 'written'
+            problems = (["Every entry broke a hard rule: a typed digit, a number word, the word percent, a typed "
+                         "name instead of its token, a stated cause, a value without its own row token just "
+                         "before it, or an unknown token. Write them again, following every rule."]
+                        if refused else ["Answer with the JSON object only."])
+        return [], 'refused'

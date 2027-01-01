@@ -10,7 +10,7 @@ export class ReportPage extends Component {
     static template = "pb_payai_reports.ReportPage";
     static props = {
         report: Object, full: Boolean, call: Function, ask: Function,
-        open: Function, refresh: Function, close: Function, refuse: Function,
+        open: Function, refresh: Function, explain: Function, close: Function, refuse: Function,
     };
 
     setup() {
@@ -20,10 +20,13 @@ export class ReportPage extends Component {
         this.body = useRef("document");
         this.details = useRef("details");
         this.controls = useRef("controls");
+        this.explainButton = useRef("explainButton");
+        this.insightsTitle = useRef("insightsTitle");
         const phone = window.matchMedia("(max-width: 600px)");
         this.ui = useState({
             sheet: !this.props.full || phone.matches, step: 0, menu: "", mine: null,
             detail: null, draft: "", preparing: false, fileStep: "",
+            dismissedInsights: null, insightStatus: "",
         });
         this.labels = {
             report: _t("Report"), back: _t("Back to chat"), close: _t("Close report"),
@@ -38,7 +41,16 @@ export class ReportPage extends Component {
             more: _t("There are more rows. Ask for a shorter period to see fewer at a time."),
             changing: _t("Changing this report"), stop: _t("Stop changing this report"),
             prompt: _t("What would you like to change?"), send: _t("Send"),
+            explain: _t("Explain this report"), explaining: _t("Reading the report…"),
+            insights: _t("What this report shows"), ai: _t("AI"),
+            closeInsights: _t("Close report explanation"), explained: _t("Report explained"),
+            insightsSource: _t("Written by AI from the figures in this report. Every number comes from the report itself."),
         };
+        this.insightKinds = [
+            { kind: "finding", title: _t("Main findings") },
+            { kind: "unusual", title: _t("Unusual values") },
+            { kind: "check", title: _t("Worth checking") },
+        ];
         this.formats = { pdf: _t("PDF"), xlsx: _t("Excel"), docx: _t("Word"), pptx: _t("Slides") };
         this.steps = [
             _t("Reading your question"), _t("Working out the figures"),
@@ -70,6 +82,9 @@ export class ReportPage extends Component {
 
         useEffect((pending) => {
             this.ui.step = 0;
+            if (pending) {
+                this.ui.insightStatus = "";
+            }
             if (pending === "rpc_ask") {
                 const timer = setInterval(() => {
                     if (this.ui.step < this.steps.length - 1) {
@@ -85,12 +100,20 @@ export class ReportPage extends Component {
         useEffect((page) => {
             this.stopFile();
             this.ui.menu = "";
+            this.ui.dismissedInsights = null;
             this.closeDetails();
             if (!page || page.hidden) {
                 return;
             }
             this.body.el.scrollTop = 0;
             this.prepareSources();
+            if (page.explained && this.insightsTitle.el) {
+                if (page.focusInsights) {
+                    this.insightsTitle.el.focus({ preventScroll: true });
+                }
+                this.insightsTitle.el.scrollIntoView({ block: "nearest" });
+                this.ui.insightStatus = this.labels.explained;
+            }
             if (page.file) {
                 this.startFile(page.file);
             }
@@ -106,7 +129,35 @@ export class ReportPage extends Component {
         if (this.report.pending === "rpc_open") {
             return this.labels.opening;
         }
+        if (this.report.pending === "rpc_explain") {
+            return this.labels.explaining;
+        }
         return this.report.pending === "rpc_refresh" ? this.labels.updating : this.steps[this.ui.step];
+    }
+
+    get showExplain() {
+        const page = this.report.page;
+        return page && !page.hidden && !page.stale;
+    }
+
+    get canSuggestExplanation() {
+        return this.showExplain && !this.report.pending && !this.report.page.insights?.length;
+    }
+
+    get insightGroups() {
+        const page = this.report.page;
+        if (!page?.insights?.length || this.ui.dismissedInsights === page) {
+            return [];
+        }
+        return this.insightKinds.map((group) => ({
+            ...group, items: page.insights.filter((item) => item.kind === group.kind),
+        })).filter((group) => group.items.length);
+    }
+
+    closeInsights() {
+        this.ui.dismissedInsights = this.report.page;
+        this.ui.insightStatus = "";
+        (this.explainButton.el || this.controls.el.querySelector("button"))?.focus();
     }
 
     get availableFormats() {
