@@ -31,6 +31,12 @@ export class SetupPlan extends Component {
         });
     }
     icon = gsIcon;
+    bandLabels = {
+        files: _t("From your files"),
+        usual: _t("Usual choice ready"),
+        own: _t("Your answer"),
+        later: _t("Can wait"),
+    };
     get enabled() { return this.state.plan.topics.filter(t => t.enabled); }
     get current() { return this.enabled.find(t => t.id === this.state.topicId) || this.enabled[0]; }
     get questions() { return this.enabled.flatMap(t => t.questions); }
@@ -81,7 +87,6 @@ export class SetupPlan extends Component {
         this.state.allTopics = !id;
         this.state.page = 0;
     }
-    get total() { return this.enabled.reduce((sum, t) => sum + t.count, 0); }
     get paths() { return this.enabled.reduce((sum, t) => sum + t.paths, 0); }
     get counts() {
         const byOwner = new Map();

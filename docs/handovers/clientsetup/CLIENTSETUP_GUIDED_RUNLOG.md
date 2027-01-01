@@ -347,7 +347,8 @@ Release must come from THIS branch: it holds stages 1–8 and every later fix.
 
 ## Self-service revamp — started 1 January 2027
 
-Route: Fable + Codex (owner's choice, 1 Jan 2027). Design stage; no revamp code yet.
+Route: Fable + Codex (owner's choice, 1 Jan 2027). Owner said "Start now, use your suggestions" at about 16:35:
+stage 1 is being built; nothing of the revamp is released without asking the owner.
 
 Owner decisions of 1 Jan 2027: build option 3 "Start pack and replay" (short form + four uploads fill
 the questions; pay scheme from country rules + the workbook's formulas + the real numbers, proven by
@@ -366,6 +367,28 @@ First sorting: 43 filled from files, 149 with a usual choice, 17 own answer, 69 
 | Two read-only studies (pay workbook import; templates, importers, plans, PayAI) | Claude Explore | Sonnet, medium | 12:00–12:05 | orchestrator read | — |
 | Mock-up with three options | Orchestrator | Claude Fable 5.2 | 14:06–14:17 | headless Chrome click-through of every view, two pictures | — |
 | Question list keeps its place (43cc63859) | Orchestrator | Claude Fable 5.2 | 15:24–16:30 | new browser test passes with the change, fails without; /pb_client_setup apart from TestGuidedClient 567 tests 0 failed; TestGuidedClient 108 tests, 3 timeout errors under parallel load (both tests pass alone); server clone upgrade 27 s, 0 errors; released to six sites, RESULT OK, 142 s stopped | — |
+| Three read-only studies for stage 1 (questions and Answers page; file pre-fill and packs; creating people and structure) | Claude Explore | Sonnet, medium | 16:35–16:50 | orchestrator read; facts written to SELFSERVE_S1_FACTS.md | — |
+| Build pack: SELFSERVE_PROGRAM.md, SELFSERVE_S1_FACTS.md, SELFSERVE_S1_HANDOVER.md, selfserve_question_bands.json, mock-up copy (16085f2c8) | Orchestrator | Claude Fable 5.2 | 16:40–16:58 | customer-name and private-path search before the push | — |
+| S1 Task 1: bands and the new question order (worktree selfserve-s1, Codex session 01a2cfd4-dd23-7293-bd95-2110a5329bbe) | Codex | gpt-6.3-astra, high | 17:00–17:08 | upgrade on a local copy 0 errors, bands 45/179/21/108; TestGuidedClient page tests 97 of 97; rest of the suite 0 failures so far; one browser test hung under load and passed alone | Round 1 at 17:38 (no must-fix): live-site review work on Can wait questions, one Can wait number, helper use, wording, storage guard, heading level, three tests. Returned 17:46 |
+| Check of S1 Task 1 | Claude, new agent | Opus, medium | 17:10–17:13 | read the diff against the brief, static checks | — |
+| S1 Task 2: Start pack (page, uploads, templates, confirm and create, Undo) | Codex, same session | gpt-6.3-astra, high | 17:12–17:38 | real run of test_start_pack: 2 failed, 14 errors of 17 (12 on a field the local base lacks); orchestrator read the create path | Round 1 at 17:56: 5 must-fix (replace a file, staff numbers with a hyphen, template with a deleted column, Remove above staffed sub-departments, Undo after the nightly job), 11 should-fix, 2 from the test run. SELFSERVE_S1_SENDBACK_2.md |
+| Check of S1 Task 2 | Claude, new agent | Opus, high | 17:39–17:46 | read the diff against the brief and the base source, offline scripts, reproduced the template fault | — |
+| S1 Task 2, round 1 corrections | Codex, same session | gpt-6.3-astra, high | 17:56–18:09 | real run: 33 of 34 Start pack tests (the one failure was a test fixture) | Round 2 at 18:45 |
+| Re-check of S1 Task 2 after round 1 | Claude, new agent | Opus, high | 18:15–18:21 | 16 of 18 fixed; 2 new must-fix (Undo could overwrite real changes; own file mistaken for our template), 3 should-fix, 6 decisions. SELFSERVE_S1_SENDBACK_3.md | — |
+| Browser walk of Task 1 and Task 2 (client and administrator, invented company's files, 1920 / 1280 / 780 / 390 px) | Claude, new agent | Sonnet, medium | 18:16–18:25 | Undo refused after a confirm (holiday timesheet lines), Remove boxes pre-ticked, wording; no error pages, no overflow, contrast lowest 5.78:1 | Added to SENDBACK_3 as W1–W9 |
+| S1 Task 3: answers filled from the files | Codex, same session | gpt-6.3-astra, high | 18:15–18:30 | real run: 44 of 45 (one test fixture sign-in fault) | Round 1 at 18:46. SELFSERVE_S1_SENDBACK_4.md |
+| Check of S1 Task 3 | Claude, new agent | Opus, high | 18:33–18:39 | no path overwrites a client's answer; 3 must-fix (over 600 people, analyst mode, Undo leaves answers), 9 should-fix | — |
+| S1 Task 2, round 2 corrections | Codex, same session | gpt-6.3-astra, high | 18:31–18:45 | real run: 45 of 48 Start pack tests; the 3 errors had one cause (date message with an empty language), fixed 19:00 | — |
+| S1 Task 3, round 1 corrections | Codex, same session | gpt-6.3-astra, high | 18:46–18:59 | in the final run | — |
+| Third check: all corrections of Task 2 round 2 and Task 3 round 1 | Claude, new agent | Opus, high | 19:02–19:11 | every item verified fixed (two partly); no must-fix; 6 should-fix, 5 notes | SELFSERVE_S1_SENDBACK_5.md part A |
+| Second browser walk on the corrected whole (client and administrator, our template and own files, 780 / 390 px in a frame) | Claude, new agent | Sonnet, medium | 19:04–19:14 | all eight faults of the first walk fixed; no error pages, no console errors, no overflow, contrast 6.29:1 lowest; 7 smaller faults and wording | SELFSERVE_S1_SENDBACK_5.md part B |
+| S1 final batch (16 items) | Codex, same session | gpt-6.3-astra, high | 19:15–19:30 | fourth check below | Closing fixes at 19:39 |
+| Fourth check: the final batch | Claude, new agent | Opus, high | 19:32–19:38 | all 16 verified; 2 must-fix introduced by the batch (Undo refused for good after a holiday edit; re-fill could cancel an Undo), 4 should-fix | SELFSERVE_S1_SENDBACK_6.md |
+| S1 closing fixes (holiday lines no longer tracked; later steps in their own savepoint; title-row rule; one label) | Codex, same session | gpt-6.3-astra, high | 19:39–19:45 | orchestrator read the whole diff; fifth check below | — |
+| Fifth check: the closing fixes | Claude, new agent | Opus, high | 19:47–19:52 | READY: 0 must-fix, 1 small should-fix, 5 notes (open items in SELFSERVE_PROGRAM.md) | — |
+| Third browser walk on the final version (checks K1–K10, holiday rename then Undo) | Claude, new agent | Sonnet, medium | 19:53–20:03 | Undo after a holiday rename works and shows what was removed; recount; withdrawn answers; no error pages; 5 small screen faults | SELFSERVE_S1_SENDBACK_7.md |
+| S1 last screen fixes (5) | Codex, same session | gpt-6.3-astra, high | 20:05–20:12 | orchestrator read the server and page diff | — |
+| Complete test run on the final version | Orchestrator | Claude Fable 5.2 | 20:13–20:55 | 785 tests: 567 + 205 + 13. 567 of 567; 203 of 205 (one stale test assertion and a stray '-2' on the page script stamp, both fixed by the orchestrator in one line each); browser 11 of 13 (the two that fail on unchanged main) | — |
 
 Found while testing: the local venv had no websocket-client, so every `browser_js` test of this module
 was being skipped locally. It is installed now. With it, `test_browser_sixty_requests_filter_copy_money_

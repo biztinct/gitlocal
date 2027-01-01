@@ -6,6 +6,15 @@ from odoo.exceptions import AccessError, ConcurrencyError, UserError, Validation
 from odoo.tools import email_normalize
 
 
+# The client band, progress count and importer share the same destinations.
+START_FILL = {
+    'people': ('PE-02', 'PE-17', 'WF-08'),
+    'calendar': ('WF-05', 'WF-01'),
+    'confirmed': ('PE-01', 'PE-03', 'PE-04', 'PE-05', 'PE-06', 'OP-15'),
+}
+START_KEYS = frozenset(key for keys in START_FILL.values() for key in keys)
+
+
 class SetupArea(models.Model):
     _name = 'pb.cs.area'
     _description = 'Set-up topic'
@@ -37,11 +46,32 @@ class SetupQuestion(models.Model):
     hidden_from_client = fields.Boolean()
     retired_into = fields.Many2one('pb.cs.question', ondelete='restrict')
     bank_key = fields.Char(index=True)
+    band = fields.Selection([('files', 'From your files'), ('usual', 'Usual choice ready'),
+                             ('own', 'Your answer'), ('later', 'Can wait')],
+                            required=True, default='own', string='Question group')
+    fill_source = fields.Selection([('basics', 'Company basics'), ('people', 'People'),
+                                    ('calendar', 'Calendar'), ('shifts', 'Shifts'),
+                                    ('pay', 'Pay'), ('handbook', 'Handbook')], string='Answer source')
     answer_hint = fields.Text(translate=True)
     editor = fields.Selection([('shifts', 'Shifts'), ('late', 'Late arrivals'), ('payday', 'Pay day')])
     process_key = fields.Char(index=True)
     applies_to_id = fields.Many2one('pb.cs.area', ondelete='restrict')
     _bank_key_once = models.Constraint('unique(bank_key)', 'Each catalogue question needs its own place.')
+
+    def _answer_band(self):
+        """Client heading and order within a topic. Keep the full band on the Plan."""
+        self.ensure_one()
+        if self.band == 'files':
+            return ('files', 0) if self.bank_key in START_KEYS else ('own', 1)
+        if self.band == 'usual':
+            return 'own', 2
+        if self.band == 'own':
+            return 'own', 3
+        return 'later', 4
+
+    def _answer_order(self):
+        band, rank = self._answer_band()
+        return band == 'later', self.area_id.sequence, self.area_id.id, rank, self.sequence, self.id
 
     def _unavailable_paths(self):
         paths = self.filtered('process_key')
@@ -200,18 +230,19 @@ class SetupPlan(models.Model):
             area = row.area_id
             items = grouped.get(area, questions.browse())
             selected = items.filtered(lambda item: item.id not in omitted)
-            count = len(selected)
+            can_wait = 0 if editing else sum(q._answer_band()[0] == 'later' for q in selected)
+            count = len(selected) - can_wait
             if not editing and not self._is_live():
                 count -= max(0, len(selected.filtered(lambda q: q.adapter_key == 'approval_path')) - 1)
             owner = self.analyst_id if self.mode == 'analyst' else row.owner_id
             topic = {'id': area.id, 'name': area.name, 'description': area.description, 'icon': area.icon,
-                     'count': count, 'approvals': area == approvals,
+                     'count': count, 'can_wait': can_wait, 'approvals': area == approvals,
                      'paths': len(selected.filtered('process_key')),
                      'owner': owner.name or '', 'enabled': row.enabled}
             if editing:
                 topic.update(fixed=area.fixed, owner_id=row.owner_id.id,
                              questions=[{'id': q.id, 'name': q.name, 'example': q.example, 'detail': q.detail,
-                                         'removed': q.id in omitted} for q in items])
+                                         'band': q.band, 'removed': q.id in omitted} for q in items])
             topics.append(topic)
         return topics
 
@@ -220,7 +251,7 @@ class SetupPlan(models.Model):
         if not contact or contact.plan_id != self:
             raise AccessError(self.env._('This invitation is not available.'))
         topics = self._topics(contact)
-        return {**self._welcome_progress(contact), 'checks': contact == self.main_contact_id, 'name': contact.name.split()[0], 'company': self.company_id.name, 'topics': topics,
+        return {**self._welcome_progress(contact), 'has_upload': self._has_start_files(), 'checks': contact == self.main_contact_id, 'name': contact.name.split()[0], 'company': self.company_id.name, 'topics': topics,
                 'total': sum(t['count'] for t in topics), 'paths': sum(t['paths'] for t in topics)}
 
     @api.model
@@ -240,6 +271,8 @@ class SetupPlan(models.Model):
         steps = []
         if not person and self._can_manage_plan():
             steps.append(('plan', self.env._('Plan'), '/bizapp/client-setup-plan'))
+        if not self._is_live():
+            steps.append(('start', self.env._('Start pack'), '/client-setup/start'))
         steps.extend([
             ('answers', self.env._('My answers') if person else self.env._('Answers'), '/client-setup/answers'),
             ('files', self.env._('Files') if person else self.env._('Requirements'), '/client-setup/requirements'),
@@ -261,10 +294,14 @@ class SetupPlan(models.Model):
         topics = self._topics(editing=True)
         if self._is_live():
             self._live_topics(topics)
+        # Keep the editable list complete. Its headline follows the client's openable questions.
+        welcome = self._welcome(self.main_contact_id) if self.main_contact_id else False
+        visible = welcome['topics'] if welcome else self._topics()
         return {'journey': self._journey('plan'), 'company': self.company_id.name, 'live': self._is_live(), 'mode': self.mode, 'analyst': self.analyst_id.name or '',
                 'topics': topics, 'main': self.main_contact_id.id,
                 'people': [{'id': c.id, 'name': c.name, 'sent': bool(c.invited_at)} for c in self.contact_ids],
-                'welcome': self._welcome(self.main_contact_id) if self.main_contact_id else False}
+                'welcome': welcome, 'total': sum(t['count'] for t in visible),
+                'can_wait': sum(t['can_wait'] for t in visible)}
 
     @api.model
     def change_plan(self, action, key=False, value=False):
@@ -325,7 +362,7 @@ class SetupPlan(models.Model):
         topics = plan.area_ids.filtered('enabled')
         if plan.mode == 'client' and any(not row.owner_id for row in topics):
             raise UserError(self.env._('Choose a person for each selected topic.'))
-        if not any(topic['count'] for topic in plan._topics()):
+        if not any(topic['count'] or topic['can_wait'] for topic in plan._topics()):
             raise UserError(self.env._('Add questions to the plan before sending it.'))
         people = plan.main_contact_id
         if plan.mode == 'client':

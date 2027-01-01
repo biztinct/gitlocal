@@ -71,4 +71,9 @@
         <field name="model_id" ref="model_pb_cs_requirement"/>
         <field name="domain_force">[('answer_id.plan_id.company_id', 'in', company_ids)]</field>
     </record>
+    <record id="upload_company" model="ir.rule">
+        <field name="name">Start pack files in your companies</field>
+        <field name="model_id" ref="model_pb_cs_upload"/>
+        <field name="domain_force">[('plan_id.company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

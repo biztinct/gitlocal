@@ -26,13 +26,23 @@
             <a class="cs-link" href="/client-setup/answers">View all questions</a>
           </div></t>
           <t t-else=""><h1>Let's set up Payobook for <t t-out="welcome['company']"/></h1>
-          <p>About <t t-out="welcome['total']"/> short questions, saved as you go. Here is what we will ask about.</p></t></div>
+          <p t-if="welcome['total'] == 1">1 short question, saved as you go. Here is what we will ask about.</p>
+          <p t-elif="welcome['total']">About <t t-out="welcome['total']"/> short questions, saved as you go. Here is what we will ask about.</p></t></div>
+          <t t-set="has_questions" t-value="welcome['total'] or any(t['can_wait'] for t in welcome['topics'])"/>
           <div class="cs-grid">
             <div class="cs-area" t-foreach="welcome['topics']" t-as="topic">
               <span t-att-class="'cs-icon fa fa-' + icons.get(topic['icon'], 'list')" aria-hidden="true"></span>
               <span><b t-out="topic['name']"/>
-                <small t-if="topic['approvals']"><t t-out="topic['paths']"/> kinds of request</small>
-                <small t-else=""><t t-out="topic['count']"/> questions <t t-if="topic['owner']">· <t t-out="topic['owner']"/></t></small>
+                <small>
+                  <t t-if="topic['can_wait'] and not topic['count']"><t t-out="topic['can_wait']"/> can wait</t>
+                  <t t-elif="topic['approvals']"><t t-out="topic['paths']"/> kinds of request</t>
+                  <t t-else="">
+                    <t t-if="topic['count'] == 1">1 question</t>
+                    <t t-else=""><t t-out="topic['count']"/> questions</t>
+                  </t>
+                  <span t-if="topic['count'] and topic['can_wait']">· plus <t t-out="topic['can_wait']"/> that can wait</span>
+                  <t t-if="topic['count'] and not topic['approvals'] and topic['owner']">· <t t-out="topic['owner']"/></t>
+                </small>
               </span>
             </div>
           </div>
@@ -43,12 +53,12 @@
           </section>
           <a t-if="not preview" href="/client-setup/requirements" class="cs-link">Requirements</a>
           <a t-if="not preview and welcome['checks']" href="/client-setup/checks" class="cs-link">Check</a>
-          <div t-if="not welcome.get('live') and welcome['total']" class="pbgs-nav">
+          <div t-if="not welcome.get('live') and has_questions" class="pbgs-nav">
             <small t-if="preview">You are answering as an administrator. Your changes save to this company’s plan.</small>
             <small t-else="">Not sure about something? Skip it or pass it to a colleague.</small>
-            <a class="pbgs-btn pbgs-btn--pri" href="/client-setup/answers" target="_top">Start</a>
+            <a class="pbgs-btn pbgs-btn--pri" t-att-href="'/client-setup/answers' if welcome['has_upload'] else '/client-setup/start'" target="_top">Start</a>
           </div>
-          <p t-if="not welcome['total']" class="pbgs-sub">There are no questions for you yet.</p>
+          <p t-if="not has_questions" class="pbgs-sub">There are no questions for you yet.</p>
         </main>
       </body>
     </html>

@@ -119,9 +119,9 @@ refused once live (:447-456). Client view: `_pack_client_view` (`models/answers.
 | LV-01 | `leave_starters` `models/leave_packs.py:1257` | `{country, keys:[..]}` | leave kinds, switched off; no undo |
 | AR-03 | `approval_holders` `models/approval_people.py:161` | `{role, scope, holder, backup}` … | appointments |
 
-4.1 WF-01 (`adapter_key="shifts"`) is a plain list with the shifts editor (rows
-`name,start,end,break`); saving goes through the `Shifts` adapter (`models/packs.py:852,1132`,
-`save_shift`).
+4.1 WF-01 (`adapter_key="shifts"`) is GUIDED: `Shifts` (`models/packs.py:852`) is a `WorkforcePack`, which is a
+`Pack`, registered under `shifts`. Its payload needs `name`, both times and `break_minutes`; saving goes through
+`save_shift`. (Corrected 1 Jan 2027 after the Task 3 check: an earlier version of this file called it a plain list.)
 4.2 PE-01, PE-02, PE-05, PE-06 (file shape) and PE-17 have adapter keys but NO pack and no
 adapter (`models/setting_adapters.py:404-420` covers only WF and AT keys). In the administrator's
 review PE-01 is `todo`, the others `manual` (`models/review.py:1091-1102`); nothing is applied.

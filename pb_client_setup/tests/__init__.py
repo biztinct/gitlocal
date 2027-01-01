@@ -13,3 +13,5 @@ from . import test_pay_packs
 from . import test_company_packs
 from . import test_claim_packs
 from . import test_setup_packs
+from . import test_start_pack
+from . import test_start_fill

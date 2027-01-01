@@ -496,6 +496,17 @@ class Review(models.Model):
         rows, skipped = self._form_lines(plan, questions, include_undo=True, finish_refusals=can_record)
         known = plan._known_values()
         for index, (row, answer, requirement, adapter) in enumerate(rows):
+            if answer._start_created() and not answer._start_unchecked():
+                row.update(kind='start_pack', read_only=True, blocked=self.env._('Created by the start pack'))
+                continue
+            if answer._start_unchecked():
+                filename = answer.sheet_filename or answer.fill_upload_id.name
+                row['source'] = (self.env._("%(name)s · From the client's Calendar file — the client has not checked this.", name=filename)
+                                 if answer.fill_upload_id.kind == 'calendar' else
+                                 self.env._("%(name)s · From the client's People file — the client has not checked this.", name=filename))
+                if not isinstance(adapter, Pack):
+                    row.update(read_only=True, needs_confirmation=True,
+                               blocked=self.env._('Ask the client to confirm this answer first.'))
             if isinstance(adapter, Pack) and row['kind'] not in ('ask', 'rejected', 'manual'):
                 if answer.released_current or requirement.released_reviewed:
                     original = answer.released_question_id or answer.question_id
@@ -1241,6 +1252,7 @@ class Review(models.Model):
         stored = {row['question']: row for row, *_ in lines if row['kind'] == 'unavailable'}
         return {'journey': self._journey('configure'), 'company': self.env.company.name, 'live': self._is_live(),
                 'admin': self.env.user.has_group('base.group_system'), 'skipped': skipped,
+                'uploads': plan._start_review(self._can_manage_plan()) if plan else [],
                 'later': [item for item in self._review_later(plan, stored) if item['id'] not in shown
                           or not item.get('history_key', '').startswith('kept-')],
                 'rows': [row for row, *_ in lines if row['kind'] != 'unavailable'],
@@ -1497,7 +1509,7 @@ class Review(models.Model):
     @api.model
     def _apply_answer(self, answer, requirement, adapter, *, individual=False):
         if self._confirmation_block(answer, adapter):
-            if isinstance(adapter, Pack):
+            if isinstance(adapter, Pack) or answer._start_unchecked():
                 raise UserError(self.env._('Ask the client to confirm this answer first.'))
             if not (individual and answer.state == 'answered' and requirement.answer_id == answer
                     and requirement.revision == answer.revision and requirement.decision == 'accepted'):

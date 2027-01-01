@@ -1,7 +1,7 @@
 {
     'name': 'Client set-up',
     'summary': 'Plan how a company gets ready and welcome the people helping with set-up',
-    'version': '19.0.18.3.2',
+    'version': '19.0.19.2.0',
     'license': 'LGPL-3',
     'depends': ['pb_settings', 'pb_guided_studio', 'auth_signup', 'pb_sidebar', 'biz_access', 'pb_doc_studio', 'pb_payroll_ai_insights'],
     'data': [
@@ -16,6 +16,7 @@
         'views/checks.xml',
         'views/welcome.xml',
         'views/answers.xml',
+        'views/start_pack.xml',
         'views/plan.xml',
     ],
     'assets': {

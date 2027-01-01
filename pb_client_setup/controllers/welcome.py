@@ -36,7 +36,7 @@ class ClientWelcome(http.Controller):
             data = plan._welcome(plan.main_contact_id)
         else:
             topics = plan._topics()
-            data = {**plan._welcome_progress(False), 'name': '', 'company': plan.company_id.name, 'topics': topics,
+            data = {**plan._welcome_progress(False), 'name': '', 'company': plan.company_id.name, 'topics': topics, 'has_upload': plan._has_start_files(),
                     'total': sum(t['count'] for t in topics), 'paths': sum(t['paths'] for t in topics)}
         return self._render_welcome(data, request.env.lang, preview=True)
 
@@ -64,7 +64,7 @@ class ClientWelcome(http.Controller):
             request.env['pb.cs.plan']._check_actor()
         elif stage == 'requirements':
             request.env['pb.cs.plan']._document_actor()
-        elif stage == 'answers':
+        elif stage in ('answers', 'start'):
             request.env['pb.cs.plan']._answer_actor()
         else:
             self._contact()
@@ -74,6 +74,8 @@ class ClientWelcome(http.Controller):
             return request.redirect('/client-setup/checks', 303)
         if stage == 'requirements':
             return request.redirect('/client-setup/requirements', 303)
+        if stage == 'start':
+            return request.redirect('/client-setup/start', 303)
         if stage == 'answers':
             return request.redirect_query('/client-setup/answers',
                                           query={'question': int(question)} if str(question).isdigit() else {}, code=303)

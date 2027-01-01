@@ -9,6 +9,7 @@ from odoo.tools import email_normalize
 
 from ..credentials import check_credentials
 from ..released import answer_changed, value_key
+from .plan import START_FILL
 
 
 class SetupAnswer(models.Model):
@@ -26,6 +27,12 @@ class SetupAnswer(models.Model):
     released_current = fields.Boolean(copy=False)
     # Current and old tables can use the very same numbered cells.
     current_value_key = fields.Char(copy=False)
+    fill_warning = fields.Boolean(copy=False)
+    fill_upload_id = fields.Many2one('pb.cs.upload', copy=False, ondelete='set null', index=True)
+    # current_value_key changes on edit. Keep its original value for comparison only.
+    fill_value_key = fields.Char(copy=False)
+    fill_revision = fields.Integer(copy=False)
+    fill_files = fields.Json(copy=False)
     staff_entered = fields.Boolean(copy=False)  # A staff edit of an unchecked plain import.
     clarification = fields.Text()
     clarification_revision = fields.Integer()
@@ -127,6 +134,9 @@ class SetupAnswer(models.Model):
         # answer. Keep its source until the client saves the value personally.
         if client_save:
             changes = dict(changes, staff_entered=False)
+        elif guided and not confirming and self._start_unchecked():
+            # Editing a guided draft or adding a note does not confirm it.
+            changes = dict(changes, sheet_revision=changes['revision'])
         elif not guided and not confirming:
             same = 'value' not in changes or self._same_value(changes['value'])
             if same or staff_save:
@@ -169,6 +179,34 @@ class SetupAnswer(models.Model):
             '|', ('decision', '!=', False), '&', ('released_reviewed', '=', True),
             ('accepted_correction', '!=', False)], order='revision desc', limit=1)
         return bool(last.released_reviewed and last.accepted_correction and last.decision != 'rejected')
+
+    def _start_unchecked(self):
+        return bool(self and self.fill_upload_id and self.sheet_revision and self.sheet_revision == self.revision)
+
+    def _start_files(self):
+        return [[f.id, f.name, f.attachment_id.id, f.attachment_id.checksum] for f in self.file_ids]
+
+    def _start_unchanged(self):
+        # The staff list has no answer cells. Its file is part of the original value.
+        return bool(self and self.fill_upload_id and self.fill_revision == self.revision
+                    and self.state == 'answered' and not self.staff_entered and not self.guided_input
+                    and not self.delegated_to and not self.clarification and not self.released_current
+                    and self.fill_value_key == self.current_value_key == value_key(self.value)
+                    and self._start_files() == (self.fill_files or [])
+                    and not self._current_requirement()
+                    and not self.env['pb.cs.answer.edit'].search_count([
+                        ('answer_id', '=', self.id), ('base_revision', '=', self.revision)], limit=1))
+
+    def _start_withdrawn(self):
+        # Replacing a read-only preview also retires the upload, without Undo.
+        return bool(self.fill_upload_id.state == 'removed' and self.fill_upload_id.confirmed_by)
+
+    def _start_warning_text(self):
+        return self.env._('The records from %(file)s were removed. Check this answer.', file=self.fill_upload_id.name)
+
+    def _start_created(self):
+        return (self.fill_upload_id.state == 'confirmed' and self.question_id.bank_key in START_FILL['confirmed']
+                and self._start_unchanged())
 
     def _awaiting_confirmation(self):
         self.ensure_one()
@@ -379,7 +417,7 @@ class SetupAnswers(models.Model):
                 plan._lock_for_change()
         if locked_scope is None:
             questions = plan._question_scope(person)
-        question = questions.filtered(lambda q: q.id == key) if key else questions[:1]
+        question = questions.filtered(lambda q: q.id == key) if key else questions.sorted(lambda q: q._answer_order())[:1]
         if key and not question:
             raise AccessError(self.env._('This question is not assigned to you.'))
         answer = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', '=', question.id)], limit=1) if question else plan.env['pb.cs.answer']
@@ -390,6 +428,9 @@ class SetupAnswers(models.Model):
         if changing and plan._saved_week_readonly(answer):
             raise UserError(self.env._('This working week has already been saved. Ask your administrator to change it.'))
         return plan, person, questions, question, answer
+
+    def _can_check_start(self, person):
+        return bool(person or (self.mode == 'analyst' and self.analyst_id.id == self.env.uid))
 
     def _saved_week_readonly(self, answer):
         if not answer or answer.state != 'answered' or answer.question_id.adapter_key != 'week_people':
@@ -416,6 +457,15 @@ class SetupAnswers(models.Model):
             raise UserError(self.env._('Put this question back before changing its answer.'))
         vals = {'revision': answer.revision + 1, 'answered_by': self.env.uid}
         pack = question._pack()
+        if action == 'start_empty':
+            if not plan._can_check_start(person) or not answer._start_unchecked():
+                raise UserError(self.env._('Open the question again before changing this answer.'))
+            answer._write_revision(dict(vals, state='open', value={}, guided_input={}, fill_upload_id=False,
+                                        fill_value_key=False, fill_revision=0, fill_files=False, sheet_filename=False, sheet_revision=0, fill_warning=False),
+                                   client_save=True)
+            return answer
+        if action == 'confirm' and answer._start_unchecked() and not plan._can_check_start(person):
+            raise UserError(self.env._('Ask the client to confirm this answer first.'))
         # A note or file on a historical role does not cancel an approval.
         earlier = answer.released_current and question.bank_key != 'WS-19'
         has_words = bool(answer._review_words())
@@ -463,9 +513,14 @@ class SetupAnswers(models.Model):
         else:
             raise UserError(self.env._('Choose an action for this question.'))
         if answer:
+            if answer.fill_warning and action in ('save', 'confirm') and plan._can_check_start(person):
+                vals['fill_warning'] = False
             if (not words_changed and (action == 'confirm' or (action == 'save' and not pack))
                     and not answer.released_current and answer._same_value(vals['value'])):
-                if (vals['state'] == answer.state and not answer._awaiting_confirmation()
+                if (answer._start_unchecked() and plan._can_check_start(person) and answer._start_unchanged()):
+                    # Checking the original cells changes the status, not the source.
+                    vals['fill_revision'] = vals['revision']
+                if (vals['state'] == answer.state and 'fill_warning' not in vals and not answer._awaiting_confirmation()
                         and not plan.env['pb.cs.requirement'].search_count([
                             ('answer_id', '=', answer.id), ('revision', '=', revision), ('released_reviewed', '=', True)])):
                     return answer
@@ -475,9 +530,10 @@ class SetupAnswers(models.Model):
                     vals.pop('value')
             # A note or file reopens a refused request even during a discussion.
             keep_refusal = action in ('talk', 'skip', 'restore') or (action == 'save' and not words_changed)
+            checking = bool(person) or (answer._start_unchecked() and plan._can_check_start(person))
             if answer._write_revision(vals, draft=action == 'save', confirming=action == 'confirm',
-                                      keep_refusal=keep_refusal, client_save=not pack and action == 'save' and bool(person),
-                                      staff_save=not pack and action == 'save' and not person):
+                                      keep_refusal=keep_refusal, client_save=not pack and action == 'save' and checking,
+                                      staff_save=not pack and action == 'save' and not checking):
                 return answer  # An administrator must recheck the correction.
         else:
             answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id,

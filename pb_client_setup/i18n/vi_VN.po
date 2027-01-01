@@ -108,6 +108,7 @@ msgid "Answering will open here when it is ready."
 msgstr "Khi mọi thứ sẵn sàng, bạn có thể trả lời tại đây."
 
 #. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
@@ -314,6 +315,7 @@ msgstr "Nhập tên đăng nhập công việc của một nhân viên trong cô
 #. module: pb_client_setup
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__example
 #: code:addons/pb_client_setup/controllers/answers.py:0
@@ -429,6 +431,7 @@ msgid "Kinds of leave, days a year"
 msgstr "Các loại nghỉ và số ngày mỗi năm"
 
 #. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
@@ -505,6 +508,7 @@ msgstr "Các khóa học bắt buộc"
 #. module: pb_client_setup
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/static/src/plan.xml:0
@@ -740,6 +744,7 @@ msgid "Show for all questions"
 msgstr "Hiện cho mọi câu hỏi"
 
 #. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
@@ -929,6 +934,7 @@ msgstr "Ai sẽ điền?"
 #. module: pb_client_setup
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/models/company_packs.py:0
@@ -1202,6 +1208,8 @@ msgstr "Kiểm tra cách diễn đạt này trước khi dùng."
 #. module: pb_client_setup
 #. odoo-python
 #. odoo-javascript
+#: code:addons/pb_client_setup/models/start_files.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
 #: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/collection.py:0
 #: code:addons/pb_client_setup/models/workbook.py:0
@@ -1293,6 +1301,7 @@ msgstr "Từ"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
 #: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/collection.py:0
 msgid "Give the file a name and try again."
@@ -1486,9 +1495,11 @@ msgstr "Lưu"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__editor__shifts
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__fill_source__shifts
 msgid "Shifts"
 msgstr "Ca làm"
 
@@ -1973,6 +1984,8 @@ msgstr "Người phụ trách đang trả lời giúp bạn trong kế hoạch n
 #: code:addons/pb_client_setup/static/src/review.xml:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__band__own
+#: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "Your answer"
 msgstr "Câu trả lời của bạn"
 
@@ -2235,6 +2248,7 @@ msgstr "Chỉ khi vượt mức tiền"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Unpaid break in minutes"
@@ -2242,6 +2256,7 @@ msgstr "Số phút nghỉ không lương"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Shift name"
@@ -6960,6 +6975,7 @@ msgstr "Nhập từng công ty một."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Give each shift a different name."
@@ -7753,6 +7769,7 @@ msgstr "Chọn tất cả hoặc phần vượt, rồi chọn có hoặc không 
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/overtime_rules.py:0
 #: code:addons/pb_client_setup/models/roster_people.py:0
@@ -7893,8 +7910,10 @@ msgstr "Nhập tên người nói và thêm tin nhắn hoặc ảnh chụp màn 
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/controllers/start_pack.py:0
 #: code:addons/pb_client_setup/models/collection.py:0
 #: code:addons/pb_client_setup/models/past.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
 msgid "Choose a file first."
 msgstr "Hãy chọn tệp trước."
 
@@ -8499,6 +8518,9 @@ msgid "Send to confirm"
 msgstr "Gửi để xác nhận"
 
 #. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 msgid "Looks right"
 msgstr "Đúng rồi"
@@ -12889,6 +12911,7 @@ msgstr "Nêu người thay và ghi ngày như 2027-04-01 / 2027-04-10."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/workbook.py:0
 msgid "How to fill in"
 msgstr "Cách điền"
@@ -13152,6 +13175,7 @@ msgid "No matching rule"
 msgstr "Không có quy tắc phù hợp"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/roster_people.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
@@ -13159,6 +13183,7 @@ msgid "Worker"
 msgstr "Nhân viên"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/roster_people.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
@@ -13851,6 +13876,7 @@ msgstr "Đã yêu cầu thay đổi"
 
 #. module: pb_client_setup
 #. odoo-python
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__confirmed
 #: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "Confirmed"
 msgstr "Đã xác nhận"
@@ -14423,6 +14449,7 @@ msgstr "Yêu cầu khách hàng trả lời lại câu hỏi này."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Ask the client to confirm this answer first."
@@ -14985,6 +15012,7 @@ msgstr "Vui lòng trả lời lại câu hỏi này."
 
 #. module: pb_client_setup
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/company_packs.py:0
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
@@ -17041,6 +17069,7 @@ msgstr "tháng"
 
 #. module: pb_client_setup
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
 #: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "people"
 msgstr "người"
@@ -17071,6 +17100,7 @@ msgstr "kỳ tính lương"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "payslips"
 msgstr "phiếu lương"
@@ -18942,6 +18972,7 @@ msgid "Company day off"
 msgstr "Ngày nghỉ của công ty"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/time_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/roster_packs.py:0
@@ -20526,6 +20557,7 @@ msgstr "Chọn xem nhân viên có làm ngày lễ không."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/roster_packs.py:0
 msgid "First day"
@@ -20658,6 +20690,7 @@ msgstr "Ngày nghỉ áp dụng cho toàn công ty tại quốc gia của công 
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/roster_packs.py:0
 msgid "Last day"
@@ -20752,6 +20785,8 @@ msgstr "Thêm nhân viên trước khi chọn người áp dụng."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
 #: code:addons/pb_client_setup/models/roster_people.py:0
 msgid "Departments"
 msgstr "Phòng ban"
@@ -21083,6 +21118,7 @@ msgstr "Bất kỳ ca nào"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Department"
 msgstr "Phòng ban"
@@ -21137,6 +21173,7 @@ msgstr "Nhập họ tên đầy đủ của mỗi người trên một dòng."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Kind of day off"
 msgstr "Loại ngày nghỉ"
@@ -21802,6 +21839,7 @@ msgstr "sau đó"
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/answers_page.js:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__kept
 msgid "Saved"
 msgstr "Đã lưu"
 
@@ -23856,6 +23894,8 @@ msgstr "Công ty › Nơi làm việc mặc định"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Cost centres"
 msgstr "Trung tâm chi phí"
@@ -24033,6 +24073,7 @@ msgstr "Cơ cấu công việc › Tạm dừng tuyển dụng"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/people_packs.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Job title"
@@ -24652,6 +24693,7 @@ msgstr "Vị trí mới"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
 #: code:addons/pb_client_setup/models/people_packs.py:0
 msgid "This job was added during company setup."
 msgstr "Vị trí này được thêm khi thiết lập công ty."
@@ -26875,6 +26917,7 @@ msgstr ""
 
 #. module: pb_client_setup
 #. odoo-javascript
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__removed
 #: code:addons/pb_client_setup/static/src/review.js:0
 msgid "Removed"
 msgstr "Đã xóa"
@@ -26884,3 +26927,1588 @@ msgstr "Đã xóa"
 #: code:addons/pb_client_setup/models/answers.py:0
 msgid "Check the dates for this pay scheme, then send again."
 msgstr "Kiểm tra các ngày của chế độ lương này rồi gửi lại."
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__band
+msgid "Question group"
+msgstr "Nhóm câu hỏi"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__fill_source
+msgid "Answer source"
+msgstr "Nguồn câu trả lời"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__band__files
+#: code:addons/pb_client_setup/static/src/plan.js:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "From your files"
+msgstr "Từ tệp của bạn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__band__usual
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Usual choice ready"
+msgstr "Đã có lựa chọn thường dùng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__band__later
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Can wait"
+msgstr "Có thể để sau"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__fill_source__basics
+msgid "Company basics"
+msgstr "Thông tin cơ bản về công ty"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+#: code:addons/pb_client_setup/models/start_files.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__fill_source__people
+msgid "People"
+msgstr "Nhân viên"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__fill_source__calendar
+msgid "Calendar"
+msgstr "Lịch"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__fill_source__pay
+msgid "Pay"
+msgstr "Lương"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__fill_source__handbook
+msgid "Handbook"
+msgstr "Sổ tay nhân viên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Your answers"
+msgstr "Câu trả lời của bạn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Can wait · 1 question"
+msgstr "Có thể để sau · 1 câu hỏi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Can wait · %(count)s questions"
+msgstr "Có thể để sau · %(count)s câu hỏi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "%(count)s answered"
+msgstr "đã trả lời %(count)s câu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Can wait · %(number)s of %(total)s"
+msgstr "Có thể để sau · %(number)s trên %(total)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "%(count)s can wait"
+msgstr "%(count)s câu có thể để sau"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "can wait"
+msgstr "câu có thể để sau"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "1 question"
+msgstr "1 câu hỏi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/start_pack.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__kind__people
+msgid "People file"
+msgstr "Tệp nhân viên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/start_pack.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__kind__calendar
+msgid "Calendar and shifts"
+msgstr "Lịch và ca làm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Someone changed or removed a record after this upload. Nothing was removed."
+msgstr "Có người đã sửa hoặc xóa dữ liệu sau khi tải tệp lên. Chưa xóa gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Check the job names and try again."
+msgstr "Kiểm tra tên công việc rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "We could not close hiring for a new job. Nothing was saved."
+msgstr "Không thể đóng tuyển dụng cho công việc mới. Chưa lưu gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Check the new employee records. Nothing was saved."
+msgstr "Kiểm tra hồ sơ nhân viên mới. Chưa lưu gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "A department now has people. Check the file again."
+msgstr "Một phòng ban đã có nhân viên. Hãy kiểm tra lại tệp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "A record is still in use. Nothing was removed."
+msgstr "Dữ liệu vẫn đang được dùng. Chưa xóa gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "People who now have a contract: %(count)s. Nothing was removed."
+msgstr "Số người hiện đã có hợp đồng là %(count)s. Chưa xóa gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Check these records with your administrator."
+msgstr "Hãy cùng quản trị viên kiểm tra các mục này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Another record uses a person from this file. Nothing was removed."
+msgstr "Có hồ sơ khác đang dùng thông tin của một nhân viên trong tệp. Chưa xóa gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Another record uses a department from this file. Nothing was removed."
+msgstr "Có hồ sơ khác đang dùng một phòng ban trong tệp. Chưa xóa gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Fill in every column marked with a star."
+msgstr "Điền tất cả các cột có dấu sao."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Leave the first three rows in place. We skip the grey example."
+msgstr "Giữ nguyên ba dòng đầu. Chúng tôi bỏ qua dòng ví dụ màu xám."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Write dates like 2027-03-15 and times like 08:30."
+msgstr "Viết ngày như 2027-03-15 và giờ như 08:30."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Save the file as an Excel workbook and upload it to Start pack."
+msgstr "Lưu tệp dưới dạng Excel rồi tải lên mục Hồ sơ ban đầu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "We could not find the headings. Use the template or put the headings in the first 15 rows."
+msgstr "Không tìm thấy tiêu đề cột. Dùng mẫu hoặc đặt tiêu đề trong 15 dòng đầu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Use one row for each person."
+msgstr "Mỗi người một dòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Check the days off and add your shifts."
+msgstr "Kiểm tra ngày nghỉ và thêm ca làm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Packing"
+msgstr "Đóng gói"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Operations"
+msgstr "Vận hành"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Packer"
+msgstr "Nhân viên đóng gói"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Junior"
+msgstr "Sơ cấp"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Main office"
+msgstr "Văn phòng chính"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Days off"
+msgstr "Ngày nghỉ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Choose a readable Excel file saved as .xlsx."
+msgstr "Chọn tệp Excel có thể đọc được và có đuôi .xlsx."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Add at least one person."
+msgstr "Thêm ít nhất một người."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Morning"
+msgstr "Buổi sáng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Column %(letter)s"
+msgstr "Cột %(letter)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Use up to 5,000 people and 128 columns in one file."
+msgstr "Mỗi tệp có tối đa 5.000 người và 128 cột."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Add a name."
+msgstr "Thêm tên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Check both dates. The last day cannot be earlier."
+msgstr "Kiểm tra cả hai ngày. Ngày cuối không thể trước ngày đầu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Choose a kind of day off from the list."
+msgstr "Chọn loại ngày nghỉ trong danh sách."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Check the column matches and try again."
+msgstr "Kiểm tra các cột đã ghép rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Match each detail to only one column."
+msgstr "Chỉ ghép mỗi thông tin với một cột."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Fill in this detail."
+msgstr "Điền thông tin này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Use a date like 2027-03-15."
+msgstr "Viết ngày như 2027-03-15."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Choose Worker or Manager."
+msgstr "Chọn Nhân viên hoặc Quản lý."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Use times like 08:30 and a break shorter than the shift."
+msgstr "Viết giờ như 08:30 và nhập thời gian nghỉ ngắn hơn ca làm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Use short values instead of formulas or long notes."
+msgstr "Nhập giá trị ngắn thay cho công thức hoặc ghi chú dài."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Jobs"
+msgstr "Công việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Job levels"
+msgstr "Cấp bậc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Workplaces"
+msgstr "Nơi làm việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "This file is not available."
+msgstr "Không thể mở tệp này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "This company is already live. Start pack is closed."
+msgstr "Công ty đã hoạt động. Hồ sơ ban đầu đã đóng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "This file changed. Open Start pack again."
+msgstr "Tệp đã thay đổi. Hãy mở lại Hồ sơ ban đầu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Choose a file type."
+msgstr "Chọn loại tệp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Save the column matches before merging names."
+msgstr "Lưu các cột đã ghép trước khi gộp tên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Check the suggested names again."
+msgstr "Kiểm tra lại các tên được gợi ý."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Ask the main contact or administrator to confirm this file."
+msgstr "Nhờ người liên hệ chính hoặc quản trị viên xác nhận tệp này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Check the file before confirming it."
+msgstr "Kiểm tra tệp trước khi xác nhận."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Check the departments again."
+msgstr "Kiểm tra lại các phòng ban."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Only a set-up manager or administrator can remove these records."
+msgstr "Chỉ người quản lý thiết lập hoặc quản trị viên mới có thể xóa các mục này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Choose a people file."
+msgstr "Chọn tệp nhân viên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "%(item)s: %(count)s"
+msgstr "%(item)s · %(count)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Managers"
+msgstr "Quản lý"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "New people"
+msgstr "Nhân viên mới"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "People to update"
+msgstr "Nhân viên cần cập nhật"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "No changes"
+msgstr "Không thay đổi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Choose the people or calendar template."
+msgstr "Chọn mẫu nhân viên hoặc lịch."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Keep up to six pay files. Remove one before adding another."
+msgstr "Giữ tối đa sáu tệp lương. Xóa một tệp trước khi thêm tệp khác."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Choose an Excel, CSV or PDF file."
+msgstr "Chọn tệp Excel, CSV hoặc PDF."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "This file has already been removed."
+msgstr "Tệp này đã được xóa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Check the names and staff numbers. Nothing was changed."
+msgstr "Kiểm tra tên và mã nhân viên. Chưa thay đổi gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Handbook and policies"
+msgstr "Sổ tay và chính sách"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "The people or departments changed. Read the file again."
+msgstr "Nhân viên hoặc phòng ban đã thay đổi. Hãy đọc lại tệp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "This staff number appears more than once."
+msgstr "Mã nhân viên này xuất hiện nhiều lần."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Use a contract type already listed for this company."
+msgstr "Dùng loại hợp đồng đã có trong danh sách của công ty."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Your plan allows %(limit)s people. This file would go over that limit."
+msgstr "Gói của bạn cho phép %(limit)s người. Tệp này sẽ vượt giới hạn đó."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Add the cost centre code."
+msgstr "Thêm mã trung tâm chi phí."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Use a unique name for the bigger department."
+msgstr "Dùng tên riêng cho từng phòng ban cấp trên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Use a manager’s staff number from this file or this company."
+msgstr "Dùng mã quản lý có trong tệp hoặc trong công ty này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Ask your administrator to finish setting up the people tools."
+msgstr "Nhờ quản trị viên hoàn tất thiết lập công cụ nhân sự."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Check the staff numbers. More than one match was found."
+msgstr "Kiểm tra mã nhân viên. Có nhiều kết quả trùng khớp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Update this shared email in People first."
+msgstr "Cập nhật email dùng chung này trong mục Nhân viên trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Choose a country of work supported here."
+msgstr "Chọn quốc gia làm việc được hỗ trợ ở đây."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "This detail is not available here."
+msgstr "Thông tin này chưa có ở đây."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "More than one record has this name. Check it in People."
+msgstr "Có nhiều mục trùng tên. Hãy kiểm tra trong mục Nhân viên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Use one value for this item throughout the file."
+msgstr "Dùng cùng một giá trị cho mục này trong toàn bộ tệp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "These departments form a loop. Check which one is bigger."
+msgstr "Các phòng ban tạo thành vòng lặp. Kiểm tra lại cấp trên của từng phòng ban."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "The managers form a loop. Check who reports to whom."
+msgstr "Các quản lý tạo thành vòng lặp. Kiểm tra ai báo cáo cho ai."
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/plan.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: code:addons/pb_client_setup/static/src/review.xml:0
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_source__start_pack
+msgid "Start pack"
+msgstr "Hồ sơ ban đầu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_upload
+msgid "Upload a file"
+msgstr "Tải tệp lên"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_problems
+msgid "<b>Check these rows before you continue.</b>"
+msgstr "<b>Kiểm tra các dòng này trước khi tiếp tục.</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_problems
+msgid "Row"
+msgstr "Dòng"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_problems
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "·"
+msgstr "·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Confirmed by"
+msgstr "Người xác nhận"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid ". Your people are ready."
+msgstr ". Hồ sơ nhân viên đã sẵn sàng."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Check the column matches"
+msgstr "Kiểm tra các cột đã ghép"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Your heading → our detail"
+msgstr "Tiêu đề của bạn → thông tin của chúng tôi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "<option value=\"\">Not used</option>"
+msgstr "<option value=\"\">Không dùng</option>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Merge these?"
+msgstr "Gộp các tên này?"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "→"
+msgstr "→"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Save matches and check again"
+msgstr "Lưu các cột đã ghép và kiểm tra lại"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "What we will create"
+msgstr "Các mục sẽ được tạo"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "There are no new records to create."
+msgstr "Không có mục mới cần tạo."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Already here and not in your file"
+msgstr "Đã có ở đây nhưng không có trong tệp"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Remove hides an empty department. You can bring it back later."
+msgstr "Xóa sẽ ẩn phòng ban trống. Bạn có thể khôi phục sau."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "· Kept ·"
+msgstr "· Giữ lại ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Remove ·"
+msgstr "Xóa ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "We update only the details you filled in. Nobody is removed or invited."
+msgstr "Chỉ cập nhật thông tin bạn đã điền. Không xóa hay mời ai."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Confirm and save people"
+msgstr "Xác nhận và lưu nhân viên"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Choose what you have ready. You can come back later."
+msgstr "Chọn những gì bạn đã chuẩn bị. Bạn có thể quay lại sau."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__kind__pay
+msgid "Past pay months"
+msgstr "Các tháng lương trước"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "<small>Use files up to 10 MB each. Leave out passwords and keys.</small>"
+msgstr "<small>Mỗi tệp tối đa 10 MB. Không đưa mật khẩu và khóa vào tệp.</small>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "of"
+msgstr "trên"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "answered"
+msgstr "đã trả lời"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Answer the next question"
+msgstr "Trả lời câu tiếp theo"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Use our template or your own Excel list. Include staff numbers, names and departments. Leave out pay, bank details, identity numbers and dates of birth."
+msgstr "Dùng mẫu của chúng tôi hoặc danh sách Excel của bạn. Ghi mã nhân viên, họ tên và phòng ban. Không ghi lương, thông tin ngân hàng, số giấy tờ tùy thân hoặc ngày sinh."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Get the template"
+msgstr "Tải mẫu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Check the public holidays. Add company closures and shift times."
+msgstr "Kiểm tra ngày lễ. Thêm ngày công ty đóng cửa và giờ làm theo ca."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Days off ·"
+msgstr "Ngày nghỉ ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "· Shifts ·"
+msgstr "· Ca làm ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "We will use these to build and check your pay set-up."
+msgstr "Chúng tôi sẽ dùng các tệp này để thiết lập và kiểm tra cách tính lương của bạn."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Keep up to six Excel, CSV or PDF files. We store them here without reading them."
+msgstr "Giữ tối đa sáu tệp Excel, CSV hoặc PDF. Chúng tôi lưu tệp ở đây mà không đọc nội dung."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Optional. Add your handbook or policies to your shared files."
+msgstr "Không bắt buộc. Thêm sổ tay hoặc chính sách vào tệp dùng chung."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Files ·"
+msgstr "Tệp ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Go to your answers"
+msgstr "Đến phần trả lời của bạn"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Your set-up so far"
+msgstr "Tiến độ thiết lập"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Filled from your files · 0 of"
+msgstr "Đã điền từ tệp · 0 trên"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Need your answer ·"
+msgstr "Cần bạn trả lời ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Can wait ·"
+msgstr "Có thể để sau ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Why files first"
+msgstr "Vì sao nên tải tệp lên trước"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "When you confirm your people, your own teams and jobs appear in the questions that follow."
+msgstr "Khi bạn xác nhận nhân viên, các nhóm và công việc của bạn sẽ xuất hiện trong những câu hỏi sau."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Created ·"
+msgstr "Đã tạo ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Remove what this file created"
+msgstr "Xóa những gì tệp này đã tạo"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "Remove the records created by %s and restore the earlier details?"
+msgstr "Xóa các mục do %s tạo và khôi phục thông tin trước đó?"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__applied
+msgid "Applied"
+msgstr "Đã áp dụng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Staff number"
+msgstr "Mã nhân viên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Full name"
+msgstr "Họ và tên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Part of"
+msgstr "Phòng ban cấp trên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Job level"
+msgstr "Cấp bậc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Manager's staff number"
+msgstr "Mã nhân viên của quản lý"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Workplace"
+msgstr "Nơi làm việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Cost centre code"
+msgstr "Mã trung tâm chi phí"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Cost centre name"
+msgstr "Tên trung tâm chi phí"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Country of work"
+msgstr "Quốc gia làm việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Contract type"
+msgstr "Loại hợp đồng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Clock number"
+msgstr "Mã chấm công"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Late rule group"
+msgstr "Nhóm quy định đi muộn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Starts"
+msgstr "Giờ bắt đầu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Ends"
+msgstr "Giờ kết thúc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Company closure"
+msgstr "Ngày công ty đóng cửa"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Shared leave day"
+msgstr "Ngày nghỉ chung"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Not used"
+msgstr "Không dùng"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Use files up to 10 MB each. Leave out passwords and keys."
+msgstr "Mỗi tệp tối đa 10 MB. Không đưa mật khẩu và khóa vào tệp."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_problems
+msgid "Check these rows before you continue."
+msgstr "Kiểm tra các dòng này trước khi tiếp tục."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "People staying as they are ·"
+msgstr "Nhân viên giữ nguyên thông tin ·"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "People staying the same"
+msgstr "Nhân viên giữ nguyên thông tin"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Jobs changing level"
+msgstr "Chức danh đổi cấp bậc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Cost centres changing name"
+msgstr "Trung tâm chi phí đổi tên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Teams changing cost centre"
+msgstr "Phòng ban đổi trung tâm chi phí"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "These staff numbers give the same badge number."
+msgstr "Các mã nhân viên này tạo ra cùng một mã thẻ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "This staff number is already used."
+msgstr "Mã nhân viên này đã được dùng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "This clock number is already used."
+msgstr "Mã chấm công này đã được dùng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "This item is archived. Ask your administrator to restore it."
+msgstr "Mục này đã được lưu trữ. Hãy nhờ quản trị viên khôi phục mục này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Write this date as 2026-04-03."
+msgstr "Viết ngày theo mẫu 2026-04-03."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Save the calculated result or enter the value here."
+msgstr "Lưu kết quả tính toán hoặc nhập giá trị vào đây."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Your file has no %(column)s column."
+msgstr "Tệp của bạn thiếu cột %(column)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Use at most 500 characters in this cell."
+msgstr "Nhập tối đa 500 ký tự vào ô này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "employee records"
+msgstr "hồ sơ nhân viên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "leave requests"
+msgstr "đơn xin nghỉ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "leave balances"
+msgstr "số dư ngày phép"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "timesheets"
+msgstr "bảng giờ làm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "documents"
+msgstr "tài liệu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "departments"
+msgstr "phòng ban"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "expenses"
+msgstr "chi phí"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "attendance records"
+msgstr "bản ghi chấm công"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "contracts"
+msgstr "hợp đồng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "%(items)s used by %(kind)s: %(count)s. Nothing was removed."
+msgstr "Số mục trong nhóm %(items)s đang được dùng trong %(kind)s: %(count)s. Chưa xóa gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "other records"
+msgstr "hồ sơ khác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "People changed or deleted since this upload: %(count)s. Nothing was removed."
+msgstr "Số nhân viên đã được sửa hoặc xóa kể từ lần tải lên này: %(count)s. Chưa xóa gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Records changed or deleted since this upload: %(count)s. Nothing was removed."
+msgstr "Số bản ghi đã được sửa hoặc xóa kể từ lần tải lên này: %(count)s. Chưa xóa gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Keep the parent department while a smaller department stays."
+msgstr "Hãy giữ phòng ban cấp trên khi vẫn còn phòng ban cấp dưới."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Records"
+msgstr "Bản ghi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "People whose badge number will be blank ·"
+msgstr "Số nhân viên sẽ để trống mã thẻ ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "You are setting up:"
+msgstr "Bạn đang thiết lập cho:"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Will change"
+msgstr "Sẽ thay đổi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "· Kept with its smaller departments"
+msgstr "· Giữ lại cùng các phòng ban cấp dưới"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Created by the start pack"
+msgstr "Đã tạo từ bộ tệp bắt đầu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Filled from your files ·"
+msgstr "Đã điền từ tệp của bạn ·"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Filled, please check"
+msgstr "Đã điền, vui lòng kiểm tra"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "From your Calendar file · checked"
+msgstr "Từ tệp Lịch của bạn · đã kiểm tra"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "From your Calendar file · not checked yet"
+msgstr "Từ tệp Lịch của bạn · chưa kiểm tra"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "From your People file · checked"
+msgstr "Từ tệp Nhân viên của bạn · đã kiểm tra"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "From your People file · not checked yet"
+msgstr "Từ tệp Nhân viên của bạn · chưa kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Open the question again before changing this answer."
+msgstr "Mở lại câu hỏi trước khi sửa câu trả lời này."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Start empty instead"
+msgstr "Nhập lại từ đầu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "We left incomplete shifts in the file. Add both times and the unpaid break, then upload again. Enter 0 for no break."
+msgstr "Các ca chưa đủ thông tin vẫn nằm trong tệp. Hãy thêm giờ bắt đầu, giờ kết thúc và số phút nghỉ không lương rồi tải lên lại. Nhập 0 nếu không nghỉ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Confirmed earlier: %(file)s · %(who)s · %(date)s · %(people)s"
+msgstr "Đã xác nhận trước đó: %(file)s · %(who)s · %(date)s · %(people)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "In your file, no changes"
+msgstr "Có trong tệp, không thay đổi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "1 person"
+msgstr "1 người"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "%(count)s people"
+msgstr "%(count)s người"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Files were added or changed. Nothing was removed."
+msgstr "Có tệp đã được thêm hoặc thay đổi. Chưa xóa gì cả."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "This staff number belonged to someone who has left. Ask your administrator."
+msgstr "Mã nhân viên này từng thuộc về người đã nghỉ việc. Hãy hỏi quản trị viên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Two people already here have this staff number. Ask your administrator."
+msgstr "Đã có hai người dùng mã nhân viên này. Hãy hỏi quản trị viên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Choose a different manager for %(name)s."
+msgstr "Chọn người quản lý khác cho %(name)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "%(first)s and %(last)s report to each other. Change one manager."
+msgstr "%(first)s và %(last)s được ghi là quản lý của nhau. Hãy đổi một người quản lý."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Check the date “%(value)s”. Write it like 2026-04-03."
+msgstr "Kiểm tra ngày “%(value)s”. Hãy viết theo mẫu 2026-04-03."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "We could not tell if %(value)s is %(first)s or %(second)s. Write it as %(iso1)s or %(iso2)s."
+msgstr "Chưa rõ %(value)s là ngày %(first)s hay %(second)s. Hãy viết là %(iso1)s hoặc %(iso2)s."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Already here, not in your file · kept ·"
+msgstr "Đã có ở đây, không có trong tệp · giữ lại ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Tick a department only if you no longer use it."
+msgstr "Chỉ đánh dấu phòng ban mà bạn không còn sử dụng."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "No Days off sheet. We left your days off as they are."
+msgstr "Không có trang Ngày nghỉ. Các ngày nghỉ vẫn được giữ nguyên."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "No Shifts sheet. We left your shifts as they are."
+msgstr "Không có trang Ca làm. Các ca làm vẫn được giữ nguyên."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "· plus"
+msgstr "· thêm"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "that can wait"
+msgstr "có thể để sau"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_fill.py:0
+msgid "…and %(count)s more people in your People file"
+msgstr "…và %(count)s người khác trong tệp Nhân viên của bạn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_fill.py:0
+msgid "…and %(count)s more rows in your People file"
+msgstr "…và %(count)s dòng khác trong tệp Nhân viên của bạn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Set from your People file"
+msgstr "Đã thiết lập từ tệp Nhân viên của bạn"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Too long to show as an answer. It stays in your People file."
+msgstr "Nội dung quá dài để hiển thị trong câu trả lời. Nội dung vẫn còn trong tệp Nhân viên của bạn."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "We saved your people. Ask your administrator to check the cost centres before adding this answer."
+msgstr "Đã lưu danh sách nhân viên. Hãy nhờ quản trị viên kiểm tra các trung tâm chi phí trước khi thêm câu trả lời này."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "The records from this file were removed. Check this answer."
+msgstr "Các bản ghi từ tệp này đã bị xóa. Hãy kiểm tra câu trả lời này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Removed: %(items)s"
+msgstr "Đã xóa: %(items)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Confirmation undone. No new records to remove."
+msgstr "Đã hoàn tác xác nhận. Không có bản ghi mới nào cần xóa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Remove the newer file first."
+msgstr "Hãy xóa tệp mới hơn trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "and %(count)s more"
+msgstr "và %(count)s người khác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "1 department"
+msgstr "1 phòng ban"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "%(count)s departments"
+msgstr "%(count)s phòng ban"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Replaced"
+msgstr "Đã thay thế"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "1 job"
+msgstr "1 chức danh"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "%(count)s jobs"
+msgstr "%(count)s chức danh"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "1 job level"
+msgstr "1 cấp bậc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "%(count)s job levels"
+msgstr "%(count)s cấp bậc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "1 cost centre"
+msgstr "1 trung tâm chi phí"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "%(count)s cost centres"
+msgstr "%(count)s trung tâm chi phí"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "1 workplace"
+msgstr "1 nơi làm việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "%(count)s workplaces"
+msgstr "%(count)s nơi làm việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Notes or tasks added to these people: %(count)s."
+msgstr "Ghi chú hoặc công việc đã thêm cho những nhân viên này: %(count)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Notes or tasks added to other records: %(count)s."
+msgstr "Ghi chú hoặc công việc đã thêm vào các bản ghi khác: %(count)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Approval requests added: %(count)s."
+msgstr "Yêu cầu phê duyệt đã thêm: %(count)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "This file was confirmed before removal was possible. Remove its records by hand in People and Departments."
+msgstr "Tệp này được xác nhận trước khi có chức năng xóa. Hãy xóa thủ công các bản ghi của tệp trong mục Nhân viên và Phòng ban."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "The records no longer match this file. Check the changes in People and Departments."
+msgstr "Các bản ghi không còn khớp với tệp này. Hãy kiểm tra thay đổi trong mục Nhân viên và Phòng ban."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Nothing was removed."
+msgstr "Không có gì bị xóa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "A linked record belongs to another company. Check the company and try again."
+msgstr "Một bản ghi liên kết thuộc công ty khác. Hãy kiểm tra công ty rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "The records from %(file)s were removed. Check this answer."
+msgstr "Các bản ghi từ tệp %(file)s đã bị xóa. Hãy kiểm tra câu trả lời này."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "We saved your people. Ask your administrator to check the job levels before adding this answer."
+msgstr "Đã lưu danh sách nhân viên. Hãy nhờ quản trị viên kiểm tra các cấp bậc trước khi thêm câu trả lời này."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "* must be filled"
+msgstr "* bắt buộc điền"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "People ·"
+msgstr "Nhân viên ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Departments ·"
+msgstr "Phòng ban ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Empty departments you may no longer use"
+msgstr "Phòng ban trống có thể bạn không còn sử dụng"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Tick a department only if you no longer use it. It is hidden, not deleted."
+msgstr "Chỉ đánh dấu phòng ban nếu bạn không còn sử dụng. Phòng ban sẽ được ẩn, không bị xóa."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Public holidays are filled in for your country. Add your closure days and your shifts."
+msgstr "Các ngày lễ của quốc gia bạn đã được điền sẵn. Hãy thêm ngày công ty đóng cửa và các ca làm việc."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "From your People file · set when you confirmed the file"
+msgstr "Từ tệp Nhân viên của bạn · đã thiết lập khi bạn xác nhận tệp"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__read
+msgid "Ready to confirm"
+msgstr "Sẵn sàng xác nhận"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__problems
+msgid "Needs fixing"
+msgstr "Cần sửa"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Removed by"
+msgstr "Người xóa"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "%(name)s · From the client's Calendar file — the client has not checked this."
+msgstr "%(name)s · Từ tệp Lịch của khách hàng — khách hàng chưa kiểm tra câu trả lời này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "%(name)s · From the client's People file — the client has not checked this."
+msgstr "%(name)s · Từ tệp Nhân viên của khách hàng — khách hàng chưa kiểm tra câu trả lời này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Staff number *"
+msgstr "Mã nhân viên *"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Full name *"
+msgstr "Họ và tên *"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Department *"
+msgstr "Phòng ban *"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Read · answers filled for you to check"
+msgstr "Đã đọc · Đã điền câu trả lời để bạn kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Your plan allows 1 person. This file would go over that limit."
+msgstr "Gói của bạn cho phép 1 người. Tệp này sẽ vượt giới hạn đó."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "1 short question, saved as you go. Here is what we will ask about."
+msgstr "Có 1 câu hỏi ngắn. Câu trả lời được lưu tự động. Đây là nội dung chúng tôi sẽ hỏi."

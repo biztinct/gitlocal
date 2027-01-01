@@ -110,6 +110,7 @@ msgid "Answering will open here when it is ready."
 msgstr "Anda dapat menjawab di sini setelah semuanya siap."
 
 #. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
@@ -316,6 +317,7 @@ msgstr "Masukkan nama pengguna kerja seorang staf di perusahaan ini."
 #. module: pb_client_setup
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__example
 #: code:addons/pb_client_setup/controllers/answers.py:0
@@ -431,6 +433,7 @@ msgid "Kinds of leave, days a year"
 msgstr "Jenis cuti dan jumlah hari per tahun"
 
 #. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
@@ -507,6 +510,7 @@ msgstr "Kursus wajib"
 #. module: pb_client_setup
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/static/src/plan.xml:0
@@ -740,6 +744,7 @@ msgid "Show for all questions"
 msgstr "Tampilkan untuk semua pertanyaan"
 
 #. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
@@ -930,6 +935,7 @@ msgstr "Siapa yang mengisi?"
 #. module: pb_client_setup
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/models/company_packs.py:0
@@ -1208,6 +1214,8 @@ msgstr "Periksa kalimat ini sebelum menggunakannya."
 #. module: pb_client_setup
 #. odoo-python
 #. odoo-javascript
+#: code:addons/pb_client_setup/models/start_files.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
 #: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/collection.py:0
 #: code:addons/pb_client_setup/models/workbook.py:0
@@ -1299,6 +1307,7 @@ msgstr "Dari"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
 #: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/collection.py:0
 msgid "Give the file a name and try again."
@@ -1493,9 +1502,11 @@ msgstr "Simpan"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__editor__shifts
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__fill_source__shifts
 msgid "Shifts"
 msgstr "Sif"
 
@@ -2006,6 +2017,8 @@ msgstr "Pendamping Anda sedang mengisi rencana ini."
 #: code:addons/pb_client_setup/static/src/review.xml:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__band__own
+#: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "Your answer"
 msgstr "Jawaban Anda"
 
@@ -2268,6 +2281,7 @@ msgstr "Hanya jika melebihi jumlah tertentu"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Unpaid break in minutes"
@@ -2275,6 +2289,7 @@ msgstr "Lama istirahat tanpa upah dalam menit"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Shift name"
@@ -7076,6 +7091,7 @@ msgstr "Masukkan satu perusahaan setiap kali."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Give each shift a different name."
@@ -7883,6 +7899,7 @@ msgstr ""
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/overtime_rules.py:0
 #: code:addons/pb_client_setup/models/roster_people.py:0
@@ -8027,8 +8044,10 @@ msgstr "Masukkan nama pengirim dan tambahkan pesan atau tangkapan layar."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/controllers/start_pack.py:0
 #: code:addons/pb_client_setup/models/collection.py:0
 #: code:addons/pb_client_setup/models/past.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
 msgid "Choose a file first."
 msgstr "Pilih file terlebih dahulu."
 
@@ -8635,6 +8654,9 @@ msgid "Send to confirm"
 msgstr "Kirim untuk dikonfirmasi"
 
 #. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 msgid "Looks right"
 msgstr "Sudah benar"
@@ -13080,6 +13102,7 @@ msgstr "Tulis pengganti dan tanggal seperti 2027-04-01 / 2027-04-10."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/workbook.py:0
 msgid "How to fill in"
 msgstr "Cara mengisi"
@@ -13345,6 +13368,7 @@ msgid "No matching rule"
 msgstr "Tidak ada aturan yang cocok"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/roster_people.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
@@ -13352,6 +13376,7 @@ msgid "Worker"
 msgstr "Karyawan"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/roster_people.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
@@ -14050,6 +14075,7 @@ msgstr "Perubahan diminta"
 
 #. module: pb_client_setup
 #. odoo-python
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__confirmed
 #: code:addons/pb_client_setup/models/ongoing.py:0
 msgid "Confirmed"
 msgstr "Dikonfirmasi"
@@ -14627,6 +14653,7 @@ msgstr "Minta klien menjawab ulang pertanyaan ini."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "Ask the client to confirm this answer first."
@@ -15191,6 +15218,7 @@ msgstr "Silakan jawab ulang pertanyaan ini."
 
 #. module: pb_client_setup
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/company_packs.py:0
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
@@ -17303,6 +17331,7 @@ msgstr "bulan"
 
 #. module: pb_client_setup
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
 #: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "people"
 msgstr "orang"
@@ -17333,6 +17362,7 @@ msgstr "proses penggajian"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
 msgid "payslips"
 msgstr "slip gaji"
@@ -19227,6 +19257,7 @@ msgid "Company day off"
 msgstr "Hari libur perusahaan"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/time_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/roster_packs.py:0
@@ -20811,6 +20842,7 @@ msgstr "Tentukan apakah karyawan bekerja pada hari libur."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/roster_packs.py:0
 msgid "First day"
@@ -20943,6 +20975,7 @@ msgstr "Hari libur berlaku untuk seluruh perusahaan di negaranya sendiri. Jangan
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/roster_packs.py:0
 msgid "Last day"
@@ -21037,6 +21070,8 @@ msgstr "Tambahkan karyawan sebelum memilih siapa yang tercakup."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
 #: code:addons/pb_client_setup/models/roster_people.py:0
 msgid "Departments"
 msgstr "Departemen"
@@ -21368,6 +21403,7 @@ msgstr "Sif mana saja"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Department"
 msgstr "Departemen"
@@ -21422,6 +21458,7 @@ msgstr "Masukkan satu nama lengkap per baris."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Kind of day off"
 msgstr "Jenis hari libur"
@@ -22087,6 +22124,7 @@ msgstr "lalu"
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/answers_page.js:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__kept
 msgid "Saved"
 msgstr "Tersimpan"
 
@@ -24162,6 +24200,8 @@ msgstr "Perusahaan › Lokasi bawaan karyawan"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Cost centres"
 msgstr "Pusat biaya"
@@ -24341,6 +24381,7 @@ msgstr "Struktur jabatan › Jeda perekrutan"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
 #: code:addons/pb_client_setup/models/people_packs.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Job title"
@@ -24968,6 +25009,7 @@ msgstr "Jabatan baru"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
 #: code:addons/pb_client_setup/models/people_packs.py:0
 msgid "This job was added during company setup."
 msgstr "Jabatan ini ditambahkan saat menyiapkan perusahaan."
@@ -27195,6 +27237,7 @@ msgstr ""
 
 #. module: pb_client_setup
 #. odoo-javascript
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__removed
 #: code:addons/pb_client_setup/static/src/review.js:0
 msgid "Removed"
 msgstr "Dihapus"
@@ -27204,3 +27247,1588 @@ msgstr "Dihapus"
 #: code:addons/pb_client_setup/models/answers.py:0
 msgid "Check the dates for this pay scheme, then send again."
 msgstr "Periksa tanggal untuk skema gaji ini, lalu kirim lagi."
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__band
+msgid "Question group"
+msgstr "Kelompok pertanyaan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__fill_source
+msgid "Answer source"
+msgstr "Sumber jawaban"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__band__files
+#: code:addons/pb_client_setup/static/src/plan.js:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "From your files"
+msgstr "Dari berkas Anda"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__band__usual
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Usual choice ready"
+msgstr "Pilihan umum sudah tersedia"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__band__later
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Can wait"
+msgstr "Bisa ditunda"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__fill_source__basics
+msgid "Company basics"
+msgstr "Informasi dasar perusahaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+#: code:addons/pb_client_setup/models/start_files.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__fill_source__people
+msgid "People"
+msgstr "Karyawan"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__fill_source__calendar
+msgid "Calendar"
+msgstr "Kalender"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__fill_source__pay
+msgid "Pay"
+msgstr "Gaji"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__fill_source__handbook
+msgid "Handbook"
+msgstr "Buku panduan karyawan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Your answers"
+msgstr "Jawaban Anda"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Can wait · 1 question"
+msgstr "Bisa ditunda · 1 pertanyaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Can wait · %(count)s questions"
+msgstr "Bisa ditunda · %(count)s pertanyaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "%(count)s answered"
+msgstr "%(count)s sudah dijawab"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Can wait · %(number)s of %(total)s"
+msgstr "Bisa ditunda · %(number)s dari %(total)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "%(count)s can wait"
+msgstr "%(count)s pertanyaan bisa ditunda"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "can wait"
+msgstr "pertanyaan bisa ditunda"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "1 question"
+msgstr "1 pertanyaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/start_pack.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__kind__people
+msgid "People file"
+msgstr "File karyawan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/start_pack.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__kind__calendar
+msgid "Calendar and shifts"
+msgstr "Kalender dan sif"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Someone changed or removed a record after this upload. Nothing was removed."
+msgstr "Ada data yang diubah atau dihapus setelah file diunggah. Tidak ada yang dihapus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Check the job names and try again."
+msgstr "Periksa nama jabatan lalu coba lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "We could not close hiring for a new job. Nothing was saved."
+msgstr "Perekrutan untuk jabatan baru belum bisa ditutup. Tidak ada yang disimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Check the new employee records. Nothing was saved."
+msgstr "Periksa data karyawan baru. Tidak ada yang disimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "A department now has people. Check the file again."
+msgstr "Salah satu departemen sekarang memiliki karyawan. Periksa lagi file Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "A record is still in use. Nothing was removed."
+msgstr "Data masih digunakan. Tidak ada yang dihapus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "People who now have a contract: %(count)s. Nothing was removed."
+msgstr "Kini %(count)s orang sudah memiliki kontrak. Tidak ada yang dihapus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Check these records with your administrator."
+msgstr "Periksa data ini bersama administrator Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Another record uses a person from this file. Nothing was removed."
+msgstr "Data lain menggunakan karyawan dari file ini. Tidak ada yang dihapus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Another record uses a department from this file. Nothing was removed."
+msgstr "Data lain menggunakan departemen dari file ini. Tidak ada yang dihapus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Fill in every column marked with a star."
+msgstr "Isi semua kolom bertanda bintang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Leave the first three rows in place. We skip the grey example."
+msgstr "Biarkan tiga baris pertama. Baris contoh berwarna abu-abu akan dilewati."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Write dates like 2027-03-15 and times like 08:30."
+msgstr "Tulis tanggal seperti 2027-03-15 dan waktu seperti 08:30."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Save the file as an Excel workbook and upload it to Start pack."
+msgstr "Simpan sebagai file Excel lalu unggah ke Paket awal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "We could not find the headings. Use the template or put the headings in the first 15 rows."
+msgstr "Judul kolom tidak ditemukan. Gunakan templat atau taruh judul di 15 baris pertama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Use one row for each person."
+msgstr "Gunakan satu baris untuk setiap orang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Check the days off and add your shifts."
+msgstr "Periksa hari libur dan tambahkan sif Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Packing"
+msgstr "Pengemasan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Operations"
+msgstr "Operasional"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Packer"
+msgstr "Petugas pengemasan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Junior"
+msgstr "Pemula"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Main office"
+msgstr "Kantor utama"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Days off"
+msgstr "Hari libur"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Choose a readable Excel file saved as .xlsx."
+msgstr "Pilih file Excel yang bisa dibaca dengan format .xlsx."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Add at least one person."
+msgstr "Tambahkan setidaknya satu orang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Morning"
+msgstr "Pagi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Column %(letter)s"
+msgstr "Kolom %(letter)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Use up to 5,000 people and 128 columns in one file."
+msgstr "Gunakan paling banyak 5.000 orang dan 128 kolom per file."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Add a name."
+msgstr "Tambahkan nama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Check both dates. The last day cannot be earlier."
+msgstr "Periksa kedua tanggal. Hari terakhir tidak boleh sebelum hari pertama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Choose a kind of day off from the list."
+msgstr "Pilih jenis hari libur dari daftar."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Check the column matches and try again."
+msgstr "Periksa pasangan kolom lalu coba lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Match each detail to only one column."
+msgstr "Pasangkan setiap informasi dengan satu kolom saja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Fill in this detail."
+msgstr "Isi bagian ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Use a date like 2027-03-15."
+msgstr "Gunakan tanggal seperti 2027-03-15."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Choose Worker or Manager."
+msgstr "Pilih Pekerja atau Manajer."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Use times like 08:30 and a break shorter than the shift."
+msgstr "Tulis waktu seperti 08:30 dan gunakan jeda yang lebih pendek dari sif."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Use short values instead of formulas or long notes."
+msgstr "Gunakan nilai singkat tanpa rumus atau catatan panjang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Jobs"
+msgstr "Jabatan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Job levels"
+msgstr "Jenjang jabatan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Workplaces"
+msgstr "Tempat kerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "This file is not available."
+msgstr "File ini tidak tersedia."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "This company is already live. Start pack is closed."
+msgstr "Perusahaan sudah aktif. Paket awal sudah ditutup."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "This file changed. Open Start pack again."
+msgstr "File berubah. Buka kembali Paket awal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Choose a file type."
+msgstr "Pilih jenis file."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Save the column matches before merging names."
+msgstr "Simpan pasangan kolom sebelum menggabungkan nama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Check the suggested names again."
+msgstr "Periksa lagi nama yang disarankan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Ask the main contact or administrator to confirm this file."
+msgstr "Minta kontak utama atau administrator mengonfirmasi file ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Check the file before confirming it."
+msgstr "Periksa file sebelum mengonfirmasi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Check the departments again."
+msgstr "Periksa lagi departemennya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Only a set-up manager or administrator can remove these records."
+msgstr "Hanya pengelola pengaturan atau administrator yang bisa menghapus data ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Choose a people file."
+msgstr "Pilih file karyawan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "%(item)s: %(count)s"
+msgstr "%(item)s · %(count)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Managers"
+msgstr "Atasan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "New people"
+msgstr "Karyawan baru"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "People to update"
+msgstr "Karyawan yang perlu diperbarui"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "No changes"
+msgstr "Tidak ada perubahan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Choose the people or calendar template."
+msgstr "Pilih templat karyawan atau kalender."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Keep up to six pay files. Remove one before adding another."
+msgstr "Simpan hingga enam file gaji. Hapus satu sebelum menambahkan file lain."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Choose an Excel, CSV or PDF file."
+msgstr "Pilih file Excel, CSV, atau PDF."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "This file has already been removed."
+msgstr "File ini sudah dihapus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Check the names and staff numbers. Nothing was changed."
+msgstr "Periksa nama dan nomor karyawan. Tidak ada yang berubah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Handbook and policies"
+msgstr "Buku panduan dan kebijakan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "The people or departments changed. Read the file again."
+msgstr "Data karyawan atau departemen berubah. Baca lagi file ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "This staff number appears more than once."
+msgstr "Nomor karyawan ini muncul lebih dari sekali."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Use a contract type already listed for this company."
+msgstr "Gunakan jenis kontrak yang sudah terdaftar di perusahaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Your plan allows %(limit)s people. This file would go over that limit."
+msgstr "Paket Anda mengizinkan %(limit)s orang. File ini akan melebihi batas itu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Add the cost centre code."
+msgstr "Tambahkan kode pusat biaya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Use a unique name for the bigger department."
+msgstr "Gunakan nama yang berbeda untuk setiap departemen induk."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Use a manager’s staff number from this file or this company."
+msgstr "Gunakan nomor karyawan atasan yang ada di file atau perusahaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Ask your administrator to finish setting up the people tools."
+msgstr "Minta administrator menyelesaikan pengaturan alat karyawan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Check the staff numbers. More than one match was found."
+msgstr "Periksa nomor karyawan. Ada lebih dari satu kecocokan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Update this shared email in People first."
+msgstr "Perbarui email bersama ini di menu Karyawan terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Choose a country of work supported here."
+msgstr "Pilih negara tempat kerja yang didukung di sini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "This detail is not available here."
+msgstr "Informasi ini belum tersedia di sini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "More than one record has this name. Check it in People."
+msgstr "Ada beberapa data dengan nama ini. Periksa di menu Karyawan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Use one value for this item throughout the file."
+msgstr "Gunakan nilai yang sama untuk bagian ini di seluruh file."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "These departments form a loop. Check which one is bigger."
+msgstr "Urutan departemen berputar kembali. Periksa departemen induknya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "The managers form a loop. Check who reports to whom."
+msgstr "Urutan atasan berputar kembali. Periksa siapa yang melapor kepada siapa."
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/plan.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: code:addons/pb_client_setup/static/src/review.xml:0
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_source__start_pack
+msgid "Start pack"
+msgstr "Paket awal"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_upload
+msgid "Upload a file"
+msgstr "Unggah file"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_problems
+msgid "<b>Check these rows before you continue.</b>"
+msgstr "<b>Periksa baris ini sebelum melanjutkan.</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_problems
+msgid "Row"
+msgstr "Baris"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_problems
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "·"
+msgstr "·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Confirmed by"
+msgstr "Dikonfirmasi oleh"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid ". Your people are ready."
+msgstr ". Data karyawan sudah siap."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Check the column matches"
+msgstr "Periksa pasangan kolom"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Your heading → our detail"
+msgstr "Judul Anda → informasi kami"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "<option value=\"\">Not used</option>"
+msgstr "<option value=\"\">Tidak digunakan</option>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Merge these?"
+msgstr "Gabungkan nama ini?"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "→"
+msgstr "→"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Save matches and check again"
+msgstr "Simpan pasangan kolom dan periksa lagi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "What we will create"
+msgstr "Data yang akan kami buat"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "There are no new records to create."
+msgstr "Tidak ada data baru yang perlu dibuat."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Already here and not in your file"
+msgstr "Sudah ada di sini dan tidak tercantum dalam file Anda"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Remove hides an empty department. You can bring it back later."
+msgstr "Hapus akan menyembunyikan departemen kosong. Anda bisa memulihkannya nanti."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "· Kept ·"
+msgstr "· Disimpan ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Remove ·"
+msgstr "Hapus ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "We update only the details you filled in. Nobody is removed or invited."
+msgstr "Kami hanya memperbarui data yang Anda isi. Tidak ada orang yang dihapus atau diundang."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Confirm and save people"
+msgstr "Konfirmasi dan simpan karyawan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Choose what you have ready. You can come back later."
+msgstr "Pilih yang sudah siap. Anda bisa kembali nanti."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__kind__pay
+msgid "Past pay months"
+msgstr "Gaji bulan sebelumnya"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "<small>Use files up to 10 MB each. Leave out passwords and keys.</small>"
+msgstr "<small>Gunakan file hingga 10 MB per file. Jangan sertakan kata sandi atau kunci.</small>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "of"
+msgstr "dari"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "answered"
+msgstr "sudah dijawab"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Answer the next question"
+msgstr "Jawab pertanyaan berikutnya"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Use our template or your own Excel list. Include staff numbers, names and departments. Leave out pay, bank details, identity numbers and dates of birth."
+msgstr "Gunakan templat kami atau daftar Excel Anda. Sertakan nomor, nama, dan departemen karyawan. Jangan sertakan gaji, data bank, nomor identitas, atau tanggal lahir."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Get the template"
+msgstr "Unduh templat"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Check the public holidays. Add company closures and shift times."
+msgstr "Periksa hari libur nasional. Tambahkan hari libur perusahaan dan jam sif."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Days off ·"
+msgstr "Hari libur ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "· Shifts ·"
+msgstr "· Sif ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "We will use these to build and check your pay set-up."
+msgstr "Kami akan menggunakan file ini untuk menyiapkan dan memeriksa pengaturan gaji Anda."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Keep up to six Excel, CSV or PDF files. We store them here without reading them."
+msgstr "Simpan hingga enam file Excel, CSV, atau PDF. Kami menyimpannya di sini tanpa membaca isinya."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Optional. Add your handbook or policies to your shared files."
+msgstr "Opsional. Tambahkan buku panduan atau kebijakan ke file bersama Anda."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Files ·"
+msgstr "File ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Go to your answers"
+msgstr "Buka jawaban Anda"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Your set-up so far"
+msgstr "Progres pengaturan Anda"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Filled from your files · 0 of"
+msgstr "Diisi dari file Anda · 0 dari"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Need your answer ·"
+msgstr "Perlu jawaban Anda ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Can wait ·"
+msgstr "Bisa ditunda ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Why files first"
+msgstr "Mengapa memulai dengan file"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "When you confirm your people, your own teams and jobs appear in the questions that follow."
+msgstr "Setelah Anda mengonfirmasi karyawan, tim dan jabatan Anda akan muncul di pertanyaan berikutnya."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Created ·"
+msgstr "Dibuat ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Remove what this file created"
+msgstr "Hapus data yang dibuat file ini"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "Remove the records created by %s and restore the earlier details?"
+msgstr "Hapus data yang dibuat oleh %s dan pulihkan informasi sebelumnya?"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__applied
+msgid "Applied"
+msgstr "Sudah diterapkan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Staff number"
+msgstr "Nomor karyawan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Full name"
+msgstr "Nama lengkap"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Part of"
+msgstr "Bagian dari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Job level"
+msgstr "Jenjang jabatan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Manager's staff number"
+msgstr "Nomor karyawan atasan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Workplace"
+msgstr "Tempat kerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Cost centre code"
+msgstr "Kode pusat biaya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Cost centre name"
+msgstr "Nama pusat biaya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Country of work"
+msgstr "Negara tempat kerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Contract type"
+msgstr "Jenis kontrak"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Clock number"
+msgstr "Nomor mesin absensi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Late rule group"
+msgstr "Kelompok aturan keterlambatan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Starts"
+msgstr "Jam mulai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Ends"
+msgstr "Jam selesai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Company closure"
+msgstr "Hari libur perusahaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Shared leave day"
+msgstr "Cuti bersama"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Not used"
+msgstr "Tidak digunakan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Use files up to 10 MB each. Leave out passwords and keys."
+msgstr "Gunakan file hingga 10 MB per file. Jangan sertakan kata sandi atau kunci."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_problems
+msgid "Check these rows before you continue."
+msgstr "Periksa baris ini sebelum melanjutkan."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "People staying as they are ·"
+msgstr "Karyawan yang datanya tetap sama ·"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "People staying the same"
+msgstr "Karyawan yang datanya tetap"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Jobs changing level"
+msgstr "Jabatan yang berubah jenjang"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Cost centres changing name"
+msgstr "Pusat biaya yang berganti nama"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Teams changing cost centre"
+msgstr "Departemen yang berganti pusat biaya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "These staff numbers give the same badge number."
+msgstr "Nomor karyawan ini menghasilkan nomor kartu yang sama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "This staff number is already used."
+msgstr "Nomor karyawan ini sudah digunakan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "This clock number is already used."
+msgstr "Nomor mesin absensi ini sudah digunakan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "This item is archived. Ask your administrator to restore it."
+msgstr "Data ini telah diarsipkan. Minta administrator untuk memulihkannya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Write this date as 2026-04-03."
+msgstr "Tulis tanggal seperti 2026-04-03."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Save the calculated result or enter the value here."
+msgstr "Simpan hasil perhitungan atau masukkan nilainya di sini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Your file has no %(column)s column."
+msgstr "File Anda tidak memiliki kolom %(column)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Use at most 500 characters in this cell."
+msgstr "Gunakan maksimal 500 karakter di sel ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "employee records"
+msgstr "data karyawan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "leave requests"
+msgstr "permohonan cuti"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "leave balances"
+msgstr "saldo cuti"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "timesheets"
+msgstr "lembar waktu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "documents"
+msgstr "dokumen"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "departments"
+msgstr "departemen"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "expenses"
+msgstr "pengeluaran"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "attendance records"
+msgstr "catatan kehadiran"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "contracts"
+msgstr "kontrak"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "%(items)s used by %(kind)s: %(count)s. Nothing was removed."
+msgstr "Jumlah data %(items)s yang digunakan dalam %(kind)s: %(count)s. Tidak ada yang dihapus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "other records"
+msgstr "data lain"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "People changed or deleted since this upload: %(count)s. Nothing was removed."
+msgstr "Jumlah karyawan yang diubah atau dihapus sejak unggahan ini: %(count)s. Tidak ada yang dihapus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Records changed or deleted since this upload: %(count)s. Nothing was removed."
+msgstr "Jumlah data yang diubah atau dihapus sejak unggahan ini: %(count)s. Tidak ada yang dihapus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Keep the parent department while a smaller department stays."
+msgstr "Pertahankan departemen induk selama masih ada subdepartemen."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Records"
+msgstr "Data"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "People whose badge number will be blank ·"
+msgstr "Karyawan yang nomor kartunya akan kosong ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "You are setting up:"
+msgstr "Anda sedang menyiapkan:"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Will change"
+msgstr "Akan berubah"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "· Kept with its smaller departments"
+msgstr "· Dipertahankan bersama subdepartemennya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Created by the start pack"
+msgstr "Dibuat dari paket awal"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Filled from your files ·"
+msgstr "Diisi dari berkas Anda ·"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Filled, please check"
+msgstr "Sudah diisi, silakan periksa"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "From your Calendar file · checked"
+msgstr "Dari berkas Kalender Anda · sudah diperiksa"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "From your Calendar file · not checked yet"
+msgstr "Dari berkas Kalender Anda · belum diperiksa"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "From your People file · checked"
+msgstr "Dari berkas Karyawan Anda · sudah diperiksa"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "From your People file · not checked yet"
+msgstr "Dari berkas Karyawan Anda · belum diperiksa"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Open the question again before changing this answer."
+msgstr "Buka kembali pertanyaan sebelum mengubah jawaban ini."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Start empty instead"
+msgstr "Mulai dari kosong"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "We left incomplete shifts in the file. Add both times and the unpaid break, then upload again. Enter 0 for no break."
+msgstr "Sif yang belum lengkap tetap di berkas. Tambahkan jam mulai, jam selesai, dan menit istirahat tanpa upah, lalu unggah kembali. Isi 0 jika tidak ada istirahat."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Confirmed earlier: %(file)s · %(who)s · %(date)s · %(people)s"
+msgstr "Dikonfirmasi sebelumnya: %(file)s · %(who)s · %(date)s · %(people)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "In your file, no changes"
+msgstr "Ada di file Anda, tanpa perubahan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "1 person"
+msgstr "1 orang"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "%(count)s people"
+msgstr "%(count)s orang"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Files were added or changed. Nothing was removed."
+msgstr "Ada file yang ditambahkan atau diubah. Tidak ada yang dihapus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "This staff number belonged to someone who has left. Ask your administrator."
+msgstr "Nomor karyawan ini pernah digunakan oleh orang yang sudah berhenti bekerja. Tanyakan kepada administrator Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Two people already here have this staff number. Ask your administrator."
+msgstr "Dua orang di sini sudah menggunakan nomor karyawan ini. Tanyakan kepada administrator Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Choose a different manager for %(name)s."
+msgstr "Pilih atasan lain untuk %(name)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "%(first)s and %(last)s report to each other. Change one manager."
+msgstr "%(first)s dan %(last)s saling menjadi atasan. Ubah salah satu atasan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "Check the date “%(value)s”. Write it like 2026-04-03."
+msgstr "Periksa tanggal “%(value)s”. Tulis seperti 2026-04-03."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_files.py:0
+msgid "We could not tell if %(value)s is %(first)s or %(second)s. Write it as %(iso1)s or %(iso2)s."
+msgstr "Kami tidak tahu apakah %(value)s berarti %(first)s atau %(second)s. Tulis sebagai %(iso1)s atau %(iso2)s."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Already here, not in your file · kept ·"
+msgstr "Sudah ada di sini, tidak ada di file Anda · tetap disimpan ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Tick a department only if you no longer use it."
+msgstr "Centang departemen hanya jika sudah tidak digunakan."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "No Days off sheet. We left your days off as they are."
+msgstr "Tidak ada lembar Hari libur. Hari libur Anda tetap sama."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "No Shifts sheet. We left your shifts as they are."
+msgstr "Tidak ada lembar Sif. Sif Anda tetap sama."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "· plus"
+msgstr "· ditambah"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "that can wait"
+msgstr "yang bisa ditunda"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_fill.py:0
+msgid "…and %(count)s more people in your People file"
+msgstr "…dan %(count)s orang lainnya di berkas Karyawan Anda"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_fill.py:0
+msgid "…and %(count)s more rows in your People file"
+msgstr "…dan %(count)s baris lainnya di berkas Karyawan Anda"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Set from your People file"
+msgstr "Sudah diatur dari berkas Karyawan Anda"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Too long to show as an answer. It stays in your People file."
+msgstr "Terlalu panjang untuk ditampilkan sebagai jawaban. Isinya tetap ada di berkas Karyawan Anda."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "We saved your people. Ask your administrator to check the cost centres before adding this answer."
+msgstr "Data karyawan Anda sudah disimpan. Minta administrator memeriksa pusat biaya sebelum menambahkan jawaban ini."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "The records from this file were removed. Check this answer."
+msgstr "Data dari berkas ini sudah dihapus. Periksa jawaban ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Removed: %(items)s"
+msgstr "Dihapus: %(items)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Confirmation undone. No new records to remove."
+msgstr "Konfirmasi dibatalkan. Tidak ada data baru yang perlu dihapus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Remove the newer file first."
+msgstr "Hapus berkas yang lebih baru terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "and %(count)s more"
+msgstr "dan %(count)s orang lagi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "1 department"
+msgstr "1 departemen"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "%(count)s departments"
+msgstr "%(count)s departemen"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Replaced"
+msgstr "Diganti"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "1 job"
+msgstr "1 jabatan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "%(count)s jobs"
+msgstr "%(count)s jabatan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "1 job level"
+msgstr "1 jenjang jabatan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "%(count)s job levels"
+msgstr "%(count)s jenjang jabatan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "1 cost centre"
+msgstr "1 pusat biaya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "%(count)s cost centres"
+msgstr "%(count)s pusat biaya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "1 workplace"
+msgstr "1 tempat kerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "%(count)s workplaces"
+msgstr "%(count)s tempat kerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Notes or tasks added to these people: %(count)s."
+msgstr "Catatan atau tugas yang ditambahkan untuk karyawan ini: %(count)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Notes or tasks added to other records: %(count)s."
+msgstr "Catatan atau tugas yang ditambahkan ke data lain: %(count)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Approval requests added: %(count)s."
+msgstr "Permintaan persetujuan yang ditambahkan: %(count)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "This file was confirmed before removal was possible. Remove its records by hand in People and Departments."
+msgstr "Berkas ini dikonfirmasi sebelum fitur hapus tersedia. Hapus datanya secara manual di Karyawan dan Departemen."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "The records no longer match this file. Check the changes in People and Departments."
+msgstr "Data sudah tidak cocok dengan berkas ini. Periksa perubahan di Karyawan dan Departemen."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "Nothing was removed."
+msgstr "Tidak ada data yang dihapus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_changes.py:0
+msgid "A linked record belongs to another company. Check the company and try again."
+msgstr "Data terkait milik perusahaan lain. Periksa perusahaan lalu coba lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "The records from %(file)s were removed. Check this answer."
+msgstr "Data dari berkas %(file)s telah dihapus. Periksa jawaban ini."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "We saved your people. Ask your administrator to check the job levels before adding this answer."
+msgstr "Data karyawan telah disimpan. Minta administrator memeriksa jenjang jabatan sebelum menambahkan jawaban ini."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "* must be filled"
+msgstr "* wajib diisi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "People ·"
+msgstr "Karyawan ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Departments ·"
+msgstr "Departemen ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Empty departments you may no longer use"
+msgstr "Departemen kosong yang mungkin sudah tidak digunakan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+msgid "Tick a department only if you no longer use it. It is hidden, not deleted."
+msgstr "Centang departemen hanya jika sudah tidak digunakan. Departemen akan disembunyikan, bukan dihapus."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Public holidays are filled in for your country. Add your closure days and your shifts."
+msgstr "Hari libur nasional untuk negara Anda sudah diisi. Tambahkan hari libur perusahaan dan sif kerja Anda."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "From your People file · set when you confirmed the file"
+msgstr "Dari berkas Karyawan Anda · diatur saat Anda mengonfirmasi berkas"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__read
+msgid "Ready to confirm"
+msgstr "Siap dikonfirmasi"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__problems
+msgid "Needs fixing"
+msgstr "Perlu diperbaiki"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Removed by"
+msgstr "Dihapus oleh"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "%(name)s · From the client's Calendar file — the client has not checked this."
+msgstr "%(name)s · Dari berkas Kalender klien — klien belum memeriksa jawaban ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "%(name)s · From the client's People file — the client has not checked this."
+msgstr "%(name)s · Dari berkas Karyawan klien — klien belum memeriksa jawaban ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Staff number *"
+msgstr "Nomor karyawan *"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Full name *"
+msgstr "Nama lengkap *"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Department *"
+msgstr "Departemen *"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Read · answers filled for you to check"
+msgstr "Sudah dibaca · Jawaban sudah diisi untuk Anda periksa"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_people.py:0
+msgid "Your plan allows 1 person. This file would go over that limit."
+msgstr "Paket Anda mengizinkan 1 orang. File ini akan melebihi batas itu."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "1 short question, saved as you go. Here is what we will ask about."
+msgstr "Ada 1 pertanyaan singkat. Jawaban Anda disimpan otomatis. Berikut topik yang akan kami tanyakan."

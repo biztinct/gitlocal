@@ -26,6 +26,18 @@
     <div class="cs-later"><b t-out="entry['name']"/> · <span t-out="entry['status']"/>
       <small t-out="entry['later']"/><p t-if="entry.get('history')" class="cs-sentence" t-out="entry['history']"/></div>
   </template>
+  <template id="question_band">
+    <details t-if="band['key'] == 'later'" class="cs-can-wait" t-att-open="topic['in_fold']"
+             t-attf-data-list-key="wait-{{ topic['id'] }}">
+      <summary t-out="band['heading']"/>
+      <t t-out="0"/>
+    </details>
+    <t t-else="">
+      <h4 t-if="in_dialog and band['heading']" class="cs-band-heading" t-out="band['heading']"/>
+      <div t-elif="band['heading']" class="cs-band-heading" t-out="band['heading']"/>
+      <t t-out="0"/>
+    </t>
+  </template>
   <template id="deferred_answer">
     <html t-att-lang="lang.replace('_', '-')">
       <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -69,21 +81,28 @@
           <div class="cs-all-top"><h2 id="cs-all-heading">Your questions</h2>
             <button class="pbgs-btn" type="button" data-close-all="">Close</button></div>
           <section t-foreach="topics" t-as="topic"><h3 t-out="topic['name']"/>
-            <div t-foreach="topic['entries']" t-as="entry" class="cs-all-row" t-att-data-help-id="entry['id']">
-              <t t-if="entry.get('later')" t-call="pb_client_setup.later_question"/>
-              <t t-else="">
-                <a data-question-link="" t-att-href="'/client-setup/answers?question=%s' % entry['id']" t-out="entry['name']"/>
-                <div class="cs-controls">
-                  <button type="button" class="cs-link" data-help="example" aria-expanded="false" t-att-aria-controls="'cs-all-example-%s' % entry['id']" t-out="example_label"/>
-                  <button type="button" class="cs-link" data-help="detail" aria-expanded="false" t-att-aria-controls="'cs-all-detail-%s' % entry['id']">Details</button></div>
-                <p hidden="hidden" class="cs-copy" t-att-id="'cs-all-example-%s' % entry['id']" t-out="entry['example']"/>
-                <p hidden="hidden" class="cs-copy" t-att-id="'cs-all-detail-%s' % entry['id']" t-out="entry['detail']"/>
-              </t>
-            </div>
+            <t t-foreach="topic['bands']" t-as="band" t-call="pb_client_setup.question_band">
+              <t t-set="in_dialog" t-value="True"/>
+              <div t-foreach="band['entries']" t-as="entry" class="cs-all-row" t-att-data-help-id="entry['id']">
+                <t t-if="entry.get('later')" t-call="pb_client_setup.later_question"/>
+                <t t-else="">
+                  <a data-question-link="" t-att-href="'/client-setup/answers?question=%s' % entry['id']" t-out="entry['name']"/>
+                  <div class="cs-controls">
+                    <button type="button" class="cs-link" data-help="example" aria-expanded="false" t-att-aria-controls="'cs-all-example-%s' % entry['id']" t-out="example_label"/>
+                    <button type="button" class="cs-link" data-help="detail" aria-expanded="false" t-att-aria-controls="'cs-all-detail-%s' % entry['id']">Details</button></div>
+                  <p hidden="hidden" class="cs-copy" t-att-id="'cs-all-example-%s' % entry['id']" t-out="entry['example']"/>
+                  <p hidden="hidden" class="cs-copy" t-att-id="'cs-all-detail-%s' % entry['id']" t-out="entry['detail']"/>
+                </t>
+              </div>
+            </t>
           </section>
         </dialog>
         <div t-if="not current and topics" class="pbgs-pad">
-          <t t-foreach="topics" t-as="topic"><t t-foreach="topic['entries']" t-as="entry" t-call="pb_client_setup.later_question"/></t>
+          <t t-foreach="topics" t-as="topic">
+            <t t-foreach="topic['bands']" t-as="band" t-call="pb_client_setup.question_band">
+              <t t-foreach="band['entries']" t-as="entry" t-call="pb_client_setup.later_question"/>
+            </t>
+          </t>
         </div>
         <p t-elif="not current" class="pbgs-pad">There are no questions for you yet.</p>
         <div t-else="" class="pbgs-work cs-answer-work">
@@ -92,14 +111,17 @@
             <button type="button" class="cs-link" data-view-all="" aria-haspopup="dialog">View all questions</button>
           </div>
           <nav class="pbgs-steps" id="cs-questions" tabindex="-1" aria-label="Your questions">
-            <details t-foreach="topics" t-as="topic" t-att-open="any(e['id'] == current.id for e in topic['entries'])">
-              <summary><img alt="" width="16" height="16" t-att-src="'/biz_theme/static/src/img/lucide/%s.svg' % topic['icon']"/><span t-out="topic['name']"/><small t-out="topic['counts']"/></summary>
-              <t t-foreach="topic['entries']" t-as="entry">
-                <t t-if="entry.get('later')" t-call="pb_client_setup.later_question"/>
-                <a t-else="" t-att-href="'/client-setup/answers?question=%s' % entry['id']" class="pbgs-step" data-question-link=""
-                   t-att-aria-current="'step' if current.id == entry['id'] else None">
-                  <span><b t-out="entry['name']"/><small t-att-data-status-id="entry['id']" t-att-data-state="entry['state']" t-out="entry['status']"/></span>
-                </a>
+            <details t-foreach="topics" t-as="topic" t-att-open="topic['current']" t-attf-data-list-key="topic-{{ topic['id'] }}">
+              <summary><img alt="" width="16" height="16" t-att-src="'/biz_theme/static/src/img/lucide/%s.svg' % topic['icon']"/><span t-out="topic['name']"/><small t-att-data-topic-count="topic['id']" t-out="topic['counts']"/></summary>
+              <t t-foreach="topic['bands']" t-as="band" t-call="pb_client_setup.question_band">
+                <t t-foreach="band['entries']" t-as="entry">
+                  <t t-if="entry.get('later')" t-call="pb_client_setup.later_question"/>
+                  <a t-else="" t-att-href="'/client-setup/answers?question=%s' % entry['id']" class="pbgs-step" data-question-link=""
+                     t-att-aria-current="'step' if current.id == entry['id'] else None">
+                    <span><b t-out="entry['name']"/><small t-att-data-topic-id="topic['id']" t-att-data-checked-count="entry.get('checked_count')"
+                        t-att-data-open-count="topic['counts'] if entry.get('checked_count') else None" t-att-data-status-id="entry['id']" t-att-data-state="entry['state']" t-out="entry['status']"/></span>
+                  </a>
+                </t>
               </t>
             </details>
           </nav>
@@ -107,6 +129,26 @@
 
             <small class="cs-secret-hint" hidden="hidden" t-out="secret_hint"/>
             <div class="pbgs-q"><span t-if="not route_table" class="pbgs-eyebrow" t-out="current.area_id.name"/><h1 t-out="table_title if route_table else current.name"/>
+              <div t-if="answer and answer.fill_upload_id and (not answer._start_withdrawn() or answer.fill_warning) and not with_colleague and not live" class="cs-controls" data-start-source="">
+                <t t-set="unchecked" t-value="answer._start_unchecked()"/>
+                <t t-set="people_file" t-value="answer.fill_upload_id.kind == 'people'"/>
+                <t t-set="removed" t-value="answer._start_withdrawn()"/>
+                <span t-if="removed" data-start-warning="" class="pbgs-hint pbgs-hint--warn" t-out="answer._start_warning_text()"/>
+                <span t-elif="unchecked" data-start-pending="">
+                  <t t-if="people_file">From your People file · not checked yet</t>
+                  <t t-else="">From your Calendar file · not checked yet</t>
+                </span>
+                <span t-if="not removed" data-start-checked="" t-att-hidden="unchecked">
+                  <t t-if="answer._start_created() and not answer.sheet_revision">From your People file · set when you confirmed the file</t>
+                  <t t-elif="people_file">From your People file · checked</t>
+                  <t t-else="">From your Calendar file · checked</t>
+                </span>
+                <t t-if="plan._can_check_start(person) and unchecked and not locked and answer.state in ('answered', 'open')">
+                  <button t-if="not pack" type="button" class="pbgs-btn pbgs-btn--pri" data-start-check="">Looks right</button>
+                  <button t-else="" type="button" class="pbgs-btn pbgs-btn--pri" data-start-guided="">Looks right</button>
+                  <button type="button" class="cs-link" data-action="start_empty">Start empty instead</button>
+                </t>
+              </div>
               <p t-if="pack_view and pack_help[1]" data-guided-example="" hidden="hidden" class="cs-copy"><b t-out="example_label"/> <t t-out="pack_help[1]"/></p>
               <div t-if="not pack" class="cs-controls"><button type="button" data-help="example" class="cs-link" aria-controls="cs-example" aria-expanded="false" t-out="example_label"/>
               <button type="button" data-help="detail" class="cs-link" aria-controls="cs-detail" aria-expanded="false">Details</button></div>

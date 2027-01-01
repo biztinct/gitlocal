@@ -132,12 +132,17 @@ class Ongoing(models.Model):
             active = [x for x in topic['questions'] if not x['removed']]
             topic['signed'] = bool(active) and all(x['signed'] or x['status'] == 'skipped' for x in active)
 
+    def _live_todo(self, questions, progress):
+        # A requested review or a changed setting always needs attention, even in Can wait.
+        return [q.id for q in questions if progress[q.id]['status'] in ('due', 'changed')
+                or (q._answer_band()[0] != 'later' and progress[q.id]['status'] in ('open', 'configured'))]
+
     def _welcome_progress(self, person):
         if not self._is_live():
             return {'live': False}
-        qs = self._question_scope(person)
+        qs = self._question_scope(person).sorted(lambda q: q._answer_order())
         status = self._progress(qs)
-        todo = [q.id for q in qs if status[q.id]['status'] in ('open', 'configured', 'due', 'changed')]
+        todo = self._live_todo(qs, status)
         prior = [q.id for q in qs if status[q.id]['status'] in ('answered', 'done', 'pending')]
         return dict(live=True, left=len(todo), first=todo[0] if todo else False,
                     prior=prior[0] if prior else False)

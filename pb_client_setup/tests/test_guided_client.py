@@ -1,9 +1,14 @@
 """Client route checks for the guided answers, including evidence and revisions."""
+import ast
 import json
+import re
 from datetime import timedelta
+from pathlib import Path
 from secrets import token_urlsafe
 from unittest.mock import patch
+from xml.etree import ElementTree
 
+import polib
 from lxml import html
 
 from odoo import Command, fields
@@ -312,6 +317,203 @@ class TestGuidedClient(HttpCase):
             'source': 'words', 'quote': words, 'statement': words, 'topic': 'payday',
             'target': self.q.bank_key, 'kind': 'draft', 'payload': payload}]})
 
+    def test_installed_bands_match_catalogue(self):
+        # The standalone checker compares this same XML with the design JSON.
+        # Only the module, without the design documents, is installed on a site.
+        expected = {}
+        for name in ('questions.xml', 'more_questions.xml'):
+            root = ElementTree.parse(Path(__file__).parents[1] / 'data' / name)
+            for record in root.iterfind(".//record[@model='pb.cs.question']"):
+                key = record.findtext("field[@name='bank_key']")
+                expected[key] = (record.findtext("field[@name='band']"),
+                                 record.findtext("field[@name='fill_source']") or False)
+        questions = self.env['pb.cs.question'].with_context(active_test=False).search([
+            ('bank_key', 'in', list(expected))])
+        self.assertEqual({q.bank_key: (q.band, q.fill_source) for q in questions}, expected)
+        plan = self.plan.read_plan()
+        bands = {q['id']: q['band'] for topic in plan['topics'] for q in topic['questions']}
+        self.assertTrue(bands)
+        for q in questions.filtered(lambda q: q.id in bands):
+            self.assertEqual(bands[q.id], q.band)
+
+    def test_question_bands_counts_and_navigation(self):
+        first = self.env.ref('pb_client_setup.area_plat')
+        second = self.env.ref('pb_client_setup.area_co')
+        self.plan.omitted_ids = self.plan._plan_questions()
+        items = self.env['pb.cs.question'].create([
+            dict(name=name, area_id=area.id, sequence=seq, band=band, fill_source=source,
+                 shape='words', example='A sample answer.', detail='Tell us how this works.')
+            for name, area, seq, band, source in [
+                ('Office', first, 1, 'files', 'people'), ('Days off', first, 2, 'files', 'calendar'),
+                ('Hours', first, 3, 'files', 'shifts'), ('Pay', first, 6, 'files', 'pay'),
+                ('Policy', first, 7, 'files', 'handbook'), ('Week', first, 5, 'usual', False),
+                ('Colour', first, 4, 'own', False), ('Logo', second, 3, 'files', 'basics'),
+                ('Other dates', first, 1, 'later', False), ('Notes', first, 2, 'later', False),
+                ('Other names', second, 0, 'later', False),
+            ]])
+        for q in (items[0], items[8]):
+            self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=q.id,
+                answered_by=self.user.id, revision=1, state='answered', value={'words': 'Example'}))
+        self._sign_in_reader(self.user, self.password)
+        welcome = html.fromstring(self.url_open('/client-setup').content)
+        self.assertIn('About 8 short questions', welcome.text_content())
+        self.assertIn('· plus 2 that can wait', welcome.text_content())
+        base = '/client-setup/answers'
+        urls = [f'{base}?question={q.id}' for q in items]
+        for index in (0, 6, 7, 8, 9, 10):
+            doc = html.fromstring(self.url_open(urls[index] if index else base).content)
+            self.assertEqual(doc.xpath('//body/@data-question'), [str(items[index].id)])
+            for label, at in [('Previous question', index - 1), ('Next question', index + 1)]:
+                self.assertEqual(doc.xpath('//main//a[normalize-space(.)=$label]/@href', label=label),
+                                 [urls[at]] if 0 <= at < len(urls) else [])
+            position = doc.xpath('string(//*[@class="cs-mobile-questions"]/span)')
+            if index == 0:
+                self.assertEqual(position, 'Question 1 of 7 in ' + first.name)
+                self.assertEqual(doc.xpath('//nav[@id="cs-questions"]/details/summary/small/text()'),
+                                 ['1 of 7 answered', '1 question'])
+                for container in ('//nav[@id="cs-questions"]', '//dialog[@class="cs-all-questions"]'):
+                    self.assertEqual(doc.xpath(container + '//a[@data-question-link]/@href'),
+                                     urls[:7] + urls[8:10] + [urls[7], urls[10]])
+                    self.assertEqual(doc.xpath(container + '//*[@class="cs-band-heading"]/text()'),
+                                     ['Your answers', 'Your answers'])
+                    self.assertEqual(doc.xpath(container + '//details[@class="cs-can-wait"]/summary/text()'),
+                                     ['Can wait · 2 questions · 1 answered', 'Can wait · 1 question'])
+                    self.assertFalse(doc.xpath(container + '//details[@class="cs-can-wait" and @open]'))
+                self.assertFalse(doc.xpath('//nav[@id="cs-questions"]//h4'))
+                self.assertEqual(len(doc.xpath('//dialog/section[h3]/h4[@class="cs-band-heading"]')), 2)
+            if index == 8:
+                self.assertEqual(position, 'Can wait · 1 of 2')
+                self.assertTrue(doc.xpath('//nav/details[@open]/details[@open]/a[@aria-current]'))
+                self.assertTrue(doc.xpath('//dialog//details[@open]/div/a[@href=$url]', url=urls[index]))
+
+        self.plan.omitted_ids |= items[10]
+        page = html.fromstring(self.url_open(urls[7]).content)
+        self.assertFalse(page.xpath('//nav[@id="cs-questions"]/details[2]/*[@class="cs-band-heading"] | //dialog/section[2]/h4'))
+        self.plan.omitted_ids |= items[:8]
+        welcome = html.fromstring(self.url_open('/client-setup').content)
+        self.assertTrue(welcome.xpath('//a[normalize-space(.)="Start"]'))
+        self.assertNotIn('There are no questions for you yet.', welcome.text_content())
+        self.assertEqual(welcome.xpath('normalize-space(//div[@class="cs-area"]/span[b=$name]/small)',
+                                       name=first.name), '2 can wait')
+        page = html.fromstring(self.url_open(base).content)
+        self.assertEqual(page.xpath('//body/@data-question'), [str(items[8].id)])
+        self.assertEqual(page.xpath('//nav[@id="cs-questions"]/details/summary/small/text()'), ['2 can wait'])
+
+    def test_band_display_words(self):
+        # Scan the actual source and translations, without treating technical ids as labels.
+        module = Path(__file__).parents[1]
+        forbidden = re.compile(r'\b[A-Z]{2}-\d{2}\b|(?i:odoo)')
+
+        def check(path, text):
+            self.assertNotRegex(text or '', forbidden, str(path))
+
+        for relative in ('views/answers.xml', 'views/welcome.xml', 'static/src/plan.xml'):
+            path = module / relative
+            for node in ElementTree.parse(path).iter():
+                check(path, node.text)
+                check(path, node.tail)
+                for attr in ('title', 'aria-label', 'placeholder', 'alt', 'string'):
+                    check(path, node.get(attr))
+        for relative in ('models/plan.py', 'models/answers.py', 'models/ongoing.py', 'controllers/answers.py'):
+            path = module / relative
+            for call in ast.walk(ast.parse(path.read_text())):
+                if (isinstance(call, ast.Call) and getattr(call.func, 'attr', '') == '_'
+                        and call.args and isinstance(call.args[0], ast.Constant)):
+                    check(path, call.args[0].value)
+        for field in ('band', 'fill_source'):
+            definition = self.env['pb.cs.question']._fields[field]
+            check(field, definition.string)
+            for _, label in definition.selection:
+                check(field, label)
+        for name in ('plan.js', 'answers_page.js'):
+            path = module / 'static/src' / name
+            for match in re.finditer(r'''_t\(\s*(["'`])(.*?)\1''', path.read_text(), re.S):
+                check(path, match[2])
+        for lang in ('vi_VN', 'id_ID'):
+            for entry in polib.pofile(str(module / 'i18n' / (lang + '.po'))):
+                check(lang, entry.msgid)
+                check(lang, entry.msgstr)
+
+    def _band_questions(self, area, bands):
+        return self.env['pb.cs.question'].create([
+            dict(name=f'Example question {i}', area_id=area.id, sequence=i, band=band,
+                 fill_source='people' if band == 'files' else False, shape='words',
+                 example='An example.', detail='Tell us how this works.')
+            for i, band in enumerate(bands, 1)])
+
+    def test_live_optional_review_reaches_contact(self):
+        self.plan.omitted_ids = self.plan._plan_questions()
+        area = self.env.ref('pb_client_setup.area_plat')
+        untouched, first, second = self._band_questions(area, ['later'] * 3)
+        self.user.email = self.user.login
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'ready')
+        for q in (first, second):
+            self.plan._record_followup(q, 'complete')
+        self.assertEqual(self.plan._welcome_progress(self.contact)['left'], 0)
+        admin = self.env['pb.cs.plan'].with_company(self.plan.company_id)
+        admin.change_plan('review_area', area.id)
+        progress = self.plan._welcome_progress(self.contact)
+        self.assertEqual((progress['left'], progress['first']), (2, first.id))
+        self.assertEqual(self.plan._progress(untouched)[untouched.id]['status'], 'open')
+        self._sign_in_reader(self.user, self.password)
+        welcome = html.fromstring(self.url_open('/client-setup').content)
+        self.assertIn('2 questions to check', welcome.text_content())
+        url = '/client-setup/answers?question=%s'
+        self.assertEqual(welcome.xpath('//a[normalize-space(.)="Answer remaining questions"]/@href'), [url % first.id])
+        mail = self.env['mail.mail'].sudo()
+        before = mail.search([])
+        admin.change_plan('remind')
+        self.assertEqual((mail.search([]) - before).mapped('email_to'), [self.user.email])
+        # A setting changed after completion. It remains real work in both directions.
+        self.plan._record_followup(second, 'complete', baseline='previous value')
+        self.assertEqual(self.plan._progress(second)[second.id]['status'], 'changed')
+        self.assertEqual(self.plan._welcome_progress(self.contact)['left'], 2)
+        for current, target in ((first, second), (second, first)):
+            page = html.fromstring(self.url_open(url % current.id).content)
+            self.assertEqual(page.xpath('//a[normalize-space(.)="Next question to check"]/@href'), [url % target.id])
+
+    def test_blocked_optional_question_is_visible_but_never_counted(self):
+        if 'pb.org.structure' not in self.env:
+            self.skipTest('Job structure is optional.')
+        centre = self.env.ref('pb_client_setup.q_pe_04')
+        centre.band = 'later'
+        self.plan.omitted_ids = self.plan._plan_questions() - centre
+        self.env['hr.department'].search([('company_id', '=', self.plan.company_id.id)]).write({'active': False})
+        self.assertIn(centre.id, self.plan._later_questions(centre))
+        _, current = self._band_questions(centre.area_id, ['own', 'later'])
+        for contact in (self.contact, False):
+            self.plan.main_contact_id = contact
+            snapshot = self.plan.read_plan()
+            self.assertEqual((snapshot['total'], snapshot['can_wait']), (1, 1))
+        self.plan.main_contact_id = self.contact
+        self._sign_in_reader(self.user, self.password)
+        welcome = html.fromstring(self.url_open('/client-setup').content)
+        self.assertIn('· plus 1 that can wait', welcome.text_content())
+        page = html.fromstring(self.url_open('/client-setup/answers?question=%s' % current.id).content)
+        self.assertEqual(page.xpath('string(//*[@class="cs-mobile-questions"]/span)'), 'Can wait · 1 of 1')
+        for root in ('//nav[@id="cs-questions"]', '//dialog[@class="cs-all-questions"]'):
+            fold = root + '//details[@class="cs-can-wait"]'
+            self.assertEqual(page.xpath(fold + '/summary/text()'), ['Can wait · 1 question'])
+            self.assertEqual(page.xpath(fold + '//*[@class="cs-later"]/b/text()'), [centre.name])
+            self.assertEqual(len(page.xpath(fold + '//a[@data-question-link]')), 1)
+
+    def test_contact_sees_only_delegated_questions_in_band_order(self):
+        self.plan.main_contact_id = self.env['pb.cs.contact'].create(dict(
+            plan_id=self.plan.id, name='Another reader', email='other-reader@example.invalid'))
+        area = self.env.ref('pb_client_setup.area_plat')
+        tail, own, other, usual, files = self._band_questions(area, ['later', 'own', 'files', 'usual', 'files'])
+        self.env['pb.cs.answer'].create([dict(plan_id=self.plan.id, question_id=q.id,
+            delegated_to=self.contact.id, state='passed') for q in (tail, own, usual, files)])
+        self._sign_in_reader(self.user, self.password)
+        page = html.fromstring(self.url_open('/client-setup/answers').content)
+        self.assertEqual(page.xpath('//body/@data-question'), [str(files.id)])
+        for root in ('//nav[@id="cs-questions"]', '//dialog[@class="cs-all-questions"]'):
+            self.assertEqual(page.xpath(root + '//a[@data-question-link]/@href'),
+                             ['/client-setup/answers?question=%s' % q.id for q in (files, usual, own, tail)])
+            self.assertNotIn(other.name, page.xpath(root)[0].text_content())
+        topic, = self.plan._welcome(self.contact)['topics']
+        self.assertEqual((topic['count'], topic['can_wait']), (3, 1))
+
     def test_payday_later_cannot_open_or_post_until_pay_setup_starts(self):
         payday = self.q
         if payday._pack().model not in self.env:
@@ -324,6 +526,8 @@ class TestGuidedClient(HttpCase):
             entries = doc.xpath(container + '//*[@class="cs-later"]')
             self.assertTrue(any(payday.name in item.text_content() and 'Later' in item.text_content()
                                 and 'after your pay set-up has started' in item.text_content() for item in entries))
+            self.assertFalse(doc.xpath(container + '//details[@class="cs-can-wait"]//b[text()=$name]',
+                                       name=payday.name))
         self.assertFalse(doc.xpath('//a[@href=$url]', url=url))
         deferred = self.url_open(url)
         self.assertEqual(deferred.status_code, 403)
@@ -981,6 +1185,12 @@ class TestGuidedClient(HttpCase):
             response = self.url_open('/client-setup/language', data={
                 'csrf_token': self.csrf, 'lang': lang, 'stage': 'answers', 'question': self.q.id})
             doc = html.fromstring(response.content)
+            headings = doc.xpath('//nav[@id="cs-questions"]//*[@class="cs-band-heading"]/text()')
+            self.assertIn('Từ tệp của bạn' if lang == 'vi_VN' else 'Dari berkas Anda', headings)
+            self.assertIn('Câu trả lời của bạn' if lang == 'vi_VN' else 'Jawaban Anda', headings)
+            folds = doc.xpath('//dialog//details[@class="cs-can-wait"]/summary/text()')
+            prefix = 'Có thể để sau · ' if lang == 'vi_VN' else 'Bisa ditunda · '
+            self.assertTrue(folds and all(text.startswith(prefix) for text in folds))
             labels = json.loads(doc.xpath('//*[@data-pack-labels]/@data-labels')[0])
             self.assertEqual(labels['submit'], submit)
             warning = ('Không bao giờ nhập mật khẩu hoặc khóa ở đây.' if lang == 'vi_VN'
@@ -1780,7 +1990,7 @@ class TestGuidedClient(HttpCase):
             })();
         """ % json.dumps(urls), cookies={'session_id': cookie})
 
-    def test_browser_guided_layout_at_three_widths(self):
+    def test_browser_guided_layout_at_five_widths(self):
         self.open_question()
         self.change('pack_submit', changes={'rule': 'last_working'})
         self.change('pack_confirm')
@@ -1803,7 +2013,7 @@ class TestGuidedClient(HttpCase):
                     throw Error('Guided layout did not appear');
                 };
                 const scenarios = [[%s, '.cs-pack-flow'], [%s, '.cs-pack-part .cs-link']];
-                for (const width of [1440, 768, 390]) {
+                for (const width of [1440, 1280, 780, 768, 390]) {
                     for (const [url, selector] of scenarios) {
                         const frame = document.createElement('iframe');
                         frame.style.cssText = `position:fixed;top:0;left:0;width:${width}px;height:1000px;border:0;z-index:9999`;
@@ -1831,13 +2041,20 @@ class TestGuidedClient(HttpCase):
                             check(range.getClientRects().length === 1, `Edit wraps at ${width}`);
                         }
                         const rail = doc.querySelector('.pbgs-steps');
+                        const list = doc.querySelector('.cs-all-questions');
+                        const trigger = width <= 500 ? '.cs-mobile-questions' : '.cs-answer-help';
+                        doc.querySelector(trigger + ' [data-view-all]').click();
+                        check(list.open, 'Question list opens');
+                        const fold = list.querySelector('.cs-can-wait');
+                        fold.querySelector('summary').click();
+                        check(fold.open && fold.querySelector('[data-question-link]').getClientRects().length,
+                            'Can wait questions are reachable');
+                        check(list.scrollWidth <= list.clientWidth + 1, `Question list clipped at ${width}`);
+                        list.querySelector('[data-close-all]').click();
                         if (width <= 500) {
                             check(rail.getClientRects().length === 0, 'Phone rail is hidden');
                             const mobile = doc.querySelector('.cs-mobile-questions');
                             check(mobile.getBoundingClientRect().height > 0, 'Phone question position is visible');
-                            mobile.querySelector('[data-view-all]').click();
-                            check(doc.querySelector('.cs-all-questions').open, 'Phone question list opens');
-                            doc.querySelector('[data-close-all]').click();
                         } else {
                             check(rail.scrollWidth <= rail.clientWidth + 1, `Rail clipped at ${width}`);
                             rail.scrollTop = rail.scrollHeight;
@@ -1883,11 +2100,15 @@ class TestGuidedClient(HttpCase):
                 const ready = () => frame.contentDocument?.readyState === 'complete' && rail();
                 await wait(ready, 'Question page did not open');
                 frame.contentWindow.sessionStorage.clear();
-                const closed = Array.from(rail().querySelectorAll(':scope > details')).findIndex(group => !group.open);
+                const closed = Array.from(rail().querySelectorAll(':scope > details')).findIndex(group =>
+                    !group.open && group.querySelector('details.cs-can-wait'));
                 check(closed >= 0, 'Needs a closed topic');
                 rail().children[closed].open = true;
+                const fold = () => rail().children[closed].querySelector('details.cs-can-wait');
+                check(!fold().open, 'Can wait should start closed');
+                fold().open = true;
                 await wait(() => rail().scrollHeight > rail().clientHeight + 80, 'List is too short to scroll');
-                const links = rail().querySelectorAll('details[open] [data-question-link]:not([aria-current])');
+                const links = rail().querySelectorAll(':scope > details[open] > [data-question-link]:not([aria-current])');
                 const link = links[links.length - 1];
                 link.scrollIntoView({block: 'end', behavior: 'instant'});
                 let top = -1;
@@ -1903,6 +2124,7 @@ class TestGuidedClient(HttpCase):
                     && frame.contentWindow.location.href.endsWith(href), 'Next question did not open');
                 await wait(() => rail().querySelector('[aria-current="step"]'), 'No current question');
                 check(rail().children[closed].open, 'Opened topic closed again');
+                check(fold().open, 'Can wait closed again after opening a regular question');
                 check(Math.abs(rail().scrollTop - top) < 80, `List jumped from ${top} to ${rail().scrollTop}`);
                 const box = rail().getBoundingClientRect();
                 const item = rail().querySelector('[aria-current="step"]').getBoundingClientRect();
@@ -2241,10 +2463,13 @@ class TestGuidedClient(HttpCase):
         self.assertEqual({r['id'] for r in routes if not r.get('leave')}, set(paths.ids))
         self.assertFalse(paths._unavailable_paths())
         self.assertNotIn(self.env.ref('pb_client_setup.q_ap_20').id, [r['id'] for r in routes])
-        self.assertEqual(self.plan._welcome(self.contact)['total'], len(scope - paths) + 1)
+        counted = (scope - paths).filtered(lambda q: q.band != 'later')
+        self.assertEqual(self.plan._welcome(self.contact)['total'], len(counted) + 1)
         doc = html.fromstring(self.url_open(self.page_url).content)
         links = doc.xpath('//nav//a[@data-question-link]')
         self.assertEqual(sum(a.xpath('string(.//b)') == 'Who approves what' for a in links), 1)
+        self.assertEqual(doc.xpath('string(//nav[@id="cs-questions"]/details[@open]/a[1]//b)'),
+                         'Who approves what')
         leave = self.env.ref('pb_client_setup.q_ap_27')
         if leave in scope:
             line, = [r for r in routes if r.get('leave')]

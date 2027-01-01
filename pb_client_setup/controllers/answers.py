@@ -257,6 +257,56 @@ class ClientAnswers(http.Controller):
         return {'id': question.id, 'name': question.name, 'lines': lines, 'state': row.state,
                 'href': href, 'edit_label': request.env._('Edit') if editable else request.env._('View answer')}
 
+    @staticmethod
+    def _topic_bands(groups, progress, current_id, area_name):
+        """Keep blocked rows visible, but only count and visit questions that can open."""
+        def answered(entries):
+            return sum((progress[e['id']]['status'] in ('done', 'answered', 'pending') if progress
+                        else e['state'] == 'answered') for e in entries if not e.get('unchecked'))
+
+        bands, ready, optional = [], [], []
+        for key, entries in groups.items():
+            links = [e for e in entries if not e.get('later')]
+            heading = ''
+            if key == 'later':
+                optional = links
+                heading = (request.env._('Can wait · 1 question') if len(links) == 1 else
+                           request.env._('Can wait · %(count)s questions', count=len(links)))
+                done = answered(links)
+                if done:
+                    heading += ' · ' + request.env._('%(count)s answered', count=done)
+            else:
+                ready.extend(links)
+                if key == 'files':
+                    heading = request.env._('From your files')
+                elif key == 'own' and ('files' in groups or 'later' in groups):
+                    heading = request.env._('Your answers')
+            bands.append(dict(key=key, heading=heading, entries=entries))
+
+        done = answered(ready)
+        for entry in ready:
+            if entry['id'] == current_id and entry.get('unchecked'):
+                entry['checked_count'] = request.env._('%(done)s of %(total)s answered',
+                                                        done=done + 1, total=len(ready))
+        if done:
+            counts = request.env._('%(done)s of %(total)s answered', done=done, total=len(ready))
+        elif not ready and optional:
+            counts = request.env._('%(count)s can wait', count=len(optional))
+        elif len(ready) == 1:
+            counts = request.env._('1 question')
+        else:
+            counts = request.env._('%(count)s questions', count=len(ready))
+        ids = [e['id'] for e in ready]
+        tail = [e['id'] for e in optional]
+        position = ''
+        if current_id in ids:
+            position = request.env._('Question %(number)s of %(total)s in %(area)s',
+                                     number=ids.index(current_id) + 1, total=len(ids), area=area_name)
+        elif current_id in tail:
+            position = request.env._('Can wait · %(number)s of %(total)s',
+                                     number=tail.index(current_id) + 1, total=len(tail))
+        return bands, counts, ids, tail, position
+
     @http.route('/client-setup/answers', type='http', auth='user', methods=['GET'], sitemap=False)
     def answers(self, question=None):
         return self._render_answers(question)
@@ -300,7 +350,8 @@ class ClientAnswers(http.Controller):
         table_help = (request.env._('Change only the requests that need different steps.'),
                       request.env._('For example, choose a manager first and an HR lead next.'))
         done = bool(paths) and plan._routes_done(paths, by_question)
-        rail = []
+        rail, counted_ids, optional_ids = [], [], []
+        position = ''
         theme_icons = {'shield': 'shield-check', 'banknote': 'credit-card', 'fileText': 'file-text',
                        'briefcase': 'id-card', 'graduationCap': 'book-open', 'link': 'globe'}
         assigned = plan._assigned_questions(person)
@@ -318,14 +369,16 @@ class ClientAnswers(http.Controller):
             row.question_id.area_id in areas or (person and row.delegated_to == person))
             and (not person or not row.delegated_to or row.delegated_to == person)
             and (row.value or row.clarification or row.file_ids))
-        for area in (assigned.area_id | historical.question_id.area_id).sorted('sequence'):
-            entries = []
-            group = assigned.filtered(lambda q: q.area_id == area).sorted('sequence')
+        by_area = assigned.sorted(lambda q: q._answer_order()).grouped('area_id')
+        for area in (assigned.area_id | historical.question_id.area_id).sorted(lambda a: (a.sequence, a.id)):
+            groups = {}
+            group = by_area.get(area, assigned.browse())
             if paths and anchor in group:
-                group = group - paths
-                people = group.filtered(lambda q: q.adapter_key in ('approval_holders', 'approval_cover'))
-                group = anchor | people | (group - people)
+                group = anchor | (group - paths)
             for q in group:
+                # The shared approvals table comes before the topic's question bands.
+                band = 'table' if q in paths else q._answer_band()[0]
+                entries = groups.setdefault(band, [])
                 if q in paths:
                     entries.append(dict(id=q.id, name=table_title, state='answered' if done else 'open',
                                         status=request.env._('Done') if done else request.env._('Not answered'),
@@ -339,30 +392,25 @@ class ClientAnswers(http.Controller):
                 q_pack = q._pack()
                 detail, example = q_pack.client_help() if q_pack else (q.detail, q.example)
                 entries.append({'id': q.id, 'name': q.name, 'state': saved.state if saved else 'open',
-                                'status': progress[q.id]['label'] if progress else self._status(q, saved), 'example': example, 'detail': detail})
+                                'unchecked': bool(saved and saved._start_unchecked()),
+                                'status': progress[q.id]['label'] if progress and not (saved and saved._start_unchecked())
+                                else self._status(q, saved), 'example': example, 'detail': detail})
             for old in historical.filtered(lambda row: row.question_id.area_id == area):
                 q = old.question_id
                 destination = q.retired_into.name
                 if q.bank_key == 'OP-04':
                     destination += ' · ' + plan.env.ref('pb_client_setup.q_hi_15').name
+                entries = groups.setdefault('history', [])
                 entries.append(dict(id=q.id, name=q.name, status=request.env._('Earlier answer'),
                     later=request.env._('Now asked under %(question)s', question=destination),
                     history="\n".join(filter(None, [old._explanation() or q._legacy_summary(old.value or {}),
                                                      *old.file_ids.mapped('name')]))))
-            ready = [entry for entry in entries if not entry.get('later')]
-            answered = sum(progress[e['id']]['status'] in ('done', 'answered', 'pending') if progress
-                           else e['state'] == 'answered' for e in ready)
-            counts = (request.env._('%(done)s of %(total)s answered', done=answered, total=len(ready))
-                      if answered else request.env._('%(count)s questions', count=len(ready)))
-            rail.append({'name': area.name, 'icon': theme_icons.get(area.icon, area.icon),
-                         'entries': entries, 'counts': counts})
-        position = ''
-        for topic in rail:
-            ready = [entry for entry in topic['entries'] if not entry.get('later')]
-            for index, entry in enumerate(ready, 1):
-                if entry['id'] == current.id:
-                    position = request.env._('Question %(number)s of %(total)s in %(area)s',
-                                             number=index, total=len(ready), area=topic['name'])
+            bands, counts, ids, tail, here = self._topic_bands(groups, progress, current.id, area.name)
+            counted_ids.extend(ids)
+            optional_ids.extend(tail)
+            position = here or position
+            rail.append(dict(id=area.id, name=area.name, icon=theme_icons.get(area.icon, area.icon),
+                             bands=bands, counts=counts, current=bool(here), in_fold=current.id in tail))
         languages = plan.env['res.lang'].search([('code', 'in', ['en_US', 'vi_VN', 'id_ID'])])
         own_words = questions.filtered(lambda q: q.bank_key == 'IN-16')
         data = {'route_table': table, 'table_title': table_title,
@@ -412,7 +460,7 @@ class ClientAnswers(http.Controller):
                     'ask': request.env._('Question for the client'),
                     'manual': request.env._('We can do this: draft ready for checking')}[line.kind]})
         if current:
-            ids = [entry['id'] for topic in rail for entry in topic['entries'] if not entry.get('later')]
+            ids = counted_ids + optional_ids
             if current.process_key and not current._pack():
                 path_questions = questions.filtered('process_key')
                 processes = plan.env['biz.approval.process'].search([('key', 'in', path_questions.mapped('process_key'))])
@@ -453,6 +501,9 @@ class ClientAnswers(http.Controller):
                 data['pack'] = pack.name
                 data['pack_help'] = pack.client_help()
                 data['pack_labels'] = self._pack_labels(data['secret_hint'])
+                if plan._can_check_start(person) and answer._start_unchecked():
+                    data['pack_labels']['confirmAfterCheck'] = data['pack_labels']['confirm']
+                    data['pack_labels']['confirm'] = request.env._('Looks right')
                 data['pack_labels_json'] = json.dumps(data['pack_labels'], ensure_ascii=False)
                 if table:
                     data['pack_help'] = table_help
@@ -473,8 +524,8 @@ class ClientAnswers(http.Controller):
         if progress and current:
             info = progress[current.id]
             admin = data['admin']
-            candidates = [i for i in ids if i != current.id and progress[i]['status'] in (
-                'open', 'configured', 'changed', 'due')]
+            todo = set(plan._live_todo(questions, progress))
+            candidates = [i for i in ids if i != current.id and i in todo]
             payload = answer.value or {}
             original = answer._answer_text(rows=payload.get('rows') and current.shape != 'path') if answer else ''
             data.update(info=info, events=plan._event_labels(), live_error=error, draft=draft or {},
@@ -506,6 +557,8 @@ class ClientAnswers(http.Controller):
             return request.env._('Not answered')
         labels = {'talk': request.env._('1 to talk through'), 'passed': request.env._('With a colleague'),
                   'skipped': request.env._('Not relevant, skipped'), 'open': request.env._('Not answered')}
+        if answer._start_unchecked() and answer.state in ('answered', 'open'):
+            return request.env._('Filled, please check')
         if answer.state == 'open' and question._pack() and answer._pack_request_sent():
             return request.env._('Sent to your administrator')
         if answer.state in labels:
@@ -542,15 +595,16 @@ class ClientAnswers(http.Controller):
                                             column_signature=column_signature))
                 plan, person, questions, q, current = service._answer_for(row.question_id.id)
                 visible = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
-                if action.startswith('pack_'):
+                if action.startswith('pack_') or (action == 'start_empty' and q._pack()):
                     view = plan._pack_client_view(q, row)
                     view['question_ids'] = questions.ids
                     view['suggestions'] = plan._pack_document_suggestions(q, person)
                     return self._response({'revision': row.revision, 'status': self._status(q, row),
-                                           'state': row.state, 'pack_view': view,
+                                           'state': row.state, 'pack_view': view, 'start_unchecked': row._start_unchecked(), 'start_warning': row.fill_warning,
                                            'summary': row._answer_text() if row.state == 'answered' else '',
                                            'summary_item': self._answer_summary(row, plan, person)})
                 return self._response({'revision': row.revision, 'gap': {} if row.released_current else q._next_detail(row.value or {}), 'status': self._status(q, row), 'state': row.state,
+                                       'start_unchecked': row._start_unchecked(), 'start_warning': row.fill_warning,
                                        'summary': (row._answer_text() or q.name) if row.state in ('answered', 'talk') else '',
                                        'summary_item': self._answer_summary(row, plan, person), 'worked': plan._worked_example(q, {r.question_id.id: r for r in visible})})
         except AccessError:

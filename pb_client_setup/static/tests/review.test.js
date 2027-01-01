@@ -3,11 +3,67 @@ import { describe, expect, getFixture, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
 import { contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
-import { approvalChoice, companyControl, limitHelp, moneyPreview, setupControl, timeControl, watchSecretHint } from "@pb_client_setup/answers_page";
+import { approvalChoice, companyControl, keepListPlace, limitHelp, moneyPreview, setupControl, timeControl, updateAnswerStatus, watchSecretHint } from "@pb_client_setup/answers_page";
+import { SetupPlan } from "@pb_client_setup/plan";
 import { SetupReview } from "@pb_client_setup/review";
 
 describe.current.tags("desktop");
 defineMailModels();
+
+test("old list positions count topics only, even with nested folds", () => {
+    const list = document.createElement("nav");
+    list.style.cssText = "width:120px;height:40px;overflow:auto";
+    list.innerHTML = `
+        <details data-list-key="topic-4"><summary>First</summary>
+            <details data-list-key="wait-4"><summary>Can wait</summary></details>
+        </details>
+        <details data-list-key="topic-9"><summary>Second</summary>
+            <div style="height:240px;width:360px">Questions</div>
+        </details>`;
+    getFixture().append(list);
+    let saved = {top: 68, left: 17, open: [1]};
+    const remember = keepListPlace(list, "list", {
+        getItem: () => JSON.stringify(saved),
+        setItem: (_, value) => { saved = JSON.parse(value); },
+    });
+    expect([...list.querySelectorAll("details")].map(d => d.open)).toEqual([false, false, true]);
+    expect(list.scrollTop).toBe(68);
+    expect(list.scrollLeft).toBe(17);
+    remember();
+    expect(saved.open).toEqual(["topic-9"]);
+});
+
+test("list navigation survives a browser that blocks session storage", () => {
+    const list = document.createElement("nav");
+    list.innerHTML = '<details open data-list-key="topic-1"><summary>First</summary></details>';
+    const previous = Object.getOwnPropertyDescriptor(window, "sessionStorage");
+    try {
+        Object.defineProperty(window, "sessionStorage", {
+            configurable: true, get() { throw new DOMException("Blocked", "SecurityError"); },
+        });
+        const remember = keepListPlace(list, "list");
+        remember();
+        expect(list.firstElementChild.open).toBe(true);
+    } finally {
+        if (previous) Object.defineProperty(window, "sessionStorage", previous);
+        else delete window.sessionStorage;
+    }
+});
+
+test("the Plan headline follows the welcome counts", async () => {
+    onRpc("pb.cs.plan", "read_plan", () => ({
+        company: "Sample company", journey: { steps: [] }, mode: "client", people: [],
+        total: 3, can_wait: 2, topics: [],
+    }));
+    const plan = await mountWithCleanup(SetupPlan);
+    expect(".cs-plan aside h2").toHaveText("About 3 questions · 2 can wait");
+    plan.state.plan.can_wait = 0;
+    await animationFrame();
+    expect(".cs-plan aside h2").toHaveText("About 3 questions");
+    plan.state.plan.total = 1;
+    await animationFrame();
+    expect(".cs-plan aside h2").toHaveText("1 question");
+});
 
 function draft(id = 1, values = {}) {
     return {
@@ -33,6 +89,63 @@ async function openReview(rows) {
 
 const check = () => contains(".cs-draft-row button:contains('Check draft')").click();
 const control = (label) => contains(`.cs-draft-check button:contains('${label}')`);
+
+test("a saved file edit updates the line, actions, list and topic together", () => {
+    const page = document.createElement("div");
+    page.innerHTML = `
+        <details data-list-key="topic-1"><summary><small data-topic-count="8">2 questions</small></summary>
+          <small data-status-id="1" data-topic-id="8" data-open-count="2 questions"
+                 data-checked-count="1 of 2 answered">Filled, please check</small>
+        </details>
+        <span data-start-pending>From your People file · not checked yet</span>
+        <span data-start-checked hidden>From your People file · checked</span>
+        <button data-start-check>Looks right</button><button data-action="start_empty">Start empty instead</button>`;
+    updateAnswerStatus(page, "1", { start_unchecked: false, status: "Answered", state: "answered" });
+    expect(page.querySelector("[data-start-checked]").hidden).toBe(false);
+    expect(page.querySelector("[data-start-pending], button")).toBe(null);
+    expect(page.querySelector("[data-status-id]").textContent).toBe("Answered");
+    expect(page.querySelector("summary small").textContent).toBe("1 of 2 answered");
+    updateAnswerStatus(page, "1", { start_unchecked: false, status: "Not answered", state: "open" });
+    expect(page.querySelector("summary small").textContent).toBe("2 questions");
+});
+
+test("starting empty drops the file controls without counting an answer", () => {
+    const page = document.createElement("div");
+    page.innerHTML = `
+        <small data-topic-count="8">2 questions</small>
+        <small data-status-id="1" data-topic-id="8" data-open-count="2 questions"
+               data-checked-count="1 of 2 answered">Filled, please check</small>
+        <div data-start-source><span data-start-pending>Not checked yet</span><span data-start-checked hidden></span>
+        <button data-start-guided>Looks right</button><button data-action="start_empty">Start empty instead</button></div>`;
+    updateAnswerStatus(page, "1", { start_unchecked: false, status: "Not answered", state: "open" }, "start_empty");
+    expect(page.querySelector("[data-start-source], button")).toBe(null);
+    expect(page.querySelector("[data-status-id]").textContent).toBe("Not answered");
+    expect(page.querySelector("[data-topic-count]").textContent).toBe("2 questions");
+});
+
+test("Configure names unchecked guided files and keeps the removal result", async () => {
+    const source = "Calendar.xlsx · From the client's Calendar file — the client has not checked this.";
+    const uploads = [{ id: 3, name: "Staff.xlsx", status: "Removed", removed_by: "Ari",
+        removed_at: "1 Jan 2027, 7:06 pm", result: "Removed: 6 people, 5 departments" }];
+    onRpc("pb.cs.plan", "review_settings", () => review([draft(2, { needs_confirmation: true, source })], { uploads }));
+    await mountWithCleanup(SetupReview);
+    await animationFrame();
+    expect(".cs-draft-row small").toHaveText(source);
+    expect(".cs-start-review [role=status]").toHaveText(uploads[0].result);
+    expect(".cs-start-review").toHaveText(/Removed by Ari · 1 Jan 2027, 7:06 pm/);
+});
+
+test("Configure opens quietly with a Start pack and selectable settings", async () => {
+    const uploads = [{ id: 1, name: "People.xlsx", url: "/client-setup/start/file?item=1", status: "Ready to confirm" }];
+    onRpc("pb.cs.plan", "review_settings", () => review([draft(1, { kind: "set", pack: false })], { uploads }));
+    const ui = await mountWithCleanup(SetupReview);
+    await animationFrame();
+    expect(".cs-start-review").toHaveText(/People.xlsx/);
+    expect(ui.selectable.length).toBe(1);
+    expect(ui.state.checked).toEqual([]);
+    expect(".cs-stats-actions button:disabled").toHaveCount(1);
+    expect(getFixture().textContent.includes("Select at least one answer first.")).toBe(false);
+});
 
 test("file answers use individual acceptance and saving, never group selection", async () => {
     const row = draft(1, {pack: false, individual_only: true, fields: [], choices: [],
@@ -1833,4 +1946,25 @@ test("the HR inbox warning appears next to the proposed owner", async () => {
         after_lines: [["Owner", "Example Person"], ["", note]]})]);
     await check();
     expect(".cs-time-review").toHaveText(/HR team.*Example Person.*cannot open it/s);
+});
+
+test("Start pack Undo uses the company shown in the review", async () => {
+    const file = { id: 43, revision: 2, company_id: 17, name: "Team.xlsx" };
+    const calls = [];
+    const reader = {
+        state: { busy: false },
+        orm: { call: async (...args) => calls.push(args) },
+        load: async () => calls.push("reload"),
+    };
+    const confirm = window.confirm;
+    try {
+        window.confirm = () => true;
+        await SetupReview.prototype.undoStartFile.call(reader, file);
+    } finally {
+        window.confirm = confirm;
+    }
+    expect(calls).toEqual([
+        ["pb.cs.plan", "start_pack_action", [43, 2, "undo"], { context: { allowed_company_ids: [17] } }],
+        "reload",
+    ]);
 });

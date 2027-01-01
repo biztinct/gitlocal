@@ -161,6 +161,8 @@ class Document(models.Model):
             if private and kind != 'ask':
                 kind = 'draft'
                 note = self.env._('Sent for review')
+            if answer._start_created():
+                kind, note, url = 'set', self.env._('Set from your People file'), ''
             statement = (quote or q.name) if private else row['text']
             if statement != q.name and not own:
                 if row['name'].endswith('?'):
