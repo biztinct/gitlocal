@@ -114,13 +114,17 @@ removed; people missing from the new file are listed only.
 built, files changed, what was run and the result, deviations from the brief and why, new ledger
 rows, anything open. Long output goes in a file, not in the report.
 
-## 7. Stage 1 — built, checked, parked (1 January 2027)
+## 7. Stage 1 — built, checked, RELEASED (1 January 2027, 11:09 pm Sydney)
 
 Built by Codex (gpt-6.3-astra, high; one session), checked by five independent Claude reviews
 (Opus) and three browser walks (Sonnet), tested by the orchestrator on a local copy. Module
-version 19.0.19.2.0. Parked on `parked/selfserve-s1`; NOT on `19.1`, NOT released: the owner
-decides. Before a release: bring it onto the latest `19.1`, run the server clone check (this is a
-risky-tier change: new fields on every question, a new model, every tenant), then ask the owner.
+version 19.0.19.2.0. Released to the six databases on 1 January 2027, 11:06–11:09 pm Sydney (owner approved
+"Server check, then tonight"; commit 5c9c55b50, released at 4fc081c8c; 132 s down). Before the
+release: full local suite 773/773 on the final tree, server clone upgrade 0 errors in 27 s,
+`TestStartPack` + `TestStartFill` 104/104 on the server's base, a browser walk on the clone
+(upload, confirm, remove). Open item 5 below is closed: the server's generator has the same
+signature. Owner, 1 Jan 2027 about 10:23 pm: carry on through the remaining stages without
+asking before each one. Stage 2 brief: `SELFSERVE_S2_HANDOVER.md`, `SELFSERVE_S2_FACTS.md`.
 
 What a client now sees: a Start pack step (company basics, People file, Calendar and shifts, past
 pay months, handbook) with our templates or their own file; one confirm that creates departments,
