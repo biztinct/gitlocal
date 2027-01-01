@@ -110,6 +110,97 @@ class ReplayCases(unittest.TestCase):
         cause, = check.causes(key,[changed],self.items,pay_fit,scheme)
         self.assertEqual(cause['kind'],'pasted')
 
+    def test_unit_sums_stay_out_of_earnings(self):
+        for left,right,total,kind in [('Paid leave days','Sick days','Total leave days','hours'),
+                                      ('Normal hours','Overtime hours','Total hours','hours'),
+                                      ('Pension rate %','Health rate %','Total rate %','percentage'),
+                                      ('Count A','Count B','Items','integer')]:
+            with self.subTest(total=total):
+                items = dict(self.items)
+                for letter,label in zip('XYZUVT',[left,right,total,'Basic salary','Bonus','Total earnings']):
+                    items[letter] = dict(letter=letter,code='EXTRA'+letter,label=label,kind='typed',
+                        role=scheme.heading_role(label),state='converted',column_type='input',deps=[],
+                        sources={self.file['month']:letter})
+                for key,expr in [('Z','=X+Y'),('T','=U+V')]:
+                    items[key].update(formula=expr,kind='formula',column_type='formula',deps=[expr[1],expr[-1]])
+                scheme.arithmetic_roles(items)
+                local = scheme.for_month(items,self.file['month'])
+                for key in 'XYZ':
+                    self.assertEqual((local[key]['role'],local[key]['number_format']),('info',kind))
+                for key in 'UVT':
+                    self.assertEqual(local[key]['number_format'],'currency')
+                self.assertTrue(local['T']['is_sum'])
+                target = dict(self.line()['source'], X=.1, Y=.2, Z=.3, U=0, V=0, T=0)
+                actual = {items[k]['code']:v for k,v in target.items()}
+                actual['EXTRAZ'] += 1 if kind=='integer' else .5
+                result = check.compare(local,self.file['month'],5,target,actual,[],comparison,{},uses_signed_deductions)
+                self.assertEqual(result['roots'],['Z'])
+
+    def test_fix_follows_newest_rule_into_pasted_month(self):
+        key = self.labels['Tax']
+        item = self.items[key]
+        item.update(typed_months=['2026-01','2026-02'])
+        item['sources'].update({'2026-01':'E','2026-02':'E','2026-03':'E'})
+        item['variants'] = {'2026-01':dict(formula='=B*9%',deps=['B'],bands=None)}
+        lines = []
+        for month in ['2026-02','2026-03',item['month']]:
+            for i in range(12):
+                line = dict(self.line(i,3),month=month)
+                line['pairs'][key] = [100*i,100*i+3]
+                lines.append(line)
+        cause = next(c for c in check.causes(key,lines,self.items,pay_fit,scheme) if c['kind']=='round')
+        scheme.apply_fix(item,cause['fix'])
+        self.assertEqual(scheme.for_month(self.items,'2026-02')[key]['formula'],'=ROUND(B*10%,-1)')
+        self.assertEqual(scheme.for_month(self.items,'2026-01')[key]['formula'],'=B*9%')
+        self.assertFalse(cause['fix'].get('from_month'))
+
+    def test_missing_pasted_amount_means_zero(self):
+        month = self.file['month']
+        key = self.labels['Tax']
+        self.items[key]['typed_months'] = [month]
+        target = self.line()['source']
+        actual = {self.items[k]['code']:v for k,v in target.items()}
+        del target[key]
+        result = check.compare(self.items,month,2,target,actual,[],comparison,{},uses_signed_deductions)
+        self.assertFalse(result['matched'])
+        self.assertIn(key,result['roots'])
+        self.assertEqual(result['pairs'][key][0],0)
+        actual[self.items[key]['code']] = .25
+        result = check.compare(self.items,month,2,target,actual,[],comparison,{},uses_signed_deductions)
+        self.assertIn(key,result['roots'])
+        actual[self.items[key]['code']] = 0
+        result = check.compare(self.items,month,2,target,actual,[],comparison,{},uses_signed_deductions)
+        self.assertNotIn(key,result['roots'])
+
+    def test_pasted_bulk_note_is_limited_to_each_small_money_month(self):
+        key = self.labels['Tax']
+        self.items[key].update(typed_months=['2026-01','2026-02'])
+        lines = [dict(self.line(i,delta),month=month) for month,delta in
+                 [('2026-01',2),('2026-02',-3)] for i in range(2)]
+        causes = list(check.causes(key,lines,self.items,pay_fit,scheme))
+        self.assertEqual(len(causes),2)
+        self.assertEqual({c['months'][0]:c['bulk_allowed'] for c in causes},{'2026-01':True,'2026-02':False})
+        self.items[key]['number_format'] = 'hours'
+        self.assertFalse(any(c['bulk_allowed'] for c in check.causes(key,lines,self.items,pay_fit,scheme)))
+
+    def test_half_cent_ties_are_consistent(self):
+        for x,y in [(50.13,50.125),(333.33,333.325),(-50.13,-50.125)]:
+            self.assertLessEqual(abs(x-y),check.tolerance({},comparison,.01,x,y))
+            self.assertGreater(abs(x-y)+.0001,check.tolerance({},comparison,.01,x,y))
+        self.assertEqual(check.tolerance({},comparison,1000,1e10,1e10),1)
+
+    def test_money_notes_never_cross_zero_or_move_a_whole_unit(self):
+        self.assertFalse(check.same_difference(12,13,{},1000))
+        self.assertFalse(check.same_difference(-.1,.1,{},1000))
+        self.assertTrue(check.same_difference(12,12.99,{},1000))
+
+    def test_resolved_note_does_not_need_review(self):
+        key = self.labels['Tax']
+        note = {'E':dict(difference=-3)}
+        self.assertEqual(check.carry_notes(note,self.line(),self.items,1),({},0))
+        self.assertEqual(check.carry_notes(note,self.line(gap=7),self.items,1),({},1))
+        self.assertEqual(check.carry_notes(note,self.line(gap=3),self.items,1),(note,0))
+
     def test_rounding_only_in_later_months(self):
         key = self.labels['Tax']
         item = self.items[key]
@@ -214,7 +305,7 @@ class ReplayCases(unittest.TestCase):
             self.assertAlmostEqual(check.tolerance({'number_format':fmt},comparison,.01),limit)
 
         self.assertTrue(self.line(gap=1e-12)['matched'])
-        self.assertAlmostEqual(check.tolerance({}, comparison, .01, 1e9, 1e9), .005)
+        self.assertEqual(check.tolerance({}, comparison, .01, 1e9, 1e9), 1)
         self.assertEqual(check.tolerance({}, comparison, 1000, 1197200, 1195700), 1)
         self.assertFalse(self.line(gap=1500, rounding=1000)['matched'])
 

@@ -20,12 +20,20 @@ def source_values(account, month, person):
             if i['kind'] != 'fixed' and i['sources'].get(month) in cells}
 
 
+def pasted_values(account, month, values):
+    # A blank or dash is zero in a pasted result. Gross, deductions and net
+    # still require evidence and must never be inferred from an empty cell.
+    blanks = {k:0 for k,i in account.items() if month in i.get('typed_months', ())
+              and i.get('total') not in TOTALS and k not in values}
+    return {**values, **blanks} if blanks else values
+
+
 def tolerance(item, comparison, rounding, expected=0, actual=0):
     kind = item.get('number_format', 'currency')
     if kind == 'hours':
         kind = 'percentage'
     if kind == 'currency':
-        return min(1, rounding / 2)
+        return min(1, rounding / 2 + 1e-9 * max(abs(expected), abs(actual)))
     limit = comparison.default_tolerance(kind)
     unit = 1 if kind == 'integer' else limit
     return limit + max(unit / 2, 1e-9 * max(abs(expected), abs(actual)))
@@ -37,8 +45,22 @@ def difference(result, key):
 
 
 def same_difference(original, current, item, rounding):
-    unit = {'integer':1, 'hours':.0001, 'percentage':.0001}.get(item.get('number_format'), rounding)
-    return original is not None and (original == current or abs(original - current) < unit)
+    unit = {'integer':1, 'hours':.0001, 'percentage':.0001}.get(item.get('number_format'), min(1, rounding))
+    return original is not None and original * current >= 0 and (original == current or abs(original - current) < unit)
+
+
+def carry_notes(old, result, account, rounding):
+    # A resolved difference needs neither a note nor a review message.
+    kept, changed = {}, 0
+    for key in result['roots']:
+        item = account.get(key, {})
+        ref = item.get('sources', {}).get(result['month'], key)
+        if ref in old:
+            if same_difference(old[ref].get('difference'), difference(result, key), item, rounding):
+                kept[ref] = old[ref]  # Keep the original gap to prevent cumulative drift.
+            else:
+                changed += 1
+    return kept, changed
 
 
 def total_groups(rules, month):
@@ -76,6 +98,9 @@ def compare(account, month, row, expected, results, errors, comparison, local,
     Keep actual results for the payroll totals and isolated results for diagnosis.
     """
     rules = columns(account)
+    original = expected
+    expected = pasted_values(rules, month, original)
+    blank_results = expected.keys() - original.keys()
     letters = {i['letter']: k for k,i in rules.items()}
     deps = {k:{letters[d] for d in i['deps']} for k,i in rules.items()}
     failures = set(errors)
@@ -136,7 +161,9 @@ def compare(account, month, row, expected, results, errors, comparison, local,
     targets = {k:v[0] for k,v in pairs.items()}
 
     def differences(values):
-        limits = {k:tolerance(rules.get(k, {}), comparison, rounding, v, values[k]) for k,v in targets.items()}
+        # A blank is zero; allow only binary noise.
+        limits = {k:1e-6 if k in blank_results else tolerance(rules.get(k, {}), comparison, rounding, v, values[k])
+                  for k,v in targets.items()}
         return comparison.compare_values(targets, values, limits)
 
     diffs = differences(amounts)
@@ -176,7 +203,9 @@ def fixes(item, lines, fit, scheme, account):
     pairs = [line['pairs'][key] for line in lines if key in line['pairs']]
     limit = item.get('tolerance', fit._default_tolerance('currency'))
     def matches(a, b):
-        if 'rounding_unit' in item and item.get('number_format', 'currency') != 'currency':
+        if 'rounding_unit' in item and item.get('number_format', 'currency') == 'currency':
+            return abs(a-b) <= min(1, limit + 1e-9 * max(abs(a), abs(b)))
+        if 'rounding_unit' in item:
             unit = item['rounding_unit']
             return abs(a-b) <= limit + max(0, 1e-9 * max(abs(a), abs(b)) - unit / 2)
         return abs(a-b) <= limit
@@ -215,8 +244,10 @@ def causes(key, lines, account, fit, scheme):
         if not pasted and not typed and not different and not line['partial']:
             regular.append(line)
         if key in line['roots']:
-            buckets['pasted' if pasted else 'typed' if typed else 'different' if different else 'partial' if line['partial'] else 'unknown'].append(line)
-    for kind, members in buckets.items():
+            kind = ('pasted' if pasted else 'typed' if typed else 'different' if different
+                    else 'partial' if line['partial'] else 'unknown')
+            buckets[kind, line['month'] if pasted else None].append(line)
+    for (kind, _), members in buckets.items():
         fix = None
         covered = regular
         if kind == 'unknown' and item:
@@ -230,7 +261,8 @@ def causes(key, lines, account, fit, scheme):
                              for i in local) and all(key in l['pairs'] for l in covered):
                 fix = fixes(local[0], covered, fit, scheme, account)
                 if fix:
-                    fix['months'] = months
+                    fix['months'] = sorted(scheme.fix_months(item, months))
+                    first, last = fix['months'][0], fix['months'][-1]
                     if any(l['month'] < first for l in lines):
                         fix['from_month'] = first
                     if any(l['month'] > last for l in lines):
@@ -242,7 +274,9 @@ def causes(key, lines, account, fit, scheme):
             checked = [l for l in covered if key in l['pairs']]
             people = len({l['employee'] for l in checked})
             fix['evidence'] = dict(people=people, matched_people=people, months=len({l['month'] for l in checked}))
-        yield dict(component=key, kind=fix['kind'] if fix else kind, fix=fix,
+        bulk = kind == 'typed' or (kind == 'pasted' and item.get('number_format', 'currency') == 'currency'
+                                   and all(size(line) <= 2 for line in members))
+        yield dict(component=key, kind=fix['kind'] if fix else kind, fix=fix, bulk_allowed=bulk,
                    members=[l['id'] for l in sorted(members, key=size, reverse=True)],
                    people=len({l['employee'] for l in members}), months=sorted({l['month'] for l in members}),
                    gap_range=[min(map(size, members)), max(map(size, members))] if len({l['employee'] for l in members}) > 1 else [],

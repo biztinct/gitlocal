@@ -37,6 +37,85 @@ def prepare(*sources):
 
 
 class PaySchemeCases(unittest.TestCase):
+    def test_newest_typed_bonus_stays_an_input(self):
+        for count, expression in [(2, '=B*5%'), (14, '=IF(A="x",0,B*5%)'), (14, '=B*5%')]:
+            with self.subTest(count=count, expression=expression):
+                months = []
+                for month in ('2026-12','2026-10'):
+                    cols = [dict(column='B',label='Salary',kind='typed',use='pay'),
+                            dict(column='C',label='Bonus',kind='typed',use='pay')]
+                    rows = [dict(row=n,key=str(n),values={'B':100*n,'C':5*n}) for n in range(2,16)]
+                    if month == '2026-10':
+                        cols[1].update(kind='mixed' if count < 14 else 'formula', relative=expression,
+                                       formula_rows=list(range(2,count+2)),typed_rows=list(range(count+2,16)))
+                    months.append(dict(month=month,columns=cols,review=cols,rows=rows,totals={}))
+                items, _ = prepare(*months)
+                bonus = scheme.for_month(items,'2026-10')['Bonus']
+                self.assertEqual(bonus['state'],'converted')
+                self.assertFalse(bonus['changed'] or bonus.get('unavailable') or bonus.get('formula'))
+                self.assertFalse(bonus['typed_rows'])
+
+    def test_mostly_pasted_month_ignores_a_leftover_formula(self):
+        newer, older = source('pay_check'), source('pay_check','2026-01')
+        tax = older['columns'][4]
+        tax.update(kind='mixed',formula_rows=[2],typed_rows=list(range(3,14)),relative='=C*9%')
+        items, _ = prepare(newer,older)
+        item = scheme.for_month(items,'2026-01')['Tax']
+        self.assertEqual(item['state'],'converted')
+        self.assertEqual(item['typed_months'],['2026-01'])
+        self.assertFalse(item['typed_rows'])
+        self.assertEqual(item['formula'],items['Tax']['formula'])
+        # In the newest month the reviewer decides. Typed-over pay must not
+        # silently become an input that always equals itself.
+        latest, _ = prepare(older)
+        self.assertEqual(latest['Tax']['kind'],'mixed')
+        self.assertEqual((latest['Tax']['state'],latest['Tax']['reason']),('needs','minority'))
+        self.assertTrue(latest['Tax']['typed_rows'])
+        tax.update(formula_rows=list(range(2,8)),typed_rows=list(range(8,14)))
+        items, _ = prepare(newer,older)
+        self.assertEqual(scheme.for_month(items,'2026-01')['Tax']['state'],'needs')
+
+    def test_rates_require_fractional_values(self):
+        for label in ('Hourly rate','Daily rate','Exchange rate','Tax rate','Insurance rate',
+                      'Tỷ lệ bảo hiểm','Tarif pajak'):
+            for amounts, expected in [([0,.08,1],'percentage'),([.08,30000,1],'currency'),
+                                      ([-.1,.08,1],'currency')]:
+                with self.subTest(label=label,amounts=amounts):
+                    cols = [dict(column='B', label=label, kind='typed', use='pay')]
+                    rows = [dict(row=n,key=str(n),values={'B':v}) for n,v in enumerate(amounts,2)]
+                    items,_ = prepare(dict(month='2026-12',columns=cols,review=cols,rows=rows,totals={}))
+                    scheme.arithmetic_roles(items)
+                    self.assertEqual(items[label]['number_format'],expected)
+        for amount,expected in [(30000,'currency'),(.25,'percentage')]:
+            fixed = dict(label='Meal rate',kind='fixed',value=amount,role='info')
+            self.assertEqual(scheme.value_kind(fixed),expected)
+
+    def test_time_headings_and_money_headings(self):
+        for label in ('Overtime hours','Overtime hours (150%)','OT 200% hours','Overtime days','Salary days',
+                      'Insurance days','Jam lembur','Giờ làm thêm 150%','Ngày công','Jumlah hari'):
+            with self.subTest(label=label):
+                col = dict(label=label,kind='typed')
+                self.assertEqual((scheme.heading_role(label),scheme.value_kind(col)),('info','hours'))
+        for label in ('Tiền làm thêm giờ ngày thường','Pay for weekday hours','Jumlah uang makan',
+                      'Salary for 26 days','Deduction for unpaid days','Insurance 8%','Overtime 150%'):
+            with self.subTest(label=label):
+                self.assertEqual(scheme.value_kind(dict(label=label,kind='typed')),'currency')
+        self.assertEqual(scheme.value_kind(dict(label='KPI rate',kind='typed',cell_format='percentage',
+                                                rate_fraction=False)),'percentage')
+
+    def test_fix_for_an_old_month_leaves_pasted_months_alone(self):
+        item = dict(month='2026-12',typed_months=['2026-10'],formula='=C*10%',deps=['C'],bands=None)
+        self.assertEqual(scheme.fix_months(item,['2026-08']),{'2026-08'})
+        self.assertEqual(scheme.fix_months(item,['2026-12']),{'2026-10','2026-12'})
+
+    def test_unit_headings_keep_the_right_role(self):
+        for label in ('Tax rate','Insurance rate','Tỷ lệ bảo hiểm','Tarif pajak','Jam lembur'):
+            with self.subTest(label=label):
+                self.assertEqual(scheme.heading_role(label),'info')
+        self.assertEqual(scheme.value_kind(dict(label='Jam lembur')),'hours')
+        self.assertEqual(scheme.heading_role('Deduction for unpaid days'),'deduction')
+        self.assertEqual(scheme.heading_role('Salary for 26 days'),'earning')
+
     def test_money_role_beats_units_unless_the_reviewer_chose_them(self):
         for label in ('Insurance 8%', 'Overtime 150%', 'Overtime rate', 'Lương làm thêm giờ',
                       'Jumlah gaji', 'Jumlah potongan'):
