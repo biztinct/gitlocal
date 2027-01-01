@@ -34,7 +34,11 @@ module.exports = guide('send-an-announcement', 'home', 'coming_up', '.wh-heading
     await fill('fieldset.wh-fields textarea', body);
     await click(next, { captionTop: true });
     await show(selected);
+    // Audience and timing both open with a pressed first button. The step saves
+    // before it moves on, so wait for the audience one to leave the page.
+    const audience = await selected.elementHandle();
     await click(next, { captionTop: true });
+    await audience.waitForElementState('hidden');
     await show(selected);
     await click(next, { captionTop: true });
     await show(at('fieldset.wh-fields .wh-copy').filter({ hasText: body }));
