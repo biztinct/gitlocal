@@ -46,19 +46,40 @@ class TestPastChats(TransactionCase):
         Conv = self._conv()
         first = Conv.rpc_start_chat()
         self.assertFalse(first['last'])
-        # opened again with nothing said: the same empty chat, not another row
-        self.assertEqual(Conv.rpc_start_chat()['session_id'], first['session_id'])
+        # a second window never shares the first one's chat, even unused
+        self.assertNotEqual(Conv.rpc_start_chat()['session_id'], first['session_id'])
         old = self._said('Show overtime by department', 'Operations 212 hours')
-        self.assertEqual(old.id, first['session_id'])
         new = Conv.rpc_start_chat()
         self.assertNotEqual(new['session_id'], old.id)
         self.assertEqual((new['last']['id'], new['last']['title']), (old.id, 'Show overtime by department'))
         self.assertEqual(len(old.message_ids), 2)
         self.assertFalse(Conv.browse(new['session_id']).message_ids)
-        # a question with no id goes to the clean chat, not the one put away
-        self.assertEqual(Conv.get_or_create_session().id, new['session_id'])
         # the full page (no id) still finds the last thing said
         self.assertEqual(Conv.rpc_get_history()['session_id'], old.id)
+
+    def test_01b_unused_chats_go_after_two_days(self):
+        Conv = self._conv()
+        unused, fresh = Conv.rpc_start_chat()['session_id'], Conv.rpc_start_chat()['session_id']
+        used = self._said('Kept')
+        theirs = self._conv(self.boss).rpc_start_chat()['session_id']
+        self.env.cr.execute("UPDATE payroll_ai_conversation SET create_date = create_date - interval '3 days' "
+                            "WHERE id IN %s", ((unused, used.id, theirs),))
+        self.env.invalidate_all()
+        Conv.rpc_start_chat()
+        left = self.env['payroll.ai.conversation'].sudo().browse([unused, fresh, used.id, theirs]).exists()
+        self.assertEqual(set(left.ids), {fresh, used.id, theirs})
+
+    def test_01c_a_deleted_chat_never_spills_into_another(self):
+        """Deleted in one window, still open in the other: the next question
+        starts a clean chat, not the middle of a different one."""
+        gone, other = self._said('One'), self._said('Two')
+        gone_id = gone.id
+        self._conv().rpc_delete_chat(gone_id)
+        for stale in (gone_id, self._said('Theirs', user=self.boss).id):
+            got = self._conv()._session_or_own(stale)
+            self.assertNotIn(got.id, (stale, other.id))
+            self.assertFalse(got.message_ids)
+            self.assertEqual(got.user_id, self.ann)
 
     def test_02_open_go_on_and_put_away_again(self):
         old = self._said('One', 'Answer', minutes=60)
@@ -72,6 +93,8 @@ class TestPastChats(TransactionCase):
         old.add_message('user', 'One more')
         self.assertEqual([c['id'] for c in Conv.rpc_past_chats()['chats']][0], old.id)
         self.assertEqual(Conv.rpc_past_chats()['chats'][0]['title'], 'One')
+        # the full page follows: the last chat used, not the newest one made
+        self.assertEqual(Conv.rpc_get_history()['session_id'], old.id)
 
     def test_03_search_reads_the_questions_as_typed(self):
         a = self._said('100% attendance', 'Nobody asked about overtime')
@@ -112,11 +135,16 @@ class TestPastChats(TransactionCase):
         self.assertEqual(Boss.rpc_past_chats('pay')['chats'], [])
         self.assertFalse(Boss.rpc_start_chat()['last'])
         self.assertFalse(Boss.rpc_get_history()['messages'])
-        for bad in (mine.id, str(mine.id), 0, None, False, 'x', 10 ** 8):
+        for bad in (mine.id, str(mine.id), 0, -1, None, False, 'x', 10 ** 8):
             for call in (Boss.rpc_open_chat, Boss.rpc_delete_chat):
                 with self.assertRaises(AccessError), self.env.cr.savepoint():
                     call(bad)
         self.assertEqual(len(mine.message_ids), 2)
+        # a number that is not exactly a chat's number deletes nothing of one's own
+        for bad in (True, mine.id + 0.5, str(mine.id), [mine.id]):
+            with self.assertRaises(AccessError), self.env.cr.savepoint():
+                self._conv().rpc_delete_chat(bad)
+        self.assertTrue(mine.exists())
         # no PayAI role: refused before anything is read
         for call in ('rpc_past_chats', 'rpc_start_chat'):
             with self.assertRaises(AccessError), self.env.cr.savepoint():

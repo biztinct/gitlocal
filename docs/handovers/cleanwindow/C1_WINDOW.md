@@ -69,7 +69,10 @@ Practise panel). Everything else stays.
 - `_onMountLoad` calls `rpc_start_chat` FIRST and keeps its `session_id`, then `rpc_helper_status`
   with that id. `_historyReady`/`_ready` must cover both: a question, a report, the doors and the
   queue (⌘K, Explain) wait for them, so nothing lands in the chat before. If `rpc_start_chat` fails,
-  the window still opens clean and can still be used.
+  the window still opens clean; the next send (or report, or note) first tries `rpc_start_chat` again
+  and, if that fails too, says so. NEVER send with an empty session id: the server would put the
+  question in the last used chat. If the chat on show was deleted in another window, the server
+  answers with a new `session_id`: take it, as today, when that chat is still the one on show.
 - The page memory (`PAGE.turns`) is no longer restored by itself. Keep it as "the last chat of this
   page": when the person presses "Go back to your last chat" and it is that same chat, give back
   these turns (guide answers in full) instead of calling the server. Otherwise `rpc_open_chat`.

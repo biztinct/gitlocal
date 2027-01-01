@@ -112,7 +112,7 @@ class PayrollAIConversation(models.Model):
         """CLEANWIN — a clean chat knows the same screens as the one before:
         the browser registers them once a page, on the chat of that moment."""
         before = self.search([('user_id', '=', self.env.uid), ('payai_doors_json', '!=', False)],
-                             order='write_date desc, id desc', limit=1)
+                             order='id desc', limit=1)
         session = super()._start_chat()
         if before and before != session and session.payai_doors_json != before.payai_doors_json:
             session.write({'payai_doors_json': before.payai_doors_json})

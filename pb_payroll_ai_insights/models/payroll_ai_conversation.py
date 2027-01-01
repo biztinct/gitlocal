@@ -386,23 +386,28 @@ class PayrollAIConversation(models.Model):
     @api.private
     @api.model
     def _start_chat(self):
-        """A clean conversation for the caller; the ones already used are put
-        away (archived), never emptied. An unused one is used again, so
-        opening the window ten times leaves one empty row, not ten.
+        """A clean conversation for the caller, always a new row: two windows
+        given the same empty chat would mix their questions and the names
+        each of them mentioned. The chats before are not touched (one of them
+        may be waiting for its answer right now, in another window).
 
-        Not built on `get_or_create_session`: its second look, with a fresh
-        cursor, would still see the chat this transaction is putting away."""
-        uid = self.env.uid
-        self.env.cr.execute("SELECT pg_advisory_xact_lock(%s, %s)", (_SESSION_LOCK, uid))
-        active = self.search([('user_id', '=', uid), ('state', '=', 'active')],
-                             order='create_date desc, id desc')
-        used = active.filtered('message_ids')
-        if not used:
-            return active[:1] or self.get_or_create_session()
-        clean = (active - used)[:1] or self.create({
-            'name': _('PayAI Chat'), 'user_id': uid})
-        used.write({'state': 'archived'})
-        return clean
+        Rows nobody ever used are removed here after two days."""
+        self.env.cr.execute("""
+            SELECT c.id FROM payroll_ai_conversation c
+             WHERE c.user_id = %s AND c.create_date < (now() AT TIME ZONE 'utc') - INTERVAL '2 days'
+               AND NOT EXISTS (SELECT 1 FROM payroll_ai_message m WHERE m.conversation_id = c.id)
+             LIMIT 100 FOR UPDATE OF c SKIP LOCKED""", [self.env.uid])
+        self.browse([row[0] for row in self.env.cr.fetchall()]).unlink()
+        return self.create({'name': _('PayAI Chat'), 'user_id': self.env.uid})
+
+    @api.private
+    @api.model
+    def _past_chat(self, chat_id):
+        """The caller's own chat with exactly this number, or AccessError.
+        Strict, because one of its callers deletes: True is not chat 1."""
+        if type(chat_id) is not int or chat_id <= 0:
+            raise AccessError(_('That conversation belongs to somebody else.'))
+        return self._own_session(chat_id)
 
     @api.private
     @api.model
@@ -465,14 +470,14 @@ class PayrollAIConversation(models.Model):
     def rpc_open_chat(self, chat_id):
         """One past chat, to read and go on with. Somebody else's, or one that
         is gone, is refused (never swapped for another chat)."""
-        session = self._own_session(chat_id or -1)
+        session = self._past_chat(chat_id)
         return {'session_id': session.id, 'messages': session.get_history(limit=HISTORY_LIMIT)}
 
     @api.model
     def rpc_delete_chat(self, chat_id):
         """Delete one past chat for good. `action_clear` first: it also stops
         the plans still waiting in it and drops the name mapping."""
-        session = self._own_session(chat_id or -1)
+        session = self._past_chat(chat_id)
         session.action_clear()
         session.unlink()
         return True
@@ -551,13 +556,16 @@ class PayrollAIConversation(models.Model):
     # ------------------------------------------------------------------
     @api.model
     def _session_or_own(self, session_id=None):
-        """The caller's conversation `session_id`, else their active one."""
+        """The caller's conversation `session_id`; without an id their active
+        one. CLEANWIN — an id that is gone (deleted in another window) or not
+        theirs gets a clean chat: the question must not land in the middle of
+        another of their chats."""
         try:
             session = self.browse(int(session_id)).exists() if session_id else self.browse()
         except (TypeError, ValueError):
             session = self.browse()
         if not session or not session._is_owner():
-            session = self.get_or_create_session()
+            session = self._start_chat() if session_id else self.get_or_create_session()
         return session
 
     @api.model
@@ -665,7 +673,7 @@ class PayrollAIConversation(models.Model):
         try:
             session = self._own_session(session_id)
         except AccessError:
-            session = self.get_or_create_session()
+            session = self._start_chat()
         Helper = self.env['learn.helper']
         return {
             'session_id': session.id,
@@ -680,13 +688,10 @@ class PayrollAIConversation(models.Model):
     def rpc_get_history(self, session_id=None):
         """RPC endpoint to get chat history (the caller's own, always).
 
-        CLEANWIN — without an id: the last chat that holds something. The
-        full page asks this way, and the window may just have put the chat
-        in use away and left an empty one."""
-        session = self._session_or_own(session_id)
-        if not session_id and not session.message_ids:
-            rows, _more = self._past_chats(limit=1)
-            session = self.browse(rows[0]['id']) if rows else session
+        CLEANWIN — without an id: the last chat used, whichever that is. The
+        full page asks this way."""
+        last = [] if session_id else self._past_chats(limit=1)[0]
+        session = self._session_or_own(last[0]['id'] if last else session_id)
 
         return {
             'session_id': session.id,
@@ -884,6 +889,7 @@ class PayrollAIMessage(models.Model):
         'payroll.ai.conversation',
         string='Conversation',
         required=True,
+        index=True,
         ondelete='cascade',
     )
 
