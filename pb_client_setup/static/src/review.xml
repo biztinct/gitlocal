@@ -18,6 +18,19 @@
               <t t-if="state.checked.length">Clear selection</t><t t-elif="packDrafts.length">Select all settings and drafts</t><t t-else="">Select all ready settings</t>
             </button>
           </div>
+          <section t-if="state.data.uploads?.length" class="pbgs-card pbgs-pad pbgs-col cs-start-review">
+            <h2>Start pack</h2>
+            <div class="cs-row" t-foreach="state.data.uploads" t-as="file" t-key="file.id">
+              <div><a class="cs-link" t-att-href="file.url" t-esc="file.name"/> · <t t-esc="file.status"/>
+                <p t-if="file.by">Confirmed by <t t-esc="file.by"/> · <t t-esc="file.at"/></p>
+                <p t-if="file.counts">Created · <t t-esc="file.counts"/></p>
+                <p t-if="file.result" role="status" t-esc="file.result"/>
+                <p t-if="file.removed_by">Removed by <t t-esc="file.removed_by"/> · <t t-esc="file.removed_at"/></p>
+              </div>
+              <button t-if="file.undo" class="pbgs-btn pbgs-btn--sm" t-att-disabled="state.busy"
+                      t-on-click="() => this.undoStartFile(file)">Remove what this file created</button>
+            </div>
+          </section>
           <section class="cs-stats">
             <div class="pbgs-card" t-foreach="stats" t-as="stat" t-key="stat.name">
               <b class="pbgs-num" t-esc="stat.count"/><small t-esc="stat.name"/>
@@ -28,7 +41,6 @@
                       t-on-click="() => this.load('update', false, state.checked)"><t t-out="icon('check')"/> <t t-esc="updateLabel"/></button>
             </div>
           </section>
-          <p t-if="selectable.length and !state.checked.length and !readOnly" class="pbgs-hint">Select at least one answer first.</p>
           <p t-if="state.data.live" class="pbgs-hint pbgs-hint--warn">This company is already live. Make changes in Settings.</p>
           <p t-elif="!state.data.admin" class="pbgs-hint">Only a platform administrator can update settings.</p>
           <div t-if="state.data.batch_summary" t-att-class="state.data.batch_summary.not_saved ? 'pbgs-hint pbgs-hint--warn' : 'pbgs-hint'" role="status">
@@ -57,6 +69,7 @@
               <div class="cs-draft-row">
                 <input t-if="!readOnly and canSelect(row)" t-att-disabled="state.busy" type="checkbox" t-att-checked="state.checked.includes(row.id)" t-on-change="ev => this.toggle(row.id, ev.target.checked)" t-att-aria-label="row.question_name"/>
                 <div><b t-esc="row.question_name"/><p t-if="state.selected !== row.id || !row.change_notes?.length" class="cs-sentence" t-esc="row.short_summary || row.summary || row.text"/>
+                  <small t-if="row.needs_confirmation" t-esc="row.source"/>
                   <p t-if="row.month_notice and state.selected !== row.id and !row.undone" class="pbgs-hint pbgs-hint--warn" t-esc="row.month_notice"/>
                   <p t-if="row.undone and !row.blocked and !row.batch_reason" class="pbgs-hint" t-esc="row.undone"/>
                   <p t-elif="row.blocked || row.batch_reason || row.issue" class="cs-sentence" t-esc="row.blocked || row.batch_reason || row.issue"/></div>
@@ -93,7 +106,8 @@
                     <td><button t-if="row.link.action" class="cs-link" t-on-click="() => this.open(row)"><t t-esc="row.link.label"/> <t t-out="icon('arrow', 14)"/></button>
                       <span t-elif="row.pack !== 'site_brand'" t-esc="row.link.label"/></td>
                     <td>
-                      <span t-if="row.pack and row.already and !row.needs_confirmation" class="pbgs-chip pbgs-chip--ok">Already set this way</span>
+                      <span t-if="row.kind === 'start_pack'" class="pbgs-chip pbgs-chip--ok" t-esc="row.blocked"/>
+                      <span t-elif="row.pack and row.already and !row.needs_confirmation" class="pbgs-chip pbgs-chip--ok">Already set this way</span>
                       <span t-elif="row.kept_notice" class="pbgs-chip" t-esc="row.blocked"/>
                       <span t-elif="row.blocked and row.pack !== 'site_brand'" class="pbgs-chip pbgs-chip--warn" t-esc="row.blocked"/>
                       <t t-elif="row.save_failed"><span class="pbgs-chip pbgs-chip--warn">Could not save</span><p class="cs-sentence" t-esc="row.issue"/></t>

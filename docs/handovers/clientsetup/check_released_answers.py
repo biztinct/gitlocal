@@ -41,6 +41,7 @@ class Record(SimpleNamespace):
     current_value_key = current_proposal_key = False
     released_current = released_value = released_proposal = False
     revision = 1
+    fill_upload_id = False
     sheet_revision = 0
     id = 1
 
@@ -354,7 +355,7 @@ class ReleasedAnswers(unittest.TestCase):
     def answer_type():
         path = ROOT / 'models/answers.py'
         methods = [n for n in ast.walk(ast.parse(path.read_text())) if isinstance(n, ast.FunctionDef)
-                   and n.name in ('_same_value', '_write_revision', '_client_note', '_plain_correction',
+                   and n.name in ('_same_value', '_write_revision', '_start_unchecked', '_client_note', '_plain_correction',
                                   '_guided_value', '_matches_plain_suggestion')]
         ns = dict(HISTORY, UserError=ValueError)
         exec(compile(ast.Module(methods, []), str(path), 'exec'), ns)

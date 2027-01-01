@@ -65,6 +65,7 @@
             <p t-if="!listed.length">No questions to show here.</p>
             <div t-foreach="pageQuestions" t-as="q" t-key="q.id" class="cs-row cs-question">
               <div><span t-att-class="q.removed ? 'cs-removed' : ''" t-esc="q.name"/>
+                <span class="pbgs-chip cs-band-chip" t-esc="bandLabels[q.band]"/>
                 <div t-if="state.plan.live and !q.removed" class="cs-live-row">
                   <small><b t-esc="q.label"/> <t t-if="q.current"> · <t t-esc="q.current"/></t></small>
                   <div class="cs-controls"><a class="cs-link" t-att-href="'/client-setup/answers?question=' + q.id" target="_blank" rel="noopener">Review answer</a>
@@ -92,7 +93,7 @@
           <div class="pbgs-nav"><button class="pbgs-btn pbgs-btn--pri" t-on-click="() => state.preview = true">See what the client gets <t t-out="icon('arrow')"/></button></div>
         </main>
         <aside class="pbgs-col">
-          <section class="pbgs-card pbgs-pad pbgs-col"><span class="pbgs-eyebrow">The plan</span><h2>About <t t-esc="total"/> questions</h2>
+          <section class="pbgs-card pbgs-pad pbgs-col"><span class="pbgs-eyebrow">The plan</span><h2><t t-if="state.plan.total === 1">1 question</t><t t-else="">About <t t-esc="state.plan.total"/> questions</t><t t-if="state.plan.can_wait"> · <t t-esc="state.plan.can_wait"/> can wait</t></h2>
             <span>Who fills it in?</span><div class="cs-controls" role="group" aria-label="Who fills it in?">
               <button class="pbgs-btn pbgs-btn--sm" t-att-disabled="state.busy" t-att-aria-pressed="(state.plan.mode === 'client') ? 'true' : 'false'" t-on-click="() => this.change('mode', false, 'client')">The client</button>
               <button class="pbgs-btn pbgs-btn--sm" t-att-disabled="state.busy" t-att-aria-pressed="(state.plan.mode === 'analyst') ? 'true' : 'false'" t-on-click="() => this.change('mode', false, 'analyst')">Our analyst</button>

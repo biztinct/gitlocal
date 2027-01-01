@@ -1252,11 +1252,21 @@ export function watchSecretHint(stage, hint) {
 
 /** Each question opens as a new page. Put the question list back where the reader left it. */
 export function keepListPlace(list, key, store) {
-    const groups = Array.from(list.querySelectorAll(":scope > details"));
+    const groups = Array.from(list.querySelectorAll("details"));
     let saved;
-    try { saved = JSON.parse(store.getItem(key)); } catch { /* Start from the current question. */ }
+    try {
+        store ??= window.sessionStorage;
+        saved = JSON.parse(store.getItem(key));
+    } catch { /* Start from the current question. */ }
     if (saved && Array.isArray(saved.open)) {
-        groups.forEach((group, index) => { if (saved.open.includes(index)) group.open = true; });
+        // Older sessions saved only the indexes of the top-level topics.
+        const topics = list.querySelectorAll(":scope > details");
+        for (const index of saved.open) {
+            if (Number.isInteger(index) && topics[index]) topics[index].open = true;
+        }
+        for (const group of groups) {
+            if (saved.open.includes(group.dataset.listKey)) group.open = true;
+        }
         list.scrollTop = Number(saved.top) || 0;
         list.scrollLeft = Number(saved.left) || 0;
     }
@@ -1271,13 +1281,37 @@ export function keepListPlace(list, key, store) {
     }
     const remember = () => {
         try {
-            store.setItem(key, JSON.stringify({top: list.scrollTop, left: list.scrollLeft,
-                open: groups.flatMap((group, index) => group.open ? [index] : [])}));
+            store?.setItem(key, JSON.stringify({top: list.scrollTop, left: list.scrollLeft,
+                open: groups.filter(group => group.open).map(group => group.dataset.listKey)}));
         } catch { /* Optional on this device. */ }
     };
     list.addEventListener("scroll", remember, {passive: true});
     for (const group of groups) group.addEventListener("toggle", remember);
     return remember;
+}
+
+export function updateAnswerStatus(page, question, result, action) {
+    if (action === "start_empty" || (result.start_warning === false && page.querySelector("[data-start-warning]"))) {
+        page.querySelector("[data-start-source]")?.remove();
+    }
+    if (result.start_unchecked === false) {
+        for (const control of page.querySelectorAll(
+            '[data-start-pending], [data-start-check], [data-start-guided], [data-action="start_empty"]'
+        )) control.remove();
+        const checked = page.querySelector("[data-start-checked]");
+        if (checked) checked.hidden = false;
+    }
+    for (const status of page.querySelectorAll(`[data-status-id="${question}"]`)) {
+        if (!result.status) continue;
+        status.textContent = result.status;
+        status.dataset.state = result.state || "answered";
+        const {topicId, checkedCount, openCount} = status.dataset;
+        if (!checkedCount || result.start_unchecked !== false) continue;
+        const count = result.state === "answered" ? checkedCount : openCount;
+        if (count) {
+            for (const label of page.querySelectorAll(`[data-topic-count="${topicId}"]`)) label.textContent = count;
+        }
+    }
 }
 
 (() => {
@@ -1287,7 +1321,7 @@ export function keepListPlace(list, key, store) {
     const questions = page.querySelector("#cs-questions");
     if (questions) {
         const remember = keepListPlace(questions,
-            ["payobook-setup-list", page.dataset.reader, page.dataset.plan].join(":"), sessionStorage);
+            ["payobook-setup-list", page.dataset.reader, page.dataset.plan].join(":"));
         window.addEventListener("pagehide", remember);
     }
     const find = selector => page.querySelector(selector);
@@ -1473,16 +1507,17 @@ export function keepListPlace(list, key, store) {
                 return false;
             }
             revision = result.revision;
+            updateAnswerStatus(page, question, result, data.get("action"));
+            if (data.get("action") === "start_empty" && !result.pack_view) {
+                const rows = find("[data-rows]");
+                if (rows) rows.replaceChildren(find("#cs-new-row").content.cloneNode(true));
+            }
             if (result.gap && find("[data-gap]")) {
                 find("[data-gap]").hidden = !result.gap.text;
                 find("[data-gap-text]").textContent = result.gap.text || "";
                 Object.assign(find("[data-focus-gap]").dataset, result.gap);
             }
             notice("");
-            for (const status of all('[data-status-id="' + question + '"]')) if (result.status) {
-                status.textContent = result.status;
-                status.dataset.state = result.state || "answered";
-            }
             if (result.worked && find("[data-worked]")) find("[data-worked]").textContent = result.worked.text;
             if (result.summary_item !== undefined && find("[data-understood]")) {
                 const summary = find("[data-understood]");
@@ -1529,19 +1564,19 @@ export function keepListPlace(list, key, store) {
             return false;
         } finally { clearTimeout(timeout); }
     }
-    function save(action = "save") {
+    function save(action = "save", force = false) {
         if (packEditor && action === "save") return packEditor.flush();
         clearTimeout(timer);
         const snapshot = action === "clarify" ? {words: find("[data-clarification]").value} : editor ? value() : {};
         const version = changed;
         pending = pending.then(async () => {
-            if (!dirty && action === "save") return true;
+            if (!force && !dirty && action === "save") return true;
             saving(true);
             const data = new FormData();
             data.set("action", action);
             data.set("value", JSON.stringify(snapshot));
             data.set("column_signature", page.dataset.columnSignature || "");
-            const result = await request("/client-setup/answers/save", data, () => save(action));
+            const result = await request("/client-setup/answers/save", data, () => save(action, force));
             if (result && changed === version) dirty = false;
             saving(changed !== version, !!result);
             return !!result;
@@ -1561,6 +1596,8 @@ export function keepListPlace(list, key, store) {
         const content = find("[data-pack-content]");
         const words = find("[data-pack-words]");
         const submit = find("[data-pack-submit]");
+        // Keep the guided editor's validation, draft queue and submit action.
+        find("[data-start-guided]")?.addEventListener("click", () => submit.click());
         const none = find("[data-pack-none]");
         const change = find("[data-pack-change]");
         const keep = find("[data-pack-keep]");
@@ -2781,6 +2818,7 @@ export function keepListPlace(list, key, store) {
                         content.append(button(step.question, () => { active = step; editing = true; render(); }));
                     }
                     submit.textContent = view.note ? labels.saveNote : labels.confirm;
+                    if (find("[data-start-guided]") && !view.note) submit.hidden = true;
                 } else if (active) {
                     const questionHeading = find(".pbgs-q h1");
                     const missingPart = active.question !== questionHeading.textContent;
@@ -2834,6 +2872,9 @@ export function keepListPlace(list, key, store) {
                 const result = await request("/client-setup/answers/save", form, () => send(action, data, onSuccess));
                 if (result) {
                     view = result.pack_view;
+                    if (result.start_unchecked === false && labels.confirmAfterCheck) {
+                        labels.confirm = labels.confirmAfterCheck;
+                    }
                     if (onSuccess) onSuccess();
                 }
                 saving(changedControl || changedWords, !!result);
@@ -3008,7 +3049,7 @@ export function keepListPlace(list, key, store) {
             history.replaceState(history.state, "", location.pathname + location.search);
             if (view.confirmed) change.click();
         }
-        return {flush};
+        return {flush, startEmpty: () => send("start_empty", {}, afterSubmit)};
     }
 
     function stepFields(row) {
@@ -3250,8 +3291,17 @@ export function keepListPlace(list, key, store) {
             if (await request("/client-setup/answers/pass", data, () => button.click())) location.reload();
         } finally { button.disabled = false; }
     });
+    find("[data-start-check]")?.addEventListener("click", async () => {
+        // An unchanged table still needs a personal save to check the file.
+        if (await save("save", true) && await saveDetails()) location.reload();
+    });
     for (const button of all("[data-action]")) button.addEventListener("click", async () => {
-        if (await saveDetails() && await save(button.dataset.action)) location.reload();
+        if (!await saveDetails()) return;
+        if (button.dataset.action === "start_empty") {
+            if (!button.isConnected) return;
+            if (packEditor) await packEditor.startEmpty();
+            else await save("start_empty");
+        } else if (await save(button.dataset.action)) location.reload();
     });
     page.addEventListener("click", async event => {
         const link = event.target.closest("[data-question-link], a[href*='logout']");

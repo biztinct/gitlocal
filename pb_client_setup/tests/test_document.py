@@ -615,9 +615,9 @@ class TestDocument(TransactionCase):
 
     def test_guided_roles_and_hidden_questions(self):
         steps = self.plan._journey('answers', self.other)['steps']
-        self.assertEqual([step['label'] for step in steps], ['My answers', 'Files', 'Review answers'])
-        self.assertEqual(len(self.plan._journey('files', self.main)['steps']), 4)
-        self.assertEqual(len(self.admin.read_plan()['journey']['steps']), 5)
+        self.assertEqual([step['label'] for step in steps], ['Start pack', 'My answers', 'Files', 'Review answers'])
+        self.assertEqual(len(self.plan._journey('files', self.main)['steps']), 5)
+        self.assertEqual(len(self.admin.read_plan()['journey']['steps']), 6)
         q = self.env.ref('pb_client_setup.q_py_02')
         row = self.client._save_answer(q.id, 0, 'save', {'choice': 'last_working'})
         self.admin.change_plan('include_question', q.id, False)

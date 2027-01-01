@@ -390,6 +390,21 @@ export class SetupReview extends Component {
     edit(row) {
         this.state.edit = JSON.parse(JSON.stringify(row.value));
     }
+    async undoStartFile(file) {
+        if (this.state.busy || !window.confirm(_t("Remove the records created by %s and restore the earlier details?", file.name))) return;
+        this.state.busy = true;
+        try {
+            await this.orm.call("pb.cs.plan", "start_pack_action", [file.id, file.revision, "undo"], {
+                context: { allowed_company_ids: [file.company_id] },
+            });
+        } catch (error) {
+            this.state.error = this.errorText(error);
+            return;
+        } finally {
+            this.state.busy = false;
+        }
+        await this.load();
+    }
     async load(action, id = false, value = null) {
         if (this.state.busy) return;
         this.state.busy = true;

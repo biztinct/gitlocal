@@ -731,8 +731,11 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         self.assertFalse(pack.later(self.company))
         row = dict(audience='departments', departments=dept.ids, group='manager')
         everyone = dict(audience='everyone', group='worker')
-        self.assertCountEqual(pack.review_payload(self.company, dict(rows=[everyone]))['rows'][0]['employee_ids'],
-                              [one.id, two.id])
+        everyone_preview = pack.review_payload(self.company, dict(rows=[everyone]))
+        self.assertCountEqual(everyone_preview['rows'][0]['employee_ids'], [one.id, two.id])
+        self.assertIn(' · 2 people', pack.lines(everyone_preview, self.company)[0][0])
+        team_preview = pack.review_payload(self.company, dict(rows=[row]))
+        self.assertEqual(pack.lines(team_preview, self.company)[0][0], dept.name + ' · 1 person')
         with self.assertRaisesRegex(UserError, 'only once'):
             pack.review_payload(self.company, dict(rows=[row, everyone]))
         for bad in [dict(group='office'), dict(date_from='2030-01-01'), dict(departments=[])]:

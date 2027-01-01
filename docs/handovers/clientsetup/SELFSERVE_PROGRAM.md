@@ -113,3 +113,44 @@ removed; people missing from the new file are listed only.
 `docs/handovers/clientsetup/SELFSERVE_S<n>_REPORT.md`, at most 300 words plus lists: what was
 built, files changed, what was run and the result, deviations from the brief and why, new ledger
 rows, anything open. Long output goes in a file, not in the report.
+
+## 7. Stage 1 — built, checked, parked (1 January 2027)
+
+Built by Codex (gpt-6.3-astra, high; one session), checked by five independent Claude reviews
+(Opus) and three browser walks (Sonnet), tested by the orchestrator on a local copy. Module
+version 19.0.19.2.0. Parked on `parked/selfserve-s1`; NOT on `19.1`, NOT released: the owner
+decides. Before a release: bring it onto the latest `19.1`, run the server clone check (this is a
+risky-tier change: new fields on every question, a new model, every tenant), then ask the owner.
+
+What a client now sees: a Start pack step (company basics, People file, Calendar and shifts, past
+pay months, handbook) with our templates or their own file; one confirm that creates departments,
+job levels, jobs, cost centres, workplaces and people; answers filled from the files with "Looks
+right" / edit / "Start empty instead"; questions ordered "From your files", "Your answers", and a
+folded "Can wait". What our team sees: a Start pack block on Configure with every file, who
+confirmed it, what it created, and "Remove what this file created".
+
+Changes to the brief decided during the build (all in the ledger, SS-L1…SS-L13): staff number
+kept as written with the badge in letters-and-digits form; Remove boxes never pre-ticked; Undo
+newest-first; holiday timesheet lines are system-owned; an unchecked filled answer is not
+"answered"; a corrected file refreshes untouched answers; over-long answers never block a confirm.
+
+### Open items (first task of stage 2, unless the owner re-orders)
+
+1. A pending file that turns to "problems" after an Undo can keep ids of removed departments in
+   its unchecked late-rules answer (`start_fill.py:246`, reached from `start_pack.py:272`).
+2. A failure while deleting holiday lines at Undo is reported as "A record is still in use", not
+   as timesheets (`start_changes.py`, holiday block in `undo_people`).
+3. No test uses an old-format Undo log; the restore after Undo is all-or-nothing when the earlier
+   file now has problems; a restored late-rules answer can be wrong if a department was moved;
+   more than ten own columns added to our template show raw keys on the matching screen.
+4. Not measured: confirm and Undo time at 5,000 people (the confirm writes holiday lines: people
+   × future public holidays). Measure on the server clone before the first large client.
+5. The live server's `_generate_public_time_off_timesheets` signature was not compared with the
+   local base. The call is guarded (own savepoint, logged), so a mismatch only skips the lines.
+6. Not run locally: `static/tests/review.test.js` (browser unit test), `check_answer_queue.cjs`
+   (needs jsdom). Two older browser tests fail on unchanged main on the local copy
+   (`test_browser_sixty_requests_filter_copy_money_and_durable_preview_at_386`,
+   `test_pay_client_browser_table_layout`).
+7. Screens: 780 and 390 px were measured in a same-site frame, not a real phone window; the
+   administrator's screens were not checked at 390 px.
+8. Until stage 2 the second band ("Usual choice ready") shows under "Your answers".

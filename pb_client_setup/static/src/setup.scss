@@ -22,6 +22,9 @@
     .cs-sheet > div { display: flex; align-items: flex-start; gap: 6px; padding: 4px 0; }
     .cs-sheet svg { flex: none; color: var(--pbgs-p); }
     .cs-question > button { flex: none; }
+    .cs-question > div { min-width: 0; }
+    .cs-band-chip { margin-inline-start: 4px; max-width: 100%; white-space: normal;
+        background: var(--pbgs-p-soft); color: var(--pbgs-p-h); }
     .cs-link { border: 0; background: transparent; color: var(--pbgs-p); text-decoration: underline; padding: 2px 0; }
     .cs-copy { border-inline-start: 3px solid var(--pbgs-p); background: var(--pbgs-soft); padding: 7px 12px; margin-top: 5px; }
     .cs-removed { text-decoration: line-through; color: var(--pbgs-muted); }
@@ -99,6 +102,13 @@
     .cs-understood-content dd { white-space: pre-line; }
     .cs-understood-edit { white-space: nowrap; align-self: start; }
     .pbgs-steps summary { padding: 8px; font-weight: 700; }
+    .cs-band-heading, .cs-can-wait > summary {
+        margin: 4px 0 0; padding: 8px; font: inherit; font-size: 13px; font-weight: 650;
+        color: var(--pbgs-p-h); overflow-wrap: anywhere;
+    }
+    .cs-can-wait > summary { border-radius: 8px; background: var(--pbgs-soft); cursor: pointer; }
+    .cs-can-wait > summary:hover { background: var(--pbgs-p-soft); }
+    .cs-can-wait > summary:focus-visible { outline: 2px solid var(--pbgs-p); outline-offset: -2px; }
     .pbgs-step { text-decoration: none; color: inherit; }
     .pbgs-step small:not([data-state="talk"]) { color: var(--pbgs-ink); }
     .pbgs-step b, .pbgs-step small { display: block; }
@@ -964,4 +974,56 @@
         [data-assist] > summary { padding-block: 10px; }
         .cs-answer-row [data-remove-row] { min-width: 40px; min-height: 40px; }
     }
+}
+
+.pbim.pbgs.cs-start {
+    .cs-start-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr) 260px;
+        gap: 24px; padding: 24px; max-width: 1280px; margin: auto; align-items: start; }
+    .cs-start-grid * { min-width: 0; overflow-wrap: anywhere; }
+    .cs-start-grid .pbgs-chip { white-space: normal; max-width: 100%; color: var(--pbgs-ink); }
+    .cs-start-grid > aside { position: sticky; top: 84px; }
+    .pbgs-top { flex-wrap: wrap; height: auto; gap: 10px; padding-block: 10px; }
+    .pbgs-top b { overflow-wrap: anywhere; }
+    .pbgs-steps { position: static; display: grid; }
+    .pbgs-step { text-decoration: none; font-weight: 600; color: var(--pbgs-ink); white-space: normal; }
+    section { scroll-margin-top: 120px; }
+    h1 { font-size: 26px; }
+    h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; color: var(--pbgs-ink); }
+    h2 img { width: 20px; height: 20px; flex: none; }
+    h3 { font-size: 15px; }
+    small, p, dt { color: var(--pbgs-ink); }
+    .cs-start-why { background: #282344; color: #fff; }
+    .cs-start-why h2, .cs-start-why p { color: inherit; }
+    .pbgs-btn, .cs-link { white-space: normal; align-self: start; max-width: 100%; }
+    summary { color: var(--pbgs-p-h); font-weight: 650; padding-block: 8px; }
+    details[open] { padding-bottom: 10px; border-bottom: 1px solid var(--pbgs-line); }
+    ul { padding-inline-start: 20px; max-height: 16rem; overflow-y: auto; }
+    input[type=file] { max-width: 100%; flex: 1 1 210px; font: inherit; }
+    input[type=file]::file-selector-button { padding: 8px; border: 1px solid var(--pbgs-line);
+        background: var(--pbgs-soft); color: var(--pbgs-ink); border-radius: 8px; cursor: pointer; }
+    .cs-start-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 0; }
+    .cs-start-totals div { padding: 10px; border-radius: 8px; background: var(--pbgs-soft); }
+    dd { margin: 0; font-weight: 700; font-size: 20px; }
+    .cs-start-match { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 12px; padding-block: 5px; }
+    .cs-start-option { display: flex; align-items: center; gap: 8px; padding-block: 6px; }
+    .cs-start-option input { flex: none; }
+    :focus-visible { outline: 2px solid var(--pbgs-p); outline-offset: 2px; }
+    @media (max-width: 1000px) {
+        .cs-start-grid { grid-template-columns: minmax(0, 1fr) 220px; padding: 16px; gap: 16px; }
+        .cs-start-grid > div:first-child { grid-column: 1 / -1; }
+        .pbgs-steps { display: flex; flex-flow: row wrap; }
+    }
+    @media (max-width: 690px) {
+        .cs-start-grid { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+        .cs-start-grid > aside { position: static; }
+        .pbgs-steps { display: none; }
+        .pbgs-top { position: static; }
+        .cs-start-problems { flex-direction: column; align-items: stretch; overflow-wrap: anywhere; }
+        .cs-start-problems ul { margin: 0; padding-inline-start: 18px; }
+        .cs-start-match { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    }
+}
+.pbim.pbgs.cs-review .cs-start-review {
+    .cs-row { flex-wrap: wrap; overflow-wrap: anywhere; }
+    .cs-row > div, .pbgs-btn { min-width: 0; max-width: 100%; white-space: normal; }
 }

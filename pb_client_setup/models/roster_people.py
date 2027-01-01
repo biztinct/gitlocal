@@ -327,8 +327,10 @@ class EmployeeRows(RosterTable):
             if row.get('employee_ids') and self.can_open(company):
                 people = self._employees(company, [('id', 'in', row['employee_ids'])])
                 by_id = {person.id: person.name for person in people}
-                matched = (', '.join(by_id[i] for i in row['employee_ids'] if i in by_id)
-                           if row['people'] else _('%s people', len(people)))
+                if row['people']:
+                    matched = ', '.join(by_id[i] for i in row['employee_ids'] if i in by_id)
+                else:
+                    matched = _('1 person') if len(people) == 1 else _('%s people', len(people))
                 if who != matched:
                     who = ' · '.join([who, matched])
             result.append((who, self._description(row, options)))
