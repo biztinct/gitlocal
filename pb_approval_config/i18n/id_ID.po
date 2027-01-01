@@ -865,3 +865,33 @@ msgstr "Menunggu persetujuan"
 #: code:addons/pb_approval_config/models/inbox_facade.py:0
 msgid "Amount"
 msgstr "Jumlah"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/builder.js:0
+msgid "Pay run approval"
+msgstr "Persetujuan proses gaji"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/builder.js:0
+msgid "Editing draft v%s"
+msgstr "Mengedit draf v%s"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/builder.js:0
+msgid "Compare published v%s with draft v%s"
+msgstr "Bandingkan versi terbit v%s dengan draf v%s"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/builder.js:0
+msgid "Payroll check"
+msgstr "Pemeriksaan gaji"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/builder.xml:0
+msgid "Who sent it?"
+msgstr "Siapa yang mengirimnya?"

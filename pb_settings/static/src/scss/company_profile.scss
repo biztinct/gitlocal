@@ -33,6 +33,7 @@
     .pbco-top {
         flex: 0 0 auto;
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 10px;
         padding: 11px 20px;
@@ -604,6 +605,10 @@
         }
     }
     @media (max-width: 899px) {
+        .pbco-top { padding: 12px; gap: 12px 8px; }
+        .pbco-sp { display: none; }
+        .pbco-brand { flex: 1 1 auto; min-width: 0; }
+        .pbco-brand__tx { overflow-wrap: anywhere; }
         .pbco-grid { grid-template-columns: minmax(0, 1fr); }
         .pbco-fixed__r { grid-template-columns: minmax(0, 1fr); }
     }

@@ -151,8 +151,8 @@ for (const lang of ['en', 'vi']) {
   });
 }
 
-test('Only the loan opts into preparing speech before recording', () => {
-  assert.deepEqual(caseKeys().filter(key => loadCase(key).meta.prepareNarration), ['office.give-a-loan']);
+test('The loan and role guides prepare speech before recording', () => {
+  assert.deepEqual(caseKeys().filter(key => loadCase(key).meta.prepareNarration), ['office.give-a-loan', 'office.give-someone-access']);
 });
 
 for (const lang of ['en', 'vi']) test('Bank download keeps short captions and ends on the saved file in ' + lang, async () => {

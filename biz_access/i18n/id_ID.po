@@ -545,3 +545,63 @@ msgstr "Pratinjau menu kiri dan entri yang dapat dibuka"
 #: code:addons/biz_access/static/src/js/access_board.js:0
 msgid "No roles"
 msgstr "Belum ada peran"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Access Studio"
+msgstr "Pengaturan akses"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Access category"
+msgstr "Kategori akses"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Shared access catalogue"
+msgstr "Daftar akses bersama"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Category owners"
+msgstr "Penanggung jawab kategori"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Take back expired access now"
+msgstr "Cabut akses yang sudah kedaluwarsa sekarang"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Hand my access over"
+msgstr "Alihkan akses saya"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Give a role to %s"
+msgstr "Berikan peran kepada %s"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Give selected roles"
+msgstr "Berikan peran yang dipilih"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Staff"
+msgstr "Staf"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_board.xml:0
+msgid "Give a role"
+msgstr "Berikan peran"

@@ -932,6 +932,9 @@ export class PbAccessBoard extends Component {
         if (!this.state.deskBusy) { this.state.signIn = null; }
     }
 
+    get grantPersonTitle() { return _t("Give a role to %s", this.state.granting.person.name); }
+    get giveSelectedLabel() { return _t("Give selected roles"); }
+
     signInTitle(si) { return _t("Change how %s signs in", this.callName(si.name)); }
 
     onSignInInput(ev) { if (this.state.signIn) { this.state.signIn.login = ev.target.value; } }

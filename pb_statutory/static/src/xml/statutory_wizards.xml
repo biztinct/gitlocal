@@ -49,7 +49,7 @@
           </t>
         </div>
         <div class="pplw-foot">
-          <button class="pbim-btn ghost" t-on-click="close"><t t-esc="state.result ? 'Done' : 'Cancel'"/></button>
+          <button class="pbim-btn ghost" t-on-click="close"><t t-if="state.result">Done</t><t t-else="">Cancel</t></button>
           <div class="pplw-sp"/>
           <button t-if="state.result and state.result.applied" class="pbim-btn primary" t-on-click="openPolicy"><t t-out="ic('arrow',15)"/> Open policy</button>
           <button t-if="state.result and !state.result.applied and state.result.request_id" class="pbim-btn primary" t-on-click="seeRequest"><t t-out="ic('inbox',15)"/> See the request</button>
@@ -99,7 +99,7 @@
           </t>
         </div>
         <div class="pplw-foot">
-          <button class="pbim-btn ghost" t-on-click="close"><t t-esc="state.result ? 'Done' : 'Cancel'"/></button>
+          <button class="pbim-btn ghost" t-on-click="close"><t t-if="state.result">Done</t><t t-else="">Cancel</t></button>
           <div class="pplw-sp"/>
           <button t-if="state.result and state.result.applied" class="pbim-btn primary" t-on-click="openTax"><t t-out="ic('arrow',15)"/> Open tax table</button>
           <button t-if="state.result and !state.result.applied and state.result.request_id" class="pbim-btn primary" t-on-click="seeRequest"><t t-out="ic('inbox',15)"/> See the request</button>

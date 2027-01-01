@@ -1,6 +1,6 @@
 # Ten Set-up guides · batch 6
 
-**Keep the 17 passing takes and retry three.** Guides 82–91 remain drafts in the catalogue until the reviewed recordings are exported. The first 81 catalogue entries are unchanged. No task was replaced. Only **pb_help_videos** changed, from **19.0.1.8.3** to **19.0.1.9.0**. No change to product permissions, access policy, pay calculations or bank processing.
+**Rebuild both practice copies, then re-record ten takes across seven guides.** The [check fixes](#check-fixes) below replace the earlier retry instructions. All 91 entries retain their previous recording lengths until export. No task was replaced. No access policy, payroll calculation or bank processing changed.
 
 ## Run 1 fixes · 1 January 2027
 
@@ -91,11 +91,11 @@ All selectors still need a running browser check. The table lists the main targe
 |---|---|---|
 | 82 · Give someone access | Access Studio → People → People & assignments. Choose one attendance role for Vy Ho. | **Give a role**, `.pbva-pickable`, `.pbva-modal` and `.pbva-passrole-tx`. Check Vy and the saved role, or the pending request. |
 | 83 · Hand over access | Access Studio → People → Delegation. Cover one role for seven days starting today. | `.pbva-empty button.primary`, `.pbva-pick`, `.pbva-pickable`, `.pbva-chip.is-on` and `.pbva-two input[type=date]`. Check Hoa, Vy and both dates on `.pbva-hand--active`, or the pending request. |
-| 84 · Change a sign-in | Access Studio → People & assignments → Vy Ho. Show the password link without sending it. | `.pbva-desk-acts`, **Change sign-in**, `#pbva-new-login` and `.pbva-check`. Search again and check `vy.ho@sunrise.example` in both the selected row and the header. |
+| 84 · Change a sign-in | Access Studio → People & assignments → Vy Ho. Show the password link without sending it. | `.pbva-desk-acts`, **Change sign-in**, `#pbva-new-login` and `.pbva-check`. Leave the name search unchanged and check `vy.ho@sunrise.example` in both the selected row and the header. |
 | 85 · Change who approves a pay run | Approval Matrix → pay run. Edit the first reviewer in a draft. Leave approvals keep their own guide. | `.pbam-row`, `.pbam-bhead`, `.pbam-pstep`, `.pbam-chip-act`, `.pbam-pick`, `.pbam-search`, `.pbam-prow` and `.pbam-df .primary`. Confirm Linh Dao in `.pbam-resolved .pbam-pname`, a new draft revision and the unchanged published route. |
-| 86 · Company details and logo | Your company. Use the payslip preview to check the changes together. | `.pbco-grid input.pbco-in`, `.pbco-pick`, `.pbco-file`, `.pbco-logo__box` and `.pbco-top button.primary`. Check the saved fictional logo in `.pbco-head__logo` and the name and street in `.pbco-head__id`. |
+| 86 · Company details and logo | Your company. Use the payslip preview to check the changes together. | `.pbco-grid input.pbco-in`, `.pbco-pick`, `.pbco-file`, `.pbco-logo__box` and `.pbco-top button.primary`. Check the saved fictional logo in `.pbco-head__logo` and the name, street and city in `.pbco-head__id`. |
 | 87 · Set up a shift | Workforce → Workforce setup → shifts. Make a reusable morning shift without assigning anyone. | `.pbgs-step`, `.pbws-starters` or `.pbws-starters-c`, `.pbws-shift[data-shift=new]`, time fields, `.pbws-f-brk` and `.pbws-btn--pri`. Check `.pbws-nm-t` and `.pbws-sum`. From 07:00 to 15:30 less a 30-minute break gives eight paid hours. |
-| 88 · Copy a pay scheme | Formula Engine → scheme cards. Start a draft from the active monthly scheme. | `.pbfs-cfgsw .cs-title`, `.cs-card` for `HV_SUNRISE_VN`, `.cs-card-actions` and **Clone**. Compare codes and `.cs-metrics`. Check `.cs-state.draft` and the active original. |
+| 88 · Copy a pay scheme | Formula Engine → scheme cards. Start a draft from the active monthly scheme. | `.pbfs-cfgsw .cs-title`, `.cs-card` for `HV_SUNRISE_VN`, `.cs-card-actions` and **Clone**. Compare the codes and the first component counts in `.cs-metric`. Check `.cs-state.draft` and the active original. |
 | 89 · Update an insurance rate | Statutory → new policy. Use a practice rate starting in 30 days. | `[data-coach=st-new]`, `.pplw-sec`, `[data-coach=st-newpolicy-date]`, `.pplw-row2` and `.pplw-foot .primary`. Check the employee example, unchanged employer share and the created name or pending reference in `.pplw-result`. |
 | 90 · Change a letter | Documents → Sunrise welcome letter. Edit the heading and second paragraph while keeping the name field. | `article.pbds-card`, `.pbds-card-t h3`, `.pbds-lang-tab`, `.pbds-subject-in`, `.pbds-ed-body` and `.pbds-dz-top button.primary`. Check `.pbds-savestate` and the saved wording. Do not send a letter. |
 | 91 · Set up the bank file | Bank layouts → Generic CSV → Make our own copy. Keep the original available. | `.pbbl-row`, `.pbbl-detail-h .acts`, `fieldset.pbbl-card` and `.pbbl-col`. Check **Sunrise CSV** in `.pbbl-row.on`, the semicolon separator and first heading **Row**. No bank account, payment or transfer is needed. |
@@ -125,4 +125,71 @@ node --test pb_help_videos/tests/*.cjs tools/help-video/test/b*.js tools/help-vi
 (cd tools/help-video && node test/captions.js && node test/errors.js && node test/phone.js && node test/office.js && node test/voices.js)
 ```
 
-Also checked Python, JavaScript and shell syntax, XML action tags, JSON, both translation files, stylesheet compilation and whitespace. The translation checker reported existing missing header details for revision date, translator and language team. Earlier seed helpers and the first 81 rows match the starting revision. No app, database, Chrome walkthrough, recorder, real export, commit, push or deployment was run. No test screenshots remain.
+Also checked Python, JavaScript and shell syntax, XML action tags, JSON, both translation files, stylesheet compilation and whitespace. The translation checker reported existing missing header details for revision date, translator and language team. Earlier seed helpers and the first 81 rows match the starting revision. The original script work used offline checks only. The orchestrator ran the practice recordings separately. No test screenshots remain.
+
+## Check fixes
+
+Rebuild both practice copies before the next recording. Use these changes in the same worktree as the [independent check](B6_FIX_ROUND_CHECK.md). Keep the ten unaffected takes. The earlier Run 1 section is history.
+
+### What changed
+
+| Item | Change and files | Verification |
+|---|---|---|
+| 1 · Shift patterns | `pb_help_videos/videos.py` now separates patterns and rotations from a single shift. The previous filter removed every older guide when any Set-up term matched. Only conflicting pay-run and shift actions are filtered now. | Checked all existing multiword titles, search phrases and the full `tests/offers.tsv` list. Added English, Vietnamese and Indonesian examples. `tests/office_offline.py` checks planners with and without Set-up access and denies the pattern guide without planning permission. |
+| 2 · Letter access | `tools/help-video/export-catalog.js` and `pb_help_videos/data/catalog.json` now use the internal account group. The existing Documents check requires write access to letter templates. No optional hiring group is required. | Tested listing, current-screen help, suggestions and private media with write access granted and refused, including a hiring administrator and a copy without Hiring. Locked screens and portal accounts stay excluded. |
+| 3 · Company toolbar | `pb_settings/static/src/scss/company_profile.scss` lets the toolbar wrap, removes the spacer on narrow screens and lets the heading shrink. **Show me how** keeps its round 44 × 44 px size. | The style test covers the reported 369 px of controls in a 330 px bar. Compiled the company and help styles together. Still measure the button and check for sideways scrolling at 390 px with saved and unsaved changes. |
+| 4 · Second hand-over | `biz_access/static/src/xml/access_studio.xml` adds **Hand my access over** when the Delegation list has entries. The empty list keeps its existing button. Both use `openDelegate`. Taking back expired access is still restricted. | `tools/tests/test_access_studio_ui.cjs` opens the same dialog for past and active entries in the full and embedded views. The empty view still has one button. Guide 83 starts there, so its action and position are unchanged. |
+| 5 · Sign-in | `biz_access/static/src/js/access_studio.js` updates the matching login in both list copies from the refreshed person. `office.change-a-sign-in.js` checks the row and header without typing another search. | The simulated save kept the search and every other login intact. The case test rejects an old list address even when the header is correct. |
+| 6 · Give a role | `office.give-someone-access.js` and `setup-story.js` finish the role lookup and category change before capture. The recorder prepares all three voices in advance for both possible endings. Button names are still read from the screen. | Compared the previous caption files. The Vietnamese first cue started at 9.294 seconds versus 3.041 in English. Later delays also occur on fixed text. See the timing check below. |
+| 7 · Company details | `office.update-company-details-and-logo.js` enters Hà Nội in City, then checks the save request and reads the city back. The B6 seed clears only the practice company’s stock logo so the English placeholder image does not appear. | Case tests check the city field and saved profile. Seed tests preserve a custom logo. |
+| 8 · Pay configuration | `seed/seed.py` adds a separate employee code at the end of the B6 practice configuration. Pay inputs need an identity column. No pay formula changes. `office.set-up-a-pay-scheme.js` uses the visible Payroll configurations, Operational schemas, VN, VND, Regular and components labels in the recording language. | The seed requires zero errors. The case checks both cards and both validation results, then compares the count of components. Tests reject a faulty copy, a non-draft copy and a seed with errors. |
+| 9 · Company cars | `pb_help_videos/videos.py` excludes vehicle requests from company profile help. | Added negative English, Vietnamese and Indonesian examples in `offers.tsv`, including “update company car details”. |
+| 10 · Translations | Added or corrected Vietnamese and Indonesian screen labels in the five screen modules below. Changed literal text inside expressions to translatable labels. The role, hand-over and pay captions use the translated screen names. Save and other button captions use the live wording. | Checked each requested label, translation source and placeholder count, including the hint count and the new **Sao chép** button. The approval editor displays translated default names and preserves custom names and saved text. No requested label was skipped. |
+
+### Product versions and files
+
+Each version is in its module’s `__manifest__.py`. The five screen modules use `i18n/vi_VN.po` and `i18n/id_ID.po`. The Indonesian Statutory file is new. Screen paths below start at `static/src/`.
+
+| Module | Version | Main files |
+|---|---|---|
+| `pb_help_videos` | `19.0.1.9.1` | `videos.py`, `data/catalog.json`, `tests/offers.tsv`, `tests/office_offline.py` |
+| `biz_access` | `19.0.1.15.2` | `js/access_board.js`, `js/access_studio.js`, `xml/access_board.xml`, `xml/access_studio.xml` |
+| `pb_settings` | `19.0.1.22.13` | `js/company_profile.js`, `xml/company_profile.xml`, `scss/company_profile.scss` |
+| `pb_approval_config` | `19.0.1.18.10` | `js/builder.js`, `xml/builder.xml` |
+| `pb_statutory` | `19.0.1.5.6` | `xml/statutory_wizards.xml` |
+| `pb_formula_studio` | `19.0.1.218.6` | `js/formula_studio.js`, `xml/studio.xml` |
+
+The helper, exporter, seed and case files above are under `tools/help-video/`. Its updated tests are `test/b1-retries.js`, `test/b6-setup.js`, `test/b6_seed.py` and `test/b6-check.js`. The loan test now allows the role guide to prepare speech too. No earlier case or seed changed.
+
+### Offline results and timing
+
+All 116 JavaScript tests and 76 Python tests passed. The five recorder helper checks and the separate Access Studio simulation also passed. The simulation used cached jsdom with XML name validation supplied by xmlchars because the separate validator package was unavailable. XML was independently parsed with lxml. JavaScript, Python, JSON, translation and stylesheet checks passed. The app, database and recorder were not run for this fix round. The standalone browser check could not start, so the actual phone layout still needs verification. No screenshots were created.
+
+No wait for an English button was found. The two role takes have 11 cues with similar reading times. The old recorder prepared speech for each cue while it waited for the screen. The old report did not log those times separately, so the exact share of machine load, speech and screen delays is unknown. Both endings now have matching prepared lines in all three languages. The new `run.json` records `beforeCue`, `voice`, `screen` and `display` times per cue. Compare the new Vietnamese length and first cue with the 77-second English take. Inspect any remaining gap over four seconds. Reading times, outline checks and approval checks remain in force.
+
+### Ten replacement takes
+
+Use the private password and fresh office copies described above. From the root in terminal one, with the practice app stopped, run
+
+```sh
+sh tools/help-video/seed/b6.sh en &&
+sh tools/help-video/seed/b6.sh vi &&
+sh tools/help-video/seed/b6.sh serve
+```
+
+Check the two matching seed results per language. Use terminal two from the root. Keep reset enabled. These are the only replacement takes needed.
+
+```sh
+cd tools/help-video &&
+export NODE_PATH="$PWD/../../../helpvideos/tools/help-video/node_modules${NODE_PATH:+:$NODE_PATH}" &&
+export HV_BASE=http://127.0.0.1:8169 &&
+node run.js office.give-someone-access --lang vi &&
+node run.js office.hand-over-access-while-away --lang vi &&
+node run.js office.change-a-sign-in --lang all &&
+node run.js office.change-who-approves-something --lang vi &&
+node run.js office.update-company-details-and-logo --lang all &&
+node run.js office.set-up-a-pay-scheme --lang all &&
+node run.js office.update-an-insurance-rate --lang vi
+```
+
+Keep both screens for 87, 90 and 91 and the English screens for 82, 83, 85 and 89. For 83 the practice take uses the original empty list and ends on the pending request. The new button appears only after a hand-over is listed. Check that case separately with an existing entry. Review the 20 takes together, then follow the batch-only export instructions above with a fresh destination. The three findings left unchanged are in [B6_NEEDS.md](B6_NEEDS.md).

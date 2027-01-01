@@ -4532,6 +4532,9 @@ export class PbFormulaStudio extends Component {
         return { VN: _t("Vietnam"), ID: _t("Indonesia"), IN: _t("India"), SG: _t("Singapore"),
                  MY: _t("Malaysia"), TH: _t("Thailand"), KH: _t("Cambodia"), PH: _t("Philippines") }[cc] || cc;
     }
+    csHintCount(count) {
+        return count === 1 ? _t("1 hint") : _t("%s hints", count);
+    }
     csCycleLabel(ct) {
         return { regular: _t("Regular"), mid_cycle: _t("Mid-cycle"), end_cycle: _t("End-cycle"),
                  full_final: _t("Full & Final") }[ct] || ct;

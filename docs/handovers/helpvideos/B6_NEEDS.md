@@ -1,20 +1,13 @@
-# Set-up guides · checks for the first recording
+# Set-up guides · open findings after the check
 
-All ten tasks have a customer screen. No replacement or owner decision is needed. These findings come from reading the screens and their translations. Confirm them in the private practice copy.
+The following three findings are recorded only, as requested.
 
-## Access Studio
+- **Bank layouts.** The supplied layouts name real banks. The owner needs to decide whether those names should remain visible. Guide 91 uses Generic CSV and invented values.
+- **Workforce setup.** An administrator with only system administrator permissions sees a raw “not allowed to access Shift Template” error. The setup screen and permissions are unchanged.
+- **Sign-in language.** Signing in from an English-language browser switches the account’s language. The sign-in behaviour is unchanged.
 
-- **Starting another hand-over.** The seven-tab view removes the old header shortcut. I found **Hand my access over** in the empty Delegation view, but could not find a second way to start one when the category already lists a past or active hand-over. The guide starts with an empty People category. After the take, check the populated view and the Learn instructions with the Access Studio owner. Do not clear real history to get the button back.
-- **The old email may stay in the list.** The sign-in editor refreshes the open record. The seven-tab view fetches its list separately. The guide searches for the new address and checks both places. Check the list before searching too.
-- **Vietnamese labels.** I found no separate Vietnamese entries for “Access Studio” or “Access category” in the access translations. Check whether these remain in English. The role guide uses the live category and filter names and **Giao vai trò**. People → Access has four tabs. Use **Open Access Studio** for the seven-tab view.
+## What to verify in practice
 
-The Access Studio owner should review any confirmed faults. This batch leaves its screens and access policies unchanged.
+Use the [check fixes and recording list](B6_SETUP_VIDEOS_REPORT.md#check-fixes). Confirm the second hand-over action on a populated list, the updated email without another search, and **Show me how** at 390 px before and after editing the company. Check the company preview, translated controls and both pay cards. Compare the new Vietnamese role recording with the English take. The earlier recording lacks separate speech and screen timings.
 
-## Other wording to check
-
-- In Formula Engine, the Vietnamese copy action reads **bản sao**. It is a lower-case noun. The recording follows the visible label.
-- The insurance form mentions Vietnam 2024 defaults. The 8.5% employee share is invented for practice. The guide tells viewers to use their approved figures. Do not treat the defaults or the example as current rates.
-
-## Before publishing
-
-Follow the [recording instructions](B6_SETUP_VIDEOS_REPORT.md). The app, two-pass seed, actual permissions, browser layout, notifications, voices and final exports still need a practice run. If approval is required, keep the waiting message on screen. Never bypass a review to get a different ending. Check the Vietnamese button text, captions and final proof on both screen languages. Do not send password links, letters, payments or files to an outside service.
+Keep the 8.5% insurance example clearly marked as practice data. The form mentions Vietnam 2024 defaults. Use approved company figures for real work.

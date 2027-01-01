@@ -44,7 +44,7 @@
           <h1 class="pbam-bname" contenteditable="true" spellcheck="false"
               t-on-blur="renameWorkflow" t-esc="displayName"/>
           <span t-if="state.published" class="pbim-badge pbam-ok">Published v<t t-esc="state.published.revision"/></span>
-          <span t-else="" class="pbim-badge pbam-muted">Editing draft v<t t-esc="state.data.draft.revision"/></span>
+          <span t-else="" class="pbim-badge pbam-muted" t-esc="editingDraftLabel"/>
           <span t-if="state.data.published and !state.published" class="pbim-badge pbam-blue">
             In use now: v<t t-esc="state.data.published.revision"/>
           </span>
@@ -58,14 +58,14 @@
         </div>
 
         <details t-if="state.data.published and !state.published" class="pbim-panel pbam-compare">
-          <summary>Compare published v<t t-esc="state.data.published.revision"/> with draft v<t t-esc="state.data.draft.revision"/></summary>
+          <summary t-esc="compareDraftLabel"/>
           <p>Saving edits changes only the draft. Publish it to change the route for new requests.</p>
           <div class="pbam-columns">
             <section t-foreach="compareRoutes" t-as="route" t-key="route.label">
               <h3><t t-esc="route.label"/> · v<t t-esc="route.revision"/></h3>
               <ol>
                 <li t-foreach="route.definition.steps" t-as="item" t-key="item.key">
-                  <strong t-esc="item.title"/><div t-if="whoOf(item) !== item.title" t-esc="whoOf(item)"/>
+                  <strong t-esc="stepLabel(item)"/><div t-if="whoOf(item) !== item.title" t-esc="whoOf(item)"/>
                   <div t-esc="stepRule(item)"/>
                 </li>
               </ol>
@@ -103,7 +103,7 @@
               <div class="pbam-form2">
                 <div class="pbam-field pbam-wide">
                   <label>Name</label>
-                  <input class="pbam-input" t-att-value="workflow.name"
+                  <input class="pbam-input" t-att-value="workflow.process_key === 'payrun' ? displayName : workflow.name"
                          t-on-change="renameWorkflow"/>
                 </div>
                 <div class="pbam-field">
@@ -197,7 +197,7 @@
                     <div class="pbam-sh">
                       <div>
                         <div class="pbam-st" contenteditable="true" spellcheck="false"
-                             t-on-blur="(ev) => this.renameStep(st.key, ev)" t-esc="st.title"/>
+                             t-on-blur="(ev) => this.renameStep(st.key, ev)" t-esc="stepLabel(st)"/>
                         <div class="pbam-kind"><t t-if="st.kind !== 'notify'">Approval level <t t-esc="stepNumber(st)"/> · </t><t t-esc="kindLabel(st.kind)"/></div>
                       </div>
                       <div class="pbam-acts">
@@ -826,7 +826,7 @@
       </div>
 
       <div class="pbam-form2">
-        <label t-if="!noCheck" class="pbam-field pbam-example-user">Who sent it?
+        <label t-if="!noCheck" class="pbam-field pbam-example-user"><span>Who sent it?</span>
           <select class="pbam-input" t-on-change="ev => this.exampleChoice('example_sender', ev)">
             <option value="0">Someone else</option>
             <option t-foreach="staffOptions" t-as="u" t-key="u.id" t-att-value="u.id"
@@ -899,7 +899,7 @@
             <div t-if="st.kind === 'notify'" class="pbam-exstep">
               <div class="pbam-exn"><t t-out="ic('bell',11)"/></div>
               <div>
-                <div class="pbam-mt" t-esc="st.title"/>
+                <div class="pbam-mt" t-esc="stepLabel(st)"/>
                 <div class="pbam-exp">
                   <span t-foreach="st.people" t-as="pn" t-key="pn.user_id" class="pbam-person">
                     <span class="pbam-av pbam-av-sm" t-esc="initials(pn.name)"/>
@@ -912,7 +912,7 @@
             <div t-elif="!st.included" class="pbam-exstep pbam-exstep-skip">
               <div class="pbam-exn"><t t-out="ic('minus',11)"/></div>
               <div>
-                <div class="pbam-mt" t-esc="st.title"/>
+                <div class="pbam-mt" t-esc="stepLabel(st)"/>
                 <div class="pbam-why" t-esc="st.reason"/>
               </div>
             </div>
@@ -924,7 +924,7 @@
                 <t t-else="" t-esc="st_index + 1"/>
               </div>
               <div>
-                <div class="pbam-mt" t-esc="st.title"/>
+                <div class="pbam-mt" t-esc="stepLabel(st)"/>
                 <div class="pbam-exp">
                   <span t-foreach="st.people" t-as="pn" t-key="pn.user_id" class="pbam-person">
                     <span class="pbam-av pbam-av-sm" t-esc="initials(pn.name)"/>

@@ -1546,7 +1546,7 @@
         <div class="pbva-modal-h">
           <h3 t-if="state.granting.mode === 'remove'">Take this role away</h3>
           <h3 t-elif="state.granting.person"
-              t-esc="'Give a role to ' + state.granting.person.name"/>
+              t-esc="grantPersonTitle"/>
           <h3 t-else="">Give this role to somebody</h3>
           <button class="pbim-btn ghost" t-on-click="closeGrant">
             <t t-out="ic('x',16)"/>
@@ -1664,7 +1664,7 @@
           <button class="pbim-btn ghost" t-on-click="closeGrant">Cancel</button>
           <button class="pbim-btn primary" t-on-click="confirmGrant"
                   t-att-disabled="state.busy or (state.granting.person and state.granting.copyMode and (!state.granting.copySource or !state.granting.copyRoles.length)) or (state.granting.person and !state.granting.copyMode and !state.granting.selectedIds.length) or (!state.granting.person and !state.granting.profile)"
-                  t-esc="state.granting.mode === 'remove' ? 'Take it away' : (state.granting.copyMode ? 'Copy roles' : (state.granting.person ? 'Give selected roles' : 'Give it to them'))"/>
+                  t-esc="state.granting.mode === 'remove' ? 'Take it away' : (state.granting.copyMode ? 'Copy roles' : (state.granting.person ? giveSelectedLabel : 'Give it to them'))"/>
         </div>
       </div>
       </div>

@@ -5,11 +5,11 @@
     <xpath expr="//p[@class='pbva-s']" position="replace"><p class="pbva-s"><t t-if="studioLocal">Manage access to the work in this menu. Shared definitions and administration live in Access Studio.</t><t t-else="">Profiles, roles and permissions — with a clear explanation for every person.</t></p></xpath>
     <xpath expr="//div[@class='pbva-bar']" position="before">
       <div class="pbva-studio-scope">
-        <label t-if="!studioLocal">Access category <select class="pbva-in" aria-label="Access category" t-model="state.workspace" t-on-change="setWorkspace">
+        <label t-if="!studioLocal"><span>Access category</span> <select class="pbva-in" aria-label="Access category" t-model="state.workspace" t-on-change="setWorkspace">
           <option t-foreach="studio.workspaces" t-as="ws" t-key="ws.key" t-att-value="ws.key" t-esc="ws.label"/>
         </select></label>
         <div t-else="" class="pbva-focus-areas" role="group" aria-label="Access for this work"><button t-foreach="studio.focuses || []" t-as="focus" t-key="focus.key" class="pbva-chip" t-att-class="{'is-on': focus.key === state.studioFocus}" t-att-aria-pressed="focus.key === state.studioFocus ? 'true' : 'false'" t-on-click="() => this.studioChooseFocus(focus)"><t t-esc="focus.label"/></button></div>
-        <span><strong t-esc="studio.company"/><t t-if="!studioLocal"> · Shared access catalogue</t></span>
+        <span><strong t-esc="studio.company"/><t t-if="!studioLocal"> · <span>Shared access catalogue</span></t></span>
         <button t-if="studio.central_owner &amp;&amp; !studioLocal" class="pbim-btn ghost" t-on-click="studioOwners">Category owners</button>
         <button t-if="studioLocal" class="pbim-btn ghost" t-on-click="() => this.studioOpenCentral()">Open Access Studio</button>
       </div>
@@ -75,7 +75,10 @@
     </section>
 
     <section t-if="state.lens === 'screens'" class="pbva-studio-info"><div class="pbva-studio-title"><div><strong>Shared menu</strong><br/>Choose a menu to see which roles and people can open it. Changes here affect everyone.</div><button t-if="state.studioMenuReturn" class="pbim-btn ghost" t-on-click="() => this.studioOpenPassport(state.studioMenuReturn)">Back to <t t-esc="state.studioMenuReturn.name"/>’s access</button></div></section>
-    <section t-if="state.lens === 'handovers' &amp;&amp; canManage &amp;&amp; !studioLocal" class="pbva-studio-actions"><button class="pbim-btn ghost" t-on-click="runRevert">Take back expired access now</button></section>
+    <section t-if="state.lens === 'handovers' &amp;&amp; (delegations.length || (canManage &amp;&amp; !studioLocal))" class="pbva-studio-actions">
+      <button t-if="delegations.length" class="pbim-btn primary" t-on-click="openDelegate" data-coach="ac-handover">Hand my access over</button>
+      <button t-if="canManage &amp;&amp; !studioLocal" class="pbim-btn ghost" t-on-click="runRevert">Take back expired access now</button>
+    </section>
     <section t-if="state.lens === 'roles' &amp;&amp; studioCanManage &amp;&amp; !studioLocal" class="pbva-studio-role-layout">
       <aside class="pbva-studio-role-list">
         <h3>Roles in this category</h3><input class="pbva-in" type="search" aria-label="Find a role" placeholder="Find a role" t-model="state.studioRoleSearch"/>

@@ -10,6 +10,21 @@ function guide(key, action, ready, title, ask) {
   }, title, ask);
 }
 
+const peopleCategory = text => w('In {ui:Access Studio}, choose {ui:' + text + '} for time and attendance.',
+      'Trong {ui:Quản lý quyền truy cập}, chọn {ui:' + text + '} để quản lý chấm công.',
+      'Di {ui:Pengaturan akses}, pilih {ui:' + text + '} untuk mengelola absensi.');
+const allPeople = all => w('Choose {ui:' + all + '} to include people without a role here.',
+      'Chọn {ui:' + all + '} để thấy cả người chưa có vai trò ở đây.',
+      'Pilih {ui:' + all + '} untuk melihat orang tanpa peran di sini.');
+const accessLines = {
+  search: w('Search for the person by name.', 'Tìm người theo tên.', 'Cari berdasarkan nama.'),
+  row: w('Check the email before you open the record.',
+      'Kiểm tra email trước khi mở hồ sơ.', 'Periksa email sebelum membuka data.'),
+  pending: w('Sent for approval. Vy still needs to wait for a decision.',
+      'Đã gửi phê duyệt. Vy cần chờ quyết định.',
+      'Dikirim untuk persetujuan. Vy masih harus menunggu keputusan.'),
+};
+
 function scene(kit) {
   // Reuse the reviewed drawer, focus, scroll and pointer behaviour.
   const base = officeScene(kit);
@@ -20,7 +35,7 @@ function scene(kit) {
   const proof = w('Check the result', 'Kiểm tra kết quả', 'Periksa hasilnya');
   // Access Studio replaces the old four-tab template, removes the header
   // shortcut and limits both role pickers to the selected category.
-  const category = async chapter => {
+  const selectPeople = async () => {
     const select = at('.pbva-studio-scope select');
     assert.equal(await at('[data-coach="ac-tabs"] .pbva-tab').count(), 7);
     // The browser checks the old option immediately. setWorkspace then
@@ -32,9 +47,11 @@ function scene(kit) {
     await office.settle(current);
     const text = (await current.locator('option:checked').textContent()).trim();
     assert.equal(text, studio.workspaces.find(ws => ws.key === 'people').label);
-    await show(current, w('In Access Studio, choose {ui:' + text + '} for time and attendance.',
-      'Trong Access Studio, chọn {ui:' + text + '} để quản lý chấm công.',
-      'Di Access Studio, pilih {ui:' + text + '} untuk mengelola absensi.'), chapter);
+    return { current, text };
+  };
+  const category = async chapter => {
+    const { current, text } = office.preparedPeople || await selectPeople();
+    await show(current, peopleCategory(text), chapter);
   };
   const person = async (withRole = false) => {
     const find = w('Find the person', 'Tìm người', 'Cari orangnya');
@@ -44,13 +61,10 @@ function scene(kit) {
     const filter = at('.pbva-plist > select');
     await filter.selectOption('all');
     const all = (await filter.locator('option:checked').textContent()).trim();
-    await show(filter, w('Choose {ui:' + all + '} to include people without a role here.',
-      'Chọn {ui:' + all + '} để thấy cả người chưa có vai trò ở đây.',
-      'Pilih {ui:' + all + '} untuk melihat orang tanpa peran di sini.'));
-    await fill('.pbva-plist-search input', 'Vy Ho', w('Search for the person by name.', 'Tìm người theo tên.', 'Cari berdasarkan nama.'));
+    await show(filter, allPeople(all));
+    await fill('.pbva-plist-search input', 'Vy Ho', accessLines.search);
     const row = name('.pbva-personrow', 'Vy Ho');
-    await tap(row, w('Check the email before you open the record.',
-      'Kiểm tra email trước khi mở hồ sơ.', 'Periksa email sebelum membuka data.'));
+    await tap(row, accessLines.row);
     await at('.pbva-pass-id h3:text-is("Vy Ho")').waitFor();
     assert.equal(await label('.pbva-pass-sub span:first-child'), 'finance@sunrise.example');
   };
@@ -66,9 +80,7 @@ function scene(kit) {
   async function waiting(reply, role, kind, reason, dates) {
     assert.ok(reply.request_id && reply.access_request_id && reply.message);
     const notice = at('.o_notification_content').filter({ hasText: reply.message });
-    await show(notice, w('Sent for approval. Vy still needs to wait for a decision.',
-      'Đã gửi phê duyệt. Vy cần chờ quyết định.',
-      'Dikirim untuk persetujuan. Vy masih harus menunggu keputusan.'), undefined, { receipt: true });
+    await show(notice, accessLines.pending, undefined, { receipt: true });
     await kit.check('Only the selected role was requested and it is still waiting', async () => {
       const [request] = await office.call('pb.access.request', 'read', [[reply.access_request_id],
         ['kind', 'state', 'profile_ids', 'target_user_id', 'delegate_user_id', 'reason', 'date_start', 'date_end']]);
@@ -87,7 +99,7 @@ function scene(kit) {
     await close.press('Enter');
     await receipt.waitFor({ state: 'hidden' });
   }
-  return { ...base, label, name, press, proof, category, person, attendance, waiting, dismissReceipt, isoDate };
+  return { ...base, label, name, press, proof, selectPeople, category, person, attendance, waiting, dismissReceipt, isoDate };
 }
 
-module.exports = { assert, guide, scene, w };
+module.exports = { assert, guide, scene, w, peopleCategory, allPeople, accessLines };

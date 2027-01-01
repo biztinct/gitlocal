@@ -13380,7 +13380,7 @@ msgstr "Nhân bản…"
 #. odoo-javascript
 #: code:addons/pb_formula_studio/static/src/xml/studio.xml:1
 msgid "Clone"
-msgstr "bản sao"
+msgstr "Sao chép"
 
 #. module: pb_formula_studio
 #. odoo-javascript
@@ -19162,3 +19162,15 @@ msgstr "＋ Trường trực tiếp"
 #: code:addons/pb_formula_studio/static/src/xml/payslip_document_designer.xml:0
 msgid "＋ Text"
 msgstr "＋ Văn bản"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/formula_studio.js:0
+msgid "1 hint"
+msgstr "1 gợi ý"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/formula_studio.js:0
+msgid "%s hints"
+msgstr "%s gợi ý"

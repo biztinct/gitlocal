@@ -3084,7 +3084,7 @@
                     <p t-if="state.csHistory and c.parent_id">Main schema: <t t-esc="c.parent_name"/></p><div class="cs-flags" t-if="!state.csHistory">
                       <span t-if="(c.problem_counts.error || 0)" class="cs-flag err"><t t-esc="c.problem_counts.error"/> error<t t-if="c.problem_counts.error !== 1">s</t></span>
                       <span t-if="(c.problem_counts.warning || 0)" class="cs-flag warn"><t t-esc="c.problem_counts.warning"/> warning<t t-if="c.problem_counts.warning !== 1">s</t></span>
-                      <span t-if="(c.problem_counts.hint || 0)" class="cs-flag hint"><t t-esc="c.problem_counts.hint"/> hint<t t-if="c.problem_counts.hint !== 1">s</t></span>
+                      <span t-if="(c.problem_counts.hint || 0)" class="cs-flag hint"><t t-esc="csHintCount(c.problem_counts.hint)"/></span>
                       <span t-if="c.pending_changes" class="cs-flag pending"><t t-esc="c.pending_changes"/> unreleased</span>
                       <span t-if="c.release_count" class="cs-flag rel"><t t-esc="c.release_count"/> release<t t-if="c.release_count !== 1">s</t></span>
                       <span t-if="!(c.problem_counts.error || 0) and !c.pending_changes" class="cs-flag ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-11"/></svg>clean</span>
@@ -3099,7 +3099,7 @@
                             t-att-title="'Carry on setting up ' + c.name">
                       Resume setup
                     </button>
-                    <button t-attf-class="pbfs-btn {{ bpSetup(c) ? 'ghost' : 'soft' }} sm" t-on-click="() => this.chooseConfig(c.id)"><t t-esc="state.csHistory ? (c.parent_id ? 'View branch' : 'View scheme') : 'Open'"/></button>
+                    <button t-attf-class="pbfs-btn {{ bpSetup(c) ? 'ghost' : 'soft' }} sm" t-on-click="() => this.chooseConfig(c.id)"><t t-if="state.csHistory" t-esc="c.parent_id ? 'View branch' : 'View scheme'"/><t t-else="">Open</t></button>
                     <button t-if="csCanEdit" class="pbfs-btn ghost sm" t-att-disabled="state.csCloningId === c.id" t-on-click="(ev) => this.csClone(c, ev)">
                       <t t-if="state.csCloningId === c.id">Cloning…</t><t t-else="">Clone</t>
                     </button>

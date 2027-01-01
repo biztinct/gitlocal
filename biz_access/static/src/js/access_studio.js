@@ -221,6 +221,12 @@ patch(PbAccessBoard.prototype, {
             if (seq !== this.studioPersonSeq) return;
             this.state.studioPerson = person;
             this.state.studioKnownPeople[person.id] = person;
+            // The sign-in desk reloads the passport after saving. The two
+            // lists hold separate copies and keep their current filters.
+            for (const rows of [this.studio.people, this.state.studioDirectory]) {
+                const row = rows.find(p => p.id === person.id);
+                if (row && row.login !== person.login) row.login = person.login;
+            }
             if (this.canManage || id === this.board.me?.id) {
                 await super.loadPassport(id);
             } else {

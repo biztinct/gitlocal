@@ -26,14 +26,13 @@ async function run(kit) {
   const saved = await office.action('pb.access', 'change_sign_in', () => press('.pbva-modal-f .primary', proof),
     ([, value, both]) => value === address && both);
   assert.ok(saved.ok);
-  // Access Studio reloads the open record immediately. Its list is
-  // fetched separately when the search changes.
-  await fill('.pbva-plist-search input', address, w('Search for the new address to check the change.',
-    'Tìm địa chỉ mới để kiểm tra thay đổi.', 'Cari alamat baru untuk memeriksa perubahan.'));
-  await at('.pbva-personrow.is-on small').filter({ hasText: address }).waitFor();
+  const listed = at('.pbva-personrow.is-on small').filter({ hasText: address });
+  await show(listed, w('Check the new address under Vy’s name in the list.',
+    'Kiểm tra địa chỉ mới dưới tên Vy trong danh sách.', 'Periksa alamat baru di bawah nama Vy dalam daftar.'));
   const updated = at('.pbva-pass-sub span:first-child').filter({ hasText: address });
   await show(updated, w('Vy’s record now shows the new sign-in.', 'Hồ sơ của Vy đã hiện tên đăng nhập mới.', 'Data Vy kini menampilkan alamat masuk baru.'));
   await kit.check('New sign-in on the same person', async () =>
+    await at('.pbva-plist-search input').inputValue() === 'Vy Ho' && (await listed.innerText()).trim() === address &&
     (await at('.pbva-pass-id h3').innerText()).trim() === 'Vy Ho' && (await updated.innerText()).trim() === address);
 }
 module.exports = { meta, run };

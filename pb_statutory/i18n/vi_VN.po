@@ -289,7 +289,7 @@ msgstr "Chính sách bảo hiểm"
 #: code:addons/pb_statutory/static/src/js/statutory.js:0
 #: code:addons/pb_statutory/static/src/xml/statutory.xml:0
 msgid "Insurance policies"
-msgstr "Hợp đồng bảo hiểm"
+msgstr "Chính sách bảo hiểm"
 
 #. module: pb_statutory
 #. odoo-javascript
@@ -347,7 +347,7 @@ msgstr "Bảng thuế mới"
 #. odoo-javascript
 #: code:addons/pb_statutory/static/src/xml/statutory_wizards.xml:0
 msgid "New insurance policy"
-msgstr "Hợp đồng bảo hiểm mới"
+msgstr "Chính sách bảo hiểm mới"
 
 #. module: pb_statutory
 #. odoo-javascript
@@ -1243,3 +1243,15 @@ msgstr "Chưa có gì được tạo. Yêu cầu đã được ghi lại, và b�
 #: code:addons/pb_statutory/static/src/xml/statutory_wizards.xml:0
 msgid "Reference"
 msgstr "Tham chiếu"
+
+#. module: pb_statutory
+#. odoo-javascript
+#: code:addons/pb_statutory/static/src/xml/statutory_wizards.xml:0
+msgid "Cancel"
+msgstr "Hủy"
+
+#. module: pb_statutory
+#. odoo-javascript
+#: code:addons/pb_statutory/static/src/xml/statutory_wizards.xml:0
+msgid "Done"
+msgstr "Xong"

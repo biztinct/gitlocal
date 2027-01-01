@@ -2419,6 +2419,10 @@ def seed_b6(db, today, variant):
     expect('Set-up copy', True, OFFICE and SCREEN in ('en', 'vi') and variant == 'main')
     co = db.company
     expect('practice company', COMPANY, co.name)
+    # The stock image contains the English words "Your Logo". Start the
+    # practice preview with its empty icon. Leave any custom logo alone.
+    if co.uses_default_logo:
+        co.logo = False
     servers = db['ir.mail_server']
     servers.search([('active', '=', True)]).write({'active': False})
     expect('mail servers', 0, servers.search_count([('active', '=', True)]))
@@ -2477,6 +2481,18 @@ def seed_b6(db, today, variant):
     expect('pay run route', 1, len(routes))
     scheme = find(db['hr.formula.config'], company_id=co.id, code='HV_SUNRISE_VN')
     expect('practice pay scheme', ('VN', 'active'), (scheme.country_code, scheme.state))
+    # BASIC is a pay input. Identify its employee separately, at the end of
+    # the practice columns so existing formula references stay unchanged.
+    identity = ensure(db['hr.formula.rule'], dict(config_id=scheme.id, code='EMPKEY'),
+                      name='Mã nhân viên' if SCREEN == 'vi' else 'Employee code',
+                      column_type='input', data_source='manual', column_role='identity',
+                      column_role_source='user', is_text_component=True, value_kind='identifier',
+                      appears_on_payslip=False)
+    expect('employee code', ('identity', 'identifier', False),
+           (identity.column_role, identity.value_kind, identity.appears_on_payslip))
+    problems = office['pb.formula.studio'].get_problems(scheme.id)
+    expect('practice configuration checked', True, problems['ok'])
+    expect('practice configuration errors', 0, problems['counts']['error'])
     office['pb.statutory.wizard']._require_manager()
     for model in ('pb.statutory.proposal', 'vietnam.insurance.policy'):
         expect(model, True, model in office)
@@ -2493,7 +2509,7 @@ def seed_b6(db, today, variant):
     csv = [row for row in layouts if row['shipped'] and row['key'] == 'generic']
     expect('practice layout', ['csv'], [row['file_type'] for row in csv])
     return dict(company_id=co.id, officer=hoa.id, colleague=vy.id, role=role.id,
-                reviewer=reviewer.id, route=routes[0], scheme=scheme.id, letter=letter.id,
+                reviewer=reviewer.id, route=routes[0], scheme=scheme.id, identity=identity.id, letter=letter.id,
                 layout=csv[0]['id'], access_route=board._roles_route_live(), today=str(today))
 
 

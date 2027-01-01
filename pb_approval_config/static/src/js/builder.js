@@ -309,7 +309,7 @@ export class ApprovalBuilder extends Component {
     async renameStep(key, ev) {
         const title = (ev.target.textContent || "").trim();
         const step = this.steps.find((one) => one.key === key);
-        if (!step || !title || title === step.title) { return; }
+        if (!step || !title || title === this.stepLabel(step)) { return; }
         await this.edit(() => { step.title = title; });
     }
 
@@ -548,7 +548,22 @@ export class ApprovalBuilder extends Component {
     }
 
     // ------------------------------------------------------- the safeguards
+    get editingDraftLabel() {
+        return _t("Editing draft v%s", this.state.data.draft.revision);
+    }
+    get compareDraftLabel() {
+        return _t("Compare published v%s with draft v%s", this.state.data.published.revision, this.state.data.draft.revision);
+    }
+    // Translate only the supplied pay run labels. Keep the saved definition
+    // and any company wording intact when the editor loses focus.
+    stepLabel(step) {
+        return this.workflow.process_key === "payrun" && step.title === "Payroll check"
+            ? _t("Payroll check") : step.title;
+    }
     get displayName() {
+        if (this.workflow.process_key === "payrun" && this.workflow.name === "Pay run approval") {
+            return _t("Pay run approval");
+        }
         return this.bankRoute && this.safeguards.approval_rules && this.workflow.name === "Bank details — a second person"
             ? _t("Bank details") : this.workflow.name;
     }
@@ -1036,7 +1051,7 @@ export class ApprovalBuilder extends Component {
         const step = this.steps.find((one) => one.key === key);
         // LEAVESETUP P1: a step whose person the record names has no picker
         if (!step || (step.who || {}).mode === "adapter") { return; }
-        this.state.picker = { key, title: step.title, who: copy(step.who) };
+        this.state.picker = { key, title: this.stepLabel(step), who: copy(step.who) };
     }
 
     closePicker() { this.state.picker = null; }

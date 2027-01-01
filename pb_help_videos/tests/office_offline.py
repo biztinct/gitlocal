@@ -227,6 +227,11 @@ class Office(unittest.TestCase):
         self.assertEqual(len(setup), 10)
         env = self.env
         allowed = lambda: env.allowed
+        def require_template_write():
+            if not env.template_writer:
+                raise PermissionError
+            env.check()
+
         env.update({
             'pb.access': Obj(_require=env.check, can_manage=lambda: 'biz_access.group_access_manager' in env.groups),
             'pb.approval.matrix': Obj(_can_config=allowed),
@@ -235,8 +240,9 @@ class Office(unittest.TestCase):
             'pb.formula.studio': Obj(_can_edit=allowed),
             'pb.statutory.wizard': Obj(_require_manager=env.check),
             'vietnam.insurance.policy': Obj(), 'pb.statutory.proposal': Obj(),
-            'pb.doc.studio': Obj(_require=env.check), 'pb.bank.layout.studio': Obj(_require=env.check),
+            'pb.doc.studio': Obj(_require=require_template_write), 'pb.bank.layout.studio': Obj(_require=env.check),
         })
+        env.template_writer = False
         self.enterContext(patch.object(v, 'is_employee', return_value=False))
         stream = self.enterContext(patch.object(routes, '_stream', return_value=206))
         for row in setup:
@@ -259,6 +265,21 @@ class Office(unittest.TestCase):
                         self.assertEqual(routes.office_video_media(row['key'], 'en.en.mp4'), 404)
         stream.assert_not_called()
         env.portal_only = False
+        letter = rows['office.change-a-letters-wording']
+        env.groups.update(('base.group_user', 'pb_hiring.group_hiring_admin'))
+        hiring_model = env['pb.hiring']
+        for hiring in (True, False):
+            if not hiring:
+                del env['pb.hiring']
+                env.groups.remove('pb_hiring.group_hiring_admin')
+            for env.template_writer in (False, True):
+                with self.subTest(hiring=hiring, write=env.template_writer):
+                    for guides in (self.model.office_guides(), v._office_videos(env, letter['screen']),
+                                   self.model.offer(letter['langs']['en']['title'])):
+                        self.assertEqual(letter['key'] in [g['key'] for g in guides], env.template_writer)
+                    self.assertEqual(routes.office_video_media(letter['key'], 'en.en.mp4'),
+                                     206 if env.template_writer else 404)
+        env['pb.hiring'] = hiring_model
         for row in setup:
             key = row['key']
             with self.subTest(key=key):
@@ -615,6 +636,15 @@ class Office(unittest.TestCase):
                     for_recruiter = task != 'ask-for-a-hiring-request'
                     expected = ['office.' + task] if recruiter == for_recruiter else []
                     self.assertEqual([r['key'] for r in self.model.offer(question)], expected)
+
+    def test_pattern_makers_with_and_without_setup(self):
+        pattern = self.rows['office.make-a-shift-pattern']
+        setup = self.rows['office.set-up-shifts-and-working-weeks']
+        for rows in ([pattern], [setup, pattern], [setup]):
+            for query in ('set up a shift pattern', 'add a new shift pattern', 'create a new shift pattern',
+                          'thiết lập mẫu ca', 'tạo mẫu ca', 'Buat pola sif baru'):
+                with self.subTest(query=query, setup=setup in rows, planner=pattern in rows):
+                    self.assertEqual(v._rank(rows, query, None, 2), [pattern] if pattern in rows else [])
 
     def test_offer_corpus(self):
         rows = list(self.rows.values())

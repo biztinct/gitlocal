@@ -135,7 +135,7 @@ async function exercise({ meta, run }, lang, stale, pending = false) {
   const doc = { id: 18, name: 'Sunrise · ' + (lang === 'vi' ? 'Thư chào mừng' : 'Welcome letter') };
   const layout = { id: 4, name: 'CSV', key: 'generic', shipped: true, file_type: 'csv' };
   const source = { id: 5, code: 'HV_SUNRISE_VN', state: 'active', company_id: [2, company], currency_id: [3, 'VND'] };
-  const preview = { has_logo: true, company: { name: company + ' East', street: '12 Sunrise Lane' } };
+  const preview = { has_logo: true, company: { name: company + ' East', street: '12 Sunrise Lane', city: 'Hà Nội' } };
   const shift = lang === 'vi' ? 'Đóng gói Sunrise' : 'Sunrise packing';
   const draft = { version_id: 11, definition: { steps: [{ who: { role: 'payroll_mgr' } }, { key: 's2' }] } };
   const published = { version_id: 10 };
@@ -149,11 +149,15 @@ async function exercise({ meta, run }, lang, stale, pending = false) {
       waitFor: idle, press: idle, scrollIntoViewIfNeeded: idle, blur: idle, click: idle, isChecked: () => true,
       fill(value) { fields[s] = value; }, inputValue: () => fields[s] ?? '17.5',
       evaluate: () => true, isVisible: () => true,
-      selectOption(value) { fields[s] = value; }, textContent: () => lang === 'vi' ? 'Con người' : 'People',
-      count: () => s.includes('ac-tabs') ? 7 : s.includes('pbam-warn') || (stale && s.includes('passrole')) ? 0 : 1,
+      selectOption(value) { fields[s] = value; },
+      textContent: () => s.includes('pbva-plist') ? (lang === 'vi' ? 'Tất cả nhân viên công ty' : 'All company people')
+        : lang === 'vi' ? 'Con người' : 'People',
+      count: () => s.includes('ac-tabs') ? 7 : s.includes('pbam-warn') || s.includes('cs-flag.err') ||
+        (stale && s.includes('passrole')) ? 0 : 1,
       setInputFiles(file) { assert.equal(file.mimeType, 'image/jpeg'); uploaded = true; },
       async innerText() {
-        if (s.includes('pbva-pass-sub')) return stale ? 'old' : 'vy.ho@sunrise.example';
+        if (s.includes('pbva-personrow.is-on small')) return stale ? 'old' : 'vy.ho@sunrise.example';
+        if (s.includes('pbva-pass-sub')) return 'vy.ho@sunrise.example';
         if (s.includes('pbva-')) return 'Vy Ho';
         if (s.includes('pbws-shift')) return shift;
         if (s.includes('pplw-result')) return stale ? 'old' : pending ? 'Ref 123' : title;
@@ -164,13 +168,25 @@ async function exercise({ meta, run }, lang, stale, pending = false) {
   const office = {
     lang, context: { allowed_company_ids: [2] }, settle: idle,
     labels({ s }) {
+      const ui = (en, vi) => ({ [lang]: lang === 'vi' ? vi : en });
+      if (s.includes('ac-tabs')) return ui('People & assignments', 'Nhân viên và phân quyền');
+      if (s.includes('pbva-modal-f')) return ui('Give selected roles', 'Giao các vai trò đã chọn');
+      if (s === 'Give a role' || s === 'Giao vai trò') return ui('Give a role', 'Giao vai trò');
+      if (s.includes('cs-title')) return ui('Payroll configurations', 'Cấu hình bảng lương');
+      if (s.includes('cs-sort')) return ui('Operational schemas', 'Lược đồ hoạt động');
+      if (s.includes('cs-chip.cyc')) return ui('Regular', 'Thường kỳ');
+      if (s.includes('cs-chip.cur')) return ui('VND', 'VND');
+      if (s.includes('cs-chip:0')) return ui('VN', 'VN');
+      if (s.includes('cs-m-lbl')) return ui('components', 'thành phần');
+      if (s.includes('Clone')) return ui('Clone', 'Sao chép');
       const label = s.includes('pbva-pass-sub') ? 'finance@sunrise.example' : s.includes('pbbl-detail-h h2') ? layout.name :
         s.includes('cs-card-nm') ? 'Copy' : s.endsWith('.nm') ? preview.company.name : s.endsWith('.ad') ? preview.company.street :
         lang === 'vi' ? 'Chọn' : 'Choose';
       return { [lang]: label };
     },
-    call(model, method) {
+    call(model, method, args) {
       switch (method) {
+        case 'get_problems': return { ok: true, counts: { error: pending && args[0] === 6 ? 1 : 0 } };
         case 'search_read': return model === 'pb.role.profile' ? [role, { ability_ids: [1, 2] }] : [source];
         case 'get_board': return model === 'pb.access' ? { delegations: [{ id: 2, reason: fields['.pbva-modal textarea'], mine: true, to: 'Vy Ho', state: 'active',
           date_start: isoDate(), date_end: isoDate(stale ? 7 : 6), profiles: [role.name], applied: 1 }] } : { layouts: [layout] };
@@ -221,7 +237,9 @@ async function exercise({ meta, run }, lang, stale, pending = false) {
         draft_revision: 2, saved: true, profile: preview };
     },
   };
-  await run({ meta, office, page: { locator: field, evaluate: () => 'YQ==', keyboard: { insertText: v => { sentence = v; } } },
+  office.page = { locator: field, evaluate: () => 'YQ==', keyboard: { insertText: v => { sentence = v; } } };
+  await meta.prepare?.(office);
+  await run({ meta, office, page: office.page,
     moveOfficePointer: () => ({ x: 12, y: 12 }), hold: idle,
     step(text, { chapter }) {
       if (!steps.length) assert.ok(chapter);
@@ -241,6 +259,18 @@ async function exercise({ meta, run }, lang, stale, pending = false) {
     async check(label, fn) { checks++; assert.equal(await fn(), true, label); },
   });
   assert.ok(saved);
+  if (meta.key === 'office.update-company-details-and-logo') assert.equal(fields['.pbco-grid input.pbco-in:3'], preview.company.city);
+  if (meta.key === 'office.give-someone-access') {
+    assert.ok(office.preparedPeople && office.attendanceRole === role);
+    const cached = meta.prepareNarration().map(line => screenWords(line, lang));
+    for (const step of steps) assert.ok(cached.some(line => languages.every(k => line[k] === step[k])), step[lang]);
+  }
+  if (meta.key === 'office.set-up-a-pay-scheme') {
+    const text = steps.map(step => step[lang]).join(' ');
+    for (const word of lang === 'vi' ? ['Cấu hình bảng lương', 'Lược đồ hoạt động', 'Thường kỳ', 'thành phần', 'Sao chép']
+      : ['Payroll configurations', 'Operational schemas', 'Regular', 'components', 'Clone']) assert.ok(text.includes(word), word);
+    assert.doesNotMatch(text, /pay items|pay schemes|pay cycle/i);
+  }
   assert.equal(last, 'proof');
   assert.equal(checks, 1);
   assert.ok(chapters.length >= 3 && chapters.length <= 6);
@@ -252,6 +282,9 @@ for (const guide of guides) test(guide.meta.key + ' checks visible proof in both
   for (const lang of screenLanguages(guide.meta)) {
     await exercise(guide, lang, false);
     await assert.rejects(exercise(guide, lang, true), assert.AssertionError);
+    if (guide.meta.key === 'office.set-up-a-pay-scheme') {
+      await assert.rejects(exercise(guide, lang, false, true), /result.counts.error/);
+    }
     if (['office.update-an-insurance-rate', 'office.give-someone-access', 'office.hand-over-access-while-away'].includes(guide.meta.key)) {
       await exercise(guide, lang, false, true);
       await assert.rejects(exercise(guide, lang, true, true), assert.AssertionError);

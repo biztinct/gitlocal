@@ -379,6 +379,7 @@ export class PbCompanyProfile extends Component {
         return [f.phone, f.email, f.website].filter(Boolean).join("  ·  ");
     }
 
+    get missingDetail() { return _t("not filled in"); }
     get previewVat() { return this.state.form.vat || ""; }
     get previewRegistry() { return this.state.form.company_registry || ""; }
 

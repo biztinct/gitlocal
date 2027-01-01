@@ -36,7 +36,7 @@
                 t-att-disabled="!dirty or state.saving"
                 t-on-click="() => this.save()">
           <span t-out="ic('save', 14)"/>
-          <span t-esc="state.saving ? 'Saving…' : 'Save changes'"/>
+          <span t-if="state.saving">Saving…</span><span t-else="">Save changes</span>
         </button>
       </header>
 
@@ -91,7 +91,7 @@
                 <span t-else="" class="pbco-logo__ph" t-out="ic('building', 24)"/>
               </div>
               <div class="pbco-logo__tx">
-                <span class="pbco-logo__t">Logo</span>
+                <span class="pbco-logo__t">Your logo</span>
                 <span class="pbco-logo__s">
                   A PNG or JPG under 4 MB. Drop one here, or choose a file.
                 </span>
@@ -244,17 +244,17 @@
                 <span class="k" t-esc="labelOf('company_registry')"/>
                 <span class="v"
                       t-att-class="{ 'is-fresh': fresh('company_registry') }"
-                      t-esc="previewRegistry || 'not filled in'"/>
+                      t-esc="previewRegistry || missingDetail"/>
               </div>
               <div class="pbco-kv">
                 <span class="k" t-esc="labelOf('vat')"/>
                 <span class="v" t-att-class="{ 'is-fresh': fresh('vat') }"
-                      t-esc="previewVat || 'not filled in'"/>
+                      t-esc="previewVat || missingDetail"/>
               </div>
               <div class="pbco-kv">
                 <span class="k">Address</span>
                 <span class="v" t-att-class="{ 'is-fresh': addressFresh }"
-                      t-esc="previewAddress.join(', ') || 'not filled in'"/>
+                      t-esc="previewAddress.join(', ') || missingDetail"/>
               </div>
             </div>
             <p class="pbco-pv__cap">

@@ -6394,7 +6394,7 @@ msgstr "Gỡ bỏ"
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/xml/company_profile.xml:0
 msgid "Returns are checked against these. A wrong number here is a\n              rejected filing."
-msgstr "Lợi nhuận được kiểm tra dựa trên những điều này. Sai số ở đây là hồ sơ bị từ chối."
+msgstr "Các số này được dùng để đối chiếu tờ khai. Nếu nhập sai, tờ khai sẽ bị từ chối."
 
 #. module: pb_settings
 #. odoo-javascript
@@ -6789,3 +6789,27 @@ msgstr "Email"
 #: code:addons/pb_settings/models/business_mail.py:0
 msgid "Check each email address. For example, name@example.com."
 msgstr "Kiểm tra từng địa chỉ email. Ví dụ, name@example.com."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Save changes"
+msgstr "Lưu thay đổi"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Saving…"
+msgstr "Đang lưu…"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/company_profile.xml:0
+msgid "Your logo"
+msgstr "Logo của bạn"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "not filled in"
+msgstr "chưa điền"

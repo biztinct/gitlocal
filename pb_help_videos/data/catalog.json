@@ -6341,8 +6341,7 @@
       "menu": "pb_doc_studio.action_pb_doc_studio",
       "rule": "document_setup",
       "groups": [
-        "pb_lifecycle.group_lifecycle_admin",
-        "base.group_system"
+        "base.group_user"
       ]
     },
     "langs": {

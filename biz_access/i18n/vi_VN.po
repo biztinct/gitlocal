@@ -1859,6 +1859,7 @@ msgstr "Sửa danh sách vai trò"
 
 #. module: biz_access
 #. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
 #: code:addons/biz_access/static/src/xml/access_board.xml:0
 msgid "Hand my access over"
 msgstr "Bàn giao quyền của tôi"
@@ -4492,3 +4493,51 @@ msgstr "Tìm hiểu"
 #: code:addons/biz_access/static/src/js/mini_rail.js:0
 msgid "Grow"
 msgstr "Phát triển"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Access Studio"
+msgstr "Quản lý quyền truy cập"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Access category"
+msgstr "Nhóm quyền"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Shared access catalogue"
+msgstr "Danh mục quyền dùng chung"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Category owners"
+msgstr "Người phụ trách nhóm quyền"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Take back expired access now"
+msgstr "Thu hồi ngay các quyền đã hết hạn"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Give a role to %s"
+msgstr "Giao vai trò cho %s"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Give selected roles"
+msgstr "Giao các vai trò đã chọn"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Staff"
+msgstr "Nhân viên"

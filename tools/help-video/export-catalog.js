@@ -320,7 +320,8 @@ function setup(tag, rule, learn) {
       'pb_hr_payroll_formula.group_formula_user'],
     pb_statutory: ['pb_statutory.action_pb_statutory', 'pb_hr_payroll_base.group_payroll_base_user',
       'pb_hr_payroll_base.group_payroll_base_manager'],
-    pb_doc_studio: ['pb_doc_studio.action_pb_doc_studio', 'pb_lifecycle.group_lifecycle_admin', 'base.group_system'],
+    // Document Studio checks template write access, including grants from optional apps.
+    pb_doc_studio: ['pb_doc_studio.action_pb_doc_studio', 'base.group_user'],
     pb_bank_layouts: ['pb_pay_delivery.action_pb_bank_layouts', 'om_hr_payroll.group_hr_payroll_manager', 'base.group_system'],
   }[tag];
   return { learn, group: 'Back office', screen: { tag }, access: { menu, rule, groups } };

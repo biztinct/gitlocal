@@ -797,10 +797,13 @@ _EXCLUDE = {
     'start.sign-in-and-home': r'(?:change|update|edit|doi|sua|cap nhat|(?:meng)?ubah|ganti) .*'
                               r'(?:sign in|login|dang nhap|email masuk|nama pengguna)',
     'office.change-who-approves-something': _LEAVE + r'|nghi',
+    'office.update-company-details-and-logo': r'cars?|vehicles?|fleet|xe (?:hoi|cong ty)|mobil|kendaraan',
     'office.change-a-sign-in': r'my|mine|cua toi|saya|password|mat khau|sandi',
     'office.give-someone-access': r'job|vacancy|hiring|temporary|while away|tam thoi|sementara',
     'office.set-up-the-bank-file': r'account|tai khoan|rekening|download|tai xuong|unduh',
-    'office.set-up-shifts-and-working-weeks': r'roster|schedule|assign|phan ca|jadwal|mau ca (?:lap lai|lam viec)',
+    'office.set-up-shifts-and-working-weeks': (
+        r'roster|schedule|assign|phan ca|jadwal|patterns?|repeat(?:ing)?|recurring|rotation|'
+        r'(?:thiet lap|tao) (?:mot )?mau ca|mau ca (?:lap lai|lam viec)|xoay|luan phien|lap lai|pola|berulang|rotasi'),
     'office.ask-for-a-hiring-request': r'approve|reject|withdraw|cancel|delete|edit|duyet|huy|xoa|sua|'
                                        r'setujui|menyetujui|tolak|(?:mem)?batalkan|hapus|ubah',
     'office.open-a-role': r'permission|access|security|publish|careers|phan quyen|hak akses',
@@ -938,11 +941,16 @@ def _rank(rows, text, screen, limit):
                    r'quyen loi|duoc huong|berhak|jatah cuti'):
         return []
     # Changing an approval path is distinct from asking who approves.
-    setup_tasks = {key for key in _SETUP_TASKS if _score(key, query)}
-    if setup_tasks:
-        rows = [row for row in rows if row['key'] in setup_tasks]
-    change_path = (_score('office.change-who-approves-leave', query) or
-                   'office.change-who-approves-something' in setup_tasks)
+    # Suppress only competing actions. An unavailable editor must not redirect
+    # to submitting a pay run or viewing a roster, or hide unrelated guides.
+    route = _score('office.change-who-approves-something', query)
+    if route:
+        rows = [row for row in rows if row['key'] not in (
+            'office.change-pay', 'office.send-run-for-approval', 'office.run-a-pay-run')]
+    if _score('office.set-up-shifts-and-working-weeks', query):
+        rows = [row for row in rows if row['key'] not in (
+            'time.see-and-confirm-shifts', 'office.plan-shifts', 'office.make-a-shift-pattern')]
+    change_path = _score('office.change-who-approves-leave', query) or route
     if not change_path and _has(query, r'who approves|ai duyet|siapa yang menyetujui'):
         return []
     if _has(query, 'pay rate') and not _has(query, 'change|increase|raise|update'):

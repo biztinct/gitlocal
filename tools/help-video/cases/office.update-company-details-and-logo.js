@@ -33,8 +33,8 @@ async function run(kit) {
   await fill(fields.first(), company, w('Enter the name you want on company documents.',
     'Nhập tên sẽ in trên giấy tờ công ty.', 'Masukkan nama yang akan tercetak di dokumen.'));
   const pick = await label('.pbco-pick');
-  await show('.pbco-pick', w('Choose {ui:' + pick + '} for the new logo.',
-    'Chọn {ui:' + pick + '} để đổi logo.', 'Pilih {ui:' + pick + '} untuk logo baru.'));
+  await show('.pbco-pick', w('Use {ui:' + pick + '} for the new logo.',
+    'Nhấn {ui:' + pick + '} để đổi logo.', 'Gunakan {ui:' + pick + '} untuk logo baru.'));
   await at('.pbco-file').setInputFiles({ name: 'Sunrise.jpg', mimeType: 'image/jpeg',
     buffer: Buffer.from(await kit.page.evaluate(sunrise), 'base64') });
   await show('.pbco-logo__box:has(img[src^="data:"])', w('Check that the whole logo fits.',
@@ -42,12 +42,12 @@ async function run(kit) {
   await fill(fields.nth(1), street, w('Enter the street and building number.',
     'Nhập tên đường và số nhà.', 'Masukkan nama jalan dan nomor bangunan.'),
   w('Check the address', 'Kiểm tra địa chỉ', 'Periksa alamat'));
-  await show(fields.nth(3), w('Check the city as well.', 'Kiểm tra cả thành phố.', 'Periksa juga nama kota.'));
+  await fill(fields.nth(3), 'Hà Nội', w('Enter the city.', 'Nhập thành phố.', 'Masukkan kota.'));
   await show('.pbco-head__id', w('Read the new details in the payslip preview.',
     'Đọc thông tin mới trên bản xem trước phiếu lương.', 'Baca data baru di pratinjau slip gaji.'));
   const id = office.context.allowed_company_ids[0];
   const saved = await office.action('pb.company.profile', 'save', () => press('.pbco-top button.primary', proof),
-    ([v]) => v.name === company && v.street === street && Boolean(v.logo));
+    ([v]) => v.name === company && v.street === street && v.city === 'Hà Nội' && Boolean(v.logo));
   assert.ok(saved.saved && saved.profile.has_logo && saved.profile.company.name === company);
   office.renamedCompanyId = id;
   const profile = await office.call('pb.company.profile', 'profile', []);
@@ -56,7 +56,7 @@ async function run(kit) {
   await show('.pbco-head__id', w('Check the saved name and street together.',
     'Kiểm tra lại tên và địa chỉ đã lưu.', 'Periksa kembali nama dan jalan yang tersimpan.'));
   await kit.check('Saved company identity and address match the preview', async () =>
-    profile.has_logo && profile.company.name === company && profile.company.street === street &&
+    profile.has_logo && profile.company.name === company && profile.company.street === street && profile.company.city === 'Hà Nội' &&
     await label('.pbco-head__id .nm') === company && (await label('.pbco-head__id .ad')).includes(street) &&
     await at('.pbco-head > .pbco-head__logo img').evaluate(img => img.complete && img.naturalWidth > 0));
 }

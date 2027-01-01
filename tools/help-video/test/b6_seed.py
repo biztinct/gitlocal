@@ -52,7 +52,7 @@ class SetupSeed(unittest.TestCase):
     def exercise(self, s):
         db = DB()
         db.cr = Row(dbname='hv_demo')
-        db.company = co = Row(name=s['COMPANY'], id=1, ids=[1])
+        db.company = co = Row(name=s['COMPANY'], id=1, ids=[1], uses_default_logo=True, logo='stock')
         db.ref = lambda xmlid: Row(id=xmlid)
         hoa = Row(id=2, login='hoa@sunrise.example', company_ids=co, lang=s['LANGUAGE'],
                   group_ids=Row(ids=[]), _fields={}, has_group=lambda group: group in hoa.group_ids.ids)
@@ -67,12 +67,23 @@ class SetupSeed(unittest.TestCase):
         users.with_context.return_value = users
         db['pb.letter.template'] = letters = Mock()
         db['hr.formula.config'] = Mock()
+        db['hr.formula.rule'] = rules = Mock()
         vy = Row(id=3, login='finance@sunrise.example', name='Vy Ho', company_ids=co, has_group=lambda group: False)
         store = {('hr.employee', 'Hoa Pham'): Row(user_id=hoa), ('res.users', vy.login): vy,
                  ('hr.formula.config', 'HV_SUNRISE_VN'): Row(id=4, country_code='VN', state='active')}
         def find(model, **key):
             name = next(name for name, table in db.items() if table is model)
-            return store.get((name, key.get('name') or key.get('login') or key.get('code')))
+            return store.get((name, key.get('code') or key.get('login') or key.get('name')))
+
+        def identity(values):
+            self.assertEqual(values['config_id'], 4)
+            self.assertEqual(values['code'], 'EMPKEY')
+            self.assertEqual(values['column_type'], 'input')
+            self.assertTrue(values['is_text_component'])
+            store['hr.formula.rule', 'EMPKEY'] = Row(id=10, **values)
+            return store['hr.formula.rule', 'EMPKEY']
+
+        rules.create.side_effect = identity
 
         def create(values):
             reviewer = Row(id=5, name=values['name'], company_ids=co)
@@ -101,7 +112,9 @@ class SetupSeed(unittest.TestCase):
         db['pb.role.profile'] = Mock()
         db['pb.role.profile'].search.return_value.filtered.return_value.id = 7
         db['pb.company.profile'] = Row(_may_edit=lambda: True)
-        db['pb.workforce.setup'] = db['pb.formula.studio'] = Row(_can_edit=lambda: True)
+        db['pb.workforce.setup'] = Row(_can_edit=lambda: True)
+        db['pb.formula.studio'] = Row(_can_edit=lambda: True, get_problems=Mock(
+            return_value={'ok': True, 'counts': {'error': 0}}))
         db['pb.approval.matrix'] = Mock()
         db['pb.approval.matrix'].user_options.return_value = [{'id': 5, 'eligible': True}]
         db['pb.approval.matrix'].get_matrix.return_value = {'areas': [{'rows': [{'process_key': 'payrun', 'workflow_id': 8}]}]}
@@ -111,15 +124,22 @@ class SetupSeed(unittest.TestCase):
             'layouts': [{'id': 9, 'key': 'generic', 'file_type': 'csv', 'shipped': True}]}
         seed = lambda day: s['seed_b6'](db, day, 'main')
         first = seed(date(2026, 12, 31))
+        self.assertFalse(co.logo)
+        co.uses_default_logo, co.logo = False, 'custom'
         self.assertEqual(first, seed(date(2026, 12, 31)))
+        self.assertEqual(co.logo, 'custom')
         self.assertEqual(dict(first, today='2027-01-01'), seed(date(2027, 1, 1)))
         users.create.assert_called_once()
+        rules.create.assert_called_once()
         users.with_context.assert_called_with(no_reset_password=True)
         studio.create_blank.assert_called_once()
         hoa.write.assert_called_once()
         self.assertNotIn('base.group_system', hoa.group_ids.ids)
         board._roles_route_live.return_value = True
         self.assertTrue(seed(date(2027, 1, 1))['access_route'])
+        db['pb.formula.studio'].get_problems.return_value['counts']['error'] = 1
+        with self.assertRaisesRegex(ValueError, 'practice configuration errors'):
+            seed(date(2027, 1, 1))
         board.can_manage.return_value = False
         with self.assertRaisesRegex(ValueError, 'practice access manager'):
             seed(date(2027, 1, 1))

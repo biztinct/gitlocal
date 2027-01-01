@@ -49,3 +49,45 @@ msgstr "Skema gaji"
 #: code:addons/pb_formula_studio/static/src/js/mapping/mapping_studio.js:541
 msgid "A team's usual pay scheme (optional)"
 msgstr "Skema gaji biasa sebuah tim (opsional)"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Open"
+msgstr "Buka"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Clone"
+msgstr "Salin"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Payroll configurations"
+msgstr "Konfigurasi penggajian"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "Operational schemas"
+msgstr "Skema operasional"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/xml/studio.xml:0
+msgid "components"
+msgstr "komponen"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/formula_studio.js:0
+msgid "1 hint"
+msgstr "1 saran"
+
+#. module: pb_formula_studio
+#. odoo-javascript
+#: code:addons/pb_formula_studio/static/src/js/formula_studio.js:0
+msgid "%s hints"
+msgstr "%s saran"

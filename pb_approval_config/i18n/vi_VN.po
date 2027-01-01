@@ -2212,7 +2212,9 @@ msgid "Payment release"
 msgstr "Giải ngân thanh toán"
 
 #. module: pb_approval_config
+#. odoo-javascript
 #. odoo-python
+#: code:addons/pb_approval_config/static/src/js/builder.js:0
 #: code:addons/pb_approval_config/models/matrix_facade.py:0
 msgid "Payroll check"
 msgstr "Bộ phận lương kiểm tra"
@@ -6225,3 +6227,27 @@ msgstr "Tìm theo nội dung, người gửi hoặc loại yêu cầu"
 #: code:addons/pb_approval_config/models/inbox_facade.py:0
 msgid "Waiting for approval"
 msgstr "Đang chờ duyệt"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/builder.js:0
+msgid "Pay run approval"
+msgstr "Duyệt đợt lương"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/builder.js:0
+msgid "Editing draft v%s"
+msgstr "Đang sửa bản nháp v%s"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/js/builder.js:0
+msgid "Compare published v%s with draft v%s"
+msgstr "So sánh bản đã công bố v%s với bản nháp v%s"
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/builder.xml:0
+msgid "Who sent it?"
+msgstr "Ai đã gửi?"

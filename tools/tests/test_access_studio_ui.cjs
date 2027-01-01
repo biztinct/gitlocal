@@ -42,6 +42,56 @@ const centralTabs = ['People & assignments', 'Profiles', 'Roles & permissions', 
     'Requests & reviews', 'Delegation', 'History'];
 (async()=>{const c=await app.mount(w.document.getElementById('app'));
 assert.deepEqual(tabLabels(), centralTabs);
+// Save through the desk. The returned passport and both independent lists
+// must agree without typing in the search box or opening another person.
+const deskCall = svc.call;
+const oldLogin = user.login;
+const address = 'reviewer@example.invalid';
+c.state.studioDirectory = [{...user}, {...user, id: 99}];
+c.state.studioSearch = 'Review';
+svc.call = async (model, method, args) => {
+    if (method === 'change_sign_in') {
+        assert.equal(args[0], user.id);
+        user.login = args[1];
+        return {ok: true, message: 'Saved'};
+    }
+    return deskCall(model, method, args);
+};
+c.openSignIn(user);
+c.state.signIn.login = address;
+await c.saveSignIn();
+await tick();
+assert.equal(c.state.studioSearch, 'Review');
+assert.equal(c.passport.header.login, address);
+assert.equal(w.document.querySelector('.pbva-personrow.is-on small').textContent, address);
+assert.deepEqual(Array.from(c.state.studioDirectory, row => row.login), [address, oldLogin]);
+svc.call = deskCall;
+user.login = oldLogin;
+c.state.studioSearch = '';
+await c.loadPassport(user.id);
+async function checkCover(board, canRevert) {
+    board.setLens('handovers');
+    await tick();
+    const actions = () => [...w.document.querySelectorAll('button')].filter(el => el.textContent.trim() === 'Hand my access over');
+    assert.equal(actions().length, 1);
+    assert(actions()[0].closest('.pbva-empty'));
+    for (const state of ['ended', 'active']) {
+        board.state.board.delegations = [{ id: 37, from: 'Review owner', to: 'Colleague',
+            state, profiles: ['Team role'], date_start: '2026-12-15', date_end: '2026-12-21' }];
+        await tick();
+        assert.equal(actions().length, 1);
+        assert(actions()[0].closest('.pbva-studio-actions'));
+        assert.equal(Boolean(button('Take back expired access now')), canRevert);
+        actions()[0].click();
+        assert.equal(board.state.delegating, true);
+        board.closeDelegate();
+    }
+    board.state.board.delegations = [];
+    board.setLens('people');
+    await tick();
+    assert.equal(actions().length, 0);
+}
+await checkCover(c, true);
 assert(w.document.body.textContent.includes('Access Studio'));assert(button('Explain access'));assert.equal(c.state.lens,'people');assert(w.document.querySelector('.pbva-passport'));assert(button('Review assignment'));assert(button('Revoke grant'));assert(button('Their history'));assert(button('Give a role'));assert(button('Manage screen visibility'));assert(!button('People & full menu passports'));c.state.workspace='people';await tick();assert.equal(w.document.querySelector('[aria-label="Access category"]').value,'people');c.state.workspace='hiring';await tick();
 button('Explain access').click();await tick();assert(w.document.querySelector('[role=dialog]'));assert(w.document.body.textContent.includes('Not allowed by current access'));button('See their full menu').click();await tick();assert.equal(c.state.lens,'people');assert.equal(c.state.personId,user.id);assert(!w.document.querySelector('[role=dialog]'));
 button('Review assignment').click();await tick();assert.equal(c.state.studioDialog.form.id,41);button('Close').click();await tick();
@@ -126,6 +176,7 @@ assert.equal(navigation.at(-1).xmlid, 'biz_access.action_pb_access_board');
 assert.equal(navigation.at(-1).lens, 'people');
 assert.equal(local.canManage, false);
 assert.equal(local.studioCanManage, false);
+await checkCover(local, false);
 local.state.board.can_manage = true;
 button('Pay & planning').click();await tick();
 assert.deepEqual(tabLabels(), localTabs);

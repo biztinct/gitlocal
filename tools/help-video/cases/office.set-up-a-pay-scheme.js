@@ -14,29 +14,48 @@ async function run(kit) {
     { fields: ['code', 'name', 'state', 'currency_id', 'company_id'] });
   const [source] = await read('HV_SUNRISE_VN');
   assert.equal(source.state, 'active');
-  await show(at('.pbfs-cfgsw .cs-title').filter({ hasText: source.company_id[1] }), w('Check the company above the list of pay schemes.',
-    'Kiểm tra công ty phía trên danh sách chế độ lương.', 'Periksa perusahaan di atas daftar skema gaji.'),
+  const heading = await label('.pbfs-cfgsw .cs-title b');
+  await show(at('.pbfs-cfgsw .cs-title').filter({ hasText: source.company_id[1] }), w(
+    'Check the company under {ui:' + heading + '}.', 'Kiểm tra tên công ty dưới {ui:' + heading + '}.',
+    'Periksa nama perusahaan di bawah {ui:' + heading + '}.'),
   w('Find the original', 'Tìm bản gốc', 'Cari skema asal'));
+  const tab = at('.pbfs-cfgsw .cs-sort').first().locator('button.on');
+  const current = await label(tab);
+  await show(tab, w('Use {ui:' + current + '} to find the original.',
+    'Tìm bản gốc trong {ui:' + current + '}.', 'Cari versi asli di {ui:' + current + '}.'));
   const card = code => at('.pbfs-cfgsw .cs-grid .cs-card').filter({ has: at('.cs-card-code:text-is("' + code + '")') });
+  async function checkCard(record, row) {
+    const result = await office.call('pb.formula.studio', 'get_problems', [record.id]);
+    assert.ok(result.ok && result.counts.error === 0);
+    await row.waitFor();
+    assert.equal(await row.locator('.cs-flag.err').count(), 0);
+  }
   const original = card(source.code);
-  await show(original.locator('.cs-card-nm'), w('Find the monthly scheme you want to copy.',
-    'Tìm chế độ lương tháng bạn muốn sao chép.', 'Cari skema bulanan yang ingin disalin.'));
+  await checkCard(source, original);
+  await show(original.locator('.cs-card-nm'), w('Find the monthly payroll configuration you want to copy.',
+    'Tìm cấu hình bảng lương tháng cần sao chép.', 'Cari konfigurasi gaji bulanan yang ingin disalin.'));
   await show(original.locator('.cs-card-code'), w('Check the code. Names can look alike.',
     'Kiểm tra mã vì tên có thể giống nhau.', 'Periksa kodenya. Nama bisa mirip.'));
-  await show(original.locator('.cs-card-chips'), w('Check the currency and pay cycle before copying.',
-    'Kiểm tra tiền tệ và kỳ lương trước khi sao chép.', 'Periksa mata uang dan siklus gaji dahulu.'),
+  const chips = original.locator('.cs-card-chips');
+  const cycle = await label(chips.locator('.cs-chip.cyc'));
+  assert.equal(await label(chips.locator('.cs-chip.cur')), 'VND');
+  assert.equal(await label(chips.locator('.cs-chip').first()), 'VN');
+  await show(chips, w('Check for VN, VND and {ui:' + cycle + '}.',
+    'Kiểm tra VN, VND và {ui:' + cycle + '}.', 'Periksa VN, VND dan {ui:' + cycle + '}.'),
   w('Make a copy', 'Tạo bản sao', 'Buat salinan'));
-  await show(original.locator('.cs-metrics'), w('Note the number of pay items on the original.',
-    'Ghi nhớ số khoản lương ở bản gốc.', 'Catat jumlah komponen gaji pada skema asal.'));
+  const components = await label(original.locator('.cs-m-lbl').first());
+  await show(original.locator('.cs-metric').first(), w('Note the number above {ui:' + components + '}.',
+    'Ghi nhớ số phía trên {ui:' + components + '}.', 'Catat angka di atas {ui:' + components + '}.'));
   const copy = await office.action('pb.formula.studio', 'bureau_clone',
-    () => press(original.locator('.cs-card-actions').getByRole('button', { name: /^(Clone|bản sao)$/i })), ([id]) => id === source.id);
+    () => press(original.locator('.cs-card-actions').getByRole('button', { name: /^(Clone|Sao chép)$/ })), ([id]) => id === source.id);
   assert.ok(copy.ok && copy.config_id !== source.id);
   const [draft] = await office.call(model, 'read', [[copy.config_id], ['name', 'code', 'state', 'company_id', 'currency_id']]);
   const next = card(draft.code);
+  await checkCard(draft, next);
   await show(next.locator('.cs-card-nm'), w('Find the new name in the list.', 'Tìm tên mới trong danh sách.', 'Cari nama baru dalam daftar.'), proof);
   await show(next.locator('.cs-card-code'), w('The copy has its own code.', 'Bản sao có mã riêng.', 'Salinan punya kode sendiri.'));
-  await show(next.locator('.cs-metrics'), w('Compare the number of pay items with the original.',
-    'So sánh số khoản lương với bản gốc.', 'Bandingkan jumlah komponen dengan skema asal.'));
+  await show(next.locator('.cs-metric').first(), w('Compare the number above {ui:' + components + '} with the original.',
+    'So sánh số phía trên {ui:' + components + '} với bản gốc.', 'Bandingkan angka di atas {ui:' + components + '} dengan versi asli.'));
   await show(next.locator('.cs-state.draft'), w('This is a draft. Test it before using it for pay.',
     'Đây là bản nháp. Hãy kiểm tra trước khi tính lương.', 'Ini masih draf. Uji dahulu sebelum dipakai.'));
   await kit.check('The copy is a separate draft, the original is unchanged', async () => {
