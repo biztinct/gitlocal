@@ -83,8 +83,15 @@ def is_insight_request(text):
     return not _CHANGE.search(text) and not any(_has(text, w) for w in _CHANGE_WORDS)
 
 
+_KIND = r'(?:(?:bar|line|pie|doughnut|donut|column|area|stacked) )?'
 _THE_CHART = re.compile(r'(?<![a-z])(?:this|that|the|my|above|last|previous|same|it|nay|tren|ini|itu|tersebut) '
-                        r'(?:chart|graph|bieu do|grafik)(?![a-z])|(?<![a-z])(?:bieu do|grafik) (?:nay|tren|ini|itu|tersebut)(?![a-z])')
+                        + _KIND + r'(?:chart|graph|bieu do|grafik)(?: above)?(?![a-z])'
+                        r'|(?<![a-z])(?:bieu do|grafik) (?:nay|tren|ini|itu|tersebut)(?![a-z])')
+_FILLER = frozenset(
+    'a an and any are can could do for give have i is it me more my of on one or out please provide share show some '
+    'tell that the there this to us want we what with would you your key main top few here now also too need get '
+    'cho toi hay vui long va mot vai co gi nao khong xin '
+    'beri berikan saya tolong dan apa ada yang ini itu mohon beberapa'.split())
 
 
 def is_chart_insight_request(text):
@@ -95,7 +102,12 @@ def is_chart_insight_request(text):
     if not isinstance(text, str):
         return False
     text = ' '.join(fold(text[:2000]).split())
-    return is_insight_request(_THE_CHART.sub(' it ', text))
+    if _THE_CHART.search(text):
+        return is_insight_request(_THE_CHART.sub(' it ', text))
+    # no chart named: only a line that is nothing BUT the request ("give me insights and
+    # recommendations"). "Explain my payslip" names another subject and stays with the chat.
+    rest = _INSIGHT.sub(' ', text)
+    return bool(_INSIGHT.search(text)) and not [w for w in re.findall(r'[a-z]+', rest) if w not in _FILLER]
 
 
 def _number(value):
@@ -155,6 +167,8 @@ class Sheet:
     def number(self, fid, value, spec):
         if spec.get('format', spec.get('type')) == 'integer' and _number(value) != _number(value).to_integral_value():
             spec = dict(spec, format='number', type='number', decimals=1)    # the average of whole numbers
+        if 'value_decimals' in spec and not fid.endswith('avg'):
+            spec = dict(spec, decimals=spec['value_decimals'])    # a chart's own values, as the chart shows them
         text = self._fmt(value, spec)
         self.facts[fid] = {'real': text, 'sent': text}
         return '{{fig:%s}} = %s' % (fid, text)
@@ -291,7 +305,7 @@ _FIGURE_ID = re.compile(r'[A-Za-z0-9_]{1,80}')
 _CELL = re.compile(r'(x_t\d+)(r\d+)(c\d+)[a-z]*')
 _ROW = re.compile(r'(x_t\d+)(r\d+)')
 _COLUMN = re.compile(r'(x_t\d+)(c\d+)')
-_WHOLE = re.compile(r'(x_t\d+)c\d+(?:sum|avg)')
+_WHOLE = re.compile(r'(x_t\d+)(c\d+)(?:sum|avg)')
 
 
 def _owners_match(text, facts):
@@ -306,7 +320,7 @@ def _owners_match(text, facts):
       for the column: it is named, and it is the column named last before the value.
     A total or an average of a whole column belongs to no row: it may not be the first figure
     after a row's name ("A has <the total>" is refused; "A has <a>, against a total of <t>" is
-    fine)."""
+    fine). In a table with several value columns it follows the name of its own column."""
     tokens = [(m.start(), m.group(1)) for m in _TOKEN.finditer(text)]
     rows = [(at, m.group(1), m.group(2)) for at, fid in tokens for m in [_ROW.fullmatch(fid)] if m]
     columns = [(at, m.group(1), m.group(2)) for at, fid in tokens for m in [_COLUMN.fullmatch(fid)] if m]
@@ -335,6 +349,9 @@ def _owners_match(text, facts):
         whole = _WHOLE.fullmatch(fid)
         if not whole:
             continue
+        # several value columns: "<Net> totals <the total of Gross>" is as wrong as a wrong row
+        if whole.group(1) + 'c2' in facts and owner(columns, whole.group(1), at) != whole.group(2):
+            return False
         before = [(r_at, row) for r_at, table, row in rows if table == whole.group(1) and r_at < at]
         if before and not any(c[1] == whole.group(1) and c[2] == before[-1][1] and before[-1][0] < c[0] < at
                               for c in cells):
@@ -424,41 +441,123 @@ def prompt(sheet, language, question='', problems=()):
 
 
 _NOT_A_SUM = re.compile(r'average|avg|mean|median|rate|ratio|percent|%|per |trung binh|ty le|rata|persen|rasio')
+# a count of people at a point in time: adding the months up gives nothing
+_STOCK = re.compile(r'headcount|head count|employees|staff|people|balance|nhan vien|nhan su|so du|karyawan|pegawai|saldo')
+_TIME_WORDS = frozenset(
+    'january february march april may june july august september october november december '
+    'jan feb mar apr jun jul aug sep sept oct nov dec '
+    'januari februari maret mei juni juli agustus oktober desember agu okt des '
+    'thang quy tuan week minggu bulan month quarter year nam tahun'.split())
+_TIME_CODE = re.compile(r'[qtw]\d{1,2}')
+_CHUNK = re.compile(r'[^\W_]+')
+
+
+def _dated(name):
+    """Does this label name a point in time ("Jan 2026", "2026-01", "T1/2026", "Q2")?"""
+    first = _CHUNK.search(fold(name))
+    first = first.group(0) if first else ''
+    return (first in _TIME_WORDS or bool(_TIME_CODE.fullmatch(first))
+            or (first.isdigit() and len(first) == 4) or bool(re.match(r'\d{1,2}[/\-.]\d{2,4}', name.strip())))
+MAX_CHART_ROWS = 400
+
+
+def _decimals(values):
+    """How many decimals show these numbers apart (0 to 4)."""
+    most = 0
+    for value in values:
+        if value is not None:
+            most = max(most, min(4, max(0, -value.normalize().as_tuple().exponent)))
+    return most
 
 
 def chart_document(chart, lang='en_US'):
     """A report-shaped document for one chat chart (a Chart.js configuration), or None.
 
-    One table: the chart's labels down the side, one value column per data set. Shares of a total
-    are offered only when the numbers read as amounts or counts: a chart of averages or rates has
-    no meaningful total."""
+    One table: the chart's labels down the side, one value column per data set. None also for a
+    chart that cannot be read WHOLE (a point that is not a plain number, a label that is not a
+    text, too many points or data sets): half a chart would give wrong shares and totals.
+    Totals and shares are offered only when the numbers read as amounts or counts that add up:
+    not for averages or rates, and not for a head count month after month."""
     data = chart.get('data') if isinstance(chart, dict) else None
     labels = data.get('labels') if isinstance(data, dict) else None
-    sets = [d for d in (data.get('datasets') or []) if isinstance(d, dict)] if isinstance(data, dict) else []
-    if not isinstance(labels, list) or not labels or not sets:
+    sets = data.get('datasets') if isinstance(data, dict) else None
+    if (not isinstance(labels, list) or not labels or not isinstance(sets, list) or not sets
+            or len(labels) > MAX_CHART_ROWS or len(sets) > MAX_SERIES
+            or not all(isinstance(one, dict) for one in sets)):
         return None
+    names = []
+    for label in labels:
+        if isinstance(label, list) and label and all(isinstance(part, str) for part in label):
+            label = ' '.join(label)                          # a label written on two lines
+        if isinstance(label, bool) or not isinstance(label, (str, int)) or str(label).strip() == '':
+            return None
+        names.append(' '.join(str(label).split())[:120])
     options = chart.get('options') if isinstance(chart.get('options'), dict) else {}
     plugins = options.get('plugins') if isinstance(options.get('plugins'), dict) else {}
     title = plugins.get('title') if isinstance(plugins.get('title'), dict) else {}
     title = title.get('text') if isinstance(title.get('text'), str) else ''
-    title = title or (chart.get('title') if isinstance(chart.get('title'), str) else '') or 'Chart'
+    title = (title or (chart.get('title') if isinstance(chart.get('title'), str) else '') or 'Chart')[:200]
     columns, series = [{'key': 'label', 'type': 'text', 'label': ''}], []
-    for n, one in enumerate(sets[:MAX_SERIES]):
-        values = one.get('data') if isinstance(one.get('data'), list) else []
-        values = [_number(v) for v in values[:len(labels)]]
+    for n, one in enumerate(sets):
+        values = one.get('data')
+        if not isinstance(values, list) or len(values) != len(names):
+            return None
+        values = [None if v is None else _number(v) for v in values]
+        if any(v is None and raw is not None for v, raw in zip(values, one.get('data'))):
+            return None                                      # an {x, y} point, a text, not a number
         if not any(v is not None for v in values):
-            continue
-        whole = all(v is None or v == v.to_integral_value() for v in values)
+            return None
         name = one.get('label') if isinstance(one.get('label'), str) else ''
+        # one more decimal than the values need, so an average of whole numbers reads true
         columns.append({'key': 'v%d' % n, 'type': 'number', 'format': 'number',
-                        'decimals': 0 if whole else 2, 'label': name or title})
-        series.append(values + [None] * (len(labels) - len(values)))
-    if not series:
-        return None
-    rows = [[str(label)] + [None if s[i] is None else float(s[i]) for s in series]
-            for i, label in enumerate(labels) if isinstance(label, (str, int, float))]
+                        'decimals': min(4, _decimals(values) + 1), 'value_decimals': _decimals(values),
+                        'label': (name or title)[:200]})
+        series.append(values)
+    rows = [[name] + [None if s[i] is None else float(s[i]) for s in series] for i, name in enumerate(names)]
     words = fold(' '.join([title] + [c['label'] for c in columns]))
+    dated = sum(1 for name in names if _dated(name)) * 2 > len(names)
+    adds_up = not _NOT_A_SUM.search(words) and not (dated and _STOCK.search(words))
     return {'meta': {'title': title, 'subtitle': '', 'lang': lang}, 'figures': {},
             'datasets': {'chart': {'columns': columns, 'rows': rows, 'source': {'group_by': ['label']},
-                                   'totals': {'value': 'none' if _NOT_A_SUM.search(words) else 'sum'}}},
+                                   'totals': {'value': 'sum' if adds_up else 'none'}}},
             'blocks': [{'type': 'chart', 'dataset': 'chart', 'title': title}]}
+
+
+# Words that may go out in a chart's title or the name of a data set. Anything else is replaced.
+CHART_WORDS_OK = frozenset((
+    'a all absence absent age allowance allowances amount and annual attendance average avg basic benefit benefits '
+    'bonus bottom breakdown by category chart comparison compared contract contribution contributions cost costs '
+    'count country current day days deduction deductions department departments distribution each employee '
+    'employees employer female for from full gender grade gross group headcount highest hire hires hours in income '
+    'insurance job joiners last late leave leavers level location lowest male month monthly months net new number '
+    'of on other over overtime paid part pay payroll payslip payslips people per percent percentage period position '
+    'positions present previous quarter quarterly range rate role run runs salaries salary share sick social staff '
+    'status structure summary tax taxes team tenure the this time to top total totals trend turnover type unpaid '
+    'value versus vs wage wages week weekly with worked year yearly years '
+    'bao ban bien binh cap chi cong cua dong gio gioi hiem hop khau luong moi nam ngay nghi nhan nhap phan phep phi '
+    'phong quy so thang theo thu thue thuc tinh tong tru trung tuan va vien viec vi tri '
+    'bersih biaya bruto bulan bulanan cuti dan departemen gaji hari jabatan jam jumlah karyawan kotor lembur menurut '
+    'pajak pegawai per potongan rata tahun tahunan total tunjangan untuk').split())
+def strict_cleaner(clean, known=(), words=()):
+    """A cleaner for text nobody vouches for (the labels, title and data set names of a chat chart).
+
+    Closed by default: a label goes out as it is only when the whole of it is `known` (folded
+    names of departments, jobs and the like, which the caller read from the database), or when
+    every word of it is an ordinary chart word, one of `words`, a month or a year. Every other
+    word is replaced by "…" — which also makes the label different from what it was, and a row
+    label that differs goes out under "Item 3"."""
+    known, words = frozenset(known), frozenset(words)
+
+    def safe(chunk):
+        if chunk.isdigit():
+            return len(chunk) <= 2 or (len(chunk) == 4 and 1900 <= int(chunk) <= 2100)
+        if not chunk.isalpha():
+            return bool(_TIME_CODE.fullmatch(chunk))
+        return chunk in CHART_WORDS_OK or chunk in words or chunk in _TIME_WORDS
+
+    def strict(text):
+        text = clean(text) if clean else text
+        if not text or fold(text) in known:
+            return text
+        return _CHUNK.sub(lambda m: m.group(0) if safe(fold(m.group(0))) else '…', text)
+    return strict

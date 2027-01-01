@@ -91,6 +91,7 @@ export class AiInsightChatFull extends Component {
             this.state.sessionId = result.session_id;
 
             this.state.messages.push({
+                id: result.message_id,
                 role: "assistant",
                 content: result.response || "",
                 chart: result.chart || null,

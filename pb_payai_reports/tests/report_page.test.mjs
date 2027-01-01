@@ -59,6 +59,8 @@ const CHAT = "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat
 const FULL = CHAT + "_full";
 const PATCH = "@web/core/utils/patch";
 const PAGE = "@pb_payai_reports/report_page";
+const CHART = "@pb_payroll_ai_insights/components/chart_renderer/chart_renderer";
+const CHART_PATCH = "@pb_payai_reports/chart_explain_patch";
 const PROVIDERS = "@pb_payroll_ai_insights/components/provider_settings/provider_settings";
 const methods = () => calls.map(({ method }) => method);
 
@@ -240,6 +242,142 @@ async function checkClose(Chat) {
     }
 }
 
+async function checkTypedChart(Chat) {
+    const chat = await mount(Chat, { helper: { screenLabelPair: () => ({}) }, lang: "en" },
+        { services: { orm } });
+    await chat._historyReady;
+    const chart = { type: "bar" };
+    const previousRpc = pb.rpc;
+    pb.rpc = async (_url, params) => {
+        calls.push(params);
+        if (params.method === "rpc_get_history") {
+            return { session_id: 4, messages: [
+                { role: "assistant", id: 27, chart, explained: explained.insights },
+            ] };
+        }
+        return { session_id: 4, message_id: 28, response: "Hello", chart };
+    };
+    const send = (text) => {
+        chat.state.inputText = text;
+        return chat.submitComposer ? chat.submitComposer() : chat.sendMessage();
+    };
+    try {
+        await chat._loadHistory();
+        const saved = chat.state.messages[0];
+        assert.equal(saved.id, 27);
+        assert.deepEqual(saved.explained, explained.insights);
+
+        for (const failure of [false, true]) {
+            calls.length = 0;
+            answer = (method) => {
+                if (failure && method === "rpc_wants_insight") {
+                    throw new Error();
+                }
+                return false;
+            };
+            await send("Another chart");
+            assert.equal(chat.state.messages.at(-1).id, 28);
+            assert.deepEqual(methods().slice(0, 2), ["rpc_wants_insight", "rpc_is_report"]);
+            assert.equal(methods().at(-1), "rpc_send_message");
+            // Reuse the same fake answer id without leaving duplicate turns.
+            if (!failure) {
+                chat.state.messages.pop();
+            }
+        }
+
+        const newest = chat.state.messages.at(-1);
+        chat.state.messages.push({ role: "assistant", id: "c123", chart });
+        calls.length = 0;
+        answer = (method) => method === "rpc_wants_insight" || { ok: true, insights: explained.insights };
+        const start = chat.state.messages.length;
+        let scrolled;
+        const explanation = { scrollIntoView(options) { scrolled = options; } };
+        chat.chatBodyRef.el = {
+            querySelector(selector) {
+                return selector === '[data-par-chart-id="28"]' ? explanation : null;
+            },
+        };
+        await send("What stands out?");
+        assert.deepEqual(methods(), ["rpc_wants_insight", "rpc_explain_chart"]);
+        assert.deepEqual(calls.at(-1).args, [28, "What stands out?"]);
+        assert.deepEqual(chat.state.messages.slice(start).map(({ role, content }) => [role, content]), [
+            ["user", "What stands out?"], ["assistant", "I have explained the chart above."],
+        ]);
+        assert.deepEqual(newest.explained, explained.insights);
+        assert.deepEqual(saved.explained, explained.insights);
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        assert.deepEqual(scrolled, { block: "nearest" });
+
+        for (const refuses of [true, false]) {
+            answer = (method) => {
+                if (method === "rpc_wants_insight") { return true; }
+                if (refuses) { return { ok: false, messages: ["Please ask again.", "Second note."] }; }
+                throw new Error();
+            };
+            await send("Explain this chart");
+            assert.equal(chat.state.messages.at(-1).content, refuses
+                ? "Please ask again.\nSecond note."
+                : "I could not explain this chart this time. Please try again.");
+            assert.deepEqual(newest.explained, explained.insights);
+        }
+
+        calls.length = 0;
+        chat.report.page = page;
+        answer = () => page;
+        await send("Explain this chart");
+        assert.deepEqual(methods(), ["rpc_ask"]);
+    } finally {
+        pb.rpc = previousRpc;
+    }
+}
+
+async function checkChartButton(ChatChart) {
+    unmounts.length = 0;
+    calls.length = 0;
+    const message = { id: 27, chart: { type: "bar" }, explained: [explained.insights[0]] };
+    const view = await mount(ChatChart, { message, analysis: [] });
+    assert.equal(view.chartExplainLabel, "Explain again");
+    assert.deepEqual(view.chartInsightGroups.map(({ kind }) => kind), ["check"]);
+    assert.deepEqual(calls, []);
+    let finish;
+    answer = () => new Promise((resolve) => { finish = resolve; });
+    const explaining = view.explainChatChart();
+    assert.equal(view.chartExplanation.busy, true);
+    assert.equal(view.chartExplainLabel, "Explaining…");
+    await view.explainChatChart();
+    assert.deepEqual(methods(), ["rpc_explain_chart"]);
+    assert.deepEqual(calls[0].args, [27]);
+    finish({ ok: true, insights: explained.insights });
+    await explaining;
+    assert.equal(view.chartExplanation.busy, false);
+    assert.deepEqual(message.explained, explained.insights);
+    assert.deepEqual(view.chartInsightGroups.map(({ title }) => title),
+        ["Main findings", "Unusual values", "Worth checking"]);
+    assert.equal(view.chartInsightGroups[0].items[0].text, "Mina <West> & An joined.");
+
+    answer = () => ({ ok: false, messages: ["<First>", "Second"] });
+    await view.explainChatChart();
+    assert.equal(view.chartExplanation.error, "<First>\nSecond");
+    answer = () => { throw new Error(); };
+    await view.explainChatChart();
+    assert.equal(view.chartExplanation.error, "I could not explain this chart this time. Please try again.");
+    assert.deepEqual(message.explained, explained.insights);
+
+    answer = () => new Promise((resolve) => { finish = resolve; });
+    const late = view.explainChatChart();
+    unmounts.forEach((fn) => fn());
+    finish({ ok: true, insights: [] });
+    await late;
+    assert.deepEqual(message.explained, explained.insights);
+
+    const unsaved = await mount(ChatChart, { message: { id: "c12", chart: message.chart }, analysis: [] });
+    assert.equal(unsaved.canExplainChart, false);
+    assert.equal(unsaved.chartExplainLabel, "Explain this chart");
+    calls.length = 0;
+    await unsaved.explainChatChart();
+    assert.deepEqual(calls, []);
+}
+
 async function checkDesk(Chat, ReportPage, DeskBar) {
     assert.equal(Chat.components.ReportPage, ReportPage);
     assert.equal(Chat.components.DeskBar, DeskBar);
@@ -252,6 +390,7 @@ async function checkDesk(Chat, ReportPage, DeskBar) {
     assert.ok(chat.report.page);
     const ready = chat.state.messages.at(-1);
     assert.equal(ready.reportId, 7);
+    chat.state.messages.unshift({ role: "assistant", id: 27, chart: { type: "bar" } });
     calls.length = 0;
     const desk = pb.services.payai_desk;
     desk.state.case = { id: 5 };
@@ -560,8 +699,8 @@ async function suite(label, run) {
 }
 
 try {
-    const { AiInsightChat, AiInsightChatEmbedded } = await load(CHAT);
-    const { AiInsightChatFull } = await load(FULL, [CHAT]);
+    const { AiInsightChat, AiInsightChatEmbedded } = await load(CHAT, [CHART]);
+    const { AiInsightChatFull } = await load(FULL, [CHAT, CHART]);
     await load("@pb_payai_actions/js/chat_patch", [CHAT, PATCH]);
     // Use a fresh module cache in the second process so both patch orders
     // exercise the real static component lists and super chains.
@@ -570,9 +709,10 @@ try {
         CHAT, PATCH, "@pb_payai_desk/js/desk_switch", "@pb_payai_desk/js/desk_guard",
     ]);
     if (!deskLast) { await loadDesk(); }
-    await load("@pb_payai_reports/chat_patch", [CHAT, FULL, PAGE, PATCH]);
+    await load("@pb_payai_reports/chat_patch", [CHAT, FULL, PAGE, PATCH, CHART_PATCH, CHART]);
     if (deskLast) { await loadDesk(); }
     const { ReportPage } = await load(PAGE);
+    const { ChatChart } = await load(CHART);
     const { DeskBar } = await load("@pb_payai_desk/js/desk_switch");
     await suite(deskLast ? "Desk last" : "Desk first",
         () => checkDesk(AiInsightChatEmbedded, ReportPage, DeskBar));
@@ -583,7 +723,9 @@ try {
             await suite(Chat.name, () => checkChat(Chat, Chat === AiInsightChatEmbedded));
             await suite(Chat.name + " explains a report", () => checkExplanation(Chat));
             await suite(Chat.name + " closes mid-check", () => checkClose(Chat));
+            await suite(Chat.name + " explains the latest saved chart", () => checkTypedChart(Chat));
         }
+        await suite("Chart button restores, groups and explains a saved chart", () => checkChartButton(ChatChart));
         await suite("Page focus, progress, source rows, saved reports and downloads", () => checkPage(ReportPage));
         await suite("Explanation panel groups, focus and dismissal", () => checkInsightsPanel(ReportPage));
         await suite("Administrator switch saves, reloads and follows the company for a new connection", checkProviderSwitch);

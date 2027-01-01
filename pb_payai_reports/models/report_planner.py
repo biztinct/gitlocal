@@ -32,7 +32,7 @@ from odoo import api, models
 from odoo.addons.pb_payroll_ai_insights.models.ai_redaction import generic_scrub
 
 from ..reports.catalogue import MEASURES
-from ..reports.insights import check_items, fact_sheet, fill, prompt as insights_prompt
+from ..reports.insights import check_items, fact_sheet, fill, prompt as insights_prompt, strict_cleaner
 from ..reports.plan import PlanError, validate_plan
 from ..reports.rules_planner import fold, rules_plan
 from ..reports.wording import (
@@ -286,9 +286,39 @@ class PayaiReportPlanner(models.AbstractModel):
         return doc, state
 
     # ------------------------------------------------------------- insights
+    def _chart_words(self):
+        """`(known, words)` for `strict_cleaner`: the folded names of things that are not people
+        (departments, jobs, leave types…), whole and as single words. A name or a word that is
+        also part of an employee's name or of a sign-in name is left out: it goes under a stand-in.
+
+        Read with full rights on purpose, like `_names`; nothing from it is returned or shown."""
+        companies = self.env.user.company_ids
+        names = set()
+        for model in ('hr.department', 'hr.job', 'hr.work.location', 'hr.contract.type', 'hr.leave.type',
+                      'hr.salary.rule.category', 'hr.payroll.structure', 'res.country'):
+            if model not in self.env:
+                continue
+            Model = self.env[model].sudo()
+            domain = [('company_id', 'in', companies.ids + [False])] if 'company_id' in Model._fields else []
+            try:
+                names.update(n for n in Model.search(domain, limit=3000).mapped('name') if isinstance(n, str))
+            except Exception:                               # noqa: BLE001 — a list less is a label more under a stand-in
+                _logger.warning("PayAI reports: could not read the names of %s", model, exc_info=True)
+        people = {part for parts in self._names(logins=True) for part in parts}
+        self.env.cr.execute("SELECT DISTINCT name FROM hr_employee WHERE company_id = ANY(%s)", (companies.ids,))
+        for (name,) in self.env.cr.fetchall():               # short names too: "Mai" is a person here
+            people.update(fold(p) for p in re.findall(r'[^\W\d_]+', unicodedata.normalize('NFC', name or '')))
+        known, words = set(), set()
+        for name in names:
+            parts = [fold(p) for p in re.findall(r'[^\W\d_]+', unicodedata.normalize('NFC', name))]
+            if parts and not people.intersection(parts):
+                known.add(fold(name))
+                words.update(parts)
+        return known, words
+
     @api.private
     @api.model
-    def explain(self, doc, question='', companies=(), checked=True):
+    def explain(self, doc, question='', companies=(), chart=False):
         """`(items, state)` — what the report means, as `{'kind', 'text'}` entries for the person
         who asked. The rules of what leaves and what comes back are in `reports/insights.py`.
 
@@ -297,8 +327,9 @@ class PayaiReportPlanner(models.AbstractModel):
         none of its sentences passed the check). `doc` must already be one the person may see:
         the caller checks that. `companies` are the ids of the companies whose figures are in the
         document: EVERY one of them must have switched this on, not only the one the person is
-        working in. `checked=False` is for a document that is not a stored report (the table
-        built from a chat chart by `chart_document`), which the report kit cannot validate. Real names are put back here, after the answer has been checked,
+        working in. `chart=True` is for the table built from a chat chart by `chart_document`:
+        it is not a stored report, so the report kit cannot validate it, and nobody vouches for
+        its labels, so they pass the closed-by-default `strict_cleaner`. Real names are put back here, after the answer has been checked,
         and are never part of anything sent."""
         config = self._config()
         if config is None:
@@ -326,7 +357,9 @@ class PayaiReportPlanner(models.AbstractModel):
                 # a long number, also one written in groups ("1234 5678 9012"): an account, a staff number
                 return re.sub(r'\d(?:[ .\-]?\d){4,}', '[number]', text)
 
-            if checked:
+            if chart:
+                clean = strict_cleaner(clean, *self._chart_words())
+            else:
                 doc = self.env['biz.report.kit'].validate(doc)   # a damaged row is not sent in any part
             lang = (doc.get('meta') or {}).get('lang') or 'en_US'
             sheet = fact_sheet(doc, lambda value, spec: format_value(value, spec, lang), figure_text,

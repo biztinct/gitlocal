@@ -327,8 +327,10 @@ class PayaiReport(models.Model):
         if doc is None:
             return {'ok': False, 'messages': [_("There are no figures in this chart to explain.")]}
         question = question if isinstance(question, str) else ''
+        # the chart does not say which company its figures are from, and the person may have
+        # changed company since: every company they can work in must have switched this on
         items, how = self.env['pb.payai.report.planner'].explain(
-            doc, question, companies=self.env.companies.ids, checked=False)
+            doc, question, companies=self.env.user.company_ids.ids, chart=True)
         if how != 'written':
             return {'ok': False, 'message_id': message.id, 'messages': [{
                 'off': _("Explaining reports with AI is switched off for a company in this report. "

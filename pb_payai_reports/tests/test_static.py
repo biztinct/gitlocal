@@ -145,7 +145,7 @@ class ReportPageHygiene(unittest.TestCase):
             'change', 'keydown', 'pointerdown', '(max-width: 600px)', '[data-fig], [data-ds]',
             '[aria-expanded=true]', 'sheetTitle', '.brk-chart, .brk-scroll', 'region',
             'explainButton', 'insightsTitle', 'finding', 'unusual', 'check', 'nearest',
-            'payai_report', 'report',
+            'payai_report', 'report', '[data-par-chart-id="${chart.id}"]',
         }
         for path in self.src.glob('*.js'):
             source = path.read_text()
@@ -229,6 +229,36 @@ class ReportPageHygiene(unittest.TestCase):
         self.assertEqual(suggestions[0].get('t-on-click'), 'props.explain')
         self.assertEqual(drawer.find(".//div[@role='alert']").get('t-esc'), 'report.error')
 
+    def test_chart_explanation_extends_the_chat_chart_and_escapes_text(self):
+        manifest = ast.literal_eval((ROOT / '__manifest__.py').read_text())
+        assets = manifest['assets']['web.assets_backend']
+        prefix = 'pb_payai_reports/static/src/'
+        chat = assets.index(prefix + 'chat_patch.js')
+        self.assertEqual(assets[chat + 1:chat + 3],
+                         [prefix + 'chart_explain_patch.' + ext for ext in ('js', 'xml')])
+        template = ET.parse(self.src / 'chart_explain_patch.xml')
+        extension = template.find("t[@t-inherit='pb_payroll_ai_insights.ChatChart']")
+        self.assertEqual(extension.get('t-inherit-mode'), 'extension')
+        xpath = extension.find('xpath')
+        self.assertEqual(xpath.get('position'), 'after')
+        host = ROOT.parent / 'pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml'
+        chart = ET.parse(host).find("t[@t-name='pb_payroll_ai_insights.ChatChart']")
+        anchor = re.fullmatch(r"//button\[hasclass\('([^']+)'\)\]", xpath.get('expr')).group(1)
+        self.assertEqual(len(chart.findall(f"button[@class='{anchor}']")), 1)
+        button = xpath.find('.//button')
+        self.assertEqual(button.get('t-if'), 'canExplainChart')
+        self.assertEqual(button.get('t-att-disabled'), 'chartExplanation.busy')
+        self.assertIn('chartExplanation.busy', button.get('t-att-aria-busy'))
+        self.assertEqual(xpath.find(".//div[@role='status']").get('t-esc'), 'chartExplanation.error')
+        panel = xpath.find(".//section[@class='par-insights']")
+        self.assertEqual(panel.get('t-if'), 'groups.length')
+        self.assertEqual(panel.find('.//li').get('t-esc'), 'item.text')
+        for ext in ('js', 'xml'):
+            self.assertNotRegex((self.src / f'chart_explain_patch.{ext}').read_text(), r't-out|\bmarkup\b|innerHTML')
+        grouping = (self.src / 'report_page.js').read_text().split('export class ReportPage', 1)[0]
+        self.assertEqual(re.findall(r'kind: "([a-z]+)"', grouping), ['finding', 'unusual', 'check'])
+        self.assertIn('.filter((group) => group.items.length)', grouping)
+
     def test_explanation_translations_have_source_markers(self):
         field_path = ROOT / 'models/report_config.py'
         field = next(node.value for node in ast.walk(ast.parse(field_path.read_text()))
@@ -242,7 +272,15 @@ class ReportPageHygiene(unittest.TestCase):
                 'Written by AI from the figures in this report. Every number comes from the report itself.',
                 'Report explained',
             ],
-            'static/src/chat_patch.js': ['Explain this report', 'I have explained your report: %s'],
+            'static/src/chat_patch.js': [
+                'Explain this report', 'I have explained your report: %s',
+                'I have explained the chart above.',
+            ],
+            'static/src/chart_explain_patch.js': [
+                'Explain this chart', 'Explaining…', 'Explain again', 'What this chart shows', 'AI',
+                'Written by AI from the figures in this chart. Every number comes from the chart itself.',
+                'I could not explain this chart this time. Please try again.',
+            ],
             'models/report_store.py': [
                 'Explain this report', 'Report explained', 'I have explained your report: %s',
                 'There are no figures in this report to explain.',

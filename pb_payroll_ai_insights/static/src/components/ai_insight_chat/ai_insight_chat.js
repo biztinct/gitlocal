@@ -431,6 +431,7 @@ export function markerOf(row) {
     if (row && (row.intent === "helper_note"
             || (kind && NOTE_KINDS.includes(kind) && !card.task_id && !card.actions))) {
         return {
+            id: row.id, explained: row.explained,
             role: "assistant", kind: "marker", mkind: kind || "note",
             key: (card && card.key) || "", label: row.content || "",
             content: row.content || "", card: null, chart: null, insights: [],
@@ -941,6 +942,7 @@ export class AiInsightChat extends Component {
             if (!(result.intent === "error" && o.fallbackKey
                     && await this._fallbackAnswer(o.fallbackKey, o.spoken))) {
                 const reply = this._pushMessage({
+                    id: result.message_id,
                     role: "assistant",
                     content: result.response || "",
                     chart: result.chart || null,

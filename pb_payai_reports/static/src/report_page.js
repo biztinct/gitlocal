@@ -6,6 +6,16 @@ const MARKS = "[data-fig], [data-ds]";
 const POLL_MS = 1500;
 const TIMEOUT_MS = 5 * 60 * 1000;
 
+export function groupInsights(items) {
+    return [
+        { kind: "finding", title: _t("Main findings") },
+        { kind: "unusual", title: _t("Unusual values") },
+        { kind: "check", title: _t("Worth checking") },
+    ].map((group) => ({
+        ...group, items: items.filter((item) => item.kind === group.kind),
+    })).filter((group) => group.items.length);
+}
+
 export class ReportPage extends Component {
     static template = "pb_payai_reports.ReportPage";
     static props = {
@@ -46,11 +56,6 @@ export class ReportPage extends Component {
             closeInsights: _t("Close report explanation"), explained: _t("Report explained"),
             insightsSource: _t("Written by AI from the figures in this report. Every number comes from the report itself."),
         };
-        this.insightKinds = [
-            { kind: "finding", title: _t("Main findings") },
-            { kind: "unusual", title: _t("Unusual values") },
-            { kind: "check", title: _t("Worth checking") },
-        ];
         this.formats = { pdf: _t("PDF"), xlsx: _t("Excel"), docx: _t("Word"), pptx: _t("Slides") };
         this.steps = [
             _t("Reading your question"), _t("Working out the figures"),
@@ -149,9 +154,7 @@ export class ReportPage extends Component {
         if (!page?.insights?.length || this.ui.dismissedInsights === page) {
             return [];
         }
-        return this.insightKinds.map((group) => ({
-            ...group, items: page.insights.filter((item) => item.kind === group.kind),
-        })).filter((group) => group.items.length);
+        return groupInsights(page.insights);
     }
 
     closeInsights() {
