@@ -124,10 +124,14 @@ def _document(clause):
 _OTHER_RULE = re.compile(
     r'\b(?:before|notice|carry(?:ing)?[- ](?:over|forward)|carried (?:over|forward)|carryover|'
     r'advance|trước|báo trước|chuyển sang|cộng dồn|sebelum|pemberitahuan|dibawa|dialihkan)\b', re.I)
+_NOT_ALLOWANCE = re.compile(
+    r'\b(?:requests?|applications?|approvals?|process(?:ed|ing)?|takes?|go(?:es)? up|increase[ds]?|'
+    r'additional|extra|added|adds?|tăng|xét duyệt|thêm|permohonan|bertambah|tambahan)\b', re.I)
+_MONTHLY = re.compile(r'\b(?:(?:per|each|every|a)\s+month|monthly|(?:mỗi|hàng)\s+tháng|'
+                      r'(?:per|setiap)\s+bulan|bulanan)\b|/\s*(?:month|tháng|bulan)\b', re.I)
 _FREQUENCY = re.compile(r'\b(?:daily|weekly|fortnightly|biweekly|monthly|annually|yearly|'
                         r'hàng (?:ngày|tuần|tháng|năm)|harian|mingguan|bulanan|tahunan)\b', re.I)
-_GROUP = re.compile(r'\b(?:contractors?|staff|employees?|workers?|managers?|permanent|temporary|'
-                    r'nhân viên|nhà thầu|karyawan|kontraktor)\b', re.I)
+_GROUP = re.compile(r'\b(?:contractors?|staff|managers?|permanent|temporary|nhà thầu|kontraktor)\b', re.I)
 _UNITS = {'years': r'years?|năm|tahun', 'days': r'(?:extra |additional )?days?|ngày|hari',
           'months': r'months?|tháng|bulan'}
 
@@ -149,11 +153,10 @@ def _quantities(clause):
 
 def _service_rows(quote, aliases, kind):
     rows = []
-    # A semicolon can continue one kind's schedule. A new sentence or table
-    # row needs its own kind. Never inherit across a different or unclear rule.
+    # Keep a continued schedule within a single sentence and table row.
     for line in re.split(r'[\n!?]+|\.(?=\s|$)', quote):
         current = set()
-        for clause in line.split(';'):
+        for clause in re.split(r';|(?<=\D),(?=\s*\d+(?:[.,]\d+)?\s+(?:extra|additional)\b)', line, flags=re.I):
             named = {k for k, names in aliases.items() if any(_literal(a, clause) for a in names)}
             if named:
                 current = named
@@ -169,10 +172,14 @@ def _service_rows(quote, aliases, kind):
 
 
 def _annual_days(clause, days, label):
-    if _OTHER_RULE.search(clause):
+    if _OTHER_RULE.search(clause) or _MONTHLY.search(clause) or _NOT_ALLOWANCE.search(clause):
         return False
-    if _literal(label, clause) and _numbers(clause) == [days]:
-        return True
+    if _numbers(clause) == [days]:
+        tail = clause[_QUANTITY.search(clause).end():].strip()
+        if re.match(r'[- ]*(?:months?|years?|tháng|năm|bulan|tahun)\b', tail, re.I):
+            return False
+        if not tail.strip(' |') or _literal(label, clause) or re.match(r'working days?\b', tail, re.I):
+            return True
     amounts = _quantities(clause)
     if amounts.get('days') != days:
         return False
@@ -242,13 +249,19 @@ class Fill:
         masker.add_phrases(getattr(self, 'kinds', {}))
         if any(masker.clean(label) != label for label in [*getattr(self, 'keys', {}), getattr(self, 'label', '')]):
             return None
-        body = dict(language=language, question=self.question.name, format=self.public)
+        public = self.public
+        if hasattr(self, 'kinds'):
+            options = [name for name in self.kinds if masker.clean(name) == name]
+            if not options:
+                return None
+            public = dict(public, kind=dict(options=options))
+        body = dict(language=language, question=self.question.name, format=public)
         clean = masker.clean(body)
-        if clean.get('format') != self.public:
+        if clean.get('format') != public:
             return None
         return dict(clean, sources=sources)
 
-    def decode(self, raw, quote):
+    def decode(self, raw, quote, *, offered=None):
         if self.public is None or not isinstance(raw, dict) or raw.keys() != self.public.keys():
             return {}
         try:
@@ -256,6 +269,8 @@ class Fill:
                 return self.question._clean_answer({'words': quote})
             if re.search(r'odoo|[<>]|\[(?:amount|record|phone|email|link|file|number|word|(?:person|name)-\d+)\]',
                          json.dumps(raw, ensure_ascii=False), re.I):
+                return {}
+            if offered is not None and hasattr(self, 'kinds') and raw['kind'] not in offered['kind']['options']:
                 return {}
             value = self._values(raw, quote)
             if not value:
@@ -312,7 +327,9 @@ class Fill:
             return dict(kinds=[{'id': kind, self.field: cell}])
         if 'choice' in raw:
             choice = raw['choice']
-            if (len(set(_FREQUENCY.findall(quote.casefold()))) > 1 or len(set(_GROUP.findall(quote.casefold()))) > 1
+            groups = re.sub(r'\b(?:employees?|workers?|nhân viên|karyawan)\b', 'staff', quote.casefold())
+            groups = re.sub(r'\b(permanent|temporary)\s+staff\b', r'\1', groups)
+            if (len(set(_FREQUENCY.findall(quote.casefold()))) > 1 or len(set(_GROUP.findall(groups))) > 1
                     or any(_literal(option, quote) for option in self.options if option != choice)):
                 return {}
             if any(_affirmed(choice, c) for c in clauses):

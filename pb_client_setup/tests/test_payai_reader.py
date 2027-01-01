@@ -609,6 +609,54 @@ class TestReadingGate(unittest.TestCase):
             self.assertNotIn(value, self.mask.clean('Account ' + value))
         self.assertIn('[amount]', self.mask.clean('Pay 2 dollars'))
 
+    def test_multiline_policy_text(self):
+        lines = ['Loại | Số ngày', 'Nghỉ cưới | 4', 'Kết hôn | 2', 'Nghỉ ốm | 18']
+        for separator in ['\n', '\r\n']:
+            text = separator.join(lines)
+            self.assertEqual(self.mask.clean(text), text)
+        rules = 'Hệ số\nTăng ca 175%\nNgày thường 125%\nTrả 80% lương'
+        self.assertEqual(self.mask.clean(rules), rules)
+        self.assertNotIn('Trả', self.mask.clean('kiểm tra Trả'))
+        for filename in ('policy.pdf', 'policy.xlsx'):
+            doc, skipped = reader.screen_document(self.mask, '\n'.join(lines), filename=filename)
+            self.assertFalse(skipped)
+            self.assertEqual(doc['safe'], '\n'.join(lines))
+
+    def test_leave_categories_keep_their_own_rows(self):
+        for label in ('Birthday leave', 'Birth of a child', 'Nghỉ sinh con', 'Sinh nhật', 'Kelahiran anak'):
+            text = 'Leave | Days\nMedical leave | 18\n%s | 2\nSick leave | 9\nMarriage leave | 5' % label
+            with self.subTest(label=label):
+                doc, skipped = reader.screen_document(self.mask, text, filename='benefits.xlsx')
+                self.assertFalse(skipped)
+                self.assertEqual(doc['safe'], text)
+        for text in ('Nghỉ sinh 5 tháng', 'Cuti kelahiran anak 4 hari', 'Birthday leave is 2 days.',
+                     'Sau sinh 8 tuần', 'After birth 5 days'):
+            self.assertEqual(self.mask.clean(text), text)
+
+    def test_private_dates_and_ages_keep_their_masks(self):
+        for text in ['Born 8 October', 'sinh 23/11/1988', 'umur 29 tahun', 'Birthday: 21 days',
+                     'Age: 43 years', 'Cuti | Tanggal lahir 16/05/2001', 'Leave for a child born 9 May',
+                     'Nghỉ | Ngày sinh 11/05/1992', 'Leave | Birthday: 25 days']:
+            with self.subTest(text=text):
+                safe, mapping = self.mask.prepare(text)
+                self.assertNotRegex(reader._MASK.sub('', safe), r'\d')
+                self.assertIn('[number]', safe)
+                self.assertEqual(reader._quote_source(dict(safe=safe, mapping=mapping, text=text), safe), text)
+
+    def test_table_labels_and_sentence_openings(self):
+        for text in ['Job level | First name | First approver', 'New staff | Bank holiday | Max days',
+                     'Jenis cuti | Hari\nCuti sakit | 8', 'Nhân viên có thể nghỉ.', 'Ai duyệt đơn?',
+                     'Thu nhập mỗi tháng', 'Trường hợp đặc biệt', 'Bảo hiểm y tế', 'Công đoàn phí',
+                     'An toàn lao động', 'Tết được nghỉ', 'May I request a day off?', 'Will I get paid?',
+                     'Cashier | Chef | Teacher', 'Kalau', 'chị và bà', 'ông', 'crew', 'MC', 'resign',
+                     'mothers and fathers', 'petrol', 'Ramadan']:
+            with self.subTest(text=text):
+                self.assertEqual(self.mask.clean(text), text)
+        self.assertNotIn('Hari', self.mask.clean('Name | Hours\nHari | 9'))
+        self.assertNotIn('Hari', self.mask.clean('Hari | Kumar'))
+        self.assertNotIn('Ai', self.mask.clean('Ai | 9'))
+        self.assertNotIn('Hari', reader.Masker(['Hari']).clean('Jenis cuti | Hari'))
+
     def test_birth_columns(self):
         dates = self.mask.clean('Date of birth\n2000-01-01\nApril 5, 1998\n2002')
         self.assertEqual(dates.count('[number]'), 3)
@@ -771,6 +819,72 @@ class TestFillProof(unittest.TestCase):
                             ('Cuti tahunan 12 hari setelah 12 bulan bekerja.', 12)]:
             self.assertTrue(shape.decode({'kind': 'Leave', 'Days each year': days}, quote))
             self.assertFalse(shape.decode({'kind': 'Leave', 'Days each year': 3}, quote))
+
+    def test_allowance_evidence(self):
+        shape = self.shape('leave_allowance', field='days_per_year', label='Days each year',
+                           kinds={'Annual leave': 11}, aliases={11: {'Annual leave', 'Nghỉ phép năm', 'Cuti tahunan'}},
+                           public={'kind': {}, 'Days each year': {}})
+        def check(quote, days):
+            return shape.decode({'kind': 'Annual leave', 'Days each year': days}, quote)
+
+        for quote in ['Category | Days\nAnnual leave | 17', 'Annual leave: 17',
+                      'Annual leave is 17 working days per year.', 'Loại | Ngày\nNghỉ phép năm | 17',
+                      'Jenis | Hari\nCuti tahunan | 17', 'Annual leave gives 17 days a year after 4 months.']:
+            with self.subTest(quote=quote):
+                self.assertEqual(check(quote, 17), {'kinds': [{'id': 11, 'days_per_year': 17}]})
+                self.assertFalse(check(quote, 4))
+        for quote in ['Annual leave must be confirmed 9 days before departure.',
+                      'Annual leave: 9 days carried over.', 'Annual leave accrues at 9 days per month.',
+                      'Cuti tahunan 9 hari per bulan.', 'Nghỉ phép năm 9 ngày mỗi tháng.',
+                      'Annual leave starts after 9 months.', 'Annual leave starts after 9 years.',
+                      'Annual leave requests take 9 days to process.', 'Annual leave goes up by 9 days after 4 months.',
+                      'Annual leave increases by 9 days after 6 years.']:
+            with self.subTest(quote=quote):
+                self.assertFalse(check(quote, 9))
+
+    def test_leave_options_match_the_request(self):
+        kinds = {'Annual leave': 4, 'Arborlake break': 6}
+        public = {'kind': {'options': list(kinds)}, 'Days': {'type': 'number'}}
+        shape = self.shape('leave_allowance', field='days_per_year', label='Days', kinds=kinds,
+                           aliases={key: {label} for label, key in kinds.items()}, public=public)
+        shape.question.name = 'How many days are allowed?'
+        mask = reader.Masker([])
+        text = 'Leave | Days\nAnnual leave | 16'
+        safe, mapping = mask.prepare(text)
+        body = shape.request('English', {'document_1': safe}, mask)
+        sent = json.loads(mask.request(fill.INSTRUCTIONS, body)[1]['content'])
+        self.assertEqual(sent['format']['kind']['options'], ['Annual leave'])
+        self.assertNotIn('Arborlake', str(sent))
+        self.assertEqual(shape.public['kind']['options'], list(kinds))
+        self.assertFalse(shape.decode(dict(kind='Arborlake break', Days=16), 'Arborlake break | 16',
+                                      offered=sent['format']))
+        item = dict(kind='draft', source='document_1', quote=safe, statement='Check the allowance.',
+                    topic='leave', payload=dict(kind='Annual leave', Days=16))
+        row, = reader.validated(json.dumps(dict(requirements=[item])),
+                                {'document_1': dict(safe=safe, mapping=mapping, text=text)})
+        self.assertTrue(shape.decode(row['payload'], row['quote'], offered=sent['format']))
+        self.assertIsNone(shape.request('English', {}, reader.Masker(['Annual leave'])))
+
+    def test_pay_frequency_for_one_group(self):
+        shape = self.shape(options={'Monthly': 'month', 'Weekly': 'week'}, public={'choice': {}})
+        for text in ('Permanent employees receive their pay monthly.', 'All staff and workers receive pay monthly.'):
+            self.assertEqual(shape.decode(dict(choice='Monthly'), text), dict(choice='month'))
+        for text in ('Permanent workers are paid monthly, temporary workers weekly.',
+                     'Managers are paid monthly. Contractors have another rule.'):
+            self.assertFalse(shape.decode(dict(choice='Monthly'), text))
+
+    def test_service_schedule_punctuation(self):
+        shape = self.shape('leave_service_steps', field='steps', label='Service', kinds={'Leave': 17},
+                           aliases={17: {'Annual leave'}, 18: {'Unpaid leave'}},
+                           keys=dict(Years='years', Days='days'), public=dict(kind={}, Service=[]))
+        raw = dict(kind='Leave', Service=[dict(Years=4, Days=2), dict(Years=8, Days=3)])
+        text = 'Annual leave adds 2 extra days after 4 years, 3 extra days after 8 years.'
+        self.assertTrue(shape.decode(raw, text))
+        for bad in [text.replace('8 years', '8 months'), text.replace(', ', ', Unpaid leave '),
+                    text.replace('3 extra', '4 extra'), text.replace(', ', '. ')]:
+            self.assertFalse(shape.decode(raw, bad))
+        half = dict(kind='Leave', Service=[dict(Years=4, Days=1.5)])
+        self.assertTrue(shape.decode(half, 'Annual leave adds 1,5 extra days after 4 years.'))
 
     def test_stopped_or_split_choice(self):
         shape = self.shape(options={'Weekly': 'week'}, public={'choice': {}})

@@ -419,6 +419,7 @@ hằng
 học
 hồ
 hồng
+hứa
 hữu
 ibrahim
 ice
@@ -488,6 +489,7 @@ khoa
 khoi
 khánh
 khôi
+khúc
 khải
 kian
 kien
@@ -569,9 +571,11 @@ lý
 lĩnh
 lưu
 lương
+lại
 lễ
 lộc
 lợi
+lục
 lực
 made
 mae
@@ -635,6 +639,7 @@ mun
 murni
 musa
 my
+mạc
 mạnh
 mẫn
 mến
@@ -994,6 +999,7 @@ tim
 tin
 ting
 tiên
+tiêu
 tiến
 to
 toan
@@ -1047,6 +1053,7 @@ tô
 tôn
 tùng
 tú
+tăng
 tươi
 tường
 tạ
@@ -1167,6 +1174,7 @@ zulkifli
 đại
 đạo
 đạt
+đậu
 đặng
 định
 đỗ

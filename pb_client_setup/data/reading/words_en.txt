@@ -592,6 +592,7 @@ cart
 case
 cases
 cash
+cashier
 casual
 catalog
 catalogue
@@ -662,6 +663,7 @@ checklists
 checkout
 checks
 cheese
+chef
 chemist
 cheque
 chevron
@@ -959,6 +961,7 @@ credentials
 credit
 credited
 credits
+crew
 criteria
 criterion
 critical
@@ -1551,6 +1554,7 @@ farmers
 farming
 fast
 faster
+fathers
 favor
 favorite
 feature
@@ -2396,6 +2400,7 @@ maximal
 maximum
 may
 maybe
+mc
 me
 meal
 meals
@@ -2502,6 +2507,7 @@ more
 morning
 most
 mostly
+mothers
 motivation
 mountain
 mounted
@@ -2846,6 +2852,7 @@ personal
 personalised
 personnel
 perspective
+petrol
 phase
 phone
 phones
@@ -3136,6 +3143,7 @@ raise
 raised
 raises
 raising
+ramadan
 ran
 random
 range
@@ -3376,6 +3384,7 @@ reservist
 reset
 residency
 resident
+resign
 resignation
 resize
 resizing
@@ -4022,6 +4031,7 @@ taxed
 taxes
 taxi
 tea
+teacher
 team
 teams
 technical

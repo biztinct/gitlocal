@@ -158,3 +158,9 @@ Only known words and rule numbers are sent. See the tests in `pb_client_setup/te
 All 50 plain tests passed in 1.839 seconds. No names remained in the 200 invented staff rows. Each of the six sample handbooks kept at least 97.5% of its words and all its rule numbers. The tests used Word files and simulated PDF text.
 
 The three dictionaries matched a fresh build. The changed Python files compiled, the country files parsed and the diff check passed. No real provider was called. Database, HTTP and browser tests were not run. The version remains 19.0.20.0.12. No commit, push or deployment was made.
+
+## Send-back 5
+
+PayAI keeps more of the wording and numbers in leave tables. Fill can still offer the leave types it can read safely. It checks that a draft uses an option it offered and that the quoted rule supports the answer.
+
+All 58 plain tests passed in 3.316 seconds. The diff check passed. These tests used sample data and stand-ins for the leave questions. No real provider was called. Database, HTTP and browser tests were not run. The version is unchanged. No commit, push or deployment was made.

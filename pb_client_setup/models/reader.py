@@ -230,13 +230,17 @@ _SPACE = r'(?:[ \u00a0]*\.)?[ \u00a0]*'
 _MONEY = re.compile(rf'(?<!\w){_CURRENCY}{_SPACE}{_FIGURE}|(?<!\d){_FIGURE}{_SPACE}{_CURRENCY}(?![^\W\d_])', re.I)
 _PAY = re.compile(r'\b(?:salary|wages?|earns?|earnings?|allowance|pay|gaji|upah|lương|thu nhập|penghasilan|bonus|amount|tunjangan|phụ cấp)\b', re.I)
 _BIRTH = re.compile(r'\b(?:birth(?:day)?|born|dob|sinh|lahir|kelahiran)\b', re.I)
+_LEAVE_EVENT = re.compile(r'\b(?:leave|days? off|birth of|nghỉ|sinh (?:con|nhật|thường|mổ|đôi)|'
+                          r'cuti|izin|libur|melahirkan|anak)\b', re.I)
+_PERSONAL_DATE = re.compile(r'\b(?:born|dob|date of birth|birth date|ngày sinh|năm sinh|'
+                            r'(?:tanggal|tahun|tgl\.?) lahir|age|umur|usia|tuổi)\b|\bbirthday\s*:', re.I)
 _BIRTH_LABEL = re.compile(r'(?:date of birth|birth(?: date|day)?|born|dob|ngày sinh|năm sinh|'
                           r'(?:tanggal|tahun|tgl\.?) lahir|kelahiran)', re.I)
 _ACCOUNT = re.compile(r'\b(?:account|acct|bank|dbs|rekening|tài khoản|phone|mobile|tel|nik|cccd|passport|id)\b', re.I)
 _YEAR = r'(?:19\d\d|20\d\d|2100)'
 _TIME = (r'(?:(?:[01]?\d|2[0-3])(?:[:.][0-5]\d(?::[0-5]\d)?|h(?:[0-5]\d)?)|'
          r'(?:0?[1-9]|1[012])(?:[:.][0-5]\d)?(?:am|pm))')
-_UNIT = r'(?:days?|hours?|hrs?|minutes?|mins?|weeks?|months?|years?|ngày|giờ|phút|tháng|năm|hari|jam|menit|bulan|tahun)'
+_UNIT = r'(?:days?|hours?|hrs?|minutes?|mins?|weeks?|months?|years?|ngày|giờ|phút|tuần|tháng|năm|hari|jam|menit|minggu|bulan|tahun)'
 _MONTH = (r'(?:january|february|march|april|may|june|july|august|september|october|november|december|'
           r'januari|februari|maret|mei|juni|juli|agustus|oktober|desember)')
 _DAY = r'(?:0?[1-9]|[12]\d|3[01])'
@@ -270,8 +274,14 @@ def _rule(raw, before, after):
             return bool(re.fullmatch(_YEAR, y)) and not _BIRTH.search(before[-28:] + ' ' + after[:15])
         except ValueError:
             return False
-    if _BIRTH.search(re.split(r'[;\n]', before[-24:])[-1]):
+    context = re.split(r'[;\n!?]|\.\s+(?=[A-Z])', before)[-1]
+    if _PERSONAL_DATE.search(context) or re.match(r'\s*(?:years? old|tuổi)\b', after, re.I):
         return False
+    if _BIRTH.search(context):
+        duration = re.match(rf'\s*{_UNIT}\b', after, re.I) and re.search(
+            r'\b(?:after birth|sau sinh|setelah kelahiran)\b', context, re.I)
+        if not (_LEAVE_EVENT.search(context) or duration) or not re.fullmatch(r'\d{1,3}(?:[.,][05])?', raw):
+            return False
     if re.fullmatch(r'[1-9]\d?(?:st|nd|rd|th)', raw, re.I):
         return int(raw[:-2]) <= 31
     if _RULE.fullmatch(raw):
@@ -312,7 +322,7 @@ _NAME_RIGHT = re.compile(r'[ \u00a0-]+(\[(?:person|name)-\d+\]|[^\W\d_]+)')
 
 
 def _columns(text, sheet):
-    short, grades, private = set(), set(), []
+    short, labels, private = set(), set(), []
     offset, birth = 0, set()
     for line in text.splitlines(keepends=True):
         row = line.rstrip('\r\n')
@@ -329,17 +339,21 @@ def _columns(text, sheet):
                 if cell:
                     if index in birth:
                         private.append((a, a + len(cell), 'number'))
-                    elif (_BIRTH.search(cell) and not re.search(r'\d', cell) and len(cell.split()) <= 5
+                    elif (_BIRTH.search(cell) and not _LEAVE_EVENT.search(cell)
+                          and not re.search(r'\d', cell) and len(cell.split()) <= 5
                           and (_BIRTH_LABEL.fullmatch(cell) or cell.casefold() not in _policy_phrases())):
                         birth.add(index)
                     if len(cell.split()) <= 3 and not (header and cell.casefold() == 'job'):
                         short.update(a + w.start() for w in _WORD.finditer(cell))
+                    if (offset == 0 and cell.casefold() == 'hari' and not re.search(r'\d', row)
+                            and re.search(r'\b(?:jenis|cuti|jumlah|masa|kerja|jam|izin|libur|keterangan|leave|type)\b', row, re.I)):
+                        labels.add(a)
                     if re.fullmatch(r'[A-Za-z]\d{1,2}', cell):
-                        grades.add(a)
+                        labels.add(a)
                 if sep:
                     start = sep.end()
         offset += len(line)
-    return short, grades, private
+    return short, labels, private
 
 
 def _near_name(before, after, rules):
@@ -366,7 +380,7 @@ def gate(text, rules, *, sheet=False):
     """Pure classification in original coordinates, shared by every reader."""
     visible = _INVISIBLE.sub('', text)
     positions = [i for i, c in enumerate(text) if not _INVISIBLE.fullmatch(c)] if visible != text else None
-    short, grades, private = _columns(visible, sheet)
+    short, labels, private = _columns(visible, sheet)
     if private:
         chars = list(visible)
         for a, b, _ in private:
@@ -408,15 +422,20 @@ def gate(text, rules, *, sheet=False):
                     continue
             elif re.fullmatch('[A-Z]', raw) and re.match(r'\s*[|\t]', after):
                 continue
+            elif a in labels:
+                continue
+            elif (word == 'ai' and re.search(r'(?:^|[.!?\n])[^\S\n]*\Z', before)
+                  and re.match(r' +[^\W\d_]', after) and not _near_name(before, after, rules)):
+                continue
             elif word in _DUAL and a not in short and not _near_name(before, after, rules):
                 continue
             elif any(c.isupper() for c in raw) and (word in rules.given or word not in rules.safe or
-                    word in rules.vi and re.search(r'[\w,]\s*$', before)):
+                    word in rules.vi and re.search(r'[\w,][^\S\n]*\Z', before)):
                 kind = 'name'
             elif word in rules.safe:
                 continue
         elif kind in ('code', 'figure', 'time'):
-            if kind == 'code' and (a in grades or re.search(r'\bgrade\s+$', before, re.I)
+            if kind == 'code' and (a in labels or re.search(r'\bgrade\s+$', before, re.I)
                                    and re.fullmatch(r'[a-zA-Z]\d{1,2}', raw)):
                 continue
             left = re.split(r'[|\n;]', before)[-1]
