@@ -276,4 +276,39 @@ test('both exports validate the same recordings before writing any files', (t) =
   const mediaLeave = spawnSync('sh', ['export-media.sh', '--b5-only', path.join(tmp, 'leave')], { cwd: tools, encoding: 'utf8' });
   assert.equal(mediaLeave.status, 0, mediaLeave.stderr);
   assert.match(mediaLeave.stdout, /132 voice and caption files for 11 guides/);
+
+  assert.equal(run('--prepare-b6').status, 0);
+  const preparedSetup = read();
+  const setup = preparedSetup.slice(finished.length);
+  assert.equal(setup.length, 10);
+  assert.deepEqual(preparedSetup.slice(0, finished.length), finished);
+  assert.ok(setup.every(row => row.order > 81 && !row.langs.vi.seconds));
+  const demos = setup.map(row => fixture(row.key, true));
+  saveRuns(demos.slice(1));
+  assert.notEqual(run('--b6-only').status, 0);
+  saveRuns(demos);
+  const pathB6 = path.join(out, setup[0].key, 'vi', 'run.json');
+  const validSetup = JSON.parse(fs.readFileSync(pathB6));
+  for (const bad of [{ seconds: 59 }, { seconds: 121 }, { passed: false }, { unchecked: ['target'] },
+    { chapters: [] }, { brandHits: ['bad'] }, { voices: {} }, { captions: ['vi'] }]) {
+    fs.writeFileSync(pathB6, JSON.stringify({ ...validSetup, ...bad }));
+    assert.notEqual(run('--b6-only').status, 0);
+    assert.deepEqual(read(), preparedSetup);
+  }
+  fs.writeFileSync(pathB6, JSON.stringify(validSetup));
+  assert.equal(run('--b6-only').status, 0);
+  const completed = read();
+  assert.deepEqual(completed.slice(0, finished.length), finished);
+  for (const row of completed.slice(finished.length)) {
+    assert.deepEqual(row.langs.id.voices, []);
+    for (const code of ['en', 'vi']) {
+      assert.deepEqual(row.langs[code].voices, codes);
+      assert.deepEqual(row.langs[code].captions, codes);
+    }
+  }
+  assert.equal(run('--prepare-b6').status, 0);
+  assert.deepEqual(read(), completed);
+  const mediaSetup = spawnSync('sh', ['export-media.sh', '--b6-only', path.join(tmp, 'setup')], { cwd: tools, encoding: 'utf8' });
+  assert.equal(mediaSetup.status, 0, mediaSetup.stderr);
+  assert.match(mediaSetup.stdout, /120 voice and caption files for 10 guides/);
 });

@@ -10,6 +10,8 @@ function officeStorage(origin, workforceLens, meta = {}) {
     'hub_pay', 'payruns', 'newhire',
     'hub_workforce', 'wftoday', 'wftimeoff', 'wfclose',
   ];
+  if (meta.set === 12) screens.push('access', 'matrix', 'builder', 'docstudio', 'docdesigner',
+    'formula', 'statutory', 'schemes', 'workforcesetup', 'settings', 'hub_settings');
   if (meta.set === 11) screens.push('wftime', 'leavesetup', 'approvals');
   if (meta.set === 10) screens.push('hub_hiring', 'hiring', 'hiringrole', 'hiring_request',
     'hiringroles', 'hiringapplicants', 'hiringoffers', 'hiringinterviews');
@@ -41,7 +43,7 @@ function rememberOfficeSession({ origin, uid, release }) {
 // Context scripts run before the document has a body. Start checking at the
 // first task screen, then resume immediately on each same-tab navigation.
 // The permanent launcher, inline help icons and data-coach anchors are normal UI.
-function watchScreen({ origin, source, clockFix, managerMove }) {
+function watchScreen({ origin, source, clockFix, managerMove, roleRequest }) {
   if (location.origin !== origin || window !== window.top) return;
   const pattern = new RegExp(source, 'i');
   const overlays = [
@@ -63,6 +65,13 @@ function watchScreen({ origin, source, clockFix, managerMove }) {
     }
     if (!seen) {
       for (const el of document.querySelectorAll(overlays)) {
+        // A role awaiting approval has its own sticky receipt. Only this
+        // exact action and message are filmed. The case verifies its ID.
+        if (roleRequest && el.classList.contains('o_notification') &&
+            el.querySelector('.o_notification_bar.bg-info') &&
+            /^(Sent for approval|Đã gửi phê duyệt)(?: — |\.)/.test(el.querySelector('.o_notification_content')?.textContent.trim()) &&
+            el.querySelectorAll('.o_notification_buttons button').length === 1 &&
+            /^(See the request|Xem yêu cầu)$/.test(el.querySelector('.o_notification_buttons button').textContent.trim())) continue;
         // The chart offers Undo for ten seconds after this exact live move.
         // Leave it visible. Never accept another notice or a release prompt.
         if (managerMove && el.classList.contains('o_notification') &&
@@ -140,7 +149,7 @@ class Office {
     this.requestVersion = 0;
     page.on('request', request => {
       if (['document', 'xhr', 'fetch', 'script', 'stylesheet', 'font', 'image'].includes(request.resourceType())) {
-        if ([10, 11].includes(meta.set) && hiringBackground.has(new URL(request.url()).pathname)) return;
+        if ([10, 11, 12].includes(meta.set) && hiringBackground.has(new URL(request.url()).pathname)) return;
         this.requestVersion++;
         this.pending.add(request);
       }
@@ -154,7 +163,7 @@ class Office {
     const response = await this.page.request.post(new URL(path, cfg.base).href, {
       data: { jsonrpc: '2.0', method: 'call', params, id: 1 }, maxRedirects: 0,
     }).catch(error => {
-      if (![10, 11].includes(this.meta.set)) throw error;
+      if (![10, 11, 12].includes(this.meta.set)) throw error;
       // Transport errors may carry private session headers in the call log.
       const reason = error.message.match(/ECONNREFUSED|ECONNRESET|ETIMEDOUT/)?.[0] || 'connection error';
       throw new Error(`Practice app request failed at ${path} (${reason})`);
@@ -172,8 +181,13 @@ class Office {
   async session() {
     const info = await this.rpc('/web/session/get_session_info', {});
     const companies = Object.values(info.user_companies?.allowed_companies || {});
+    // Only the company guide can rename the verified practice company.
+    // Its ID must still match the original session after the observed save.
+    const renamed = this.meta.key === 'office.update-company-details-and-logo' &&
+      this.renamedCompanyId && this.renamedCompanyId === companies[0]?.id &&
+      companies[0].name === 'DEMO Sunrise Trading East';
     if (info.db !== 'hv_demo' || info.username !== this.meta.login || !info.uid ||
-        companies.length !== 1 || companies[0].name !== 'DEMO Sunrise Trading') {
+        companies.length !== 1 || (!renamed && companies[0].name !== 'DEMO Sunrise Trading')) {
       throw new Error('Expected the practice officer in the practice company only');
     }
     this.context = { ...info.user_context, allowed_company_ids: [companies[0].id] };
@@ -297,7 +311,7 @@ class Office {
       }
       await this.page.waitForTimeout(65);
     }
-    const detail = [10, 11].includes(this.meta.set) && this.pending.size
+    const detail = [10, 11, 12].includes(this.meta.set) && this.pending.size
       ? ' ' + [...this.pending].map(requestLabel).join(', ') : '';
     throw new Error(`Screen did not settle at ${target} (${this.pending.size} requests pending)${detail}`);
   }
@@ -447,7 +461,7 @@ function pointer(origin) {
 async function installOfficeHelpers(context, origin, key) {
   await context.addInitScript(pointer, origin);
   await context.addInitScript(watchScreen, { origin, source: cfg.brandWord.source, clockFix: key === 'office.fix-a-clock-time',
-    managerMove: key === 'office.change-a-manager' });
+    managerMove: key === 'office.change-a-manager', roleRequest: key === 'office.give-someone-access' });
 }
 
 function words(en, vi, id) { return { en, vi, id }; }

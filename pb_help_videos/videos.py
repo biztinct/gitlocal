@@ -201,7 +201,7 @@ def _office_visibility(env):
     # Some internal employee accounts are limited to the employee pages too.
     if not env.user._is_internal() or env.user._pb_portal_only():
         return {}
-    return env['pb.sidebar.item'].visibility_for(env.user)
+    return dict(env['pb.sidebar.item'].visibility_for(env.user))
 
 
 def _timeoff_menu_available(env):
@@ -252,6 +252,71 @@ def _can_change_approved_leave(env):
         domain = scope + [('id', '<', ids[-1])]
 
 
+def _locked_actions(env):
+    # Search honours restrictions on the target action, including those
+    # inherited from a section. A locked Settings cog alone does not lock Access.
+    locked = set()
+
+    def collect(items, parent_locked):
+        for item in items:
+            restricted = parent_locked or item.get('restricted')
+            if restricted:
+                locked.update((item.get('action_tag'), item.get('action_xmlid')))
+                locked.update(item.get('match_action_tags') or ())
+                locked.update(item.get('match_action_xmlids') or ())
+            collect(item.get('children', ()), restricted)
+
+    for section in env['pb.sidebar.item'].get_sidebar_data():
+        collect(section['items'], section.get('restricted'))
+    return locked
+
+
+def _setup_allowed(env, row, visibility):
+    access = row['access']
+    rule = access['rule']
+    user = env.user
+    if ('pb.hiring' in env and user.has_group('pb_hiring.group_hiring_only')
+            and not user.has_group('base.group_system')):
+        return False
+    if not any(user.has_group(group) for group in access['groups']):
+        return False
+    if 'locked_actions' not in visibility:
+        visibility['locked_actions'] = _locked_actions(env)
+    if visibility['locked_actions'].intersection((access['menu'], row['screen']['tag'])):
+        return False
+    if rule in ('access_manage', 'access_cover'):
+        board = env['pb.access']
+        board._require()
+        return rule == 'access_cover' or board.can_manage()
+    if rule == 'route_setup':
+        return env['pb.approval.matrix']._can_config()
+    if rule == 'company_setup':
+        return env['pb.company.profile']._may_edit()
+    if rule == 'shift_setup':
+        # This studio opens through Workforce or its Settings card.
+        def available(xmlid):
+            item = env.ref(xmlid, raise_if_not_found=False)
+            return (item and visibility['items'].get(item.id) == 'on'
+                    and visibility['sections'].get(item.sudo().section_id.id) == 'on')
+        workforce = (available('pb_mission.item_workforce') and
+                     ('pb.tenancy' not in env or env['pb.tenancy'].feature_state('workforce')[0]))
+        studio = env['pb.workforce.setup']
+        return bool((workforce or available('pb_settings.item_settings')) and studio._can_read() and studio._can_edit())
+    if rule == 'scheme_setup':
+        return (env['pb.formula.studio']._can_edit() and
+                all(env['hr.formula.config'].has_access(mode) for mode in ('read', 'create')))
+    if rule == 'insurance_setup':
+        env['pb.statutory.wizard']._require_manager()
+        return 'vietnam.insurance.policy' in env and 'pb.statutory.proposal' in env
+    if rule == 'document_setup':
+        env['pb.doc.studio']._require()
+        return True
+    if rule == 'bank_setup':
+        env['pb.bank.layout.studio']._require()
+        return True
+    return False
+
+
 def office_allowed(env, row, visibility=None):
     """Use the same door and screen checks for discovery and every media request."""
     if not row or row['role'] != 'office':
@@ -266,6 +331,9 @@ def office_allowed(env, row, visibility=None):
         if not item:
             return False
         rule = access['rule']
+        if rule in ('access_manage', 'access_cover', 'route_setup', 'company_setup', 'shift_setup',
+                    'scheme_setup', 'insurance_setup', 'document_setup', 'bank_setup'):
+            return _setup_allowed(env, row, visibility)
         # A hidden Workforce item is not a lock. Leave still needs a menu
         # that actually opens Time Off, plus the normal action checks.
         leave_rule = rule in ('leave', 'leave_days', 'leave_apply', 'leave_change',
@@ -544,7 +612,43 @@ _LEAVE_TASKS = {
         r'set|create|make|configure|change|dat|tao|thiet lap|atur|(?:mem)?buat|(?:meng)?ubah'),
 }
 
+_SETUP_TASKS = {
+    'office.give-someone-access': (
+        r'give|grant|assign|cap|gan|them|(?:mem)?beri(?:kan)?|tambahkan',
+        r'access|role|quyen truy cap|vai tro|akses|peran'),
+    'office.hand-over-access-while-away': (
+        r'hand over|lend|delegate|cover|ban giao|uy quyen|giao|alihkan|delegasikan|serahkan',
+        r'access|roles?|approvals?|for me|quyen|akses|peran|persetujuan'),
+    'office.change-a-sign-in': (
+        r'change|update|edit|doi|sua|cap nhat|(?:meng)?ubah|ganti',
+        r'sign in|login|dang nhap|email masuk|alamat masuk|nama pengguna'),
+    'office.change-who-approves-something': (
+        r'change|set|edit|update|switch|doi|sua|thiet lap|(?:meng)?ubah|ganti|atur',
+        r'who approves|approvers?|approval (?:route|path|steps?|flow|workflow)|nguoi duyet|luong duyet|'
+        r'quy trinh (?:phe )?duyet|alur persetujuan|penyetuju|siapa yang menyetujui'),
+    'office.update-company-details-and-logo': (
+        r'change|replace|update|edit|doi|sua|cap nhat|(?:meng)?ubah|ganti|perbarui',
+        r'company|business|cong ty|perusahaan', r'name|address|details|logo|ten|dia chi|thong tin|nama|alamat|detail'),
+    'office.set-up-shifts-and-working-weeks': (
+        r'set up|create|define|add|tao|them|thiet lap|buat|atur|tambah',
+        r'shift template|new shift|set up (?:a )?shift|working week|ca moi|mau ca|ca lam viec|tuan lam viec|sif baru|minggu kerja'),
+    'office.set-up-a-pay-scheme': (
+        r'copy|set up|clone|duplicate|create|sao chep|thiet lap|nhan ban|salin|buat|atur',
+        r'pay(?:roll)? scheme|che do luong|cong thuc luong|skema (?:gaji|penggajian)'),
+    'office.update-an-insurance-rate': (
+        r'change|update|set|edit|doi|sua|cap nhat|dat|(?:meng)?ubah|perbarui|atur',
+        r'insurance|statutory|bao hiem|bhxh|asuransi|jaminan sosial', r'rates?|ty le|muc dong|tarif|iuran'),
+    'office.change-a-letters-wording': (
+        r'change|edit|update|sua|doi|cap nhat|(?:meng)?ubah|ganti',
+        r'letter|document template|mau thu|noi dung thu|mau tai lieu|templat|teks surat|isi surat',
+        r'wording|template|text|mau|noi dung|templat|teks|isi'),
+    'office.set-up-the-bank-file': (
+        r'set up|change|configure|edit|thiet lap|sua|doi|atur|(?:meng)?ubah',
+        r'bank|ngan hang', r'format|layout|columns?|set up|dinh dang|mau tep|thiet lap|tata letak|atur'),
+}
+
 _TASKS = {
+    **_SETUP_TASKS,
     **_LEAVE_TASKS,
     'office.open-a-role': (r'open|create|mo|tao|(?:mem)?buka|buat', r'role|vacancy|position|vi tri|posisi|lowongan'),
     'office.add-a-candidate': (_HIRING_PERSON, r'add|enter|them|nhap|(?:men|t)ambah(?:kan)?|masukkan'),
@@ -690,6 +794,13 @@ _TASKS = {
 _GENERIC = {'leave.ask-for-days-off', 'time.clock-in-and-out'}
 _PERSONAL = r'my|mine|cua toi|cua minh|toi muon tu|saya sendiri|milik saya'
 _EXCLUDE = {
+    'start.sign-in-and-home': r'(?:change|update|edit|doi|sua|cap nhat|(?:meng)?ubah|ganti) .*'
+                              r'(?:sign in|login|dang nhap|email masuk|nama pengguna)',
+    'office.change-who-approves-something': _LEAVE + r'|nghi',
+    'office.change-a-sign-in': r'my|mine|cua toi|saya|password|mat khau|sandi',
+    'office.give-someone-access': r'job|vacancy|hiring|temporary|while away|tam thoi|sementara',
+    'office.set-up-the-bank-file': r'account|tai khoan|rekening|download|tai xuong|unduh',
+    'office.set-up-shifts-and-working-weeks': r'roster|schedule|assign|phan ca|jadwal|mau ca (?:lap lai|lam viec)',
     'office.ask-for-a-hiring-request': r'approve|reject|withdraw|cancel|delete|edit|duyet|huy|xoa|sua|'
                                        r'setujui|menyetujui|tolak|(?:mem)?batalkan|hapus|ubah',
     'office.open-a-role': r'permission|access|security|publish|careers|phan quyen|hak akses',
@@ -827,7 +938,11 @@ def _rank(rows, text, screen, limit):
                    r'quyen loi|duoc huong|berhak|jatah cuti'):
         return []
     # Changing an approval path is distinct from asking who approves.
-    change_path = _score('office.change-who-approves-leave', query)
+    setup_tasks = {key for key in _SETUP_TASKS if _score(key, query)}
+    if setup_tasks:
+        rows = [row for row in rows if row['key'] in setup_tasks]
+    change_path = (_score('office.change-who-approves-leave', query) or
+                   'office.change-who-approves-something' in setup_tasks)
     if not change_path and _has(query, r'who approves|ai duyet|siapa yang menyetujui'):
         return []
     if _has(query, 'pay rate') and not _has(query, 'change|increase|raise|update'):

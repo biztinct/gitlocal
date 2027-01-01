@@ -119,6 +119,14 @@ export class Playback {
 // the screen where the person actually does the work.
 export function officeArea(guide) {
     switch (guide.screen?.tag) {
+        case "pb_access_board":
+        case "pb_approval_matrix":
+        case "pb_company_profile":
+        case "pb_workforce_setup_studio":
+        case "pb_formula_studio":
+        case "pb_statutory":
+        case "pb_doc_studio":
+        case "pb_bank_layouts": return "Set-up";
         case "pb_pay_hub": return "Payroll";
         case "pb_hiring_hub": return "Hiring";
         case "pb_people_hub":

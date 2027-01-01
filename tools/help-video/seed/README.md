@@ -5,7 +5,7 @@ Export `HV_PASSWORD` privately for the three practice logins. Keep it out of fil
 
 ## Screen languages
 
-The first 24 guides use five copies for 68 recordings. The six N4 guides add four copies for 12 more recordings. The ten Pay guides add four copies for 20 more recordings. The Time and People batches each add two copies for 20 recordings per batch. Hiring adds three copies for 30 more recordings. Leave adds two copies for 22 more recordings. A question, reply, holiday, uploaded handbook, shift name and formula label each have one stored value. The screen language selects the data. All three voices share the same picture.
+The first 24 guides use five copies for 68 recordings. The six N4 guides add four copies for 12 more recordings. The ten Pay guides add four copies for 20 more recordings. The Time and People batches each add two copies for 20 recordings per batch. Hiring adds three copies for 30 more recordings. Leave adds two copies for 22 more recordings. Set-up adds two copies for 20 more recordings. A question, reply, holiday, uploaded handbook, shift name and formula label each have one stored value. The screen language selects the data. All three voices share the same picture.
 
 | Screen | Phone copy | Office copy |
 | --- | --- | --- |
@@ -25,6 +25,8 @@ The first 24 guides use five copies for 68 recordings. The six N4 guides add fou
 9. For [Hiring](../../../docs/handovers/helpvideos/B4_HIRING_VIDEOS_REPORT.md), stop the practice app and run `sh tools/help-video/seed/b4.sh en`, then repeat with `vi` and `id`. English and Vietnamese use today’s office copies. Indonesian first builds and checks its own office copy from today’s Indonesian phone copy. The script compares two passes before saving each Hiring copy. Start with `sh tools/help-video/seed/b4.sh serve` and use `sh tools/help-video/record-b4.sh` from the root in a second terminal.
 
 10. For [Leave](../../../docs/handovers/helpvideos/B5_LEAVE_VIDEOS_REPORT.md), use today’s English and Vietnamese office copies. With the practice app stopped, run `sh tools/help-video/seed/b5.sh en` then `sh tools/help-video/seed/b5.sh vi`. Each checks two passes before saving. Run `sh tools/help-video/seed/b5.sh serve`, then `sh tools/help-video/record-b5.sh` in a second terminal.
+
+11. For [Set-up](../../../docs/handovers/helpvideos/B6_SETUP_VIDEOS_REPORT.md), stop the practice app. From the repository root run `sh tools/help-video/seed/b6.sh en` and then `sh tools/help-video/seed/b6.sh vi`. Each starts with the matching office copy and checks two passes before saving `hv_b6_main` or `hv_b6_main_vi`. Start `sh tools/help-video/seed/b6.sh serve` and run `sh tools/help-video/record-b6.sh` in another terminal. The password-link button is shown only. Keep mail, scheduled jobs and external connections off.
 
 Set the two variables before the seed command each time. Substitute the exact destination name from the table in both snapshot commands. Use `dropdb --if-exists` for a new name. Never overwrite the English phone copy with office data. Keep the same practice file store for `hv_demo` across restores, including each uploaded handbook.
 

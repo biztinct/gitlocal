@@ -296,7 +296,35 @@ const office = {
   'office.add-a-kind-of-leave': leaveSetup('pb_leave_set_up', 'leave_setup'),
   'office.set-leave-rules-for-a-group': leaveSetup('pb_leave_policies', 'leave_policy'),
   'office.cancel-approved-leave': leaveTab('balances', 'leave_change'),
+  'office.give-someone-access': setup('pb_access_board', 'access_manage', ['access']),
+  'office.hand-over-access-while-away': setup('pb_access_board', 'access_cover', ['access']),
+  'office.change-a-sign-in': setup('pb_access_board', 'access_manage', ['access']),
+  'office.change-who-approves-something': setup('pb_approval_matrix', 'route_setup', ['matrix']),
+  'office.update-company-details-and-logo': setup('pb_company_profile', 'company_setup', []),
+  'office.set-up-shifts-and-working-weeks': setup('pb_workforce_setup_studio', 'shift_setup', []),
+  'office.set-up-a-pay-scheme': setup('pb_formula_studio', 'scheme_setup', ['formula']),
+  'office.update-an-insurance-rate': setup('pb_statutory', 'insurance_setup', ['statutory']),
+  'office.change-a-letters-wording': setup('pb_doc_studio', 'document_setup', ['docstudio']),
+  'office.set-up-the-bank-file': setup('pb_bank_layouts', 'bank_setup', []),
 };
+
+function setup(tag, rule, learn) {
+  // Search opens these actions directly, even when the Settings cog is hidden.
+  const [menu, ...groups] = {
+    pb_access_board: ['biz_access.action_pb_access_board', 'base.group_user'],
+    pb_approval_matrix: ['pb_approval_config.action_pb_approval_matrix', 'biz_approval_workflow.group_approval_config',
+      'biz_approval_workflow.group_approval_publish', 'biz_approval_workflow.group_approval_admin', 'base.group_system'],
+    pb_company_profile: ['pb_settings.action_pb_company_profile', 'pb_settings.group_company_editor', 'base.group_system'],
+    pb_workforce_setup_studio: ['pb_workforce_setup.action_setup_studio', 'hr_attendance.group_hr_attendance_officer'],
+    pb_formula_studio: ['pb_formula_studio.action_pb_formula_studio', 'pb_hr_payroll_formula.group_formula_manager',
+      'pb_hr_payroll_formula.group_formula_user'],
+    pb_statutory: ['pb_statutory.action_pb_statutory', 'pb_hr_payroll_base.group_payroll_base_user',
+      'pb_hr_payroll_base.group_payroll_base_manager'],
+    pb_doc_studio: ['pb_doc_studio.action_pb_doc_studio', 'pb_lifecycle.group_lifecycle_admin', 'base.group_system'],
+    pb_bank_layouts: ['pb_pay_delivery.action_pb_bank_layouts', 'om_hr_payroll.group_hr_payroll_manager', 'base.group_system'],
+  }[tag];
+  return { learn, group: 'Back office', screen: { tag }, access: { menu, rule, groups } };
+}
 
 function leaveTab(tab, rule) {
   return { learn: ['wftime'], group: 'Back office', screen: { tag: 'pb_workforce', lens: 'timeoff', tab },
@@ -317,7 +345,8 @@ const b2 = Object.keys(office).filter(key => loadCase(key).meta.set === 8);
 const b3 = Object.keys(office).filter(key => loadCase(key).meta.set === 9);
 const b4 = Object.keys(office).filter(key => loadCase(key).meta.set === 10);
 const b5 = Object.keys(office).filter(key => loadCase(key).meta.set === 11);
-const checkedOffice = new Set([...n4, ...b1, ...b2, ...b3, ...b4, ...b5]);
+const b6 = Object.keys(office).filter(key => loadCase(key).meta.set === 12);
+const checkedOffice = new Set([...n4, ...b1, ...b2, ...b3, ...b4, ...b5, ...b6]);
 
 // This is also the priority for each page's "Show me how" button. Add new
 // employee guides here deliberately instead of falling back to filename order.
@@ -494,6 +523,7 @@ function mergeBatch(keys, rows, prepare, files = []) {
 }
 
 const mergeN4 = (...args) => mergeBatch(n4, ...args);
+const mergeB6 = (...args) => mergeBatch(b6, ...args);
 const mergeB5 = (...args) => mergeBatch(b5, ...args);
 const mergeB4 = (...args) => mergeBatch(b4, ...args);
 const mergeB3 = (...args) => mergeBatch(b3, ...args);
@@ -504,6 +534,7 @@ if (require.main === module) {
   const mode = process.argv[2];
   const read = () => JSON.parse(fs.readFileSync(destination, 'utf8'));
   const catalog = mode === '--lessons-only' ? refreshLessons(read())
+    : ['--prepare-b6', '--b6-only'].includes(mode) ? mergeB6(read(), mode === '--prepare-b6')
     : ['--prepare-b5', '--b5-only'].includes(mode) ? mergeB5(read(), mode === '--prepare-b5')
     : ['--prepare-b4', '--b4-only'].includes(mode) ? mergeB4(read(), mode === '--prepare-b4')
     : ['--prepare-b3', '--b3-only'].includes(mode) ? mergeB3(read(), mode === '--prepare-b3')
@@ -516,4 +547,4 @@ if (require.main === module) {
   console.log(`Wrote ${catalog.length} videos to pb_help_videos/data/catalog.json`);
 }
 
-module.exports = { guideCases, languages, recording, buildCatalog, mergeN4, mergeB1, mergeB2, mergeB3, mergeB4, mergeB5 };
+module.exports = { guideCases, languages, recording, buildCatalog, mergeN4, mergeB1, mergeB2, mergeB3, mergeB4, mergeB5, mergeB6 };

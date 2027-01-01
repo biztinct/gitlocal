@@ -4,13 +4,14 @@ set -eu
 umask 077
 mode=all
 if [ "${1-}" = --b4-only ]; then mode=b4; shift; fi
+if [ "${1-}" = --b6-only ]; then mode=b6; shift; fi
 if [ "${1-}" = --b5-only ]; then mode=b5; shift; fi
 if [ "${1-}" = --b3-only ]; then mode=b3; shift; fi
 if [ "${1-}" = --b2-only ]; then mode=b2; shift; fi
 if [ "${1-}" = --b1-only ]; then mode=b1; shift; fi
 if [ "${1-}" = --n4-only ]; then mode=n4; shift; fi
 if [ "$#" -ne 1 ] || [ -z "$1" ]; then
-    echo "Usage: export-media.sh [--n4-only|--b1-only|--b2-only|--b3-only|--b4-only|--b5-only] <target directory>" >&2
+    echo "Usage: export-media.sh [--n4-only|--b1-only|--b2-only|--b3-only|--b4-only|--b5-only|--b6-only] <target directory>" >&2
     exit 2
 fi
 
@@ -19,7 +20,7 @@ exec node - "$(dirname "$0")" "$1" "$mode" <<'NODE'
 const fs = require('node:fs');
 const path = require('node:path');
 const tools = path.resolve(process.argv[2]);
-const { buildCatalog, mergeN4, mergeB1, mergeB2, mergeB3, mergeB4, mergeB5 } = require(path.join(tools, 'export-catalog'));
+const { buildCatalog, mergeN4, mergeB1, mergeB2, mergeB3, mergeB4, mergeB5, mergeB6 } = require(path.join(tools, 'export-catalog'));
 
 function exportMedia() {
   const target = path.resolve(process.argv[3]);
@@ -39,6 +40,7 @@ function exportMedia() {
   const files = [];
   if (process.argv[4] === 'n4') mergeN4([], false, files);
   else if (process.argv[4] === 'b4') mergeB4([], false, files);
+  else if (process.argv[4] === 'b6') mergeB6([], false, files);
   else if (process.argv[4] === 'b5') mergeB5([], false, files);
   else if (process.argv[4] === 'b3') mergeB3([], false, files);
   else if (process.argv[4] === 'b2') mergeB2([], false, files);

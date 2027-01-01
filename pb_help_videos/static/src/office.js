@@ -143,7 +143,7 @@ class Library extends Component {
         this.state.loading = true;
         this.state.error = false;
         try {
-            const names = { Payroll: _t("Payroll"), People: _t("People"), Workforce: _t("Workforce"), Hiring: _t("Hiring") };
+            const names = { Payroll: _t("Payroll"), People: _t("People"), Workforce: _t("Workforce"), Hiring: _t("Hiring"), "Set-up": _t("Set-up") };
             const groups = new Map();
             for (const guide of await this.videos.list()) {
                 const area = officeArea(guide);
@@ -193,6 +193,18 @@ patch(LearnHub.prototype, {
 const payHeader = ".pbhub:not(.pbhub-off) > .pbhub-location";
 const workforceHeader = ".pbim.pbms > .pbms-top";
 const holidayTools = ".pbhd-wrap .hd-actions";
+// Settings and the workspace cards mount the same components in place.
+// Match the component itself. The inbox also has approval header actions.
+const setupSlots = {
+    pb_access_board: ".pbva-access .pbva-head-actions",
+    pb_approval_matrix: '[data-coach="am-hero"] .pbam-hero-actions, .pbam-wrap .pbam-bhead',
+    pb_company_profile: ".pbco-top",
+    pb_workforce_setup_studio: ".pbws > .pbgs-top, .pbws .pbws-q-t",
+    pb_formula_studio: ".pbfs-cfgsw .cs-head",
+    pb_statutory: ".sta-board .ppl-head-actions",
+    pb_doc_studio: ".pbds-hero, .pbds-dz-top",
+    pb_bank_layouts: ".pbbl-hero",
+};
 const headers = {
     pb_holidays: { "": holidayTools },
     pb_timeoff: { timeoff: ".pbto-hero .hero-tools" },
@@ -242,7 +254,10 @@ class ScreenHint extends Component {
                 (lens === "time" && tab !== "exceptions") || (lens === "timeoff" && tab !== "overview"));
             const selector = embedded ? ".pblsu .pbgs-stage .pbgs-q"
                 : learning ? payHeader : useShell ? workforceHeader : headers[tag]?.[lens];
-            if (!selector) return;
+            const setupTag = tag === "pb_workforce_setup" ? "pb_workforce_setup_studio" : tag;
+            const setupHost = embedded || lens === "workspace_settings" || (tag === "pb_people_hub" && lens === "access");
+            const slots = setupHost ? Object.entries(setupSlots) : setupSlots[setupTag] ? [[setupTag, setupSlots[setupTag]]] : [];
+            if (!selector && !slots.length) return;
             let cancelled = false;
             let observer, button;
             videos.list().then((rows) => {
@@ -254,7 +269,10 @@ class ScreenHint extends Component {
                 const guides = learning ? rows.filter(g => g.role === "office")
                     : holidays ? holidayGuides : rows.filter(g => matchesScreen(g.screen, screenTag, lens, tab));
                 const root = document.querySelector(".o_action_manager");
-                if (!guides.length || !root) return;
+                const setup = slots.map(([key, target]) => ({
+                    target, items: rows.filter(g => g.screen?.tag === key),
+                })).filter(entry => entry.items.length);
+                if (!root || (!guides.length && !setup.length && !(embedded && holidayGuides.length))) return;
                 // The board loads after its shell, and can replace the header on refresh.
                 // The bank guide belongs to the whole Pay out screen. Keep the
                 // original lane button for readers with only the sending guide.
@@ -263,9 +281,11 @@ class ScreenHint extends Component {
                     if (button?.isConnected) return;
                     const holidayBoard = embedded && holidayGuides.length &&
                         root.querySelector(".pbsf-embed--holidays " + holidayTools);
-                    const header = holidayBoard || root.querySelector(slot);
+                    const active = setup.find(entry => root.querySelector(entry.target));
+                    const header = holidayBoard || (active && root.querySelector(active.target)) ||
+                        (slot && guides.length && root.querySelector(slot));
                     if (!header) return;
-                    const current = holidayBoard ? holidayGuides : guides;
+                    const current = holidayBoard ? holidayGuides : active ? active.items : guides;
                     button = renderToElement(learning ? "pb_help_videos.LearningLink" : "pb_help_videos.Hint",
                         { ic, guides: current });
                     button.title = button.querySelector(".pbhvo-label").textContent;

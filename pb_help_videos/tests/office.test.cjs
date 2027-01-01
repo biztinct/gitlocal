@@ -16,7 +16,7 @@ const { choices, preferencesFor, matchesScreen, Playback, startingGuide, duratio
     });
 
 test("catalogue has only public guide information and supported screen languages", () => {
-    assert.equal(office.length, 61);
+    assert.equal(office.length, 71);
     assert.equal(rows.filter((r) => r.role === "employee").length, 20);
     assert.equal(new Set(rows.map(r => r.key)).size, rows.length);
     assert.doesNotMatch(JSON.stringify(rows), /odoo|@|recordedAt|password|login|\.mp4|run\.json/i);
@@ -27,7 +27,7 @@ test("catalogue has only public guide information and supported screen languages
             assert.equal(text.title, meta.title[code]);
             assert.deepEqual(text.phrases, meta.ask[code]);
             if (text.seconds === null) {
-                assert.equal(meta.set, row.order > 70 ? 11 : row.order > 60 ? 10 : row.order > 50 ? 9 : row.order > 40 ? 8 : row.order > 30 ? 7 : 6);
+                assert.equal(meta.set, row.order > 81 ? 12 : row.order > 70 ? 11 : row.order > 60 ? 10 : row.order > 50 ? 9 : row.order > 40 ? 8 : row.order > 30 ? 7 : 6);
                 assert.deepEqual([text.voices, text.captions], [[], []]);
                 continue;
             }
@@ -234,7 +234,7 @@ test("Pay, Time, People and Hiring guides share the compact hint, translated too
     assert.match(template, /<button [^>]*class="[^"]*pbhvo-hint pbhvo-compact"/);
     const source = read("pb_help_videos/static/src/office.js");
     const hint = source.slice(source.indexOf("const payHeader"), source.lastIndexOf("registry.category"));
-    const library = office.filter(row => ["pb_pay_hub", "pb_workforce"].includes(row.screen.tag) || row.order > 50);
+    const library = office.filter(row => ["pb_pay_hub", "pb_workforce"].includes(row.screen.tag) || (row.order > 50 && row.order <= 81));
     for (const row of library) {
         const { tag, lens = "", tab = "" } = row.screen;
         // Exercise both a single authorised guide and the shared chooser.
@@ -494,7 +494,7 @@ test("the library uses screen areas and always gives unknown screens a heading",
     assert.ok(groups.every(group => group.title.trim()));
     assert.equal(groups.flatMap(group => group.guides).length, office.length + 1);
     for (const guide of office) {
-        const expected = guide.screen.tag === "pb_pay_hub" ? "Payroll" :
+        const expected = guide.order > 81 ? "Set-up" : guide.screen.tag === "pb_pay_hub" ? "Payroll" :
             ["pb_workforce", "pb_leave_set_up", "pb_leave_policies"].includes(guide.screen.tag) ? "Workforce" : guide.screen.tag === "pb_hiring_hub" ? "Hiring" : "People";
         assert.equal(groups.find(group => group.guides.includes(guide)).title, expected, guide.key);
     }
@@ -721,8 +721,7 @@ test("Show me how follows Leave set-up inside Settings without putting guides on
     const builder = { append(el) { button = el; el.isConnected = true; } };
     const root = { querySelector(selector) {
         if (selector === ".pbsf-embed--holidays .pbhd-wrap .hd-actions") return null;
-        assert.equal(selector, ".pblsu .pbgs-stage .pbgs-q");
-        return mounted ? builder : null;
+        return mounted && selector === ".pblsu .pbgs-stage .pbgs-q" ? builder : null;
     } };
     const services = { action: { currentController: { action: { tag } } },
         pb_help_videos: { list: async () => office, show: guides => { opened = guides; } } };
@@ -781,6 +780,50 @@ test("Holiday help follows the calendar, with only authorised guides on standalo
             button?.click();
             assert.deepEqual(opened, allowed ? expected : undefined, [tag, lens, tab, allowed].join(" "));
             cleanup();
+        }
+    }
+});
+
+test("Set-up hints follow the actual editor, including embedded views and a restricted Access list", async () => {
+    const src = read("pb_help_videos/static/src/office.js");
+    const hint = src.slice(src.indexOf("const payHeader"), src.lastIndexOf("registry.category"));
+    const targets = {
+        pb_access_board: ".pbva-access .pbva-head-actions",
+        pb_approval_matrix: '[data-coach="am-hero"] .pbam-hero-actions, .pbam-wrap .pbam-bhead',
+        pb_company_profile: ".pbco-top", pb_workforce_setup_studio: ".pbws > .pbgs-top, .pbws .pbws-q-t",
+        pb_formula_studio: ".pbfs-cfgsw .cs-head", pb_statutory: ".sta-board .ppl-head-actions",
+        pb_doc_studio: ".pbds-hero, .pbds-dz-top", pb_bank_layouts: ".pbbl-hero",
+    };
+    const guides = office.filter(row => row.order > 81);
+    for (const [key, target] of Object.entries(targets)) {
+        const hosts = [[key, ""], ["pb_settings_hub", ""], ["pb_pay_hub", "workspace_settings"]];
+        if (key === "pb_access_board") hosts.push(["pb_people_hub", "access"]);
+        for (const [tag, lens] of hosts) {
+            const rows = lens === "access" ? guides.filter(g => g.access.rule === "access_cover") : office;
+            const expected = rows.filter(g => g.screen.tag === key);
+            assert.ok(expected.length);
+            let button, opened, attach, cleanup, mounted = false;
+            const header = { append(el) { button = el; button.isConnected = true; } };
+            const root = { querySelector: s => mounted && s === target ? header : null };
+            const services = { action: { currentController: { action: { tag } } },
+                pb_help_videos: { list: async () => rows, show: g => { opened = g; } } };
+            vm.runInNewContext(hint + "\nnew ScreenHint().setup()", {
+                Component: class { env = {}; }, xml() {}, ic() {}, matchesScreen,
+                hubPlace: { ready: true, tag, lens, subs: {} },
+                useService: name => services[name], useState: x => x, useBus() {},
+                useEffect: (fn, deps) => { cleanup = fn(...deps()); }, document: { querySelector: () => root },
+                renderToElement: () => ({ querySelector: () => ({ textContent: "Show me how" }),
+                    addEventListener(_, fn) { this.click = fn; }, remove() { this.isConnected = false; } }),
+                MutationObserver: class { constructor(fn) { attach = fn; } observe() {} disconnect() {} },
+            });
+            await new Promise(resolve => setImmediate(resolve));
+            assert.equal(button, undefined);
+            mounted = true;
+            attach();
+            button.click();
+            assert.deepEqual(opened, expected);
+            cleanup();
+            assert.equal(button.isConnected, false);
         }
     }
 });

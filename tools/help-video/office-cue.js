@@ -122,7 +122,7 @@ function makeOutline(el, { text, hire }) {
   };
 }
 
-async function wideCue(kit, target, { also = [], pointAt, text, action, pick, beforeMove, keyboard = false, park = false, preoutline = false, captionTop = false } = {}) {
+async function wideCue(kit, target, { also = [], pointAt, text, action, pick, beforeMove, keyboard = false, park = false, preoutline = false, captionTop = false, receipt = false } = {}) {
   const pending = kit.pendingCue;
   if (!pending) throw new Error('Expected a caption before the office target');
   kit.pendingCue = null;
@@ -161,8 +161,12 @@ async function wideCue(kit, target, { also = [], pointAt, text, action, pick, be
         for (const el of controls) await el.evaluate(revealTarget, el !== target);
         await kit.office.settle(target, { also: companions });
       }
-      if (hire || kit.meta.set === 11) {
-        await kit.page.locator('.pbgs-toast:visible, .o_notification:visible').first().waitFor({ state: 'hidden' });
+      if (hire || kit.meta.set >= 11) {
+        const notices = kit.page.locator('.pbgs-toast:visible, .o_notification:visible');
+        // Keep the actual pending decision in view. Any *other* toast
+        // still blocks this shot, as it does on every other screen.
+        const others = receipt ? notices.filter({ hasNot: target }) : notices;
+        await others.first().waitFor({ state: 'hidden' });
       }
       await Promise.all([kit.office.checkOverlays(label), kit.brandCheck(label), kit._screenLanguage()]);
       for (const el of targets) {
@@ -194,7 +198,7 @@ async function wideCue(kit, target, { also = [], pointAt, text, action, pick, be
     const cue = { title, start: (start - kit.started) / 1000, end: (start + planned - kit.started) / 1000 };
     // The Leave studios and table drawers move their controls as they
     // scroll. Place the caption after focus and the final layout check.
-    if (kit.meta.set === 11) {
+    if (kit.meta.set >= 11) {
       const box = await target.boundingBox();
       if (box && box.y > 180 && box.y + box.height > 535) captionTop = true;
     }

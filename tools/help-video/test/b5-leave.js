@@ -15,7 +15,7 @@ test('the Leave wrapper records each draft once with both screens and the update
   const read = name => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', name), 'utf8');
   const wrapper = read('record-b5.sh');
   const names = wrapper.split('for name in ')[1].split('\ndo')[0].match(/[a-z]+(?:-[a-z]+)+/g);
-  assert.deepEqual(names.map(name => 'office.' + name), rows.filter(r => r.order > 70).map(r => r.key));
+  assert.deepEqual(names.map(name => 'office.' + name), rows.filter(r => r.order > 70 && r.order <= 81).map(r => r.key));
   assert.match(wrapper, /node run\.js "office\.\$name" --lang all/);
   const upgrades = read('seed/b5.sh').match(/ -u ([a-z_,]+)/)[1].split(',');
   for (const name of ['pb_timeoff', 'pb_ess_workforce', 'pb_me_portal', 'pb_learn', 'pb_help_videos']) assert.ok(upgrades.includes(name));

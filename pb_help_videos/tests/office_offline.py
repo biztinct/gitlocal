@@ -220,9 +220,85 @@ class Office(unittest.TestCase):
             (folder / name).write_bytes(b'file')
         return folder
 
+    def test_setup_permissions_search_and_private_media(self):
+        rows = deepcopy(self.rows)
+        self.enterContext(patch.object(v, 'catalogue', return_value=rows))
+        setup = [row for row in rows.values() if 82 <= row['order'] <= 91]
+        self.assertEqual(len(setup), 10)
+        env = self.env
+        allowed = lambda: env.allowed
+        env.update({
+            'pb.access': Obj(_require=env.check, can_manage=lambda: 'biz_access.group_access_manager' in env.groups),
+            'pb.approval.matrix': Obj(_can_config=allowed),
+            'pb.company.profile': Obj(_may_edit=allowed),
+            'pb.workforce.setup': Obj(_can_read=allowed, _can_edit=allowed),
+            'pb.formula.studio': Obj(_can_edit=allowed),
+            'pb.statutory.wizard': Obj(_require_manager=env.check),
+            'vietnam.insurance.policy': Obj(), 'pb.statutory.proposal': Obj(),
+            'pb.doc.studio': Obj(_require=env.check), 'pb.bank.layout.studio': Obj(_require=env.check),
+        })
+        self.enterContext(patch.object(v, 'is_employee', return_value=False))
+        stream = self.enterContext(patch.object(routes, '_stream', return_value=206))
+        for row in setup:
+            key = row['key']
+            row['langs']['en']['seconds'] = 80
+            self.put(key, 'en.en.mp4', 'en.id.vtt')
+        cover = 'office.hand-over-access-while-away'
+        for group in ('om_hr_payroll.group_hr_payroll_user', 'hr.group_hr_user',
+                      'hr.group_hr_manager', 'base.group_portal'):
+            env.groups.clear()
+            env.groups.add(group)
+            env.portal_only = group == 'base.group_portal'
+            if not env.portal_only:
+                env.groups.add('base.group_user')
+            with self.subTest(group=group):
+                self.assertEqual([r['key'] for r in self.model.office_guides()], [] if env.portal_only else [cover])
+                for row in setup:
+                    if row['key'] != cover or env.portal_only:
+                        self.assertFalse(self.model.offer(row['langs']['en']['title']))
+                        self.assertEqual(routes.office_video_media(row['key'], 'en.en.mp4'), 404)
+        stream.assert_not_called()
+        env.portal_only = False
+        for row in setup:
+            key = row['key']
+            with self.subTest(key=key):
+                env.groups.clear()
+                env.groups.add(row['access']['groups'][0])
+                if row['access']['rule'] == 'access_manage':
+                    env.groups.add('biz_access.group_access_manager')
+                self.assertTrue(v.office_allowed(env, row))
+                self.assertIn(key, [r['key'] for r in v._office_videos(env, row['screen'])])
+                self.assertEqual(routes.office_video_media(key, 'en.id.vtt'), 206)
+                with patch.object(env, 'ref', return_value=False):
+                    self.assertFalse(v.office_allowed(env, row))
+                env.sidebar = [{'restricted': True, 'items': [{'match_action_tags': [row['screen']['tag']]}]}]
+                self.assertFalse(v.office_allowed(env, row))
+                env.sidebar = []
+                env.groups.add('pb_hiring.group_hiring_only')
+                self.assertFalse(v.office_allowed(env, row))
+                env.groups.remove('pb_hiring.group_hiring_only')
+                env.allowed = False
+                self.assertFalse(v.office_allowed(env, row))
+                self.assertEqual(routes.office_video_media(key, 'en.id.vtt'), 404)
+                env.allowed = True
+        env.groups.update(('base.group_user', 'hr_attendance.group_hr_attendance_officer'))
+        env.visibility['items'][1] = 'locked'
+        self.assertTrue(v.office_allowed(env, rows[cover]))
+        self.assertFalse(v.office_allowed(env, rows['office.set-up-shifts-and-working-weeks']))
+        env.portal_only = True
+        self.assertFalse(any(v.office_allowed(env, row) for row in setup))
+
+    def test_setup_never_falls_back_to_another_task(self):
+        for question, key in [('Change who approves a pay run', 'office.change-who-approves-something'),
+                              ('Change who approves leave', 'office.change-who-approves-leave'),
+                              ('Change the bank file format', 'office.set-up-the-bank-file'),
+                              ('Change a colleague’s sign-in email', 'office.change-a-sign-in')]:
+            with self.subTest(question=question):
+                self.assertFalse(v._rank([r for k, r in self.rows.items() if k != key], question, None, 2))
+
     def test_new_office_gates_and_private_media(self):
         rows = deepcopy(self.rows)
-        new = [row for row in rows.values() if row['order'] > 24]
+        new = [row for row in rows.values() if 24 < row['order'] <= 81]
         self.assertEqual(len(new), 57)
         self.enterContext(patch.object(v, 'catalogue', return_value=rows))
         for row in new:

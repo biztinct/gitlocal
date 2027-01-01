@@ -5754,5 +5754,557 @@
         "captions": []
       }
     }
+  },
+  {
+    "key": "office.give-someone-access",
+    "order": 82,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "access"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_access_board"
+    },
+    "access": {
+      "menu": "biz_access.action_pb_access_board",
+      "rule": "access_manage",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Give someone a role",
+        "seconds": null,
+        "phrases": [
+          "give someone access",
+          "assign a role to a colleague",
+          "give a staff member a role"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Cấp vai trò cho người khác",
+        "seconds": null,
+        "phrases": [
+          "cấp quyền cho nhân viên",
+          "gán vai trò cho đồng nghiệp",
+          "thêm vai trò cho nhân viên"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Beri seseorang peran",
+        "seconds": null,
+        "phrases": [
+          "beri akses kepada karyawan",
+          "tetapkan peran untuk rekan kerja",
+          "tambahkan peran untuk staf"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.hand-over-access-while-away",
+    "order": 83,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "access"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_access_board"
+    },
+    "access": {
+      "menu": "biz_access.action_pb_access_board",
+      "rule": "access_cover",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Hand over access while you are away",
+        "seconds": null,
+        "phrases": [
+          "hand over my access",
+          "delegate my role",
+          "let someone cover for me"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Bàn giao quyền khi vắng mặt",
+        "seconds": null,
+        "phrases": [
+          "bàn giao quyền của tôi",
+          "ủy quyền khi đi vắng",
+          "giao quyền tạm thời"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Serahkan akses saat Anda pergi",
+        "seconds": null,
+        "phrases": [
+          "alihkan akses saya",
+          "delegasikan peran saya",
+          "serahkan akses sementara"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.change-a-sign-in",
+    "order": 84,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "access"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_access_board"
+    },
+    "access": {
+      "menu": "biz_access.action_pb_access_board",
+      "rule": "access_manage",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Change someone’s sign-in email",
+        "seconds": null,
+        "phrases": [
+          "change a sign-in",
+          "change a colleague’s sign-in email",
+          "update an employee’s sign-in"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Đổi email đăng nhập của nhân viên",
+        "seconds": null,
+        "phrases": [
+          "đổi tên đăng nhập cho nhân viên",
+          "đổi email đăng nhập cho đồng nghiệp",
+          "sửa thông tin đăng nhập của nhân viên"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Ubah email masuk karyawan",
+        "seconds": null,
+        "phrases": [
+          "ubah email masuk rekan kerja",
+          "ganti alamat masuk karyawan",
+          "ubah nama pengguna karyawan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.change-who-approves-something",
+    "order": 85,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "matrix"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_approval_matrix"
+    },
+    "access": {
+      "menu": "pb_approval_config.action_pb_approval_matrix",
+      "rule": "route_setup",
+      "groups": [
+        "biz_approval_workflow.group_approval_config",
+        "biz_approval_workflow.group_approval_publish",
+        "biz_approval_workflow.group_approval_admin",
+        "base.group_system"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Change who approves a pay run",
+        "seconds": null,
+        "phrases": [
+          "change who approves requests",
+          "change a pay run approval route",
+          "edit an approval route"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Đổi người duyệt đợt lương",
+        "seconds": null,
+        "phrases": [
+          "đổi người duyệt yêu cầu",
+          "đổi luồng duyệt bảng lương",
+          "sửa quy trình phê duyệt"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Ubah penyetuju proses gaji",
+        "seconds": null,
+        "phrases": [
+          "ubah alur persetujuan gaji",
+          "ganti penyetuju permintaan",
+          "atur alur persetujuan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.update-company-details-and-logo",
+    "order": 86,
+    "role": "office",
+    "shape": "wide",
+    "learn": [],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_company_profile"
+    },
+    "access": {
+      "menu": "pb_settings.action_pb_company_profile",
+      "rule": "company_setup",
+      "groups": [
+        "pb_settings.group_company_editor",
+        "base.group_system"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Update your company name, address and logo",
+        "seconds": null,
+        "phrases": [
+          "change the company logo",
+          "edit company details",
+          "update the company address"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Đổi tên, địa chỉ và logo công ty",
+        "seconds": null,
+        "phrases": [
+          "đổi logo công ty",
+          "sửa thông tin công ty",
+          "cập nhật địa chỉ công ty"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Perbarui nama, alamat dan logo perusahaan",
+        "seconds": null,
+        "phrases": [
+          "ubah logo perusahaan",
+          "edit data perusahaan",
+          "ganti alamat perusahaan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.set-up-shifts-and-working-weeks",
+    "order": 87,
+    "role": "office",
+    "shape": "wide",
+    "learn": [],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce_setup_studio"
+    },
+    "access": {
+      "menu": "pb_workforce_setup.action_setup_studio",
+      "rule": "shift_setup",
+      "groups": [
+        "hr_attendance.group_hr_attendance_officer"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Set up a shift for a working week",
+        "seconds": null,
+        "phrases": [
+          "add a shift template",
+          "set up a shift",
+          "create a new shift"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Tạo ca cho tuần làm việc",
+        "seconds": null,
+        "phrases": [
+          "thêm mẫu ca",
+          "thiết lập ca làm việc",
+          "tạo ca mới"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Buat sif untuk minggu kerja",
+        "seconds": null,
+        "phrases": [
+          "tambah templat sif",
+          "atur sif baru",
+          "buat sif baru"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.set-up-a-pay-scheme",
+    "order": 88,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "formula"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_formula_studio"
+    },
+    "access": {
+      "menu": "pb_formula_studio.action_pb_formula_studio",
+      "rule": "scheme_setup",
+      "groups": [
+        "pb_hr_payroll_formula.group_formula_manager",
+        "pb_hr_payroll_formula.group_formula_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Copy a pay scheme as a draft",
+        "seconds": null,
+        "phrases": [
+          "copy a pay scheme",
+          "set up a pay scheme",
+          "clone a payroll scheme"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Sao chép chế độ lương thành bản nháp",
+        "seconds": null,
+        "phrases": [
+          "sao chép chế độ lương",
+          "thiết lập chế độ lương",
+          "nhân bản công thức lương"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Salin skema gaji sebagai draf",
+        "seconds": null,
+        "phrases": [
+          "salin skema gaji",
+          "buat skema gaji",
+          "atur skema penggajian"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.update-an-insurance-rate",
+    "order": 89,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "statutory"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_statutory"
+    },
+    "access": {
+      "menu": "pb_statutory.action_pb_statutory",
+      "rule": "insurance_setup",
+      "groups": [
+        "pb_hr_payroll_base.group_payroll_base_user",
+        "pb_hr_payroll_base.group_payroll_base_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Set an insurance rate from a new date",
+        "seconds": null,
+        "phrases": [
+          "update an insurance rate",
+          "change social insurance rates",
+          "set a statutory rate"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Đặt mức đóng bảo hiểm từ ngày mới",
+        "seconds": null,
+        "phrases": [
+          "cập nhật mức đóng bảo hiểm",
+          "đổi tỷ lệ bảo hiểm xã hội",
+          "sửa mức đóng BHXH"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Atur tarif asuransi mulai tanggal baru",
+        "seconds": null,
+        "phrases": [
+          "ubah tarif asuransi",
+          "perbarui iuran asuransi sosial",
+          "atur tarif jaminan sosial"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.change-a-letters-wording",
+    "order": 90,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "docstudio"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_doc_studio"
+    },
+    "access": {
+      "menu": "pb_doc_studio.action_pb_doc_studio",
+      "rule": "document_setup",
+      "groups": [
+        "pb_lifecycle.group_lifecycle_admin",
+        "base.group_system"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Change the wording of a letter",
+        "seconds": null,
+        "phrases": [
+          "edit a letter template",
+          "change a letter’s wording",
+          "edit a document template"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Sửa lời văn trong thư",
+        "seconds": null,
+        "phrases": [
+          "sửa mẫu thư",
+          "đổi nội dung thư",
+          "sửa mẫu tài liệu"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Ubah isi surat",
+        "seconds": null,
+        "phrases": [
+          "edit templat surat",
+          "ubah teks surat",
+          "ubah templat dokumen"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.set-up-the-bank-file",
+    "order": 91,
+    "role": "office",
+    "shape": "wide",
+    "learn": [],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_bank_layouts"
+    },
+    "access": {
+      "menu": "pb_pay_delivery.action_pb_bank_layouts",
+      "rule": "bank_setup",
+      "groups": [
+        "om_hr_payroll.group_hr_payroll_manager",
+        "base.group_system"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Set up the bank file format",
+        "seconds": null,
+        "phrases": [
+          "set up the bank file",
+          "edit a bank layout",
+          "change the bank file format"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Thiết lập định dạng tệp ngân hàng",
+        "seconds": null,
+        "phrases": [
+          "thiết lập tệp ngân hàng",
+          "sửa mẫu tệp ngân hàng",
+          "đổi định dạng tệp ngân hàng"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Atur format berkas bank",
+        "seconds": null,
+        "phrases": [
+          "atur berkas bank",
+          "ubah tata letak bank",
+          "edit format file bank"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
   }
 ]

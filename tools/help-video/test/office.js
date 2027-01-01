@@ -15,7 +15,7 @@ const { writeCatalog } = require('../catalog');
 const { minimumMs, screenWords, vtt } = require('../captions');
 
 const keys = caseKeys().filter(key => key.startsWith('office.'));
-assert.equal(keys.length, 61);
+assert.equal(keys.length, 71);
 const { meta } = loadCase('office.add-an-employee');
 const kit = new Kit(meta);
 assert.deepEqual(kit.profile.viewport, { width: 1280, height: 720 });
@@ -388,6 +388,7 @@ async function overlays(key) {
     let inspect, visible = false;
     const element = name => ({
       textContent: '', className: name, classList: { contains: token => name.split(' ').includes(token) },
+      querySelector: () => null,
       checkVisibility: () => name !== className || visible,
       getBoundingClientRect: () => ({ width: 80, height: 40, left: 10, top: 10, right: 90, bottom: 50 }),
     });
@@ -395,6 +396,11 @@ async function overlays(key) {
     let elements = ['lrn-fab', 'lrn-i', 'o_notification', className].map(element);
     // Undo may coexist with a real release or tour. It must never mask one.
     if (clock) elements.unshift(element(undo));
+    if (key === 'office.give-someone-access') {
+      const buttons = [{ textContent: 'Xem yêu cầu' }];
+      elements.unshift({ ...element('o_notification approval'), querySelectorAll: () => buttons,
+        querySelector: sel => sel === '.o_notification_content' ? { textContent: 'Đã gửi phê duyệt.' } : buttons[0] });
+    }
     if (key === 'office.change-a-manager') {
       const buttons = [{ textContent: 'Hoàn tác' }];
       elements.unshift({ ...element('o_notification move'), textContent: 'Lan Nguyen → Hoa Pham',
@@ -997,8 +1003,8 @@ async function settling() {
 
 function catalog() {
   const active = caseKeys().map(key => loadCase(key).meta).filter(item => !item.parked);
-  assert.equal(active.length, 81);
-  assert.equal(active.flatMap(item => screenLanguages(item)).length, 192);
+  assert.equal(active.length, 91);
+  assert.equal(active.flatMap(item => screenLanguages(item)).length, 212);
   for (const item of active) {
     const wide = item.shape === 'wide' && item.set !== 10;
     assert.deepEqual(screenLanguages(item), wide ? ['en', 'vi'] : cfg.languages);
@@ -1205,6 +1211,7 @@ async function test() {
   await overlays('office.plan-shifts');
   await overlays('office.fix-a-clock-time');
   await overlays('office.change-a-manager');
+  await overlays('office.give-someone-access');
   await pointerSafety();
   await leaveLayout();
   await weeklyClose();

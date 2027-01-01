@@ -6,7 +6,7 @@ Pin the app to `hv_demo` with its database filter. Keep practice logins and pass
 ## Before a recording session (read this)
 
 - **Seed and snapshot on the same day you record.** Follow the private database commands below. The shared Postgres copy of `hv_seeded` is stale and unused.
-- The default `resetCmd` runs `reset.sh` before each case and language. It restores `hv_demo` from the matching phone or office snapshot for the screen language. [Prepare the five original snapshots](seed/README.md#screen-languages), [the four N4 copies](../../docs/handovers/helpvideos/N4_SIX_OFFICE_VIDEOS_REPORT.md), [the four Pay copies](../../docs/handovers/helpvideos/B1_PAY_VIDEOS_REPORT.md), [the two Time copies](../../docs/handovers/helpvideos/B2_TIME_VIDEOS_REPORT.md), [the two People copies](../../docs/handovers/helpvideos/B3_PEOPLE_VIDEOS_REPORT.md) and [the three Hiring copies](../../docs/handovers/helpvideos/B4_HIRING_VIDEOS_REPORT.md) before running `all`. The policy case uses `pdftotext` and `pdftoppm` from Poppler to check and film the actual guide. Allow several minutes on a busy Mac.
+- The default `resetCmd` runs `reset.sh` before each case and language. It restores `hv_demo` from the matching phone or office snapshot for the screen language. [Prepare the five original snapshots](seed/README.md#screen-languages), [the four N4 copies](../../docs/handovers/helpvideos/N4_SIX_OFFICE_VIDEOS_REPORT.md), [the four Pay copies](../../docs/handovers/helpvideos/B1_PAY_VIDEOS_REPORT.md), [the two Time copies](../../docs/handovers/helpvideos/B2_TIME_VIDEOS_REPORT.md), [the two People copies](../../docs/handovers/helpvideos/B3_PEOPLE_VIDEOS_REPORT.md), [the three Hiring copies](../../docs/handovers/helpvideos/B4_HIRING_VIDEOS_REPORT.md), [both Leave copies](../../docs/handovers/helpvideos/B5_LEAVE_VIDEOS_REPORT.md) and [both Set-up copies](../../docs/handovers/helpvideos/B6_SETUP_VIDEOS_REPORT.md) before running `all`. The policy case uses `pdftotext` and `pdftoppm` from Poppler to check and film the actual guide. Allow several minutes on a busy Mac.
 - Use `--no-reset` only for a quick phone retry when the starting data is still correct. Office runs require a fresh copy.
 - `time.fix-a-clock-time` cannot be recorded on a Monday in Vietnam. Home counts only this week and the missing day is last Friday.
 - `HV_NO_PDF_MAKER=1` lets the payslip case finish after a 422 response without a PDF maker. The PDF check remains **unchecked** in both JSON files. Record again with a PDF maker before publishing.
@@ -33,11 +33,15 @@ Set `meta.parked` to a reason to skip a case in full batches. A named run still 
 
 Follow the [Leave recording and export instructions](../../docs/handovers/helpvideos/B5_LEAVE_VIDEOS_REPORT.md). Prepare both same-day office copies, then use the Leave seed and `record-b5.sh`. The eleven Leave scripts share one starting point per language. Keep the draft catalogue until both pictures and all tracks pass review.
 
+## Set-up guides
+
+Follow the [Set-up recording and export instructions](../../docs/handovers/helpvideos/B6_SETUP_VIDEOS_REPORT.md). Build the two practice copies with `seed/b6.sh` from the repository root as shown there. Each guide starts with a fresh copy. Run `sh record-b6.sh` here, then review the 20 takes before exporting with `--b6-only`. Keep recordings and the login map private.
+
 ## Cases
 
 Export `{meta, run}` from `cases/<key>.js`. Include key, group, set, role, title, ask, pages and login.
 Provide titles, search phrases and step captions in all three languages.
-`meta.browser` may set `userAgent`, `permissions`, `channel` and `serviceWorkers`. The handbook, Hiring and Leave block service workers. Hiring and Leave also block browser requests outside the practice origin.
+`meta.browser` may set `userAgent`, `permissions`, `channel` and `serviceWorkers`. The handbook, Hiring, Leave and Set-up block service workers. Hiring, Leave and Set-up also block browser requests outside the practice origin.
 For phone cases the runner signs in at `/web/login`, opens Home under the language prefix (none, `/vi` or `/id`) and checks the HTML language.
 To film sign-in, set `meta.recordSignIn = true` and supply `meta.intro = {en, vi, id}`. Its subtitles and speech start at zero while the kit types the login and masked password. Otherwise recording starts on Home.
 Use `ctx.lang`, `ctx.t(en, vi, id)`, `kit.page` and the helpers in `cases/common.js`. Older two-value calls use English for Indonesian.

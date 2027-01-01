@@ -2414,6 +2414,89 @@ def seed_b5(db, today, variant):
                 booking=booking.id, booking_dates=list(map(str, days)), booking_left=preview['old'])
 
 
+def seed_b6(db, today, variant):
+    expect('Set-up database', 'hv_demo', db.cr.dbname)
+    expect('Set-up copy', True, OFFICE and SCREEN in ('en', 'vi') and variant == 'main')
+    co = db.company
+    expect('practice company', COMPANY, co.name)
+    servers = db['ir.mail_server']
+    servers.search([('active', '=', True)]).write({'active': False})
+    expect('mail servers', 0, servers.search_count([('active', '=', True)]))
+    staff = db['hr.employee'].search([('company_id', '=', co.id)])
+    expect('practice staff only', sorted(name for name, _ in PEOPLE.values()), sorted(staff.mapped('name')))
+    for user in staff.mapped('user_id'):
+        for field in ('google_calendar_rtoken', 'microsoft_calendar_rtoken'):
+            if field in user._fields:
+                expect('no calendar connection', False, bool(user[field]))
+    employee = find(db['hr.employee'], company_id=co.id, name=PEOPLE['hoa'][0])
+    hoa = employee.user_id
+    expect('practice officer', ('hoa@sunrise.example', co.ids, LANGUAGE), (hoa.login, hoa.company_ids.ids, hoa.lang))
+    groups = [db.ref(g).id for g in (
+        'base.group_user', 'biz_access.group_access_manager', 'biz_approval_workflow.group_approval_config',
+        'pb_settings.group_company_editor', 'hr_attendance.group_hr_attendance_manager',
+        'pb_hr_payroll_formula.group_formula_manager', 'pb_hr_payroll_base.group_payroll_base_manager',
+        'om_hr_payroll.group_hr_payroll_manager', 'pb_lifecycle.group_lifecycle_admin')]
+    if sorted(hoa.group_ids.ids) != sorted(groups):
+        hoa.write({'group_ids': [Command.set(groups)]})
+    office = portal_session(db, employee)
+    expect('practice permissions', (False, True, True, True),
+           (office.user.has_group('base.group_system'), office['pb.company.profile']._may_edit(),
+            office['pb.workforce.setup']._can_edit(), office['pb.formula.studio']._can_edit()))
+    board = office['pb.access']
+    expect('practice access manager', True, board.can_manage())
+    vy = find(db['res.users'], login='finance@sunrise.example')
+    expect('practice colleague', ('Vy Ho', co.ids, False),
+           (vy.name, vy.company_ids.ids, vy.has_group('hr_attendance.group_hr_attendance_officer')))
+    expect('visible colleague', [vy.id], [r['id'] for r in board.people('Vy Ho')])
+    header = board.passport(vy.id)['header']
+    expect('sign-in desk', ('staff', vy.login), (header['kind'], header['desk']['email']))
+    role = office['pb.role.profile'].search([('ability_ids.technical_key', '=', 'time-attendance-work')]).filtered(
+        lambda row: len(row.ability_ids) == 1)
+    role.ensure_one()
+    access = board.get_board()
+    studio = board.studio_data('people', 'Vy Ho', 'all')
+    expect('People category', True, role.id in studio['role_ids'])
+    expect('People search', [vy.id], [r['id'] for r in studio['people']])
+    expect('can lend the team role', True, role.id in [r['id'] for r in access['mine']])
+    expect('empty Delegation tab', [], [r['id'] for r in access['delegations'] if r['id'] in studio['delegation_ids']])
+
+    # Never key a fixture on the recording day. Each take starts from this
+    # same snapshot, including after the calendar turns over.
+    login = 'linh.dao@sunrise.example'
+    reviewer = ensure(db['res.users'].with_context(no_reset_password=True), dict(login=login),
+                      name='Linh Dao', email=login, company_id=co.id, company_ids=[Command.set(co.ids)],
+                      group_ids=[Command.set([db.ref(g).id for g in (
+                          'base.group_user', 'pb_hr_payroll_base.group_payroll_base_officer',
+                          'om_hr_payroll.group_hr_payroll_user')])])
+    expect('practice reviewer', ('Linh Dao', co.ids), (reviewer.name, reviewer.company_ids.ids))
+    matrix = office['pb.approval.matrix']
+    candidates = matrix.user_options('Linh Dao', process_key='payrun')
+    expect('eligible pay reviewer', [reviewer.id], [r['id'] for r in candidates if r['eligible']])
+    routes = [r['workflow_id'] for area in matrix.get_matrix(False)['areas']
+              for r in area['rows'] if r['process_key'] == 'payrun' and r['workflow_id']]
+    expect('pay run route', 1, len(routes))
+    scheme = find(db['hr.formula.config'], company_id=co.id, code='HV_SUNRISE_VN')
+    expect('practice pay scheme', ('VN', 'active'), (scheme.country_code, scheme.state))
+    office['pb.statutory.wizard']._require_manager()
+    for model in ('pb.statutory.proposal', 'vietnam.insurance.policy'):
+        expect(model, True, model in office)
+
+    title = 'Sunrise · ' + ('Thư chào mừng' if SCREEN == 'vi' else 'Welcome letter')
+    letters = db['pb.letter.template']
+    studio = office['pb.doc.studio'].with_context(lang=LANGUAGE, tracking_disable=True)
+    letter = find(letters, name=title, letter_type='custom', company_id=False)
+    if not letter:
+        letter = letters.browse(studio.create_blank('other', title)['id'])
+        letter.pbds_main_lang = LANGUAGE
+    expect('welcome letter', True, '${employee_name}' in studio.open(letter.id)['body'])
+    layouts = office['pb.bank.layout.studio'].get_board()['layouts']
+    csv = [row for row in layouts if row['shipped'] and row['key'] == 'generic']
+    expect('practice layout', ['csv'], [row['file_type'] for row in csv])
+    return dict(company_id=co.id, officer=hoa.id, colleague=vy.id, role=role.id,
+                reviewer=reviewer.id, route=routes[0], scheme=scheme.id, letter=letter.id,
+                layout=csv[0]['id'], access_route=board._roles_route_live(), today=str(today))
+
+
 def seed(shell):
     expect('practice database', 'hv_demo', shell.cr.dbname)
     if not os.environ.get('HV_PASSWORD', '').strip():
@@ -2430,9 +2513,10 @@ def seed(shell):
     people_batch = os.environ.get('HV_B3')
     hiring_batch = os.environ.get('HV_B4')
     leave_batch = os.environ.get('HV_B5')
-    if sum(map(bool, (batch, variant, time_batch, people_batch, hiring_batch, leave_batch))) > 1:
+    setup_batch = os.environ.get('HV_B6')
+    if sum(map(bool, (batch, variant, time_batch, people_batch, hiring_batch, leave_batch, setup_batch))) > 1:
         raise ValueError('Choose one practice batch')
-    if variant or batch or time_batch or people_batch or hiring_batch or leave_batch:
+    if variant or batch or time_batch or people_batch or hiring_batch or leave_batch or setup_batch:
         shell.cr.execute('SELECT inet_server_port()')
         expect('private practice port', 5544, shell.cr.fetchone()[0])
     today = datetime.now(ZONE).date()
@@ -2442,6 +2526,8 @@ def seed(shell):
     enable_languages(admin)
     app_name = brand_recording_site(admin)
     db = admin(context=dict(context, allowed_company_ids=company.ids))
+    if setup_batch:
+        return seed_b6(db, today, setup_batch)
     if leave_batch:
         return seed_b5(db, today, leave_batch)
     if hiring_batch:

@@ -925,3 +925,108 @@ leave.withdraw-a-request	Withdraw my pending leave request
 office.approve-leave	Approve an employee's leave request
 office.refuse-a-leave-request	Refuse a waiting leave request
 office.apply-leave-for-someone	Apply for annual leave for a colleague
+office.give-someone-access	How do I give someone access?
+office.give-someone-access	How do I assign a role to a colleague?
+office.give-someone-access	How do I give a staff member a role?
+office.give-someone-access	Làm sao để cấp quyền cho nhân viên?
+office.give-someone-access	Làm sao để gán vai trò cho đồng nghiệp?
+office.give-someone-access	Làm sao để thêm vai trò cho nhân viên?
+office.give-someone-access	Bagaimana cara beri akses kepada karyawan?
+office.give-someone-access	Bagaimana cara tetapkan peran untuk rekan kerja?
+office.give-someone-access	Bagaimana cara tambahkan peran untuk staf?
+office.hand-over-access-while-away	How do I hand over my access?
+office.hand-over-access-while-away	How do I delegate my role?
+office.hand-over-access-while-away	How do I let someone cover for me?
+office.hand-over-access-while-away	Làm sao để bàn giao quyền của tôi?
+office.hand-over-access-while-away	Làm sao để ủy quyền khi đi vắng?
+office.hand-over-access-while-away	Làm sao để giao quyền tạm thời?
+office.hand-over-access-while-away	Bagaimana cara alihkan akses saya?
+office.hand-over-access-while-away	Bagaimana cara delegasikan peran saya?
+office.hand-over-access-while-away	Bagaimana cara serahkan akses sementara?
+office.change-a-sign-in	How do I change a sign-in?
+office.change-a-sign-in	How do I change a colleague’s sign-in email?
+office.change-a-sign-in	How do I update an employee’s sign-in?
+office.change-a-sign-in	Làm sao để đổi tên đăng nhập cho nhân viên?
+office.change-a-sign-in	Làm sao để đổi email đăng nhập cho đồng nghiệp?
+office.change-a-sign-in	Làm sao để sửa thông tin đăng nhập của nhân viên?
+office.change-a-sign-in	Bagaimana cara ubah email masuk rekan kerja?
+office.change-a-sign-in	Bagaimana cara ganti alamat masuk karyawan?
+office.change-a-sign-in	Bagaimana cara ubah nama pengguna karyawan?
+office.change-who-approves-something	How do I change who approves requests?
+office.change-who-approves-something	How do I change a pay run approval route?
+office.change-who-approves-something	How do I edit an approval route?
+office.change-who-approves-something	Làm sao để đổi người duyệt yêu cầu?
+office.change-who-approves-something	Làm sao để đổi luồng duyệt bảng lương?
+office.change-who-approves-something	Làm sao để sửa quy trình phê duyệt?
+office.change-who-approves-something	Bagaimana cara ubah alur persetujuan gaji?
+office.change-who-approves-something	Bagaimana cara ganti penyetuju permintaan?
+office.change-who-approves-something	Bagaimana cara atur alur persetujuan?
+office.update-company-details-and-logo	How do I change the company logo?
+office.update-company-details-and-logo	How do I edit company details?
+office.update-company-details-and-logo	How do I update the company address?
+office.update-company-details-and-logo	Làm sao để đổi logo công ty?
+office.update-company-details-and-logo	Làm sao để sửa thông tin công ty?
+office.update-company-details-and-logo	Làm sao để cập nhật địa chỉ công ty?
+office.update-company-details-and-logo	Bagaimana cara ubah logo perusahaan?
+office.update-company-details-and-logo	Bagaimana cara edit data perusahaan?
+office.update-company-details-and-logo	Bagaimana cara ganti alamat perusahaan?
+office.set-up-shifts-and-working-weeks	How do I add a shift template?
+office.set-up-shifts-and-working-weeks	How do I set up a shift?
+office.set-up-shifts-and-working-weeks	How do I create a new shift?
+office.set-up-shifts-and-working-weeks	Làm sao để thêm mẫu ca?
+office.set-up-shifts-and-working-weeks	Làm sao để thiết lập ca làm việc?
+office.set-up-shifts-and-working-weeks	Làm sao để tạo ca mới?
+office.set-up-shifts-and-working-weeks	Bagaimana cara tambah templat sif?
+office.set-up-shifts-and-working-weeks	Bagaimana cara atur sif baru?
+office.set-up-shifts-and-working-weeks	Bagaimana cara buat sif baru?
+office.set-up-a-pay-scheme	How do I copy a pay scheme?
+office.set-up-a-pay-scheme	How do I set up a pay scheme?
+office.set-up-a-pay-scheme	How do I clone a payroll scheme?
+office.set-up-a-pay-scheme	Làm sao để sao chép chế độ lương?
+office.set-up-a-pay-scheme	Làm sao để thiết lập chế độ lương?
+office.set-up-a-pay-scheme	Làm sao để nhân bản công thức lương?
+office.set-up-a-pay-scheme	Bagaimana cara salin skema gaji?
+office.set-up-a-pay-scheme	Bagaimana cara buat skema gaji?
+office.set-up-a-pay-scheme	Bagaimana cara atur skema penggajian?
+office.update-an-insurance-rate	How do I update an insurance rate?
+office.update-an-insurance-rate	How do I change social insurance rates?
+office.update-an-insurance-rate	How do I set a statutory rate?
+office.update-an-insurance-rate	Làm sao để cập nhật mức đóng bảo hiểm?
+office.update-an-insurance-rate	Làm sao để đổi tỷ lệ bảo hiểm xã hội?
+office.update-an-insurance-rate	Làm sao để sửa mức đóng BHXH?
+office.update-an-insurance-rate	Bagaimana cara ubah tarif asuransi?
+office.update-an-insurance-rate	Bagaimana cara perbarui iuran asuransi sosial?
+office.update-an-insurance-rate	Bagaimana cara atur tarif jaminan sosial?
+office.change-a-letters-wording	How do I edit a letter template?
+office.change-a-letters-wording	How do I change a letter’s wording?
+office.change-a-letters-wording	How do I edit a document template?
+office.change-a-letters-wording	Làm sao để sửa mẫu thư?
+office.change-a-letters-wording	Làm sao để đổi nội dung thư?
+office.change-a-letters-wording	Làm sao để sửa mẫu tài liệu?
+office.change-a-letters-wording	Bagaimana cara edit templat surat?
+office.change-a-letters-wording	Bagaimana cara ubah teks surat?
+office.change-a-letters-wording	Bagaimana cara ubah templat dokumen?
+office.set-up-the-bank-file	How do I set up the bank file?
+office.set-up-the-bank-file	How do I edit a bank layout?
+office.set-up-the-bank-file	How do I change the bank file format?
+office.set-up-the-bank-file	Làm sao để thiết lập tệp ngân hàng?
+office.set-up-the-bank-file	Làm sao để sửa mẫu tệp ngân hàng?
+office.set-up-the-bank-file	Làm sao để đổi định dạng tệp ngân hàng?
+office.set-up-the-bank-file	Bagaimana cara atur berkas bank?
+office.set-up-the-bank-file	Bagaimana cara ubah tata letak bank?
+office.set-up-the-bank-file	Bagaimana cara edit format file bank?
+office.give-someone-access	Can I grant payroll access to a colleague?
+office.hand-over-access-while-away	How can I lend my role while I am away?
+office.change-a-sign-in	How can I edit a colleague's login email?
+office.change-who-approves-something	How can I switch the approver for pay runs?
+office.change-who-approves-leave	Change who approves annual leave requests
+office.update-company-details-and-logo	Replace our company logo
+office.set-up-shifts-and-working-weeks	How do I define a new shift for mornings?
+office.set-up-a-pay-scheme	Duplicate our pay scheme
+office.update-an-insurance-rate	Change the employer insurance rate next month
+office.change-a-letters-wording	Update the text in a letter template
+office.set-up-the-bank-file	Configure the columns in a bank payment file
+-	Who approves our pay runs?
+-	How do I change my sign-in email?
+-	What is our current insurance rate?
+-	Can I change my bank account number?
