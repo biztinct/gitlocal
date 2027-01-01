@@ -121,8 +121,8 @@ class TestPayaiReader(unittest.TestCase):
                 line = 'Please explain how the leave rule applies to the hours worked by ' + name + '.'
                 self.assertEqual(reader.follow_up(masker, line), masker.prepare(line)[0])
                 self.assertIn(safe, reader.follow_up(masker, line))
-        self.assertEqual(masker.clean('Day'), 'Day')
-        self.assertRegex(masker.clean('Mai'), r'\[name-\d+\]')
+        self.assertRegex(masker.clean('Day'), r'^\[person-\d+\]$')
+        self.assertRegex(masker.clean('Mai'), r'\[person-\d+\]')
 
     def test_bundled_vocabulary_keeps_unknown_names_private(self):
         masker = reader.Masker([])
@@ -143,12 +143,12 @@ class TestPayaiReader(unittest.TestCase):
             'Cuti Tahunan', 'Kantor Pusat', 'Gaji Pokok', 'Jam Kerja', 'Jam Lembur', 'Hari Libur',
             'Cuti Sakit', 'Tunjangan Makan', 'Cuti Melahirkan', 'Asuransi Kesehatan', 'Masa Percobaan',
             'Monday January', 'Thứ Sáu', 'Senin Januari', 'Fabric Assembly', 'Linen Cutter']
-        masker = reader.Masker(['Sage Leave'], ['Fabric Assembly', 'Linen Cutter'])
+        masker = reader.Masker(['Sage Finch'], ['Fabric Assembly', 'Linen Cutter'])
         for heading in headings:
             with self.subTest(heading=heading):
                 self.assertEqual(masker.clean(heading), heading)
                 self.assertEqual(reader.follow_up(masker, heading.upper()), heading.upper())
-        self.assertEqual(reader.prepare('Annual Leave', ['Annual Leave'])[0], 'Annual Leave')
+        self.assertEqual(reader.prepare('Annual Leave', ['Annual Leave'])[0], '[person-1]')
 
     def test_bank_phone_currency_and_id_masks_and_proof(self):
         masker = reader.Masker([])
@@ -277,7 +277,10 @@ class TestPayaiReader(unittest.TestCase):
         self.assertEqual({p.stem for p in files}, set('VN ID SG MY TH PH IN KH'.split()))
         for path in files:
             for phrase in json.loads(path.read_text()):
-                self.assertEqual(masker.clean(phrase), phrase)
+                if phrase.casefold() in masker.given:
+                    self.assertRegex(masker.clean(phrase), r'^\[name-\d+\]$')
+                else:
+                    self.assertEqual(masker.clean(phrase), phrase)
 
     def test_currency_forms_and_context(self):
         masker = reader.Masker([])
@@ -476,12 +479,30 @@ class TestReadingGate(unittest.TestCase):
 
     def test_handbooks(self):
         books = [
-            ('Employee handbook', 'Annual leave starts at 14 days.\nAfter 3 years of service, staff receive 16 days.'),
-            ('Nội quy nhân viên', 'Người lao động được nghỉ 12 ngày mỗi năm.\nSau 5 năm làm việc được thêm 1 ngày.'),
-            ('Peraturan karyawan', 'Karyawan mendapat cuti tahunan 12 hari.\nJam kerja dari 08:00 sampai 17:00.'),
-            ('Leave policy', 'Employees receive 15 days of privilege leave.\nGratuity applies after 5 years of service.'),
-            ('Work rules', 'EPF and SOCSO contributions apply each month.\nOvertime on a rest day is paid at 200%.'),
-            ('Staff handbook', 'CPF payments are due each month.\nStaff get 2 days of childcare leave each year.')]
+            ('Employee handbook',
+             'Annual leave starts at 14 days.\nAfter 3 years of service, staff receive 16 days.\n'
+             'Saturdays and Sundays are rest days. Jury service and volunteering need approval.\n'
+             'The first shift starts at 7am and ends at 4pm. Overtime pay is 1.5 times the usual rate.'),
+            ('Nội quy nhân viên',
+             'Người lao động được nghỉ 12 ngày mỗi năm.\nSau 5 năm làm việc được thêm 1 ngày.\n'
+             'Nhân sự làm việc từ 7h30 đến 17h. Bảo vệ bắt đầu lúc 08h00.\n'
+             'Làm thêm giờ được trả lương 2 lần. Nghỉ ốm phải có giấy chứng nhận.'),
+            ('Peraturan karyawan',
+             'Karyawan mendapat cuti tahunan 12 hari setelah 12 bulan bekerja.\n'
+             'Jam kerja dari 08:00 sampai 17:00 WIB. Upah lembur 2 kali upah biasa.\n'
+             'Cuti sakit wajib melampirkan surat dokter. Cuti khitanan dan baptis 2 hari.'),
+            ('Leave policy',
+             'Employees receive 15 days of privilege leave.\nGratuity applies after 5 years of service.\n'
+             'EL may be encashed. CL and SL cannot be clubbed. Leave may be availed after 3 months.\n'
+             'The leave year starts on 1st April. Ugadi is a gazetted holiday.'),
+            ('Work rules',
+             'EPF and SOCSO contributions apply each month.\nOvertime on a rest day is paid at 200%.\n'
+             'The outlet is open from 8.30am to 5.30pm. Staff work 7am-4pm on Saturdays.\n'
+             'Public holidays include the birthday of the Agong. Pay 2.0 times the usual rate.'),
+            ('Staff handbook',
+             'CPF payments are due each month.\nStaff get 2 days of childcare leave each year.\n'
+             'Citizens on reservist duty must notify HR within 3 days. NS leave is paid.\n'
+             'Outpatient sick leave is 14 days. The company pays SDL and MediSave by GIRO.')]
         for title, rule in books:
             data = BytesIO()
             with ZipFile(data, 'w') as archive:
@@ -509,24 +530,132 @@ class TestReadingGate(unittest.TestCase):
                 po.append(polib.POEntry(msgid='Mixed <b>orchards</b> %(privatekey)s su-983 '
                                        'https://linkword.invalid emailword@example.invalid x',
                                        msgstr='Upperword ' + word))
+                second = root / 'another/i18n'
+                second.mkdir(parents=True, exist_ok=True)
+                po.append(polib.POEntry(msgid='Lương năm quý định', msgstr='lương năm quý định'))
+                po.save(str(second / (lang + '.po')))
+                po.append(polib.POEntry(msgid='cedarworkshop samplehandle', msgstr='mẫu cedarworkshop'))
                 po.save(str(path / (lang + '.po')))
                 builder.build(root, root)
                 values = (root / ('words_' + lang[:2] + '.txt')).read_text().splitlines()
                 self.assertIn(word, values)
                 self.assertNotIn('upperword', values)
+                self.assertNotIn('cedarworkshop', values)
+                if lang == 'id_ID':
+                    self.assertNotIn('lương', values)
             en = (root / 'words_en.txt').read_text().splitlines()
             self.assertEqual(en, sorted(set(en)))
             self.assertIn('orchards', en)
+            self.assertFalse(set(en) & set('cedarworkshop samplehandle lương năm quý định'.split()))
             self.assertFalse(set(en) & set('mixed privatekey linkword emailword x su'.split()))
         self.assertGreaterEqual(len(self.mask.given), 400)
         for name in self.mask.given:
             for form in (name.capitalize(), name.upper()):
-                self.assertRegex(self.mask.clean(form), r'^\[name-\d+\]$', form)
+                if name in reader._DUAL:
+                    self.assertEqual(self.mask.clean(form), form)
+                    self.assertNotIn(form, self.mask.clean('Name | Role\n' + form + ' | Staff'))
+                else:
+                    self.assertRegex(self.mask.clean(form), r'^\[name-\d+\]$', form)
+
+    def test_names_in_short_cells_and_policy_headings(self):
+        for name in ('Bank', 'Film', 'Học', 'Định'):
+            self.assertEqual(self.mask.clean(name), name)
+            for text in [name + ' | 1234', 'Review | ' + name + ' North', 'Kumar ' + name, name + ' Budi']:
+                self.assertNotIn(name, self.mask.clean(text))
+        for text in ('Bank transfers are due every Friday.', 'Film and training', 'Học và làm việc', 'Quy Định'):
+            self.assertEqual(self.mask.clean(text), text)
+        for name in ('Trương', 'Nguyệt', 'Ninh', 'Ang', 'Neo', 'Pearl', 'Cherry', 'Kasih', 'Cinta', 'Aurora', 'Isabela'):
+            self.assertRegex(self.mask.clean(name), r'^\[name-\d+\]$')
+
+    def test_two_hundred_staff_rows(self):
+        names = sorted(self.mask.given)
+        rows = ['Name | Department | Service']
+        for i in range(200):
+            parts = [names[(i * 37 + offset) % len(names)].capitalize() for offset in (0, 7, 11)]
+            rows.append(' '.join(parts) + ' | Finance | 5')
+        text = '\n'.join(rows)
+        safe, mapping = self.mask.prepare(text)
+        self.assertEqual(len(safe.splitlines()), 201)
+        for row in safe.splitlines()[1:]:
+            self.assertRegex(row, r'^\[name-\d+\] \| Finance \| 5$')
+        self.assertEqual(reader._quote_source(dict(text=text, safe=safe, mapping=mapping), safe.splitlines()[1]), rows[1])
+
+    def test_names_next_to_places_and_holidays(self):
+        for location in ('Hải Dương', 'Hà Giang', 'Quốc Khánh', 'Chiang Mai', 'New Delhi', 'Deepavali'):
+            self.assertEqual(self.mask.clean(location), location)
+            for name in ('Trần', 'Ninh', 'Kumar', 'Taviro', '[name-2]', '[person-3]'):
+                for text in (name + ' ' + location, location + ' ' + name):
+                    with self.subTest(text=text):
+                        self.assertNotIn(location, self.mask.clean(text))
+
+    def test_names_on_file_come_first(self):
+        mask = reader.Masker(['Hà Giang', 'Trần Nguyệt', 'Daily Review', 'Công Ty', 'Nam Nam'])
+        for text in ['Hà Giang duyệt đơn', 'Nguyệt duyệt đơn', 'Daily leave']:
+            self.assertRegex(mask.clean(text), r'^\[person-\d+\] ')
+        self.assertEqual(mask.clean('năm năm và Công ty'), 'năm năm và Công ty')
+
+    def test_company_vocabulary_cannot_whitelist_a_name(self):
+        mask = reader.Masker([], ['Cabang Suharto', 'Driver Kumar', 'Finance Taviro', 'Office Pearl', 'Chiang Mai'])
+        for word in ['Suharto', 'Kumar', 'Taviro', 'Pearl']:
+            self.assertNotIn(word, mask.clean('Cabang Suharto, Driver Kumar, Finance Taviro, Office Pearl'))
+        self.assertEqual(mask.clean('Chiang Mai'), 'Chiang Mai')
+
+    def test_local_times_and_multipliers(self):
+        for value in [*(f'0{n}' for n in range(1, 10)), '2.0', '7h30', '08h00', '17h', '07h30-17h',
+                      '8.30am', '7am-4pm', '8.30am to 5.30pm', 'Pay 2 times', 'pay 2 x', 'Lương 2 lần',
+                      'gaji 2 kali', 'Pay 1.5 times', 'pay 2.0 x']:
+            self.assertEqual(self.mask.clean(value), value)
+        for value in ('01', '7h30', '17h', '2.0'):
+            self.assertNotIn(value, self.mask.clean('Account ' + value))
+        self.assertIn('[amount]', self.mask.clean('Pay 2 dollars'))
+
+    def test_birth_columns(self):
+        dates = self.mask.clean('Date of birth\n2000-01-01\nApril 5, 1998\n2002')
+        self.assertEqual(dates.count('[number]'), 3)
+        self.assertNotRegex(dates, r'\d')
+        for header in ['Date of birth', 'DOB', 'Ngày sinh', 'Tanggal lahir']:
+            for sep in [' | ', '\t', '   ']:
+                text = '\n'.join(sep.join(row) for row in [('Grade', header, 'Days'), ('G1', '2001-04-15', '14'),
+                                                           ('G2', '07', '16'), ('G3', 'April 2, 1997', '18'),
+                                                           ('G4', 'March', '19')])
+                safe, mapping = self.mask.prepare(text)
+                self.assertNotRegex(safe, '2001|07|April|1997|March')
+                self.assertIn('G2' + sep + '[number]' + sep + '16', safe)
+                self.assertEqual(reader._quote_source(dict(safe=safe, mapping=mapping, text=text), safe), text)
+
+    def test_keys_and_construction(self):
+        raw = {'Nguyệt': {'cedarbranch': 'Kumar', '4829173': 'Leave'}}
+        checked = self.mask.clean(raw)
+        self.assertNotRegex(str(checked), 'Nguyệt|cedarbranch|Kumar|4829173')
+        for constructor, args in [(reader._Checked, ('raw',)), (reader._Checked, ('raw', None)),
+                                  (reader.ReadingRequest, (self.mask, 'Read', raw))]:
+            with self.assertRaises(TypeError):
+                constructor(*args)
+        request = self.mask.request('Read', dict(sources={'document_1': 'Kumar'}, targets={
+            'question_1': {'choice': {'option_1': 'Weekly'}}}, follow_up='Ask Budi to approve.'))
+        body = json.loads(request[1]['content'])
+        self.assertEqual(body['targets']['question_1']['choice']['option_1'], 'Weekly')
+        self.assertNotIn('Kumar', body['sources']['document_1'])
+        self.assertNotIn('Budi', body['follow_up'])
+
+    def test_policy_terms_and_grades(self):
+        words = ('Saturdays Sundays mile Jury volunteering encashed clubbed availed gazetted citizens reservist '
+                 'outlet outpatient EL CL SL LOP SP PCB NS AWS SDL GIRO MediSave WIB HRD STT Chương nhọc '
+                 'khitanan baptis mertua Lebaran Ugadi Agong')
+        for value in [*words.split(), 'Nhân sự', 'Bảo vệ', 'Tahun Baru Masehi', 'Hari Suci Nyepi',
+                      'Wafat Yesus Kristus', 'Hari Lahir Pancasila', 'Araw ng Kagitingan', "employee's",
+                      'worker’s leave', '1st April']:
+            self.assertEqual(self.mask.clean(value), value)
+        for n in range(1, 21):
+            for text in (f'grade G{n}', f'G{n} | 14', f'Office | A{n}'):
+                self.assertEqual(self.mask.clean(text), text)
+        for code in ['G1', 'A15', 'G100 | 14', 'grade XY10']:
+            self.assertIn('[number]', self.mask.clean(code))
 
     def test_own_words_and_evidence(self):
         text = 'Please ask Kumar to approve first. Then ask Wulandari for a final check.'
         safe, mapping = self.mask.prepare(text)
-        req = reader.ReadingRequest(self.mask, 'Read', dict(sources=dict(words=safe)))
+        req = self.mask.request('Read', dict(sources=dict(words=safe)))
         self.assertNotRegex(req[1]['content'], 'Kumar|Wulandari')
         self.assertEqual(self.mask.clean('Kumar'), '[name-1]')
         source = dict(text=text, safe=safe, mapping=mapping)
@@ -560,7 +689,8 @@ class TestReadingGate(unittest.TestCase):
                         callers.add(fn.name)
                         self.assertEqual(call.args[3].id, 'messages')
                         self.assertTrue(any(isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'messages'
-                                            and getattr(n.value.func, 'id', '') == 'ReadingRequest'
+                                            and getattr(n.value.func, 'attr', '') == 'request'
+                                            and getattr(n.value.func.value, 'id', '') == 'masker'
                                             for n in ast.walk(fn) if isinstance(getattr(n, 'value', None), ast.Call)))
         self.assertEqual(callers, {'_read_collection', '_read_pack_words', '_payai_explain'})
 
@@ -578,7 +708,7 @@ class TestFillProof(unittest.TestCase):
         labels = {'Workday': 'normal', 'Rest day': 'rest_day', 'Public holiday': 'holiday'}
         shape = self.shape('rule_rates', keys=labels, public=labels)
         raw = dict(zip(labels, (150, 200, 300)))
-        for quote in ['Workday 150%, rest day 200%, public holiday 300%.',
+        for quote in ['Working day | Rest day | Public holiday\n150% / 200% / 300%', 'Workday 150%, rest day 200%, public holiday 300%.',
                       'Workday | Rest day | Public holiday\n150% / 200% / 300%',
                       'Weekdays 150%; weekends 200%; holidays 300%.']:
             self.assertTrue(shape.decode(raw, quote), quote)
@@ -614,6 +744,39 @@ class TestFillProof(unittest.TestCase):
             self.assertFalse(shape.decode(dict(kind='Leave', Service=rows), text))
         self.assertFalse(shape.decode(dict(kind='Leave', Service=[row]), 'Annual leave after 3 years. Add 2 days.'))
 
+    def test_service_units_and_continuation(self):
+        shape = self.shape('leave_service_steps', field='steps', label='Service', kinds={'Leave': 17},
+                           aliases={17: {'Annual leave'}, 18: {'Other leave'}},
+                           keys=dict(Years='years', Days='days'), public=dict(kind={}, Service=[]))
+        def draft(years, days):
+            return dict(kind='Leave', Service=[dict(Years=years, Days=days)])
+        for quote in ['Annual leave adds 2 extra days after 5 years.', 'Annual leave needs 2 forms and 5 days.']:
+            self.assertFalse(shape.decode(draft(2, 5), quote))
+        for quote in ['Annual leave adds 2 extra days after 5 years.', 'Annual leave 5 năm thêm 2 ngày.',
+                      'Annual leave 2 hari setelah 5 tahun.']:
+            self.assertTrue(shape.decode(draft(5, 2), quote))
+        schedule = draft(3, 1)
+        schedule['Service'].append(dict(Years=5, Days=2))
+        quote = 'Annual leave adds 1 extra day after 3 years; 2 extra days after 5 years.'
+        self.assertTrue(shape.decode(schedule, quote))
+        self.assertFalse(shape.decode(schedule, quote.replace(';', '; Other leave')))
+
+    def test_annual_days_and_notice(self):
+        shape = self.shape('leave_allowance', field='days_per_year', label='Days each year', kinds={'Leave': 1},
+                           aliases={1: {'Annual leave', 'Cuti tahunan'}}, public={'kind': {}, 'Days each year': {}})
+        for quote in ['Annual leave must be asked 7 days before.', 'Annual leave needs 7 days of notice.',
+                      'Annual leave has up to 7 days carried over.']:
+            self.assertFalse(shape.decode({'kind': 'Leave', 'Days each year': 7}, quote))
+        for quote, days in [('Annual leave is 14 days a year, after 3 months.', 14),
+                            ('Cuti tahunan 12 hari setelah 12 bulan bekerja.', 12)]:
+            self.assertTrue(shape.decode({'kind': 'Leave', 'Days each year': days}, quote))
+            self.assertFalse(shape.decode({'kind': 'Leave', 'Days each year': 3}, quote))
+
+    def test_stopped_or_split_choice(self):
+        shape = self.shape(options={'Weekly': 'week'}, public={'choice': {}})
+        for text in ('We stopped weekly pay.', 'Contractors weekly, staff monthly.', 'Weekly for staff; contractors monthly.'):
+            self.assertFalse(shape.decode(dict(choice='Weekly'), text))
+
     def test_choices_and_documents(self):
         shape = self.shape(options={'Weekly': 'week'}, public={'choice': {}})
         self.assertTrue(shape.decode(dict(choice='Weekly'), 'We pay weekly.'))
@@ -622,6 +785,8 @@ class TestFillProof(unittest.TestCase):
                            kinds={'Sick leave': 7}, aliases={7: {'Sick leave', 'Nghỉ ốm', 'Cuti sakit'}},
                            public=dict(kind={}, Document={}))
         raw = dict(kind='Sick leave', Document='Yes')
+        for quote in ('Nghỉ ốm phải có giấy chứng nhận.', 'Cuti sakit wajib melampirkan surat dokter.'):
+            self.assertTrue(shape.decode(raw, quote))
         for kind in shape.aliases[7]:
             self.assertTrue(shape.decode(raw, kind + ' needs a medical certificate.'))
             self.assertFalse(shape.decode(raw, kind + ' does not require a medical certificate.'))

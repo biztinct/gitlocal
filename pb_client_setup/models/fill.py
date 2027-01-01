@@ -34,9 +34,9 @@ def _number(spec):
             and (k not in ('min', 'max') or 0 <= spec[k] <= 366 and spec[k] * 2 % 1 == 0)}
 
 
-_NEGATIVE = re.compile(r"\b(?:not|never|no|without|except|cannot|không|chưa|trừ|tidak|bukan|tanpa|kecuali)\b|n['’]t\b", re.I)
+_NEGATIVE = re.compile(r"\b(?:not|never|no|without|except|cannot|stop(?:ped)?|discontinued|no longer|ngừng|dừng|berhenti|không|chưa|trừ|tidak|bukan|tanpa|kecuali)\b|n['’]t\b", re.I)
 _QUANTITY = re.compile(r'(?<![\w.])\d+(?:[.,]\d+)?(?!\w)')
-_DAY = {'normal': r'weekday|work\s?day|normal(?:(?: working)? day)?|ngày thường|hari kerja',
+_DAY = {'normal': r'weekday|work(?:ing)?\s?day|normal(?:(?: working)? day)?|ngày thường|hari kerja',
         'rest_day': r'rest day|weekend|ngày nghỉ|hari istirahat',
         'holiday': r'(?:public )?holiday|ngày lễ|hari libur'}
 _LIMIT = dict(before='before|trước|sebelum', after='after|sau|setelah', daily_cap='daily|per day',
@@ -117,8 +117,69 @@ def _document(clause):
     return bool(re.search(
         r'\b(?:needs?|requires?|must (?:provide|show|submit)) (?:an? )?(?:medical certificate|document)|'
         r'\b(?:medical certificate|document) (?:is )?(?:needed|required)\b|'
-        r'\bcần (?:giấy khám bệnh|giấy chứng nhận y tế|giấy tờ)\b|'
-        r'\b(?:perlu|wajib|memerlukan) (?:surat dokter|dokumen)\b', clause, re.I))
+        r'\b(?:cần|phải có) (?:giấy khám bệnh|giấy chứng nhận(?: y tế)?|giấy tờ)\b|'
+        r'\b(?:perlu|wajib|memerlukan) (?:melampirkan )?(?:surat dokter|dokumen)\b', clause, re.I))
+
+
+_OTHER_RULE = re.compile(
+    r'\b(?:before|notice|carry(?:ing)?[- ](?:over|forward)|carried (?:over|forward)|carryover|'
+    r'advance|trước|báo trước|chuyển sang|cộng dồn|sebelum|pemberitahuan|dibawa|dialihkan)\b', re.I)
+_FREQUENCY = re.compile(r'\b(?:daily|weekly|fortnightly|biweekly|monthly|annually|yearly|'
+                        r'hàng (?:ngày|tuần|tháng|năm)|harian|mingguan|bulanan|tahunan)\b', re.I)
+_GROUP = re.compile(r'\b(?:contractors?|staff|employees?|workers?|managers?|permanent|temporary|'
+                    r'nhân viên|nhà thầu|karyawan|kontraktor)\b', re.I)
+_UNITS = {'years': r'years?|năm|tahun', 'days': r'(?:extra |additional )?days?|ngày|hari',
+          'months': r'months?|tháng|bulan'}
+
+
+def _quantities(clause):
+    result = {}
+    for m in _QUANTITY.finditer(clause):
+        # A value can follow a labelled column, or precede its unit in prose.
+        unit = next((key for key, pattern in _UNITS.items()
+                     if re.match(r'[\s-]*(?:' + pattern + r')\b', clause[m.end():], re.I)), None)
+        if not unit:
+            unit = next((key for key, pattern in _UNITS.items()
+                         if re.search(r'\b(?:' + pattern + r')["\s:|]+$', clause[:m.start()], re.I)), None)
+        if not unit or unit in result:
+            return {}
+        result[unit] = float(m[0].replace(',', '.'))
+    return result
+
+
+def _service_rows(quote, aliases, kind):
+    rows = []
+    # A semicolon can continue one kind's schedule. A new sentence or table
+    # row needs its own kind. Never inherit across a different or unclear rule.
+    for line in re.split(r'[\n!?]+|\.(?=\s|$)', quote):
+        current = set()
+        for clause in line.split(';'):
+            named = {k for k, names in aliases.items() if any(_literal(a, clause) for a in names)}
+            if named:
+                current = named
+            elif not re.match(r'\s*\d', clause):
+                current = set()
+            pair = _quantities(clause)
+            if (_NEGATIVE.search(clause) or _OTHER_RULE.search(clause)
+                    or pair.keys() != {'days', 'years'} or current != {kind}):
+                current = set()
+                continue
+            rows.append(pair)
+    return rows
+
+
+def _annual_days(clause, days, label):
+    if _OTHER_RULE.search(clause):
+        return False
+    if _literal(label, clause) and _numbers(clause) == [days]:
+        return True
+    amounts = _quantities(clause)
+    if amounts.get('days') != days:
+        return False
+    if amounts.keys() == {'days'}:
+        return True
+    return amounts.keys() == {'days', 'months'} and bool(re.search(
+        r'\b(?:after|sau|setelah|sesudah)\s+\d+\s+(?:months?|tháng|bulan)\b', clause, re.I))
 
 
 class Fill:
@@ -177,7 +238,8 @@ class Fill:
 
     def request(self, language, sources, masker):
         masker.add_phrases([self.question.name, *getattr(self, 'keys', {}), *getattr(self, 'options', {}),
-                            *getattr(self, 'kinds', {}), getattr(self, 'label', ''), 'text', 'number'])
+                            getattr(self, 'label', ''), 'text', 'number'], company=False)
+        masker.add_phrases(getattr(self, 'kinds', {}))
         if any(masker.clean(label) != label for label in [*getattr(self, 'keys', {}), getattr(self, 'label', '')]):
             return None
         body = dict(language=language, question=self.question.name, format=self.public)
@@ -229,25 +291,30 @@ class Fill:
                         and all(type(v) in (int, float) for v in row.values()) for row in cell):
                     return {}
                 cell = [{self.keys[k]: v for k, v in row.items()} for row in cell]
+                evidence = _service_rows(quote, self.aliases, kind)
                 for row in cell:
-                    for i, clause in enumerate(matches):
-                        if _numbers(clause) == [row['years'], row['days']] and not re.search(
-                                r'\d\s*(?:days?|ngày|hari)\b.*\d\s*(?:years?|năm|tahun)\b', clause, re.I):
-                            matches.pop(i)
-                            break
-                    else:
+                    if row not in evidence:
                         return {}
+                    evidence.remove(row)
             elif hasattr(self, 'options'):
                 choice = self.options[cell]
                 if not any((_affirmed(cell, c) and _literal(self.label, c)) or
                            (self.field == 'document' and choice is True and not _NEGATIVE.search(c) and _document(c)) for c in matches):
                     return {}
                 cell = choice
-            elif type(cell) not in (int, float) or not any(_numbers(c) == [cell] for c in matches):
+            elif type(cell) not in (int, float):
+                return {}
+            elif self.field == 'days_per_year':
+                if not any(_annual_days(c, cell, self.label) for c in matches):
+                    return {}
+            elif not any(_numbers(c) == [cell] for c in matches):
                 return {}
             return dict(kinds=[{'id': kind, self.field: cell}])
         if 'choice' in raw:
             choice = raw['choice']
+            if (len(set(_FREQUENCY.findall(quote.casefold()))) > 1 or len(set(_GROUP.findall(quote.casefold()))) > 1
+                    or any(_literal(option, quote) for option in self.options if option != choice)):
+                return {}
             if any(_affirmed(choice, c) for c in clauses):
                 return dict(choice=self.options[choice])
             return {}

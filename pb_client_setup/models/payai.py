@@ -17,7 +17,7 @@ from odoo.tools import format_datetime
 
 from ..credentials import check_credentials, looks_private
 from ..released import value_key
-from .reader import Masker, ReadingRequest, follow_up
+from .reader import Masker, follow_up
 from .reading import _LOCAL_ANSWERS, _PRIVATE_FILES, local_pay_answer
 
 # A client-supplied context cannot grant permission to commit the caller's cursor.
@@ -201,6 +201,7 @@ class Plan(models.Model):
             for question in bank.filtered(lambda q: q.shape == 'choice'):
                 choices = question._optional_preview(question._choices, [])
                 vocabulary.extend(c['label'] for c in choices)
+        company_terms = []
         for model, field in [('hr.department', 'name'), ('hr.job', 'name'), ('pb.job.level', 'name'),
                              ('hr.work.location', 'name'), ('hr.leave.type', 'name'),
                              ('pb.expense.allowance', 'product_id.name'), ('hr.salary.rule', 'name')]:
@@ -210,9 +211,10 @@ class Plan(models.Model):
                     domain.append(('category_id.code', 'in', ['ALW', 'ALLOWANCE']))
                 rows = self.env[model].sudo().search(domain)
                 for lang in languages:
-                    vocabulary.extend(rows.with_context(lang=lang).mapped(field))
+                    company_terms.extend(rows.with_context(lang=lang).mapped(field))
         identities = self._payai_names()
-        masker = Masker([*identities, *extra], vocabulary, explicit=extra)
+        masker = Masker([*identities, *extra], company_terms, explicit=extra)
+        masker.add_phrases(vocabulary, company=False)
         masker.identities = identities
         masker.signature = value_key([identities, sorted(set(filter(None, extra))),
                                       sorted((k, v.pattern) for k, v in masker.phrases.items())])
@@ -366,7 +368,7 @@ class Plan(models.Model):
                 return dict(error=self.env._(
                     'This looks like personal or pay details. PayAI does not read those here. Ask the Payobook team instead.'))
         body.update(language=language, country=country, people=people)
-        messages = ReadingRequest(masker, _HELP, body)
+        messages = masker.request(_HELP, body)
         self._payai_prepared(question, stamp, masker)
         reading, reply = self._payai_call(question, action, self._connection(), messages)
         if not isinstance(reply, str) or not reply or len(reply) > 4000 or looks_private(reply) or re.search(r'odoo|[<>\x00-\x08{}]', reply, re.I):

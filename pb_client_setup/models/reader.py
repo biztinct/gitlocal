@@ -230,9 +230,12 @@ _SPACE = r'(?:[ \u00a0]*\.)?[ \u00a0]*'
 _MONEY = re.compile(rf'(?<!\w){_CURRENCY}{_SPACE}{_FIGURE}|(?<!\d){_FIGURE}{_SPACE}{_CURRENCY}(?![^\W\d_])', re.I)
 _PAY = re.compile(r'\b(?:salary|wages?|earns?|earnings?|allowance|pay|gaji|upah|lương|thu nhập|penghasilan|bonus|amount|tunjangan|phụ cấp)\b', re.I)
 _BIRTH = re.compile(r'\b(?:birth(?:day)?|born|dob|sinh|lahir|kelahiran)\b', re.I)
+_BIRTH_LABEL = re.compile(r'(?:date of birth|birth(?: date|day)?|born|dob|ngày sinh|năm sinh|'
+                          r'(?:tanggal|tahun|tgl\.?) lahir|kelahiran)', re.I)
 _ACCOUNT = re.compile(r'\b(?:account|acct|bank|dbs|rekening|tài khoản|phone|mobile|tel|nik|cccd|passport|id)\b', re.I)
 _YEAR = r'(?:19\d\d|20\d\d|2100)'
-_TIME = r'(?:[01]?\d|2[0-3])[:.][0-5]\d(?::[0-5]\d)?'
+_TIME = (r'(?:(?:[01]?\d|2[0-3])(?:[:.][0-5]\d(?::[0-5]\d)?|h(?:[0-5]\d)?)|'
+         r'(?:0?[1-9]|1[012])(?:[:.][0-5]\d)?(?:am|pm))')
 _UNIT = r'(?:days?|hours?|hrs?|minutes?|mins?|weeks?|months?|years?|ngày|giờ|phút|tháng|năm|hari|jam|menit|bulan|tahun)'
 _MONTH = (r'(?:january|february|march|april|may|june|july|august|september|october|november|december|'
           r'januari|februari|maret|mei|juni|juli|agustus|oktober|desember)')
@@ -245,7 +248,7 @@ _RULE = re.compile(rf'(?:{_YEAR}(?:\s*[-–]\s*{_YEAR})?|{_TIME}(?:\s*[-–]\s*{
 _LEX = re.compile(
     r'(?P<link>(?:https?://|www\.)[^\s<>]+)|(?P<email>\b[\w.+-]{1,64}@[\w-]{1,63}\.[\w.]{1,253}\b)|'
     r'(?P<file>[\w.-]{1,120}\.(?:xlsx?|csv|docx?|pptx?|pdf|txt|jpe?g|png|webp)\b)|'
-    rf'(?P<calendar>(?:{_DAY} +{_MONTH}|{_MONTH} +{_DAY},?) +{_YEAR}(?!\w))|'
+    rf'(?P<calendar>(?:{_DAY}(?:st|nd|rd|th)? +{_MONTH}|{_MONTH} +{_DAY},?)(?: +{_YEAR})?(?!\w))|'
     r'(?P<record>#\d+)|(?P<phone>\(?\+\s*\d(?:[ ()./\u00a0’\x27–‑-]*\d){5,}|\(\d{2,4}\) *\d{2,4}[ -]\d{3,5}|'
     r'\d(?:[ -]\d){6,})|(?P<account>\(?\d{2,4}\)?[ .‑-]+\d[ .‑-]+\d{5,}|(?:\(\d{2,4}\) *)?\d{2,4}(?:[ -]\d{3,4}){2,})|'
     rf'(?P<amount>{_MONEY.pattern})|(?P<time>{_TIME}(?:[ ]*[-–][ ]*{_TIME})?(?![\w./-]\d|\w))|'
@@ -267,7 +270,7 @@ def _rule(raw, before, after):
             return bool(re.fullmatch(_YEAR, y)) and not _BIRTH.search(before[-28:] + ' ' + after[:15])
         except ValueError:
             return False
-    if _BIRTH.search(before[-24:]) and not re.search(r'[;\n]', before[-12:]):
+    if _BIRTH.search(re.split(r'[;\n]', before[-24:])[-1]):
         return False
     if re.fullmatch(r'[1-9]\d?(?:st|nd|rd|th)', raw, re.I):
         return int(raw[:-2]) <= 31
@@ -275,7 +278,7 @@ def _rule(raw, before, after):
         if re.fullmatch(r'[\d., –-]+', raw) and not re.match(_YEAR, raw) and re.search('[-–]', raw):
             return all(_rule(n.strip(), '', '') for n in re.split('[-–]', raw))
         return True
-    return bool(re.fullmatch(r'(?:0|[1-9]\d{0,2})(?:[.,]5)?', raw) and float(raw.replace(',', '.')) <= 366)
+    return bool(re.fullmatch(r'(?:0[1-9]?|[1-9]\d{0,2})(?:[.,][05])?', raw) and float(raw.replace(',', '.')) <= 366)
 
 
 @lru_cache(maxsize=1)
@@ -297,14 +300,78 @@ class _ProofMap(dict):
         self.offsets, self.originals, self.spans = [0], {}, []
 
 
+_GATE = object()
+# These words also occur as everyday headings and in policy sentences.
+_DUAL = frozenset('bank film max grant bill job first new note view top gift loan page '
+                  'học định kỳ quý sáng thông quyền lương chương luật lễ tuyển tham quy hoàn thuận trọng '
+                  'thương đại tám lợi tim pagi'.split())
+_EXEMPT = {('nam', 'nam'), ('cong', 'ty')}
+_CELL_BREAK = re.compile(r' *[|\t] *| {2,}')
+_NAME_LEFT = re.compile(r'(\[(?:person|name)-\d+\]|[^\W\d_]+)[ \u00a0-]+$')
+_NAME_RIGHT = re.compile(r'[ \u00a0-]+(\[(?:person|name)-\d+\]|[^\W\d_]+)')
+
+
+def _columns(text, sheet):
+    short, grades, private = set(), set(), []
+    offset, birth = 0, set()
+    for line in text.splitlines(keepends=True):
+        row = line.rstrip('\r\n')
+        if not row.strip():
+            birth.clear()
+        elif sheet or _COLUMN.search(row.strip()) or birth or _BIRTH_LABEL.fullmatch(row.strip()):
+            header = offset == 0 and re.search(r'\b(?:probation|department|grade|days|hours)\b', row, re.I)
+            start = 0
+            for index, sep in enumerate([*_CELL_BREAK.finditer(row), None]):
+                end = sep.start() if sep else len(row)
+                cell = row[start:end]
+                a = offset + start + len(cell) - len(cell.lstrip())
+                cell = cell.strip()
+                if cell:
+                    if index in birth:
+                        private.append((a, a + len(cell), 'number'))
+                    elif (_BIRTH.search(cell) and not re.search(r'\d', cell) and len(cell.split()) <= 5
+                          and (_BIRTH_LABEL.fullmatch(cell) or cell.casefold() not in _policy_phrases())):
+                        birth.add(index)
+                    if len(cell.split()) <= 3 and not (header and cell.casefold() == 'job'):
+                        short.update(a + w.start() for w in _WORD.finditer(cell))
+                    if re.fullmatch(r'[A-Za-z]\d{1,2}', cell):
+                        grades.add(a)
+                if sep:
+                    start = sep.end()
+        offset += len(line)
+    return short, grades, private
+
+
+def _near_name(before, after, rules):
+    for m in (_NAME_LEFT.search(before), _NAME_RIGHT.match(after)):
+        if m:
+            w = m[1]
+            key = w.casefold()
+            if w.startswith('[') or w[0].isupper() and (
+                    key in rules.given or _fold(w) in rules.parts or key not in rules.safe and key not in rules.phrases):
+                return True
+    return False
+
+
 class _Checked(str):
     """Text returned by the local gate, with the proof map kept separately."""
 
+    def __new__(cls, value, token):
+        if token is not _GATE:
+            raise TypeError('Expected checked text')
+        return super().__new__(cls, value)
 
-def gate(text, rules):
+
+def gate(text, rules, *, sheet=False):
     """Pure classification in original coordinates, shared by every reader."""
     visible = _INVISIBLE.sub('', text)
     positions = [i for i, c in enumerate(text) if not _INVISIBLE.fullmatch(c)] if visible != text else None
+    short, grades, private = _columns(visible, sheet)
+    if private:
+        chars = list(visible)
+        for a, b, _ in private:
+            chars[a:b] = ':' * (b - a)
+        visible = ''.join(chars)
     words = list(_WORD.finditer(visible))
     known = {}
     for i, j in rules.people(visible, words):
@@ -326,12 +393,22 @@ def gate(text, rules):
             word = raw.casefold()
             phrase = rules.phrases.get(word)
             hit = phrase and phrase.match(visible, a)
-            if hit:
-                stop = hit.end()
-                continue
             if a in known:
                 b, kind = known[a], 'person'
+            elif hit and not any(i in known for i in range(a+1, hit.end())):
+                if _near_name(before, visible[hit.end():hit.end()+32], rules):
+                    b, kind = hit.end(), 'name'
+                else:
+                    stop = hit.end()
+                    continue
+            elif word == 'x' and re.search(r'\d\s+$', before):
+                continue
+            elif raw in ('s', 'S') and before.endswith(("'", "’")) and (prev := _WORD.findall(before)):
+                if prev[-1].casefold() in rules.safe or prev[-1].casefold() in rules.phrases:
+                    continue
             elif re.fullmatch('[A-Z]', raw) and re.match(r'\s*[|\t]', after):
+                continue
+            elif word in _DUAL and a not in short and not _near_name(before, after, rules):
                 continue
             elif any(c.isupper() for c in raw) and (word in rules.given or word not in rules.safe or
                     word in rules.vi and re.search(r'[\w,]\s*$', before)):
@@ -339,11 +416,14 @@ def gate(text, rules):
             elif word in rules.safe:
                 continue
         elif kind in ('code', 'figure', 'time'):
+            if kind == 'code' and (a in grades or re.search(r'\bgrade\s+$', before, re.I)
+                                   and re.fullmatch(r'[a-zA-Z]\d{1,2}', raw)):
+                continue
             left = re.split(r'[|\n;]', before)[-1]
             right = re.split(r'[|\n;]', after)[0]
             adjacent = re.search(_PAY.pattern + r'(?: is| of| là| sebesar)?[ :=]*$', left, re.I) or _PAY.match(right.lstrip())
             if _rule(raw, before, after) and not (adjacent and re.fullmatch(r'\d+(?:[,.]\d+)?', raw)
-                    and not re.match(rf'\s+{_UNIT}\b', after, re.I)):
+                    and not re.match(rf'\s+(?:{_UNIT}|times|x|lần|kali)\b', after, re.I)):
                 continue
             money = _PAY.search(left) or _PAY.search(right)
             kind = 'amount' if money or re.fullmatch(r'\d{1,3}(?:,\d{2,3}){2,}', raw) else 'number'
@@ -353,6 +433,8 @@ def gate(text, rules):
             a, _, prev = spans.pop()
             kind = 'person' if 'person' in (prev, kind) else 'name'
         spans.append((a, b, kind))
+    if private:
+        spans = sorted(spans + private)
     return [(positions[a], positions[b-1]+1, k) for a, b, k in spans] if positions else spans
 
 
@@ -376,7 +458,11 @@ class Masker:
                 elif words:
                     self.joined.update((''.join(words), ''.join(reversed(words))))
 
-    def add_phrases(self, vocabulary):
+    def add_phrases(self, vocabulary, *, company=True):
+        if company:
+            vocabulary = [phrase for phrase in vocabulary if phrase and all(
+                w.casefold() not in self.given and (not any(c.isupper() for c in w) or w.casefold() in self.safe)
+                for w in _WORD.findall(phrase))]
         for key, phrases in _groups(vocabulary, self.given, local=True).items():
             current = self.extra.setdefault(key, set())
             if not phrases.issubset(current):
@@ -388,7 +474,15 @@ class Masker:
         known = [self.parts.get(w, set()) for w in parts]
         for i, m in enumerate(words):
             part = parts[i]
-            if part in self.joined or part in self.explicit or (known[i] and m[0].casefold() not in self.safe
+            if not known[i] and part not in self.joined and part not in self.explicit:
+                continue
+            exempt = any((parts[k], parts[k+1]) in _EXEMPT and
+                         text[words[k].end():words[k+1].start()].isspace()
+                         for k in (i-1, i) if 0 <= k < len(words)-1)
+            if exempt:
+                continue
+            if part in self.joined or part in self.explicit or (known[i] and any(c.isupper() for c in m[0])) or (
+                    known[i] and m[0].casefold() not in self.safe
                     and (len(part) >= 4 or 'LATIN' not in unicodedata.name(part[0], ''))):
                 yield m.span()
             if not known[i]:
@@ -396,11 +490,11 @@ class Masker:
             for j in range(i+1, min(i+5, len(words))):
                 if not _CONNECT.fullmatch(text[words[j-1].end():words[j].start()]) or known[i].isdisjoint(known[j]):
                     break
-                if (part, parts[j]) not in {('nam', 'nam'), ('cong', 'ty')}:
+                if (part, parts[j]) not in _EXEMPT:
                     yield m.start(), words[j].end()
             for j in range(i+2, min(i+5, len(words))):
                 if (not known[i].isdisjoint(known[j]) and _CONNECT.fullmatch(text[m.end():words[j].start()])
-                        and (part, parts[j]) not in {('nam', 'nam'), ('cong', 'ty')}):
+                        and (part, parts[j]) not in _EXEMPT):
                     yield m.start(), words[j].end()
             for direction in (-1, 1):
                 j = i
@@ -412,9 +506,9 @@ class Masker:
                 if j != i:
                     yield words[min(i,j)].start(), words[max(i,j)].end()
 
-    def prepare(self, text):
+    def prepare(self, text, *, sheet=False):
         text = nfc(text)
-        return self._render(text, gate(text, self))
+        return self._render(text, gate(text, self, sheet=sheet))
 
     def _render(self, text, spans):
         mapping, chunks, last = _ProofMap(), [], 0
@@ -433,17 +527,36 @@ class Masker:
             mapping.offsets.extend([None] * (len(token) - 1) + [end])
             last = end
         mapping.offsets.extend(range(last + 1, len(text) + 1))
-        return _Checked(''.join(chunks) + text[last:]), mapping
+        return _Checked(''.join(chunks) + text[last:], _GATE), mapping
 
-    def clean(self, value):
+    def request(self, instructions, body):
+        clean = self.clean(body, protocol=True)
+        if body.get('people') in ('1–50', '51–200', '201–1,000', 'over 1,000'):
+            clean['people'] = body['people']
+        if re.fullmatch('[A-Z]{2}', body.get('country', '')):
+            clean['country'] = body['country']
+        return ReadingRequest(instructions, clean, _GATE)
+
+    def clean(self, value, *, protocol=False, parent=None):
         if type(value) is _Checked:
             return value
         if isinstance(value, str):
+            if protocol and parent == 'target' and re.fullmatch(r'question_[1-9]\d*', value):
+                return value
             return self.prepare(value)[0]
         if isinstance(value, dict):
-            return {k: self.clean(v) for k, v in value.items()}
+            result = {}
+            # These few keys are generated locally from the request schema.
+            alias = {'sources': 'document', 'targets': 'question', 'choice': 'option'}.get(parent)
+            for key, item in value.items():
+                generated = protocol and isinstance(key, str) and (
+                    alias and re.fullmatch(alias + r'_[1-9]\d*', key)
+                    or parent == 'who' and key == 'manager2')
+                checked = key if generated else self.clean(key)
+                result[checked] = self.clean(item, protocol=protocol, parent=key)
+            return result
         if isinstance(value, (tuple, list)):
-            return [self.clean(item) for item in value]
+            return [self.clean(item, protocol=protocol) for item in value]
         if type(value) in (int, float):
             number = int(value) if isinstance(value, float) and value.is_integer() else value
             if not _rule(str(number), '', ''):
@@ -511,13 +624,9 @@ class ReadingRequest(tuple):
 
     __slots__ = ()
 
-    def __new__(cls, masker, instructions, body):
-        clean = masker.clean(body)
-        # These are fixed interface values, never free text or an exact head count.
-        if body.get('people') in ('1–50', '51–200', '201–1,000', 'over 1,000'):
-            clean['people'] = body['people']
-        if re.fullmatch('[A-Z]{2}', body.get('country', '')):
-            clean['country'] = body['country']
+    def __new__(cls, instructions, clean, token):
+        if token is not _GATE:
+            raise TypeError('Expected a checked reading request')
         return super().__new__(cls, (instructions, json.dumps(clean, ensure_ascii=False)))
 
     def __getitem__(self, index):
@@ -668,7 +777,7 @@ def screen_document(masker, text, places=(), filename=''):
         for index, (lines, structured) in enumerate(_blocks(part, sheet), 1):
             block = '\n'.join(lines)
             location = label or 'part %s' % index
-            safe, mapping = masker.prepare(block)
+            safe, mapping = masker.prepare(block, sheet=sheet)
             if structured:
                 # A single name may occupy several cells. Count them before merging.
                 marked = list(block)
@@ -687,7 +796,8 @@ def screen_document(masker, text, places=(), filename=''):
     if not kept:
         return None, list(dict.fromkeys(skipped))
     original = '\n\n'.join(block for _, block in kept)
-    safe, mapping = retained if len(kept) == 1 else masker.prepare(original)
+    safe, mapping = retained if len(kept) == 1 else masker.prepare(
+        original, sheet=filename.lower().endswith(('.xlsx', '.csv')))
     return dict(text=original, places=kept, safe=safe, mapping=mapping), list(dict.fromkeys(skipped))
 
 

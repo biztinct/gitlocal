@@ -430,7 +430,7 @@ class ReadService(models.Model):
         allowed, kinds = {}, {}
         if pack.name == 'approval_route':
             allowed = {key: choices[key] for key in ('who', 'mode')}
-            masker.add_phrases(allowed['who'].values())
+            masker.add_phrases(allowed['who'].values(), company=False)
         elif pack.name == 'payday':
             allowed = dict(rule=choices['rule'])
         elif isinstance(choices, dict) and 'kinds' in fields and 'rows' in choices and 'columns' in choices:
@@ -446,7 +446,7 @@ class ReadService(models.Model):
             'For this focused question use target focus and source words. Use only the fields and labels given. '
             'For kinds, use kind with its exact label in each row. Keep masked names unchanged. '
             'Return only explicitly stated new parts in payload. Leave conflicting answers unanswered.')
-        messages = ReadingRequest(masker, PROMPT + '\n' + instructions, body)
+        messages = masker.request(PROMPT + '\n' + instructions, body)
         self._payai_prepared(question, stamp, masker)
         reading, reply = self._payai_call(question, 'words', config, messages)
         if reading.outcome == 'changed':
@@ -624,7 +624,7 @@ class ReadService(models.Model):
             instructions = PROMPT
             check_credentials(self.env, body)
             body['sources'] = sources
-        messages = ReadingRequest(masker, instructions, body)
+        messages = masker.request(instructions, body)
 
         # No parsing or masking inside the plan lock. Recheck the
         # actor and the full source set in a fresh snapshot before any send.

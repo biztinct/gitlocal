@@ -1,4 +1,5 @@
 """Rebuild the three local dictionaries from translated interface sentences."""
+from collections import Counter
 import html
 from pathlib import Path
 import re
@@ -9,6 +10,10 @@ import polib
 
 EXTRA = {
     'en': """
+saturdays sundays mile jury volunteering encashed clubbed availed gazetted citizens reservist outlet outpatient
+bank film boss max grant bill times club volunteer outlets gazette inpatient
+fabric assembly linen cutter timetable headcount guide payslip
+entry employed action workweek workshop carryover
 a i aged handbook handbooks policy policies regulation regulations clause clauses appendix appendices section sections
 contract contracts employee employees employer employers employment workplace payroll personnel staff workforce worker
 workers contractor contractors regular permanent temporary probation probationary trainee trainees intern interns
@@ -54,6 +59,7 @@ please ask choose allow extra tell explain question why how what when where whic
 arrive lose daybreak rotating rotation flexible flexitime timesheet sign signed signature handbook guidelines
 """,
     'vi': """
+nhọc lần sáng học định thông kỳ quyền tám
 sổ tay cẩm nang nội quy định quy chế chính sách chương điều khoản mục phụ lục hướng dẫn nguyên tắc phạm vi đối tượng
 áp dụng công ty doanh nghiệp tổ chức cơ sở chi nhánh văn phòng nhà máy xưởng sản xuất kho cửa hàng trụ địa điểm làm
 việc ban giám đốc trưởng quản lý nhóm nhân viên người lao động sử dụng hợp đồng thời hạn xác không chính thức thử
@@ -80,6 +86,7 @@ dưỡng dưỡng sức rủi ro hỗ trợ trẻ nhỏ thời gian tiền mặt
 thời gian bắt đầu hưởng phép sau khi hoàn thành thử việc quy đổi phép chưa sử dụng chi trả thôi việc quy định chung
 """,
     'id': """
+khitanan baptis mertua lebaran melampirkan bekerja
 buku pedoman panduan pegangan aturan peraturan kebijakan ketentuan pasal ayat bab bagian lampiran tata tertib kerja
 perusahaan kantor pusat cabang pabrik tempat lokasi unit departemen tim divisi sumber daya manusia karyawan pegawai
 pekerja tenaga pemberi kerja atasan penyelia supervisor manajer kepala direktur pimpinan pemimpin koordinator staf
@@ -115,7 +122,7 @@ perbedaan pembagian jadwal ketentuan jam kerja reguler aturan peralihan hak khus
 akhir pekan cuti panjang cuti tambahan sisanya mengurangi berlaku ditetapkan ditentukan berakhir menerima bagian
 """}
 
-SKIP = re.compile(r'<[^>]*>|(?:https?://|www\.)\S+|\S+@\S+|%(?:\([^)]+\))?[\d.]*[a-zA-Z]|\{[^}]*\}'
+SKIP = re.compile(r'<[^>]*>|(?:https?://|www\.)\S+|\S*@\S+|%(?:\([^)]+\))?[\d.]*[a-zA-Z]|\{[^}]*\}'
                   r'|(?:\w+[._/\\-])+\w+|\w*[\d_]\w*|&\w+;')
 WORD = re.compile(r'[^\W\d_]+')
 SINGLES = {'en': {'a', 'i'}, 'vi': {'ý', 'ở', 'ô', 'ừ'}, 'id': set()}
@@ -123,21 +130,40 @@ SINGLES = {'en': {'a', 'i'}, 'vi': {'ý', 'ở', 'ô', 'ừ'}, 'id': set()}
 
 def words(line, lang):
     text = SKIP.sub(' ', unicodedata.normalize('NFC', html.unescape(line)))
-    return {w for w in WORD.findall(text) if w.islower() and (len(w) > 1 or w in SINGLES[lang])
+    return {w for w in WORD.findall(text) if (lang == 'vi' or w.isascii())
+            and w.islower() and (len(w) > 1 or w in SINGLES[lang])
             and len(w) < 32 and all('LATIN' in unicodedata.name(c, '') for c in w)}
+
+
+def translated(line, lang):
+    # Some source strings contain examples in another interface language.
+    text = unicodedata.normalize('NFC', html.unescape(line))
+    if any(not w.isascii() for w in WORD.findall(text)) != (lang == 'vi'):
+        return set()
+    if lang == 'en' and re.search(r'\b(?:karyawan|perusahaan|dengan|pekerja|gaji|cuti|lembur|adalah)\b', text, re.I):
+        return set()
+    return words(text, lang)
 
 
 def build(root, output):
     sets = {lang: words(text, lang) for lang, text in EXTRA.items()}
-    for lang in ('vi', 'id'):
-        for path in sorted(root.glob('*/i18n/' + lang + '*.po')):
-            for entry in polib.pofile(str(path)):
-                if entry.obsolete:
-                    continue
-                for field in (entry.msgid, entry.msgid_plural):
-                    sets['en'].update(words(field, 'en'))
-                for field in (entry.msgstr, *entry.msgstr_plural.values()):
-                    sets[lang].update(words(field, lang))
+    counts = {lang: Counter() for lang in sets}
+    for directory in sorted(root.glob('*/i18n')):
+        module = {lang: set() for lang in sets}
+        for lang in ('vi', 'id'):
+            for path in sorted(directory.glob(lang + '*.po')):
+                for entry in polib.pofile(str(path)):
+                    if entry.obsolete:
+                        continue
+                    source = translated(entry.msgid, 'en') | translated(entry.msgid_plural, 'en')
+                    module['en'].update(source)
+                    for field in (entry.msgstr, *entry.msgstr_plural.values()):
+                        if field and field not in (entry.msgid, entry.msgid_plural):
+                            module[lang].update(translated(field, lang) - source)
+        for lang in counts:
+            counts[lang].update(module[lang])
+    for lang, count in counts.items():
+        sets[lang].update(word for word, n in count.items() if n >= 2)
     output.mkdir(parents=True, exist_ok=True)
     for lang, values in sets.items():
         (output / ('words_' + lang + '.txt')).write_text(''.join(w + '\n' for w in sorted(values)), encoding='utf-8')

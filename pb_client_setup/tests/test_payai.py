@@ -333,7 +333,7 @@ class TestPayai(HelpFixture, TransactionCase):
         if 'pb.leave.setup' in self.env:
             self.company.country_id = self.env.ref('base.in')
             self.plan.env['pb.leave.setup'].save_kind(0, dict(
-                name='Workshop break', counted=True, unit='day', pay='paid', funding='employer',
+                name='Factory break', counted=True, unit='day', pay='paid', funding='employer',
                 earning='monthly', days_per_year=12, earn_from='2025-01-01',
                 hr_only=False, backdate_ok=False, backdate_alert=True, document=False))
         masker = self.plan._payai_masker()
@@ -344,7 +344,7 @@ class TestPayai(HelpFixture, TransactionCase):
                 return [example(node[0])]
             if 'options' in node:
                 options = node['options']
-                return 'Workshop break' if 'Workshop break' in options else options[0]
+                return 'Factory break' if 'Factory break' in options else options[0]
             if node.get('type') == 'text':
                 return 'office'
             if node.get('type') == 'number':
