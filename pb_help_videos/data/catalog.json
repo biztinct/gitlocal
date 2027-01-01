@@ -4996,7 +4996,7 @@
       },
       "vi": {
         "title": "Đăng ký nghỉ thay cho nhân viên",
-        "seconds": 69,
+        "seconds": 70,
         "phrases": [
           "xin nghỉ phép thay cho nhân viên",
           "đăng ký nghỉ thay",
@@ -5071,7 +5071,7 @@
       },
       "vi": {
         "title": "Xem số ngày phép còn lại của nhân viên",
-        "seconds": 66,
+        "seconds": 67,
         "phrases": [
           "xem số dư phép của nhân viên",
           "nhân viên còn bao nhiêu ngày phép",
@@ -5202,7 +5202,7 @@
     "langs": {
       "en": {
         "title": "Add days to a leave balance",
-        "seconds": 75,
+        "seconds": 76,
         "phrases": [
           "add leave days",
           "correct a leave balance",
@@ -5240,7 +5240,7 @@
       },
       "id": {
         "title": "Tambah hari ke saldo cuti",
-        "seconds": 75,
+        "seconds": 76,
         "phrases": [
           "tambah hari cuti",
           "perbaiki saldo cuti",
@@ -5272,7 +5272,7 @@
     "langs": {
       "en": {
         "title": "Refuse a leave request",
-        "seconds": 70,
+        "seconds": 69,
         "phrases": [
           "refuse a leave request",
           "decline leave",
@@ -5291,7 +5291,7 @@
       },
       "vi": {
         "title": "Từ chối đơn nghỉ phép",
-        "seconds": 69,
+        "seconds": 71,
         "phrases": [
           "từ chối đơn xin nghỉ",
           "bác đơn nghỉ phép",
@@ -5310,7 +5310,7 @@
       },
       "id": {
         "title": "Tolak pengajuan cuti",
-        "seconds": 70,
+        "seconds": 69,
         "phrases": [
           "tolak pengajuan cuti",
           "menolak permintaan cuti",
@@ -5366,7 +5366,7 @@
       },
       "vi": {
         "title": "Tải sổ nghỉ phép",
-        "seconds": 69,
+        "seconds": 70,
         "phrases": [
           "tải sổ nghỉ phép",
           "xuất báo cáo nghỉ phép",
@@ -5560,7 +5560,7 @@
     "langs": {
       "en": {
         "title": "Add a kind of leave",
-        "seconds": 69,
+        "seconds": 70,
         "phrases": [
           "add a new kind of leave",
           "create a leave type",
@@ -5598,7 +5598,7 @@
       },
       "id": {
         "title": "Tambah jenis cuti",
-        "seconds": 69,
+        "seconds": 70,
         "phrases": [
           "tambah jenis cuti",
           "buat jenis cuti baru",
@@ -5706,7 +5706,7 @@
     "langs": {
       "en": {
         "title": "Cancel or shorten approved leave",
-        "seconds": 105,
+        "seconds": 104,
         "phrases": [
           "cancel approved leave",
           "shorten approved leave",
@@ -5725,7 +5725,7 @@
       },
       "vi": {
         "title": "Hủy hoặc rút ngắn kỳ nghỉ đã duyệt",
-        "seconds": 105,
+        "seconds": 104,
         "phrases": [
           "hủy đơn nghỉ đã duyệt",
           "rút ngắn thời gian nghỉ đã duyệt",
@@ -5744,7 +5744,7 @@
       },
       "id": {
         "title": "Batalkan atau perpendek cuti yang sudah disetujui",
-        "seconds": 105,
+        "seconds": 104,
         "phrases": [
           "batalkan cuti yang sudah disetujui",
           "persingkat cuti yang disetujui",
