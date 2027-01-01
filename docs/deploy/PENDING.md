@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Client set-up, self-service stage 3 ("Pay from your files"): past pay months from the client's Excel are read on the site, pay rules are proposed in plain words, every person in every month is checked against the file, exceptions are noted, and sign-off saves one new DRAFT pay scheme (never switched on by this page); client card with counts and questions; settlements accept only an active default scheme | NOT READY. Server clone upgrade 0 errors in 114 s; tests, browser walk and owner's yes still open (after 7:00 am every release is asked) | parked/selfserve-s3 7a5f50f11 | pb_client_setup 19.0.21.0.0, pb_hr_fullandfinal 19.0.1.4.4 · six databases · risky tier | 2 Jan 2027, 9:52 am Sydney, Claude |
 
 ## Released
 
