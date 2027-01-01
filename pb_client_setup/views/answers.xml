@@ -490,9 +490,9 @@
                 <small t-else="" t-out="payai['reason']"/>
               </details>
               <div class="cs-ai-fill">
-                <t t-if="payai['reason'] or not can_ask">
+                <t t-if="payai['file_reason'] or not can_ask">
                   <b>Fill it from my files</b>
-                  <p t-if="payai['reason']" t-out="payai['reason']"/>
+                  <p t-if="payai['file_reason']" t-out="payai['file_reason']"/>
                   <p t-else="">The person assigned to this question can answer it.</p>
                 </t>
                 <t t-else="">

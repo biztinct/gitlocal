@@ -881,7 +881,7 @@ class SetupAnswers(models.Model):
             else:
                 lines = pack.client_partial_lines(value)
             suggestions.append(dict(id=entry.id, revision=entry.revision, lines=lines,
-                                    proof=self._proof(entry, items, self._source_kinds())))
+                                    proof=self._proof(entry, items, self._document_types())))
         return suggestions
 
     @api.model

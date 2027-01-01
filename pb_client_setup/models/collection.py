@@ -191,8 +191,14 @@ class Collection(models.Model):
                   ('answer_id.question_id', 'in', scope.ids)]
         if person and person != self.main_contact_id:
             domain.append(('added_by', '=', person.user_id.id))
-        return self.env['pb.cs.answer.file'].search(domain).filtered(
-            lambda file: file.answer_id.state != 'open' or file.answer_id.question_id._pack())
+        # Using a card draft reopens the answer for checking. Keep its files
+        # in scope without bringing back unrelated open or historical answers.
+        files = self.env['pb.cs.answer.file'].search(domain)
+        opened = files.answer_id.filtered(lambda a: a.state == 'open' and not a.question_id._pack())
+        accepted = self.env['pb.cs.line'].search([
+            ('plan_id', '=', self.id), ('card_draft', '=', True),
+            ('accepted_id', 'in', opened.ids)]).accepted_id if opened else opened
+        return files.filtered(lambda f: f.answer_id not in opened or f.answer_id in accepted)
 
     @api.model
     def _topic_file(self, item):

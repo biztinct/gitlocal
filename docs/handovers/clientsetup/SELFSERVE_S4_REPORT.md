@@ -1,16 +1,6 @@
 # Stage 4 · PayAI beside each question
 
-Tasks 1, 2 and 4 are built locally on `selfserve-s4`. The question card works for clients and staff. Plan and Review show open conversations and daily use. Only system administrators can save PayAI settings on Plan.
-
-## What leaves the site
-
-| Action | Sent | Kept on site |
-| --- | --- | --- |
-| Explain | On a cache miss, masked question, help, example, choices, language, country and staff count | Answers, files, names and team messages |
-| Follow-up | Same context plus one checked, masked line | Original private details, earlier messages and files. No follow-up text is saved. |
-| Fill from files | Language, topic and source keys, question, field and choice labels, masked text from permitted shared files and this question’s files | File bytes, filenames, other questions, answer text, notes, chats, private questions and start-pack pay, people and calendar uploads |
-| Usual choice, use or reject a draft, close a conversation, save settings | Nothing | All details |
-| Ask the team | With outgoing mail, a generic notice and Review link to the assigned analyst or administrators | Message, question and client details. Replies stay here. |
+Tasks 1, 2 and 4 are built locally. See [Send-back 1](#send-back-1) for current checks and data sharing.
 
 ## Decisions
 
@@ -59,3 +49,57 @@ Tasks 1, 2 and 4 are built locally on `selfserve-s4`. The question card works fo
 - `pb_client_setup/tests/test_payai_reader.py`
 - `pb_client_setup/views/answers.xml`
 - `docs/handovers/clientsetup/SELFSERVE_S4_REPORT.md`
+
+## Send-back 1
+
+M1, M2 and S1–S11 are addressed locally. **Database and browser checks remain open.** No version, route, model, field or ledger changes. No commit, push or deployment.
+
+### What leaves the site
+
+Every provider call includes instructions and language. Text is masked locally.
+
+| Action | Sent | Kept on site |
+| --- | --- | --- |
+| Explain | Question, help, example, choices, country code and staff range | Exact count, question code, answers and files |
+| Follow-up | Same context plus one checked line | Earlier messages and files. No follow-up is saved. Over one-third masked stops sending. |
+| Fill | Area ID and name, question code and wording, field and choice keys and labels, source keys, permitted shared and question file text | Answer text, other attachments, notes, chats, filenames and locations |
+| Focused `/client-setup/read` | Fill scope plus eligible answer and clarification. Target code and options only when supported. | Other answers, unrelated attachments, notes and chats |
+| Read everything | Area IDs and names, supported question codes, wording and options, source keys, eligible shared and question files, chats, call and Notepad titles and text, embedded picture text, answered IN-16 words | Other answers and standalone pictures |
+| Own words · `pack_read` | Words, question, code, step and field keys, choices, steps and permitted previous values. Prior approval mode only. Payday accepts date phrases only. | Files, other questions, current approval paths and approver IDs |
+| Ask the team | If mail is configured, addresses, generic notice and Review link when waiting starts | Message, question, client name and replies |
+| Usual choice, draft decisions, close, settings and cache hits | Nothing | Everything |
+
+- No provider receives original files, Start-pack pay, people or calendar uploads, private question files or team messages. Private questions still have explanations. Pending staff names help mask text locally.
+
+### Decisions and regression findings
+
+- Names are compared across accent, case, spacing and order changes. Unfamiliar capitalised phrases are hidden unless every word is recognised. The proof check uses the exact positions recorded during masking.
+- Long numbers, identifiers, phone numbers and marked amounts are hidden. Dates, percentages and small rule numbers stay readable. An unmarked number of up to six digits can still be a pay amount. A short, unfamiliar single name may also remain.
+- Staff ranges are 1–50, 51–200, 201–1,000 and over 1,000. The smallest range includes an empty staff list.
+- Extraction runs before locking. Access, settings, revisions and sources are checked again. Question files go first. Oversized files are named and skipped whole. Unusable provider replies cost one read. Failed calls are refunded.
+- List drafts restore source names. A hidden amount prompts manual entry. Closing leaves the answer untouched. Using a draft preserves file access. Each contact can send ten messages a day across questions.
+- **Style compilation — code.** Kept the checker’s quoted minimum height and added a standalone guard. **Hidden result — likely the failed style build.** The usual result already has a hidden rule. Empty PayAI results now collapse too. Browser confirmation is pending.
+- **Both guided reopen failures and three Fill failures — code.** Three proof callers supplied an incomplete label list. The missing `own` key could stop page rendering before the helper found a sign-in token. Fixed the callers and kept the existing helper and assertions.
+- **Reservation cleanup — test.** Reused an existing company. Cleanup removes only the test’s read rows, question and any plan it created, in that order. The five excluded failures were left alone.
+- Removed three unused translations per language. The two remaining “AI service” entries still have active source text.
+
+### Verification
+
+- Passed 14 standalone tests, Python compilation for 76 files, 15 XML parses, both translation and format checks, three JavaScript syntax checks and `git diff --check`. No real provider calls.
+- Not run here — database upgrade, the 935-test rerun, the 19 PayAI database and HTTP cases including mail and competing requests, server style compilation and asset builds, browser unit tests or Chrome walkthroughs. Neither Python installation has `sass` and a local package install found no compatible build.
+
+### Files changed in this round
+
+- `docs/handovers/clientsetup/SELFSERVE_S4_REPORT.md`
+- `pb_client_setup/controllers/answers.py`
+- `pb_client_setup/i18n/id_ID.po`
+- `pb_client_setup/i18n/vi_VN.po`
+- `pb_client_setup/models/answers.py`
+- `pb_client_setup/models/collection.py`
+- `pb_client_setup/models/payai.py`
+- `pb_client_setup/models/reader.py`
+- `pb_client_setup/models/reading.py`
+- `pb_client_setup/static/src/setup.scss`
+- `pb_client_setup/tests/test_payai.py`
+- `pb_client_setup/tests/test_payai_reader.py`
+- `pb_client_setup/views/answers.xml`

@@ -8422,15 +8422,6 @@ msgstr "Baca semua"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
-msgid ""
-"<small>No AI service is connected. Ask your administrator.</small>\n"
-"          <small>Only what changed is updated. Your edits are kept.</small>"
-msgstr ""
-"<small>Belum ada layanan AI yang terhubung. Hubungi administrator Anda.</small>\n"
-"          <small>Hanya bagian yang berubah yang diperbarui. Perubahan Anda tetap tersimpan.</small>"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
 msgid "<span class=\"pbgs-eyebrow\">What PayAI does with it</span>"
 msgstr "<span class=\"pbgs-eyebrow\">Cara PayAI mengolah informasi</span>"
 
@@ -8739,12 +8730,6 @@ msgstr "Belum bisa dilakukan"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Step 3 of 5"
 msgstr "Langkah 3 dari 5"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/reading.py:0
-msgid "No AI service is connected. Ask your administrator."
-msgstr "Belum ada layanan AI yang terhubung. Hubungi administrator Anda."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -22270,11 +22255,6 @@ msgstr "Tambahkan detail atau jawab pertanyaan lanjutan"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
-msgid "This sends your answer, extra details and files attached here to the set-up AI service. It uses one read."
-msgstr "Jawaban, detail tambahan, dan file yang dilampirkan di sini akan dikirim ke layanan AI penyiapan. Ini menggunakan satu kali pembacaan."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 msgid "Review wording"
 msgstr "Tinjau redaksi"
 
@@ -30870,3 +30850,33 @@ msgstr "Balasan terkirim."
 #: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "PayAI settings saved."
 msgstr "Pengaturan PayAI disimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "PayAI could not use this reply. This used one read."
+msgstr "PayAI tidak dapat menggunakan jawaban ini. Satu kali baca sudah terpakai."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "This looks like personal or pay details. PayAI does not read those here. Ask the Payobook team instead."
+msgstr "Ini tampaknya berisi data pribadi atau gaji. PayAI tidak membaca data itu di sini. Silakan tanyakan kepada tim Payobook."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "You have sent 10 messages today. You can send more tomorrow."
+msgstr "Anda sudah mengirim 10 pesan hari ini. Anda bisa mengirim pesan lagi besok."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Not read: %s (too long)."
+msgstr "Tidak dibaca: %s (terlalu panjang)."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "PayAI hid an amount. Please enter it yourself."
+msgstr "PayAI menyembunyikan jumlah uang. Silakan masukkan sendiri."

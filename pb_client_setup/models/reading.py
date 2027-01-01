@@ -9,10 +9,10 @@ from lxml import html
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.addons.pb_payroll_ai_insights.ai_providers.provider_factory import get_provider
-from odoo.addons.pb_payroll_ai_insights.models.ai_redaction import extend_mapping, redact_names, restore_deep
+from odoo.addons.pb_payroll_ai_insights.models.ai_redaction import collect_names, restore_deep
 
 from ..credentials import check_credentials, looks_private
-from .reader import WorkbookLimit, file_text, prepare, private_provider, validated, workbook_text
+from .reader import WorkbookLimit, file_text, nfc, private_provider, validated, workbook_text
 from ..released import value_key
 from .setting_adapters import adapter_for
 
@@ -381,8 +381,7 @@ class ReadService(models.Model):
         config = self._connection()
         if not config or not self._payai_settings()['enabled'] or not self._remaining_reads():
             return value, False
-        names = self._payai_names()
-        names += self._approval_read_names(value if pack.name == 'approval_route' else {})
+        names = self._approval_read_names(value if pack.name == 'approval_route' else {})
         steps = pack.steps(value)
         allowed = pack.choices(self.company_id)
         previous = value
@@ -398,13 +397,15 @@ class ReadService(models.Model):
             steps = [dict(id=s['id'], question=s['question'], control=s['control']) for s in steps]
             # Never provide account IDs or unvalidated free-form edits as context.
             previous = {'mode': value['mode']} if value.get('mode') in ('steps', 'keep', 'none') else {}
-        safe, mapping = prepare(words, names)
-        metadata, _ = redact_names(dict(allowed=allowed, steps=steps, previous=previous),
-                                   mapping=extend_mapping(names, mapping))
+        metadata = dict(allowed=allowed, steps=steps, previous=previous)
+        masker = self._payai_masker(names + collect_names(metadata))
+        words = nfc(words)
+        safe, mapping = masker.prepare(words)
+        metadata = masker.clean(metadata)
         if pack.name == 'approval_route':
             metadata['allowed']['who'] = who_labels
         evidence = {'words': dict(safe=safe, text=words, mapping=mapping)}
-        body = dict(language=self._payai_language(), focus=prepare(question.name, names)[0], sources={'words': safe},
+        body = dict(language=self._payai_language(), focus=masker.clean(question.name), sources={'words': safe},
                     target=question.bank_key, step=focus, fields=list(dict.fromkeys([*pack.fields, *(step['id'] for step in steps)])), **metadata)
         instructions = (
             'For this focused question only, ignore the generic payload formats above. '
@@ -448,40 +449,47 @@ class ReadService(models.Model):
             reading.accepted = 1
         return result, bool(accepted_parts and (result != value or focus in accepted_parts))
 
-    @api.model
-    def _read_collection(self, question=0, revision=0, *, card=False):
-        current = None
+    def _reading_scope(self, question, revision, card):
+        current = answer = None
         if question:
-            plan, person, _, current, answer = self._answer_for(question, changing=not card)
-            if card:
-                plan._lock_for_change()
+            plan, person, questions, current, answer = self._answer_for(question)
+            if not card:
+                # Check edit permissions without locking the plan for extraction.
+                self._answer_for(question, changing=True, locked_scope=(plan, person, questions))
             if revision != (answer.revision or 0):
                 raise UserError(self.env._('Save your words before reading them.'))
             if current.bank_key in _PRIVATE_FILES or local_pay_answer(current) or current.adapter_key in _LOCAL_ANSWERS:
                 raise UserError(self.env._('Add a file, message or note first.'))
         else:
-            plan, person = self._document_actor(changing=True)
-        reason = plan._payai_reason(current)
+            plan, person = self._document_actor()
+            if plan._is_live():
+                raise UserError(self.env._('This company is already live. You can read its document.'))
+        reason = plan._payai_reason(current, files=True)
         if reason:
             raise UserError(reason)
-        config = plan._connection()
         items = plan._inventory(person, current)
         if card:
             items = {k: item for k, item in items.items() if not k.startswith('w')}
+        return plan, person, current, answer, items
+
+    @api.model
+    def _read_collection(self, question=0, revision=0, *, card=False):
+        plan, person, current, answer, items = self._reading_scope(question, revision, card)
+        stamp = plan._payai_stamp(current)
+        initial = {k: v[2] for k, v in items.items()}
         if not items:
             if card:
                 plan._payai_log(current, 'fill', 'empty')
                 return plan._payai_empty()
             raise UserError(self.env._('Add a file, message or note first.'))
-        names = plan._payai_names()
-        names += [record.name for key, (record, kind, _) in items.items() if kind.startswith('chat-')]
-        names += plan._approval_read_names(*(entry.value or {} for key, (entry, kind, _version) in items.items()
-                                             if key.startswith('w') and entry.question_id.adapter_key == 'approval_path'))
         evidence = {}
         skipped = {}
         private_warnings = []
+        warnings = []
         left = 80000
-        for key, (entry, kind, version) in items.items():
+        # A shared handbook must not crowd out a file supplied for this question.
+        for key in sorted(items, key=lambda k: bool(current and not k.startswith('f'))):
+            entry, kind, version = items[key]
             try:
                 # Check old uploads and notes too. Never copy sensitive text
                 # or a suspicious title into the saved reading summary.
@@ -489,31 +497,54 @@ class ReadService(models.Model):
                 filename = entry.attachment_id.name if not key.startswith('w') else ''
                 private = looks_private((title, filename))
                 places = []
-                text = plan._source_text(person, key, entry, places) if left > 0 and not private else ''
+                text = nfc(plan._source_text(person, key, entry, places)) if left > 0 and not private else ''
                 if private or looks_private(text):
                     skipped[key] = dict(revision=version, reason='private')
                     private_warnings.append(plan._private_warning(key, entry))
                     continue
             except WorkbookLimit:
+                warnings.append(plan.env._('Not read: %s (too long).', title))
                 skipped[key] = dict(revision=version, reason='workbook')
                 continue
             except Exception:
                 text = ''
             if not text.strip() or len(text) > left:
+                if left <= 0 or len(text) > left:
+                    warnings.append(plan.env._('Not read: %s (too long).', title))
                 skipped[key] = dict(revision=version, reason='limit' if left <= 0 or len(text) > left else 'empty')
                 continue
-            safe, mapping = prepare(text, names)
-            evidence[key] = dict(kind=kind, text=text, safe=safe, mapping=mapping, revision=version, places=places)
+            evidence[key] = dict(kind=kind, text=text, revision=version, places=places)
             left -= len(text)
+
+        # No OCR, PDF or workbook parsing inside the plan lock. Recheck the
+        # actor and the full source set in a fresh snapshot before any send.
+        plan._payai_lock_fresh()
+        fresh, actor = self._answer_actor() if question else self._document_actor()
+        if fresh != plan or actor != person:
+            raise AccessError(self.env._('This question is not assigned to you.'))
+        if stamp != plan._payai_stamp(current):
+            plan._payai_log(current, 'fill' if current else 'collection', 'changed')
+            return dict(error=self.env._('The answer changed while PayAI was reading. Try again.'))
+        plan, person, current, answer, items = self._reading_scope(question, revision, card)
+        if initial != {k: v[2] for k, v in items.items()}:
+            plan._payai_log(current, 'fill' if current else 'collection', 'changed')
+            return dict(error=self.env._('The answer changed while PayAI was reading. Try again.'))
         if not evidence:
             if card or private_warnings:
                 plan._payai_log(current, 'fill' if current else 'collection', 'empty', skipped=skipped, versions={})
                 if card:
-                    return plan._payai_empty()
-                return dict(ok=True, ids=[], warning='\n'.join(private_warnings))
-            if any(s['reason'] == 'workbook' for s in skipped.values()):
-                raise UserError(self.env._('The workbook is too large. Try a smaller extract or paste the rules in Notepad.'))
+                    return plan._payai_empty(warnings + private_warnings)
+                return dict(ok=True, ids=[], warning='\n'.join(private_warnings + warnings))
+            if warnings:
+                raise UserError('\n'.join(warnings))
             raise UserError(self.env._('We could not read the text. Paste the words in Notepad and try again.'))
+        names = [record.name for record, kind, _ in items.values() if kind.startswith('chat-')]
+        names += plan._approval_read_names(*(entry.value or {} for key, (entry, kind, _version) in items.items()
+                                             if key.startswith('w') and entry.question_id.adapter_key == 'approval_path'))
+        masker = plan._payai_masker(names)
+        for source in evidence.values():
+            source['safe'], source['mapping'] = masker.prepare(source['text'])
+        config = plan._connection()
         targets = plan._targets(person)
         areas = plan._line_scope(person)
         if current:
@@ -532,7 +563,7 @@ class ReadService(models.Model):
                              'Use the focused target. Do not return tasks or unrelated rules.')
         sources = body.pop('sources')
         check_credentials(self.env, body)
-        body, _ = redact_names(body, person_keys={'__none__'}, mapping=extend_mapping(names))
+        body = masker.clean(body)
         body['sources'] = sources
         messages = [dict(role='system', content=instructions), dict(role='user', content=json.dumps(body, ensure_ascii=False))]
         versions = {k: e['revision'] for k, e in evidence.items()}
@@ -541,27 +572,32 @@ class ReadService(models.Model):
         stats = {}
         proposals = validated(result, evidence, stats)
         if proposals is None:
-            return dict(error=plan._payai_error(reading))
+            error = plan._payai_error(reading)
+            if reading.outcome != 'changed' and warnings:
+                error = '\n'.join([error, *warnings])
+            return dict(error=error)
         latest = plan._inventory(person, current)
         if any(k not in latest or latest[k][2] != v for k, v in versions.items()):
             reading.write(dict(ok=False, outcome='changed'))
             return dict(error=plan._payai_error(reading))
         if card:
             proposals = [p for p in proposals if p.get('target') == current.bank_key and p['kind'] in ('set', 'draft')]
-        lines = plan._merge_reading(person, proposals, evidence, targets, areas, current, card=card)
+        lines = plan._merge_reading(person, proposals, evidence, targets, areas, current, card=card, warnings=warnings)
         reading.write(dict(stats, ok=True, accepted=len(lines), verified=len(proposals),
                            outcome='done' if lines else 'empty'))
         if card:
-            return dict(drafts=plan._payai_drafts(current, person, answer)) if lines else plan._payai_empty()
-        unread = len(skipped) - len(private_warnings)
+            notes = warnings + private_warnings
+            return (dict(drafts=plan._payai_drafts(current, person, answer), message='\n'.join(notes))
+                    if lines else plan._payai_empty(notes))
+        unread = sum(v['reason'] == 'empty' for v in skipped.values())
         warning = (self.env._('We could not read %(count)s items. Paste the missing text in Notepad.', count=unread)
                    if unread else '')
-        warning = '\n'.join(filter(None, [*private_warnings, warning]))
+        warning = '\n'.join(filter(None, [*private_warnings, *warnings, warning]))
         if not lines and not warning:
             warning = self.env._('We found no new rules we could match to your words. Your answers are safe.')
         return {'ok': True, 'ids': lines.ids, 'warning': warning}
 
-    def _merge_reading(self, person, proposals, evidence, targets, areas, current, *, card=False):
+    def _merge_reading(self, person, proposals, evidence, targets, areas, current, *, card=False, warnings=None):
         library = self.env['pb.cs.line']
         owner = person.id if person and person != self.main_contact_id else False
         if card:
@@ -644,9 +680,15 @@ class ReadService(models.Model):
             pack = target._pack() if target else None
             if target and kind in ('set', 'draft'):
                 try:
-                    raw = first.get('payload')
+                    raw = restore_deep(first.get('payload'), evidence[source]['mapping'])
                     if card and target.shape == 'words' and not pack:
                         raw = {'words': first['quote']}
+                    elif '[amount]' in json.dumps(raw, ensure_ascii=False).lower():
+                        if warnings is not None:
+                            warning = self.env._('PayAI hid an amount. Please enter it yourself.')
+                            if warning not in warnings:
+                                warnings.append(warning)
+                        continue
                     if pack and (step := pack.follow_up(raw, first['quote'])):
                         statement = step['question']
                         kind = 'ask'
@@ -670,7 +712,7 @@ class ReadService(models.Model):
                     if payload.get('choice') == 'other' or missing or any(
                             re.search(r'odoo|[<>]|[\x00-\x08\x0b-\x1f]', v, re.I) for v in cells):
                         payload = {}
-                except (UserError, ValueError, KeyError, TypeError):
+                except (UserError, ValueError, KeyError, TypeError, RecursionError):
                     payload = {}
             if payload and (missing_detail := target._next_detail(payload)):
                 # Do not suggest a partial setting even when the model claims it is ready.

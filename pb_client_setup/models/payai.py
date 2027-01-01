@@ -13,7 +13,7 @@ from odoo.tools import format_date, format_datetime
 
 from ..credentials import check_credentials, looks_private
 from ..released import value_key
-from .reader import prepare
+from .reader import Masker, catalogue_terms, follow_up
 from .reading import _LOCAL_ANSWERS, _PRIVATE_FILES, local_pay_answer
 
 # A client-supplied context cannot grant permission to commit the caller's cursor.
@@ -73,11 +73,11 @@ class Plan(models.Model):
             ('plan_id', '=', self.id), ('day', '=', fields.Date.today()), ('charged', '=', True)])
         return used, limit
 
-    def _payai_reason(self, question=None):
+    def _payai_reason(self, question=None, *, files=False):
         if question and self._is_live() and question.band != 'later':
             return self.env._('Your site is live. PayAI can only read questions under Can wait.')
-        if question and (question.bank_key in _PRIVATE_FILES or local_pay_answer(question)
-                         or question.adapter_key in _LOCAL_ANSWERS):
+        if files and question and (question.bank_key in _PRIVATE_FILES or local_pay_answer(question)
+                                   or question.adapter_key in _LOCAL_ANSWERS):
             return self.env._('These details stay on your site. Enter the answer yourself or ask the Payobook team.')
         settings = self._payai_settings()
         if not settings['enabled'] or not self._connection():
@@ -134,9 +134,43 @@ class Plan(models.Model):
                 records = self.env[model].sudo().with_context(active_test=False)
                 domain = [(field, 'in', self.company_id.ids)]
                 if model == 'res.partner':
-                    domain.append(('is_company', '=', False))
+                    domain = ['|', *domain, ('commercial_partner_id', '=', self.company_id.partner_id.id)]
                 names.extend(records.search(domain).mapped('name'))
+        uploads = self.env['pb.cs.upload'].sudo().search([
+            ('plan_id', '=', self.id), ('kind', '=', 'people'), ('current', '=', True)])
+        for upload in uploads:
+            names.extend(row['name'] for row in upload.rows or []
+                         if isinstance(row, dict) and isinstance(row.get('name'), str))
         return sorted(set(filter(None, names)))
+
+    def _payai_masker(self, extra=()):
+        vocabulary = []
+        questions = self.env['pb.cs.question'].sudo().search([])
+        languages = {'en_US', 'vi_VN', 'id_ID'} & dict(self.env['res.lang'].get_installed()).keys()
+        for lang in {'vi_VN', 'id_ID'} - languages:
+            vocabulary.extend(catalogue_terms(lang))
+        for lang in languages:
+            bank = questions.with_context(lang=lang)
+            for field in ('name', 'example', 'detail', 'answer_hint'):
+                vocabulary.extend(bank.mapped(field))
+            for question in bank.filtered(lambda q: q.shape == 'choice'):
+                choices = question._optional_preview(question._choices, [])
+                vocabulary.extend(c['label'] for c in choices)
+        for model, field in [('hr.department', 'name'), ('hr.job', 'name'), ('pb.job.level', 'name'),
+                             ('hr.work.location', 'name'), ('hr.leave.type', 'name'),
+                             ('pb.expense.allowance', 'product_id.name'), ('hr.salary.rule', 'name')]:
+            if model in self.env:
+                domain = [('company_id', 'in', [False, self.company_id.id])]
+                if model == 'hr.salary.rule':
+                    domain.append(('category_id.code', 'in', ['ALW', 'ALLOWANCE']))
+                rows = self.env[model].sudo().search(domain)
+                for lang in languages:
+                    vocabulary.extend(rows.with_context(lang=lang).mapped(field))
+        return Masker([*self._payai_names(), *extra], vocabulary, explicit=extra)
+
+    def _payai_people_band(self):
+        size = self.env['hr.employee'].sudo().search_count([('company_id', '=', self.company_id.id)])
+        return '1–50' if size <= 50 else '51–200' if size <= 200 else '201–1,000' if size <= 1000 else 'over 1,000'
 
     def _payai_log(self, question, action, outcome, **values):
         started = self.env.context.get('cs_payai_start')
@@ -160,6 +194,22 @@ class Plan(models.Model):
                 answer.id, answer.revision, answer.delegated_to.id, edit.id if edit else 0,
                 edit.revision if edit else 0, self.mode, self.main_contact_id.id)
 
+    def _payai_lock_fresh(self):
+        # Extraction and the network call can both leave an old snapshot open.
+        # Only the dedicated HTTP cursor owns its transaction boundaries.
+        if self.env.context.get('cs_reader_cursor') is not _OWN_CURSOR:
+            self._lock_for_change()
+            return
+        for attempt in range(4):
+            self.env.cr.rollback()
+            self.env.invalidate_all(flush=False)
+            try:
+                self._lock_for_change()
+                return
+            except SerializationFailure:
+                if attempt == 3:
+                    raise
+
     def _payai_call(self, question, action, config, messages, **values):
         """Caller has locked the plan. Reserve before releasing it, then read a fresh snapshot."""
         stamp = self._payai_stamp(question)
@@ -177,20 +227,9 @@ class Plan(models.Model):
             reply = None
         elapsed = int((monotonic() - before) * 1000)
         if split:
-            # Provider configuration may have opened a repeatable-read snapshot.
-            # Discard it before rechecking permissions and input versions.
-            self.env.cr.rollback()
-            for attempt in range(4):
-                try:
-                    self._lock_for_change()
-                    break
-                except SerializationFailure:
-                    self.env.cr.rollback()
-                    if attempt == 3:
-                        raise
-            self.env.invalidate_all(flush=False)
+            self._payai_lock_fresh()
         reading.write(dict(milliseconds=elapsed, chars_out=len(reply) if isinstance(reply, str) else 0))
-        failed = not isinstance(reply, str) or not reply.strip() or elapsed > 60000
+        failed = reply is None or reply is False or (isinstance(reply, str) and not reply.strip()) or elapsed > 60000
         if failed:
             reading.write(dict(outcome='failed', charged=False))
         try:
@@ -213,7 +252,9 @@ class Plan(models.Model):
     def _payai_error(self, reading):
         if reading.outcome == 'changed':
             return self.env._('The answer changed while PayAI was reading. Try again.')
-        reading.write(dict(ok=False, outcome='failed', charged=False))
+        if reading.charged:
+            reading.write(dict(ok=False, outcome='rejected'))
+            return self.env._('PayAI could not use this reply. This used one read.')
         return self.env._('PayAI could not finish. You still have your read. Try again.')
 
     def _payai_language(self):
@@ -231,26 +272,29 @@ class Plan(models.Model):
                         choices=[c['label'] for c in question._choices()] if question.shape == 'choice' else [])
         language = self._payai_language()
         country = self.company_id.country_id.code or ''
-        key = value_key([question.bank_key or question.id, language, country, material])
+        people = self._payai_people_band()
+        key = value_key([question.bank_key or question.id, language, country, people, material])
         if not follow:
             cached = self.env['pb.cs.read'].sudo().search([
                 ('plan_id', '=', self.id), ('cache_key', '=', key), ('ok', '=', True)], limit=1)
             if cached:
                 self._payai_log(question, action, 'cached')
                 return dict(text=cached.explanation)
-        names = self._payai_names()
-        if follow:
-            material['follow_up'] = text.strip()
         if looks_private(material):
             self._payai_log(question, action, 'blocked')
             return dict(error=self.env._('Remove the password or key and try again.'))
-        body = {k: [prepare(s, names)[0] for s in v] if isinstance(v, list)
-                else prepare(v or '', names)[0] for k, v in material.items()}
-        body.update(language=language, country=country, people=self.env['hr.employee'].sudo().search_count(
-            [('company_id', '=', self.company_id.id)]))
+        masker = self._payai_masker()
+        body = masker.clean(material)
+        if follow:
+            body['follow_up'] = follow_up(masker, text)
+            if body['follow_up'] is None:
+                self._payai_log(question, action, 'blocked')
+                return dict(error=self.env._(
+                    'This looks like personal or pay details. PayAI does not read those here. Ask the Payobook team instead.'))
+        body.update(language=language, country=country, people=people)
         messages = [dict(role='system', content=_HELP), dict(role='user', content=json.dumps(body, ensure_ascii=False))]
         reading, reply = self._payai_call(question, action, self._connection(), messages)
-        if not reply or len(reply) > 4000 or looks_private(reply) or re.search(r'odoo|[<>\x00-\x08{}]', reply, re.I):
+        if not isinstance(reply, str) or not reply or len(reply) > 4000 or looks_private(reply) or re.search(r'odoo|[<>\x00-\x08{}]', reply, re.I):
             return dict(error=self._payai_error(reading))
         if reply.strip() == 'OUT_OF_SCOPE':
             reply = self.env._('I can only help with this question.')
@@ -274,7 +318,11 @@ class Plan(models.Model):
             last = events[-1]
             if last.action == 'team_close':
                 continue
-            waiting = next((e for e in reversed(events) if e.action == 'team_ask'), last)
+            waiting = last
+            for event in reversed(events):
+                if event.action != 'team_ask':
+                    break
+                waiting = event
             threads.append(dict(id=last.id, name=contact.name or waiting.user_id.name, question=question.name,
                                 since=format_datetime(self.env, waiting.create_date),
                                 waiting=last.action == 'team_ask',
@@ -342,7 +390,8 @@ class Plan(models.Model):
         if not usual and not (answer.delegated_to and answer.delegated_to != person):
             usual = question._optional_read(lambda: self._usual_choice(
                 question, self.env['pb.cs.answer'], person, {}, preview=True))
-        return dict(reason=self._payai_reason(question), messages=messages, sent=sent,
+        return dict(reason=self._payai_reason(question), file_reason=self._payai_reason(question, files=True),
+                    messages=messages, sent=sent,
                     last=last.id or 0, close=last.action == 'team_reply',
                     usual=usual and usual['text'], drafts=self._payai_drafts(question, person, answer))
 
@@ -352,12 +401,13 @@ class Plan(models.Model):
         plan, person, _, question, answer = self._answer_for(key)
         if not key or action not in ('explain', 'follow', 'fill', 'usual', 'ask', 'close', 'use', 'drop'):
             raise AccessError(self.env._('Choose an available action for this question.'))
-        plan._lock_for_change()
+        if action != 'fill':
+            plan._lock_for_change()
         if action == 'usual':
             plan._payai_log(question, action, 'done')
             return dict(ok=True)
         if action in ('explain', 'follow', 'fill'):
-            reason = plan._payai_reason(question)
+            reason = plan._payai_reason(question, files=action == 'fill')
             if reason:
                 plan._payai_log(question, action, 'blocked')
                 return dict(error=reason)
@@ -378,19 +428,22 @@ class Plan(models.Model):
         last = plan._team_events(question, person)[-1:]
         if (last.id or 0) != item or action == 'close' and last.action != 'team_reply':
             raise UserError(self.env._('This question changed. Open it again.'))
+        if action == 'ask' and plan.env['pb.cs.document.event'].sudo().search_count([
+                ('plan_id', '=', plan.id), ('contact_id', '=', person.id), ('action', '=', 'team_ask'),
+                ('create_date', '>=', fields.Datetime.to_datetime(fields.Date.today()))], limit=10) >= 10:
+            plan._payai_log(question, action, 'blocked')
+            return dict(error=self.env._('You have sent 10 messages today. You can send more tomorrow.'))
         plan._team_append(question, person, 'team_' + action, text if action == 'ask' else '')
         if action == 'ask':
             if not plan._is_live() and answer.state != 'talk':
                 answer = self._save_answer(key, revision, 'talk')
-            plan._team_notify()
-        elif answer.state == 'talk' and not plan._is_live():
-            # Closing a conversation is never confirmation of an answer.
-            answer._write_revision(dict(state='open', revision=answer.revision + 1), draft=True)
+            if last.action != 'team_ask':
+                plan._team_notify()
         plan._payai_log(question, action, 'done')
         return dict(ok=True, revision=answer.revision or 0)
 
-    def _payai_empty(self):
-        return dict(drafts=[], message=self.env._(
+    def _payai_empty(self, warnings=()):
+        return dict(drafts=[], message='\n'.join(warnings) or self.env._(
             'PayAI found no answer. Try the explanation, check the usual choice or ask the Payobook team.'))
 
     def _payai_place(self, label):
@@ -415,7 +468,7 @@ class Plan(models.Model):
 
     def _payai_drafts(self, question, person, answer):
         lines, items = self._payai_lines(question, person, answer)
-        return [dict(id=line.id, text=self._payai_preview(question, line), proof=self._proof(line, items, self._source_kinds()))
+        return [dict(id=line.id, text=self._payai_preview(question, line), proof=self._proof(line, items, self._document_types()))
                 for line in lines]
 
     def _payai_decide(self, question, person, answer, action, item):

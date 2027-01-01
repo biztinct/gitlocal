@@ -8288,15 +8288,6 @@ msgstr "Đọc tất cả"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
-msgid ""
-"<small>No AI service is connected. Ask your administrator.</small>\n"
-"          <small>Only what changed is updated. Your edits are kept.</small>"
-msgstr ""
-"<small>Chưa kết nối dịch vụ AI. Hãy hỏi quản trị viên.</small>\n"
-"          <small>Chỉ cập nhật phần đã thay đổi. Các chỉnh sửa của bạn được giữ lại.</small>"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
 msgid "<span class=\"pbgs-eyebrow\">What PayAI does with it</span>"
 msgstr "<span class=\"pbgs-eyebrow\">PayAI xử lý thông tin thế nào</span>"
 
@@ -8603,12 +8594,6 @@ msgstr "Chưa thể thực hiện"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
 msgid "Step 3 of 5"
 msgstr "Bước 3 trên 5"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/reading.py:0
-msgid "No AI service is connected. Ask your administrator."
-msgstr "Chưa kết nối dịch vụ AI. Hãy hỏi quản trị viên."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -21985,11 +21970,6 @@ msgstr "Thêm chi tiết hoặc trả lời câu hỏi tiếp theo"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
-msgid "This sends your answer, extra details and files attached here to the set-up AI service. It uses one read."
-msgstr "Câu trả lời, chi tiết bổ sung và tệp đính kèm tại đây sẽ được gửi đến dịch vụ AI hỗ trợ thiết lập. Thao tác này dùng một lượt đọc."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 msgid "Review wording"
 msgstr "Xem lại cách diễn đạt"
 
@@ -30550,3 +30530,33 @@ msgstr "Đã gửi câu trả lời."
 #: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "PayAI settings saved."
 msgstr "Đã lưu cài đặt PayAI."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "PayAI could not use this reply. This used one read."
+msgstr "PayAI không dùng được câu trả lời này. Bạn đã dùng một lượt đọc."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "This looks like personal or pay details. PayAI does not read those here. Ask the Payobook team instead."
+msgstr "Có vẻ đây là thông tin cá nhân hoặc tiền lương. PayAI không đọc thông tin này ở đây. Hãy hỏi đội ngũ Payobook."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "You have sent 10 messages today. You can send more tomorrow."
+msgstr "Hôm nay bạn đã gửi 10 tin nhắn. Ngày mai bạn có thể gửi tiếp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Not read: %s (too long)."
+msgstr "Không đọc: %s (quá dài)."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "PayAI hid an amount. Please enter it yourself."
+msgstr "PayAI đã ẩn một khoản tiền. Vui lòng tự nhập số tiền đó."

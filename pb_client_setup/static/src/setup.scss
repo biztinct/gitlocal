@@ -1101,7 +1101,8 @@
     :focus-visible { outline: 3px solid #50419f; outline-offset: 2px; }
     blockquote { border-inline-start: 3px solid var(--pbgs-p); padding-inline-start: 10px; white-space: pre-wrap; }
     .cs-ai-result { height: 9em; overflow-y: auto; scrollbar-gutter: stable; }
-    [data-ai-status]:empty { margin: 0; }
+    [data-ai-status]:empty, [data-ai-reply]:empty, [data-ai-words]:empty,
+    [data-ai-drafts]:empty:not(.cs-ai-reading) { display: none; }
     [data-ai-reply]:not(:empty) { height: 8em; overflow: auto; padding: 5px; }
     [data-ai-drafts].cs-ai-reading, [data-ai-drafts]:not(:empty) {
         height: unquote("min(22em, 45vh)"); overflow: auto; padding: 5px; scrollbar-gutter: stable;
