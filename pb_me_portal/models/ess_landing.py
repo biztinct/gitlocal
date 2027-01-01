@@ -89,7 +89,9 @@ class ResUsers(models.Model):
             return False
         if user.share:
             return True
-        Item = self.env['pb.sidebar.item'].sudo()
+        # Sign-in asks this before anybody is the request's user: the menu
+        # rules must judge THIS person, not the (empty) current one.
+        Item = self.env['pb.sidebar.item'].sudo().with_context(pb_sidebar_uid=user.id)
         pay = self.env.ref(PAY_RUN_ITEM, raise_if_not_found=False)
         if pay:
             is_admin, groups = Item._access_of(user)
