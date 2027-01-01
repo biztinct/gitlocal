@@ -720,6 +720,7 @@ test("Show me how follows Leave set-up inside Settings without putting guides on
     let attach, cleanup, mounted = false, button, opened;
     const builder = { append(el) { button = el; el.isConnected = true; } };
     const root = { querySelector(selector) {
+        if (selector === ".pbsf-embed--holidays .pbhd-wrap .hd-actions") return null;
         assert.equal(selector, ".pblsu .pbgs-stage .pbgs-q");
         return mounted ? builder : null;
     } };
@@ -744,4 +745,42 @@ test("Show me how follows Leave set-up inside Settings without putting guides on
     assert.deepEqual(opened.map(g => g.key), ["office.add-public-holidays", "office.change-who-approves-leave", "office.add-a-kind-of-leave"]);
     cleanup();
     assert.equal(button.isConnected, false);
+});
+
+test("Holiday help follows the calendar, with only authorised guides on standalone Time Off and Settings", async () => {
+    const src = read("pb_help_videos/static/src/office.js");
+    const hint = src.slice(src.indexOf("const payHeader"), src.lastIndexOf("registry.category"));
+    const holiday = ["office.add-public-holidays"];
+    for (const [tag, lens, tab, expected] of [
+        ["pb_workforce", "holidays", "", holiday],
+        ["pb_workforce", "timeoff", "holidays", holiday],
+        ["pb_holidays", "", "", holiday],
+        ["pb_timeoff", "timeoff", "holidays", holiday],
+        ["pb_settings_hub", "", "", holiday],
+        ["pb_timeoff", "timeoff", "calendar", ["office.see-who-is-off"]],
+        ["pb_timeoff", "timeoff", "balances", ["office.check-a-leave-balance", "office.cancel-approved-leave"]],
+    ]) {
+        for (const allowed of [true, false]) {
+            let button, opened, cleanup;
+            const services = { action: { currentController: { action: { tag } } },
+                pb_help_videos: { list: async () => office.filter(g => allowed || !expected.includes(g.key)),
+                    show: guides => { opened = guides.map(g => g.key); } } };
+            const slot = { pb_workforce: ".pbim.pbms > .pbms-top", pb_timeoff: ".pbto-hero .hero-tools",
+                pb_holidays: ".pbhd-wrap .hd-actions", pb_settings_hub: ".pbsf-embed--holidays .pbhd-wrap .hd-actions" }[tag];
+            const root = { querySelector: selector => selector === slot ? { append(el) { button = el; } } : null };
+            vm.runInNewContext(hint + "\nnew ScreenHint().setup()", {
+                Component: class { env = {}; }, xml() {}, ic() {}, matchesScreen,
+                hubPlace: { ready: tag === "pb_workforce", tag, lens, subs: { [tag + ":" + lens]: tab } },
+                useService: name => services[name], useState: x => x, useBus() {},
+                useEffect: (fn, deps) => { cleanup = fn(...deps()); }, document: { querySelector: () => root },
+                renderToElement: () => ({ querySelector: () => ({ textContent: "Show me how" }),
+                    addEventListener(_, fn) { this.click = fn; }, remove() {} }),
+                MutationObserver: class { observe() {} disconnect() {} },
+            });
+            await new Promise(resolve => setImmediate(resolve));
+            button?.click();
+            assert.deepEqual(opened, allowed ? expected : undefined, [tag, lens, tab, allowed].join(" "));
+            cleanup();
+        }
+    }
 });

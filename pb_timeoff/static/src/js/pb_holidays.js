@@ -57,6 +57,7 @@ export class PbHolidays extends Component {
         this.notif = useService("notification");
         this.action = useService("action");
         this.ic = ic;
+        this.requiredLabels = { name: _t("Holiday name"), start: _t("Start date"), dates: _t("Holiday dates") };
         this.state = useState({
             loaded: false,
             view: "year", country: this.props.action?.context?.holiday_country || "", newCal: null, revision: 0, month: new Date().getMonth(), company: "all", workspace: {batches:[],policies:[]},
@@ -197,7 +198,7 @@ export class PbHolidays extends Component {
         }
         if (!lines.length) return this.notif.add(_t("No new dates to add."), {type:"info"});
         f.lines = lines.join("\n");
-        f.source = (previous ? "Copied from last year" : "National suggestions") + " · " + f.country + " " + this.state.year;
+        f.source = (previous ? _t("Copied from last year") : _t("National suggestions")) + " · " + f.country + " " + this.state.year;
     }
     async importCsv(ev) {
         const file = ev.target.files[0];
@@ -219,7 +220,9 @@ export class PbHolidays extends Component {
                     else value += ch;
                 }
                 cells.push(value.trim());
-                if (!lines.length && cells[0].toLowerCase() === "name" && cells[1]?.toLowerCase() === "start") continue;
+                // A calendar may have been downloaded in another screen language.
+                const header = cells.slice(0, 2).map(s => s.trim().toLowerCase()).join(",");
+                if (!lines.length && ["name,start", "tên,bắt đầu", "nama,mulai"].includes(header)) continue;
                 if (quoted || cells.length < 2 || cells.length > 4 || raw.includes("|")) {
                     throw new Error(_t("Use one row per holiday with name, start, end and type."));
                 }
@@ -236,13 +239,13 @@ export class PbHolidays extends Component {
             .map(r => [r.name,r.date,r.date_to,r.kind].join(" | ")).join("\n");
     }
     downloadYear() {
-        const csv = [["Name","Start","End","Type"], ...this.d.companies
+        const csv = [[_t("Name"), _t("Start"), _t("End"), _t("Type")], ...this.d.companies
             .filter(c => c.country_code === this.state.country)
             .flatMap(c => c.rows.map(r => [r.name,r.date,r.date_to,r.kind]))];
         const quote = s => '"' + String(s || "").replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""') + '"';
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([csv.map(r => r.map(quote).join(",")).join("\r\n")], {type:"text/csv"}));
-        a.download = "Holidays-" + this.state.country + "-" + this.state.year + ".csv";
+        a.download = _t("Holidays") + "-" + this.state.country + "-" + this.state.year + ".csv";
         a.click();
         URL.revokeObjectURL(a.href);
     }
@@ -274,8 +277,7 @@ export class PbHolidays extends Component {
 
     columnNote(col) {
         if (!col.has_calendar) {
-            return _t("This company has no working hours set up yet, so it "
-                      + "cannot hold a holiday calendar.");
+            return _t("This company has no working hours set up yet, so it cannot hold a holiday calendar.");
         }
         if (!col.count) {
             return _t("No days on this calendar for %s yet.", this.state.year);
@@ -313,7 +315,7 @@ export class PbHolidays extends Component {
         const form = this.state.importing; if (this.state.importBusy) return;
         this.state.importBusy = true;
         try {
-            const source = useSource ? "Supplied 2026 workbook · country sheets" : form.source;
+            const source = useSource ? _t("Supplied 2026 workbook · country sheets") : form.source;
             form.batch = await this.orm.call(MODEL, "prepare_import",
                 [Number(form.company_id), this.state.year, source, form.lines, useSource],
                 {country: form.country || false});
@@ -572,8 +574,8 @@ export class PbHolidays extends Component {
     }
 
     _err(e) {
-        return (e && e.data && e.data.message) || (e && e.message)
-            || _t("That did not work.");
+        const message = e?.data?.message || e?.message;
+        return message && !/odo{2}/i.test(message) ? message : _t("That did not work.");
     }
 }
 

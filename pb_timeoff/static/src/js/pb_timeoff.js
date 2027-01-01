@@ -179,14 +179,11 @@ export class PbTimeoff extends Component {
             this._applyPbCmd(this.props.pbCmd);
         });
         onMounted(() => {
-            if (this.props.embedded) {
-                // the shell takes ownership after its children mount (the
-                // Time lens precedent): say which tab after that
-                queueMicrotask(() => setPlaceSub("pb_workforce", "timeoff", this.state.tab));
-            }
+            // Publish after the shell mounts, including the standalone action.
+            queueMicrotask(() => this.publishTab(this.state.tab));
         });
         onWillUnmount(() => {
-            if (this.props.embedded) { setPlaceSub("pb_workforce", "timeoff", ""); }
+            this.publishTab("");
             clearTimeout(this._pvTimer);
             clearTimeout(this._empTimer);
         });
@@ -260,7 +257,7 @@ export class PbTimeoff extends Component {
         if (!TABS.includes(key) || key === this.state.tab) { return; }
         this.state.tab = key;
         remember("pbto:tab", key);
-        if (this.props.embedded) { setPlaceSub("pb_workforce", "timeoff", key); }
+        this.publishTab(key);
         if (key === "overview" && this._overviewStale) {
             this._overviewStale = false;
             this.load();
@@ -282,9 +279,13 @@ export class PbTimeoff extends Component {
         if (btn) { btn.focus(); }
     }
 
+    publishTab(tab) {
+        setPlaceSub(this.props.embedded ? "pb_workforce" : "pb_timeoff", "timeoff", tab);
+    }
+
     // ------------------------------------------------------------- person panel
-    openApproved(row, name, action) {
-        this.state.approved = { facts: row.change, name, kind: row.type.name, action };
+    openApproved(row, name, action, opener) {
+        this.state.approved = { opener, facts: row.change, name, kind: row.type.name, action };
     }
     closeApproved() { this.state.approved = null; }
     async approvedSaved(result) {

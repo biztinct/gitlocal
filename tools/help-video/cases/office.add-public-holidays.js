@@ -8,6 +8,10 @@ const meta = guide('add-public-holidays', 'setup',
 
 async function run(kit) {
   const { at, show, click, tap, fill, lang, office, named } = scene(kit);
+  // Keep the spoken button names tied to the picture. Fail the take if
+  // the Vietnamese screen has fallen back to an English holiday control.
+  const holidayButton = (selector, vi) => lang === 'vi'
+    ? at(selector).filter({ hasText: vi }) : at(selector);
   const step = at('[data-coach="ls-rail"] .pbgs-step').nth(4);
   const label = (await office.labels(step.locator('b'), {}))[lang];
   await tap(step, w('In Leave set-up, choose {ui:' + label + '}.', 'Trong Thiết lập nghỉ phép, chọn {ui:' + label + '}.',
@@ -15,14 +19,14 @@ async function run(kit) {
   const country = named('.pblsu-hol', /Vi[eệ]t\s*Nam/i);
   await show(country.locator('.pblsu-hol-h b'), w('Check the country where people work.',
     'Kiểm tra quốc gia nơi nhân viên làm việc.', 'Periksa negara tempat karyawan bekerja.'));
-  await click(country.locator('button'), w('Choose @ to open its calendar.',
+  await click(holidayButton(country.locator('button'), 'Sửa ngày lễ'), w('Choose @ to open its calendar.',
     'Chọn @ để mở lịch.', 'Pilih @ untuk membuka kalender.'));
   const year = require('./common').isoDate().slice(0, 4);
   assert.equal((await at('.pbhd-year.is-on').innerText()).trim(), year);
   await show('.pbhd-year.is-on', w('Check the selected year before adding a date.',
     'Kiểm tra năm đã chọn trước khi thêm ngày.', 'Periksa tahun yang dipilih sebelum menambah tanggal.'));
-  await click('.pbto-hol .panel-h button.primary', w('Choose @ for a single holiday.',
-    'Chọn @ để thêm một ngày lễ.', 'Pilih @ untuk satu hari libur.'),
+  await click(holidayButton('.pbto-hol .panel-h button.primary', 'Thêm một ngày'), w('Choose @ for a single holiday.',
+    'Chọn @ để nhập thông tin ngày lễ.', 'Pilih @ untuk satu hari libur.'),
   w('Enter the holiday', 'Nhập ngày lễ', 'Isi hari libur'));
   assert.equal(await at('.pbhd-form select').inputValue(), 'public');
   await show('.pbhd-form select', w('Keep the public holiday option for this example.',
@@ -41,8 +45,8 @@ async function run(kit) {
   await show(last, w('For one day, leave the last date empty.',
     'Nếu chỉ nghỉ một ngày, để trống ngày cuối.', 'Untuk satu hari, kosongkan tanggal akhir.'),
   w('Check the saved date', 'Kiểm tra ngày đã lưu', 'Periksa tanggal tersimpan'));
-  await office.action('pb.holidays', 'add', () => click('.pbim-modal__foot button[data-biz-validate]',
-    w('Choose @ after checking the dates.', 'Kiểm tra ngày rồi chọn @.', 'Periksa tanggal lalu pilih @.'),
+  await office.action('pb.holidays', 'add', () => click(holidayButton('.pbim-modal__foot button[data-biz-validate]', 'Lưu ngày lễ'),
+    w('Choose @ after checking the dates.', 'Kiểm tra ngày đã nhập rồi chọn @.', 'Periksa tanggal lalu pilih @.'),
     undefined, { captionTop: true }), args => args[1] === name && args[2] === day);
   await show(named('.pbto-hol .hl', name), w('Find the new holiday in the list and check the date.',
     'Tìm ngày lễ mới trong danh sách và kiểm tra ngày.', 'Cari hari libur baru dalam daftar dan periksa tanggalnya.'));

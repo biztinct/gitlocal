@@ -347,11 +347,16 @@
     }
     .change-acts { display: flex; flex-wrap: wrap; gap: 6px;
         .pbto-btn.bad.ghost { color: #BE123C; } }
+    // Keep a solid ring even when the shell resets button and date outlines.
+    dialog.pbto-change.pbto-modal {
+        .m-f button.pbto-btn:focus-visible, .m-b input:focus, .m-b select:focus, .m-b textarea:focus {
+            outline: 3px solid var(--ph) !important; outline-offset: 2px;
+        }
+    }
     .pbto-change.pbto-modal, .change-acts {
         .pbto-btn.ghost { color: var(--ph); }
         .pbto-btn { min-height: 36px; white-space: normal; }
-        .pbto-btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-            outline: 3px solid var(--ph); outline-offset: 2px; }
+        .pbto-btn:focus-visible { outline: 3px solid var(--ph); outline-offset: 2px; }
     }
     .pbto-person .rec td.history, .rec-grid.entries td.what.history {
         white-space: normal; overflow-wrap: anywhere; min-width: 180px; color: #475569; }

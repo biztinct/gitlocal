@@ -271,7 +271,7 @@ class PbHolidaysBlockers(models.AbstractModel):
         request on the approval route whose open step is someone else's says
         so in P3's words (ruling A17); otherwise stock's own rights."""
         TO = self.env['pb.timeoff']
-        if leave.state not in ('confirm', 'validate1', 'validate'):
+        if leave.state not in ('confirm', 'validate1'):
             return False, ''
         if TO._pb_routed(leave):
             request = leave.sudo()._leave_open_request()
@@ -401,10 +401,22 @@ class PbHolidaysBlockers(models.AbstractModel):
                     'recount_line': recount,
                 })
         TO._approved_controls(cards)
-        for card in cards:
-            if card['state'] == 'validate':
-                card['can_refuse'] = False
+        self._explain_approved(cards)
         return cards
+
+    def _explain_approved(self, cards):
+        TO = self.env['pb.timeoff'].sudo(False)
+        routed = TO._open_approval_ids([c['id'] for c in cards if c['state'] == 'validate' and not c['change']])
+        for card in cards:
+            if card['state'] != 'validate' or card['change']:
+                continue
+            employee = self.env['hr.employee'].sudo().browse(card['employee_id'])
+            if TO._own_balance_denied(employee):
+                card['change_hint'] = _('This is your own leave, so ask another Time Off officer to change it.')
+            elif card['id'] in routed:
+                card['change_hint'] = _('Approval is still in progress, so a Time Off officer can change this leave once approval is complete.')
+            else:
+                card['change_hint'] = _('You cannot edit this request, so ask a Time Off officer with access to change it.')
 
     # ================================================================ the writers
     @api.model

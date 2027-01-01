@@ -139,3 +139,58 @@ git diff --check
 ```
 
 The app-backed suite, real seed comparison, recordings, playback and visual review remain open. No test screenshots were created.
+
+## Independent check follow-up · 1 January 2027
+
+All eight changes are in the worktree. Re-record **Add a public holiday** and **Add a kind of leave** on both English and Vietnamese screens. These instructions replace the earlier rehearsal list.
+
+| Item | Status | What changed |
+| --- | --- | --- |
+| 1 | Done | Alerts shows the reason for that particular change. My Leave shows the latest matching reason under the request. Both pages escape the text. The check matches the employee, account, company and request. The private record stays private and the phone notification stays generic. |
+| 2 | Done | The alert, email and leave record name the part of the day and its date in English, Vietnamese and Indonesian. For example, a booking can still span 1–2 March but end with “morning only on 2 Mar”. |
+| 3 | Done | Escape uses **Go back** and leaves the person drawer open. The dialog restores focus to the opening button. The dates and **Go back** have a clear focus ring. Closing remains disabled during a save. |
+| 4 | Done | **Show me how** offers just the public holiday guide on **Holiday calendar** and **Holidays**, including the direct calendar action and the calendar inside Settings. Leave set-up retains its existing list. The button uses the authorised guides only. |
+| 5 | Done | Filled the Vietnamese and Indonesian gaps in the holiday forms, calendar views, import controls, validation and notices. A downloaded holiday file can be read in any of the three screen languages. The Vietnamese take checks **Sửa ngày lễ**, **Thêm một ngày** and **Lưu ngày lễ** before using the on-screen wording in captions and speech. |
+| 6 | Done | The Save step in all three languages says the new kind stays switched off. |
+| 7 | Done | **Fix this → Open the request** explains when to ask another officer, when approval must finish, or when an officer with access is needed. It gives no new editing rights. |
+| 8 | Done | The Workforce menu checks attendance roles. The eleven guides now check Time Off access even when that menu is hidden. Explicit locks, the Workforce feature, employee-only restrictions and individual action checks still apply to listings and direct media links. The earlier approval guide keeps its existing access rule. |
+
+The finished-pay rule and Indonesian voice convention are unchanged.
+
+### Files and versions
+
+Each module below also has an updated `__manifest__.py`.
+
+| Module | New version | Files within the module |
+| --- | --- | --- |
+| `pb_timeoff` | `19.0.1.29.3` | `models/{leave_change,holiday_blockers}.py`, `static/src/js/{leave_change,pb_holidays,pb_timeoff,timeoff_fix}.js`, `static/src/xml/{leave_change,pb_holidays,pb_timeoff,timeoff_fix,timeoff_tabs}.xml`, `static/src/scss/pb_timeoff.scss`, `i18n/{vi_VN,id_ID}.po`, `tests/{leave_change.test.mjs,leave_change_offline.py,test_leave_change.py}` |
+| `pb_me_portal` | `19.0.3.13.2` | `models/alerts.py`, `views/alerts.xml` |
+| `pb_ess_workforce` | `19.0.1.9.7` | `models/ess_workforce.py`, `views/portal_templates.xml` |
+| `pb_help_videos` | `19.0.1.8.2` | `videos.py`, `static/src/office.js`, `tests/{office.test.cjs,office_offline.py}` |
+
+The recording files are `tools/help-video/cases/office.{add-public-holidays,add-a-kind-of-leave}.js`, `tools/help-video/test/b5-leave.js` and `tools/help-video/seed/b5.sh`. The practice upgrade now includes My Leave. This report is the only handover file edited. The recorded media and catalogue remain unchanged.
+
+### Checks and remaining work
+
+The offline checks above passed, including **85 Python tests, 136 Node tests and five recorder helper suites**. This total includes the My Leave checks below. All nine translation files in the four modules passed the format check, with existing header warnings. The Time Off stylesheet compiled. Python, XML, JavaScript, shell syntax and whitespace checks passed.
+
+```sh
+python3 -B -m unittest discover -s pb_ess_workforce/tests -p 'test_screen_terms.py'
+node --test pb_ess_workforce/tests/js/*.test.mjs
+```
+
+Added coverage for separate change reasons, escaping, owner checks, partial days in three languages, keyboard handling, holiday translations and file imports, blocked actions, screen-specific help, hidden menus, media access and the revised captions. The database test also covers shortening and then cancelling the same booking with different reasons.
+
+The practice app and database were unavailable. The database test, actual upgrades, rendered pages, keyboard walkthrough, queued email, recordings and playback remain for the practice run. Check the date input focus ring during **Cancel or shorten approved leave**. Its filmed example uses whole days and its instructions have not changed.
+
+Rebuild both snapshots using the terminal one commands above. In terminal two, run only these two cases, then review the new tracks before exporting the batch.
+
+```sh
+cd tools/help-video
+export NODE_PATH="$PWD/../../../helpvideos/tools/help-video/node_modules${NODE_PATH:+:$NODE_PATH}"
+export HV_BASE=http://127.0.0.1:8169
+node run.js office.add-public-holidays --lang all
+node run.js office.add-a-kind-of-leave --lang all
+```
+
+No changes were committed, pushed or deployed. No screenshots or recordings were created.

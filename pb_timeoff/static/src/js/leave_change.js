@@ -20,14 +20,25 @@ export class LeaveChange extends Component {
             preview: null, checking: false, saving: false, error: "",
         });
         this.sequence = 0;
+        // The shell consumes Escape before the browser's native cancel event.
+        const onKey = (ev) => {
+            if (ev.key !== "Escape" || !this.dialog.el?.open) { return; }
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            this.close();
+        };
         onMounted(() => {
+            this.opener = this.props.request.opener || document.activeElement;
             this.dialog.el.showModal();
+            window.addEventListener("keydown", onKey, true);
             if (this.cancel) { this.check(); }
         });
         onWillUnmount(() => {
             ++this.sequence;
             clearTimeout(this.timer);
+            window.removeEventListener("keydown", onKey, true);
             this.dialog.el?.close();
+            if (this.opener?.isConnected) { this.opener.focus({ preventScroll: true }); }
         });
     }
 

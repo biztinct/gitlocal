@@ -48,14 +48,17 @@ class ApprovedLeave(models.AbstractModel):
             ('request_date_from', '!=', False), ('request_date_to', '!=', False),
         ])._filtered_access('write')
         # The adapter's per-request lookup would otherwise run once per card.
-        open_ids = set(self.env['biz.approval.request'].sudo().search([
-            ('res_model', '=', 'hr.leave'), ('res_id', 'in', leaves.ids),
-            ('state', 'in', ['pending', 'blocked'])]).mapped('res_id')) if leaves else set()
+        open_ids = self._open_approval_ids(leaves.ids)
         return leaves.filtered(lambda lv: (
             lv.company_id == lv.employee_id.sudo().company_id
             and (not lv.holiday_status_id.company_id or lv.holiday_status_id.company_id == lv.company_id)
             and not real._own_balance_denied(lv.employee_id)
             and lv.id not in open_ids))
+
+    def _open_approval_ids(self, ids):
+        return set(self.env['biz.approval.request'].sudo().search([
+            ('res_model', '=', 'hr.leave'), ('res_id', 'in', ids),
+            ('state', 'in', ['pending', 'blocked'])]).mapped('res_id')) if ids else set()
 
     def _approved_controls(self, rows):
         allowed = self._editable_approved([r['id'] for r in rows if r['state'] == 'validate'])
@@ -311,22 +314,47 @@ class ApprovedLeave(models.AbstractModel):
         readable = set(rows.leave_id.sudo(False)._filtered_access('read').ids)
         return rows.filtered(lambda r: r.leave_id.id in readable)
 
-    def _change_caption(self, facts):
+    def _employee_changes(self, employee, *, leaves=None, alerts=None):
+        """Only the employee's own message, never the private log or officer notes."""
+        if employee.user_id.id != self.env.uid or not (leaves or alerts):
+            return {}
+        domain = [('employee_id', '=', employee.id), ('company_id', '=', employee.company_id.id),
+                  ('leave_id.employee_id', '=', employee.id), ('leave_id.company_id', '=', employee.company_id.id)]
+        # Alerts describe the particular edit, even after a second change.
+        # My Leave shows the most recent edit matching the current state.
+        if alerts is not None:
+            domain.append(('alert_id', 'in', alerts.ids))
+        else:
+            domain.append(('leave_id', 'in', leaves.ids))
+        result = {}
+        for row in self.env['pb.leave.change'].sudo().search(domain, order='id desc'):
+            reason = _('Reason: %s', row.reason)
+            if alerts is not None:
+                alert = row.alert_id
+                if (alert.user_id.id == self.env.uid and alert.company_id == employee.company_id
+                        and alert.res_model == 'hr.leave' and alert.res_id == row.leave_id.id
+                        and alert.kind == ('leave_trim' if row.after else 'leave_cancel')):
+                    result[alert.id] = dict(reason=reason, dates=self._change_dates(row.after or row.before))
+            elif row.leave_id.state == ('validate' if row.after else 'cancel'):
+                title = _('Your leave was shortened') if row.after else _('Your leave was cancelled')
+                result.setdefault(row.leave_id.id, dict(title=title, reason=reason))
+        return result
+
+    def _change_dates(self, facts):
         first, last = fields.Date.to_date(facts['date_from']), fields.Date.to_date(facts['date_to'])
         dates = self._range(first, last)
-        part = ''
+        parts = []
         if facts['unit'] == 'hour':
-            part = '%s – %s' % (facts['hour_from'], facts['hour_to'])
+            parts.append('%s – %s' % (facts['hour_from'], facts['hour_to']))
         elif facts['unit'] == 'half_day':
-            if first == last and facts['start'] == facts['end']:
-                part = _('Half day, morning') if facts['start'] == 'am' else _('Half day, afternoon')
-            elif facts['start'] == 'pm' and facts['end'] == 'am':
-                part = _('Starts in the afternoon, ends in the morning')
-            elif facts['start'] == 'pm':
-                part = _('Starts in the afternoon')
-            elif facts['end'] == 'am':
-                part = _('Ends in the morning')
-        return ' · '.join(filter(None, [dates, part, self._change_length(facts['amount'], facts['unit'])]))
+            if facts['start'] == 'pm':
+                parts.append(_('afternoon only on %s', self._fmt(first)))
+            if facts['end'] == 'am':
+                parts.append(_('morning only on %s', self._fmt(last)))
+        return '%s (%s)' % (dates, ', '.join(parts)) if parts else dates
+
+    def _change_caption(self, facts):
+        return ' · '.join([self._change_dates(facts), self._change_length(facts['amount'], facts['unit'])])
 
     def _change_summary(self, row):
         before = self._change_caption(row.before)

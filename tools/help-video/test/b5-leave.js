@@ -18,7 +18,7 @@ test('the Leave wrapper records each draft once with both screens and the update
   assert.deepEqual(names.map(name => 'office.' + name), rows.filter(r => r.order > 70).map(r => r.key));
   assert.match(wrapper, /node run\.js "office\.\$name" --lang all/);
   const upgrades = read('seed/b5.sh').match(/ -u ([a-z_,]+)/)[1].split(',');
-  for (const name of ['pb_timeoff', 'pb_me_portal', 'pb_learn', 'pb_help_videos']) assert.ok(upgrades.includes(name));
+  for (const name of ['pb_timeoff', 'pb_ess_workforce', 'pb_me_portal', 'pb_learn', 'pb_help_videos']) assert.ok(upgrades.includes(name));
 });
 
 async function exercise({ meta, run }, lang, stale) {
@@ -57,11 +57,17 @@ async function exercise({ meta, run }, lang, stale) {
   let elapsed = 0, checks = 0, last, note, holiday;
   const steps = [], chapters = [];
   const idle = () => {};
+  const holidayLabels = {
+    '.pblsu-hol button': 'Sửa ngày lễ',
+    '.pbto-hol .panel-h button.primary': 'Thêm một ngày',
+    '.pbim-modal__foot button[data-biz-validate]': 'Lưu ngày lễ',
+  };
   function field(s, matches = kinds) {
     if (s.includes('.pbto-change')) assert.ok(s.startsWith(shorten ? dialog : correction), s);
     return { selector: s, locator: child => field(s + ' ' + child, matches), nth: i => field(s + ':' + i),
       first: () => field(s + ':0'), last: () => field(s + ':last'),
       filter({ has, hasText }) {
+        if (holidayLabels[s]) assert.equal(hasText, holidayLabels[s]);
         if (s === '.pblk-kind > small') return { company: hasText };
         if (s !== '.pblk-row') return field(s);
         return field(s, matches.filter(k => has?.company ? k.company.includes(has.company)
@@ -105,7 +111,7 @@ async function exercise({ meta, run }, lang, stale) {
     };
   }
   const office = {
-    lang, labels: () => ({ en: 'Save', vi: 'Lưu' }), settle: idle,
+    lang, labels: ({ selector }) => ({ en: 'Save', vi: holidayLabels[selector] || 'Lưu' }), settle: idle,
     async action(model, method, press, matches) {
       await press();
       const result = (args, reply) => {
@@ -226,6 +232,14 @@ async function exercise({ meta, run }, lang, stale) {
   });
   assert.equal(last, 'proof');
   if (shorten) assert.ok(sawCancel);
+  if (meta.key === 'office.add-public-holidays' && lang === 'vi') {
+    for (const label of Object.values(holidayLabels)) assert.ok(steps.some(s => s.vi.includes(label)), label);
+  }
+  if (meta.key === 'office.add-a-kind-of-leave') {
+    const saved = steps.find(s => s.en.includes('This kind of leave stays off.'));
+    assert.match(saved.vi, /vẫn tắt/);
+    assert.match(saved.id, /tetap nonaktif/);
+  }
   assert.equal(checks, 1);
   assert.equal(brandWord.test(JSON.stringify([meta, steps, chapters, values])), false);
   assert.ok(chapters.length >= 3 && chapters.length <= 6, chapters.length);

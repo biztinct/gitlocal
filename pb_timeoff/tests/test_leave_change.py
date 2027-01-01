@@ -85,7 +85,14 @@ class TestApprovedLeaveChange(TransactionCase):
         self.assertIn(subject, sentence)
         self.assertIn(dates, sentence)
         inbox = self._as(self.staff).env['pb.me.alert']._open_inbox()
-        self.assertIn(sentence, [item['text'] for item in inbox['new']])
+        self.assertIn((sentence, 'Reason: Returned early'), [(item['text'], item['reason']) for item in inbox['new']])
+        reader = self._as(self.staff)
+        self.assertEqual(reader._employee_changes(self.emp, leaves=lv)[lv.id]['reason'], 'Reason: Returned early')
+        self.assertFalse(self._as(self.outsider)._employee_changes(self.emp, leaves=lv))
+        if 'pb.ess.workforce' in reader.env:
+            requests = reader.env['pb.ess.workforce'].get_my_leave()['requests']
+            own = next(r for r in requests if r['id'] == lv.id)
+            self.assertEqual(own['change'], {'title': subject, 'reason': 'Reason: Returned early'})
         mail = self.env['mail.mail'].sudo().search([
             ('model', '=', 'hr.leave'), ('res_id', '=', lv.id), ('subject', '=', subject)])
         self.assertEqual(len(mail), 1)
@@ -186,6 +193,27 @@ class TestApprovedLeaveChange(TransactionCase):
         single = self.to.with_context(lang='id_ID')._range(self.monday, self.monday)
         self.assertIn(single, latest.mail_id.body_html)
         self.assertIn(single, latest.alert_id.with_context(lang='id_ID')._sentence({}))
+
+    def test_same_dates_half_day_and_two_distinct_employee_messages(self):
+        end = self.monday + timedelta(days=1)
+        lv, facts = self._book('half_day', request_date_to=end)
+        self._save(facts, self._trim(0, 1, period_to='am'))
+        log = self.to._visible_changes(self.emp.ids)
+        detail = 'morning only on ' + self.to._fmt(end)
+        self.assertIn(detail, log.mail_id.body_html)
+        self.assertIn(detail, self.to._change_summary(log))
+        cancel = {'action': 'cancel'}
+        facts = self.to._approved_facts(lv)
+        pv = self.to.preview_approved_change(facts, cancel)
+        reason = '<b>Plans changed</b> & confirmed'
+        self.to.save_approved_change(facts, cancel, reason, pv)
+        reader = self._as(self.staff)
+        messages = reader.env['pb.me.alert']._open_inbox()['new']
+        shortened, = [m for m in messages if 'shortened' in m['text']]
+        self.assertIn(detail, shortened['text'])
+        self.assertEqual(shortened['reason'], 'Reason: Returned early')
+        self.assertIn('Reason: ' + reason, [m['reason'] for m in messages if 'cancelled' in m['text']])
+        self.assertEqual(reader._employee_changes(self.emp, leaves=lv)[lv.id]['reason'], 'Reason: ' + reason)
 
     def test_one_whole_day_can_only_be_cancelled(self):
         lv, facts = self._book(request_date_to=self.monday)

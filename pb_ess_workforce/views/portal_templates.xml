@@ -425,6 +425,12 @@
                         <t t-if="r['length_label']"><span class="pbew-lv-dot">·</span><span t-esc="r['length_label']"/></t>
                         <t t-if="r['period_label']"><span class="pbew-lv-dot">·</span><span class="pbew-lv-part" t-esc="r['period_label']"/></t>
                       </div>
+                      <div t-if="r.get('change')" class="pbew-lv-why">
+                        <div class="pbew-lv-why-b">
+                          <p class="pbew-lv-why-t" t-esc="r['change']['title']"/>
+                          <p class="pbew-lv-why-r" t-esc="r['change']['reason']"/>
+                        </div>
+                      </div>
                       <!-- WF2 P6c (D36): sent back to me, not refused — why,
                            and that nothing was taken from my balance -->
                       <div t-if="r.get('sent_back')" class="pbew-lv-why">

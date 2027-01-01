@@ -109,7 +109,7 @@ class EmployeeAlert(models.Model):
             state['subscribed'] = bool(self.env['pb.me.push.device'].sudo().search_count(domain, limit=1))
         return state
 
-    def _sentence(self, types):
+    def _sentence(self, types, change=None):
         self.ensure_one()
         _ = self.env._
         if self.kind == 'test':
@@ -118,7 +118,7 @@ class EmployeeAlert(models.Model):
         if (self.kind in ('leave_cancel', 'leave_trim') and self.date_from
                 and 'pb.timeoff' in self.env):
             # Render when read, in the recipient's current language.
-            label = self.env['pb.timeoff']._range(self.date_from, self.date_to)
+            label = change['dates'] if change else self.env['pb.timeoff']._range(self.date_from, self.date_to)
         elif self.date_from:
             fmt = self.env['pb.me.home'].fmt_date
             label = (format_date(self.env, self.date_from, date_format='MMMM')
@@ -179,9 +179,15 @@ class EmployeeAlert(models.Model):
         tz = self.env['pb.me.home']._pbme_tz_name(employee)
         rows = self.sudo().with_context(tz=tz).search(self._inbox(employee))
         groups = {'new': [], 'earlier': []}
+        changes = {}
+        if 'pb.timeoff' in self.env:
+            edited = rows.filtered(lambda a: a.kind in ('leave_cancel', 'leave_trim'))
+            changes = self.env['pb.timeoff']._employee_changes(employee, alerts=edited)
         for row in rows:
+            change = changes.get(row.id)
             groups['earlier' if row.read_at else 'new'].append({
-                'icon': ICONS[row.kind], 'text': row._sentence(types), 'url': row.url,
+                'icon': ICONS[row.kind], 'text': row._sentence(types, change), 'url': row.url,
+                'reason': change['reason'] if change else '',
                 'ago': row._ago(now),
             })
         rows.filtered(lambda row: not row.read_at).write({'read_at': now})

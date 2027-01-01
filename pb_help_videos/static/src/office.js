@@ -192,7 +192,10 @@ patch(LearnHub.prototype, {
 // It stays visible while the run picker or the ledger details are open.
 const payHeader = ".pbhub:not(.pbhub-off) > .pbhub-location";
 const workforceHeader = ".pbim.pbms > .pbms-top";
+const holidayTools = ".pbhd-wrap .hd-actions";
 const headers = {
+    pb_holidays: { "": holidayTools },
+    pb_timeoff: { timeoff: ".pbto-hero .hero-tools" },
     pb_leave_set_up: { "": ".pblsu .pbgs-crumb" },
     pb_leave_policies: { "": ".pblp-board .pbgs-crumb" },
     pb_pay_hub: { runs: ".pbr--embedded .pbr-head",
@@ -207,6 +210,7 @@ const headers = {
     pb_new_hire_studio: { "": ".pbnh .pbgs-crumb" },
     pb_workforce: {
         today: workforceHeader, approvals: workforceHeader, patterns: workforceHeader,
+        holidays: workforceHeader,
         overtime: '[data-coach="wf-ot-queue"] .panel-h',
         time: '[data-coach="wf-exceptions"] .pbaf-panel.exceptions .panel-h',
         schedule: ".pbsc .pbsc-tools",
@@ -243,22 +247,32 @@ class ScreenHint extends Component {
             let observer, button;
             videos.list().then((rows) => {
                 if (cancelled) return;
-                const screenTag = embedded ? "pb_leave_set_up" : tag;
+                const screenTag = embedded ? "pb_leave_set_up" : tag === "pb_timeoff" ? "pb_workforce" : tag;
+                const holidays = tag === "pb_holidays" || (screenTag === "pb_workforce" &&
+                    (lens === "holidays" || (lens === "timeoff" && tab === "holidays")));
+                const holidayGuides = rows.filter(g => g.key === "office.add-public-holidays");
                 const guides = learning ? rows.filter(g => g.role === "office")
-                    : rows.filter(g => matchesScreen(g.screen, screenTag, lens, tab));
+                    : holidays ? holidayGuides : rows.filter(g => matchesScreen(g.screen, screenTag, lens, tab));
                 const root = document.querySelector(".o_action_manager");
                 if (!guides.length || !root) return;
-                button = renderToElement(learning ? "pb_help_videos.LearningLink" : "pb_help_videos.Hint", { ic, guides });
-                button.title = button.querySelector(".pbhvo-label").textContent;
-                button.addEventListener("click", () => learning
-                    ? openHub(actions, { xmlid: "pb_learn.action_learn_hub", lens: "help_videos" })
-                    : videos.show(guides));
                 // The board loads after its shell, and can replace the header on refresh.
                 // The bank guide belongs to the whole Pay out screen. Keep the
                 // original lane button for readers with only the sending guide.
                 const slot = !learning && guides.some(g => g.key === "office.download-the-bank-file") ? payHeader : selector;
                 const attach = () => {
-                    if (!button.isConnected) root.querySelector(slot)?.append(button);
+                    if (button?.isConnected) return;
+                    const holidayBoard = embedded && holidayGuides.length &&
+                        root.querySelector(".pbsf-embed--holidays " + holidayTools);
+                    const header = holidayBoard || root.querySelector(slot);
+                    if (!header) return;
+                    const current = holidayBoard ? holidayGuides : guides;
+                    button = renderToElement(learning ? "pb_help_videos.LearningLink" : "pb_help_videos.Hint",
+                        { ic, guides: current });
+                    button.title = button.querySelector(".pbhvo-label").textContent;
+                    button.addEventListener("click", () => learning
+                        ? openHub(actions, { xmlid: "pb_learn.action_learn_hub", lens: "help_videos" })
+                        : videos.show(current));
+                    header.append(button);
                 };
                 observer = new MutationObserver(attach);
                 observer.observe(root, { childList: true, subtree: true });
@@ -271,7 +285,7 @@ class ScreenHint extends Component {
             };
         }, () => {
             const tag = state.action;
-            const lens = place.ready && place.tag === tag ? place.lens : "";
+            const lens = tag === "pb_timeoff" ? "timeoff" : place.ready && place.tag === tag ? place.lens : "";
             return [tag, lens, place.subs[tag + ":" + lens] || "", place.seq];
         });
     }

@@ -158,11 +158,11 @@
             <t t-if="state.dialog.mode === 'one'">
               <label class="pbhd-lab">Type<select class="pbhd-in" t-model="state.form.kind"><option value="public">Public holiday</option><option value="company">Company day off</option><option value="collective">Collective leave</option></select></label>
               <label class="pbhd-lab">What is it called?</label>
-              <input required="required" data-biz-required-label="Holiday name" class="pbhd-in" type="text" placeholder="Reunification Day" t-att-value="state.form.name" t-on-input="(ev) =&gt; this.onField('name', ev)"/>
+              <input required="required" t-att-data-biz-required-label="requiredLabels.name" class="pbhd-in" type="text" placeholder="Reunification Day" t-att-value="state.form.name" t-on-input="(ev) =&gt; this.onField('name', ev)"/>
               <div class="pbhd-two">
                 <div>
                   <label class="pbhd-lab">First day</label>
-                  <input required="required" data-biz-required-label="Start date" class="pbhd-in" type="date" t-att-value="state.form.date_from" t-on-input="(ev) =&gt; this.onField('date_from', ev)"/>
+                  <input required="required" t-att-data-biz-required-label="requiredLabels.start" class="pbhd-in" type="date" t-att-value="state.form.date_from" t-on-input="(ev) =&gt; this.onField('date_from', ev)"/>
                 </div>
                 <div>
                   <label class="pbhd-lab">Last day <span class="pbhd-opt">only if it runs on</span></label>
@@ -176,7 +176,7 @@
                 A name, a vertical bar and a date. Add a second date after
                 another bar when the holiday runs over several days.
               </div>
-              <textarea required="required" data-biz-required-label="Holiday dates" class="pbhd-in pbhd-ta" rows="9" placeholder="Tết | 2026-02-16 | 2026-02-20&#10;Hùng Kings | 2026-04-26&#10;Reunification Day | 2026-04-30&#10;Labour Day | 2026-05-01&#10;National Day | 2026-09-02" t-on-input="(ev) =&gt; this.onField('lines', ev)"><t t-esc="state.form.lines"/></textarea>
+              <textarea required="required" t-att-data-biz-required-label="requiredLabels.dates" class="pbhd-in pbhd-ta" rows="9" placeholder="Tết | 2026-02-16 | 2026-02-20&#10;Hùng Kings | 2026-04-26&#10;Reunification Day | 2026-04-30&#10;Labour Day | 2026-05-01&#10;National Day | 2026-09-02" t-on-input="(ev) =&gt; this.onField('lines', ev)"><t t-esc="state.form.lines"/></textarea>
             </t>
             <t t-call="pb_timeoff.PbHolidaysRecount"/>
             <t t-call="pb_timeoff.PbHolidaysBlocked"/>

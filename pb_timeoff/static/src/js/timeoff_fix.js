@@ -147,8 +147,8 @@ export class PbtoHolidayFix extends Component {
         }
     }
 
-    openApproved(b, action) {
-        this.state.approved = { facts: b.change, name: b.employee, kind: b.kind, action };
+    openApproved(b, action, opener) {
+        this.state.approved = { opener, facts: b.change, name: b.employee, kind: b.kind, action };
     }
     closeApproved() { this.state.approved = null; }
     async approvedSaved() {

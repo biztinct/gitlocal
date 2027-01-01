@@ -32,8 +32,8 @@ async function run(kit) {
     'Kiểm tra ngày nghỉ có hưởng lương hay không.', 'Periksa apakah cuti dibayar.'),
   w('Save it switched off', 'Lưu và để tắt', 'Simpan tanpa mengaktifkan'));
   const kind = await office.action('pb.leave.setup', 'save_kind', () => click('.pblk-dr-foot button:nth-last-child(2)',
-    w('Choose @ while you check the allowance.', 'Chọn @ trong khi kiểm tra số ngày được cấp.',
-      'Pilih @ sambil memeriksa jatah cuti.'), undefined, { captionTop: true }));
+    w('Choose @. This kind of leave stays off.', 'Chọn @. Loại nghỉ phép này vẫn tắt.',
+      'Pilih @. Jenis cuti ini tetap nonaktif.'), undefined, { captionTop: true }));
   assert.ok(kind.id && kind.state !== 'on');
   await at('.pblk-dr-head h2:text-is("Study leave")').waitFor();
   await show('.pblk-dr-tools .pblk-badge:not(.is-on)', w('It is saved. Staff cannot request it until you switch it on.',

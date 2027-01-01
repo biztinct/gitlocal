@@ -6,11 +6,11 @@ import vm from "node:vm";
 
 const read = file => readFileSync(new URL("../static/src/" + file, import.meta.url), "utf8");
 const code = read("js/leave_change.js").replace(/^import [^;]+;/gm, "").replace(/^export /gm, "");
-function form(action = "shorten", unit = "half_day") {
+function form(action = "shorten", unit = "half_day", hooks = {}) {
     const view = vm.runInNewContext(code + "\nnew LeaveChange()", {
         Component: class {}, useState: s => s, useService: () => ({}), useRef: () => ({}),
         onMounted() {}, onWillUnmount() {}, ic() {}, _t: text => text,
-        clearTimeout() {}, setTimeout() {},
+        clearTimeout() {}, setTimeout() {}, ...hooks,
     });
     const facts = { id: 9, unit, date_from: "2027-02-01", date_to: "2027-02-05", start: "am", end: "pm" };
     view.props = { request: { action, facts } };
@@ -137,6 +137,7 @@ test("all three entry points use server access and the same actions", () => {
     for (const [file, row] of [["timeoff_tabs", "r"], ["pb_timeoff", "q"], ["timeoff_fix", "b"]]) {
         const xml = read("xml/" + file + ".xml");
         assert.match(xml, new RegExp('t-(?:if|elif)="' + row + '\\.change"'));
+        assert.equal(xml.match(/ev\.currentTarget/g)?.length >= 2, true);
         assert.match(xml, /Cancel leave/);
         assert.match(xml, /Change dates/);
     }
@@ -150,5 +151,58 @@ test("Approved leave dialog styles stay out of the balance correction drawer", (
         const rules = read("scss/" + sheet + ".scss").split("\n").filter(line => /\.pbto-change(?!-)/.test(line));
         assert.ok(rules.length);
         for (const rule of rules) assert.doesNotMatch(rule.replaceAll(scope, ""), /\.pbto-change\b/);
+    }
+});
+
+test("Escape belongs to the modal, respects saving and returns focus to the opener", () => {
+    let mount, unmount, key, closed = 0, restored = 0, prevented = 0, stopped = 0;
+    const v = form("shorten", "day", {
+        onMounted(fn) { mount = fn; }, onWillUnmount(fn) { unmount = fn; },
+        window: {
+            addEventListener(name, fn, capture) {
+                assert.equal(name, "keydown"); assert.equal(capture, true); key = fn;
+            },
+            removeEventListener(name, fn, capture) {
+                assert.equal(name, "keydown"); assert.equal(capture, true); assert.equal(key, fn); key = null;
+            },
+        },
+    });
+    v.dialog.el = { showModal() { this.open = true; }, close() { this.open = false; } };
+    v.props.request.opener = { isConnected: true, focus() { assert.equal(v.dialog.el.open, false); restored++; } };
+    v.props.onClose = () => { closed++; unmount(); };
+    mount();
+    const escape = { key: "Escape", preventDefault() { prevented++; }, stopImmediatePropagation() { stopped++; } };
+    key({ key: "Tab" });
+    v.state.saving = true;
+    key(escape);
+    assert.equal(closed, 0);
+    v.state.saving = false;
+    key(escape);
+    assert.deepEqual([closed, restored, prevented, stopped, key], [1, 1, 2, 2, null]);
+    assert.match(read("xml/pb_timeoff.xml"), /blocked="state.applyOpen or !!state.approved"/);
+    assert.match(read("js/timeoff_tabs.js"), /ev.key === "Escape" && !this.props.blocked/);
+    assert.match(read("scss/pb_timeoff.scss"), /button.pbto-btn:focus-visible, .m-b input:focus[^{}]+\{\s*outline: 3px/);
+});
+
+test("holiday downloads can be imported across all three screen languages", async () => {
+    const source = read("js/pb_holidays.js").replace(/^import [^;]+;/gm, "").replace(/^export /gm, "")
+        .split('registry.category("actions")')[0];
+    let download;
+    const board = vm.runInNewContext(source + "\nnew PbHolidays()", {
+        Component: class {}, PbtoHolidayFix: class {}, Blob,
+        document: { createElement: () => ({ click() {} }) },
+        URL: { createObjectURL(blob) { download = blob; }, revokeObjectURL() {} },
+        _t: text => ({ Name: "Tên", Start: "Bắt đầu", End: "Kết thúc", Type: "Loại" })[text] || text,
+    });
+    board.state = { country: "VN", year: 2027, data: { companies: [{ country_code: "VN",
+        rows: [{ name: "Ngày lễ", date: "2027-01-01", date_to: "", kind: "public" }] }] } };
+    board.downloadYear();
+    const csv = await download.text();
+    assert.ok(csv.startsWith('"Tên","Bắt đầu","Kết thúc","Loại"'));
+    for (const header of [csv.split("\r\n")[0], "Name,Start,End,Type", "Nama,Mulai,Selesai,Jenis"]) {
+        board.state.importing = {};
+        const file = { name: "test.csv", text: async () => header + "\r\n" + csv.split("\r\n")[1] };
+        await board.importCsv({ target: { files: [file] } });
+        assert.equal(board.state.importing.lines, "Ngày lễ | 2027-01-01 |  | public");
     }
 });

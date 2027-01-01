@@ -829,6 +829,8 @@ msgid "of"
 msgstr "trên"
 
 #. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
 #. odoo-python
 #: code:addons/pb_timeoff/models/pb_timeoff.py:0
 #: model:ir.model.fields,field_description:pb_timeoff.field_pb_holiday_batch__company_id
@@ -6476,3 +6478,359 @@ msgstr "Chưa có email hoặc thông báo nào được tạo. Vui lòng báo c
 #: code:addons/pb_timeoff/static/src/js/leave_change.js:0
 msgid "Email queued. No alert was added to the employee’s inbox."
 msgstr "Email đang chờ gửi. Hộp thư của nhân viên chưa có thông báo."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "+ Add calendar"
+msgstr "+ Thêm lịch"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Add standard holidays"
+msgstr "Thêm ngày lễ theo lịch chuẩn"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Add standard holidays ·"
+msgstr "Thêm ngày lễ theo lịch chuẩn ·"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Calendar controls"
+msgstr "Tùy chọn lịch"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Calendar versions"
+msgstr "Các phiên bản lịch"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Check dates against local announcements. Clear the list below to change countries."
+msgstr "Đối chiếu các ngày với thông báo tại địa phương. Xóa danh sách bên dưới để đổi quốc gia."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Choose a company"
+msgstr "Chọn công ty"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Company day off"
+msgstr "Ngày nghỉ của công ty"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Copy for review"
+msgstr "Sao chép để kiểm tra"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Copy last year"
+msgstr "Sao chép lịch năm trước"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Create calendar"
+msgstr "Tạo lịch"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Edit"
+msgstr "Chỉnh sửa"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Example: HR calendar, version 2"
+msgstr "Ví dụ: Lịch nhân sự, phiên bản 2"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Holiday calendars"
+msgstr "Lịch ngày lễ"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Holiday details"
+msgstr "Thông tin ngày lễ"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Holiday name"
+msgstr "Tên ngày lễ"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "I have checked the dates and holiday types. Publishing will update this company’s working calendar."
+msgstr "Tôi đã kiểm tra ngày và loại ngày nghỉ. Khi công bố, lịch làm việc của công ty này sẽ được cập nhật."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Import or copy"
+msgstr "Nhập hoặc sao chép"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Import → Review → Publish"
+msgstr "Nhập → Kiểm tra → Công bố"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Last day (optional)"
+msgstr "Ngày cuối (không bắt buộc)"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Load CSV · Name, Start, End, Type"
+msgstr "Tải tệp CSV lên · Tên, Bắt đầu, Kết thúc, Loại"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Local time zone"
+msgstr "Múi giờ địa phương"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Name | first day | optional last day | public, collective or company"
+msgstr "Tên | ngày đầu | ngày cuối nếu có | public, collective hoặc company"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "No standard dates for this selection. Choose another year or import your own dates."
+msgstr "Không có ngày lễ chuẩn cho lựa chọn này. Chọn năm khác hoặc nhập ngày của bạn."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "No standard dates for this year. Paste your local dates below."
+msgstr "Năm này chưa có ngày lễ chuẩn. Dán các ngày lễ tại địa phương vào bên dưới."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Open version"
+msgstr "Mở phiên bản"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "REVIEW AND PUBLISH"
+msgstr "KIỂM TRA VÀ CÔNG BỐ"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Review holidays for"
+msgstr "Kiểm tra ngày lễ của"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Save holiday"
+msgstr "Lưu ngày lễ"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Save to draft"
+msgstr "Lưu vào bản nháp"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Source or version"
+msgstr "Nguồn hoặc phiên bản"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "This creates a working calendar with standard hours. Check the working week before assigning people. Holidays are shared across the company’s calendars in this country."
+msgstr "Lịch làm việc mới dùng giờ làm việc tiêu chuẩn. Hãy kiểm tra tuần làm việc trước khi thêm nhân viên. Các lịch của công ty tại quốc gia này dùng chung ngày lễ."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Type"
+msgstr "Loại"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "Working calendar name"
+msgstr "Tên lịch làm việc"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Calendar saved."
+msgstr "Đã lưu lịch."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Choose a CSV file smaller than 200 KB."
+msgstr "Chọn tệp CSV nhỏ hơn 200 KB."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Copied from last year"
+msgstr "Sao chép từ năm trước"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Copy of %s"
+msgstr "Bản sao của %s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Draft saved. Publish when you have checked the dates."
+msgstr "Đã lưu bản nháp. Hãy công bố sau khi kiểm tra các ngày."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "End"
+msgstr "Kết thúc"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Holiday dates"
+msgstr "Ngày nghỉ lễ"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Leave guide"
+msgstr "Hướng dẫn nghỉ phép"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Name"
+msgstr "Tên"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "National suggestions"
+msgstr "Ngày lễ quốc gia gợi ý"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "No new dates to add."
+msgstr "Không có ngày mới để thêm."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Start"
+msgstr "Bắt đầu"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Start date"
+msgstr "Ngày bắt đầu"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Supplied 2026 workbook · country sheets"
+msgstr "Tệp bảng tính năm 2026 đã cung cấp · các trang tính theo quốc gia"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+msgid "Use one row per holiday with name, start, end and type."
+msgstr "Mỗi ngày lễ dùng một dòng gồm tên, ngày bắt đầu, ngày kết thúc và loại."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_holidays.xml:0
+msgid "Add a working calendar for this country first."
+msgstr "Trước tiên, hãy thêm lịch làm việc cho quốc gia này."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/timeoff_holidays.xml:0
+msgid "Pick a country to see its year."
+msgstr "Chọn quốc gia để xem lịch cả năm."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_holidays.js:0
+msgid "%(country)s · %(year)s"
+msgstr "%(country)s · %(year)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_holidays.js:0
+msgid "%(date)s · %(name)s"
+msgstr "%(date)s · %(name)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_holidays.js:0
+msgid "No more holidays this year"
+msgstr "Năm nay không còn ngày lễ nào nữa"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "afternoon only on %s"
+msgstr "chỉ nghỉ buổi chiều ngày %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "morning only on %s"
+msgstr "chỉ nghỉ buổi sáng ngày %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "This is your own leave, so ask another Time Off officer to change it."
+msgstr "Đây là đơn nghỉ của bạn, hãy nhờ một người khác phụ trách nghỉ phép sửa giúp."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "Approval is still in progress, so a Time Off officer can change this leave once approval is complete."
+msgstr "Đơn này vẫn đang chờ duyệt, người phụ trách nghỉ phép có thể sửa sau khi duyệt xong."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/holiday_blockers.py:0
+msgid "You cannot edit this request, so ask a Time Off officer with access to change it."
+msgstr "Bạn không có quyền sửa đơn này, hãy nhờ người phụ trách nghỉ phép có quyền sửa giúp."

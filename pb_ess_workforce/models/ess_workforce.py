@@ -608,6 +608,7 @@ class PbEssWorkforce(models.AbstractModel):
 
         leaves = Leave.search([('employee_id', '=', emp.id)],
                               order='date_from desc', limit=_LIST_CAP)
+        changes = self.env['pb.timeoff']._employee_changes(emp, leaves=leaves)
         files_by = self._leave_files_by(leaves)
         rows = []
         for lv in leaves:
@@ -634,6 +635,7 @@ class PbEssWorkforce(models.AbstractModel):
                 'state_label': (_('Sent back') if sent_back
                                 else self._leave_state_label(lv.state)),
                 'badge': 'sent_back' if sent_back else lv.state,
+                'change': changes.get(lv.id),
                 'sent_back': sent_back,
                 'reason': lv._pb_sent_back_note() if sent_back else '',
                 'can_ask_again': sent_back and lv._pb_can_ask_again(),

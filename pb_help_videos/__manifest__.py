@@ -1,7 +1,7 @@
 {
     'name': 'Help videos',
     'summary': 'Short guides for employees and the back office',
-    'version': '19.0.1.8.1',
+    'version': '19.0.1.8.2',
     'category': 'Human Resources',
     'author': 'Payobook',
     'license': 'LGPL-3',

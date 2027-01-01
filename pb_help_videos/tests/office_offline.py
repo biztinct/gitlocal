@@ -250,6 +250,32 @@ class Office(unittest.TestCase):
                 self.env.portal_only = False
                 (self.root / key / 'en.en.mp4').unlink()
 
+    def test_leave_officer_without_attendance(self):
+        # visibility_for keeps a hidden item when its attendance groups are missing.
+        self.env.visibility['items'][1] = 'hidden'
+        self.env.groups.update(('hr_holidays.group_hr_holidays_user', 'hr_holidays.group_hr_holidays_manager'))
+        batch = [r for r in self.rows.values() if 71 <= r['order'] <= 81]
+        self.assertEqual(len(batch), 11)
+        for row in batch:
+            self.put(row['key'], 'en.en.mp4')
+        visible = lambda: {r['key'] for r in self.model.office_guides()}
+        self.assertEqual(visible(), {r['key'] for r in batch})
+        self.assertFalse(v.office_allowed(self.env, self.rows[LEAVE]))
+        self.assertFalse(v.office_allowed(self.env, self.rows['office.approve-several-requests']))
+        key = 'office.check-a-leave-balance'
+        with patch.object(routes, '_stream', return_value=206):
+            self.assertEqual(routes.office_video_media(key, 'en.en.mp4'), 206)
+            with patch.object(self.env['pb.timeoff'], '_require_officer', side_effect=PermissionError):
+                self.assertFalse(visible())
+                self.assertEqual(routes.office_video_media(key, 'en.en.mp4'), 404)
+        self.env.groups.clear()
+        self.env.groups.add('base.group_system')
+        self.assertIn(key, visible())
+        self.assertNotIn('office.add-leave-days', visible())
+        self.assertNotIn('office.cancel-approved-leave', visible())
+        self.env.portal_only = True
+        self.assertFalse(visible())
+
     def test_leave_screens_and_write_rights(self):
         allowed = lambda key: v.office_allowed(self.env, self.rows['office.' + key])
         self.env.groups.add('hr_holidays.group_hr_holidays_user')

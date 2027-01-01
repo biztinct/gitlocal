@@ -239,13 +239,23 @@ def office_allowed(env, row, visibility=None):
         item = env.ref(access['menu'], raise_if_not_found=False)
         if not item:
             return False
-        if (visibility['items'].get(item.id) != 'on' or
-                visibility['sections'].get(item.sudo().section_id.id) != 'on'):
+        rule = access['rule']
+        # Workforce's menu is attendance-only. The Leave screens also open
+        # directly. Keep explicit locks, tenant switches and action checks.
+        leave_rule = rule in ('leave', 'leave_days', 'leave_apply', 'leave_change',
+                              'leave_refuse', 'leave_setup', 'leave_policy', 'leave_holiday')
+        leave_guide = leave_rule and row['key'] != 'office.approve-leave'
+        state = visibility['items'].get(item.id)
+        if (visibility['sections'].get(item.sudo().section_id.id) != 'on'
+                or (state != 'on' and not (leave_guide and state == 'hidden'))):
             return False
         if (row['screen']['tag'] in ('pb_workforce', 'pb_leave_set_up', 'pb_leave_policies') and 'pb.tenancy' in env
                 and not env['pb.tenancy'].feature_state('workforce')[0]):
             return False
-        rule = access['rule']
+        if leave_rule:
+            if 'pb.timeoff' not in env:
+                return False
+            env['pb.timeoff']._require_officer()
         if rule == 'runs':
             return 'pb.payruns' in env and env['hr.payslip.run'].has_access('read')
         if rule == 'submit':
@@ -284,15 +294,15 @@ def office_allowed(env, row, visibility=None):
             if rule == 'leave_refuse':
                 # The inbox is shared. Only offer the leave example to a
                 # leave officer. The live decision still requires a seat.
-                if 'pb.timeoff' not in env or not env['hr.leave'].has_access('write'):
+                if not env['hr.leave'].has_access('write'):
                     return False
-                env['pb.timeoff']._require_officer()
             # Team is an internal inbox view. A decision still requires a
             # current seat and a process that allows group approval.
             return ('pb.approval.inbox' in env and 'biz.approval.request' in env and
                     env['biz.approval.request'].has_access('read'))
         # Tab and action groups can be narrower than the underlying model.
-        if not any(env.user.has_group(g) for g in access.get('groups', ())):
+        if not (any(env.user.has_group(g) for g in access.get('groups', ()))
+                or (leave_guide and env.user.has_group('base.group_system'))):
             return False
         if rule in ('recruit', 'add_candidate', 'move_candidate', 'raise_request'):
             if 'pb.hiring' not in env or ('pb.tenancy' in env and not env['pb.tenancy'].feature_state('lifecycle')[0]):
@@ -388,8 +398,7 @@ def office_allowed(env, row, visibility=None):
             if rule == 'leave_holiday':
                 return 'pb.holidays' in env and env['pb.holidays']._can_edit()
             return True
-        if rule in ('leave', 'leave_days', 'leave_apply', 'leave_change') and 'pb.timeoff' in env:
-            env['pb.timeoff']._require_officer()
+        if rule in ('leave', 'leave_days', 'leave_apply', 'leave_change'):
             if rule == 'leave_change':
                 return _can_change_approved_leave(env)
             if rule == 'leave_days':

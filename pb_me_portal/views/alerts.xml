@@ -56,7 +56,9 @@
                                     <span class="pbme-alert-icon" t-att-data-icon="row['icon']">
                                         <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="row['icon']"/><t t-set="isz" t-value="20"/></t>
                                     </span>
-                                    <span><t t-out="row['text']"/><small t-out="row['ago']"/></span>
+                                    <span><t t-out="row['text']"/>
+                                        <t t-if="row.get('reason')"><br/><t t-esc="row['reason']"/></t>
+                                        <small t-out="row['ago']"/></span>
                                     <span t-if="group == 'new'" class="pbme-unread" aria-hidden="true"/>
                                 </a>
                             </div>

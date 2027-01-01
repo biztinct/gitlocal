@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
   <t t-name="pb_timeoff.LeaveChange">
     <dialog class="pbto-modal pbto-change" t-ref="dialog" aria-labelledby="pbto-change-title"
-            t-on-cancel.prevent="close">
+            t-on-cancel.stop.prevent="close">
       <div class="m-h" id="pbto-change-title">
         <t t-if="cancel">Cancel leave</t><t t-else="">Change dates</t>
       </div>

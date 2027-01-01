@@ -78,13 +78,16 @@
                   <div t-if="b.waiting_for" class="fx-hint"><span t-out="ic('clock', 14)"/><span t-esc="b.waiting_for"/></div>
                   <div t-elif="b.change" class="fx-change">
                     <button t-if="b.change.can_shorten" type="button" class="fx-btn ghost" t-att-disabled="state.busy or state.loading"
-                            t-on-click="() => this.openApproved(b, 'shorten')">
+                            t-on-click="(ev) => this.openApproved(b, 'shorten', ev.currentTarget)">
                       <span t-out="ic('calendar', 14)"/><span>Change dates</span>
                     </button>
                     <button type="button" class="fx-btn ghost" t-att-disabled="state.busy or state.loading"
-                            t-on-click="() => this.openApproved(b, 'cancel')">
+                            t-on-click="(ev) => this.openApproved(b, 'cancel', ev.currentTarget)">
                       <span t-out="ic('calendarOff', 14)"/><span>Cancel leave</span>
                     </button>
+                  </div>
+                  <div t-elif="b.change_hint" class="fx-hint">
+                    <span t-out="ic('info', 14)"/><span t-esc="b.change_hint"/>
                   </div>
                   <t t-elif="b.can_refuse">
                     <label class="fx-lab" t-att-for="'fxn' + b.leave_id">Reason for refusing</label>
