@@ -181,6 +181,10 @@
               <h2 id="label-pay"><img alt="" src="/biz_theme/static/src/img/lucide/credit-card.svg"/>Past pay months</h2>
               <p>Keep up to six Excel, CSV or PDF files. We keep PDFs but cannot read them.</p>
               <p>We read Excel and CSV files to rebuild your pay. Nothing is sent outside Payobook.</p>
+              <p t-if="pay_removed" role="status" class="pbgs-hint">
+                <t t-if="pay_removed == 'draft'">We removed the file and the draft pay scheme built from it.</t>
+                <t t-else="">We removed the pay file.</t>
+              </p>
               <p class="cs-pay-error pbgs-hint pbgs-hint--err" role="alert" hidden="hidden">We could not save your change. Check the file and try again.</p>
               <p class="cs-pay-busy" role="status" hidden="hidden">Checking your file…</p>
               <form class="pbgs-col cs-pay-month" t-foreach="pay" t-as="upload" action="/client-setup/start/check" method="post">
@@ -191,8 +195,20 @@
                     <input type="month" name="month" required="required" placeholder="2027-01"
                            t-att-value="upload.pay_month.isoformat()[:7] if upload.pay_month else ''"/>
                   </label>
-                  <button class="pbgs-btn pbgs-btn--sm" name="action" value="pay_month">Save month</button>
-                  <button class="pbgs-btn pbgs-btn--sm" name="action" value="remove_pay" formnovalidate="formnovalidate">Remove</button>
+                  <details t-if="upload._month_has_choices()">
+                    <summary>Change month</summary>
+                    <p>Changing the month clears the person choices and the check for this file. Change month?</p>
+                    <button class="pbgs-btn pbgs-btn--sm" name="action" value="pay_month">Save month</button>
+                  </details>
+                  <button t-else="" class="pbgs-btn pbgs-btn--sm" name="action" value="pay_month">Save month</button>
+                  <details>
+                    <summary>Remove</summary>
+                    <t t-set="affected" t-value="upload._in_pay_draft()"/>
+                    <input type="hidden" name="remove_check" t-att-value="'draft' if affected else 'file'"/>
+                    <p t-if="affected">Remove this file? The draft pay scheme built from it will be removed too.</p>
+                    <p t-else="">Remove this pay file?</p>
+                    <button class="pbgs-btn pbgs-btn--sm" name="action" value="remove_pay" formnovalidate="formnovalidate">Yes, remove this file</button>
+                  </details>
                 </div>
               </form>
               <a t-if="pay and plan._can_review_pay()" class="cs-link" href="/bizapp/client-setup-pay">Check what we read</a>

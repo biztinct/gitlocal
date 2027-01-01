@@ -6,6 +6,7 @@ Confirmation records the matches without changing any employees.
 from base64 import b64decode, b64encode
 from collections import Counter, defaultdict
 from datetime import datetime
+from time import monotonic
 import json
 import re
 import unicodedata
@@ -116,6 +117,7 @@ class PayRead(models.Model):
     unmatched = fields.Json()
     unmatched_count = fields.Integer()
     decisions = fields.Json()
+    leave_notes = fields.Json()
     decided_by = fields.Many2one('res.users', ondelete='restrict')
     decided_at = fields.Datetime()
 
@@ -137,7 +139,7 @@ class PayRead(models.Model):
                 return ' · '.join([self.env._('Needs a re-save'), counts, _resave(self.env)])
             if self.upload_id.plan_id._can_review_pay():
                 check = self.env._('Checked by %(who)s · %(date)s', who=self.confirmed_by.name,
-                                   date=format_date(self.env, self.confirmed_at.date(), date_format='d MMM y')) if self.confirmed_by else self.env._('Not checked yet')
+                                   date=_when(self.env, self.confirmed_at)) if self.confirmed_by else self.env._('Not checked yet')
             else:
                 check = self.env._('Checked') if self.confirmed_by else self.env._('Waiting for a check')
             return counts + ' · ' + check
@@ -189,7 +191,7 @@ class PayRead(models.Model):
                       corrections=saved.get('choices', {}), sheet_choices=history,
                       corrected_by=saved.get('by'), corrected_at=saved.get('at'),
                       confirmed_by=False, confirmed_at=False, matches={}, matched_count=0,
-                      unmatched=[], unmatched_count=0, decisions={}, decided_by=False, decided_at=False)
+                      unmatched=[], unmatched_count=0, decisions={}, leave_notes={}, decided_by=False, decided_at=False)
         private_model = self.with_context(_cs_keep_only=_KEEP_ONLY)
         if reading:
             private_model.browse(reading.id).write(values)
@@ -226,7 +228,7 @@ class PayRead(models.Model):
         matched, unmatched, conflicts, former = _matches(people, employees, choices)
         return choices, matched, unmatched, conflicts, former
 
-    def _match(self, decisions=None):
+    def _match(self, decisions=None, note=None):
         if self.state != 'read' or (decisions is None and self.confirmed_by):
             raise UserError(self.env._('Check and confirm the reading first.'))
         people = _people(self._rows())
@@ -240,7 +242,13 @@ class PayRead(models.Model):
             updates.update(decided_by=self.env.uid, decided_at=fields.Datetime.now())
         if conflicts:
             updates.update(confirmed_by=False, confirmed_at=False)
-        self.write(dict(updates, decisions=choices, matches=matched, matched_count=len(matched),
+        notes = {k:v for k,v in (self.leave_notes or {}).items() if choices.get(k) == 0}
+        if note is not None:
+            if (not isinstance(note, str) or not note.strip() or len(note) > 500 or '\x00' in note
+                    or not decisions or len(decisions) != 1 or next(iter(decisions.values())) != 0):
+                raise UserError(self.env._('Write a short reason for leaving this row out.'))
+            notes[next(iter(decisions))] = note.strip()
+        self.write(dict(updates, leave_notes=notes, decisions=choices, matches=matched, matched_count=len(matched),
                         unmatched=unmatched, unmatched_count=len(unmatched)))
         self.upload_id.revision += 1
 
@@ -258,7 +266,7 @@ class PayRead(models.Model):
             elif row in matches:
                 pairs.append(dict(item, employee=directory[matches[row]]))
             elif row in choices:
-                omitted.append(item)
+                omitted.append(dict(item, reason=(self.leave_notes or {}).get(row, '')))
             else:
                 remaining.append(dict(item, former=directory.get(former.get(row))))
         return dict(pairs=pairs, matched=len(pairs), conflicts=issues, unmatched=remaining,
@@ -298,14 +306,14 @@ class PayRead(models.Model):
             row = re.match(r"Row (\d+) may be a total,", note)
             column = re.match(r"Column ([A-Z]+) ", note)
             if row:
-                if row[1] not in (self.decisions or {}):
-                    row_notes[row[1]] = message(self.env, note)
+                row_notes[row[1]] = message(self.env, note)
             elif column and column[1] in visible:
                 column_notes[column[1]].append(message(self.env, note))
             else:
                 general.append(message(self.env, note))
         data = dict(state=self.state, sheet=self.sheet, candidates=self.candidates or [],
                     problems=[_resave(self.env) if p == _SAVE else message(self.env, p) for p in self.problems or []],
+                    choiceCount=len(self.decisions or {}), dealt=list(self.decisions or {}),
                     warnings=general, rowNotes=row_notes, columnNotes=dict(column_notes),
                     headings=review.get('heading_rows', []), key=review.get('key_column'),
                     names=review.get('name_column'), columns=columns, excluded=excluded, people=people,
@@ -351,8 +359,12 @@ class PayPlan(models.Model):
         return True
 
     @api.model
-    def pay_review(self, item=None, revision=None, action='open', *, corrections=None, sheet=None, decisions=None, token=None, key=None, role=None):
+    def pay_review(self, item=None, revision=None, action='open', *, corrections=None, sheet=None, decisions=None, token=None, key=None, role=None,
+                   cause=None, line=None, note=None, offset=0, run=None):
         """Administrator RPC. Never accept a plan, company or file contents."""
+        from .pay_draft import BUILD_SECONDS
+        from .pay_replay import ACTIONS
+        deadline = monotonic() + BUILD_SECONDS
         if not self._can_review_pay():
             raise AccessError(self.env._('You cannot open this review.'))
         company = self.env.company
@@ -363,7 +375,8 @@ class PayPlan(models.Model):
         if action != 'open':
             if not plan or type(revision) is not int or type(item) is not int:
                 raise AccessError(self.env._('This file is not available.'))
-            plan._lock_for_change()
+            if action not in ('try_fix', 'cause'):
+                plan._lock_for_change()
         uploads = service.env['pb.cs.upload'].search([('plan_id', '=', plan.id), ('kind', '=', 'pay'),
             ('current', '=', True), ('state', '=', 'kept')], order='pay_month, id') if plan else service.env['pb.cs.upload']
         if item is not None and (type(item) is not int or item not in uploads.ids):
@@ -372,10 +385,16 @@ class PayPlan(models.Model):
         readings = service.env['pb.cs.pay.read']
         reading = readings.search([('upload_id', '=', upload.id)]) if upload else readings
         draft = None
-        if action in ('build', 'copy', 'accept', 'role'):
+        if action in ACTIONS:
             if revision != upload.revision:
                 raise UserError(self.env._('This file changed. Open Start pack again.'))
-            draft = plan._draft_page(action, token, key, role)
+            page = plan._draft_page()
+            replay = plan._replay_page(page, action, token, cause, line, note, offset, run)
+            return dict(draft=plan._draft_page() if action == 'use_fix' else page, replay=replay)
+        if action in ('build', 'copy', 'accept', 'role', 'switch'):
+            if revision != upload.revision:
+                raise UserError(self.env._('This file changed. Open Start pack again.'))
+            draft = plan._draft_page(action, token, key, role, deadline)
         elif action != 'open':
             if revision != upload.revision or not upload.pay_month or not reading:
                 raise UserError(self.env._('This file changed. Open Start pack again.'))
@@ -386,12 +405,15 @@ class PayPlan(models.Model):
             elif action == 'confirm':
                 reading._match()
             elif action == 'match' and decisions is not None:
-                reading._match(decisions)
+                reading._match(decisions, note)
             else:
                 raise UserError(self.env._('Check your choices and try again.'))
         if plan and draft is None:
             draft = plan._draft_page()
-        return dict(company=company.name, draft=draft, files=[dict(id=u.id, name=u.name,
+        checked = set(readings.search([('upload_id', 'in', uploads.ids),
+                                       ('confirmed_by', '!=', False)]).upload_id.ids)
+        return dict(company=company.name, draft=draft, replay=plan._replay_page(draft) if plan else None,
+                    files=[dict(id=u.id, name=u.name, checked=u.id in checked,
                     month=format_date(service.env, u.pay_month, date_format='MMMM y') if u.pay_month else '') for u in uploads],
                     item=upload.id, revision=upload.revision, reading=reading._page_data() if reading else None)
 

@@ -72,13 +72,27 @@ class SetupUpload(models.Model):
     _one_month = models.UniqueIndex("(plan_id, pay_month) WHERE current AND kind = 'pay'")
     _one_current = models.UniqueIndex("(plan_id, kind) WHERE current AND kind != 'pay'")
 
+    def _month_has_choices(self):
+        self.ensure_one()
+        reading = self.env['pb.cs.pay.read'].sudo().search([('upload_id', '=', self.id)])
+        return bool(reading.confirmed_by or reading.decisions)
+
+    def _in_pay_draft(self):
+        self.ensure_one()
+        drafts = self.env['pb.cs.pay.draft'].sudo().search([('plan_id', '=', self.plan_id.id)])
+        return any(v[0] == self.id for draft in drafts for v in draft.sources or [])
+
     def _drop_readings(self):
         # Include previous drafts kept after a reviewer's explicit copy.
         uploads = self.sudo().filtered(lambda u: u.kind == 'pay')
         if uploads:
             ids = set(uploads.ids)
             drafts = uploads.env['pb.cs.pay.draft'].search([('plan_id', 'in', uploads.plan_id.ids)])
-            drafts.filtered(lambda d: any(v[0] in ids for v in d.sources or [])).unlink()
+            removed = drafts.filtered(lambda d: any(v[0] in ids for v in d.sources or []))
+            for plan in uploads.plan_id:
+                if plan.pay_draft_id and plan.pay_draft_id in removed:
+                    plan.pay_draft_id = (drafts - removed).filtered(lambda d: d.plan_id == plan).sorted('id')[-1:]
+            removed.unlink()
             uploads.env['pb.cs.pay.read'].search([('upload_id', 'in', uploads.ids)]).unlink()
 
     def unlink(self):
@@ -253,6 +267,8 @@ class StartPack(models.Model):
                     raise UserError('')
                 mime = 'text/csv' if ext == 'csv' else plan._file_type(name, data, False)
             except UserError:
+                if ext in ('xlsx', 'xls', 'csv'):
+                    raise UserError(self.env._('We could not open this file. Save it again as Excel (.xlsx) or CSV and upload it again.')) from None
                 raise UserError(self.env._('Choose an Excel or CSV file. We keep PDF files but cannot read them.')) from None
             values = dict(state='kept')
         else:

@@ -63,7 +63,8 @@ class PaySchemeCases(unittest.TestCase):
         self.assertEqual(items['Insurance']['changed'], ['2026-03'])
         self.assertEqual(items['Insurance']['formula'], '=MIN(A,K)*L')
         self.assertEqual(items['Tax']['typed_rows'], {'2026-05': [4, 7, 12]})
-        self.assertFalse(items['Tax']['changed'])
+        self.assertEqual(items['Tax']['reason'], 'minority')
+        self.assertNotIn('formula', items['Tax'])
 
     def test_frozen_letters_reordered_columns_and_duplicate_vietnamese_codes(self):
         new, old = source(), source(month='2026-04')
@@ -96,7 +97,7 @@ class PaySchemeCases(unittest.TestCase):
         self.assertEqual(items['Insurance']['reason'], 'cycle')
 
     def test_inputs_on_another_sheet(self):
-        items, _ = prepare(source('linked'))
+        items, _ = prepare(source('linked_ten'))
         self.assertEqual(items['Amount']['formula'], '=A*E')
         self.assertEqual(items['Hours']['sources'], {'2026-05': 'Work hours!B'})
 
@@ -105,8 +106,8 @@ class PaySchemeCases(unittest.TestCase):
         items['C'].update(total='gross', formula='=SUM(A,B)', role='earning')
         items['E'].update(total='net', formula='=C-D', role='net')
         scheme.arithmetic_roles(items)
-        self.assertEqual([i['role'] for i in items.values()], ['earning']*3 + ['deduction', 'net'])
-        self.assertTrue(items['B']['detail'])
+        self.assertEqual([i['role'] for i in items.values()], ['earning']*2 + ['info', 'deduction', 'net'])
+        self.assertEqual(items['B']['counted_in'], 'C')
         self.assertEqual(scheme.heading_role('Employer cost / Insurance'), 'employer_cost')
         self.assertEqual(scheme.heading_role('Potongan / Lain'), 'deduction')
         self.assertEqual(scheme.heading_role('Phụ cấp / Đi lại'), 'earning')
@@ -210,3 +211,34 @@ class PaySchemeCases(unittest.TestCase):
         self.assertNotIn('formula', insurance)
         self.assertNotIn('suggestion', insurance)
         self.assertNotIn('5137', str(items))
+
+    def test_individual_topups_and_other_sheet_names_are_rejected(self):
+        for case in ('own_topups', 'own_links', 'half'):
+            items, _ = prepare(source(case))
+            self.assertEqual(items['Gross pay']['reason'], 'minority')
+            self.assertNotIn('123456', str(items))
+            self.assertNotIn('Private name', str(items))
+            self.assertNotIn('formula', items['Gross pay'])
+        d = source('one_topup')
+        d['person_rows'] = [p['row'] for p in d['rows']]
+        d['rows'] = d['rows'][:1]
+        items, _ = prepare(d)
+        self.assertNotIn('formula', items['Gross pay'])
+        self.assertNotIn('123456', str(items))
+        items, _ = prepare(source('most'))
+        self.assertIn('formula', items['Gross pay'])
+        self.assertEqual(len(items['Gross pay']['different_rows']['2026-05']), 9)
+        items, _ = prepare(source('shared_link'))
+        self.assertNotIn('Private name', str(items))
+        self.assertEqual(items['B2']['address'], 'B2')
+
+    def test_deduction_total_and_rule_words(self):
+        d = source('pay_check')
+        self.assertEqual(d['totals']['deductions'], 'G')
+        items, _ = prepare(d)
+        self.assertEqual(scheme.rule_words(items['Tax'], items, str), '10% of Gross pay')
+        self.assertEqual(scheme.rule_words(items['Insurance'], items, str), '8% of Basic pay')
+        self.assertEqual(scheme.rule_words(items['Net pay'], items, str), 'Gross pay − Taken')
+        self.assertEqual(scheme.rule_words(items['Taken'], items, str), 'Tax + Insurance')
+        self.assertEqual(scheme.rule_words(dict(formula='=ROUND(A,0)'), items, str), 'Basic pay, rounded to whole numbers')
+        self.assertEqual(items['Tax']['evidence'], dict(people=12, matched_people=12, months=1))
