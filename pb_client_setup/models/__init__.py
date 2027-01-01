@@ -4,7 +4,7 @@ from . import company_packs, people_packs, claim_packs, setup_packs, hiring_pack
 from . import workbook
 from . import cases, checks
 from . import past, ongoing
-from . import start_pack
+from . import start_pack, pay_read, pay_draft
 from . import question_sets
 from . import usual
 from . import client_apply

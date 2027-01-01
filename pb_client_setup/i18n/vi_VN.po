@@ -2097,7 +2097,9 @@ msgstr "Nửa ngày"
 
 #. module: pb_client_setup
 #. odoo-python
+#. odoo-javascript
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Hours"
 msgstr "Theo giờ"
 
@@ -3034,6 +3036,7 @@ msgstr "Gửi câu hỏi này"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/static/src/plan.xml:0
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Cancel"
 msgstr "Hủy"
 
@@ -6691,6 +6694,7 @@ msgstr "Chọn một dòng hiện có và thử lại."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/pay_read.py:0
 msgid "You cannot open this review."
 msgstr "Bạn không thể mở trang kiểm tra này."
 
@@ -7229,6 +7233,7 @@ msgstr "Bước 4 trong 5"
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Reload"
 msgstr "Tải lại"
 
@@ -8240,7 +8245,9 @@ msgid "<b>B</b> Bold"
 msgstr "<b>B</b> In đậm"
 
 #. module: pb_client_setup
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Heading"
 msgstr "Tiêu đề"
 
@@ -12932,7 +12939,9 @@ msgstr "Cách điền"
 
 #. module: pb_client_setup
 #. odoo-python
+#. odoo-javascript
 #: code:addons/pb_client_setup/models/workbook.py:0
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Notes"
 msgstr "Ghi chú"
 
@@ -13781,7 +13790,9 @@ msgid "With the new set-up"
 msgstr "Theo thiết lập mới"
 
 #. module: pb_client_setup
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Why"
 msgstr "Lý do"
 
@@ -21854,9 +21865,11 @@ msgstr "sau đó"
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_client_setup/static/src/answers_page.js:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__kept
+#: code:addons/pb_client_setup/models/pay_read.py:0
 msgid "Saved"
 msgstr "Đã lưu"
 
@@ -27002,7 +27015,9 @@ msgid "Calendar"
 msgstr "Lịch"
 
 #. module: pb_client_setup
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__fill_source__pay
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Pay"
 msgstr "Lương"
 
@@ -27334,18 +27349,21 @@ msgstr "Nơi làm việc"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/start_pack.py:0
+#: code:addons/pb_client_setup/models/pay_read.py:0
 msgid "This file is not available."
 msgstr "Không thể mở tệp này."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/start_pack.py:0
+#: code:addons/pb_client_setup/models/pay_read.py:0
 msgid "This company is already live. Start pack is closed."
 msgstr "Công ty đã hoạt động. Hồ sơ ban đầu đã đóng."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/start_pack.py:0
+#: code:addons/pb_client_setup/models/pay_read.py:0
 msgid "This file changed. Open Start pack again."
 msgstr "Tệp đã thay đổi. Hãy mở lại Hồ sơ ban đầu."
 
@@ -27390,7 +27408,8 @@ msgstr "Kiểm tra lại các phòng ban."
 #. odoo-python
 #: code:addons/pb_client_setup/models/start_pack.py:0
 msgid "Only a set-up manager or administrator can remove these records."
-msgstr "Chỉ người quản lý thiết lập hoặc quản trị viên mới có thể xóa các mục này."
+msgstr ""
+"Chỉ người quản lý thiết lập hoặc quản trị viên mới có thể xóa các mục này."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -27583,7 +27602,9 @@ msgid "<b>Check these rows before you continue.</b>"
 msgstr "<b>Kiểm tra các dòng này trước khi tiếp tục.</b>"
 
 #. module: pb_client_setup
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_problems
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Row"
 msgstr "Dòng"
 
@@ -27598,6 +27619,7 @@ msgstr "·"
 #. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Confirmed by"
 msgstr "Người xác nhận"
 
@@ -27693,7 +27715,9 @@ msgid "<small>Use files up to 10 MB each. Leave out passwords and keys.</small>"
 msgstr "<small>Mỗi tệp tối đa 10 MB. Không đưa mật khẩu và khóa vào tệp.</small>"
 
 #. module: pb_client_setup
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "of"
 msgstr "trên"
 
@@ -27731,16 +27755,6 @@ msgstr "Ngày nghỉ ·"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
 msgid "· Shifts ·"
 msgstr "· Ca làm ·"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
-msgid "We will use these to build and check your pay set-up."
-msgstr "Chúng tôi sẽ dùng các tệp này để thiết lập và kiểm tra cách tính lương của bạn."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
-msgid "Keep up to six Excel, CSV or PDF files. We store them here without reading them."
-msgstr "Giữ tối đa sáu tệp Excel, CSV hoặc PDF. Chúng tôi lưu tệp ở đây mà không đọc nội dung."
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
@@ -27812,7 +27826,9 @@ msgstr "Đã áp dụng"
 
 #. module: pb_client_setup
 #. odoo-python
+#. odoo-javascript
 #: code:addons/pb_client_setup/models/start_files.py:0
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Staff number"
 msgstr "Mã nhân viên"
 
@@ -28180,12 +28196,14 @@ msgstr "Có trong tệp, không thay đổi"
 #: code:addons/pb_client_setup/models/roster_people.py:0
 #: code:addons/pb_client_setup/models/start_pack.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+#: code:addons/pb_client_setup/models/pay_read.py:0
 msgid "1 person"
 msgstr "1 người"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/start_pack.py:0
+#: code:addons/pb_client_setup/models/pay_read.py:0
 msgid "%(count)s people"
 msgstr "%(count)s người"
 
@@ -28443,7 +28461,9 @@ msgid "* must be filled"
 msgstr "* bắt buộc điền"
 
 #. module: pb_client_setup
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "People ·"
 msgstr "Nhân viên ·"
 
@@ -28479,6 +28499,7 @@ msgstr "Sẵn sàng xác nhận"
 
 #. module: pb_client_setup
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__problems
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_pay_read__state__problems
 msgid "Needs fixing"
 msgstr "Cần sửa"
 
@@ -28612,6 +28633,7 @@ msgstr "Tên mới cho %s"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/plan.xml:0
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Rename"
 msgstr "Đổi tên"
 
@@ -30214,3 +30236,1909 @@ msgstr "Dùng lựa chọn thường dùng thay thế"
 #: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "%s is in use: %s in %s."
 msgstr "Đang dùng %s: %s trong %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+#, python-format
+msgid "We could not read this file: %(reason)s"
+msgstr "Không đọc được tệp này: %(reason)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+msgid "Keep the private headings in place. Check the heading rows."
+msgstr "Giữ nguyên tiêu đề riêng tư. Kiểm tra các dòng tiêu đề."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "Check and confirm the reading first."
+msgstr "Hãy kiểm tra và xác nhận kết quả đọc trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+msgid "Choose a saved pay file."
+msgstr "Chọn tệp lương đã lưu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+msgid "You already have a file for this month. Choose another month."
+msgstr "Tháng này đã có tệp. Chọn tháng khác."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Choose only columns that are not private."
+msgstr "Chỉ chọn các cột không riêng tư."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+msgid "Choose a person from this company."
+msgstr "Chọn người trong công ty này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+msgid "Choose each person only once."
+msgstr "Chỉ chọn mỗi người một lần."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+msgid "Choose a month and year."
+msgstr "Chọn tháng và năm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "Check your choices and try again."
+msgstr "Kiểm tra lựa chọn rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+msgid "Check this person"
+msgstr "Kiểm tra người này"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Check the rows and columns in this file."
+msgstr "Kiểm tra các dòng và cột trong tệp này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "%(count)s cases. %(example)s"
+msgstr "%(count)s trường hợp. %(example)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Typed amounts"
+msgstr "Số tiền nhập tay"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Formula"
+msgstr "Công thức"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Formulas and typed amounts"
+msgstr "Công thức và số tiền nhập tay"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Text"
+msgstr "Văn bản"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Empty"
+msgstr "Trống"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#: code:addons/pb_client_setup/models/pay_read.py:0
+msgid "Not checked yet"
+msgstr "Chưa kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Person details"
+msgstr "Thông tin cá nhân"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Left out"
+msgstr "Đã bỏ qua"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "The heading describes a person"
+msgstr "Tiêu đề mô tả một người"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Part of the pay table"
+msgstr "Thuộc bảng lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Your choice"
+msgstr "Lựa chọn của bạn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "You chose another column"
+msgstr "Bạn đã chọn cột khác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "You chose the totals"
+msgstr "Bạn đã chọn các cột tổng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "No heading"
+msgstr "Không có tiêu đề"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "You chose the number format"
+msgstr "Bạn đã chọn định dạng số"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Another table"
+msgstr "Bảng khác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Beside the pay table"
+msgstr "Bên cạnh bảng lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Repeated person details"
+msgstr "Thông tin cá nhân bị lặp"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Amounts under a personal heading"
+msgstr "Số tiền dưới tiêu đề thông tin cá nhân"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Used in a calculation"
+msgstr "Dùng trong phép tính"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "The heading mentions pay"
+msgstr "Tiêu đề nói đến lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Shared across several rows"
+msgstr "Dùng chung cho nhiều dòng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Different amounts in formulas"
+msgstr "Số tiền khác nhau trong công thức"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Possible total"
+msgstr "Có thể là tổng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "From another sheet"
+msgstr "Từ trang tính khác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Blank row"
+msgstr "Dòng trống"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Repeated heading"
+msgstr "Tiêu đề lặp lại"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "After the table"
+msgstr "Sau bảng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Signature"
+msgstr "Chữ ký"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Column numbers"
+msgstr "Số thứ tự cột"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Number of people"
+msgstr "Số người"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Group total"
+msgstr "Tổng theo nhóm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Total"
+msgstr "Tổng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Summary"
+msgstr "Tóm tắt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Amounts without a person"
+msgstr "Có số tiền nhưng thiếu người"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Group heading"
+msgstr "Tiêu đề nhóm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Count or rate"
+msgstr "Số lượng hoặc tỷ lệ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Could not read this row"
+msgstr "Không đọc được dòng này"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid ""
+"Kept for the Payobook team. We can read .xlsx and .csv files ourselves."
+msgstr "Đã lưu cho nhóm Payobook. Chúng tôi có thể tự đọc tệp .xlsx và .csv."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Open this file in Excel, save it, and upload it again."
+msgstr "Mở tệp này trong Excel, lưu rồi tải lên lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid ""
+"We could not find a pay table. Add a Staff number or Name heading above the "
+"people."
+msgstr ""
+"Không tìm thấy bảng lương. Thêm tiêu đề Mã nhân viên hoặc Họ tên phía trên "
+"danh sách."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid ""
+"We found more than one table on this sheet. Check the table or put each "
+"table on its own sheet."
+msgstr ""
+"Có nhiều bảng trên trang này. Kiểm tra hoặc tách mỗi bảng sang một trang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Use no more than 300 columns on each sheet."
+msgstr "Mỗi trang tính dùng tối đa 300 cột."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Split this file into smaller files and try again."
+msgstr "Chia tệp này thành các tệp nhỏ hơn rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid ""
+"This file took too long to read. The result may be incomplete. Split this "
+"file into smaller files and try again."
+msgstr ""
+"Đọc tệp quá lâu nên có thể thiếu dữ liệu. Chia tệp thành các tệp nhỏ hơn rồi"
+" thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid ""
+"This file has headings but no people yet. Upload a month that was paid."
+msgstr "Tệp có tiêu đề nhưng chưa có người. Tải lên một tháng đã trả lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid ""
+"This looks like the pay of one person. We need a table with one row for each"
+" person."
+msgstr "Có vẻ đây là lương của một người. Cần bảng có mỗi người một dòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid ""
+"This looks like a bank payment file. We need the pay table it was made from."
+msgstr "Đây có vẻ là tệp chuyển khoản. Hãy dùng bảng lương gốc."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid ""
+"The people are across the top of this sheet. We need one row for each "
+"person."
+msgstr "Danh sách người nằm ngang ở đầu trang. Cần mỗi người một dòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid ""
+"Check your reading choices. Use only the rows and columns on this sheet."
+msgstr "Kiểm tra lựa chọn. Chỉ dùng các dòng và cột trên trang này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Choose a staff number or name column that has a value for the person."
+msgstr "Chọn cột có mã hoặc tên của người này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Some quotation marks do not match. Check the columns in the file."
+msgstr "Một số dấu ngoặc kép không khớp. Kiểm tra các cột trong tệp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "We used a second way to open this file. Please check the reading."
+msgstr "Chúng tôi đã dùng cách khác để mở tệp. Hãy kiểm tra kết quả."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "We could not open this workbook. Save a new copy and try again."
+msgstr "Không mở được sổ tính. Lưu bản sao mới rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Use no more than 20 sheets in one pay file."
+msgstr "Dùng tối đa 20 trang tính trong một tệp lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "This sheet is damaged. Save a new copy and try again."
+msgstr "Trang tính bị hỏng. Lưu bản sao mới rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "We could not open this sheet. Save a new copy and try again."
+msgstr "Không mở được trang tính. Lưu bản sao mới rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Choose up to four heading rows for PayrollHeader."
+msgstr "Chọn tối đa bốn dòng tiêu đề cho PayrollHeader."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "We left out a count or rate beside the pay table."
+msgstr "Đã bỏ qua số lượng hoặc tỷ lệ cạnh bảng lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "We left out a small table below the pay rows."
+msgstr "Đã bỏ qua bảng nhỏ dưới các dòng lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "We kept pay rows after a gap or total. Check where the table ends."
+msgstr ""
+"Đã giữ các dòng sau khoảng trống hoặc dòng tổng. Kiểm tra điểm cuối bảng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#: code:addons/pb_client_setup/models/pay_read.py:0
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Use no more than 5,000 people on each sheet."
+msgstr "Dùng tối đa 5.000 người mỗi trang tính."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid ""
+"We hid a private number inside a formula. Check that rule before using it."
+msgstr "Đã ẩn một số riêng tư trong công thức. Kiểm tra trước khi dùng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid ""
+"A formula table has a blank, hidden or unreadable amount. Check the table."
+msgstr ""
+"Bảng công thức có số tiền trống, ẩn hoặc không đọc được. Hãy kiểm tra bảng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "A formula uses a large table. Check this rule separately."
+msgstr "Một công thức dùng bảng lớn. Hãy kiểm tra riêng công thức này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid ""
+"Some formulas use different amounts typed for each person. We kept the saved"
+" amounts."
+msgstr ""
+"Một số công thức có số nhập riêng cho từng người. Đã giữ số tiền đã lưu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "More than one column has the same total heading. Check which to use."
+msgstr "Nhiều cột tổng trùng tiêu đề. Chọn cột cần dùng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Several columns could make up the pay totals. Check the total columns."
+msgstr "Nhiều cột có thể là tổng lương. Kiểm tra các cột tổng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "We could not find a name column. Choose it if the sheet has names."
+msgstr "Không tìm thấy cột tên. Hãy chọn nếu có tên trên trang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "We found four heading rows. Check the column names."
+msgstr "Có bốn dòng tiêu đề. Kiểm tra tên các cột."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "We read the largest pay table. Check the smaller table on this sheet."
+msgstr "Đã đọc bảng lương lớn nhất. Kiểm tra bảng nhỏ hơn trên trang này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "We could not find the net pay column. Choose it."
+msgstr "Không tìm thấy cột thực lĩnh. Hãy chọn cột đó."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Choose a file of 10 MB or less."
+msgstr "Chọn tệp tối đa 10 MB."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "We could not read this sheet. Check its headings and formulas."
+msgstr "Không đọc được trang này. Kiểm tra tiêu đề và công thức."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Choose a sheet that has a pay table."
+msgstr "Chọn trang tính có bảng lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "Save the file as CSV in UTF-8 and upload it again."
+msgstr "Lưu tệp dạng CSV mã UTF-8 rồi tải lên lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid ""
+"We could not open this pay file. Save a new copy as .xlsx or .csv and try "
+"again."
+msgstr ""
+"Không mở được tệp lương này. Lưu bản sao dạng .xlsx hoặc .csv rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Column %s is private. Choose another column."
+msgstr "Cột %s là cột riêng tư. Hãy chọn cột khác."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Check the decimal and thousands marks in column %s."
+msgstr "Kiểm tra dấu thập phân và phân cách hàng nghìn ở cột %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Check that '%s' holds pay and no private numbers."
+msgstr "Kiểm tra xem '%s' có chứa lương và không có số riêng tư."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "We skipped column numbers on row %s. Check the first person."
+msgstr "Đã bỏ qua số cột ở dòng %s. Kiểm tra người đầu tiên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Row %s looks like a summary. Check the subtotals."
+msgstr "Dòng %s có vẻ là tổng hợp. Kiểm tra các tổng nhóm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Amounts without a person on row %s."
+msgstr "Dòng %s có số tiền nhưng thiếu người."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Check the person with blank pay on row %s."
+msgstr "Kiểm tra người có lương trống ở dòng %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Row %s may be a total. Check it."
+msgstr "Dòng %s có thể là dòng tổng. Hãy kiểm tra."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "We included hidden pay row %s."
+msgstr "Đã tính cả dòng lương ẩn %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "A staff number or name appears more than once. Check row %s."
+msgstr "Mã hoặc tên nhân viên bị lặp. Kiểm tra dòng %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Check the link to %s. The rows or headings do not match."
+msgstr "Kiểm tra liên kết tới %s. Dòng hoặc tiêu đề không khớp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "We hid a private fixed value in %s."
+msgstr "Đã ẩn giá trị cố định riêng tư ở %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Cell %s holds text or a date. Check the formula."
+msgstr "Ô %s chứa chữ hoặc ngày. Kiểm tra công thức."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "We could not read fixed cell %s. Check this formula."
+msgstr "Không đọc được ô cố định %s. Kiểm tra công thức này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "The formula needs a value in cell %s."
+msgstr "Công thức cần giá trị ở ô %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Check the formula link to %s."
+msgstr "Kiểm tra liên kết công thức tới %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Check the formula in cell %s. We could not read it."
+msgstr "Kiểm tra công thức ở ô %s. Không đọc được công thức này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Some entries in column %s are not numbers. Check the amounts."
+msgstr "Một số ô trong cột %s không phải số. Kiểm tra số tiền."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Column %s looks like pay stored as text. Choose a number format."
+msgstr "Cột %s có vẻ chứa lương dạng chữ. Chọn định dạng số."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Column %s has a different formula on %s rows. Check row %s."
+msgstr "Cột %s có công thức khác ở %s dòng. Kiểm tra dòng %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "We hid a private input at %s. Check the link."
+msgstr "Đã ẩn dữ liệu riêng tư tại %s. Kiểm tra liên kết."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid ""
+"Totals differ in %s columns. Largest gap in '%s', %s against %s. Check the "
+"people and totals."
+msgstr ""
+"Tổng lệch ở %s cột. Chênh lệch lớn nhất ở '%s', %s so với %s. Kiểm tra người"
+" và tổng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "We hid the values in '%s' (column %s)."
+msgstr "Đã ẩn giá trị trong '%s' (cột %s)."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "We hid %s private columns. See the headings below."
+msgstr "Đã ẩn %s cột riêng tư. Xem tiêu đề bên dưới."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "We left out '%s' (column %s). Check the reason below."
+msgstr "Đã bỏ qua '%s' (cột %s). Xem lý do bên dưới."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid "The names look like amounts or pay items. Check the name columns."
+msgstr "Tên có vẻ là số tiền hoặc khoản lương. Kiểm tra cột tên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid ""
+"The staff numbers look like amounts or pay items. Check the staff column."
+msgstr "Mã nhân viên có vẻ là số tiền hoặc khoản lương. Kiểm tra cột mã."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Row %s shows %s people. We read %s. Check the rows."
+msgstr "Dòng %s có %s người. Đã đọc %s người. Kiểm tra các dòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "We left out amounts in these cells with errors: %s."
+msgstr "Đã bỏ qua số tiền trong các ô bị lỗi sau: %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Most cells in column %s have errors. Check %s."
+msgstr "Hầu hết ô ở cột %s bị lỗi. Kiểm tra %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "We stopped after a long blank gap. Check %s."
+msgstr "Đã dừng sau khoảng trống dài. Kiểm tra %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "We could not finish reading row %s. Check the row and your choices."
+msgstr "Không đọc hết dòng %s. Kiểm tra dòng này và lựa chọn của bạn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "We could not read %s amounts as numbers. Check %s."
+msgstr "Không đọc được %s số tiền dưới dạng số. Kiểm tra %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "We read '%s'. Sheet '%s' also looks like pay. Check the month."
+msgstr "Đã đọc '%s'. Trang '%s' cũng có vẻ là bảng lương. Kiểm tra tháng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "We skipped sheet '%s'. Check the headings and formulas."
+msgstr "Đã bỏ qua trang '%s'. Kiểm tra tiêu đề và công thức."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+#, python-format
+msgid "Sheet '%s' is hidden. Check which month to use."
+msgstr "Trang '%s' bị ẩn. Kiểm tra tháng cần dùng."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Gross pay"
+msgstr "Lương gộp"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Total deductions"
+msgstr "Tổng khấu trừ"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Net pay"
+msgstr "Thực lĩnh"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "We read the file again. Check the result below."
+msgstr "Đã đọc lại tệp. Kiểm tra kết quả bên dưới."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "We updated the matches."
+msgstr "Đã cập nhật kết quả ghép."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "We could not open the file. Try again."
+msgstr "Không mở được tệp. Thử lại."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Checking your file…"
+msgstr "Đang kiểm tra tệp…"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Your pay files"
+msgstr "Tệp lương của bạn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Add a past pay file in Start pack first."
+msgstr "Trước tiên, thêm tệp lương tháng trước vào Hồ sơ ban đầu."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Save the month for this file in Start pack first."
+msgstr "Trước tiên, lưu tháng của tệp này trong Hồ sơ ban đầu."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+#: code:addons/pb_client_setup/static/src/review.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model:ir.actions.client,name:pb_client_setup.action_pay_review
+#: model:pb.sidebar.item,name:pb_client_setup.item_pay_review
+msgid "Check what we read"
+msgstr "Kiểm tra kết quả đọc"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Sheet"
+msgstr "Trang tính"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Hidden"
+msgstr "Đã ẩn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "First rows"
+msgstr "Các dòng đầu"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Last rows"
+msgstr "Các dòng cuối"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Rows we left out ·"
+msgstr "Các dòng đã bỏ qua ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "This is a person"
+msgstr "Đây là một người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Show more rows"
+msgstr "Hiện thêm dòng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Rows we read as people ·"
+msgstr "Các dòng được tính là người ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Not a person"
+msgstr "Không phải người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Columns"
+msgstr "Các cột"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Heading rows"
+msgstr "Các dòng tiêu đề"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Find it for me"
+msgstr "Tự tìm giúp tôi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Name columns in order"
+msgstr "Các cột tên theo thứ tự"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid ""
+"Separate row numbers or column letters with commas. Clear a box to let us "
+"choose."
+msgstr ""
+"Dùng dấu phẩy để tách số dòng hoặc chữ cái cột. Để trống nếu muốn chúng tôi "
+"chọn."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "What we read"
+msgstr "Kết quả đọc"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Change how we use it"
+msgstr "Đổi cách dùng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Private"
+msgstr "Riêng tư"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Use as"
+msgstr "Dùng làm"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "A detail of the person"
+msgstr "Thông tin của người này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Leave out"
+msgstr "Bỏ qua"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Number format"
+msgstr "Định dạng số"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Read as"
+msgstr "Đọc dưới dạng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Number"
+msgstr "Số"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Decimal mark"
+msgstr "Dấu thập phân"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Totals"
+msgstr "Các cột tổng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "No column"
+msgstr "Không có cột"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Decimal mark for this sheet"
+msgstr "Dấu thập phân của trang này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Changed by"
+msgstr "Người sửa"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Reading again clears confirmation and person choices."
+msgstr "Đọc lại sẽ xóa xác nhận và các lựa chọn ghép người."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Read again"
+msgstr "Đọc lại"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Undo changes"
+msgstr "Hoàn tác thay đổi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "This is right"
+msgstr "Kết quả đúng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Point (1.50)"
+msgstr "Dấu chấm (1.50)"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Comma (1,50)"
+msgstr "Dấu phẩy (1,50)"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Matched ·"
+msgstr "Đã ghép ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Check matches again"
+msgstr "Kiểm tra lại kết quả ghép"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "The staff list changed. Check matches again."
+msgstr "Danh sách nhân viên đã đổi. Kiểm tra lại kết quả ghép."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "In your file but not in Payobook ·"
+msgstr "Có trong tệp nhưng chưa có trong Payobook ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "A row that is not a person? Tick 'not a person' in Check what we read."
+msgstr ""
+"Có dòng không phải là người? Đánh dấu 'Không phải người' trong Kiểm tra kết "
+"quả đọc."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Pick the person"
+msgstr "Chọn người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Not an employee, leave out"
+msgstr "Không phải nhân viên, bỏ qua"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Find a name or staff number"
+msgstr "Tìm tên hoặc mã nhân viên"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "No available person found."
+msgstr "Không có người phù hợp để chọn."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Your choices ·"
+msgstr "Lựa chọn của bạn ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Undo choice"
+msgstr "Hoàn tác lựa chọn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "In Payobook but not in this file ·"
+msgstr "Có trong Payobook nhưng không có trong tệp này ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid ""
+"We read Excel and CSV files to rebuild your pay. Nothing is sent outside "
+"Payobook."
+msgstr ""
+"Chúng tôi đọc tệp Excel và CSV để lập lại bảng lương. Không có dữ liệu nào "
+"được gửi ra ngoài Payobook."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "We could not save your change. Check the file and try again."
+msgstr "Không lưu được thay đổi. Kiểm tra tệp rồi thử lại."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Which month is this file for?"
+msgstr "Tệp này của tháng nào?"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid "Save month"
+msgstr "Lưu tháng"
+
+#. module: pb_client_setup
+#: model:ir.model,name:pb_client_setup.model_pb_cs_pay_read
+msgid "Pay file reading"
+msgstr "Kết quả đọc tệp lương"
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_upload__pay_month
+msgid "Pay Month"
+msgstr "Tháng lương"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_pay_read__state__read
+msgid "Read"
+msgstr "Đã đọc"
+
+#. module: pb_client_setup
+#: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_pay_read__state__not_read
+msgid "Kept for the team"
+msgstr "Đã lưu cho nhóm"
+
+#. module: pb_client_setup
+#: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_upload_month_start
+msgid "Choose the first day of the pay month."
+msgstr "Chọn ngày đầu tháng lương."
+
+#. module: pb_client_setup
+#: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_pay_read_once
+msgid "This file already has a reading."
+msgstr "Tệp này đã có kết quả đọc."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+#, python-format
+msgid "Read: %(people)s, %(columns)s"
+msgstr "Đã đọc: %(people)s, %(columns)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+msgid "1 pay column"
+msgstr "1 cột lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+#, python-format
+msgid "%(count)s pay columns"
+msgstr "%(count)s cột lương"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Clear my choices and read again"
+msgstr "Xóa lựa chọn của tôi và đọc lại"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+msgid ""
+"This file has formulas but no saved results, so we cannot see the amounts. "
+"Open it in Excel, Google Sheets or LibreOffice, save it, and upload it "
+"again."
+msgstr ""
+"Tệp này có công thức nhưng chưa lưu kết quả nên chúng tôi không thấy số "
+"tiền. Hãy mở tệp bằng Excel, Google Sheets hoặc LibreOffice, lưu rồi tải lên"
+" lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+msgid "Checked by %(who)s · %(date)s"
+msgstr "%(who)s đã kiểm tra · %(date)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+msgid "Checked"
+msgstr "Đã kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+msgid "Waiting for a check"
+msgstr "Chờ kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+#: code:addons/pb_client_setup/models/pay_read.py:0
+msgid "Check the different names before you confirm."
+msgstr "Hãy kiểm tra các tên khác nhau trước khi xác nhận."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_read.py:0
+msgid "Needs a re-save"
+msgstr "Cần lưu lại"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Fixed amount"
+msgstr "Số tiền cố định"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "Choose a draft for this company."
+msgstr "Chọn bản nháp cho công ty này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "Check the pay columns before building the draft."
+msgstr "Kiểm tra các cột lương trước khi tạo bản nháp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "Choose a pay column."
+msgstr "Chọn một cột lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "The draft changed. Check it again."
+msgstr "Bản nháp đã thay đổi. Hãy kiểm tra lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "A cell the formula needs is missing or belongs to another row."
+msgstr "Không có ô cần cho công thức hoặc ô đó nằm ở hàng khác."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "This formula uses text."
+msgstr "Công thức này dùng văn bản."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid ""
+"This lookup cannot be used without changing how the amount is worked out."
+msgstr "Dùng cách tra cứu này sẽ làm thay đổi cách tính số tiền."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "We cannot use this formula safely."
+msgstr "Chúng tôi chưa thể dùng công thức này một cách an toàn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "The formula depends on its own result."
+msgstr "Công thức dùng chính kết quả của mình."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "Choose just one net pay column."
+msgstr "Chỉ chọn một cột lương thực nhận."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "This rule cannot be used. Check which columns it uses."
+msgstr "Không thể dùng quy tắc này. Hãy kiểm tra các cột được dùng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "Check the matched rows before building the draft."
+msgstr "Kiểm tra các hàng đã khớp trước khi tạo bản nháp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "Check the company country before building the draft."
+msgstr "Kiểm tra quốc gia của công ty trước khi tạo bản nháp."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "Draft from your pay files"
+msgstr "Bản nháp từ các tệp lương của bạn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/start_pack.py:0
+msgid "Choose an Excel or CSV file. We keep PDF files but cannot read them."
+msgstr "Chọn tệp Excel hoặc CSV. Chúng tôi lưu tệp PDF nhưng không đọc được."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Row %s — This is a person"
+msgstr "Hàng %s — Đây là một người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Row %s — Not a person"
+msgstr "Hàng %s — Không phải một người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Row %s — Pick the person"
+msgstr "Hàng %s — Chọn người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Row %s — Yes, same person"
+msgstr "Hàng %s — Đúng, cùng một người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Row %s — Leave this row out"
+msgstr "Hàng %s — Bỏ qua hàng này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Row %s — Undo choice"
+msgstr "Hàng %s — Hoàn tác lựa chọn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Row %s — Find a name or staff number"
+msgstr "Hàng %s — Tìm tên hoặc mã nhân viên"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Column %s — Use as"
+msgstr "Cột %s — Dùng làm"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Column %s — Rename"
+msgstr "Cột %s — Đổi tên"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Column %s — Number format"
+msgstr "Cột %s — Định dạng số"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Column %s — Decimal mark"
+msgstr "Cột %s — Dấu thập phân"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Converted"
+msgstr "Đã chuyển đổi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Suggestion waiting"
+msgstr "Gợi ý chờ duyệt"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Accepted suggestion"
+msgstr "Đã chấp nhận gợi ý"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Needs a rule"
+msgstr "Cần quy tắc"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Person detail"
+msgstr "Thông tin nhân viên"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Adds to pay"
+msgstr "Cộng vào lương"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Taken off pay"
+msgstr "Trừ vào lương"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Employer cost"
+msgstr "Chi phí của công ty"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Information only"
+msgstr "Chỉ để tham khảo"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s — What does this amount do?"
+msgstr "%s — Khoản này dùng để làm gì?"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s — Accept this rule"
+msgstr "%s — Chấp nhận quy tắc này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Same amount for everyone · %s"
+msgstr "Mọi người cùng một mức · %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Same as %s"
+msgstr "Bằng %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s of %s, using at most %s"
+msgstr "%s của %s, tính trên tối đa %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s of the part of %s above %s"
+msgstr "%s của phần %s vượt %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s of %s"
+msgstr "%s của %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Rounded to the nearest"
+msgstr "Làm tròn đến mức gần nhất"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Rounded up to"
+msgstr "Làm tròn lên đến"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Rounded down to"
+msgstr "Làm tròn xuống đến"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Same as the file’s total on row %s"
+msgstr "Bằng tổng trong tệp ở hàng %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s less than the file’s total on row %s"
+msgstr "Thấp hơn %s so với tổng trong tệp ở hàng %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s more than the file’s total on row %s"
+msgstr "Cao hơn %s so với tổng trong tệp ở hàng %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Left the company"
+msgstr "Đã nghỉ việc"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Read again to save your choices."
+msgstr "Đọc lại để lưu lựa chọn."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "· Check what we read"
+msgstr "· Kiểm tra kết quả đọc"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Open Start pack"
+msgstr "Mở bộ hồ sơ ban đầu"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Show more notes"
+msgstr "Xem thêm ghi chú"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Total row"
+msgstr "Hàng tổng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "File total ·"
+msgstr "Tổng trong tệp ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "The number matches but the name is different — check these"
+msgstr "Mã nhân viên khớp nhưng tên khác nhau — hãy kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "— Show"
+msgstr "— Hiện"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Rows you left out ·"
+msgstr "Các hàng bạn đã bỏ qua ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Payobook ·"
+msgstr "Payobook ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "No staff number. We matched this row by name."
+msgstr "Không có mã nhân viên. Đã khớp hàng này theo tên."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "No staff number. We could not match this row."
+msgstr "Không có mã nhân viên. Chưa khớp được hàng này."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "This person already has a row. Check both rows."
+msgstr "Người này đã có một hàng. Hãy kiểm tra cả hai hàng."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Yes, same person"
+msgstr "Đúng, cùng một người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Pick another person"
+msgstr "Chọn người khác"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Leave this row out"
+msgstr "Bỏ qua hàng này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Checked months ·"
+msgstr "Tháng đã kiểm tra ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "· Matched rows ·"
+msgstr "· Hàng đã khớp ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid ""
+"Only matched rows from checked files are used. This draft does not change "
+"anyone’s pay."
+msgstr ""
+"Chỉ dùng các hàng đã khớp trong các tệp đã kiểm tra. Bản nháp không thay đổi"
+" lương của ai."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "The files or matches changed. Check them and build again."
+msgstr "Tệp hoặc kết quả ghép đã thay đổi. Hãy kiểm tra và tạo lại."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Someone changed the draft. We will keep their changes."
+msgstr "Có người đã sửa bản nháp. Chúng tôi sẽ giữ các thay đổi đó."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Keep the edited draft and make a second one?"
+msgstr "Giữ bản nháp đã sửa và tạo bản thứ hai?"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Make a second draft"
+msgstr "Tạo bản nháp thứ hai"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Build again"
+msgstr "Tạo lại"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Build draft"
+msgstr "Tạo bản nháp"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Check a file with at least one matched person first."
+msgstr "Trước tiên hãy kiểm tra một tệp có ít nhất một người đã khớp."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "We use the file amounts until you accept a suggestion or add a rule."
+msgstr ""
+"Chúng tôi dùng số tiền trong tệp đến khi bạn chấp nhận gợi ý hoặc thêm quy "
+"tắc."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Amount from the file"
+msgstr "Số tiền trong tệp"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Already included in another total"
+msgstr "Đã tính trong tổng khác"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Rows entered by hand ·"
+msgstr "Hàng nhập tay ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "We used"
+msgstr "Đã dùng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid ". Different in"
+msgstr ". Khác với"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "We ran out of time to check the numbers for this column."
+msgstr "Đã hết thời gian kiểm tra số liệu ở cột này."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Matches"
+msgstr "Khớp"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Check the exceptions before using this rule."
+msgstr "Kiểm tra các trường hợp ngoại lệ trước khi dùng quy tắc này."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Accept this rule"
+msgstr "Chấp nhận quy tắc này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "What does this amount do?"
+msgstr "Khoản này dùng để làm gì?"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Please choose"
+msgstr "Vui lòng chọn"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+msgid ""
+"Keep up to six Excel, CSV or PDF files. We keep PDFs but cannot read them."
+msgstr ""
+"Lưu tối đa sáu tệp Excel, CSV hoặc PDF. Chúng tôi lưu tệp PDF nhưng không "
+"đọc được."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid ""
+"Only one person has an amount. We need at least 10 people in one month to "
+"suggest a rule."
+msgstr ""
+"Chỉ một người có số tiền. Cần ít nhất 10 người trong cùng một tháng để đề "
+"xuất quy tắc."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid ""
+"At most %(count)s people have amounts in one month. We need at least 10 to "
+"suggest a rule."
+msgstr ""
+"Trong một tháng, nhiều nhất có %(count)s người có số tiền. Cần ít nhất 10 "
+"người để đề xuất quy tắc."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_words.py:0
+msgid ""
+"Net pay differs from gross less deductions for %s people. Largest gap on row"
+" %s in column %s."
+msgstr ""
+"Lương thực nhận của %s người khác tổng lương trừ các khoản khấu trừ. Chênh "
+"lệch lớn nhất ở hàng %s, cột %s."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "people · Months checked ·"
+msgstr "người · Tháng đã kiểm tra ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Rows that did not match ·"
+msgstr "Hàng không khớp ·"
