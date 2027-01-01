@@ -5777,29 +5777,45 @@
     "langs": {
       "en": {
         "title": "Give someone a role",
-        "seconds": null,
+        "seconds": 77,
         "phrases": [
           "give someone access",
           "assign a role to a colleague",
           "give a staff member a role"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Cấp vai trò cho người khác",
-        "seconds": null,
+        "seconds": 117,
         "phrases": [
           "cấp quyền cho nhân viên",
           "gán vai trò cho đồng nghiệp",
           "thêm vai trò cho nhân viên"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Beri seseorang peran",
-        "seconds": null,
+        "seconds": 77,
         "phrases": [
           "beri akses kepada karyawan",
           "tetapkan peran untuk rekan kerja",
@@ -5832,29 +5848,45 @@
     "langs": {
       "en": {
         "title": "Hand over access while you are away",
-        "seconds": null,
+        "seconds": 88,
         "phrases": [
           "hand over my access",
           "delegate my role",
           "let someone cover for me"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Bàn giao quyền khi vắng mặt",
-        "seconds": null,
+        "seconds": 81,
         "phrases": [
           "bàn giao quyền của tôi",
           "ủy quyền khi đi vắng",
           "giao quyền tạm thời"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Serahkan akses saat Anda pergi",
-        "seconds": null,
+        "seconds": 88,
         "phrases": [
           "alihkan akses saya",
           "delegasikan peran saya",
@@ -5887,29 +5919,45 @@
     "langs": {
       "en": {
         "title": "Change someone’s sign-in email",
-        "seconds": null,
+        "seconds": 85,
         "phrases": [
           "change a sign-in",
           "change a colleague’s sign-in email",
           "update an employee’s sign-in"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Đổi email đăng nhập của nhân viên",
-        "seconds": null,
+        "seconds": 84,
         "phrases": [
           "đổi tên đăng nhập cho nhân viên",
           "đổi email đăng nhập cho đồng nghiệp",
           "sửa thông tin đăng nhập của nhân viên"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Ubah email masuk karyawan",
-        "seconds": null,
+        "seconds": 85,
         "phrases": [
           "ubah email masuk rekan kerja",
           "ganti alamat masuk karyawan",
@@ -5945,29 +5993,45 @@
     "langs": {
       "en": {
         "title": "Change who approves a pay run",
-        "seconds": null,
+        "seconds": 73,
         "phrases": [
           "change who approves requests",
           "change a pay run approval route",
           "edit an approval route"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Đổi người duyệt đợt lương",
-        "seconds": null,
+        "seconds": 75,
         "phrases": [
           "đổi người duyệt yêu cầu",
           "đổi luồng duyệt bảng lương",
           "sửa quy trình phê duyệt"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Ubah penyetuju proses gaji",
-        "seconds": null,
+        "seconds": 73,
         "phrases": [
           "ubah alur persetujuan gaji",
           "ganti penyetuju permintaan",
@@ -5999,29 +6063,45 @@
     "langs": {
       "en": {
         "title": "Update your company name, address and logo",
-        "seconds": null,
+        "seconds": 75,
         "phrases": [
           "change the company logo",
           "edit company details",
           "update the company address"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Đổi tên, địa chỉ và logo công ty",
-        "seconds": null,
+        "seconds": 71,
         "phrases": [
           "đổi logo công ty",
           "sửa thông tin công ty",
           "cập nhật địa chỉ công ty"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Perbarui nama, alamat dan logo perusahaan",
-        "seconds": null,
+        "seconds": 75,
         "phrases": [
           "ubah logo perusahaan",
           "edit data perusahaan",
@@ -6052,29 +6132,45 @@
     "langs": {
       "en": {
         "title": "Set up a shift for a working week",
-        "seconds": null,
+        "seconds": 69,
         "phrases": [
           "add a shift template",
           "set up a shift",
           "create a new shift"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Tạo ca cho tuần làm việc",
-        "seconds": null,
+        "seconds": 70,
         "phrases": [
           "thêm mẫu ca",
           "thiết lập ca làm việc",
           "tạo ca mới"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Buat sif untuk minggu kerja",
-        "seconds": null,
+        "seconds": 69,
         "phrases": [
           "tambah templat sif",
           "atur sif baru",
@@ -6108,29 +6204,45 @@
     "langs": {
       "en": {
         "title": "Copy a pay scheme as a draft",
-        "seconds": null,
+        "seconds": 79,
         "phrases": [
           "copy a pay scheme",
           "set up a pay scheme",
           "clone a payroll scheme"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Sao chép chế độ lương thành bản nháp",
-        "seconds": null,
+        "seconds": 82,
         "phrases": [
           "sao chép chế độ lương",
           "thiết lập chế độ lương",
           "nhân bản công thức lương"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Salin skema gaji sebagai draf",
-        "seconds": null,
+        "seconds": 79,
         "phrases": [
           "salin skema gaji",
           "buat skema gaji",
@@ -6164,29 +6276,45 @@
     "langs": {
       "en": {
         "title": "Set an insurance rate from a new date",
-        "seconds": null,
+        "seconds": 70,
         "phrases": [
           "update an insurance rate",
           "change social insurance rates",
           "set a statutory rate"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Đặt mức đóng bảo hiểm từ ngày mới",
-        "seconds": null,
+        "seconds": 69,
         "phrases": [
           "cập nhật mức đóng bảo hiểm",
           "đổi tỷ lệ bảo hiểm xã hội",
           "sửa mức đóng BHXH"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Atur tarif asuransi mulai tanggal baru",
-        "seconds": null,
+        "seconds": 70,
         "phrases": [
           "ubah tarif asuransi",
           "perbarui iuran asuransi sosial",
@@ -6220,29 +6348,45 @@
     "langs": {
       "en": {
         "title": "Change the wording of a letter",
-        "seconds": null,
+        "seconds": 75,
         "phrases": [
           "edit a letter template",
           "change a letter’s wording",
           "edit a document template"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Sửa lời văn trong thư",
-        "seconds": null,
+        "seconds": 77,
         "phrases": [
           "sửa mẫu thư",
           "đổi nội dung thư",
           "sửa mẫu tài liệu"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Ubah isi surat",
-        "seconds": null,
+        "seconds": 75,
         "phrases": [
           "edit templat surat",
           "ubah teks surat",
@@ -6274,29 +6418,45 @@
     "langs": {
       "en": {
         "title": "Set up the bank file format",
-        "seconds": null,
+        "seconds": 81,
         "phrases": [
           "set up the bank file",
           "edit a bank layout",
           "change the bank file format"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Thiết lập định dạng tệp ngân hàng",
-        "seconds": null,
+        "seconds": 79,
         "phrases": [
           "thiết lập tệp ngân hàng",
           "sửa mẫu tệp ngân hàng",
           "đổi định dạng tệp ngân hàng"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Atur format berkas bank",
-        "seconds": null,
+        "seconds": 81,
         "phrases": [
           "atur berkas bank",
           "ubah tata letak bank",
