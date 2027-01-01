@@ -4977,29 +4977,45 @@
     "langs": {
       "en": {
         "title": "Apply for leave for an employee",
-        "seconds": null,
+        "seconds": 69,
         "phrases": [
           "apply for leave for someone",
           "put in leave for an employee",
           "file leave on behalf of an employee"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Đăng ký nghỉ thay cho nhân viên",
-        "seconds": null,
+        "seconds": 69,
         "phrases": [
           "xin nghỉ phép thay cho nhân viên",
           "đăng ký nghỉ thay",
           "nhập đơn nghỉ cho nhân viên"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Ajukan cuti untuk karyawan",
-        "seconds": null,
+        "seconds": 69,
         "phrases": [
           "ajukan cuti untuk karyawan",
           "mengajukan cuti atas nama staf",
@@ -5036,29 +5052,45 @@
     "langs": {
       "en": {
         "title": "Check an employee’s leave balance",
-        "seconds": null,
+        "seconds": 66,
         "phrases": [
           "check an employee's leave balance",
           "how much leave someone has left",
           "staff leave balances"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Xem số ngày phép còn lại của nhân viên",
-        "seconds": null,
+        "seconds": 66,
         "phrases": [
           "xem số dư phép của nhân viên",
           "nhân viên còn bao nhiêu ngày phép",
           "kiểm tra phép còn lại của nhân viên"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Periksa sisa cuti karyawan",
-        "seconds": null,
+        "seconds": 66,
         "phrases": [
           "cek saldo cuti karyawan",
           "lihat sisa cuti staf",
@@ -5095,29 +5127,45 @@
     "langs": {
       "en": {
         "title": "See who is off this month",
-        "seconds": null,
+        "seconds": 66,
         "phrases": [
           "who is off this month",
           "team leave calendar",
           "who is away this month"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Xem ai nghỉ trong tháng này",
-        "seconds": null,
+        "seconds": 66,
         "phrases": [
           "ai nghỉ tháng này",
           "lịch nghỉ của nhóm",
           "xem ai nghỉ phép trong tháng"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Lihat siapa yang cuti bulan ini",
-        "seconds": null,
+        "seconds": 66,
         "phrases": [
           "siapa yang cuti bulan ini",
           "kalender cuti tim",
@@ -5154,29 +5202,45 @@
     "langs": {
       "en": {
         "title": "Add days to a leave balance",
-        "seconds": null,
+        "seconds": 75,
         "phrases": [
           "add leave days",
           "correct a leave balance",
           "give someone extra leave days"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Cộng thêm ngày phép",
-        "seconds": null,
+        "seconds": 75,
         "phrases": [
           "cộng ngày phép",
           "điều chỉnh số dư phép",
           "thêm ngày phép cho nhân viên"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Tambah hari ke saldo cuti",
-        "seconds": null,
+        "seconds": 75,
         "phrases": [
           "tambah hari cuti",
           "perbaiki saldo cuti",
@@ -5208,29 +5272,45 @@
     "langs": {
       "en": {
         "title": "Refuse a leave request",
-        "seconds": null,
+        "seconds": 70,
         "phrases": [
           "refuse a leave request",
           "decline leave",
           "reject a request for time off"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Từ chối đơn nghỉ phép",
-        "seconds": null,
+        "seconds": 69,
         "phrases": [
           "từ chối đơn xin nghỉ",
           "bác đơn nghỉ phép",
           "từ chối nghỉ phép"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Tolak pengajuan cuti",
-        "seconds": null,
+        "seconds": 70,
         "phrases": [
           "tolak pengajuan cuti",
           "menolak permintaan cuti",
@@ -5267,29 +5347,45 @@
     "langs": {
       "en": {
         "title": "Download leave records",
-        "seconds": null,
+        "seconds": 69,
         "phrases": [
           "download leave records",
           "export leave balances",
           "download a leave report"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Tải sổ nghỉ phép",
-        "seconds": null,
+        "seconds": 69,
         "phrases": [
           "tải sổ nghỉ phép",
           "xuất báo cáo nghỉ phép",
           "tải bảng ngày phép"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Unduh catatan cuti",
-        "seconds": null,
+        "seconds": 69,
         "phrases": [
           "unduh catatan cuti",
           "ekspor laporan cuti",
@@ -5322,29 +5418,45 @@
     "langs": {
       "en": {
         "title": "Add a public holiday",
-        "seconds": null,
+        "seconds": 75,
         "phrases": [
           "add a public holiday",
           "add public holidays",
           "enter a national holiday"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Thêm ngày lễ",
-        "seconds": null,
+        "seconds": 75,
         "phrases": [
           "thêm ngày lễ",
           "nhập ngày nghỉ lễ",
           "tạo ngày lễ"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Tambah hari libur nasional",
-        "seconds": null,
+        "seconds": 75,
         "phrases": [
           "tambah hari libur nasional",
           "masukkan tanggal merah",
@@ -5377,29 +5489,45 @@
     "langs": {
       "en": {
         "title": "Change who approves leave",
-        "seconds": null,
+        "seconds": 60,
         "phrases": [
           "change who approves leave",
           "change the leave approver",
           "set the leave approval path"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Đổi người duyệt nghỉ phép",
-        "seconds": null,
+        "seconds": 60,
         "phrases": [
           "đổi người duyệt nghỉ phép",
           "thay đổi luồng duyệt nghỉ phép",
           "đổi người duyệt đơn nghỉ"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Ubah penyetuju cuti",
-        "seconds": null,
+        "seconds": 60,
         "phrases": [
           "ubah penyetuju cuti",
           "ganti alur persetujuan cuti",
@@ -5432,29 +5560,45 @@
     "langs": {
       "en": {
         "title": "Add a kind of leave",
-        "seconds": null,
+        "seconds": 69,
         "phrases": [
           "add a new kind of leave",
           "create a leave type",
           "new leave category"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Thêm loại nghỉ phép",
-        "seconds": null,
+        "seconds": 69,
         "phrases": [
           "thêm loại nghỉ phép",
           "tạo loại nghỉ mới",
           "thêm loại phép mới"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Tambah jenis cuti",
-        "seconds": null,
+        "seconds": 69,
         "phrases": [
           "tambah jenis cuti",
           "buat jenis cuti baru",
@@ -5487,29 +5631,45 @@
     "langs": {
       "en": {
         "title": "Set leave rules for full-time staff",
-        "seconds": null,
+        "seconds": 74,
         "phrases": [
           "set leave rules for a group",
           "create a leave policy",
           "set up leave policies"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Đặt quy định nghỉ phép cho nhân viên toàn thời gian",
-        "seconds": null,
+        "seconds": 74,
         "phrases": [
           "đặt quy định nghỉ phép",
           "tạo chính sách nghỉ phép",
           "thiết lập chính sách nghỉ"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Atur cuti untuk karyawan penuh waktu",
-        "seconds": null,
+        "seconds": 74,
         "phrases": [
           "atur aturan cuti tim",
           "buat kebijakan cuti",
@@ -5546,29 +5706,45 @@
     "langs": {
       "en": {
         "title": "Cancel or shorten approved leave",
-        "seconds": null,
+        "seconds": 105,
         "phrases": [
           "cancel approved leave",
           "shorten approved leave",
           "change dates on approved leave"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Hủy hoặc rút ngắn kỳ nghỉ đã duyệt",
-        "seconds": null,
+        "seconds": 105,
         "phrases": [
           "hủy đơn nghỉ đã duyệt",
           "rút ngắn thời gian nghỉ đã duyệt",
           "đổi ngày nghỉ phép đã được duyệt"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Batalkan atau perpendek cuti yang sudah disetujui",
-        "seconds": null,
+        "seconds": 105,
         "phrases": [
           "batalkan cuti yang sudah disetujui",
           "persingkat cuti yang disetujui",
