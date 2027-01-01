@@ -318,19 +318,27 @@ class PayaiReport(models.Model):
         refused = {'ok': False, 'messages': [_("I could not find that chart. Please ask for it again.")]}
         try:
             message = self.env['payroll.ai.message'].browse(int(message_id)).exists()
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return refused
         if not message or message.role != 'assistant' or not message.chart_config:
             return refused
         message.conversation_id._check_owner()               # somebody else's chat: AccessError
+        # the companies the person was working in when the chart was made: its figures are
+        # theirs. All must still be the person's, and all must have switched this on. A chart
+        # from before this was recorded: every company the person can work in.
+        mine = self.env.user.company_ids.ids
+        made_in = _json(message.chart_companies_json, [])
+        if isinstance(made_in, list) and made_in and all(type(c) is int for c in made_in):
+            if not set(made_in) <= set(mine):
+                return refused
+        else:
+            made_in = mine
         doc = chart_document(_json(message.chart_config, {}), self.env.lang or 'en_US')
         if doc is None:
-            return {'ok': False, 'messages': [_("There are no figures in this chart to explain.")]}
+            return {'ok': False, 'message_id': message.id, 'messages': [
+                _("I cannot explain this chart. It has too many points, or figures I cannot read.")]}
         question = question if isinstance(question, str) else ''
-        # the chart does not say which company its figures are from, and the person may have
-        # changed company since: every company they can work in must have switched this on
-        items, how = self.env['pb.payai.report.planner'].explain(
-            doc, question, companies=self.env.user.company_ids.ids, chart=True)
+        items, how = self.env['pb.payai.report.planner'].explain(doc, question, companies=made_in, chart=True)
         if how != 'written':
             return {'ok': False, 'message_id': message.id, 'messages': [{
                 'off': _("Explaining reports with AI is switched off for a company in this report. "

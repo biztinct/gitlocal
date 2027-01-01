@@ -308,13 +308,29 @@ class PayaiReportPlanner(models.AbstractModel):
         self.env.cr.execute("SELECT DISTINCT name FROM hr_employee WHERE company_id = ANY(%s)", (companies.ids,))
         for (name,) in self.env.cr.fetchall():               # short names too: "Mai" is a person here
             people.update(fold(p) for p in re.findall(r'[^\W\d_]+', unicodedata.normalize('NFC', name or '')))
+        # sign-in names whole, however short or oddly spelt ("t42", "js7")
+        self.env.cr.execute(
+            "SELECT DISTINCT u.login FROM res_users u JOIN res_company_users_rel r ON r.user_id = u.id "
+            "WHERE r.cid = ANY(%s)", (companies.ids,))
+        for (login,) in self.env.cr.fetchall():
+            people.update(fold(c) for c in re.findall(r'[^\W_]+', unicodedata.normalize('NFC', (login or '').split('@')[0])))
         known, words = set(), set()
         for name in names:
             parts = [fold(p) for p in re.findall(r'[^\W\d_]+', unicodedata.normalize('NFC', name))]
             if parts and not people.intersection(parts):
                 known.add(fold(name))
                 words.update(parts)
-        return known, words
+        return known, words, people
+
+    def _insights_on(self, company):
+        """Has this company switched "explain reports" on? Its own connections decide, also one
+        that is not in use right now; a company with none follows the connection it borrows."""
+        own = self.env['payroll.ai.config'].sudo().search(
+            [('company_id', '=', company.id), ('purpose', '=', 'insights')])
+        if own:
+            return all(own.mapped('report_insights'))
+        config = self.with_company(company)._config()
+        return bool(config is not None and config.report_insights)
 
     @api.private
     @api.model
@@ -334,11 +350,8 @@ class PayaiReportPlanner(models.AbstractModel):
         config = self._config()
         if config is None:
             return [], 'no_ai'
-        if not config.report_insights:
-            return [], 'off'
-        for company in self.env['res.company'].browse([c for c in companies if c != self.env.company.id]):
-            theirs = self.with_company(company)._config()
-            if theirs is None or not theirs.report_insights:
+        for company in self.env.company | self.env['res.company'].browse(list(companies)):
+            if not self._insights_on(company):
                 return [], 'off'
         provider = self._provider()
         try:
