@@ -63,16 +63,28 @@ class HrEmployee(models.Model):
         moment somebody with the right to send it asks for it, and nowhere else.
         Each probe gets its own try/except: one employee whose partner cannot
         mint a token must not blank the field for the other forty-nine.
+
+        A password-setting link is minted ONLY for an employee-tier (share)
+        account that has never signed in. `pb_portal_user_id` can be written by
+        whoever edits the employee and may point at a full account (an existing
+        internal login on the same address is recorded here), so minting for
+        any account would let an HR officer read a link that sets a new
+        password on somebody else's sign-in, an administrator's included.
+        Everybody else gets the plain sign-in page: they already have a
+        password, and "Forgot password" mails a link to their own address.
         """
         for rec in self:
             url = False
             try:
-                user = rec.pb_portal_user_id
-                partner = user.sudo().partner_id if user else False
-                if partner and hasattr(partner, '_get_signup_url_for_action'):
-                    partner.sudo().signup_prepare(signup_type='signup')
-                    url = partner.sudo()._get_signup_url_for_action().get(
+                user = rec.pb_portal_user_id.sudo()
+                partner = user.partner_id if user else False
+                if partner and user.share and not user.login_date \
+                        and hasattr(partner, '_get_signup_url_for_action'):
+                    partner.signup_prepare(signup_type='signup')
+                    url = partner._get_signup_url_for_action().get(
                         partner.id, False)
+                elif partner:
+                    url = partner.get_base_url().rstrip('/') + '/web/login'
             except Exception:            # noqa: BLE001 - one probe, one failure
                 _logger.exception(
                     'pb_zoho_bridge: could not build a sign-in link for %s',

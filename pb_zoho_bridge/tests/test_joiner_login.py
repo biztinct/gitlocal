@@ -82,3 +82,50 @@ class TestJoinerLogin(TransactionCase):
         self.assertFalse(self.env['res.users'].with_context(
             active_test=False).search_count(
                 [('login', '=', 't2.joiner.off@example.com')]))
+
+    # ---- the sign-in link on the employee record -------------------------
+    def _officer(self):
+        return self.Users.create({
+            'name': 'T2 Link Officer', 'login': 't2.link.officer@example.com',
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
+                                  self.env.ref('hr.group_hr_user').id])]})
+
+    def test_link_never_sets_a_password_on_a_full_account(self):
+        """An HR officer points the field at an administrator: no token."""
+        officer = self._officer()
+        admin = self.Users.create({
+            'name': 'T2 Link Admin', 'login': 't2.link.admin@example.com',
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
+                                  self.env.ref('base.group_system').id])]})
+        emp = self._employee('T2 Link Target', 't2.link.target@example.com')
+        as_officer = emp.with_user(officer)
+        as_officer.write({'pb_portal_user_id': admin.id})
+        url = as_officer.read(['pb_portal_signup_url'])[0]['pb_portal_signup_url']
+        self.assertTrue(url)
+        self.assertNotIn('token', url)
+        self.assertTrue(url.endswith('/web/login'))
+
+    def test_link_for_a_new_employee_account_still_works(self):
+        portal = self.Users.create({
+            'name': 'T2 Link Joiner', 'login': 't2.link.joiner@example.com',
+            'email': 't2.link.joiner@example.com',
+            'group_ids': [(6, 0, [self.env.ref('base.group_portal').id])]})
+        emp = self._employee('T2 Link Joiner', 't2.link.joiner@example.com')
+        emp.write({'pb_portal_user_id': portal.id})
+        self.assertIn('token=', emp.pb_portal_signup_url)
+
+    def test_link_has_no_token_once_the_person_has_signed_in(self):
+        portal = self.Users.create({
+            'name': 'T2 Link Regular', 'login': 't2.link.regular@example.com',
+            'email': 't2.link.regular@example.com',
+            'group_ids': [(6, 0, [self.env.ref('base.group_portal').id])]})
+        self.env['res.users.log'].with_user(portal).sudo().create({})
+        self.env['res.users.log'].flush_model()
+        self.env.cr.execute(
+            "UPDATE res_users_log SET create_uid = %s WHERE id = "
+            "(SELECT max(id) FROM res_users_log)", [portal.id])
+        portal.invalidate_recordset()
+        self.assertTrue(portal.login_date)
+        emp = self._employee('T2 Link Regular', 't2.link.regular@example.com')
+        emp.write({'pb_portal_user_id': portal.id})
+        self.assertNotIn('token', emp.pb_portal_signup_url)

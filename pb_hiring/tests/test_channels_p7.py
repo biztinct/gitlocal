@@ -260,6 +260,20 @@ class TestRecruitChannels(ChannelCase):
         self.assertFalse(user.active)
 
     # ------------------------------------------------------------- test 7
+    def test_06b_no_password_link_for_a_login_already_in_use(self):
+        """A second invitation to somebody who has signed in carries the
+        plain portal address, never a link that sets a new password."""
+        vendor = self._vendor()
+        user, _made = vendor._pb_portal_login('lan@talentbridge.example.com')
+        self.assertIn('token=', vendor._pb_signup_url(user))
+        self.env['res.users.log'].with_user(user).sudo().create({})
+        self.env['res.users.log'].flush_model()
+        user.invalidate_recordset()
+        self.assertTrue(user.sudo().login_date)
+        url = vendor._pb_signup_url(user)
+        self.assertNotIn('token', url)
+        self.assertTrue(url.endswith('/my/agency'))
+
     def test_07_several_agencies_and_the_migration(self):
         one, two = self._vendor(), self._vendor('DEMO P7 Second Agency', 'jobs@second.example.com')
         one._pb_portal_login('lan@talentbridge.example.com')

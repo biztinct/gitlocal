@@ -430,8 +430,17 @@ class HiringVendorInvite(models.Model):
 
     def _pb_signup_url(self, user):
         """The standard portal invitation link (signup type, valid six days by
-        default), landing on the agency portal once the password is set."""
-        partner = user.sudo().partner_id
+        default), landing on the agency portal once the password is set.
+
+        Only for a portal login that has never signed in. Somebody who has
+        signed in already has a password: they get the plain portal address
+        (sign in, or "Forgot password" to their own mailbox). A fresh
+        password-setting link for an account in use would hand that account to
+        whoever can read the invitation."""
+        user = user.sudo()
+        partner = user.partner_id
+        if not user.share or user.login_date:
+            return partner.get_base_url().rstrip('/') + '/my/agency'
         partner.signup_prepare()
         url = partner._get_signup_url_for_action(url='/my/agency').get(partner.id)
         return url or ''
