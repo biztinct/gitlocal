@@ -9,7 +9,7 @@ from odoo.service.model import get_public_method
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
-from .common import payai_group_ids
+from .common import drop_staff_payai, payai_group_ids
 
 
 @tagged('post_install', '-at_install', 'payaicalm', 'payai_pastchats')
@@ -146,6 +146,7 @@ class TestPastChats(TransactionCase):
                 self._conv().rpc_delete_chat(bad)
         self.assertTrue(mine.exists())
         # no PayAI role: refused before anything is read
+        drop_staff_payai(self.env)
         for call in ('rpc_past_chats', 'rpc_start_chat'):
             with self.assertRaises(AccessError), self.env.cr.savepoint():
                 getattr(self._conv(self.plain), call)()
