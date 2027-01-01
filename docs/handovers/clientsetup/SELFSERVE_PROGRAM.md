@@ -158,3 +158,52 @@ newest-first; holiday timesheet lines are system-owned; an unchecked filled answ
 7. Screens: 780 and 390 px were measured in a same-site frame, not a real phone window; the
    administrator's screens were not checked at 390 px.
 8. Until stage 2 the second band ("Usual choice ready") shows under "Your answers".
+
+## 8. Stage 2 — built and checked (2 January 2027)
+
+Built by Codex (gpt-6.3-astra, high; the same session for the whole stage, ten send-backs),
+checked by seven independent Claude reviews (Opus; five of them security reviews of "client
+applies") and two browser walks (Sonnet), tested by the orchestrator on a local copy.
+`pb_client_setup` 19.0.20.0.12, `pb_tenants` 19.0.2.5.7.
+
+What our team now sees on the set-up plan: a **Question set** control — Essential, Professional
+or Enterprise in one press, a hand-made mix that can be saved as a set and applied again, and a
+line that says what is in use ("Enterprise is in use: 148 questions in 12 topics."). What a
+client now sees: **usual choices** — "Keep the usual choice" on a question, "Keep all usual
+choices (N)" for a topic, each choice written as a sentence, and a plain line after keeping
+("Saved as your answer. Our team checks it before changing anything."). The commercial plans are
+named Essential, Professional and Enterprise.
+
+**SS-R2 ("who applies the answers") is built but switched off** (ledger SS-L15, SS-L16). Four
+security reviews each found another way for staff of the client company to reach the set-up
+contact's sign-in, so the feature ships behind the site parameter
+`pb_client_setup.client_apply` (OFF everywhere) and was redesigned to be safe by construction:
+a one-time confirmation link where the contact sets a new password, the password asked at every
+Apply, and any other new password ending the permission. The fifth review found the OFF state
+safe to release and the ON design two fixes short. Until `SELFSERVE_S2_SENDBACK_11.md` is closed
+and a sixth review says SOUND, every site behaves as "Our team checks everything" — the owner's
+default.
+
+Decisions taken during the build (Claude's calls; ledger SS-L14…SS-L20): a client who applies
+acts with the rights of the administrator who switched it on, and both names are recorded;
+private settings and routes where nobody checks always stay with our team; only the main contact
+may apply; built-in sets — Essential = Payroll, Shifts and attendance, Time off, Claims and
+travel, Who approves what; Professional adds Hiring, Reviews and goals, Learning; Enterprise is
+everything; a kept usual choice is an answer, never a setting; the question list moves by the
+smallest amount when the opened question is only just out of sight.
+
+### Open items
+
+1. `SELFSERVE_S2_SENDBACK_11.md`: the ON design's two must-fix items, its should-fix list and
+   the five failing tests of the ON path; then a sixth security review; only then may the
+   parameter be set on a site, with the owner's yes.
+2. After the release a tenant shows the new plan name only once its plan is saved again on the
+   Plans screen of the main site (ledger SS-L20).
+3. Table-style questions have no "Use the usual choice instead" after a different answer is
+   saved. One question (tax years) lists thirteen near-identical usual lines.
+4. Not run locally: `static/tests/review.test.js` and `check_answer_queue.cjs` (no jsdom).
+5. The Plans screen of the main site was not walked in a browser (the walk's administrator
+   could not see it); the names were checked in the data and in the upgrade.
+6. Stage 3 (pay from the client's files): the reader and number matcher exist in their own
+   worktree (139 tests, four stress tests); `SELFSERVE_S3_ADDENDUM_1.md` adds the "Check what we
+   read" step and the person match. Stage 4: `SELFSERVE_S4_FACTS.md`, `SELFSERVE_S4_HANDOVER.md`.
