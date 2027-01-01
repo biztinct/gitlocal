@@ -158,3 +158,30 @@ Only known words and rule numbers are sent. See the tests in `pb_client_setup/te
 All 50 plain tests passed in 1.839 seconds. No names remained in the 200 invented staff rows. Each of the six sample handbooks kept at least 97.5% of its words and all its rule numbers. The tests used Word files and simulated PDF text.
 
 The three dictionaries matched a fresh build. The changed Python files compiled, the country files parsed and the diff check passed. No real provider was called. Database, HTTP and browser tests were not run. The version remains 19.0.20.0.12. No commit, push or deployment was made.
+
+## Task 3
+
+Built locally on `selfserve-s4j`. Only full administrators in the selected company can use pay help before launch. No new HTTP route. The pay review calls `pb.cs.plan.pay_file_help`.
+
+- **Ask PayAI about these columns** appears under **Columns** once the draft flags undecided pay roles for the open file. **Use this** or the usual selector changes one role. The suggested standard item is a guide only.
+- **Explain this difference** uses short translated sentences for the reason and an offered fix. PayAI cannot add a fix. A comparison uses the open month if affected, otherwise the newest affected month.
+- Both use the shared daily limit, refund, timeout and lock rules. Every send gets a preview. Approval expires after ten minutes or one use. The last five sends show on the page. The read record keeps the file reference, mode, user, time, size and keyed digest. Neither message is saved.
+
+| Action | Sent after approval | Kept here |
+| --- | --- | --- |
+| Columns | Screened headings, kinds, formulas, fixed labels, counts, target columns and choices | Original files, names, private columns, notes, fixed values and staff numbers |
+| Difference | Same file information, cause, draft calculation where available and offered fix choices | Individual gaps, replies and exception notes |
+
+Both include instructions in the reader’s language. Only **Private details hidden** adds a shuffled sample of up to 20 matched people, with numbers and month-level dates. Unusual labels or numbers can be misclassified. Check the preview. Older readings may need **Read again** for dates.
+
+### Checks
+
+- Passed 171 plain tests — 10 pay help, 50 question reader and 111 pay reader. Also passed 138 Python compilations, 16 XML parses, JavaScript syntax and simulated actions, both translation checks and whitespace checks.
+- Not run — database upgrade, four new database cases, actual query counts, competing requests, asset build, browser and layout checks. No real provider call, ledger entry, version change, commit, push or deployment.
+
+### Files changed under `pb_client_setup`
+
+- `models/{__init__,pay_help,pay_package,pay_read,pay_reader,pay_replay,reader,reading}.py`
+- `static/src/{pay_review.js,pay_review.xml,review.xml,setup.scss}`, `views/start_pack.xml`
+- `i18n/{vi_VN,id_ID}.po`
+- `tests/{pay_package_cases,test_pay_read,test_payai_reader}.py`

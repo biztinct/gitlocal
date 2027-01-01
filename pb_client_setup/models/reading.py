@@ -258,7 +258,7 @@ class ReadService(models.Model):
 
     def _read_status(self, person, *, scope=None):
         history = self.env['pb.cs.read']
-        domain = [('plan_id', '=', self.id), ('requested_by', '=', self.env.uid), ('single_question', '=', False)]
+        domain = [('plan_id', '=', self.id), ('requested_by', '=', self.env.uid), ('single_question', '=', False), ('pay_file', '=', False)]
         attempt = history.search(domain, order='id desc', limit=1)
         latest = attempt if attempt.ok else history.search(domain + [('ok', '=', True)], order='id desc', limit=1)
         old = latest.versions or {}

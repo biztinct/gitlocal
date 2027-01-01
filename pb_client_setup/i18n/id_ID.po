@@ -28205,8 +28205,8 @@ msgstr "Ada di Payobook tetapi tidak di file ini ·"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
-msgid "We read Excel and CSV files to rebuild your pay. Nothing is sent outside Payobook."
-msgstr "Kami membaca file Excel dan CSV untuk menyusun ulang gaji Anda. Tidak ada data yang dikirim ke luar Payobook."
+msgid "We read Excel and CSV files here. A Payobook administrator can ask PayAI for help after checking what will be sent. This may include amounts for up to 20 people, without their names."
+msgstr "Kami membaca berkas Excel dan CSV di sini. Admin Payobook dapat meminta bantuan PayAI setelah memeriksa apa yang akan dikirim. Data ini dapat mencakup jumlah gaji hingga 20 orang tanpa nama mereka."
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
@@ -30617,8 +30617,8 @@ msgstr "Seluruh buku kerja, dengan nama, nomor identitas, email, rekening bank, 
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
-msgid "PayAI also receives pay amounts and months, with private details and free text removed."
-msgstr "PayAI juga menerima nilai gaji dan bulan setelah data pribadi dan teks bebas dihapus."
+msgid "PayAI can also receive amounts and months for up to 20 people, without names or free text."
+msgstr "PayAI juga dapat menerima jumlah dan bulan untuk hingga 20 orang, tanpa nama atau teks bebas."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -30794,3 +30794,214 @@ msgstr "PayAI menerima judul, rumus, dan jumlah data."
 #, python-format
 msgid "We could not read the picture in %s."
 msgstr "Kami tidak dapat membaca gambar di %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Removed file"
+msgstr "Berkas yang dihapus"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "There are no columns left to choose."
+msgstr "Semua kolom sudah dipilih."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "These columns may contain private details. Choose their roles yourself."
+msgstr "Kolom ini mungkin berisi data pribadi. Pilih sendiri fungsi tiap kolom."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "The details changed. Ask PayAI again to see the new preview."
+msgstr "Rincian berubah. Tanyakan lagi kepada PayAI untuk melihat pratinjau baru."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Basic pay"
+msgstr "Gaji pokok"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Allowance"
+msgstr "Tunjangan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Overtime pay"
+msgstr "Upah lembur"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Bonus"
+msgstr "Bonus"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Commission"
+msgstr "Komisi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Income tax"
+msgstr "Pajak penghasilan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Insurance"
+msgstr "Asuransi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Employer contribution"
+msgstr "Iuran perusahaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/pay_help.py:0 code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "We cannot tell"
+msgstr "Belum dapat ditentukan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Someone typed the amount in the file. The draft uses a rule instead."
+msgstr "Jumlah dalam berkas diketik langsung. Draf menghitungnya dengan aturan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "The file has saved amounts for this month. The draft works them out using a shared rule."
+msgstr "Berkas menyimpan jumlah untuk bulan ini. Draf menghitungnya dengan aturan yang sama untuk semua bulan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "The file uses a different formula for these rows. The draft uses the usual formula."
+msgstr "Berkas memakai rumus lain untuk baris ini. Draf memakai rumus yang biasa digunakan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "These people worked only part of the month. The file and draft may count those days differently."
+msgstr "Mereka hanya bekerja sebagian bulan ini. Cara menghitung harinya mungkin berbeda antara berkas dan draf."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "The file appears to round the result. The draft uses a different level of detail."
+msgstr "Berkas tampaknya membulatkan hasil. Draf memakai tingkat ketelitian yang berbeda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "The file appears to use a limit. The draft does not use the same limit."
+msgstr "Berkas tampaknya memakai batas. Draf tidak memakai batas yang sama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "The amounts differ, but the file does not show us why. Check the amounts against the draft."
+msgstr "Jumlahnya berbeda, tetapi alasannya tidak terlihat di berkas. Bandingkan jumlahnya dengan draf."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Try the rounding shown below to see if the amounts match."
+msgstr "Coba pembulatan di bawah untuk melihat apakah jumlahnya cocok."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Try the limit shown below to see if the amounts match."
+msgstr "Coba batas di bawah untuk melihat apakah jumlahnya cocok."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s — Use this pay role"
+msgstr "%s — Gunakan fungsi ini untuk gaji"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "We could not reach PayAI. Try again."
+msgstr "Tidak dapat terhubung ke PayAI. Coba lagi."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s bytes"
+msgstr "%s bita"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Recent PayAI reads"
+msgstr "Pembacaan terbaru oleh PayAI"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Ask PayAI about these columns"
+msgstr "Tanyakan kolom ini kepada PayAI"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Closest pay item"
+msgstr "Komponen gaji yang paling sesuai"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Waiting for PayAI…"
+msgstr "Menunggu PayAI…"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "This is what PayAI will receive"
+msgstr "Ini yang akan diterima PayAI"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Nothing was sent. Check the new preview before sending."
+msgstr "Belum ada yang dikirim. Periksa pratinjau baru sebelum mengirim."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "This uses one read. Check for private details before sending."
+msgstr "Ini memakai satu jatah baca. Periksa apakah ada data pribadi sebelum mengirim."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Show the rest"
+msgstr "Tampilkan sisanya"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Send to PayAI"
+msgstr "Kirim ke PayAI"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Explain this difference"
+msgstr "Jelaskan selisih ini"

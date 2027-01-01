@@ -9,3 +9,4 @@ from . import question_sets
 from . import usual
 from . import client_apply
 from . import payai
+from . import pay_help

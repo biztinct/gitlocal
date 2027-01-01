@@ -331,13 +331,16 @@ class PayReplay(models.Model):
         self.write(dict(months=months, done=not keys, pending=keys))
         self._checklist()
 
+    def _cause_labels(self):
+        return dict(pasted=self.env._('Your file used typed amounts that month.'),
+                      different=self.env._('A different formula in your file'), typed=self.env._('Typed by hand in your file'), partial=self.env._('Part of a month'),
+                      round=self.env._('Rounding'), limit=self.env._('A limit'), unknown=self.env._('Not explained'))
+
     def _summary(self):
         account = self.draft_id.account
         names = dict(gross=self.env._('Gross pay'), deductions=self.env._('Total deductions'), net=self.env._('Net pay'))
         names.update({k:i['label'] for k,i in account.items()})
-        labels = dict(pasted=self.env._('Your file used typed amounts that month.'),
-                      different=self.env._('A different formula in your file'), typed=self.env._('Typed by hand in your file'), partial=self.env._('Part of a month'),
-                      round=self.env._('Rounding'), limit=self.env._('A limit'), unknown=self.env._('Not explained'))
+        labels = self._cause_labels()
         causes = []
         replies = self.env['pb.cs.pay.ask'].search([('draft_id','=',self.draft_id.id),
             ('kind','=','typed'), ('answer','!=',False)]) if self.done else []

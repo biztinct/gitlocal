@@ -372,6 +372,13 @@ class TestPayaiReader(unittest.TestCase):
         calls = ast.walk(ast.parse((ROOT / 'models/payai.py').read_text()))
         strings = {c.args[0].value for c in calls if isinstance(c, ast.Call) and
                    getattr(c.func, 'attr', '') == '_' and isinstance(c.args[0], ast.Constant)}
+        pay_calls = ast.walk(ast.parse((ROOT / 'models/pay_help.py').read_text()))
+        strings.update(c.args[0].value for c in pay_calls if isinstance(c, ast.Call) and
+                       getattr(c.func, 'attr', '') == '_' and isinstance(c.args[0], ast.Constant))
+        strings.update(re.findall(r'_t\("([^"]+)"', (ROOT / 'static/src/pay_review.js').read_text()))
+        for tag in ElementTree.parse(ROOT / 'static/src/pay_review.xml').iter():
+            if tag.get('t-name') == 'pb_client_setup.PayHelp' or 'cs-payai' in tag.get('class', ''):
+                strings.update(t.strip() for t in tag.itertext() if t.strip() and t.strip() != '·')
         strings.update(['We could not read the picture in %s.', 'Not read: %s (too long).', 'PayAI hid an amount. Please enter it yourself.',
                         'Not read: %s (this looks like a list of people or pay).',
                         'PayAI can explain this question. It cannot fill this kind of answer yet.',
@@ -674,7 +681,7 @@ class TestReadingGate(unittest.TestCase):
 
     def test_request_boundary(self):
         callers = set()
-        for filename in ('reading', 'payai'):
+        for filename in ('reading', 'payai', 'pay_help'):
             tree = ast.parse((ROOT / 'models' / (filename + '.py')).read_text())
             for fn in (n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)):
                 if fn.name == '_request_reading':
@@ -688,11 +695,12 @@ class TestReadingGate(unittest.TestCase):
                     if getattr(call.func, 'attr', '') == '_payai_call':
                         callers.add(fn.name)
                         self.assertEqual(call.args[3].id, 'messages')
+                        owner, method = ('ReadingRequest', 'for_pay') if filename == 'pay_help' else ('masker', 'request')
                         self.assertTrue(any(isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'messages'
-                                            and getattr(n.value.func, 'attr', '') == 'request'
-                                            and getattr(n.value.func.value, 'id', '') == 'masker'
+                                            and getattr(n.value.func, 'attr', '') == method
+                                            and getattr(n.value.func.value, 'id', '') == owner
                                             for n in ast.walk(fn) if isinstance(getattr(n, 'value', None), ast.Call)))
-        self.assertEqual(callers, {'_read_collection', '_read_pack_words', '_payai_explain'})
+        self.assertEqual(callers, {'_read_collection', '_read_pack_words', '_payai_explain', '_pay_help_request'})
 
 
 class TestFillProof(unittest.TestCase):

@@ -18,7 +18,7 @@
             <label class="cs-area">
               <input type="radio" name="payaiMode" value="hidden" t-model="panel.values.mode"/>
               <span><b>The whole workbook, with names, ID numbers, e-mails, bank accounts and other private details hidden</b>
-                <small>PayAI also receives pay amounts and months, with private details and free text removed.</small>
+                <small>PayAI can also receive amounts and months for up to 20 people, without names or free text.</small>
               </span>
             </label>
           </fieldset>

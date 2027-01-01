@@ -32,6 +32,14 @@
               <t t-out="icon('file')"/> <b t-esc="file.month"/> <t t-esc="file.name"/> <span t-esc="file.status"/> · <span t-if="file.checked">Checked</span><span t-else="">Not checked yet</span>
             </button>
           </div>
+          <details t-if="state.data.payai?.history.length" class="cs-payai">
+            <summary>Recent PayAI reads</summary>
+            <p t-foreach="state.data.payai.history" t-as="h" t-key="h.id">
+              <b t-esc="h.file"/> · <t t-esc="h.who"/> · <t t-esc="h.when"/> ·
+              <t t-if="h.mode === 'formulas'">Formulas and headings only</t><t t-else="">Private details hidden</t>
+              · <t t-esc="bytes(h.size)"/>
+            </p>
+          </details>
           <p t-if="state.data.item and !reading" class="pbgs-hint">Save the month for this file in Start pack first.</p>
           <t t-if="reading">
 
@@ -94,6 +102,33 @@
                 </section>
                 <section class="pbgs-card pbgs-pad pbgs-col">
                   <div class="pbgs-q"><h2 id="pay-step-1" tabindex="-1">Columns</h2></div>
+                  <div class="cs-payai" t-if="state.data.payai and unplaced.length">
+                    <button t-if="state.data.payai.left and !state.help?.approval" class="pbgs-btn"
+                            t-att-disabled="state.dirty" t-on-click="() => this.payHelp()">Ask PayAI about these columns</button>
+                    <t t-if="state.help and !state.help.cause" t-call="pb_client_setup.PayHelp"/>
+                    <t t-if="state.suggestions">
+                      <article class="pbgs-col" t-foreach="unplaced" t-as="entry" t-key="entry.key">
+                        <t t-set="advice" t-value="state.suggestions[entry.key]"/>
+                        <b><t t-esc="entry.sources[state.data.month]"/> · <t t-esc="entry.label"/></b>
+                        <t t-if="advice">
+                          <p t-esc="advice.sentence"/>
+                          <p><b t-esc="payRoles[advice.role]"/> · <span>Closest pay item</span> · <t t-esc="advice.item"/></p>
+                        </t>
+                        <p t-else="">We cannot tell</p>
+                        <div class="cs-controls">
+                          <button t-if="advice" class="pbgs-btn" t-att-aria-label="labels.acceptRole(entry.label)"
+                                  t-on-click="() => this.draftAction('role', entry.key, advice.role)">Use this</button>
+                          <label>What does this amount do?
+                            <select t-att-aria-label="labels.role(entry.label)"
+                                    t-on-change="ev => this.draftAction('role', entry.key, ev.target.value)">
+                              <option disabled="disabled" selected="selected">Please choose</option>
+                              <option t-foreach="Object.keys(payRoles)" t-as="r" t-key="r" t-att-value="r" t-esc="payRoles[r]"/>
+                            </select>
+                          </label>
+                        </div>
+                      </article>
+                    </t>
+                  </div>
                   <div class="cs-grid">
                     <label>Heading rows
                       <input t-model="state.headings" t-on-input="ev => this.list('heading_rows', ev.target.value)" placeholder="1, 2"/>
@@ -324,6 +359,26 @@
       </div>
     </div>
   </t>
+  <t t-name="pb_client_setup.PayHelp">
+    <t t-set="help" t-value="state.help"/>
+    <p t-if="help.pending" role="status">Waiting for PayAI…</p>
+    <p t-elif="help.error" class="pbgs-hint pbgs-hint--err" role="alert" t-esc="help.error"/>
+    <div t-elif="help.approval" class="pbgs-card pbgs-pad pbgs-col cs-pay-preview">
+      <h3>This is what PayAI will receive</h3>
+      <p t-if="help.changed" class="pbgs-hint pbgs-hint--warn" role="alert">Nothing was sent. Check the new preview before sending.</p>
+      <p><b t-esc="help.file"/> · <t t-if="help.mode === 'formulas'">Formulas and headings only</t><t t-else="">Private details hidden</t>
+        · <t t-esc="bytes(help.size)"/></p>
+      <small>This uses one read. Check for private details before sending.</small>
+      <pre tabindex="0" t-esc="help.first"/>
+      <details t-if="help.rest"><summary>Show the rest</summary><pre tabindex="0" t-esc="help.rest"/></details>
+      <div class="cs-controls">
+        <button class="pbgs-btn pbgs-btn--pri" t-on-click="() => this.payHelp(help.cause, help.approval)">Send to PayAI</button>
+        <button class="cs-link" t-on-click="() => state.help = null">Cancel</button>
+      </div>
+    </div>
+    <p t-elif="help.text" role="status" class="pbgs-hint" t-esc="help.text"/>
+  </t>
+
   <t t-name="pb_client_setup.PayDraft">
     <div class="pbgs-q"><h2 id="pay-step-2" tabindex="-1">Draft pay scheme</h2></div>
     <fieldset class="pbgs-col" t-att-disabled="state.busy || state.dirty">
@@ -481,6 +536,11 @@
             <p>We hide totals that would show one person’s pay.</p>
             <div class="pbgs-card pbgs-pad pbgs-col" t-foreach="r.causes" t-as="c" t-key="c.id">
               <h3><t t-esc="c.column"/> · <t t-esc="c.reason"/></h3>
+              <div class="cs-payai" t-if="state.data.payai">
+                <button t-if="state.data.payai.left and !state.help?.approval" class="pbgs-btn"
+                        t-att-disabled="state.busy || state.dirty" t-on-click="() => this.payHelp(c.id)">Explain this difference</button>
+                <t t-if="state.help?.cause === c.id" t-call="pb_client_setup.PayHelp"/>
+              </div>
               <p><t t-esc="people(c.people)"/> · <t t-esc="c.months.map(m => this.month(m)).join(', ')"/>
                 <t t-if="c.range?.length"> · Difference between <t t-esc="amount(c.range[0])"/> and <t t-esc="amount(c.range[1])"/></t>
               </p>

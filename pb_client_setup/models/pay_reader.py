@@ -86,6 +86,8 @@ Each column has column, label, hidden and kind. A numeric column may
 also have number_format (percentage or hours) from a strict majority of numeric person cells, or an explicit hours or percentage correction. detail/private have identity.
 Private values are omitted. Pay kinds are typed, same (value), formula, mixed,
 text, empty or unchecked on timeout. filled counts occupied person cells.
+For date-only columns, months maps person row numbers to YYYY-MM. Dates
+never enter the numeric values used by the draft or the comparison.
 Formula metadata includes formula (original Excel, private literals masked),
 formula_row, relative (=B+C, B[-1] for previous row, FIXED_B2 for B$2,
 COLUMNS(B:B) and ROWS(2:2) for entire ranges), shape_count, different_rows,
@@ -1658,9 +1660,17 @@ def _classify(tab, cols, rows, private, problems, warnings, end):
                 warnings.add(f"Some entries in column {letter} are not numbers. Check the amounts.")
         else:
             kind = "text" if present else "empty"
+            dates = {str(p["row"]): v.strftime("%Y-%m") for p in rows
+                     if isinstance(v := tab.grid[p["row"]].get(j), date)}
+            if dates and len(dates) == present:
+                col["months"] = dates
             if (present and _pay_hint(col["label"]) and
                     sum(bool(re.search(r"\d", str(tab.grid[p["row"]].get(j, "")))) for p in rows)*2 > present):
                 warnings.add(f"Column {letter} ('{col['label']}') looks like pay stored as text. Choose a number format.")
+        if kind in ("typed", "mixed", "formula") and len(typed) + count < present and any(
+                isinstance(v := tab.grid[p["row"]].get(j), str) and v.strip() and v.strip() not in _DASHES
+                and letter not in p["values"] for p in rows):
+            col["mixed_text"] = True
         col.update(kind=kind, filled=present)
         if shapes:
             main = max(shapes, key=lambda s: len(shapes[s]))
@@ -2095,6 +2105,7 @@ def _table(tab, end, changes=None):
         c.setdefault("kind", "unchecked")
     heading = changes.get("heading_rows", list(range(first, last+1)))
     review = _review(tab, heading, cols, rows, excluded, decimals, changes, warnings, problems)
+    review["hidden_rows"] = [p["row"] for p in rows if p["row"] in tab.hidden_rows]
     review["net_differences"] = [dict(row=gap["row"], column=totals["net"]) for gap in differences]
     review["number_errors"] = []
     for letter, spec in changes.get("columns", {}).items():

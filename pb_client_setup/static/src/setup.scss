@@ -1237,3 +1237,16 @@
     }
     [data-ai-drafts] .cs-controls { display: flex; flex-wrap: wrap; gap: 8px; }
 }
+
+.pbim.pbgs.cs-review.cs-pay .cs-pay-preview pre {
+    margin: 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--pbgs-soft);
+    color: var(--pbgs-ink);
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 40vh;
+    overflow: auto;
+}

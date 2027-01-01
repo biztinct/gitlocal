@@ -624,10 +624,18 @@ class ReadingRequest(tuple):
 
     __slots__ = ()
 
-    def __new__(cls, instructions, clean, token):
+    def __new__(cls, instructions, clean, token, *, indent=None):
         if token is not _GATE:
             raise TypeError('Expected a checked reading request')
-        return super().__new__(cls, (instructions, json.dumps(clean, ensure_ascii=False)))
+        return super().__new__(cls, (instructions, json.dumps(clean, ensure_ascii=False, indent=indent)))
+
+    @classmethod
+    def for_pay(cls, *args, **kwargs):
+        # Numeric samples have different rules from question text. Only the
+        # pay builder may supply them, never a caller-supplied message body.
+        from .pay_package import build_package
+        instructions, body = build_package(*args, **kwargs)
+        return cls(instructions, body, _GATE, indent=2)
 
     def __getitem__(self, index):
         return self.messages()[index]

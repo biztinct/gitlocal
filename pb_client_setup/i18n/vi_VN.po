@@ -28205,8 +28205,8 @@ msgstr "Có trong Payobook nhưng không có trong tệp này ·"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
-msgid "We read Excel and CSV files to rebuild your pay. Nothing is sent outside Payobook."
-msgstr "Chúng tôi đọc tệp Excel và CSV để lập lại bảng lương. Không có dữ liệu nào được gửi ra ngoài Payobook."
+msgid "We read Excel and CSV files here. A Payobook administrator can ask PayAI for help after checking what will be sent. This may include amounts for up to 20 people, without their names."
+msgstr "Chúng tôi đọc tệp Excel và CSV tại đây. Quản trị viên Payobook có thể nhờ PayAI trợ giúp sau khi kiểm tra nội dung sẽ gửi. Nội dung có thể gồm số tiền của tối đa 20 người, không kèm tên."
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
@@ -30617,8 +30617,8 @@ msgstr "Toàn bộ sổ tính, đã ẩn tên, số giấy tờ tùy thân, emai
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
-msgid "PayAI also receives pay amounts and months, with private details and free text removed."
-msgstr "PayAI cũng nhận số tiền lương và tháng, sau khi đã bỏ thông tin riêng tư và nội dung nhập tự do."
+msgid "PayAI can also receive amounts and months for up to 20 people, without names or free text."
+msgstr "PayAI cũng có thể nhận số tiền và tháng của tối đa 20 người, không kèm tên hay nội dung nhập tự do."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -30794,3 +30794,214 @@ msgstr "PayAI nhận tiêu đề, công thức và số lượng."
 #, python-format
 msgid "We could not read the picture in %s."
 msgstr "Chúng tôi không đọc được ảnh trong %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Removed file"
+msgstr "Tệp đã xóa"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "There are no columns left to choose."
+msgstr "Bạn đã chọn xong tất cả các cột."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "These columns may contain private details. Choose their roles yourself."
+msgstr "Các cột này có thể chứa thông tin riêng tư. Bạn hãy tự chọn cách dùng từng cột."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "The details changed. Ask PayAI again to see the new preview."
+msgstr "Thông tin đã thay đổi. Hãy hỏi lại PayAI để xem trước nội dung mới."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Basic pay"
+msgstr "Lương cơ bản"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Allowance"
+msgstr "Phụ cấp"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Overtime pay"
+msgstr "Tiền làm thêm giờ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Bonus"
+msgstr "Tiền thưởng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Commission"
+msgstr "Hoa hồng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Income tax"
+msgstr "Thuế thu nhập"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Insurance"
+msgstr "Bảo hiểm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Employer contribution"
+msgstr "Khoản công ty đóng"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/pay_help.py:0 code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "We cannot tell"
+msgstr "Chưa xác định được"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Someone typed the amount in the file. The draft uses a rule instead."
+msgstr "Số tiền trong tệp được nhập bằng tay. Bản nháp tính số tiền theo quy tắc."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "The file has saved amounts for this month. The draft works them out using a shared rule."
+msgstr "Tệp lưu sẵn các số tiền của tháng này. Bản nháp tính các số tiền đó theo quy tắc chung."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "The file uses a different formula for these rows. The draft uses the usual formula."
+msgstr "Tệp dùng công thức khác cho các dòng này. Bản nháp dùng công thức thông thường."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "These people worked only part of the month. The file and draft may count those days differently."
+msgstr "Những người này chỉ làm việc một phần của tháng. Tệp và bản nháp có thể tính số ngày đó khác nhau."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "The file appears to round the result. The draft uses a different level of detail."
+msgstr "Có vẻ tệp đã làm tròn kết quả. Bản nháp giữ số chữ số khác."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "The file appears to use a limit. The draft does not use the same limit."
+msgstr "Có vẻ tệp áp dụng một mức giới hạn. Bản nháp không dùng cùng mức này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "The amounts differ, but the file does not show us why. Check the amounts against the draft."
+msgstr "Số tiền khác nhau nhưng tệp không cho biết lý do. Hãy đối chiếu số tiền với bản nháp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Try the rounding shown below to see if the amounts match."
+msgstr "Hãy thử cách làm tròn bên dưới để xem số tiền có khớp không."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_help.py:0
+msgid "Try the limit shown below to see if the amounts match."
+msgstr "Hãy thử mức giới hạn bên dưới để xem số tiền có khớp không."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s — Use this pay role"
+msgstr "%s — Dùng cách tính lương này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "We could not reach PayAI. Try again."
+msgstr "Không thể kết nối với PayAI. Hãy thử lại."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s bytes"
+msgstr "%s byte"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Recent PayAI reads"
+msgstr "Các lần đọc gần đây của PayAI"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Ask PayAI about these columns"
+msgstr "Hỏi PayAI về các cột này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Closest pay item"
+msgstr "Khoản lương gần nhất"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Waiting for PayAI…"
+msgstr "Đang chờ PayAI…"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "This is what PayAI will receive"
+msgstr "Nội dung PayAI sẽ nhận"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Nothing was sent. Check the new preview before sending."
+msgstr "Chưa gửi gì cả. Hãy kiểm tra nội dung mới trước khi gửi."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "This uses one read. Check for private details before sending."
+msgstr "Thao tác này dùng một lượt đọc. Hãy kiểm tra thông tin riêng tư trước khi gửi."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Show the rest"
+msgstr "Xem phần còn lại"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Send to PayAI"
+msgstr "Gửi cho PayAI"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Explain this difference"
+msgstr "Giải thích chênh lệch này"
