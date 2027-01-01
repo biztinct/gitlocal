@@ -437,7 +437,7 @@
           <button t-elif="!r || r.stale" class="pbgs-btn pbgs-btn--pri" t-on-click="() => this.replay('replay')">Check against your files</button>
           <button t-elif="state.error" class="pbgs-btn" t-on-click="() => this.replay('replay')">Continue</button>
           <p t-if="state.busy and !r?.done" role="status"><t t-esc="checked(progress.checked, progress.total || draft.people)"/>…</p>
-          <p t-if="r?.dropped">The difference changed after a rule change. Please check the note again.</p>
+          <p t-if="r?.done and r.dropped and r.checklist?.left">The difference changed after a rule change. Please check the note again.</p>
         </div>
         <t t-if="r and !r.stale">
           <div role="status" class="cs-grid">
@@ -497,9 +497,9 @@
                   <button class="cs-link" t-on-click="() => this.replay('remove_note', {cause:c.id, line:saved.key})">Remove the exception</button>
                 </div>
               </div>
-              <p t-if="c.kind === 'typed' and c.remaining">If you entered these amounts on purpose, keep them as exceptions with a reason.</p>
+              <p t-if="c.bulkAllowed and c.remaining">If you entered these amounts on purpose, keep them as exceptions with a reason.</p>
               <p t-foreach="c.replies || []" t-as="reply" t-key="reply_index" t-esc="reply"/>
-              <div class="cs-controls" t-if="c.kind === 'typed' and c.remaining">
+              <div class="cs-controls" t-if="c.bulkAllowed and c.remaining">
                 <label>One reason for these exceptions<input maxlength="500" t-model="state.bulk[c.id]"/></label>
                 <button class="pbgs-btn" t-att-disabled="!state.bulk[c.id]?.trim()" t-on-click="() => this.replay('bulk', {cause:c.id, note:state.bulk[c.id]})">Keep these as exceptions</button>
               </div>

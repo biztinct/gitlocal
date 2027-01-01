@@ -16,6 +16,18 @@ from openpyxl.formula import Tokenizer
 from openpyxl.utils import column_index_from_string, get_column_letter, range_boundaries
 
 
+DRAFT_FORMAT = 1
+_RATE = re.compile(r'\b(?:rate|tỷ lệ|tarif)\b')
+_MONEY = re.compile(r'\b(?:tiền|pay|payment|amount|uang|upah|biaya)\b')
+
+
+def _counts_time(label):
+    """A heading such as "Overtime hours (150%)" counts time, not money."""
+    label = ' '.join(re.sub(r'\([^)]*\)|\d+(?:[.,]\d+)?\s*%', ' ', label).split())
+    return bool(re.search(r'^(?:số |jumlah )?(?:giờ|ngày|jam|hari(?! raya))\b', label) or
+                re.search(r'\b(?:hours?|days?)(?: worked| taken)?$', label) and not re.search(r'\bfor\b', label))
+
+
 def normal(label):
     return unicodedata.normalize('NFC', ' '.join(label.casefold().split()))
 
@@ -33,15 +45,29 @@ def value_kind(col, total=None):
     role = col.get('role') or heading_role(col['label'], total)
     if total or col.get('total') or col.get('is_sum') or role in ('earning','deduction','net','employer_cost'):
         return 'currency'
-    label = normal(col['label'])
-    if '%' in label or re.search(r'\b(rate|percent|percentage|tỷ lệ|persen|tarif)\b', label):
-        return 'percentage'
-    if re.search(r'\b(hours?|giờ|jam|days?|ngày|hari)\b', label):
+    if col.get('sum_format'):
+        return col['sum_format']
+    label = normal(col.get('label', ''))
+    if _counts_time(label):
         return 'hours'
-    if re.search(r'\b(count|headcount|số lượng|jumlah)\b', label):
-        return 'integer'
+    if '%' in label or re.search(r'\b(percent|percentage|persen)\b', label):
+        return 'percentage'
     style = col.get('cell_format', col.get('number_format'))
-    return style if style in ('hours', 'percentage') else 'currency'
+    if _RATE.search(label):
+        if style == 'percentage':
+            return style
+        if 'rate_fraction' in col:
+            fraction = col['rate_fraction']
+        else:
+            values = list((col.get('monthly') or {}).values()) or [col.get('value')]
+            fraction = all(type(v) in (int, float) and 0 <= v <= 1 for v in values)
+        return 'percentage' if fraction else 'currency'
+    if not _MONEY.search(label):
+        if re.search(r'\b(hours?|giờ|jam|days?|ngày|hari)\b', label):
+            return 'hours'
+        if re.search(r'\b(count|headcount|số lượng|jumlah)\b', label):
+            return 'integer'
+    return style if style in ('hours', 'percentage', 'integer') else 'currency'
 
 
 def heading_role(label, total=None):
@@ -51,7 +77,9 @@ def heading_role(label, total=None):
     label = normal(label)
     # Unit headings describe an input. A percentage beside an amount
     # (such as Insurance 8%) does not make it a rate.
-    if re.search(r'\b(?:hours?|days?)(?: worked)?$|\b(?:rate|tỷ lệ|tarif)\s*%$', label):
+    if _counts_time(label) or re.search(r'\b(?:rate|tỷ lệ|tarif)\s*%$', label):
+        return 'info'
+    if _RATE.search(label) and re.search(r'\b(?:tax|insurance|thuế|bảo hiểm|pajak|asuransi)\b', label):
         return 'info'
     for role, words in [
         ('employer_cost', r'employer|company cost|công ty đóng|doanh nghiệp|pemberi kerja|perusahaan'),
@@ -65,6 +93,17 @@ def heading_role(label, total=None):
 
 class NeedsRule(ValueError):
     """A safe reason key. Do not send a parser exception to a browser."""
+
+
+def _column_kind(column, source, newest):
+    # One leftover formula cannot turn a mostly pasted older month into a rule.
+    # Use the full reading, even if only some people were matched. The newest
+    # month keeps its question: only the reviewer may drop its rule.
+    if column['kind'] == 'mixed' and not newest:
+        full = set(source['person_rows'] if 'person_rows' in source else (p['row'] for p in source['rows']))
+        if len(full.intersection(column.get('typed_rows', ()))) * 2 > len(full):
+            return 'typed'
+    return column['kind']
 
 
 def align(sources):
@@ -96,9 +135,12 @@ def align(sources):
                 if c.get('number_format'):
                     items[key]['cell_format'] = c['number_format']
             item = items[key]
+            kind = _column_kind(c, source, item['month'] == month)
             item['sources'][month] = col
             if use == 'pay':
                 mapping[col] = key
+                if item['kind'] not in ('formula', 'mixed') or kind not in ('formula', 'mixed'):
+                    continue
                 if c.get('different_rows'):
                     item['different_rows'][month] = c['different_rows']
                 if c.get('typed_rows'):
@@ -106,6 +148,14 @@ def align(sources):
         for person in source['rows']:
             rows.append(dict(month=month, person=source.get('matches', {}).get(str(person['row']), person['key']),
                              values={mapping[k]: v for k, v in person['values'].items() if k in mapping}))
+    # Keep only the verdict, never a person's rate. All months must agree
+    # that a heading without a percent sign contains fractions.
+    for key, item in items.items():
+        if _RATE.search(normal(item['label'])) and '%' not in item['label']:
+            values = (r['values'][key] for r in rows if key in r['values'])
+            first = next(values, None)
+            item['rate_fraction'] = first is not None and 0 <= first <= 1 and all(0 <= v <= 1 for v in values)
+            item['number_format'] = value_kind(item)
     return items, rows
 
 
@@ -247,6 +297,15 @@ def arithmetic_roles(items):
         if (item.get('manual_role') or item['role'] == 'net' or
                 any(sign == '-' or lookup[ref]['kind'] == 'fixed' for sign, ref in parts)):
             continue
+        children = [lookup[ref] for _, ref in parts]
+        formats = {value_kind(child) for child in children}
+        if (not item.get('total') and formats <= {'hours', 'percentage', 'integer'}
+                and not any(c.get('manual_role') and c['role'] != 'info' for c in children)):
+            # A count or time total is information, not a second wage.
+            item.update(role='info', sum_format=next(iter(formats)) if len(formats) == 1
+                        else value_kind(item))
+            continue
+        item.pop('sum_format', None)
         band = 'deduction' if item.get('total') == 'deductions' or item['role'] == 'deduction' or all(
             lookup[ref]['role'] == 'deduction' for _,ref in parts) else 'earning'
         item.update(role='info', is_sum=True)
@@ -287,7 +346,8 @@ def prepare(sources, start, code_builder, fixed_name, check_time=lambda: None):
         for c in src['columns']:
             check_time()
             key = src['map'].get(c['column'])
-            if not key or c['kind'] not in ('formula', 'mixed') or not supported(c, src):
+            if (not key or items[key]['kind'] not in ('formula', 'mixed')
+                    or c['kind'] not in ('formula', 'mixed') or not supported(c, src)):
                 continue
             for token, cell in c.get('fixed', {}).items():
                 if type(cell.get('value')) not in (int, float) or token not in (c.get('relative') or ''):
@@ -339,9 +399,12 @@ def prepare(sources, start, code_builder, fixed_name, check_time=lambda: None):
             if not key:
                 continue
             item = items[key]
+            if item['kind'] not in ('formula', 'mixed'):
+                # The newest input always uses its own value in every month.
+                continue
             main = item['month'] == src['month']
             shape = col.get('relative') or ''
-            kind = col['kind']
+            kind = _column_kind(col, src, main)
             if kind in ('formula', 'mixed'):
                 try:
                     if not supported(col, src):
@@ -378,17 +441,12 @@ def prepare(sources, start, code_builder, fixed_name, check_time=lambda: None):
                     elif item.get('failed_shape') != shape:
                         item['changed'].append(src['month'])
                         item.setdefault('unavailable', []).append(src['month'])
-            elif not main and item['kind'] in ('formula', 'mixed'):
+            elif not main:
                 # Pasted values are evidence against the shared rule. A
                 # genuinely unsupported formula is handled separately above.
                 item.setdefault('typed_months', []).append(src['month'])
-            elif not main and item['kind'] == 'same' and kind != 'same':
-                item['changed'].append(src['month'])
     graph = {i['letter']: i['deps'] for i in rules}
     for item in rules:
-        if item['kind'] in ('formula', 'mixed'):
-            # Older saved drafts did not distinguish pasted and unusable months.
-            item.setdefault('typed_months', [])
         if item['kind'] == 'same':
             # Only the evidence check below may propose a shared amount.
             item['kind'] = 'typed'
@@ -436,13 +494,24 @@ def for_month(account, month):
     return local
 
 
+def fix_months(item, months):
+    # Pasted values provided no formula of their own. Follow a change to the
+    # newest rule unless an earlier fix gave that month a different one.
+    if item['month'] not in months:
+        return set(months)
+    latest = {k:item.get(k) for k in ('formula','deps','bands')}
+    variants = item.get('variants', {})
+    return set(months) | {m for m in item.get('typed_months', ())
+                          if variants.get(m, latest) == latest}
+
+
 def apply_fix(item, fix):
     # Materialise only the differences from the newest rule. An earlier
     # exact month (or an excluded one) must survive an accepted change.
     rules = {m:dict(formula=item['formula'], deps=item['deps'], bands=item.get('bands'))
              for m in item['sources']}
     rules.update(item.get('variants', {}))
-    for m in fix['months']:
+    for m in fix_months(item, fix['months']):
         rules[m] = dict(formula=fix['formula'], deps=fix['deps'], bands=None)
     current = rules[item['month']]
     item.update(current, state='accepted', evidence=fix['evidence'])

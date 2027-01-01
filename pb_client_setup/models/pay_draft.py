@@ -100,6 +100,8 @@ class PayDraft(models.Model):
     account = fields.Json()
     sources = fields.Json()
     fingerprint = fields.Char()
+    # Only a completed build sets this. Existing unversioned drafts need a rebuild.
+    format_version = fields.Integer()
     reviewed = fields.Boolean()
     built_by = fields.Many2one('res.users', ondelete='restrict')
     built_at = fields.Datetime()
@@ -110,7 +112,7 @@ class PayDraft(models.Model):
         self.env.cr.execute('UPDATE pb_cs_pay_draft SET id=id WHERE id=%s', [self.id])
 
     def _replay_key(self):
-        return _digest(['person-month-v4', self.id, self.revision, self.fingerprint, self.sources])
+        return _digest(['person-month-v4', self.format_version, self.id, self.revision, self.fingerprint, self.sources])
 
     def _changed(self):
         return bool(self and self.fingerprint != _digest(self.account))
@@ -220,7 +222,8 @@ class PayDraft(models.Model):
         _budget(self.env, deadline)
         scheme.suggest(items, rows, pay_fit, deadline)
         _budget(self.env, deadline)
-        self.write(dict(sources=versions, account=items, fingerprint=_digest(items), reviewed=False,
+        self.write(dict(sources=versions, format_version=scheme.DRAFT_FORMAT, account=items,
+                        fingerprint=_digest(items), reviewed=False,
                         built_by=self.env.uid, built_at=fields.Datetime.now(), revision=self.revision + 1))
 
     def _change(self, key, action, role):
@@ -395,15 +398,7 @@ class DraftPlan(models.Model):
             raise UserError(self.env._('Choose a draft for this company.'))
         current = _digest([versions, draft.id, draft.revision])
         changed = draft._changed()
-        # Earlier drafts stored only the newest formula. Ask for a rebuild
-        # when a changed month has neither its own rule nor a recorded gap.
-        stale = bool(draft and (versions != draft.sources or any(
-            (i.get('state') == 'converted' and i.get('formula') and not i.get('evidence'))
-            or (i.get('kind') == 'fixed' and i.get('changed') and not i.get('monthly'))
-            or (i.get('unavailable') and 'typed_months' not in i)
-            or (i.get('kind') in ('formula', 'mixed') and i.get('formula') and
-                set(i['changed']) - set(i.get('variants', {})) - set(i.get('unavailable', ())))
-            for i in (draft.account or {}).values())))
+        stale = bool(draft and (draft.format_version != scheme.DRAFT_FORMAT or versions != draft.sources))
         if action == 'open':
             drafts = self.env['pb.cs.pay.draft'].search([('plan_id', '=', self.id)], order='id')
             return dict(signed=self._pay_signed(), token=current, ready=any(v[2] for v in versions), exists=bool(draft),
