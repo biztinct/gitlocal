@@ -66,12 +66,14 @@ def align(sources):
             if key not in items:
                 state = {'pay': 'converted', 'detail': 'detail'}.get(use, 'left')
                 items[key] = dict(key=key, label=c['label'], state=state, kind=kind, month=month,
-                                  sources={}, typed_rows={}, role=heading_role(c['label'], totals.get(col)),
+                                  sources={}, typed_rows={}, different_rows={}, role=heading_role(c['label'], totals.get(col)),
                                   total=totals.get(col), changed=[], detail=False)
             item = items[key]
             item['sources'][month] = col
             if use == 'pay':
                 mapping[col] = key
+                if c.get('different_rows'):
+                    item['different_rows'][month] = c['different_rows']
                 if c.get('typed_rows'):
                     item['typed_rows'][month] = c['typed_rows']
         for person in source['rows']:
@@ -197,38 +199,65 @@ def ancestors(key, graph):
 
 
 def arithmetic_roles(items):
-    """Only infer from direct, signed additions, never a multiplier or divisor."""
+    """A sum and its parts must never both count towards pay."""
     lookup = {i['letter']: i for i in items.values() if i.get('letter')}
-    for item in items.values():
-        role = item.get('total')
-        expression = item.get('formula', '')[1:]
-        if not role:
+    additions = {}
+    for letter, item in lookup.items():
+        expr = item.get('formula', '')[1:]
+        if re.fullmatch(r'SUM\([A-Z]+(?:,[A-Z]+)+\)', expr):
+            expr = expr[4:-1].replace(',', '+')
+        if re.fullmatch(r'[A-Z]+(?:[+-][A-Z]+)+', expr):
+            additions[letter] = re.findall('([+-]?)([A-Z]+)', expr)
+    for letter, parts in additions.items():
+        item = lookup[letter]
+        if item.get('total') == 'net' or item['role'] == 'net':
+            for sign, ref in parts:
+                child = lookup[ref]
+                if not child.get('manual_role') and not child.get('total') and child['kind'] != 'fixed':
+                    child['role'] = 'deduction' if sign == '-' else 'earning'
+    for letter, parts in additions.items():
+        item = lookup[letter]
+        if (item.get('manual_role') or item['role'] == 'net' or
+                any(sign == '-' or lookup[ref]['kind'] == 'fixed' for sign, ref in parts)):
             continue
-        if re.fullmatch(r'SUM\([A-Z]+(?:,[A-Z]+)*\)', expression):
-            expression = expression[4:-1].replace(',', '+')
-        if not re.fullmatch(r'[A-Z]+(?:[+-][A-Z]+)*', expression):
+        band = 'deduction' if item.get('total') == 'deductions' or item['role'] == 'deduction' or all(
+            lookup[ref]['role'] == 'deduction' for _,ref in parts) else 'earning'
+        item.update(role='info', is_sum=True)
+        for _, ref in parts:
+            child = lookup[ref]
+            if not child.get('manual_role') and not child.get('total') and not child.get('is_sum'):
+                child.update(role=band, counted_in=item.get('label', letter))
+    for item in lookup.values():
+        if item.get('manual_role'):
             continue
-        for sign, letter in re.findall('([+-]?)([A-Z]+)', expression):
-            child = lookup.get(letter)
-            if not child or child.get('total') or child.get('manual_role') or child['kind'] == 'fixed':
-                continue
-            if role == 'net':
-                child['role'] = 'deduction' if sign == '-' else 'earning'
-            elif sign != '-':
-                child['role'] = item['role']
-                child['detail'] = True
+        # A single tax column can also supply the total deductions.
+        # Its pay role is still a deduction, not a second summary line.
+        if item.get('total') == 'gross' or (item.get('total') == 'deductions' and
+                (item.get('is_sum') or re.search(r'\b(total|tổng)\b', normal(item.get('label',''))))):
+            item.update(role='info', is_sum=True)
 
 
-def prepare(sources, start, code_builder, fixed_name):
+def supported(col, source):
+    """Never let selecting one person promote a minority formula."""
+    full = source.get('person_rows', [p['row'] for p in source['rows']])
+    matched = {p['row'] for p in source['rows']}
+    main = set(col.get('formula_rows', ()))
+    return (len(main) * 2 > len(full) and len(main & matched) >= MIN_PEOPLE
+            and len(main & matched) * 2 > len(matched))
+
+
+def prepare(sources, start, code_builder, fixed_name, check_time=lambda: None):
     """Plan letters before writing. Never reuse a removed rule's frozen letter."""
+    check_time()
     items, rows = align(sources)
     fixed_keys = {}
     for src in sources:
         src['fixed'] = {}
         person_rows = set(src.get('person_rows', [p['row'] for p in src['rows']]))
         for c in src['columns']:
+            check_time()
             key = src['map'].get(c['column'])
-            if not key or c['kind'] not in ('formula', 'mixed'):
+            if not key or c['kind'] not in ('formula', 'mixed') or not supported(c, src):
                 continue
             for token, cell in c.get('fixed', {}).items():
                 if type(cell.get('value')) not in (int, float) or token not in (c.get('relative') or ''):
@@ -237,11 +266,14 @@ def prepare(sources, start, code_builder, fixed_name):
                 row = int(re.search(r'\d+$', cell['cell'])[0])
                 if row in person_rows and not cell.get('sheet'):
                     continue
-                address = (normal(cell.get('label') or ''), token)
+                # The exact fixed token is part of the majority shape.
+                # A neighbour on another sheet can be a person's name.
+                label = cell['cell'] if cell.get('sheet') else cell.get('label') or fixed_name
+                address = (normal(label), token)
                 if address not in fixed_keys:
                     k = 'f' + str(len(fixed_keys) + 1)
                     fixed_keys[address] = k
-                    items[k] = dict(key=k, label=cell.get('label') or fixed_name, state='converted',
+                    items[k] = dict(key=k, label=label, address=cell['cell'], external=bool(cell.get('sheet')), state='converted',
                                     kind='fixed', value=cell['value'], month=src['month'], sources={},
                                     typed_rows={}, role='info', changed=[], detail=False)
                 fixed = items[fixed_keys[address]]
@@ -266,10 +298,12 @@ def prepare(sources, start, code_builder, fixed_name):
         item.update(letter=letters[key], code=code, deps=[])
         codes.add(code)
 
+    evidence = defaultdict(list)
     for src in sources:
         mapping = {ref: letters[k] for ref, k in src['map'].items()}
         fixed = {ref: letters[k] for ref, k in src['fixed'].items()}
         for col in src['columns']:
+            check_time()
             key = src['map'].get(col['column'])
             if not key:
                 continue
@@ -279,6 +313,8 @@ def prepare(sources, start, code_builder, fixed_name):
             kind = col['kind']
             if kind in ('formula', 'mixed'):
                 try:
+                    if not supported(col, src):
+                        raise NeedsRule('minority')
                     if 'VLOOKUP(' in shape:
                         driver = shape[1:].partition('*')[0]
                         values = [p['values'][driver] for p in src['rows'] if driver in p['values']]
@@ -297,6 +333,10 @@ def prepare(sources, start, code_builder, fixed_name):
                         item.update(formula=expression, deps=deps)
                     elif expression != item.get('formula') or bands != item.get('bands'):
                         item['changed'].append(src['month'])
+                    used = set(col['formula_rows']) if expression == item.get('formula') and bands == item.get('bands') else set()
+                    for person in src['rows']:
+                        pid = src.get('matches', {}).get(str(person['row']), person['key'])
+                        evidence[key].append((pid, person['row'] in used, src['month']))
                 except Exception as error:
                     if main:
                         item.update(state='needs', reason=str(error) if isinstance(error, NeedsRule) else 'function')
@@ -313,9 +353,15 @@ def prepare(sources, start, code_builder, fixed_name):
             # Only the evidence check below may propose a shared amount.
             item['kind'] = 'typed'
         item.pop('failed_shape', None)
+        if 'formula' in item:
+            facts = evidence[item['key']]
+            people = {p for p, ok, m in facts}
+            item['evidence'] = dict(people=len(people), matched_people=len(people - {p for p,ok,m in facts if not ok}),
+                                    months=len({m for p,ok,m in facts}))
         if item['letter'] in ancestors(item['letter'], graph):
             item.update(state='needs', reason='cycle', deps=[])
             item.pop('formula', None)
+            item.pop('evidence', None)
             item.pop('bands', None)
     # Do not retain a value used only by a rejected or older formula.
     used = {dep for i in rules for dep in i['deps']}
@@ -346,14 +392,16 @@ def _evidence(rows, flags):
     return dict(people=len(people), matched_people=len(people - missed))
 
 
-def suggest(items, rows, fit):
+def suggest(items, rows, fit, deadline=None):
     """Only propose a rule. The reviewer must accept it before it takes effect."""
     rules = [i for i in items.values() if 'letter' in i and i['kind'] != 'fixed']
     graph = {i['letter']: i['deps'] for i in rules}
     targets = [i for i in reversed(rules) if i['state'] == 'needs' or i['kind'] == 'typed']
     targets.sort(key=lambda i: (i['state'] != 'needs', not i.get('total'), i['role'] != 'deduction'))
-    deadline = monotonic() + 20
+    deadline = min(deadline or float("inf"), monotonic() + 20)
     for index, item in enumerate(targets):
+        if item.get('reason') == 'minority':
+            continue
         key = item['key']
         relevant = [r for r in rows if r['month'] in item['sources']]
         by_month = defaultdict(set)
@@ -395,3 +443,67 @@ def suggest(items, rows, fit):
         if evidence:
             graph[item['letter']] = [items[k]['letter'] for k in proposal['columns']]
             item.update(state='waiting', suggestion=dict(proposal, **evidence))
+
+
+def rule_words(item, account, tr):
+    """Render only checked expressions. Never substitute names into executable code."""
+    letters = {i['letter']: i for i in account.values() if 'letter' in i}
+    if 'value' in item:
+        return number(item['value'])
+    if not item.get('formula'):
+        return ''
+    if item.get('bands'):
+        return tr('Apply the rates below to %s') % letters[item['deps'][0]]['label']
+    tokens = Tokenizer(item['formula']).items
+    pos = 0
+
+    def group():
+        nonlocal pos
+        args, parts = [], []
+        while pos < len(tokens):
+            t = tokens[pos]
+            pos += 1
+            if t.type == 'SEP' or t.subtype == 'CLOSE':
+                args.append(''.join(parts))
+                parts = []
+                if t.subtype == 'CLOSE':
+                    return args
+            elif t.subtype == 'OPEN':
+                a = group()
+                f = t.value[:-1]
+                if f == 'SUM':
+                    parts.append('(' + ' + '.join(a) + ')' if len(tokens) > pos else ' + '.join(a))
+                elif f in ('ROUND', 'ROUNDUP', 'ROUNDDOWN') and len(a) == 2:
+                    digits = a[1].replace('−', '-').replace(' ', '')
+                    how = {'ROUND': tr('rounded to'), 'ROUNDUP': tr('rounded up to'),
+                           'ROUNDDOWN': tr('rounded down to')}[f]
+                    unit = tr('whole numbers') if digits == '0' else (
+                        number(10 ** -int(digits)) if re.fullmatch(r'-?\d', digits) else tr('%s decimal places') % digits)
+                    parts.append('%s, %s %s' % (a[0], how, unit))
+                elif f == 'IF' and len(a) == 3:
+                    parts.append(tr('If %s, use %s, otherwise use %s') % tuple(a))
+                elif f == 'MIN' and len(a) == 2:
+                    parts.append(tr('the smaller of %s and %s') % tuple(a))
+                elif f == 'MAX' and len(a) == 2:
+                    parts.append(tr('the larger of %s and %s') % tuple(a))
+                else:
+                    parts.append(f + '(' + ', '.join(a) + ')')
+            elif t.subtype == 'RANGE':
+                ref = letters[t.value]
+                parts.append(number(ref['value']) if ref['kind'] == 'fixed' else ref['label'])
+            else:
+                parts.append({'+': ' + ', '-': ' − ', '*': ' × ', '/': ' ÷ '}.get(t.value, t.value))
+        return [''.join(parts)]
+
+    try:
+        result = group()[0]
+        if result.count(' × ') == 1 and ' + ' not in result and ' − ' not in result:
+            left, right = result.split(' × ')
+            for rate, base in ((left, right), (right, left)):
+                raw = rate.strip('()')
+                if re.fullmatch(r'(?:0?\.\d+|\d+(?:\.\d+)?%)', raw):
+                    percent = raw if raw.endswith('%') else number(Decimal(raw)*100)+'%'
+                    return tr('%s of %s') % (percent, base)
+        return result
+    except (KeyError, IndexError, ValueError, RecursionError):
+        return tr('Check this rule with the formula team.')

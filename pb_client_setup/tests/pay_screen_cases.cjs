@@ -1,0 +1,93 @@
+// Offline component check. Run with Node and jsdom, no server or pay data.
+const { JSDOM } = require("jsdom");
+const fs = require("node:fs");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+const read = name => fs.readFileSync(path.join(__dirname, name), "utf8");
+const { window: w } = new JSDOM("<!doctype html><html><body></body></html>",
+    {runScripts: "outside-only", pretendToBeVisual: true});
+w.eval(read("../../web/static/lib/owl/owl.js"));
+const calls = [];
+const data = {
+    company: "Orchid Works", files: [{month:"May", name:"Pay.xlsx", checked:true, id:1}], item:1, revision:2,
+    reading: {state:"read", sheet:"Pay", confirmed:"Reviewer", choiceCount:3, corrections:{key_column:"A"},
+        columns:[{column:"A",label:"Staff number", use:"detail"}], candidates:[], problems:[], warnings:["Check row 5."],
+        people:[], rowNotes:{}, columnNotes:{}, first:[], last:[], excluded:[], conflicts:[], pairs:[], unmatched:[
+            {row:7,staff:"P7",name:"Example"}], omitted:[], missing:[], totals:{}},
+    draft: {ready:true, active:2, drafts:[{id:1,edited:true,date:"May"},{id:2,date:"June"}],
+        items:[{label:"Tax", key:"2", words:"10% of Gross pay", formula:"=A*10%", code:"TAX", state:"converted",
+            pay:true,role:"deduction",changed:[],bands:[],evidence:{people:14,matched_people:14,months:2}}],
+        counts:{converted:1}},
+    replay: {id:1, done:true, checklist:{ready:true,matched:14,people:14}, errors:[],
+        months:[{month:"2026-05",matched:14,total:14,checked:14,totals:[]}],
+        causes:[{id:3,column:"Tax",kind:"round",months:["2026-05"],people:5,fix:"Rounded"}]},
+};
+w.useService = () => ({call: async (_m,_a,_b,args) => { calls.push(args); return data; }});
+w._t = (msg, arg) => msg.replace("%s", arg);
+w.gsIcon = () => "";
+w.user = {lang:"en_US"};
+w.eval("const { Component, onWillDestroy, onWillStart, useRef, useState } = owl;\n" +
+    read("../static/src/pay_review.js").replace(/^import .*$/gm,"").replace("export class","class")
+        .replace(/^registry.*$/m,"window.PayReview = PayReview;"));
+const templates = read("../static/src/pay_review.xml");
+const el = s => w.document.querySelector(s);
+const tick = () => new Promise(resolve => w.setTimeout(resolve, 60));
+(async () => {
+    const app = new w.owl.App(w.PayReview,{templates});
+    const page = await app.mount(w.document.body);
+    assert.equal(el("h1").textContent, "Check what we read");
+    assert.match(el(".cs-current-file").textContent,/Checked/);
+    assert.match(w.document.body.textContent,/Notes · Done/);
+    assert.match(w.document.body.textContent,/Tax = 10% of Gross pay/);
+    assert.match(w.document.body.textContent,/No total deductions column/);
+    assert.match(w.document.body.textContent,/Check against your files/);
+    assert.match(w.document.body.textContent,/Draft 1/);
+    assert.match(w.document.body.textContent,/How numbers are written/);
+    assert.match(w.document.body.textContent,/Open Rows we read as people/);
+    assert.equal(el("code").closest("details").open,false);
+    let warnings = [];
+    w.confirm = text => {warnings.push(text); return false;};
+    await page.read();
+    await page.load("read", {corrections:{}});
+    await page.load("sheet", {sheet:"Other"});
+    assert.equal(warnings.length,3);
+    assert.match(warnings[0],/3.*\nYour confirmation/);
+    assert.match(warnings[1],/saved choices/);
+    assert.equal(calls.length,1);
+    page.pick(data.reading.unmatched[0]);
+    await tick();
+    assert.match(el(".cs-pick-heading").textContent,/Row 7 · P7 · Example/);
+    await page.confirmReading();
+    await tick();
+    assert.match(page.state.notice,/Checked. You can build/);
+    let pieces = 0;
+    const summary = data.replay;
+    page.orm = { call: async (_m,_a,_b,args) => {
+        const replay = {...summary};
+        if (args.action === "replay") replay.done = ++pieces === 2;
+        if (args.action === "cause") {
+            replay.opened = 3;
+            replay.details = [{id:9, name:"Example Worker", month:"2026-05", file:1582, rebuilt:1580}];
+        }
+        if (args.action === "try_fix") {
+            replay.trial = {matched:7, next:args.offset+7, total:14};
+        }
+        return {draft:data.draft, replay};
+    }};
+    await page.replay("replay");
+    assert.equal(pieces,2);
+    assert.doesNotMatch(w.document.body.textContent,/Example Worker/);
+    await page.replay("cause",{cause:3});
+    await tick();
+    assert.match(w.document.body.textContent,/Example Worker/);
+    [...w.document.querySelectorAll("button")].find(b => b.textContent === "Hide people and amounts").click();
+    await tick();
+    assert.doesNotMatch(w.document.body.textContent,/Example Worker/);
+    await page.replay("try_fix",{cause:3});
+    await tick();
+    assert.match(w.document.body.textContent,/With this change 14 of 14 people match/);
+    assert.doesNotMatch(w.document.body.textContent,/Example Worker/);
+    app.destroy();
+    w.close();
+    console.log("Pay review component checks passed");
+})().catch(e => {console.error(e); w.close(); process.exitCode=1;});

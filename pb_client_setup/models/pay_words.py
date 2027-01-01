@@ -14,7 +14,7 @@ _REASONS = {
     "text": "Text",
     "empty": "Empty",
     "unchecked": "Not checked yet",
-    "detail": "Person details",
+    "detail": "About the person (name, department…)",
     "leave_out": "Left out",
     "person detail": "The heading describes a person",
     "pay column": "Part of the pay table",

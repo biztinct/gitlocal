@@ -100,7 +100,28 @@ def make_sample(case="plain"):
     ws = book.active
     ws.title = "March"
     saved = {}
-    if case == "plain":
+    if case in ("own_topups", "one_topup", "own_links", "shared_link", "half", "most", "pay_check"):
+        extra = book.create_sheet("Extra")
+        extra.append(["Name", "Extra"])
+        ws.append(["Staff number", "Name", "Basic pay", "Gross pay", "Tax", "Insurance", "Taken", "Net pay"])
+        for i in range(2, 22 if case in ("half", "most") else 14):
+            pay = i * 730
+            extra.append([f"Private name {i}", 1234567+i])
+            gross, rule = pay, f"=C{i}"
+            if case == "own_topups" or (case == "one_topup" and i == 2) or (
+                    case in ("half", "most") and i >= (12 if case == "half" else 13)):
+                gross += 1234567+i
+                rule += f"+{1234567+i}"
+            elif case in ("own_links", "shared_link"):
+                ref = i if case == "own_links" else 2
+                rule += f"*0+Extra!$B${ref}"
+                gross = 1234567+ref
+            tax, insurance = gross / 10, gross * .08
+            ws.append([f"P{i}", f"Demo {i}", pay, rule, f"=D{i}*10%", f"=C{i}*0.08",
+                       f"=E{i}+F{i}", f"=D{i}-G{i}"])
+            for col, value in zip("DEFGH", (gross,tax,insurance,tax+insurance,gross-tax-insurance)):
+                saved[col+str(i)] = value
+    elif case == "plain":
         ws.append(["Staff number", "Full name", "Basic pay", "Days", "Notes", "Bonus"])
         ws.append(["001", "Demo One", 3200, 26, "part time"])
         ws.append(["002", "Demo Two", 4700, 26, "full time"])
@@ -952,7 +973,9 @@ def _fourth_review(case, book, ws):
         parts = case.partition(":")[2].split("|")
         ws.append(["Staff no"]+parts+["Basic"])
         ws.append(["E1"]+(["Trần", "Văn", "Lan"] if len(parts)==3 else ["Trần Văn", "Lan"])+[3000])
-    elif case in ("linked", "misaligned", "private_link"):
+    elif case in ("linked", "misaligned", "private_link", "linked_ten"):
+        if case == "linked_ten":
+            people = [[f"E{i}", f"Person {i}", 2000+i, 300+i] for i in range(10)]
         source = book.create_sheet("Work hours")
         source.append(["Staff no", "Phone" if case=="private_link" else "Hours"])
         ws.append(header+["Hours", "Amount"])

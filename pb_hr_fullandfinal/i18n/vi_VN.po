@@ -797,3 +797,13 @@ msgstr "Không tính được các khoản quyết toán"
 #: code:addons/pb_hr_fullandfinal/wizards/full_and_final_wizard.py:0
 msgid "Choose an active pay scheme for the final settlement."
 msgstr "Chọn phương án lương đang áp dụng để quyết toán khi nghỉ việc."
+
+#. module: pb_hr_fullandfinal
+#. odoo-python
+#: code:addons/pb_hr_fullandfinal/models/payroll_import_batch.py:0
+msgid ""
+"This person's pay scheme is not in use. Choose a pay scheme that is in use, "
+"then work it out again."
+msgstr ""
+"Cách tính lương của người này không còn được sử dụng. Hãy chọn cách tính "
+"lương đang sử dụng rồi tính lại."

@@ -1,5 +1,5 @@
 /** @odoo-module **/
-import { Component, onWillStart, useRef, useState } from "@odoo/owl";
+import { Component, onWillDestroy, onWillStart, useRef, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
@@ -15,7 +15,7 @@ export class PayReview extends Component {
         this.icon = gsIcon;
         this.top = useRef("top");
         this.state = useState({data: null, busy: false, error: "", dirty: false, edit: {},
-            picker: null, search: "", query: "", limits: {}, notice: ""});
+            picker: null, notes: {}, trial: null, search: "", query: "", limits: {}, notice: ""});
         this.labels = {
             include: n => _t("Row %s — This is a person", n),
             exclude: n => _t("Row %s — Not a person", n),
@@ -30,13 +30,14 @@ export class PayReview extends Component {
             decimal: c => _t("Column %s — Decimal mark", c),
         };
         this.status = {
-            converted: _t("Converted"), waiting: _t("Suggestion waiting"), accepted: _t("Accepted suggestion"),
-            needs: _t("Needs a rule"), detail: _t("Person detail"), left: _t("Left out"),
+            converted: _t("Rule found"), waiting: _t("Rule found · needs your OK"), accepted: _t("Accepted suggestion"),
+            needs: _t("We could not work out the rule"), detail: _t("About the person (name, department…)"), left: _t("Left out"),
         };
         this.payRoles = {
-            earning: _t("Adds to pay"), deduction: _t("Taken off pay"), employer_cost: _t("Employer cost"),
+            earning: _t("Adds to pay"), deduction: _t("Taken from pay"), employer_cost: _t("Employer cost"),
             net: _t("Net pay"), info: _t("Information only"),
         };
+        this.total = _t("Total");
         this.labels.role = c => _t("%s — What does this amount do?", c);
         this.labels.accept = c => _t("%s — Accept this rule", c);
         this.roles = [
@@ -44,6 +45,7 @@ export class PayReview extends Component {
             {key: "deductions", name: _t("Total deductions")},
             {key: "net", name: _t("Net pay")},
         ];
+        onWillDestroy(() => { this.closed = true; });
         onWillStart(() => this.load("open", {item: this.props.action?.context?.pay_upload || null}));
     }
 
@@ -67,7 +69,7 @@ export class PayReview extends Component {
     }
 
     amount(value) {
-        return value == null ? "—" : new Intl.NumberFormat(user.lang || "en",
+        return value == null ? "—" : new Intl.NumberFormat((user.lang || "en").replace("_", "-"),
             {maximumFractionDigits: 6}).format(value);
     }
 
@@ -77,7 +79,7 @@ export class PayReview extends Component {
 
     month(key) {
         const [year, month] = key.split("-").map(Number);
-        return new Intl.DateTimeFormat(user.lang || "en",
+        return new Intl.DateTimeFormat((user.lang || "en").replace("_", "-"),
             {year: "numeric", month: "long"}).format(new Date(year, month - 1, 1));
     }
 
@@ -151,17 +153,94 @@ export class PayReview extends Component {
         this.state.error = "";
     }
 
-    async load(action, params = {}) {
+    willClear(action, params) {
+        const r = this.reading;
+        if (!r) return "";
+        const lost = [];
+        if (action === "read" || action === "sheet") {
+            if (r.choiceCount) lost.push(_t("Person choices you made · %s", r.choiceCount));
+            if (r.confirmed) lost.push(_t("Your confirmation"));
+            if (action === "read" && params.corrections && !Object.keys(params.corrections).length &&
+                    Object.keys(r.corrections).length) lost.push(_t("Your saved choices for rows and columns"));
+        } else if (action === "match" && r.confirmed && (r.stale || Object.values(params.decisions).includes(null))) {
+            lost.push(_t("Your confirmation may need to be made again."));
+        } else if (this.state.dirty && action !== "read") {
+            lost.push(_t("Your unsaved changes"));
+        }
+        return lost.length ? [_t("You will lose these choices."), ...lost,
+            action === "read" ? _t("Read again?") : _t("Continue?")].join("\n") : "";
+    }
+
+    undo() {
+        if (window.confirm(_t("Undo your unsaved changes?"))) this.reset();
+    }
+
+    async replay(action, params = {}) {
         const s = this.state;
         if (s.busy) return;
         s.busy = true;
         s.error = s.notice = "";
+        s.trial = null;
+        let offset = params.offset || 0;
+        let matched = 0;
+        let failed = false;
+        try {
+            while (!this.closed) {
+                const data = s.data;
+                const response = await this.orm.call("pb.cs.plan", "pay_review", [], {
+                    item: data.item, revision: data.revision, token: data.draft.token,
+                    run: data.replay?.id, action, ...params, offset,
+                });
+                if (this.closed) return;
+                data.draft = response.draft;
+                const r = response.replay;
+                if (action === "try_fix") {
+                    const t = r.trial;
+                    matched += t.matched;
+                    failed ||= t.failed;
+                    offset = t.next;
+                    s.trial = {id: params.cause, matched, failed, checked: offset, total: t.total};
+                    if (offset >= t.total) break;
+                } else {
+                    data.replay = r;
+                    if (r.restarted) s.notice = _t("The draft changed. We started the check again.");
+                    if (action === "use_fix") {
+                        action = "replay";
+                        params = {};
+                        offset = 0;
+                    } else if (action !== "replay" || r.done) break;
+                }
+            }
+        } catch (error) {
+            s.error = error.data?.message || _t("The check stopped. Choose Continue to pick up where you left off.");
+            this.top.el?.focus();
+        } finally {
+            s.busy = false;
+        }
+    }
+
+    leave(row) {
+        const note = window.prompt(_t("Why should we leave this row out?"));
+        if (note?.trim()) return this.load("match", {decisions: {[row]: 0}, note});
+    }
+
+    async load(action, params = {}) {
+        const s = this.state;
+        if (s.busy) return;
+        const warning = this.willClear(action, params);
+        if (warning && !window.confirm(warning)) return;
+        s.busy = true;
+        s.error = s.notice = "";
+        s.trial = null;
+        s.notes = {};
         try {
             const args = {item: s.data?.item, revision: s.data?.revision, action, ...params};
             s.data = await this.orm.call("pb.cs.plan", "pay_review", [], args);
             if (action !== "match") { s.limits = {}; s.search = ""; }
             this.reset();
             if (action === "read" || action === "sheet") s.notice = _t("We read the file again. Check the result below.");
+            if (action === "confirm") s.notice = s.data.draft.ready
+                ? _t("Checked. You can build a draft pay scheme now.") : _t("Checked. Match a person to build a draft.");
             if (action === "match") s.notice = _t("We updated the matches.");
         } catch (error) {
             s.error = error.data?.message || _t("We could not open the file. Try again.");

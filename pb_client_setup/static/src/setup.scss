@@ -1129,3 +1129,28 @@
     [aria-disabled="true"] { color: var(--pbgs-ink); background: var(--pbgs-soft); }
     :focus-visible { scroll-margin-block: 100px; }
 }
+
+.pbim.pbgs.cs-review.cs-pay {
+    .cs-controls .pbgs-btn.cs-current-file {
+        background: var(--pbgs-p);
+        color: var(--pbgs-on-p);
+        border-color: var(--pbgs-p);
+        box-shadow: inset 0 -3px 0 var(--pbgs-p-h);
+    }
+    .cs-pay-row > .cs-pick {
+        flex-basis: 100%;
+        max-height: unquote("min(60vh, 420px)");
+        overflow-y: auto;
+        scroll-padding-top: 110px;
+        padding-top: 0;
+    }
+    .cs-pick-heading {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 10px 0;
+        background: var(--pbgs-soft);
+    }
+    progress { max-width: 100%; accent-color: var(--pbgs-p); }
+    code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}

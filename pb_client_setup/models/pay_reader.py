@@ -87,7 +87,7 @@ text, empty or unchecked on timeout. filled counts occupied person cells.
 Formula metadata includes formula (original Excel, private literals masked),
 formula_row, relative (=B+C, B[-1] for previous row, FIXED_B2 for B$2,
 COLUMNS(B:B) and ROWS(2:2) for entire ranges), shape_count, different_rows,
-typed_rows, functions, fixed {token: {cell, label, value, sheet?}}, names
+typed_rows, formula_rows (rows using the main shape), functions, fixed {token: {cell, label, value, sheet?}}, names
 {name: target} and ranges {local address: matrix}. Fixed dates use ISO text.
 A fixed cell on another sheet has a sheet field and a sheet-qualified token
 (e.g. Params!FIXED_B1). Private or missing values are null. External files
@@ -1656,7 +1656,7 @@ def _classify(tab, cols, rows, private, problems, warnings, end):
                 info["inputs"] = sorted(info["inputs"])
             info["functions"] = sorted(info["functions"])
             col.update(info, formula=originals[main], formula_row=shapes[main][0], relative=main,
-                       shape_count=len(shapes), different_rows=other, typed_rows=list(typed))
+                       shape_count=len(shapes), formula_rows=shapes[main], different_rows=other, typed_rows=list(typed))
 
 
 def _linked_inputs(tab, cols, rows, warnings, end):
@@ -1731,6 +1731,21 @@ def _totals(cols, rows, numeric, warnings, end, changes):
             candidates[col["total"]].append(col["column"])
     found = {k: v[0] for k, v in candidates.items() if len(v) == 1}
     roles = ("gross", "deductions", "net")
+    if 'deductions' not in candidates and changes.get('totals', {}).get('deductions', True) and len(rows) >= 2:
+        # A heading such as "Total" can be the sum of the separate deductions.
+        parts = [c['column'] for c in cols.values() if c['column'] in numeric and not c.get('total')
+                 and re.search(r'\b(?:tax|insurance|deduction|withheld|thue|bao hiem|pajak|bpjs|potongan)\b',
+                               _words(c['label']))]
+        if len(parts) >= 2:
+            sums = [sum(abs(p['values'].get(k, 0)) for k in parts) for p in rows]
+            hits = [c for c in cols.values() if c['column'] in numeric and not c.get('total')
+                    and c['column'] not in parts and any(sums)
+                    and all(c['column'] in p['values'] and _matches(abs(p['values'][c['column']]), total)
+                            for p, total in zip(rows, sums))]
+            if len(hits) == 1:
+                hits[0]['total'] = 'deductions'
+                found['deductions'] = hits[0]['column']
+                candidates['deductions'].append(hits[0]['column'])
     missing = [k for k in roles if k not in candidates]
     if any(len(v) > 1 for v in candidates.values()):
         warnings.add("More than one column has the same total heading. Check which to use.")
