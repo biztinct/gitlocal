@@ -864,8 +864,12 @@ class SetupAnswers(models.Model):
         suggestions = []
         if written is None:
             written = self._written(person)
-        for entry in written.filtered(lambda row: (row.target_id == question or
-                row.guided_question_id == question) and row.evidence and not row.confirmed and not row.user_edited):
+        entries = written.filtered(lambda row: (row.target_id == question or
+                row.guided_question_id == question) and row.evidence and not row.confirmed and not row.user_edited)
+        if not entries:
+            return suggestions
+        items = self._inventory(person, lookup=True)
+        for entry in entries:
             value = pack.read_answer(entry.proposal or entry.guided_proposal or {})
             if not value:
                 continue
@@ -876,7 +880,8 @@ class SetupAnswers(models.Model):
                 lines = pack.lines(payload, self.company_id, added=added) if added else pack.lines(payload, self.company_id)
             else:
                 lines = pack.client_partial_lines(value)
-            suggestions.append(dict(id=entry.id, revision=entry.revision, lines=lines))
+            suggestions.append(dict(id=entry.id, revision=entry.revision, lines=lines,
+                                    proof=self._proof(entry, items, self._source_kinds())))
         return suggestions
 
     @api.model

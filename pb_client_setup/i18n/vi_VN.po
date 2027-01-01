@@ -30214,3 +30214,339 @@ msgstr "Dùng lựa chọn thường dùng thay thế"
 #: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "%s is in use: %s in %s."
 msgstr "Đang dùng %s: %s trong %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "PayAI could not finish. You still have your read. Try again."
+msgstr "PayAI chưa đọc xong. Bạn vẫn còn lượt đọc này. Hãy thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Your site is live. PayAI can only read questions under Can wait."
+msgstr "Hệ thống đã hoạt động. PayAI chỉ có thể đọc các câu hỏi trong mục Có thể để sau."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "These details stay on your site. Enter the answer yourself or ask the Payobook team."
+msgstr "Thông tin này được giữ tại hệ thống của bạn. Hãy tự nhập câu trả lời hoặc hỏi nhóm Payobook."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "PayAI is not switched on for this site. Ask the Payobook team."
+msgstr "Trang này chưa bật PayAI. Hãy hỏi nhóm Payobook."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Today's %(limit)s PayAI reads are used. They are back tomorrow."
+msgstr "Hôm nay đã dùng hết %(limit)s lượt đọc PayAI. Ngày mai bạn sẽ có lượt mới."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "The answer changed while PayAI was reading. Try again."
+msgstr "Câu trả lời đã thay đổi khi PayAI đang đọc. Hãy thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "I can only help with this question."
+msgstr "Tôi chỉ có thể giúp bạn về câu hỏi này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "A client has a set-up question"
+msgstr "Khách hàng có câu hỏi về việc thiết lập"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Sent to the Payobook team on %(date)s. We will answer here."
+msgstr "Đã gửi cho nhóm Payobook vào %(date)s. Chúng tôi sẽ trả lời tại đây."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Choose a reading option and enter 0 to 9,999 reads a day."
+msgstr "Chọn cách đọc và nhập từ 0 đến 9.999 lượt đọc mỗi ngày."
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/payai.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "The plan changed. Reload it and try again."
+msgstr "Kế hoạch đã thay đổi. Hãy tải lại và thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Used today: %(used)s of %(limit)s"
+msgstr "Đã dùng hôm nay: %(used)s trên %(limit)s lượt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Open the set-up review"
+msgstr "Mở trang kiểm tra thiết lập"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "PayAI found no answer. Try the explanation, check the usual choice or ask the Payobook team."
+msgstr "PayAI không tìm thấy câu trả lời. Hãy xem phần giải thích, xem lựa chọn thường dùng hoặc hỏi nhóm Payobook."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Ask in one line of up to 300 characters. Leave out passwords and keys."
+msgstr "Viết câu hỏi trên một dòng, tối đa 300 ký tự. Không nhập mật khẩu hoặc khóa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Write a message of up to 1,000 characters."
+msgstr "Viết tin nhắn tối đa 1.000 ký tự."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Page %s"
+msgstr "Trang %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Sheet %s"
+msgstr "Trang tính %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Part %s"
+msgstr "Phần %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Slide %s"
+msgstr "Trang chiếu %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "PayAI"
+msgstr "PayAI"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Explain this question"
+msgstr "Giải thích câu hỏi này"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "In simple words"
+msgstr "Nói đơn giản"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Ask PayAI about this question"
+msgstr "Hỏi PayAI về câu hỏi này"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Ask PayAI"
+msgstr "Hỏi PayAI"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Fill it from my files"
+msgstr "Điền từ tệp của tôi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "PayAI reads the shared files you can open and files on this question. This uses one read."
+msgstr "PayAI đọc các tệp được chia sẻ mà bạn có thể mở và các tệp đính kèm câu hỏi này. Bạn sẽ dùng một lượt đọc."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "PayAI draft · not checked yet"
+msgstr "Bản nháp của PayAI · chưa kiểm tra"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "<span>Not right</span>"
+msgstr "<span>Chưa đúng</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "What most companies choose"
+msgstr "Lựa chọn của đa số công ty"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "There is no usual choice here. Tell us what works for you."
+msgstr "Câu hỏi này không có lựa chọn thường dùng. Hãy cho chúng tôi biết cách phù hợp với bạn."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Ask the Payobook team"
+msgstr "Hỏi nhóm Payobook"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Your message"
+msgstr "Tin nhắn của bạn"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Send message"
+msgstr "Gửi tin nhắn"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Thanks, this is clear"
+msgstr "Cảm ơn, tôi đã hiểu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "PayAI is reading…"
+msgstr "PayAI đang đọc…"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "PayAI during set-up"
+msgstr "PayAI trong quá trình thiết lập"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "PayAI help during set-up"
+msgstr "Cho phép PayAI trợ giúp khi thiết lập"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "What PayAI may read in pay files"
+msgstr "PayAI được đọc gì trong tệp lương"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Formulas and headings only"
+msgstr "Chỉ công thức và tiêu đề"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "PayAI receives headings, formulas and counts. Pay amounts and personal details stay here."
+msgstr "PayAI nhận tiêu đề, công thức và số lượng. Số tiền lương và thông tin cá nhân được giữ tại đây."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "The whole workbook, with names, ID numbers, e-mails, bank accounts and other private details hidden"
+msgstr "Toàn bộ sổ tính, đã ẩn tên, số giấy tờ tùy thân, email, tài khoản ngân hàng và thông tin riêng tư khác"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "PayAI also receives pay amounts and months, with private details and free text removed."
+msgstr "PayAI cũng nhận số tiền lương và tháng, sau khi đã bỏ thông tin riêng tư và nội dung nhập tự do."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Reads a day"
+msgstr "Số lượt đọc mỗi ngày"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "During set-up"
+msgstr "Trong khi thiết lập"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "After go-live"
+msgstr "Sau khi bắt đầu sử dụng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Save PayAI settings"
+msgstr "Lưu cài đặt PayAI"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Changes to PayAI settings"
+msgstr "Lịch sử thay đổi cài đặt PayAI"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "On"
+msgstr "Bật"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Private details hidden"
+msgstr "Đã ẩn thông tin riêng tư"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Open messages"
+msgstr "Tin nhắn chưa đóng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "No open messages."
+msgstr "Không có tin nhắn nào chưa đóng."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Waiting since"
+msgstr "Chờ từ"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Waiting for the client"
+msgstr "Đang chờ khách hàng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Your reply"
+msgstr "Câu trả lời của bạn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Send reply"
+msgstr "Gửi câu trả lời"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Reply sent."
+msgstr "Đã gửi câu trả lời."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "PayAI settings saved."
+msgstr "Đã lưu cài đặt PayAI."

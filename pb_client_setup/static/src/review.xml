@@ -1,4 +1,63 @@
 <templates xml:space="preserve">
+  <t t-name="pb_client_setup.PayaiPanel">
+    <section class="pbgs-card pbgs-pad pbgs-col cs-payai">
+      <div class="cs-controls"><h2>PayAI</h2><span t-esc="panel.usage"/></div>
+      <details t-if="panel.values">
+        <summary>PayAI during set-up</summary>
+        <form class="pbgs-col" t-on-submit.prevent="() => this.payaiSubmit(panel)">
+          <label class="cs-controls"><input type="checkbox" t-model="panel.values.enabled"/> PayAI help during set-up</label>
+          <fieldset class="pbgs-col">
+            <legend>What PayAI may read in pay files</legend>
+            <label class="cs-area">
+              <input type="radio" name="payaiMode" value="formulas" t-model="panel.values.mode"/>
+              <span><b>Formulas and headings only</b>
+                <small>PayAI receives headings, formulas and counts. Pay amounts and personal details stay here.</small>
+              </span>
+            </label>
+            <label class="cs-area">
+              <input type="radio" name="payaiMode" value="hidden" t-model="panel.values.mode"/>
+              <span><b>The whole workbook, with names, ID numbers, e-mails, bank accounts and other private details hidden</b>
+                <small>PayAI also receives pay amounts and months, with private details and free text removed.</small>
+              </span>
+            </label>
+          </fieldset>
+          <fieldset class="pbgs-col">
+            <legend>Reads a day</legend>
+            <div class="cs-grid">
+              <label>During set-up<input type="number" min="0" max="9999" required="required" t-model="panel.values.setup"/></label>
+              <label>After go-live<input type="number" min="0" max="9999" required="required" t-model="panel.values.live"/></label>
+            </div>
+          </fieldset>
+          <div><button class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.busy">Save PayAI settings</button></div>
+        </form>
+        <details t-if="panel.history.length">
+          <summary>Changes to PayAI settings</summary>
+          <p t-foreach="panel.history" t-as="entry" t-key="entry.id">
+            <b t-esc="entry.by"/> · <t t-esc="entry.at"/> · <span t-esc="entry.status"/> ·
+            <span t-if="entry.mode === 'formulas'">Formulas and headings only</span><span t-else="">Private details hidden</span> ·
+            <span>During set-up</span> <t t-esc="entry.setup"/> · <span>After go-live</span> <t t-esc="entry.live"/>
+          </p>
+        </details>
+      </details>
+      <details>
+        <summary><span>Open messages</span> · <t t-esc="panel.threads.length"/></summary>
+        <p t-if="!panel.threads.length">No open messages.</p>
+        <article class="pbgs-col" t-foreach="panel.threads" t-as="thread" t-key="thread.id">
+          <h3><t t-esc="thread.name"/> · <t t-esc="thread.question"/></h3>
+          <small t-if="thread.waiting"><span>Waiting since</span> <t t-esc="thread.since"/></small>
+          <small t-else="">Waiting for the client</small>
+          <div t-foreach="thread.messages" t-as="message" t-key="message.id">
+            <small><b t-esc="message.name"/> · <t t-esc="message.at"/></small>
+            <p class="cs-copy" t-esc="message.text"/>
+          </div>
+          <form t-if="thread.waiting" t-on-submit.prevent="() => this.payaiSubmit(panel, thread)">
+            <label>Your reply<textarea t-model="thread.reply" rows="3" maxlength="1000" required="required"/></label>
+            <button class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.busy">Send reply</button>
+          </form>
+        </article>
+      </details>
+    </section>
+  </t>
   <t t-name="pb_client_setup.Review">
     <div class="pbim pbgs cs-plan cs-review">
       <header class="pbgs-top" t-ref="pageBar">
@@ -12,6 +71,9 @@
         </div>
         <p t-if="!state.data and state.busy" role="status">Opening the review…</p>
         <t t-if="state.data">
+          <t t-if="state.data.payai" t-call="pb_client_setup.PayaiPanel">
+            <t t-set="panel" t-value="state.data.payai"/>
+          </t>
           <div t-if="!readOnly and selectable.length" class="cs-controls">
             <span>Check the proposed values, then select the settings to update. Drafts need your approval first.</span>
             <button t-if="selectable.length" class="cs-link" t-att-disabled="state.busy" t-on-click="() => state.checked = state.checked.length ? [] : selectable.map(row => row.id)">

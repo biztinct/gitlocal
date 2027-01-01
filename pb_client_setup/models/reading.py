@@ -3,14 +3,13 @@ from collections import defaultdict
 from datetime import datetime
 import json
 import re
-from time import monotonic
 
 from lxml import html
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.addons.pb_payroll_ai_insights.ai_providers.provider_factory import get_provider
-from odoo.addons.pb_payroll_ai_insights.models.ai_redaction import redact_names, restore_deep
+from odoo.addons.pb_payroll_ai_insights.models.ai_redaction import extend_mapping, redact_names, restore_deep
 
 from ..credentials import check_credentials, looks_private
 from .reader import WorkbookLimit, file_text, prepare, private_provider, validated, workbook_text
@@ -108,6 +107,8 @@ class Reading(models.Model):
 class Proposal(models.Model):
     _inherit = 'pb.cs.line'
 
+    card_draft = fields.Boolean(copy=False)
+    card_revision = fields.Integer(copy=False)
     evidence = fields.Json()
     subject = fields.Char(index=True)
     private_contact_id = fields.Many2one("pb.cs.contact", ondelete="restrict")
@@ -178,16 +179,17 @@ class ReadService(models.Model):
         return configs.search(base + [('purpose', '!=', 'doc_ocr')], limit=1)
 
     def _remaining_reads(self):
-        raw = self.env['ir.config_parameter'].sudo().get_param('pb_client_setup.daily_reads', '20')
-        limit = int(raw) if re.fullmatch(r'[0-9]{1,4}', raw or '') else 20
-        used = self.env['pb.cs.read'].search_count([('plan_id', '=', self.id), ('day', '=', fields.Date.today())])
+        used, limit = self._payai_usage()
         return max(0, limit - used)
 
     def _inventory(self, person, question=None, *, lookup=False, scope=None):
         records = {}
-        if not question:
-            for entry in self.env['pb.cs.source'].search(self._library(person) + [('kind', '!=', 'picture')]):
-                records['s%s' % entry.id] = (entry, entry.kind, entry.revision)
+        if question and not lookup and (question.bank_key in _PRIVATE_FILES or local_pay_answer(question)
+                                        or question.adapter_key in _LOCAL_ANSWERS):
+            return records
+        shared = [('kind', '=', 'files')] if question else [('kind', '!=', 'picture')]
+        for entry in self.env['pb.cs.source'].search(self._library(person) + shared):
+            records['s%s' % entry.id] = (entry, entry.kind, entry.revision)
         if scope is None:
             scope = self._question_scope(person)
         for item in self._topic_files(person, scope=scope):
@@ -272,11 +274,7 @@ class ReadService(models.Model):
             else:
                 statuses[key] = self.env._('Not included')
         config = self._connection()
-        reason = ''
-        if not config:
-            reason = self.env._('No AI service is connected. Ask your administrator.')
-        elif not self._remaining_reads():
-            reason = self.env._('Today’s reading limit has been reached. Try again tomorrow.')
+        reason = self._payai_reason()
         label = self.env._('Read everything again') if latest else self.env._('Read everything')
         return dict(read_label=label, read_reason=reason, has_read=bool(latest),
                     read_failed=bool(attempt and not attempt.ok), last_read=latest,
@@ -289,11 +287,11 @@ class ReadService(models.Model):
         return config.onboarding_model or config.model_name or (
             'gpt-6-luna' if config.provider_type == 'openai' else 'gpt-4o-mini')
 
-    def _source_text(self, person, key, entry):
+    def _source_text(self, person, key, entry, places=None):
         if key.startswith('w'):
             return entry._explanation()
         if key.startswith('f'):
-            return file_text(entry.attachment_id)
+            return file_text(entry.attachment_id, places)
         body = entry.body or ''
         if entry.kind in ('call', 'note'):
             tree = html.fragment_fromstring(body, create_parent='div')
@@ -305,7 +303,7 @@ class ReadService(models.Model):
                     parts.append(file_text(item.attachment_id))
             return '\n'.join(parts)
         if entry.attachment_id:
-            body += '\n' + file_text(entry.attachment_id)
+            body += '\n' + file_text(entry.attachment_id, places)
         return body.strip()
 
     def _request_reading(self, config, messages):
@@ -376,13 +374,14 @@ class ReadService(models.Model):
     def _read_pack_words(self, question, pack, value, words, focus=None):
         """Use the existing focused reader and evidence guards for one answer."""
         if (pack.name in _LOCAL_ANSWERS or question.bank_key in _PRIVATE_FILES or looks_private(words)
+                or (local_pay_answer(question) and pack.name != 'payday')
                 or (pack.name == 'payday' and not _payday_phrase(words))):
             return value, False
         self.ensure_one()
         config = self._connection()
-        if not config or not self._remaining_reads():
+        if not config or not self._payai_settings()['enabled'] or not self._remaining_reads():
             return value, False
-        names = self.contact_ids.mapped('name') + [self.company_id.name, self.env.user.name]
+        names = self._payai_names()
         names += self._approval_read_names(value if pack.name == 'approval_route' else {})
         steps = pack.steps(value)
         allowed = pack.choices(self.company_id)
@@ -400,11 +399,12 @@ class ReadService(models.Model):
             # Never provide account IDs or unvalidated free-form edits as context.
             previous = {'mode': value['mode']} if value.get('mode') in ('steps', 'keep', 'none') else {}
         safe, mapping = prepare(words, names)
-        metadata, mapping = redact_names(dict(allowed=allowed, steps=steps, previous=previous), mapping=mapping)
+        metadata, _ = redact_names(dict(allowed=allowed, steps=steps, previous=previous),
+                                   mapping=extend_mapping(names, mapping))
         if pack.name == 'approval_route':
             metadata['allowed']['who'] = who_labels
         evidence = {'words': dict(safe=safe, text=words, mapping=mapping)}
-        body = dict(language=self.env.lang, focus=question.name, sources={'words': safe},
+        body = dict(language=self._payai_language(), focus=prepare(question.name, names)[0], sources={'words': safe},
                     target=question.bank_key, step=focus, fields=list(dict.fromkeys([*pack.fields, *(step['id'] for step in steps)])), **metadata)
         instructions = (
             'For this focused question only, ignore the generic payload formats above. '
@@ -414,20 +414,13 @@ class ReadService(models.Model):
             'Do not invent numbers or infer defaults. Multiple conflicting answers must be left unanswered.')
         messages = [{'role': 'system', 'content': PROMPT + '\n' + instructions},
                     {'role': 'user', 'content': json.dumps(body, ensure_ascii=False)}]
-        before = monotonic()
-        try:
-            reply = self._request_reading(config, messages)
-        except Exception:
-            reply = None
-        if reply is None:
+        reading, reply = self._payai_call(question, 'words', config, messages)
+        if reading.outcome == 'changed':
+            raise UserError(self._payai_error(reading))
+        candidates = validated(reply, evidence)
+        if candidates is None:
+            self._payai_error(reading)
             return value, False
-        # A provider response consumes a read even if it contains no usable answer.
-        reading = self.env['pb.cs.read'].create(dict(plan_id=self.id, requested_by=self.env.uid,
-            day=fields.Date.today(), single_question=True, ok=True, accepted=0,
-            chars_in=sum(len(message['content']) for message in messages),
-            chars_out=len(reply) if isinstance(reply, str) else 0,
-            milliseconds=int((monotonic() - before) * 1000), model_used=self._reading_model(config)))
-        candidates = validated(reply, evidence) or []
         accepted_parts = {}
         for candidate in candidates:
             if candidate.get('target') != question.bank_key or candidate['kind'] not in ('set', 'draft'):
@@ -456,24 +449,31 @@ class ReadService(models.Model):
         return result, bool(accepted_parts and (result != value or focus in accepted_parts))
 
     @api.model
-    def _read_collection(self, question=0, revision=0):
-        plan, person = self._document_actor(changing=True)
+    def _read_collection(self, question=0, revision=0, *, card=False):
         current = None
         if question:
-            _, _, _, current, answer = self._answer_for(question, changing=True)
-            if not answer or revision != answer.revision or (
-                    answer.state not in ('answered', 'talk') and not (
-                        current._pack() and answer.state == 'open' and answer.file_ids)):
+            plan, person, _, current, answer = self._answer_for(question, changing=not card)
+            if card:
+                plan._lock_for_change()
+            if revision != (answer.revision or 0):
                 raise UserError(self.env._('Save your words before reading them.'))
+            if current.bank_key in _PRIVATE_FILES or local_pay_answer(current) or current.adapter_key in _LOCAL_ANSWERS:
+                raise UserError(self.env._('Add a file, message or note first.'))
+        else:
+            plan, person = self._document_actor(changing=True)
+        reason = plan._payai_reason(current)
+        if reason:
+            raise UserError(reason)
         config = plan._connection()
-        if not config:
-            raise UserError(self.env._('No AI service is connected. Ask your administrator.'))
-        if not plan._remaining_reads():
-            raise UserError(self.env._('Today’s reading limit has been reached. Try again tomorrow.'))
         items = plan._inventory(person, current)
+        if card:
+            items = {k: item for k, item in items.items() if not k.startswith('w')}
         if not items:
+            if card:
+                plan._payai_log(current, 'fill', 'empty')
+                return plan._payai_empty()
             raise UserError(self.env._('Add a file, message or note first.'))
-        names = plan.contact_ids.mapped('name') + [plan.company_id.name, self.env.user.name]
+        names = plan._payai_names()
         names += [record.name for key, (record, kind, _) in items.items() if kind.startswith('chat-')]
         names += plan._approval_read_names(*(entry.value or {} for key, (entry, kind, _version) in items.items()
                                              if key.startswith('w') and entry.question_id.adapter_key == 'approval_path'))
@@ -488,7 +488,8 @@ class ReadService(models.Model):
                 title = entry.question_id.name if key.startswith('w') else entry.name
                 filename = entry.attachment_id.name if not key.startswith('w') else ''
                 private = looks_private((title, filename))
-                text = plan._source_text(person, key, entry) if left > 0 and not private else ''
+                places = []
+                text = plan._source_text(person, key, entry, places) if left > 0 and not private else ''
                 if private or looks_private(text):
                     skipped[key] = dict(revision=version, reason='private')
                     private_warnings.append(plan._private_warning(key, entry))
@@ -502,48 +503,56 @@ class ReadService(models.Model):
                 skipped[key] = dict(revision=version, reason='limit' if left <= 0 or len(text) > left else 'empty')
                 continue
             safe, mapping = prepare(text, names)
-            evidence[key] = dict(kind=kind, text=text, safe=safe, mapping=mapping, revision=version)
+            evidence[key] = dict(kind=kind, text=text, safe=safe, mapping=mapping, revision=version, places=places)
             left -= len(text)
         if not evidence:
-            if private_warnings:
-                plan.env['pb.cs.read'].create(dict(
-                    plan_id=plan.id, requested_by=self.env.uid, day=fields.Date.today(),
-                    single_question=bool(current), ok=True, skipped=skipped, versions={}))
+            if card or private_warnings:
+                plan._payai_log(current, 'fill' if current else 'collection', 'empty', skipped=skipped, versions={})
+                if card:
+                    return plan._payai_empty()
                 return dict(ok=True, ids=[], warning='\n'.join(private_warnings))
             if any(s['reason'] == 'workbook' for s in skipped.values()):
                 raise UserError(self.env._('The workbook is too large. Try a smaller extract or paste the rules in Notepad.'))
             raise UserError(self.env._('We could not read the text. Paste the words in Notepad and try again.'))
         targets = plan._targets(person)
         areas = plan._line_scope(person)
-        if current and current.area_id not in areas:
+        if current:
+            targets = {current.bank_key: current} if current.bank_key in targets or card else {}
             areas = current.area_id
         if not areas:
             raise AccessError(self.env._('Open the question that was sent to you.'))
-        body = {'language': self.env.lang, 'areas': {a.id: a.name for a in areas},
+        body = {'language': plan._payai_language(), 'areas': {a.id: a.name for a in areas},
                 'targets': plan._target_info(targets), 'sources': {key: e['safe'] for key, e in evidence.items()}}
         if current:
             body['focus'] = {'question': current.name, 'target': current.bank_key if current.bank_key in targets else '',
                              'fields': plan._edit_fields(current) if current.shape in ('list', 'path', 'rules') else []}
-        messages = [{'role': 'system', 'content': PROMPT}, {'role': 'user', 'content': json.dumps(body, ensure_ascii=False)}]
-        reading = plan.env['pb.cs.read'].create({'plan_id': plan.id, 'requested_by': self.env.uid,
-            'day': fields.Date.today(), 'single_question': bool(current), 'chars_in': sum(len(m['content']) for m in messages),
-            'model_used': plan._reading_model(config), 'skipped': skipped,
-            'versions': {k: e['revision'] for k, e in evidence.items()}})
-        before = monotonic()
-        try:
-            result = plan._request_reading(config, messages)
-        except Exception:
-            result = None
-        reading.write({'milliseconds': int((monotonic() - before) * 1000),
-                       'chars_out': len(result) if isinstance(result, str) else 0})
+        instructions = PROMPT
+        if card:
+            instructions += ('\nReturn only a draft for the focused question. Require direct evidence. '
+                             'Use the focused target. Do not return tasks or unrelated rules.')
+        sources = body.pop('sources')
+        check_credentials(self.env, body)
+        body, _ = redact_names(body, person_keys={'__none__'}, mapping=extend_mapping(names))
+        body['sources'] = sources
+        messages = [dict(role='system', content=instructions), dict(role='user', content=json.dumps(body, ensure_ascii=False))]
+        versions = {k: e['revision'] for k, e in evidence.items()}
+        reading, result = plan._payai_call(current, 'fill' if current else 'collection', config, messages,
+                                          skipped=skipped, versions=versions)
         stats = {}
         proposals = validated(result, evidence, stats)
         if proposals is None:
-            if current and current._pack() and result is None:
-                reading.unlink()
-            return {'error': self.env._('The reader did not finish. Your work is safe. Try again.')}
-        lines = plan._merge_reading(person, proposals, evidence, targets, areas, current)
-        reading.write(dict(stats, ok=True, accepted=len(lines), verified=len(proposals)))
+            return dict(error=plan._payai_error(reading))
+        latest = plan._inventory(person, current)
+        if any(k not in latest or latest[k][2] != v for k, v in versions.items()):
+            reading.write(dict(ok=False, outcome='changed'))
+            return dict(error=plan._payai_error(reading))
+        if card:
+            proposals = [p for p in proposals if p.get('target') == current.bank_key and p['kind'] in ('set', 'draft')]
+        lines = plan._merge_reading(person, proposals, evidence, targets, areas, current, card=card)
+        reading.write(dict(stats, ok=True, accepted=len(lines), verified=len(proposals),
+                           outcome='done' if lines else 'empty'))
+        if card:
+            return dict(drafts=plan._payai_drafts(current, person, answer)) if lines else plan._payai_empty()
         unread = len(skipped) - len(private_warnings)
         warning = (self.env._('We could not read %(count)s items. Paste the missing text in Notepad.', count=unread)
                    if unread else '')
@@ -552,12 +561,21 @@ class ReadService(models.Model):
             warning = self.env._('We found no new rules we could match to your words. Your answers are safe.')
         return {'ok': True, 'ids': lines.ids, 'warning': warning}
 
-    def _merge_reading(self, person, proposals, evidence, targets, areas, current):
+    def _merge_reading(self, person, proposals, evidence, targets, areas, current, *, card=False):
         library = self.env['pb.cs.line']
         owner = person.id if person and person != self.main_contact_id else False
-        previous = library.search([('plan_id', '=', self.id), ('subject', '!=', False),
+        if card:
+            owner = person.id
+            answer = self.env['pb.cs.answer'].search([('plan_id', '=', self.id), ('question_id', '=', current.id)])
+        previous = library.search([('plan_id', '=', self.id), ('subject', '!=', False), ('card_draft', '=', card),
                                    ('released_history', '=', False),
                                    ('private_contact_id', '=', owner)])
+        if card:
+            # Replace only this reader's open drafts, even if the new read found nothing.
+            # A stale Use this button must never point at a replacement proposal.
+            previous.filtered(lambda line: line.author_id.id == self.env.uid and line.from_question_id == current
+                              and not line.accepted_id and not line.dropped).write({'dropped': True})
+            previous = library
         old = {r.subject: r for r in previous}
         # Wording and topic names may drift between provider calls. A previous
         # decision follows the literal source passage even if its name changes.
@@ -581,7 +599,7 @@ class ReadService(models.Model):
             if current:
                 topic = 'words-%s-%s' % (current.id, topic)
             matches = previous_topics.get((source, proposal['quote']))
-            if topic not in old and matches and len(matches) == 1 and (old[next(iter(matches))].kind == 'todo') == (proposal['kind'] == 'todo'):
+            if not current and topic not in old and matches and len(matches) == 1 and (old[next(iter(matches))].kind == 'todo') == (proposal['kind'] == 'todo'):
                 topic = next(iter(matches))
             groups[topic].append((proposal, target_key, source))
         result = library
@@ -596,6 +614,8 @@ class ReadService(models.Model):
             for proposal, _target_key, key in entries:
                 ref = {'key': key, 'quote': proposal['quote'], 'kind': evidence[key]['kind'],
                        'revision': evidence[key]['revision']}
+                if proposal.get('place'):
+                    ref['place'] = proposal['place']
                 if ref not in refs:
                     refs.append(ref)
                 different.add(re.sub(r'\W+', '', proposal['statement'].casefold()))
@@ -625,6 +645,8 @@ class ReadService(models.Model):
             if target and kind in ('set', 'draft'):
                 try:
                     raw = first.get('payload')
+                    if card and target.shape == 'words' and not pack:
+                        raw = {'words': first['quote']}
                     if pack and (step := pack.follow_up(raw, first['quote'])):
                         statement = step['question']
                         kind = 'ask'
@@ -643,6 +665,8 @@ class ReadService(models.Model):
                         numbers = {int(n) for n in re.findall(r'[0-9]{1,18}', excerpts)}
                         missing = any(int(n) not in numbers for value in cells
                                       for n in re.findall(r'[0-9]{1,18}', value))
+                    if card and not pack and payload.get('rows'):
+                        missing |= any(str(cell).strip().casefold() not in excerpts for cell in cells)
                     if payload.get('choice') == 'other' or missing or any(
                             re.search(r'odoo|[<>]|[\x00-\x08\x0b-\x1f]', v, re.I) for v in cells):
                         payload = {}
@@ -676,6 +700,10 @@ class ReadService(models.Model):
                           kind=kind if kind in ('ask', 'todo') else 'manual', action_kind=kind,
                           proposal=payload, suggestion=suggestion[:500], from_question_id=current.id if current else False,
                           guided_question_id=guided_question.id if guided_question else False, guided_proposal=guided_proposal)
+            if card:
+                if looks_private((payload, guided_proposal, statement)) or (not payload and not guided_proposal):
+                    continue
+                values.update(card_draft=True, card_revision=answer.revision or 0)
             if prior:
                 if (prior.evidence != refs or prior.statement != statement or prior.proposal != payload
                         or prior.target_id.id != values['target_id'] or prior.action_kind != kind
@@ -714,6 +742,7 @@ class ReadService(models.Model):
                 ('plan_id', '=', self.id), ('private_contact_id', '=', person.id),
                 ('author_id', '=', person.user_id.id), ('dropped', '=', False),
                 ('from_question_id', 'in', scope.ids)])
+        records = records.filtered(lambda row: not row.card_draft)
         if not records.filtered('evidence'):
             return records
         items = self._inventory(person, lookup=True, scope=scope)
@@ -729,7 +758,10 @@ class ReadService(models.Model):
             else:
                 name = record.name
             date = str(record.day if ref['key'].startswith('s') else record.create_date.date())
-            proof.append({'source': kind, 'name': '%s, %s, %s' % (types.get(kind, types['own']), name, date),
+            label = '%s, %s, %s' % (types.get(kind, types['own']), name, date)
+            if ref.get('place'):
+                label += ' · ' + self._payai_place(ref['place'])
+            proof.append({'source': kind, 'name': label,
                           'quote': ref['quote']})
         return proof
 

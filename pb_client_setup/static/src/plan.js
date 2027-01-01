@@ -5,7 +5,29 @@ import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { gsIcon } from "@pb_guided_studio/js/icons";
 
+export async function payaiSubmit(panel, thread) {
+    if (this.state.busy) return;
+    this.state.busy = true;
+    this.state.error = "";
+    try {
+        if (thread) {
+            panel.threads = await this.orm.call("pb.cs.plan", "answer_payai_message", [thread.id, thread.reply]);
+            this.notify.add(_t("Reply sent."), {type: "success"});
+        } else {
+            const values = {...panel.values, setup: Number(panel.values.setup), live: Number(panel.values.live)};
+            const updated = await this.orm.call("pb.cs.plan", "save_payai_settings", [values]);
+            Object.assign(panel, {values: updated.values, usage: updated.usage, history: updated.history});
+            this.notify.add(_t("PayAI settings saved."), {type: "success"});
+        }
+    } catch (error) {
+        this.state.error = error.data?.message || _t("The plan changed. Reload it and try again.");
+    } finally {
+        this.state.busy = false;
+    }
+}
+
 export class SetupPlan extends Component {
+    payaiSubmit = payaiSubmit;
     static template = "pb_client_setup.Plan";
     static props = ["*"];
 

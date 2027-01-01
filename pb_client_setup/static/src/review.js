@@ -5,12 +5,16 @@ import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { gsIcon } from "@pb_guided_studio/js/icons";
 
+import { payaiSubmit } from "./plan";
+
 export class SetupReview extends Component {
+    payaiSubmit = payaiSubmit;
     static template = "pb_client_setup.Review";
     static props = ["*"];
 
     setup() {
         this.orm = useService("orm");
+        this.notify = useService("notification");
         this.action = useService("action");
         this.title = useService("title");
         onMounted(() => queueMicrotask(() => this.title.setParts({ action: _t("Settings from the set-up") })));

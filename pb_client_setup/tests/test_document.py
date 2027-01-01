@@ -407,12 +407,15 @@ class TestDocument(TransactionCase):
         with self._reader([]) as provider:
             provider.side_effect = TimeoutError()
             self.assertTrue(self.client._read_collection().get('error'))
+            self.assertEqual(self.plan._remaining_reads(), 1)
+            provider.side_effect = None
+            self.assertTrue(self.client._read_collection()['ok'])
             with self.assertRaises(UserError):
                 self.client._read_collection()
             params.set_param('pb_settings.live', 'yes')
             with self.assertRaises(UserError):
                 self.client._read_collection()
-            provider.assert_called_once()
+            self.assertEqual(provider.call_count, 2)
 
     def test_wide_workbook_includes_last_rule_or_reports_limit(self):
         from openpyxl import Workbook

@@ -1405,14 +1405,7 @@ function mountAnswers() {
         const saved = JSON.parse(sessionStorage.getItem(storeKey));
         if (saved?.example && saved?.detail) help = saved;
     } catch { /* The session can still use both controls when storage is unavailable. */ }
-    const example = find("[data-guided-example]");
-    function showExample(asking) {
-        if (!example) return;
-        if (asking !== undefined) example.dataset.asking = String(Boolean(asking));
-        example.hidden = !help.example[question] || example.dataset.asking !== "true";
-    }
     function showHelp() {
-        showExample();
         for (const kind of ["example", "detail"]) {
             const check = find('[data-help-all="' + kind + '"]');
             const count = ids.filter(id => help[kind][id]).length;
@@ -1562,6 +1555,11 @@ function mountAnswers() {
                 notice(result.error || networkMessage, response.status >= 500 ? onRetry : undefined);
                 return false;
             }
+            if (revision !== result.revision) {
+                find("[data-ai-drafts]")?.replaceChildren();
+                find("[data-ai-keep]")?.remove();
+            }
+            if (result.state === "answered") find("[data-ai-pending]")?.remove();
             revision = result.revision;
             const application = find("[data-client-application]");
             if (application && typeof result.application === "string") {
@@ -2388,7 +2386,6 @@ function mountAnswers() {
                 return queue;
             }
             function showEditor() {
-                showExample(true);
                 reviewing = false;
                 editor.hidden = false;
                 summary.hidden = change.hidden = true;
@@ -2410,7 +2407,6 @@ function mountAnswers() {
                         refreshAnswers(result.page);
                         return;
                     }
-                    showExample(false);
                     reviewing = editor.hidden = true;
                     summary.hidden = change.hidden = false;
                     summary.replaceChildren(element("h2", labels.review));
@@ -2424,7 +2420,6 @@ function mountAnswers() {
             });
             showEditor();
             if (view.confirmed && location.hash !== "#cs-edit-answer") {
-                showExample(false);
                 editor.hidden = submit.hidden = true;
                 summary.hidden = change.hidden = false;
                 summary.append(element("h2", labels.done, "cs-pack-status"));
@@ -2776,7 +2771,6 @@ function mountAnswers() {
         function render(focus = true) {
             rowsScheme = view.steps.find(step => step.control === "pay_month_dates")?.choices.schemeId;
             starterCountry = view.value.country;
-            showExample(!askingPerson && !view.confirmed && !reviewingEdit && (active || view.editing));
             for (const table of content.querySelectorAll(".cs-leave-table")) table.resizeObserver?.disconnect();
             content.replaceChildren();
             changedControl = changedWords = false;
@@ -2844,6 +2838,9 @@ function mountAnswers() {
                 suggestions.append(element("h3", labels.documents));
                 for (const item of view.suggestions) {
                     lines(item.lines, suggestions);
+                    for (const proof of item.proof || []) {
+                        suggestions.append(element("small", proof.name), element("blockquote", proof.quote));
+                    }
                     suggestions.append(button(labels.use, async () => {
                         if (!await flush()) return;
                         if (view.confirmed && !await send("pack_change", {})) return;
@@ -3140,27 +3137,6 @@ function mountAnswers() {
                 busy = submit.disabled = keep.disabled = false;
             }
         });
-        find("[data-pack-read-files]")?.addEventListener("click", async event => {
-            const button = event.currentTarget;
-            if (!await flush()) return;
-            const data = new FormData();
-            data.set("csrf_token", csrf);
-            data.set("question", question);
-            data.set("revision", revision);
-            button.disabled = true;
-            try {
-                const response = await fetch("/client-setup/read", {method: "POST", body: data});
-                const result = await response.json();
-                if (!response.ok || !result.ok || (result.warning && !result.ids?.length)) {
-                    return notice(result.error || result.warning || networkMessage, () => button.click());
-                }
-                location.reload();
-            } catch {
-                notice(networkMessage, () => button.click());
-            } finally {
-                button.disabled = false;
-            }
-        });
         render();
         if (location.hash === "#cs-edit-answer") {
             history.replaceState(history.state, "", location.pathname + location.search);
@@ -3348,6 +3324,115 @@ function mountAnswers() {
     const restore = find("[data-usual-restore]");
     restore?.addEventListener("click", () => submitUsual(restore.dataset.area,
         [{id: Number(question), token: restore.dataset.token}], "usual_restore"));
+    const ai = find("[data-payai]");
+    if (ai) {
+        const status = ai.querySelector("[data-ai-status]");
+        const drafts = ai.querySelector("[data-ai-drafts]");
+        const wait = ai.querySelector("[data-ai-wait]").textContent;
+        const message = ai.querySelector('[data-ai-form="ask"] textarea');
+        const liveDraft = find(".cs-ongoing textarea[name=text]");
+        const words = ai.querySelector("[data-ai-words]");
+        const explain = ai.querySelector("[data-ai-explain]");
+        function drawDrafts(items) {
+            drafts.replaceChildren();
+            for (const item of items) {
+                const card = ai.querySelector("[data-ai-template]").content.firstElementChild.cloneNode(true);
+                card.dataset.item = item.id;
+                card.querySelector("[data-ai-preview]").textContent = item.text;
+                for (const proof of item.proof) {
+                    const label = document.createElement("small");
+                    label.textContent = proof.name;
+                    const quote = document.createElement("blockquote");
+                    quote.textContent = proof.quote;
+                    card.querySelector("[data-ai-proof]").append(label, quote);
+                }
+                drafts.append(card);
+            }
+        }
+        drawDrafts(JSON.parse(drafts.dataset.initial));
+        async function ask(action, form, card) {
+            const output = action === "explain" && words ? words :
+                action === "follow" ? ai.querySelector("[data-ai-reply]") : status;
+            const buttons = form ? [...form.querySelectorAll("button")] :
+                [...(card || ai).querySelectorAll("[data-ai-action=" + action + "]")];
+            if (buttons.some(button => button.disabled)) return;
+            buttons.forEach(button => button.disabled = true);
+            const changesAnswer = ["ask", "close", "use"].includes(action);
+            const main = find("main");
+            const data = form ? new FormData(form) : new FormData();
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 75000);
+            try {
+                if (changesAnswer || action === "fill") {
+                    if (changesAnswer) main.inert = true;
+                    if (!await saveDetails() || !ai.isConnected) return;
+                }
+                const start = revision;
+                data.set("action", action);
+                data.set("question", question);
+                data.set("revision", start);
+                data.set("csrf_token", csrf);
+                data.set("item", card?.dataset.item || ai.dataset.last || "0");
+                if (action === "fill") drafts.classList.add("cs-ai-reading");
+                if (action !== "usual") output.textContent = wait;
+                const response = await fetch("/client-setup/payai", {method: "POST", body: data, signal: controller.signal});
+                const result = await response.json();
+                if (!ai.isConnected) return;
+                if (!response.ok || result.error) {
+                    output.textContent = result.error || networkMessage;
+                    return;
+                }
+                if (action === "usual") return;
+                output.textContent = result.text || result.message || "";
+                if (result.drafts && start === revision) drawDrafts(result.drafts);
+                if (action === "drop") card.remove();
+                if (result.draft && liveDraft) {
+                    liveDraft.value = result.draft;
+                    liveDraft.focus();
+                }
+                if (result.page) {
+                    const top = ai.getBoundingClientRect().top;
+                    const next = refreshAnswers(result.page);
+                    const newCard = next.querySelector("[data-payai]");
+                    if (message && action !== "ask" && newCard.querySelector("textarea")) {
+                        newCard.querySelector("textarea").value = message.value;
+                    }
+                    if (liveDraft) next.querySelector(".cs-ongoing textarea[name=text]").value = liveDraft.value;
+                    if (action === "use") {
+                        next.querySelector("[data-ai-pending]")?.scrollIntoView({block: "nearest"});
+                    } else {
+                        window.scrollBy(0, newCard.getBoundingClientRect().top - top);
+                        newCard.querySelector("[data-ai-team] summary").focus({preventScroll: true});
+                    }
+                }
+            } catch {
+                output.textContent = networkMessage;
+            } finally {
+                clearTimeout(timeout);
+                if (action === "fill") drafts.classList.remove("cs-ai-reading");
+                if (changesAnswer) main.inert = false;
+                buttons.forEach(button => button.disabled = false);
+            }
+        }
+        explain.addEventListener("toggle", () => {
+            if (!explain.open) return;
+            help.detail[question] = help.example[question] = true;
+            showHelp();
+            if (!words || !words.textContent) ask("explain");
+        });
+        const usual = ai.querySelector("[data-ai-usual]");
+        usual.addEventListener("toggle", () => { if (usual.open) ask("usual"); });
+        ai.addEventListener("submit", event => {
+            event.preventDefault();
+            ask(event.target.dataset.aiForm, event.target);
+        });
+        ai.addEventListener("click", event => {
+            const button = event.target.closest("[data-ai-action]");
+            if (button) ask(button.dataset.aiAction, null, button.closest("[data-item]"));
+        });
+        const keep = ai.querySelector("[data-ai-keep]");
+        keep?.addEventListener("click", () => submitUsual(keep.dataset.area, [selection(keep)]));
+    }
     const offer = find("main > .cs-usual");
     if (offer) {
         find("[data-usual-keep]").addEventListener("click", () => submitUsual(offer.dataset.area, [selection(offer)]));

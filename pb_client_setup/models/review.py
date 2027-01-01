@@ -1283,6 +1283,7 @@ class Review(models.Model):
         stored = {row['question']: row for row, *_ in lines if row['kind'] == 'unavailable'}
         return {'journey': self._journey('configure'), 'company': self.env.company.name, 'live': self._is_live(),
                 'admin': self.env.user.has_group('base.group_system'), 'skipped': skipped,
+                'payai': plan._payai_panel(),
                 'uploads': plan._start_review(self._can_manage_plan()) if plan else [],
                 'later': [item for item in self._review_later(plan, stored) if item['id'] not in shown
                           or not item.get('history_key', '').startswith('kept-')],

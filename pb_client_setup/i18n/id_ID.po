@@ -30534,3 +30534,339 @@ msgstr "Gunakan pilihan umum sebagai gantinya"
 #: code:addons/pb_client_setup/static/src/plan.js:0
 msgid "%s is in use: %s in %s."
 msgstr "%s sedang digunakan: %s dalam %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "PayAI could not finish. You still have your read. Try again."
+msgstr "PayAI belum selesai. Jatah baca Anda tidak berkurang. Coba lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Your site is live. PayAI can only read questions under Can wait."
+msgstr "Situs Anda sudah aktif. PayAI hanya dapat membaca pertanyaan di bagian Bisa ditunda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "These details stay on your site. Enter the answer yourself or ask the Payobook team."
+msgstr "Data ini tetap di situs Anda. Isi sendiri jawabannya atau tanyakan kepada tim Payobook."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "PayAI is not switched on for this site. Ask the Payobook team."
+msgstr "PayAI belum diaktifkan untuk situs ini. Hubungi tim Payobook."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Today's %(limit)s PayAI reads are used. They are back tomorrow."
+msgstr "Jatah %(limit)s kali baca PayAI hari ini sudah habis. Anda bisa menggunakannya lagi besok."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "The answer changed while PayAI was reading. Try again."
+msgstr "Jawaban berubah saat PayAI sedang membaca. Coba lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "I can only help with this question."
+msgstr "Saya hanya bisa membantu menjelaskan pertanyaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "A client has a set-up question"
+msgstr "Klien memiliki pertanyaan tentang penyiapan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Sent to the Payobook team on %(date)s. We will answer here."
+msgstr "Dikirim ke tim Payobook pada %(date)s. Kami akan menjawab di sini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Choose a reading option and enter 0 to 9,999 reads a day."
+msgstr "Pilih cara membaca dan masukkan 0 hingga 9.999 kali baca per hari."
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/payai.py:0
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "The plan changed. Reload it and try again."
+msgstr "Rencana berubah. Muat ulang dan coba lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Used today: %(used)s of %(limit)s"
+msgstr "Terpakai hari ini: %(used)s dari %(limit)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Open the set-up review"
+msgstr "Buka tinjauan penyiapan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "PayAI found no answer. Try the explanation, check the usual choice or ask the Payobook team."
+msgstr "PayAI tidak menemukan jawaban. Baca penjelasan, lihat pilihan umum, atau tanyakan kepada tim Payobook."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Ask in one line of up to 300 characters. Leave out passwords and keys."
+msgstr "Tulis pertanyaan dalam satu baris, maksimal 300 karakter. Jangan sertakan kata sandi atau kunci."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Write a message of up to 1,000 characters."
+msgstr "Tulis pesan hingga 1.000 karakter."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Page %s"
+msgstr "Halaman %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Sheet %s"
+msgstr "Lembar %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Part %s"
+msgstr "Bagian %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "Slide %s"
+msgstr "Salindia %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "PayAI"
+msgstr "PayAI"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Explain this question"
+msgstr "Jelaskan pertanyaan ini"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "In simple words"
+msgstr "Dengan kata sederhana"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Ask PayAI about this question"
+msgstr "Tanya PayAI tentang pertanyaan ini"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Ask PayAI"
+msgstr "Tanya PayAI"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Fill it from my files"
+msgstr "Isi dari berkas saya"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "PayAI reads the shared files you can open and files on this question. This uses one read."
+msgstr "PayAI membaca berkas bersama yang dapat Anda buka dan berkas pada pertanyaan ini. Ini memakai satu jatah baca."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "PayAI draft · not checked yet"
+msgstr "Draf PayAI · belum diperiksa"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "<span>Not right</span>"
+msgstr "<span>Belum tepat</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "What most companies choose"
+msgstr "Pilihan kebanyakan perusahaan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "There is no usual choice here. Tell us what works for you."
+msgstr "Tidak ada pilihan umum untuk pertanyaan ini. Beri tahu kami apa yang sesuai untuk Anda."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Ask the Payobook team"
+msgstr "Tanya tim Payobook"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Your message"
+msgstr "Pesan Anda"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Send message"
+msgstr "Kirim pesan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Thanks, this is clear"
+msgstr "Terima kasih, sudah jelas"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "PayAI is reading…"
+msgstr "PayAI sedang membaca…"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "PayAI during set-up"
+msgstr "PayAI selama penyiapan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "PayAI help during set-up"
+msgstr "Bantuan PayAI selama penyiapan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "What PayAI may read in pay files"
+msgstr "Yang boleh dibaca PayAI dalam berkas gaji"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Formulas and headings only"
+msgstr "Hanya rumus dan judul kolom"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "PayAI receives headings, formulas and counts. Pay amounts and personal details stay here."
+msgstr "PayAI menerima judul kolom, rumus, dan jumlah data. Nilai gaji dan data pribadi tetap di sini."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "The whole workbook, with names, ID numbers, e-mails, bank accounts and other private details hidden"
+msgstr "Seluruh buku kerja, dengan nama, nomor identitas, email, rekening bank, dan data pribadi lainnya disembunyikan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "PayAI also receives pay amounts and months, with private details and free text removed."
+msgstr "PayAI juga menerima nilai gaji dan bulan setelah data pribadi dan teks bebas dihapus."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Reads a day"
+msgstr "Jatah baca per hari"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "During set-up"
+msgstr "Selama penyiapan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "After go-live"
+msgstr "Setelah situs aktif"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Save PayAI settings"
+msgstr "Simpan pengaturan PayAI"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Changes to PayAI settings"
+msgstr "Riwayat perubahan pengaturan PayAI"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/payai.py:0
+msgid "On"
+msgstr "Aktif"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Private details hidden"
+msgstr "Data pribadi disembunyikan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Open messages"
+msgstr "Pesan yang belum ditutup"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "No open messages."
+msgstr "Tidak ada pesan yang masih terbuka."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Waiting since"
+msgstr "Menunggu sejak"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Waiting for the client"
+msgstr "Menunggu klien"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Your reply"
+msgstr "Balasan Anda"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Send reply"
+msgstr "Kirim balasan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Reply sent."
+msgstr "Balasan terkirim."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "PayAI settings saved."
+msgstr "Pengaturan PayAI disimpan."
