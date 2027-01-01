@@ -49,13 +49,15 @@ class PayaiReportPlanner(models.AbstractModel):
     @api.private
     @api.model
     def _config(self):
-        """The company's AI connection record, or None. Never raises."""
+        """The AI connection PayAI uses for this company, or None. Never raises.
+
+        The SAME connection the chat uses (`get_active_config`): the company's own, or else
+        one shared by another company of the same database — the settings screen says so
+        ("This company may be using a connection shared by another company"). Reports used
+        to refuse a shared connection, so a company without its own got no AI plan, no
+        commentary and "PayAI needs an AI connection" while its chat answered normally."""
         try:
-            config = self.env['payroll.ai.config'].get_active_config()
-            if not config or (config.company_id and config.company_id != self.env.company):
-                # another company's connection never answers for this one
-                return None
-            return config
+            return self.env['payroll.ai.config'].get_active_config() or None
         except Exception:                                   # noqa: BLE001
             _logger.warning("PayAI reports: no usable AI connection", exc_info=True)
             return None

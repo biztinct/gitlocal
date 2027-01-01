@@ -217,6 +217,17 @@ class TestInsights(TestReportStore):
         self.assertNotIn('Sample', sent)
         self.assertIn('Loan - Person Two12345 p.two@example.invalid is the largest at', out['insights'][0]['text'])
 
+    def test_i03d_a_connection_shared_by_another_company_is_used(self):
+        """Reports use the connection the chat uses. A company without its own connection
+        works through the one another company shares, as the settings screen says."""
+        Cfg = self.env['payroll.ai.config'].sudo()
+        Cfg.search([]).write({'is_active': False})
+        shared = Cfg.create({'provider_type': 'openai', 'purpose': 'insights', 'is_active': True,
+                             'company_id': self.b.id, 'api_key': 'made-up-for-a-test'})
+        planner = self.env['pb.payai.report.planner'].with_user(self.manager).with_company(self.a)
+        self.assertEqual(planner._config(), shared)
+        self.assertEqual(planner._config(), Cfg.with_company(self.a).get_active_config())
+
     # ----------------------------------------------------------- who may ask
     def test_i04_only_the_owner_with_the_payai_role(self):
         page = self.ask(self.manager, BY_PERSON)

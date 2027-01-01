@@ -590,7 +590,10 @@ _CHART_ASK = re.compile(
     r'\bas\s+an?\s+(?:pie|donut|doughnut)\b|\bhistograms?\b|\bvisuali[sz]e\b|'
     r'\b(?:as|in|into|on|with)\s+(?:an?\s+)?(?:\w+\s+)?(?:chart|graph)s?\b|'
     r'\b(?:the|a|an|my|our)\s+(?:\w+\s+){1,3}?(?:chart|graph)s?\b|'
-    r'\b(?:chart|graph)s?\s+(?:of|for|showing|comparing|by|please)\b|'
+    r'\b(?:chart|graph)s?\s+(?:of|for|showing|comparing|by|with|about|on|that|which|where|please)\b|'
+    # "create a chart with count of employees per department", "make me a graph …"
+    r'\b(?:create|make|draw|build|generate|prepare|produce|plot|give\s+me|get\s+me|show\s+me|i\s+(?:want|need)|'
+    r'tao|ve|lap|buat|buatkan|tampilkan)\s+(?:me\s+)?(?:an?\s+|the\s+|some\s+)?(?:\w+\s+){0,3}?(?:chart|graph)s?\b|'
     r'^(?:please\s+)?(?:(?:can|could|would)\s+you\s+)?(?:chart|graph|plot)\s+\S|'
     r'\bbieu\s+do\b', re.I)
 #: "đồ thị" (a graph) is read WITH its marks only: unmarked it is the

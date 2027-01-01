@@ -16,6 +16,8 @@ from odoo.addons.pb_payai_actions.payai import i18n, registry, runner
 from odoo.addons.pb_payroll_ai_insights.tests.common import payai_group_ids
 
 CHART_ASKS = (
+    'create a chart with count of employees per department', 'Show me the chart with count of employees per department',
+    'chart with count of employees per department', 'make me a graph of leave by type',
     'Show headcount by department as a bar chart',
     'Would you like a bar chart of the department headcounts available in this data instead?',
     'pie chart of leave by type',
@@ -34,6 +36,7 @@ CHART_ASKS = (
     'bieu do luong theo thang',
 )
 NOT_CHART_ASKS = (
+    'create a new employee', 'show me the payslips', 'make me a payslip',
     'Open the org chart',
     'Show the organisation chart',
     'Show Lan on the org chart',
