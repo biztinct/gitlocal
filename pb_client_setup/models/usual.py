@@ -276,8 +276,8 @@ class UsualQuestion(models.Model):
 class UsualPlan(models.Model):
     _inherit = 'pb.cs.plan'
 
-    def _usual_choice(self, question, answer, person, cache=None, *, restore=False):
-        if question.band != 'usual' or question.shape == 'file' or (cache is None and self._is_live()):
+    def _usual_choice(self, question, answer, person, cache=None, *, restore=False, preview=False):
+        if question.shape == 'file' or (not preview and cache is None and self._is_live()):
             return
         flags = cache.get('flags') if cache else None
         if (answer and not answer.usual_route and (answer.state != 'open' or answer.file_ids
@@ -285,7 +285,7 @@ class UsualPlan(models.Model):
                         or answer.clarification or answer.released_current or answer.released_value
                         or answer.fill_upload_id or answer.delegated_to or answer._awaiting_confirmation(flags=flags))):
             return
-        if bool(person) == (self.mode == 'analyst'):
+        if not preview and bool(person) == (self.mode == 'analyst'):
             return
         company = self.company_id
         pack = question._pack()
@@ -390,7 +390,7 @@ class UsualPlan(models.Model):
             raise AccessError(self.env._('This company is already live. You can read its answers.'))
         plan._lock_for_change()
         questions = plan._question_scope(person)
-        topic = questions.filtered(lambda q: q.area_id.id == area_id and q.band == 'usual')
+        topic = questions.filtered(lambda q: q.area_id.id == area_id)
         invalid = self.env._('Open the question again before changing this answer.')
         if not isinstance(selections, list) or not selections or len(selections) > len(topic):
             raise UserError(invalid)
@@ -400,7 +400,7 @@ class UsualPlan(models.Model):
             raise UserError(invalid)
         selected = topic.filtered(lambda q: q.id in tokens)
         if (bool(person) == (plan.mode == 'analyst')
-                or (len(selected) > 1 and any(q.bank_key in _INDIVIDUAL for q in selected))):
+                or (len(selected) > 1 and any(q.band != 'usual' or q.bank_key in _INDIVIDUAL for q in selected))):
             raise UserError(invalid)
         scope = plan, person, questions
         missing = []

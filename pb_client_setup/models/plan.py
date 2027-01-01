@@ -771,6 +771,7 @@ class SetupPlan(models.Model):
                              ('pay_month', '!=', False)])]
         return {**self._set_snapshot(editable=editable), 'journey': self._journey('plan'), 'pay_files': pay_files,
                 'company': self.company_id.name, 'live': self._is_live(), 'mode': self.mode,
+                'payai': self._payai_panel(settings=True),
                 **self._application_snapshot(editable),
                 'analyst': self.analyst_id.name or '',
                 'topics': topics, 'main': self.main_contact_id.id,

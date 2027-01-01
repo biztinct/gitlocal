@@ -51,7 +51,7 @@
     <section t-if="has_read or read_failed" class="pbgs-card pbgs-pad cs-read-summary" id="cs-read-summary" role="status">
       <p t-if="read_failed" class="cs-read-warning">Your last read did not finish. Your answers are safe. Try again or ask your administrator to check the model.</p>
       <t t-if="has_read">
-        <small>Last completed read · <t t-out="read_time"/><t t-if="last_read.model_used"> · <t t-out="last_read.model_used"/></t></small>
+        <small>Last completed read · <t t-out="read_time"/><t t-if="not person and last_read.model_used"> · <t t-out="last_read.model_used"/></t></small>
         <strong>
           <t t-if="last_read.accepted == 1">1 requirement matched</t>
           <t t-else=""><t t-out="last_read.accepted"/> requirements matched</t>
@@ -85,6 +85,7 @@
         <input type="file" multiple="multiple" hidden="hidden" id="cs-files" accept=".pdf,.xlsx,.xls,.docx,.doc,.png,.jpg,.jpeg,.webp"/>
         <t t-if="kind == 'files'">
           <p>PDF, Excel, Word, photos and scans.</p>
+          <p t-if="person" t-out="upload_hint"/>
           <section class="pbgs-card pbgs-pad">
             <p t-if="not entries and not topic_files">No files yet.</p>
             <div t-foreach="topic_files" t-as="entry" class="cs-row">
@@ -163,7 +164,7 @@
       <aside class="pbgs-side">
         <section class="pbgs-card pbgs-pad pbgs-col">
           <span class="pbgs-eyebrow">Ready to read</span><small t-out="summary"/>
-          <small t-if="next_model">Model for this read · <t t-out="next_model"/></small>
+          <small t-if="not person and next_model">Model for this read · <t t-out="next_model"/></small>
           <button class="pbgs-btn pbgs-btn--pri" data-read="" t-att-disabled="live or bool(read_reason)" t-out="read_label"/>
           <small t-if="read_reason" t-out="read_reason"/>
           <div data-reading="" hidden="hidden" role="status"><progress/> Reading everything…</div>

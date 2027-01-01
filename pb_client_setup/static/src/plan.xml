@@ -95,6 +95,9 @@
             </div>
           </section>
           <t t-call="pb_client_setup.QuestionSets"/>
+          <t t-if="state.plan.payai" t-call="pb_client_setup.PayaiPanel">
+            <t t-set="panel" t-value="state.plan.payai"/>
+          </t>
           <section t-if="state.plan.apply_mode" class="pbgs-card pbgs-pad pbgs-col">
             <h2 id="cs-apply-mode">Who turns answers into settings?</h2>
             <p t-if="state.plan.apply_contact" style="overflow-wrap:anywhere" t-esc="state.plan.apply_contact"/>

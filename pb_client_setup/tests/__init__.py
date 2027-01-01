@@ -18,3 +18,4 @@ from . import test_start_fill
 from . import test_usual
 from . import test_client_apply
 from . import test_pay_read
+from . import test_payai, test_payai_reader

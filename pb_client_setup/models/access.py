@@ -461,7 +461,7 @@ class Routing(models.AbstractModel):
                 path in ('/biz_access/first-password', '/client-setup/change-password', '/web/two-step')
                 or path.startswith('/client-setup/confirm/')) and request.env['pb.cs.plan']._client_apply_on()):
             return
-        if path == '/client-setup/answers/apply' and method == 'POST':
+        if path in ('/client-setup/answers/apply', '/client-setup/payai') and method == 'POST':
             return
         if path in ('/client-setup/start', '/client-setup/start/template', '/client-setup/start/file',
                     '/client-setup/pay',

@@ -193,8 +193,8 @@ class Requirements(http.Controller):
     @http.route('/client-setup/read', type='http', auth='user', methods=['POST'], sitemap=False)
     def read_sources(self, question=0, revision=0):
         try:
-            with request.env.cr.savepoint():
-                values = self._start()._read_collection(self._integer(question), self._integer(revision))
+            values = self._start()._payai_transaction(
+                lambda service: service._read_collection(self._integer(question), self._integer(revision)))
             return self._response(values, 409 if values.get('error') else 200)
         except AccessError:
             raise Forbidden() from None

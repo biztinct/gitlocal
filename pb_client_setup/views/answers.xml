@@ -198,11 +198,10 @@
                   <button type="button" class="cs-link" data-action="start_empty">Start empty instead</button>
                 </t>
               </div>
-              <p t-if="pack_view and pack_help[1]" data-guided-example="" hidden="hidden" class="cs-copy"><b t-out="example_label"/> <t t-out="pack_help[1]"/></p>
-              <div t-if="not pack" class="cs-controls"><button type="button" data-help="example" class="cs-link" aria-controls="cs-example" aria-expanded="false" t-out="example_label"/>
-              <button type="button" data-help="detail" class="cs-link" aria-controls="cs-detail" aria-expanded="false">Details</button></div>
-              <p t-if="not pack" id="cs-example" data-help-copy="example" class="cs-copy" hidden="hidden" t-out="current.example"/>
-              <p t-if="not pack" id="cs-detail" data-help-copy="detail" class="cs-copy" hidden="hidden" t-out="current.detail"/>
+              <div t-if="ai_pending and not live and not locked" data-ai-pending="" class="cs-controls">
+                <b>PayAI draft · not checked yet</b>
+                <button t-if="not pack" type="button" class="pbgs-btn pbgs-btn--pri" data-start-check="">Looks right</button>
+              </div>
             </div>
             <section t-if="live" class="pbgs-card pbgs-pad pbgs-col cs-ongoing">
               <strong t-out="info['label']"/>
@@ -309,8 +308,6 @@
                 <div t-if="not route_table and current.bank_key not in ('CO-04', 'CO-05')" class="cs-upload">
                   <label class="cs-link"><t t-out="pack_labels['attach']"/><input class="cs-file-input" data-upload="" type="file"/></label>
                   <ul data-files=""><li t-foreach="files" t-as="file" t-out="file.name"/></ul>
-                  <button t-if="files and not local_only and not local_pay" type="button" data-pack-read-files="" class="cs-link" t-att-disabled="bool(read_reason)" t-out="pack_labels['read_files']"/>
-                  <small t-if="files and not local_only and not local_pay and read_reason" t-out="read_reason"/>
                 </div>
                 <div data-pack-words-box="">
                   <label><t t-out="pack_labels['words']"/><textarea data-pack-words="" rows="3" maxlength="12000"/></label>
@@ -395,17 +392,12 @@
                 <p t-if="current.bank_key in ('PE-01','CO-06','WF-28','EX-04')">Your answer goes on the Requirements to-do list for the team to check.</p>
                 <p t-elif="not destination">Your team will review this in Requirements.</p>
                 <details t-att-open="bool(found or clarification or current.shape == 'words' or value.get('choice') == 'other')" data-assist="">
-                  <summary t-if="local_pay">Add details</summary>
-                  <summary t-else="">Check with PayAI</summary>
+                  <summary>Add details</summary>
                   <label>Add details or answer a follow-up
                     <textarea rows="2" maxlength="12000" data-clarification="" t-out="clarification"/>
                   </label>
-                  <small t-if="not local_pay and read_reason" t-out="read_reason"/>
-                  <small t-elif="not local_pay">This sends your answer, extra details and files attached here to the set-up AI service. It uses one read.</small>
                   <div class="cs-controls">
-                    <button t-if="not local_pay" class="pbgs-btn pbgs-btn--pri" type="button" data-work-out="" t-att-disabled="bool(read_reason) and current.shape != 'words'" t-att-data-reader="'manual' if read_reason else 'connected'">
-                      <t t-if="read_reason">Review wording</t><t t-else="">Check my answer</t>
-                    </button>
+                    <button t-if="current.shape == 'words'" class="pbgs-btn" type="button" data-work-out="" data-reader="manual">Review wording</button>
                     <button class="cs-link" data-save-note="" type="button">Save details only</button>
                   </div>
                   <div data-working="" hidden="hidden" role="status"><progress/> Checking your answer…</div>
@@ -421,7 +413,6 @@
                 <ul data-files=""><li t-foreach="files" t-as="file" t-out="file.name"/></ul>
               </div>
               <div class="cs-controls">
-                <button class="cs-link" type="button" data-action="talk">Let's talk about this one</button>
                 <button t-if="not answer.delegated_to" class="cs-link" type="button" data-pass="" aria-expanded="false" aria-controls="cs-pass">Someone else knows</button>
                 <button class="cs-link" type="button" data-action="skip">Not relevant to us</button>
               </div>
@@ -448,7 +439,7 @@
                   <small class="cs-match" t-out="item['label']"/>
                   <p data-result-text="" t-if="item['row'].kind == 'ask' or item['row'].statement != item['row'].quote" t-out="item['row'].statement"/>
                   <small t-if="item['row'].user_edited">Edited by you</small>
-                  <blockquote t-foreach="item['row'].evidence" t-as="ref"><mark t-out="ref['quote']"/></blockquote>
+                  <blockquote t-foreach="item['proof']" t-as="ref"><small t-out="ref['name']"/><mark t-out="ref['quote']"/></blockquote>
                   <p t-if="item['preview']" class="cs-copy" t-out="item['preview']"/>
                   <textarea data-reword="" hidden="hidden" rows="3" t-out="item['row'].statement"/>
                   <div class="cs-controls">
@@ -473,15 +464,101 @@
               <a t-if="following" t-att-class="'pbgs-btn pbgs-btn--pri' if not pack_view else 'pbgs-btn'" data-question-link="" t-att-href="'/client-setup/answers?question=%s' % following">Next question</a>
               <a t-elif="not live" t-att-class="'pbgs-btn pbgs-btn--pri' if not pack_view else 'pbgs-btn'" data-question-link="" href="/client-setup/requirements">Continue to files</a></div>
           </main>
-          <aside t-if="live" class="pbgs-col"><section class="pbgs-card pbgs-pad"><h2>Questions</h2><p>Choose a question to see earlier answers and request a change.</p><a t-if="person" class="cs-link" href="/client-setup">Welcome page</a></section></aside><aside t-else="" class="pbgs-col"><section class="pbgs-card pbgs-pad"><h2 t-if="pack" t-out="pack_labels['answers']"/><h2 t-else="">What we understood</h2>
+          <aside class="pbgs-col">
+            <section class="pbgs-card pbgs-pad pbgs-col cs-payai" data-payai="" t-att-data-last="payai['last']">
+              <h2>PayAI</h2>
+              <small data-ai-remaining="" t-out="payai['remaining']"/>
+              <p t-if="payai['reason']" t-out="payai['reason']"/>
+              <t t-set="can_ask" t-value="not locked or (live and current.band == 'later' and can_reply)"/>
+              <details data-ai-explain="">
+                <summary>Explain this question</summary>
+                <div class="cs-controls">
+                  <button type="button" data-help="detail" class="cs-link" aria-controls="cs-detail" aria-expanded="false">Details</button>
+                  <button type="button" data-help="example" class="cs-link" aria-controls="cs-example" aria-expanded="false" t-out="example_label"/>
+                </div>
+                <p id="cs-detail" data-help-copy="detail" class="cs-copy" t-out="pack_help[0] if pack else current.detail"/>
+                <p id="cs-example" data-help-copy="example" data-guided-example="" class="cs-copy"><b t-out="example_label"/> <t t-out="pack_help[1] if pack else current.example"/></p>
+                <p t-if="payai['usual']"><b>Usual choice</b> · <t t-out="payai['usual']"/></p>
+                <t t-if="not payai['reason']">
+                  <b t-out="ai_labels['simple']"/>
+                  <p class="cs-ai-result" role="status" data-ai-words=""/>
+                  <button hidden="hidden" class="cs-link" type="button" data-ai-action="explain">Try again</button>
+                  <form data-ai-form="follow">
+                    <label>Ask PayAI about this question<input name="text" required="required" maxlength="300" autocomplete="off"/></label>
+                    <small t-out="payai['hint']"/>
+                    <button class="pbgs-btn pbgs-btn--sm">Ask PayAI</button>
+                    <p role="status" data-ai-reply=""/>
+                  </form>
+                </t>
+                <t t-elif="payai['saved']">
+                  <b t-out="ai_labels['simple']"/>
+                  <p class="cs-ai-result" t-out="payai['saved']"/>
+                </t>
+              </details>
+              <div class="cs-ai-fill">
+                <t t-if="payai['file_reason'] or not can_ask">
+                  <b t-out="ai_labels['fill']"/>
+                  <p t-if="payai['file_reason'] and payai['file_reason'] != payai['reason']" t-out="payai['file_reason']"/>
+                  <p t-elif="not can_ask">The person assigned to this question can answer it.</p>
+                </t>
+                <t t-else="">
+                  <button type="button" class="cs-link" data-ai-action="fill" t-out="ai_labels['fill']"/>
+                  <small t-out="ai_labels['files']"/>
+                </t>
+                <div data-ai-drafts="" t-att-data-initial="payai_drafts_json"/>
+                <template data-ai-template="">
+                  <article class="pbgs-col">
+                    <b t-out="ai_labels['draft']"/>
+                    <div class="cs-ai-evidence" tabindex="0">
+                      <p data-ai-preview=""/>
+                      <div data-ai-proof=""/>
+                    </div>
+                    <div class="cs-controls">
+                      <button type="button" class="pbgs-btn pbgs-btn--sm" data-ai-action="use" t-out="ai_labels['use']"/>
+                      <button type="button" class="cs-link" data-ai-action="drop"><span>Not right</span></button>
+                    </div>
+                  </article>
+                </template>
+              </div>
+              <details data-ai-usual="">
+                <summary>What most companies choose</summary>
+                <t t-if="payai['usual']">
+                  <p t-out="payai['usual']"/>
+                  <small t-out="pack_help[0] if pack else current.detail"/>
+                </t>
+                <p t-else="">There is no usual choice here. Tell us what works for you.</p>
+                <button type="button" t-if="card_choice and can_ask" class="pbgs-btn pbgs-btn--sm" data-ai-keep=""
+                        t-att-data-usual-id="current.id" t-att-data-area="current.area_id.id"
+                        t-att-data-token="card_choice['token']">Keep the usual choice</button>
+              </details>
+              <details data-ai-team="" t-att-open="bool(payai['sent'] or payai['close'])">
+                <summary>Ask the Payobook team</summary>
+                <div t-foreach="payai['messages']" t-as="message">
+                  <small><b t-out="message['by']"/> · <t t-out="message['at']"/></small>
+                  <p class="cs-copy" t-out="message['text']"/>
+                </div>
+                <p t-if="payai['sent']" role="status" t-out="payai['sent']"/>
+                <form t-if="can_ask" data-ai-form="ask">
+                  <label>Your message<textarea name="text" rows="3" maxlength="1000" required="required"/></label>
+                  <small t-out="secret_hint"/>
+                  <button class="pbgs-btn pbgs-btn--sm">Send message</button>
+                  <button t-if="payai['close']" type="button" class="cs-link" data-ai-action="close">Thanks, this is clear</button>
+                </form>
+                <p t-else="">The person assigned to this question can answer it.</p>
+              </details>
+              <span hidden="hidden" data-ai-wait="" t-out="ai_labels['busy']"/>
+              <p role="status" data-ai-status=""/>
+            </section>
+            <section t-if="live" class="pbgs-card pbgs-pad"><h2>Questions</h2><p>Choose a question to see earlier answers and request a change.</p><a t-if="person" class="cs-link" href="/client-setup">Welcome page</a></section>
+            <t t-else=""><section class="pbgs-card pbgs-pad"><h2 t-if="pack" t-out="pack_labels['answers']"/><h2 t-else="">What we understood</h2>
             <p data-no-answers="" t-att-hidden="bool(understood)">Your answers will appear here.</p>
             <ul data-understood=""><li t-foreach="understood" t-as="item" t-att-data-answer-id="item['id']" t-att-data-state="item['state']">
               <div class="cs-understood-content"><b t-out="item['name']"/>
                 <dl><div t-foreach="item['lines']" t-as="line"><dt t-if="line[0]" t-out="line[0]"/><dd t-out="line[1]"/></div></dl>
               </div><a class="cs-link cs-understood-edit" data-question-link="" t-att-href="item['href']" t-out="item['edit_label']"/>
             </li></ul></section>
-            <section t-if="pack" class="pbgs-card pbgs-pad"><h3 t-out="pack_labels['help']"/><p t-out="pack_help[0]"/></section>
-            <section t-else="" class="pbgs-example"><h3 t-out="worked['title']"/><p data-worked="" t-out="worked['text']"/></section>
+            <section t-if="not pack and worked" class="pbgs-example"><h3 t-out="worked['title']"/><p data-worked="" t-out="worked['text']"/></section>
+            </t>
           </aside>
         </div>
       </body>
