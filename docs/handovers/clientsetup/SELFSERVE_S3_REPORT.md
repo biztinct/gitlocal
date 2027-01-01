@@ -358,3 +358,59 @@ OK
 - Passed Python compilation, XML and translation parsing, translation format checks, JavaScript syntax, stylesheet compilation and whitespace checks. The offline component test used the repository’s Owl runtime, simulated service replies and jsdom. Its missing XML name checker used the local xmlchars library.
 - No database or browser here. Did not run the upgrade, the 37 reading and replay database and HTTP tests, neighbouring suites, settlement tests, real rollback and access checks, asset bundles or browser walk. Batch timing, keyboard use, responsive layout and contrast remain unverified on a running site. The earlier 216 passes cover the previous snapshot.
 - No commit, push or deployment.
+
+## Send-back 8
+
+The check now counts each person in each month. Each formula and total is checked again using the file’s inputs. A second error needs its own reason. A note settles the person for that month only after every difference is covered. The month and overall counts update together. A reviewer can leave out a month with a reason and put it back. One month with people must stay.
+
+- Nearest rounding can go either way. Hand entries and other formulas have separate causes. The page shows a range only for several people. Hand entries can share a note.
+- A new check carries notes by person, month, file values and column. It counts notes no longer needed and asks before losing notes it cannot carry. Older checks without proof of the same numbers require confirmation.
+- Replay uses each month’s fixed values, the product’s refund rule, contract dates, and checks suited to money, rates, hours and whole numbers. Older drafts missing changed rates need rebuilding.
+- Replay and trial share a six-second budget per request, including the temporary build. Only finished rows advance progress. Replay locks the draft. The page continues automatically and offers **Check again**.
+- Kept the stylesheet repair at line 1142 and added a regression test. Updated file tabs, narrow layouts, progress, row choices, removal warnings, rule wording and number formats.
+- The approved settlement already requests a report. A fresh company can get the first-print layout screen. The test supplies a layout if missing and checks the report name and rendered HTML. The settlement action is unchanged.
+
+## Task 4
+
+**Check what we read** opens **Pay from your files**. The five steps share one page. Administrators and Payroll Managers in the selected company can sign off before the site goes live.
+
+- **Sign off this pay scheme** rechecks the sources, staff matches and checklist under lock. Only sign-off keeps the new scheme, rules and rate tables. It uses the newest rates and leaves the scheme in draft. Replay still rolls back. No person, contract, assignment, payslip or pay run is written.
+- The plan keeps the scheme link, reviewer, time, months, counts and exception notes. A changed draft needs another check and explicit sign-off. Earlier schemes survive replacement and file or plan removal. Payroll imports use active choices. Formula imports default only to active schemes and still allow an explicit selection.
+- The single allow-list addition is `/client-setup/pay` in `models/access.py`. Contacts see counts and questions. Only the main contact and Payroll topic owner can request names and figures. Private `pb.cs.pay.ask` records the choice, contact and time. Answers update draft choices or show beside the cause. A contact cannot approve an exception.
+- PY-06, PY-07, PY-08, PY-13 and NS-12 use checked headings and shared rules. Deduction order follows file columns. AT-06 needs clear fixed days and exactly one eligible scheme because its editor requires a scheme. File answers remain unchecked. Edits, confirmations and **Start empty instead** are respected.
+
+### Checks for both sections
+
+From `pb_client_setup/tests`
+
+```text
+python3 -m unittest pay_reader_cases
+Ran 111 tests in 11.023s
+OK
+python3 -m unittest pay_fit_cases
+Ran 34 tests in 32.887s
+OK
+python3 -m unittest pay_scheme_cases
+Ran 15 tests in 1.256s
+OK
+python3 -m unittest pay_replay_cases
+Ran 14 tests in 0.522s
+OK
+```
+
+- 174 plain tests passed. Compiled 144 Python files, parsed 21 XML files and both translation catalogs, and checked translation formats, JavaScript syntax and whitespace. Stand-alone Sass compilation passed.
+- The offline component check passed with the repository’s Owl runtime, simulated responses and jsdom. Its missing XML name checker used the local xmlchars library.
+- No database or browser was available. Did not run the upgrade, the 53 pay database and HTTP tests, neighbouring suites, settlement tests, real rollback, timing, sign-off, access or translation loading checks. Did not build the full application bundle or run Chrome functional, visual, keyboard, width or contrast checks.
+- Version unchanged at `19.0.21.0.0`. No commit, push or deployment.
+
+### Files changed this round
+
+- `pb_client_setup/__manifest__.py`
+- `pb_client_setup/controllers/{answers,start_pack,welcome}.py`
+- `pb_client_setup/models/{__init__,access,pay_client,pay_compare,pay_draft,pay_fit,pay_read,pay_reader,pay_replay,pay_scheme,pay_sign,plan,start_pack}.py`
+- `pb_client_setup/static/src/{client_pay.js,pay_review.js,pay_review.xml,setup.scss,start_pay.js}`
+- `pb_client_setup/views/{start_pack,welcome}.xml`
+- `pb_client_setup/i18n/{id_ID,vi_VN}.po`
+- `pb_client_setup/tests/{pay_replay_cases.py,pay_screen_cases.cjs,test_pay_read.py}`
+- `pb_hr_fullandfinal/tests/test_ready_to_check.py`
+- `docs/handovers/clientsetup/SELFSERVE_S3_REPORT.md`

@@ -22,11 +22,13 @@ _CONFIRMATION = dict(apply_link_hash=False, apply_link_deadline=False, apply_pen
 
 # The client band, progress count and importer share the same destinations.
 START_FILL = {
+    'pay': ('PY-06', 'PY-07', 'PY-08', 'PY-13', 'NS-12', 'AT-06'),
     'people': ('PE-02', 'PE-17', 'WF-08'),
     'calendar': ('WF-05', 'WF-01'),
     'confirmed': ('PE-01', 'PE-03', 'PE-04', 'PE-05', 'PE-06', 'OP-15'),
 }
-START_KEYS = frozenset(key for keys in START_FILL.values() for key in keys)
+# Pay questions join the file group only when an actual answer is available.
+START_KEYS = frozenset(key for source, keys in START_FILL.items() if source != 'pay' for key in keys)
 
 
 class SetupArea(models.Model):

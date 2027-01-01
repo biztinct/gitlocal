@@ -5,9 +5,12 @@ payloads crossing the rollback boundary are plain values. Trial cursors
 are display-only and cannot supply a formula, mark a match or save a result.
 """
 from copy import deepcopy
+from calendar import monthrange
+from datetime import date
 import math
 from time import monotonic
 
+from odoo.addons.pb_payruns.models.payslip_money import uses_signed_deductions
 from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.addons.pb_hr_payroll_formula.formula_engine import comparison
@@ -15,34 +18,57 @@ from odoo.addons.pb_hr_payroll_formula.formula_engine.evaluator import FormulaEv
 from odoo.addons.pb_hr_payroll_formula.models.formula_simulation import _evaluate_config_overlay
 
 from . import pay_compare as check, pay_fit, pay_scheme
-from .pay_draft import _checked, _digest, _errors
+from .pay_draft import PayTimeout, _checked, _digest, _errors
 
 CHUNK = 40
 SECONDS = 6
-ACTIONS = ('replay', 'cause', 'try_fix', 'use_fix', 'exception')
+ACTIONS = ('replay', 'recheck', 'cause', 'try_fix', 'use_fix', 'exception', 'bulk', 'exclude', 'restore')
 
 
 def _partial(emp, month):
-    for field in ('joining_date', 'first_contract_date', 'contract_date_start', 'departure_date'):
-        if field in emp._fields and emp[field] and str(emp[field])[:7] == month:
-            return True
-    return False
+    first = date.fromisoformat(month + '-01')
+    last = first.replace(day=monthrange(first.year, first.month)[1])
+
+    def dates(*names):
+        return [emp[f] for f in names if f in emp._fields and emp[f]]
+
+    starts = dates('first_contract_date', 'joining_date', 'contract_date_start')
+    ends = dates('departure_date', 'contract_date_end')
+    if 'version_ids' in emp._fields:
+        contracts = emp.version_ids.filtered('contract_date_start')
+        if contracts:
+            starts.extend(contracts.mapped('contract_date_start'))
+            latest = max(contracts, key=lambda v: (v.contract_date_start, v.date_version))
+            ends = dates('departure_date') + ([latest.contract_date_end] if latest.contract_date_end else [])
+    return bool((starts and first < min(starts) <= last) or (ends and first <= max(ends) < last))
 
 
-def _evaluate(draft, jobs, overrides=None, trial=False):
+def _evaluate(draft, jobs, overrides=None, deadline=None):
+    try:
+        return _evaluate_rows(draft, jobs, overrides, deadline)
+    except PayTimeout:
+        # No row is started until construction is complete.
+        return []
+
+
+def _evaluate_rows(draft, jobs, overrides, deadline):
     """Preflight each rule, then verify each result against the product's
     strict evaluator. The normal overlay deliberately returns zero on error.
     """
+    deadline = deadline if deadline is not None else monotonic() + SECONDS
     overrides = overrides or {}
     account = draft.account
     rules = check.columns(account)
     results = []
     evaluator = FormulaEvaluator()
-    with draft._engine_scheme(account) as config:
+    rounding = draft.plan_id.company_id.currency_id.rounding
+    with draft._engine_scheme(account, deadline) as config:
         by_code = {i['code']:k for k,i in rules.items()}
         mapping = {i['letter']:i['code'] for i in rules.values()}
         checks, invalid = {}, set()
         for rule in config.rule_ids:
+            if monotonic() >= deadline - .15:
+                break
             if rule.column_type != 'formula':
                 if rules[by_code[rule.code]]['column_type'] == 'formula':
                     invalid.add(by_code[rule.code])
@@ -53,28 +79,40 @@ def _evaluate(draft, jobs, overrides=None, trial=False):
                 invalid.add(by_code[rule.code])
                 continue
             checks[rule.code] = rule._convert_excel_to_python(formula, mapping)
-        end = monotonic() + SECONDS
         for job in jobs:
+            if monotonic() >= deadline - .15:
+                break
             expected = job['source']
             inputs = {rules[k]['code']:v for k,v in expected.items() if rules[k]['column_type'] == 'input'}
-            values = _evaluate_config_overlay(config, inputs, overrides)
+            constants = {i['code']:i['monthly'][job['month']] for i in rules.values()
+                         if job['month'] in i.get('monthly', {})}
+            values = _evaluate_config_overlay(config, inputs, overrides, constants)
+            file_values = dict(values)
+            for key, amount in expected.items():
+                file_values[rules[key]['code']] = file_values[rules[key]['letter']] = amount
+            local = {}
             failures = invalid.copy()
             for code, expression in checks.items():
+                if monotonic() >= deadline - .1:
+                    return results
                 # Recheck on settled inputs, not on the first forward pass.
                 errors = []
                 token = _errors.set(errors)
                 try:
                     actual = evaluator.evaluate_single(expression, values)
-                    if errors or not math.isfinite(actual) or actual != values.get(code):
+                    own = evaluator.evaluate_single(expression, file_values)
+                    if math.isfinite(own):
+                        local[by_code[code]] = own
+                    if errors or not math.isfinite(own) or not math.isfinite(actual) or actual != values.get(code):
                         failures.add(by_code[code])
                 except Exception:
                     failures.add(by_code[code])
                 finally:
                     _errors.reset(token)
-            outcome = check.compare(account, job['month'], job['row'], expected, values, failures, comparison)
+            outcome = check.compare(account, job['month'], job['row'], expected, values, failures,
+                                    comparison, local, uses_signed_deductions, rounding)
             results.append(dict(job, **outcome))
-            if not trial and monotonic() >= end:
-                break
+
     return results
 
 
@@ -89,6 +127,7 @@ class PayLine(models.Model):
     row = fields.Integer(required=True)
     numbers = fields.Json()
     state = fields.Selection([('match', 'Match'), ('differs', 'Different'), ('exception', 'Exception')], required=True)
+    notes = fields.Json()
     note = fields.Text()
     noted_by = fields.Many2one('res.users', ondelete='restrict')
     _one = models.Constraint('UNIQUE(replay_id, employee_id, month)', 'This person was already checked for this month.')
@@ -106,6 +145,7 @@ class PayCause(models.Model):
     people = fields.Integer()
     months = fields.Json()
     typical = fields.Float()
+    gap_range = fields.Json()
     fix = fields.Json()
 
 
@@ -128,7 +168,32 @@ class PayReplay(models.Model):
     cause_ids = fields.One2many('pb.cs.pay.replay.cause', 'replay_id')
     _one = models.Constraint('UNIQUE(plan_id)', 'This plan already has a pay check.')
 
-    def _piece(self, readings, draft, initial=None):
+    carried = fields.Json()
+    dropped = fields.Integer()
+
+    def _carry(self, readings):
+        """Tie notes to a person, month, exact file values and source column.
+        Include notes awaiting a later piece of an interrupted run.
+        """
+        saved = deepcopy(self.carried or {})
+        for line in self.line_ids.filtered('note'):
+            data = line.numbers
+            saved['%s/%s' % (line.month, line.employee_id.id)] = dict(
+                digest=data.get('digest'), notes=line.notes or {
+                    k:dict(text=line.note, user=line.noted_by.id) for k in data['roots']})
+        if not saved:
+            return {}, 0
+        kept = {}
+        for reading in readings:
+            rows, matches = self.plan_id._verified_rows(reading)
+            month = reading.upload_id.pay_month.isoformat()[:7]
+            for p in rows:
+                key = '%s/%s' % (month, matches.get(str(p['row'])))
+                if key in saved and saved[key]['digest'] == _digest(p['values']):
+                    kept[key] = saved.pop(key)
+        return kept, sum(len(v['notes']) for v in saved.values())
+
+    def _piece(self, readings, draft, initial=None, deadline=None):
         # Delay even the run header until the first conversion has rolled back.
         run = self
         months = deepcopy(initial['months'] if initial else run.months)
@@ -142,16 +207,29 @@ class PayReplay(models.Model):
             selected = [p for p in rows if str(p['row']) in matches][offset:offset+CHUNK]
             staff = self.env['hr.employee'].browse([matches[str(p['row'])] for p in selected])
             jobs = [dict(employee=emp.id, row=p['row'], month=month, partial=_partial(emp, month),
-                         source=check.source_values(draft.account, month, p)) for p,emp in zip(selected, staff)]
+                         digest=_digest(p['values']), source=check.source_values(draft.account, month, p)) for p,emp in zip(selected, staff)]
             if not jobs:
                 raise UserError(self.env._('The staff list changed. Check matches again.'))
-            results = _evaluate(draft, jobs)
+            results = _evaluate(draft, jobs, deadline=deadline)
             # Never move these writes into the temporary engine transaction.
             if initial:
                 run = self.create(initial)
-            self.env['pb.cs.pay.replay.line'].create([
-                dict(replay_id=run.id, employee_id=r['employee'], row=r['row'], month=month,
-                     numbers=r, state='match' if r['matched'] else 'differs') for r in results])
+            carried, dropped, batch = deepcopy(run.carried or {}), run.dropped, []
+            for r in results:
+                old = carried.pop('%s/%s' % (month, r['employee']), {}).get('notes', {})
+                notes = {}
+                for k in r['roots']:
+                    ref = draft.account.get(k, {}).get('sources', {}).get(month, k)
+                    if ref in old:
+                        notes[ref] = old.pop(ref)
+                dropped += len(old)
+                settled = notes and len(notes) == len(r['roots']) and not r['errors'] and r['complete']
+                batch.append(dict(replay_id=run.id, employee_id=r['employee'], row=r['row'], month=month,
+                    numbers=r, notes=notes, note='\n'.join(n['text'] for n in notes.values()),
+                    noted_by=next(iter(notes.values()))['user'] if notes else False,
+                    state='match' if r['matched'] else 'exception' if settled else 'differs'))
+            if batch:
+                self.env['pb.cs.pay.replay.line'].create(batch)
             errors, pending = set(run.errors or []), set(run.pending or [])
             for r in results:
                 stats['checked'] += 1
@@ -167,7 +245,7 @@ class PayReplay(models.Model):
                         total[2] += 1
                         total[3] += bool(a)
                         total[4] += bool(b)
-            run.write(dict(months=months, errors=sorted(errors), pending=sorted(pending),
+            run.write(dict(months=months, carried=carried, dropped=dropped, errors=sorted(errors), pending=sorted(pending),
                             complete=run.complete and all(r['complete'] for r in results)))
             if pending or any(m['checked'] < m['total'] for m in months.values()):
                 return run
@@ -182,14 +260,17 @@ class PayReplay(models.Model):
             keys = [key] + [k for k,i in draft.account.items() if i.get('letter') in deps]
             self.env['pb.cs.pay.replay.line'].flush_model()
             self.env.cr.execute("""SELECT id, employee_id, month, "row",
-                numbers->'partial', numbers->'roots', numbers->'pairs'->%s::text,
+                numbers->'partial', numbers->'roots', coalesce(numbers->'isolated'->%s::text, numbers->'pairs'->%s::text),
                 (SELECT jsonb_object_agg(k,v) FROM jsonb_each(numbers->'source') AS src(k,v)
                  WHERE k = ANY(%s))
-                FROM pb_cs_pay_replay_line WHERE replay_id = %s ORDER BY id""", [key, keys, run.id])
+                FROM pb_cs_pay_replay_line WHERE replay_id = %s ORDER BY id""", [key, key, keys, run.id])
             lines = [dict(id=i, employee=e, month=m, row=n, partial=p, roots=roots,
                           pairs={key:pair} if pair else {}, source=source or {})
-                     for i,e,m,n,p,roots,pair,source in self.env.cr.fetchall()]
-            for group in check.causes(key, lines, draft.account, pay_fit, pay_scheme):
+                     for i,e,m,n,p,roots,pair,source in self.env.cr.fetchall() if not months[m].get('excluded')]
+            account = deepcopy(draft.account)
+            if key in account:
+                account[key]['tolerance'] = check.tolerance(account[key], comparison, draft.plan_id.company_id.currency_id.rounding)
+            for group in check.causes(key, lines, account, pay_fit, pay_scheme):
                 self.env['pb.cs.pay.replay.cause'].create(dict(group, replay_id=run.id))
             run.pending = rest
             if rest:
@@ -199,61 +280,108 @@ class PayReplay(models.Model):
         return run
 
     def _checklist(self):
-        self.env['pb.cs.pay.replay.line'].flush_model(['replay_id','employee_id','state','note'])
-        self.env.cr.execute("""SELECT employee_id, state, coalesce(note,'') <> ''
+        self.env['pb.cs.pay.replay.line'].flush_model()
+        self.env.cr.execute("""SELECT month, employee_id, state, coalesce(note,'') <> '',
+            numbers->'errors', numbers->'complete' FROM pb_cs_pay_replay_line WHERE replay_id = %s""", [self.id])
+        months = deepcopy(self.months)
+        for m in months.values():
+            m.update(notes=0, left=0, matched=0)
+        errors, states, complete = set(), [], True
+        for month, person, state, noted, failed, ok in self.env.cr.fetchall():
+            m = months[month]
+            m['matched'] += int(state == 'match')
+            m['notes'] += int(state == 'exception' and noted)
+            m['left'] += int(state != 'match' and not (state == 'exception' and noted))
+            if not m.get('excluded'):
+                states.append((person,state,noted))
+                errors.update(failed or [])
+                complete &= bool(ok)
+        active = [m for m in months.values() if not m.get('excluded')]
+        count = sum(m['unreviewed'] for m in active)
+        result = check.checklist(states, len(active), count, errors,
+                                 complete and len(states) == sum(m['total'] for m in active))
+        result['leftMonths'] = sum(bool(m['left']) for m in active)
+        self.write(dict(months=months, errors=sorted(errors), checklist=result))
+
+    def _month(self, month, reason):
+        months = deepcopy(self.months)
+        if not self.done or not isinstance(month, str) or month not in months or (
+                reason is not None and (not isinstance(reason, str) or not reason.strip()
+                or len(reason) > 500 or '\x00' in reason)):
+            raise UserError(self.env._('Choose a month and give a short reason.'))
+        months[month]['excluded'] = reason.strip() if reason else False
+        if not any(m['total'] and not m.get('excluded') for m in months.values()):
+            raise UserError(self.env._('Keep at least one month in the check.'))
+        self.cause_ids.unlink()
+        self.env.cr.execute("""SELECT DISTINCT jsonb_array_elements_text(numbers->'roots')
             FROM pb_cs_pay_replay_line WHERE replay_id = %s""", [self.id])
-        states = self.env.cr.fetchall()
-        count = sum(m['unreviewed'] for m in self.months.values())
-        self.checklist = check.checklist(states, len(self.months), count, self.errors,
-                                         self.complete and len(states) == sum(m['total'] for m in self.months.values()))
+        keys = sorted(k for k, in self.env.cr.fetchall())
+        self.write(dict(months=months, done=not keys, pending=keys))
+        self._checklist()
 
     def _summary(self):
         account = self.draft_id.account
         names = dict(gross=self.env._('Gross pay'), deductions=self.env._('Total deductions'), net=self.env._('Net pay'))
         names.update({k:i['label'] for k,i in account.items()})
-        labels = dict(typed=self.env._('Typed by hand in your file'), partial=self.env._('Part of a month'),
+        labels = dict(different=self.env._('A different formula in your file'), typed=self.env._('Typed by hand in your file'), partial=self.env._('Part of a month'),
                       round=self.env._('Rounding'), limit=self.env._('A limit'), unknown=self.env._('Not explained'))
         causes = []
+        replies = self.env['pb.cs.pay.ask'].search([('draft_id','=',self.draft_id.id),
+            ('kind','=','typed'), ('answer','!=',False)]) if self.done else []
         for c in self.cause_ids if self.done else []:
             words = ''
             if c.fix:
-                words = pay_scheme.rule_words(dict(account[c.component], formula=c.fix['formula'], bands=None),
-                                              account, self.env._)
-            causes.append(dict(id=c.id, column=names[c.component], reason=labels[c.kind], people=c.people,
-                               months=c.months, typical=c.typical if c.people > 1 else None, fix=words, kind=c.kind))
+                words = self.draft_id._words(dict(account[c.component], formula=c.fix['formula'], bands=None), account)
+            causes.append(dict(id=c.id, replies=[q.answer for q in replies if c.kind == 'typed'
+                                and q.component == c.component and q.month in c.months],
+                               column=names[c.component], reason=labels[c.kind], people=c.people,
+                               months=c.months, range=c.gap_range if c.people > 1 else [], typical=c.typical if c.people > 1 else None, fix=words, kind=c.kind))
         months = []
         for month, stats in sorted(self.months.items(), reverse=True):
             totals = []
             for key in check.TOTALS:
                 a,b,n,x,y = stats['totals'].get(key, [0]*5)
                 show = n == stats['total'] and n > 1 and x != 1 and y != 1
-                totals.append(dict(name=names[key], file=a if show else None, rebuilt=b if show else None))
+                totals.append(dict(name=names[key], derived=key == 'deductions' and not any(
+                    i.get('total') == key and month in i['sources'] for i in account.values()), file=a if show else None, rebuilt=b if show else None))
             months.append(dict(stats, month=month, totals=totals))
-        return dict(id=self.id, months=months, done=self.done, causes=causes, checklist=self.checklist,
+        return dict(id=self.id, dropped=self.dropped, months=months, done=self.done, causes=causes, checklist=self.checklist,
                     errors=[names[k] for k in self.errors or []], grouping=bool(self.pending and all(
                         m['total'] == m['checked'] for m in months)))
 
-    def _cause_action(self, action, cause_id, line_id, note, offset):
+    def _cause_action(self, action, cause_id, line_id, note, offset, deadline):
         cause = self.cause_ids.filtered(lambda c: c.id == cause_id and type(cause_id) is int)
         if not self.done or not cause or type(offset) is not int or offset < 0:
             raise UserError(self.env._('Check your files again.'))
         lines = self.env['pb.cs.pay.replay.line']
-        if action == 'exception':
-            if (type(line_id) is not int or line_id not in cause.members or not isinstance(note, str)
-                    or not note.strip() or len(note) > 500 or '\x00' in note):
+        def reference(line):
+            return self.draft_id.account.get(cause.component, {}).get('sources', {}).get(line.month, cause.component)
+
+        if action in ('exception', 'bulk'):
+            bulk = action == 'bulk'
+            if ((bulk and cause.kind != 'typed') or
+                    (not bulk and (type(line_id) is not int or line_id not in cause.members)) or
+                    not isinstance(note, str) or not note.strip() or len(note) > 500 or '\x00' in note):
                 raise UserError(self.env._('Write a short reason for this exception.'))
-            line = lines.browse(line_id).exists()
-            if not line or line.replay_id != self or line.numbers['errors']:
+            selected = lines.browse(cause.members if bulk else [line_id]).exists()
+            if not selected or any(l.replay_id != self or l.numbers['errors'] or not l.numbers['complete']
+                                   or l.employee_id.company_id != self.plan_id.company_id for l in selected):
                 raise UserError(self.env._('Check your files again.'))
-            line.write(dict(state='exception', note=note.strip(), noted_by=self.env.uid))
+            for line in selected:
+                notes = dict(line.notes or {})
+                if bulk and reference(line) in notes:
+                    continue
+                notes[reference(line)] = dict(text=note.strip(), user=self.env.uid)
+                line.write(dict(state='exception' if len(notes) == len(line.numbers['roots']) else 'differs',
+                                notes=notes, note='\n'.join(n['text'] for n in notes.values()), noted_by=self.env.uid))
             self._checklist()
-        if action in ('cause', 'exception'):
+        if action in ('cause', 'exception', 'bulk'):
             details = []
             for l in lines.browse(cause.members[offset:offset+50]).exists():
                 if l.replay_id == self and l.employee_id.company_id == self.plan_id.company_id:
-                    a,b = l.numbers['pairs'][cause.component]
+                    a,b = l.numbers.get('isolated', {}).get(cause.component, l.numbers['pairs'][cause.component])
                     details.append(dict(id=l.id, name=l.employee_id.name, month=l.month, file=a, rebuilt=b,
-                                        note=l.note, failed=bool(l.numbers['errors'])))
+                                        note=(l.notes or {}).get(reference(l), {}).get('text'), failed=bool(l.numbers['errors'])))
             return dict(opened=cause.id, details=details, offset=offset, more=offset+50 < len(cause.members))
         if not cause.fix:
             raise UserError(self.env._('Check your files again.'))
@@ -268,23 +396,20 @@ class PayReplay(models.Model):
         if action == 'use_fix':
             draft.write(dict(account=data, reviewed=True, fingerprint=_digest(data), revision=draft.revision+1))
             return dict(stale=True)
-        # Keep each person's months together for the at-least-one-month rule.
-        self.env.cr.execute('SELECT DISTINCT employee_id FROM pb_cs_pay_replay_line WHERE replay_id=%s ORDER BY employee_id',
-                            [self.id])
-        people = [pid for pid, in self.env.cr.fetchall()]
-        chosen = people[offset:offset+max(1, CHUNK//len(self.months))]
-        batch = lines.search([('replay_id', '=', self.id), ('employee_id', 'in', chosen)])
+        domain = [('replay_id', '=', self.id), ('month', 'in', [m for m,v in self.months.items() if not v.get('excluded')])]
+        batch = lines.search(domain, order='id', offset=offset, limit=CHUNK)
         jobs = [l.numbers for l in batch]
-        results = _evaluate(draft, jobs, {item['code']:fix['formula']}, trial=True) if jobs else []
-        return dict(trial=dict(next=offset+len(chosen), total=len(people),
-                               matched=len({r['employee'] for r in results if r['matched']}),
+        results = _evaluate(draft, jobs, {item['code']:fix['formula']}, deadline) if jobs else []
+        return dict(trial=dict(next=offset+len(results), total=lines.search_count(domain),
+                               matched=sum(r['matched'] for r in results),
                                failed=any(r['errors'] for r in results)))
 
 
 class ReplayPlan(models.Model):
     _inherit = 'pb.cs.plan'
 
-    def _replay_page(self, page, action='open', token=None, cause=None, line=None, note=None, offset=0, run=None):
+    def _replay_page(self, page, action='open', token=None, cause=None, line=None, note=None, offset=0, run=None,
+                     deadline=None, month=None, discard=None):
         draft = self.pay_draft_id
         if not draft or page['stale'] or page['changed'] or page['unsupported']:
             if action != 'open':
@@ -292,7 +417,7 @@ class ReplayPlan(models.Model):
             return None
         model = self.env['pb.cs.pay.replay']
         current = model.search([('plan_id', '=', self.id)])
-        fingerprint = _digest([draft.id, draft.revision, draft.fingerprint, draft.sources])
+        fingerprint = _digest(['person-month-v2', draft.id, draft.revision, draft.fingerprint, draft.sources])
         stale = current and (current.draft_id != draft or current.fingerprint != fingerprint)
         if action == 'open':
             return dict(stale=True) if stale else current._summary() if current else None
@@ -300,9 +425,19 @@ class ReplayPlan(models.Model):
                       and current.draft_id == draft)
         if page['token'] != token and not continuing:
             raise UserError(self.env._('The draft changed. Check it again.'))
-        if action == 'replay':
+        if action in ('exclude', 'restore'):
+            if stale or not current or run != current.id or action == 'exclude' and not note:
+                raise UserError(self.env._('Choose a month and give a short reason.'))
+            current._month(month, note if action == 'exclude' else None)
+            return current._summary()
+        if action in ('replay', 'recheck'):
             readings = self._pay_sources()
-            if stale:
+            carried, previous = {}, {}
+            if current and (stale or action == 'recheck'):
+                carried, lost = current._carry(readings)
+                if lost and (type(discard) is not int or discard != lost or run != current.id):
+                    return dict(id=current.id, lost=lost)
+                previous = current.months
                 current.unlink()
                 current = model
             initial = None
@@ -316,12 +451,15 @@ class ReplayPlan(models.Model):
                         total=r.matched_count, matched=0, checked=0, totals={},
                         unmatched=r.unmatched_count, omitted=len(omitted),
                         unreviewed=r.unmatched_count + sum(not (r.leave_notes or {}).get(k) for k in omitted))
-                initial = dict(plan_id=self.id, draft_id=draft.id, fingerprint=fingerprint,
+                if any(v['total'] and not previous.get(m, {}).get('excluded') for m,v in months.items()):
+                    for m,v in months.items():
+                        v['excluded'] = previous.get(m, {}).get('excluded', False)
+                initial = dict(carried=carried, plan_id=self.id, draft_id=draft.id, fingerprint=fingerprint,
                                ran_by=self.env.uid, months=months)
             if initial or not current.done:
-                current = current._piece(readings, draft, initial)
+                current = current._piece(readings, draft, initial, deadline)
             return dict(current._summary(), restarted=bool(stale))
         if stale or not current or type(run) is not int or current.id != run:
             raise UserError(self.env._('Check your files again.'))
-        extra = current._cause_action(action, cause, line, note, offset)
+        extra = current._cause_action(action, cause, line, note, offset, deadline)
         return extra if action == 'use_fix' else dict(current._summary(), **extra)

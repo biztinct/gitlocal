@@ -1,6 +1,7 @@
 from odoo import http
 from odoo.addons.auth_signup.controllers.main import AuthSignupHome
 from odoo.http import request
+from odoo.exceptions import AccessError, UserError
 from werkzeug.exceptions import Forbidden, abort
 
 from ..models.access import CLIENT_GROUP
@@ -25,7 +26,36 @@ class ClientWelcome(http.Controller):
         contact = contact.with_context(lang=lang)
         request.update_context(lang=lang)
         data = contact.plan_id._welcome(contact)
+        if not contact.plan_id._is_live():
+            data['pay'] = contact.plan_id._pay_contact(contact)
         return self._render_welcome(data, lang, preview=False)
+
+    @http.route('/client-setup/pay', auth='user', type='http', methods=['GET','POST'], sitemap=False)
+    def pay(self, people=None, question=None, answer=None):
+        lang = request.session.get('cs_language') or request.env.user.lang
+        request.update_context(lang=lang)
+        contact = self._contact()
+        saving = request.httprequest.method == 'POST'
+        if saving and (not question or not question.isdecimal() or len(question) > 10 or not int(question)):
+            raise Forbidden()
+        try:
+            with request.env.cr.savepoint():
+                card = contact.plan_id._pay_contact(contact, people == '1',
+                    int(question) if saving else None, answer)
+        except AccessError:
+            raise Forbidden() from None
+        except UserError:
+            return request.make_response(request.env._('The draft changed. Check it again.'),
+                                         headers=[('Cache-Control','no-store')], status=409)
+        if not request.httprequest.headers.get('X-Pay-Card'):
+            if saving:
+                return request.redirect('/client-setup', 303)
+            data = contact.plan_id._welcome(contact)
+            data['pay'] = card
+            return self._render_welcome(data, lang, preview=False)
+        response = request.render('pb_client_setup.client_pay', {'pay':card})
+        response.headers['Cache-Control'] = 'no-store'
+        return response
 
     @http.route('/client-setup/preview', auth='user', type='http', methods=['GET'], sitemap=False)
     def preview(self):

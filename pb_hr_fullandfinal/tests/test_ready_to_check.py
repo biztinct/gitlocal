@@ -180,6 +180,11 @@ class TestReadyToCheck(TransactionCase):
         self.assertEqual(rec.read(['net_payable'])[0]['net_payable'], 8500)
         rec._approval_freeze(False)
         rec._approval_apply(False)
-        self.assertEqual(rec.action_download_full_and_final()['type'], 'ir.actions.report')
+        # Skip the administrator's first-print layout wizard on a fresh company.
+        if not self.company.external_report_layout_id:
+            self.company.external_report_layout_id = self.env.ref('web.external_layout_standard')
+        action = rec.action_download_full_and_final()
+        self.assertEqual(action['type'], 'ir.actions.report')
         report = self.env.ref('pb_hr_fullandfinal.action_report_full_and_final')
+        self.assertEqual(action['report_name'], report.report_name)
         self.assertTrue(report._render_qweb_html(report.report_name, rec.ids)[0])

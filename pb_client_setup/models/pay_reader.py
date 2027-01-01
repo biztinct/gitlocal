@@ -81,7 +81,8 @@ totals maps chosen, uniquely named or inferred roles to letters, even when
 net arithmetic differs. total_candidates maps roles to lists of possible
 letters. Duplicate headings need a choice or a unique arithmetic match.
 
-Each column has column, label, hidden and kind. detail/private have identity.
+Each column has column, label, hidden and kind. A numeric column may
+also have number_format (percentage, hours or integer) from the sheet. detail/private have identity.
 Private values are omitted. Pay kinds are typed, same (value), formula, mixed,
 text, empty or unchecked on timeout. filled counts occupied person cells.
 Formula metadata includes formula (original Excel, private literals masked),
@@ -417,6 +418,7 @@ class _Sheet:
         self.hidden = set()
         self.hidden_sheet = False
         self.display = {}
+        self.formats = defaultdict(Counter)
         self.hidden_rows = set()
         self.merges = []
         self.names = {}
@@ -446,6 +448,13 @@ class _Sheet:
             mask = re.fullmatch(r'(?:"([^"]*)")?(0{1,32})', fmt)
             if mask:
                 self.display[row, j] = (mask[1] or "") + str(value).zfill(len(mask[2]))
+        if type(value) in (int, float) and fmt:
+            if '%' in fmt:
+                self.formats[j]['percentage'] += 1
+            elif re.search(r'\[?h+\]?:mm', fmt, re.I):
+                self.formats[j]['hours'] += 1
+            elif fmt == '0':
+                self.formats[j]['integer'] += 1
         self.grid.setdefault(row, {})[j] = value
         self.filled.add(j)
         if len(self.filled) > 300:
@@ -1276,6 +1285,11 @@ def _people(tab, cols, last, bottom, changes, warnings, end, progress):
     detail = {j: c["identity"] for j, c in cols.items() if c.get("kind")=="detail" and
               c.get("identity") not in ("sequence", "related")}
     pay = {j: c["column"] for j, c in cols.items() if "identity" not in c}
+    for j in pay:
+        if j in tab.formats:
+            cols[j]['number_format'] = tab.formats[j].most_common(1)[0][0]
+        if formats[j] == "hours":
+            cols[j]['number_format'] = "hours"
     names = _name_columns(detail, cols, changes)
     merged = {}
     for a,b,c,d in tab.merges:

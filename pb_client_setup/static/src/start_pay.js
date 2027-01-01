@@ -9,7 +9,9 @@ document.addEventListener("submit", async (event) => {
     if (event.submitter.name) body.set(event.submitter.name, event.submitter.value);
     const error = section.querySelector(".cs-pay-error");
     const busy = section.querySelector(".cs-pay-busy");
+    const message = section.querySelector(".cs-pay-message").content.textContent;
     error.hidden = true;
+    error.textContent = "";
     busy.hidden = false;
     section.setAttribute("aria-busy", "true");
     const controls = section.querySelectorAll("button,input");
@@ -26,10 +28,11 @@ document.addEventListener("submit", async (event) => {
             (target || next).querySelector("input:not([type=hidden])")?.focus();
         } else {
             const issue = page.querySelector("main [role=alert]:not([hidden])");
-            if (next && issue) error.textContent = issue.textContent;
+            error.textContent = next && issue ? issue.textContent : message;
             error.hidden = false;
         }
     } catch {
+        error.textContent = message;
         error.hidden = false;
     } finally {
         controls.forEach(el => el.disabled = false);

@@ -1154,3 +1154,48 @@
     progress { max-width: 100%; accent-color: var(--pbgs-p); }
     code { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
+
+.pbim.pbgs.cs-review.cs-pay {
+    .cs-pay-studio {
+        display: grid;
+        grid-template-columns: 185px minmax(0, 1fr) 214px;
+        align-items: start;
+        width: 100%;
+        max-width: 1440px;
+    }
+    .cs-pay-studio > nav, .cs-pay-studio > aside { position: sticky; top: 76px; }
+    .pbgs-steps { display: grid; gap: 6px; }
+    .pbgs-step {
+        display: flex; text-align: start; gap: 8px; align-items: center;
+        padding: 10px; color: var(--pbgs-ink); background: transparent;
+        font-weight: 600; white-space: normal; border: 1px solid transparent; border-radius: 10px;
+    }
+    .pbgs-step:hover, .pbgs-step[aria-current] {
+        color: var(--pbgs-p-h); border-color: var(--pbgs-p); background: var(--pbgs-p-soft);
+    }
+    .cs-months { display: flex; flex-wrap: wrap; max-width: 100%; gap: 8px; }
+    .cs-months [role=tab] { flex: 0 1 auto; flex-wrap: wrap; white-space: normal; }
+    .cs-months [aria-selected=true] { background: var(--pbgs-p); color: var(--pbgs-on-p); }
+    .cs-months [aria-selected=true] b { color: inherit; }
+    @media (max-width: 1140px) {
+        .cs-pay-studio { grid-template-columns: minmax(0, 1fr); }
+        .cs-pay-studio > nav, .cs-pay-studio > aside { position: static; }
+        .cs-pay-studio > nav { display: flex; flex-wrap: wrap; }
+    }
+}
+.pbim.pbgs.cs-start {
+    .cs-start-grid, .cs-start-grid > *, .cs-start-grid input, .cs-start-grid form,
+    .pbgs-top, .pbgs-top > *, .pbgs-step { min-width: 0; max-width: 100%; box-sizing: border-box; }
+    .cs-start-grid { max-width: 1280px; }
+    .cs-start-grid .pbgs-step, .cs-start-grid .pbgs-btn, .pbgs-top { white-space: normal; overflow-wrap: anywhere; }
+    @media (max-width: 600px) {
+        .cs-start-grid .cs-controls, .pbgs-steps { display: flex; flex-wrap: wrap; }
+        .cs-start-grid input[type=file] { width: 100%; }
+    }
+}
+.pbim.pbgs.cs-welcome #client-pay {
+    margin-block: 16px;
+    overflow-wrap: anywhere;
+    select { display: block; max-width: 100%; width: 100%; white-space: normal; }
+    :focus-visible { outline: 3px solid var(--pbgs-p-h); outline-offset: 2px; }
+}

@@ -370,12 +370,13 @@ class ClientAnswers(http.Controller):
         flags = rows._page_flags() if rows else None
         if flags is not None:
             usual_cache['flags'] = flags
+        pay_fills = {key for key, saved in by_question.items() if saved.fill_upload_id.kind == 'pay'}
         usuals = plan._usual_choices(questions, by_question, person, usual_cache)
         seed = usuals.get(current.id) if editing else None
         usual_paths = bool(set(paths.ids).intersection(usuals))
         if not question and current and usuals:
             first = questions.filtered(lambda q: q.area_id == current.area_id).sorted(
-                lambda q: (0 if q._answer_band()[0] == 'files' else 1 if q.id in usuals else 2, q._answer_order()))[:1]
+                lambda q: (0 if q.id in pay_fills or q._answer_band()[0] == 'files' else 1 if q.id in usuals else 2, q._answer_order()))[:1]
             current = first
             answer = by_question.get(current.id, plan.env['pb.cs.answer'])
         if not question and paths and current and current in paths:
@@ -416,7 +417,7 @@ class ClientAnswers(http.Controller):
                 if q in paths:
                     band = 'usual' if usual_paths else 'own'
                 else:
-                    band = 'usual' if q.id in usuals else q._answer_band()[0]
+                    band = 'files' if q.id in pay_fills else 'usual' if q.id in usuals else q._answer_band()[0]
                 entries = groups.setdefault(band, [])
                 if q in paths:
                     entries.append(dict(id=q.id, name=table_title, no_usual=True, state='answered' if done else 'open',
