@@ -1,5 +1,5 @@
 /** @odoo-module **/
-import { Component, onWillDestroy, onWillStart, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, onWillDestroy, onWillStart, useRef, useState } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
@@ -20,7 +20,7 @@ export class PayReview extends Component {
         this.reasons = [_t("Not an employee"), _t("Left the company"), _t("A total or note row"), _t("Other")];
         this.top = useRef("top");
         this.state = useState({data: null, busy: false, error: "", dirty: false, edit: {},
-            step: 0, leaving: null, reason: "", extra: "", bulk: {}, exclusions: {}, picker: null, notes: {}, trial: null, search: "", query: "", limits: {}, notice: ""});
+            step: 0, editing: null, noteText: "", leaving: null, reason: "", extra: "", bulk: {}, exclusions: {}, picker: null, notes: {}, trial: null, search: "", query: "", limits: {}, notice: ""});
         this.labels = {
             include: n => _t("Row %s — This is a person", n),
             exclude: n => _t("Row %s — Not a person", n),
@@ -50,7 +50,26 @@ export class PayReview extends Component {
             {key: "deductions", name: _t("Total deductions")},
             {key: "net", name: _t("Net pay")},
         ];
-        onWillDestroy(() => { this.closed = true; });
+        const scroll = event => {
+            const root = this.top.el?.closest("main");
+            if (!root || (event.target !== document && !event.target.contains(root))) return;
+            const viewport = event.target === document ? document.scrollingElement : event.target;
+            const edge = (event.target === document ? 0 : viewport.getBoundingClientRect().top) + 110;
+            let current = 0;
+            this.steps.forEach((_, index) => {
+                const title = root.querySelector("#pay-step-" + index);
+                if (title && title.getBoundingClientRect().top <= edge) current = index;
+            });
+            if (viewport?.clientHeight && viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 2) {
+                current = this.steps.length - 1;
+            }
+            this.state.step = current;
+        };
+        onMounted(() => document.addEventListener("scroll", scroll, true));
+        onWillDestroy(() => {
+            this.closed = true;
+            document.removeEventListener("scroll", scroll, true);
+        });
         onWillStart(() => this.load("open", {item: this.props.action?.context?.pay_upload || null}));
     }
 
@@ -91,6 +110,38 @@ export class PayReview extends Component {
     amount(value) {
         return value == null ? "—" : new Intl.NumberFormat((user.lang || "en").replace("_", "-"),
             {maximumFractionDigits: 6}).format(value);
+    }
+
+    people(count) {
+        return count === 1 ? _t("1 person") : _t("%s people", this.amount(count));
+    }
+
+    matchedRows(count) {
+        return count === 1 ? _t("1 row matched") : _t("%s rows matched", this.amount(count));
+    }
+
+    monthsChecked(count) {
+        return count === 1 ? _t("1 month checked") : _t("%s months checked", this.amount(count));
+    }
+
+    checked(count, total) {
+        if (total === 1) return count ? _t("1 person checked") : _t("1 person to check");
+        return _t("Checked %s of %s people", this.amount(count), this.amount(total));
+    }
+
+    evidence(item) {
+        if (item.people === 1) return item.matched_people ? _t("1 person matches") : _t("1 person does not match");
+        return _t("Matches %s of %s people", this.amount(item.matched_people), this.amount(item.people));
+    }
+
+    monthResult(m) {
+        if (m.total === 1) {
+            if (m.notes) return _t("1 person has a note");
+            return m.matched ? _t("1 person matches") : _t("1 person to look at");
+        }
+        if (!m.notes) return _t("%s of %s people match", this.amount(m.matched), this.amount(m.total));
+        const notes = m.notes === 1 ? _t("1 note") : _t("%s notes", this.amount(m.notes));
+        return _t("%s of %s people match or have a note", this.amount(m.matched + m.notes), this.amount(m.total)) + " · " + notes;
     }
 
     draftAction(action, key, role) {
@@ -218,6 +269,17 @@ export class PayReview extends Component {
             {checked: 0, total: 0});
     }
 
+    fixPeriod(cause, start) {
+        if (start) return cause.kind === "round" ? _t("Rounded from %s", this.month(cause.fromMonth))
+            : _t("From %s", this.month(cause.fromMonth));
+        return cause.kind === "round" ? _t("Rounded until %s", this.month(cause.untilMonth))
+            : _t("Until %s", this.month(cause.untilMonth));
+    }
+
+    typedMatch(month, column) {
+        return _t("%s had typed amounts in %s. They match the rule.", this.month(month), column);
+    }
+
     rule(entry) {
         if (entry.constant != null) return _t("%s for everyone", this.amount(entry.constant));
         if (entry.periods?.length > 1) {
@@ -234,8 +296,12 @@ export class PayReview extends Component {
         const data = this.state.data;
         const again = !!data.draft.signed;
         const label = again ? _t("Sign off again") : _t("Sign off this pay scheme");
-        if (await this.ask(_t("We will save one new draft pay scheme with the latest rates. We will leave earlier schemes, people and pay runs alone. Your team decides when to switch it on."), label)) {
-            await this.load(again ? "sign_again" : "sign", {token:data.draft.token, run:data.replay.id});
+        const latest = data.replay.months.filter(m => !m.excluded && m.total).map(m => m.month).sort().pop();
+        const message = _t("This pay scheme uses the rules of %s.", this.month(latest)) + " " +
+            (again ? _t("We will keep the same pay scheme if the rules and month are unchanged. Otherwise we will save a new draft.") :
+                _t("We will save one new draft pay scheme. We will leave earlier schemes, people and pay runs alone. Your team decides when to switch it on."));
+        if (await this.ask(message, label)) {
+            await this.load(again ? "sign_again" : "sign", {token:data.draft.token, run:data.replay.id, month:latest});
         }
     }
 
@@ -263,9 +329,16 @@ export class PayReview extends Component {
                 });
                 if (this.closed) return;
                 data.draft = response.draft;
+                if (["edit_note", "remove_note", "bulk", "exception"].includes(action)) {
+                    s.editing = null;
+                    s.bulk = {};
+                    s.notes = {};
+                }
                 const r = response.replay;
                 if (r.lost) {
-                    if (!await this.ask(_t("We cannot keep %s notes because the person, month or file amounts changed. Remove these notes and check again?", r.lost))) break;
+                    if (!await this.ask(r.lost === 1 ?
+                        _t("We cannot keep 1 note because the person, month or file amounts changed. Remove this note and check again?") :
+                        _t("We cannot keep %s notes because the person, month or file amounts changed. Remove these notes and check again?", r.lost))) break;
                     params = {run:r.id, discard:r.lost};
                     continue;
                 }
@@ -398,4 +471,4 @@ export class PayReview extends Component {
         return this.load("match", {decisions: {[row]: employee}});
     }
 }
-registry.category("actions").add("pb_client_setup.pay_review", PayReview);
+registry.category("lazy_components").add("pb_client_setup.pay_review", PayReview);

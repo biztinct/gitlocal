@@ -1989,6 +1989,8 @@ msgstr "Bạn không có câu hỏi nào cần trả lời trong kế hoạch n�
 #: code:addons/pb_client_setup/models/approval_page.py:0
 #: code:addons/pb_client_setup/models/client_apply.py:0
 #: code:addons/pb_client_setup/models/plan.py:0
+#: code:addons/pb_client_setup/models/pay_client.py:0
+#: code:addons/pb_client_setup/controllers/welcome.py:0
 msgid "Your analyst is filling in this plan."
 msgstr "Người phụ trách đang trả lời giúp bạn trong kế hoạch này."
 
@@ -20956,6 +20958,8 @@ msgstr "Phòng ban trước đây"
 #. odoo-python
 #: code:addons/pb_client_setup/models/roster_people.py:0
 #, python-format
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
 msgid "%s people"
 msgstr "%s người"
 
@@ -28218,6 +28222,8 @@ msgstr "Có trong tệp, không thay đổi"
 #: code:addons/pb_client_setup/models/start_pack.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_people
 #: code:addons/pb_client_setup/models/pay_read.py:0
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
 msgid "1 person"
 msgstr "1 người"
 
@@ -31121,6 +31127,7 @@ msgstr "Tổng khấu trừ"
 #. odoo-python
 #: code:addons/pb_client_setup/models/pay_replay.py:0
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "Net pay"
 msgstr "Thực lĩnh"
 
@@ -31167,17 +31174,6 @@ msgstr "Trước tiên, thêm tệp lương tháng trước vào Hồ sơ ban đ
 #: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Save the month for this file in Start pack first."
 msgstr "Trước tiên, lưu tháng của tệp này trong Hồ sơ ban đầu."
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/pay_review.xml:0
-#: code:addons/pb_client_setup/static/src/review.xml:0
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
-#: code:addons/pb_client_setup/static/src/plan.xml:0
-#: model:ir.actions.client,name:pb_client_setup.action_pay_review
-#: model:pb.sidebar.item,name:pb_client_setup.item_pay_review
-msgid "Check what we read"
-msgstr "Kiểm tra kết quả đọc"
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -31795,6 +31791,7 @@ msgstr "Thông tin nhân viên"
 #: code:addons/pb_client_setup/models/pay_client.py:0
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "Adds to pay"
 msgstr "Cộng vào lương"
 
@@ -31815,6 +31812,7 @@ msgstr "Chi phí của công ty"
 #: code:addons/pb_client_setup/models/pay_client.py:0
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "Information only"
 msgstr "Chỉ để tham khảo"
 
@@ -32365,6 +32363,8 @@ msgstr "Đã tìm thấy quy tắc · cần bạn đồng ý"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "We could not work out the rule"
 msgstr "Chưa xác định được quy tắc"
 
@@ -32381,6 +32381,7 @@ msgstr "Thông tin cá nhân (tên, phòng ban…)"
 #: code:addons/pb_client_setup/models/pay_client.py:0
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "Taken from pay"
 msgstr "Trừ vào lương"
 
@@ -33021,6 +33022,7 @@ msgstr "Khác"
 #. odoo-python
 #: code:addons/pb_client_setup/models/pay_client.py:0
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "Paid by the employer"
 msgstr "Công ty chi trả"
 
@@ -33033,6 +33035,11 @@ msgstr "Tệp lương"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.xml:0
+#: code:addons/pb_client_setup/static/src/review.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model:ir.actions.client,name:pb_client_setup.action_pay_review
+#: model:pb.sidebar.item,name:pb_client_setup.item_pay_review
 msgid "Pay from your files"
 msgstr "Lương từ tệp của bạn"
 
@@ -33183,6 +33190,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_client_setup/models/pay_client.py:0
 #: code:addons/pb_client_setup/static/src/pay_review.xml:0
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "Typed each month"
 msgstr "Nhập mỗi tháng"
 
@@ -33220,6 +33228,8 @@ msgstr "Không lưu được thay đổi. Hãy mở lại trang này."
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
 msgid "We found a possible rule"
 msgstr "Chúng tôi tìm thấy một quy tắc có thể phù hợp"
 
@@ -33398,3 +33408,370 @@ msgstr "Cột %s"
 #: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Rules to check"
 msgstr "Quy tắc cần kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_client.py:0
+msgid ""
+"1 person has a typed amount for “%(label)s” in %(month)s. Is that on "
+"purpose?"
+msgstr ""
+"Có 1 người có số tiền nhập tay ở cột “%(label)s” vào %(month)s. Bạn có chủ ý"
+" nhập như vậy không?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_client.py:0
+msgid ""
+"%(count)s people have typed amounts for “%(label)s” in %(month)s. Is that on"
+" purpose?"
+msgstr ""
+"Có %(count)s người có số tiền nhập tay ở cột “%(label)s” vào %(month)s. Bạn "
+"có chủ ý nhập như vậy không?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_client.py:0
+msgid "%(month)s · %(count)s matched to staff. Check pay again."
+msgstr ""
+"%(month)s · Đã khớp %(count)s người với danh sách nhân viên. Hãy kiểm tra "
+"lại lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_client.py:0
+msgid "%(matches)s of %(total)s people match or have a note for %(month)s."
+msgstr ""
+"%(month)s có %(matches)s trong số %(total)s người có số liệu khớp hoặc có "
+"ghi chú."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "From %(start)s · %(rate)s%%"
+msgstr "Từ %(start)s · %(rate)s%%"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_draft.py:0
+msgid "Your file used a different rule that month."
+msgstr "Tệp của bạn dùng quy tắc khác trong tháng đó."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_replay.py:0
+msgid ""
+"This file has too many columns to check in one go. Leave out the columns you"
+" do not need."
+msgstr ""
+"Tệp có quá nhiều cột để kiểm tra cùng lúc. Hãy bỏ các cột không cần thiết."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_scheme.py:0
+msgid "%s times %s"
+msgstr "%s lần %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_sign.py:0
+msgid "Check which columns this month uses."
+msgstr "Kiểm tra các cột dùng cho tháng này."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "This pay scheme uses the rules of %s."
+msgstr "Phương án lương này dùng quy tắc của %s."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid ""
+"We will save one new draft pay scheme. We will leave earlier schemes, people"
+" and pay runs alone. Your team decides when to switch it on."
+msgstr ""
+"Chúng tôi sẽ lưu một bản nháp phương án lương mới. Các phương án trước, nhân"
+" viên và kỳ lương không thay đổi. Nhóm của bạn quyết định khi nào bắt đầu "
+"dùng."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "· Pay from your files"
+msgstr "· Lương từ tệp của bạn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Example: 3, 4. Clear a box to let us choose."
+msgstr "Ví dụ: 3, 4. Để trống ô nếu bạn muốn chúng tôi chọn."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "A total of other columns"
+msgstr "Tổng của các cột khác"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid ""
+"We check each month with its own rates. The pay scheme uses the newest month"
+" in the check."
+msgstr ""
+"Mỗi tháng được kiểm tra theo mức của tháng đó. Phương án lương dùng tháng "
+"mới nhất trong các tháng được kiểm tra."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "The differences changed. Check these exceptions again. ·"
+msgstr "Chênh lệch đã thay đổi. Hãy kiểm tra lại các ngoại lệ này. ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "1 person in"
+msgstr "1 người trong"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Save the note"
+msgstr "Lưu ghi chú"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Change the note"
+msgstr "Sửa ghi chú"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Remove the exception"
+msgstr "Bỏ ngoại lệ"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "· From"
+msgstr "· Từ"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "· Your payroll formula team can open it in the pay scheme screen."
+msgstr ""
+"· Nhóm phụ trách công thức lương có thể mở phương án này trên màn hình "
+"phương án lương."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_pay
+msgid "Thanks. Your Payobook team can see your answer."
+msgstr "Cảm ơn bạn. Nhóm Payobook của bạn có thể xem câu trả lời."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_pay
+msgid ""
+"Your pay scheme is signed off. Your team switches it on when you are ready "
+"to run pay."
+msgstr ""
+"Phương án lương đã được duyệt. Nhóm của bạn sẽ bật khi bạn sẵn sàng tính "
+"lương."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_pay
+msgid "· Settled by your Payobook team"
+msgstr "· Nhóm Payobook của bạn đã xử lý"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 row matched"
+msgstr "Đã ghép 1 dòng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s rows matched"
+msgstr "Đã ghép %s dòng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 month checked"
+msgstr "Đã kiểm tra 1 tháng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s months checked"
+msgstr "Đã kiểm tra %s tháng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 person checked"
+msgstr "Đã kiểm tra 1 người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 person to check"
+msgstr "Cần kiểm tra 1 người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Checked %s of %s people"
+msgstr "Đã kiểm tra %s trong số %s người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 person matches"
+msgstr "Khớp với 1 người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 person does not match"
+msgstr "Không khớp với 1 người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Matches %s of %s people"
+msgstr "Khớp với %s trong số %s người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 person has a note"
+msgstr "1 người có ghi chú"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 person to look at"
+msgstr "Cần xem lại 1 người"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s of %s people match"
+msgstr "%s trong số %s người có số tiền khớp"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "1 note"
+msgstr "1 ghi chú"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s notes"
+msgstr "%s ghi chú"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s of %s people match or have a note"
+msgstr "%s trong số %s người có số tiền khớp hoặc có ghi chú"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Rounded from %s"
+msgstr "Làm tròn từ %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "From %s"
+msgstr "Từ %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Rounded until %s"
+msgstr "Làm tròn đến hết %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "Until %s"
+msgstr "Đến hết %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "%s had typed amounts in %s. They match the rule."
+msgstr "Trong %s, các số tiền ở cột %s được nhập tay. Các số tiền này khớp với quy tắc."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "We will keep the same pay scheme if the rules and month are unchanged. Otherwise we will save a new draft."
+msgstr "Chúng tôi sẽ giữ nguyên phương án lương nếu quy tắc và tháng không đổi. Nếu có thay đổi, chúng tôi sẽ lưu bản nháp mới."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "We cannot keep 1 note because the person, month or file amounts changed. Remove this note and check again?"
+msgstr "Không thể giữ 1 ghi chú vì người, tháng hoặc số tiền trong tệp đã thay đổi. Xóa ghi chú này và kiểm tra lại?"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "A rate"
+msgstr "Tỷ lệ"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "Signed off again. The pay scheme did not need to change."
+msgstr "Đã xác nhận lại. Không cần thay đổi phương án lương."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "The difference changed after a rule change. Please check the note again."
+msgstr "Khoản chênh lệch đã thay đổi sau khi sửa quy tắc. Vui lòng kiểm tra lại ghi chú."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_replay.py:0
+msgid "Your file used typed amounts that month."
+msgstr "Các số tiền của tháng đó được nhập tay trong tệp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_client.py:0
+msgid "1 person has a note for %s."
+msgstr "1 người có ghi chú cho %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_client.py:0
+msgid "1 person matches for %s."
+msgstr "Số tiền của 1 người khớp trong %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_client.py:0
+msgid "1 person still needs a check for %s."
+msgstr "Vẫn cần kiểm tra 1 người cho %s."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_pay
+msgid "Your Payobook team is reading your pay files."
+msgstr "Nhóm Payobook đang đọc các tệp lương của bạn."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_pay
+msgid "1 question for you"
+msgstr "1 câu hỏi dành cho bạn"

@@ -172,7 +172,7 @@ def _sum_options(keys, probes, reach):
         yield [keys[i] for i in indices], list(signs)
 
 
-def _proposals(keys, sample, modes=(None,), unit=1, probes=None, tolerance=0):
+def _proposals(keys, sample, modes=(None,), unit=1, probes=None, tolerance=0, sums=None):
     for key in keys:
         for mode in modes:
             yield dict(kind="equal", columns=[key]), mode
@@ -189,7 +189,8 @@ def _proposals(keys, sample, modes=(None,), unit=1, probes=None, tolerance=0):
                 for rate, limit in _limits(points, kind, mode, unit):
                     yield dict(kind=kind, columns=[key], rate=rate, **{kind: limit}), mode
     if probes is not None:
-        for subset, signs in _sum_options(keys, probes, tolerance + (unit if None not in modes else 0) + 1e-7):
+        reach = tolerance + (unit if None not in modes else 0) + 1e-7
+        for subset, signs in (sums or _sum_options)(keys, probes, reach):
             for mode in modes:
                 yield dict(kind="sum", columns=subset, signs=signs), mode
         return
@@ -240,7 +241,11 @@ def _score(rule, pairs, allowed, tolerance, mode, digits, end, screen=False):
             _check_time(end)
         actual = _prediction(rule, row)
         if mode and actual and expected is not None and abs(expected - actual) <= reach:
-            actual = _ROUND[mode](actual, digits)
+            # All three rounding modes leave a whole unit unchanged.
+            if digits == 0 and type(actual) is int and abs(actual) < 2**53:
+                actual = float(actual)
+            else:
+                actual = _ROUND[mode](actual, digits)
         delta = abs(expected - actual) if expected is not None and actual is not None else float("inf")
         if not screen and len(patterns) < 10:
             patterns.add(tuple(row.get(k) for k in rule["columns"]))
@@ -354,8 +359,12 @@ def _search(pairs, keys, months, labels, tolerance, end, sampled=False):
     if sampled and len(keys) > 5:
         paid = [(row, y) for row,y in pairs if y]
         probes = rng.sample(paid, min(len(paid), 5))
+    active_rows = [(row, y) for row,y in pairs if y]
+    sparse = len(active_rows) <= size//2
     points = {}
     for key in keys:
+        if sparse and sampled and sum(not row.get(key) for row,y in active_rows) > len(active_rows)//10:
+            continue
         observed = [(row[key], y) for row, y in sample if y is not None and row.get(key) is not None]
         slack = screen_limit - (len(sample) - len(observed))
         if slack >= 0 and _possible_curve(observed, slack, tolerance):
@@ -366,13 +375,31 @@ def _search(pairs, keys, months, labels, tolerance, end, sampled=False):
     # its one remaining term. One byte per observation keeps the masks
     # cheap to build and bit_count counts exactly one bit per failing row.
     zero_masks, mismatch_masks = {}, {}
-    active_rows = [(row, y) for row,y in pairs if y]
-    sparse = len(active_rows) <= size//2
-    if sparse and sampled:
-        # A rule has to explain the actual payments as well as the zeros.
-        # A source that is blank or zero on nearly all paid rows cannot do so.
-        points = {k:p for k,p in points.items()
-                  if sum(not row.get(k) for row,y in active_rows) <= len(active_rows)//10}
+
+    def sampled_sums(keys, probes, reach):
+        # A sum cannot exceed the sum of the absolute inputs plus rounding.
+        # A simpler rule with zero error on its matches wins a tie.
+        if best_rank and not best_rank[1] and best_rank[2] < 4:
+            missed = 0
+            for row, y in pairs:
+                upper = sum(abs(row.get(k) or 0) for k in keys[:12])
+                if y is None or abs(y) > upper + reach + upper * 1e-12:
+                    missed += 1
+                    if missed >= best_rank[0]:
+                        return
+        if not sparse:
+            yield from _sum_options(keys, probes, reach)
+            return
+        # Zero terms always give zero. Apply the paid-row screen once
+        # per subset before trying its rounding modes.
+        required = sum(1 << n for n, (_, y) in enumerate(active_rows) if abs(y) > tolerance)
+        present = {k:sum(1 << n for n, (row, _) in enumerate(active_rows) if row.get(k)) for k in keys[:12]}
+        for subset, signs in _sum_options(keys, probes, reach):
+            missing = required
+            for key in subset:
+                missing &= ~present[key]
+            if missing.bit_count() <= len(active_rows)//10:
+                yield subset, signs
 
     def impossible_sum(rule, reach):
         for key, sign in zip(rule["columns"], rule["signs"]):
@@ -462,7 +489,7 @@ def _search(pairs, keys, months, labels, tolerance, end, sampled=False):
             return median(abs(y-rate*x) for x,y in observed)
         points = {k:points[k] for k in sorted(points, key=rate_order)}
     complete_rates = 0
-    for rule, _ in _proposals(keys, points, probes=probes, tolerance=tolerance):
+    for rule, _ in _proposals(keys, points, probes=probes, tolerance=tolerance, sums=sampled_sums):
         consider(rule)
         if sampled and best_rank and best_rank[:2] == (0, False):
             return best
@@ -484,7 +511,7 @@ def _search(pairs, keys, months, labels, tolerance, end, sampled=False):
             continue
         if sum(abs(y - round(y / unit) * unit) <= tolerance for y in values) < needed:
             continue
-        for rule, mode in _proposals(keys, points, _ROUND, unit, probes, tolerance):
+        for rule, mode in _proposals(keys, points, _ROUND, unit, probes, tolerance, sampled_sums):
             consider(rule, mode, digits)
             if best_rank and best_rank[:2] == (0, False):
                 return best

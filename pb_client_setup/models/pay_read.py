@@ -365,8 +365,8 @@ class PayPlan(models.Model):
                    cause=None, line=None, note=None, offset=0, run=None, month=None, discard=None):
         """Administrator RPC. Never accept a plan, company or file contents."""
         from .pay_draft import BUILD_SECONDS
-        from .pay_replay import ACTIONS, SECONDS
-        deadline = monotonic() + (SECONDS if action in ACTIONS else BUILD_SECONDS)
+        from .pay_replay import ACTIONS
+        deadline = monotonic() + BUILD_SECONDS
         if not self._can_review_pay():
             raise AccessError(self.env._('You cannot open this review.'))
         company = self.env.company
@@ -389,18 +389,23 @@ class PayPlan(models.Model):
         readings = service.env['pb.cs.pay.read']
         reading = readings.search([('upload_id', '=', upload.id)]) if upload else readings
         draft = None
+        reused = False
         if action in ACTIONS:
             if revision != upload.revision:
                 raise UserError(self.env._('This file changed. Open Start pack again.'))
             page = plan._draft_page()
-            replay = plan._replay_page(page, action, token, cause, line, note, offset, run, deadline, month, discard)
+            replay = plan._replay_page(page, action, token, cause, line, note, offset, run, month, discard)
             if action == 'use_fix' or action in ('replay', 'recheck', 'exclude', 'restore') and replay.get('done'):
                 plan._pay_questions()
-            return dict(draft=plan._draft_page() if action == 'use_fix' else page, replay=replay)
+            if action == 'use_fix':
+                page = plan._draft_page()
+            elif page['signed']:
+                page['signed'] = plan._pay_signed()
+            return dict(draft=page, replay=replay)
         if action in ('sign', 'sign_again'):
             if revision != upload.revision:
                 raise UserError(self.env._('This file changed. Open Start pack again.'))
-            plan._sign_pay(token, run, action, deadline)
+            reused = plan._sign_pay(token, run, action, deadline, month)
         elif action in ('build', 'copy', 'accept', 'role', 'switch', 'reject', 'input'):
             if revision != upload.revision:
                 raise UserError(self.env._('This file changed. Open Start pack again.'))
@@ -425,7 +430,7 @@ class PayPlan(models.Model):
         if plan and draft is None:
             draft = plan._draft_page()
         status = {r.upload_id.id:r for r in readings.search([('upload_id','in',uploads.ids)])}
-        return dict(company=company.name, draft=draft,
+        return dict(company=company.name, draft=draft, reused=reused,
                     month=upload.pay_month.isoformat()[:7] if upload.pay_month else '',
                     replay=plan._replay_page(draft) if plan else None,
                     files=[dict(id=u.id, name=u.name, checked=bool(status.get(u.id) and status[u.id].confirmed_by),

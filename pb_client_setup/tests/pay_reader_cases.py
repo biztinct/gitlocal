@@ -1,5 +1,6 @@
 """From this directory run python3 -m unittest pay_reader_cases."""
 import json
+from itertools import count
 import unittest
 from unittest.mock import patch
 from importlib.util import module_from_spec, spec_from_file_location
@@ -14,6 +15,8 @@ def load(path):
 
 
 reader = load(Path("pb_client_setup/models/pay_reader.py"))
+_ticks = count()
+reader.monotonic = lambda: next(_ticks) / 10_000_000
 read = reader.read_pay_file
 make_sample = load(Path("docs/handovers/clientsetup/make_pay_samples.py")).make_sample
 
@@ -674,6 +677,10 @@ class PayReaderCases(unittest.TestCase):
         self.assertEqual(r["corrections"], choices)
         self.assertEqual(r["rows"][0]["values"], dict(C=950000, D=3.75, E=7.5))
         self.assertEqual(r["rows"][1]["values"]["E"], 1.75)
+        choices["columns"]["D"]["number_format"] = "percentage"
+        rate = self.sample("marks", corrections=choices)
+        self.assertEqual(rate["corrections"], choices)
+        self.assertEqual(rate["rows"][0]["values"]["D"], 3.75)
         for choice in ({"decimal_mark": ":"}, {"columns": {"E": {"number_format": "?"}}},
                        {"columns": {"C": {"show_private": 1}}}):
             self.sample("marks", "problems", corrections=choice)

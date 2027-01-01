@@ -21,12 +21,12 @@
         <field name="path">client-setup-review</field>
     </record>
     <record id="action_pay_review" model="ir.actions.client">
-        <field name="name">Check what we read</field>
+        <field name="name">Pay from your files</field>
         <field name="tag">pb_client_setup.pay_review</field>
         <field name="path">client-setup-pay</field>
     </record>
     <record id="item_pay_review" model="pb.sidebar.item">
-        <field name="name">Check what we read</field>
+        <field name="name">Pay from your files</field>
         <field name="section_id" ref="pb_sidebar.sec_admin"/>
         <field name="sequence">86</field>
         <field name="icon">clipboard-check</field>

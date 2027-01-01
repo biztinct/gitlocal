@@ -28,6 +28,8 @@ class ClientWelcome(http.Controller):
         data = contact.plan_id._welcome(contact)
         if not contact.plan_id._is_live():
             data['pay'] = contact.plan_id._pay_contact(contact)
+            if request.session.pop('cs_pay_saved', None) == contact.id and data['pay']:
+                data['pay']['saved'] = True
         return self._render_welcome(data, lang, preview=False)
 
     @http.route('/client-setup/pay', auth='user', type='http', methods=['GET','POST'], sitemap=False)
@@ -43,13 +45,17 @@ class ClientWelcome(http.Controller):
                 card = contact.plan_id._pay_contact(contact, people == '1',
                     int(question) if saving else None, answer)
         except AccessError:
+            if saving and contact.plan_id.mode == 'analyst':
+                return request.make_response(request.env._('Your analyst is filling in this plan.'),
+                    headers=[('Cache-Control','no-store'),('Content-Type','text/plain; charset=utf-8')],status=403)
             raise Forbidden() from None
         except UserError:
             return request.make_response(request.env._('The draft changed. Check it again.'),
                                          headers=[('Cache-Control','no-store')], status=409)
         if not request.httprequest.headers.get('X-Pay-Card'):
             if saving:
-                return request.redirect('/client-setup', 303)
+                request.session['cs_pay_saved'] = contact.id
+                return request.redirect('/client-setup#client-pay', 303)
             data = contact.plan_id._welcome(contact)
             data['pay'] = card
             return self._render_welcome(data, lang, preview=False)

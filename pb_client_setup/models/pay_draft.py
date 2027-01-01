@@ -55,7 +55,7 @@ for _module in ('models.formula_rule', 'models.formula_simulation', 'formula_eng
 
 
 class PayTimeout(UserError):
-    """The replay can retry the next row after the engine rolls back."""
+    """Stop building a draft or a temporary scheme before any rows start."""
 
 
 def _budget(env, deadline):
@@ -109,6 +109,9 @@ class PayDraft(models.Model):
         self.ensure_one()
         self.env.cr.execute('UPDATE pb_cs_pay_draft SET id=id WHERE id=%s', [self.id])
 
+    def _replay_key(self):
+        return _digest(['person-month-v4', self.id, self.revision, self.fingerprint, self.sources])
+
     def _changed(self):
         return bool(self and self.fingerprint != _digest(self.account))
 
@@ -161,8 +164,8 @@ class PayDraft(models.Model):
             dict(config_id=config.id, sequence=(i['position']+2)*10,
                  forced_column_letter=i['letter'], code=i['code'], name=i['label'],
                  column_type='constant' if i['column_type'] == 'constant' else 'input',
-                 number_format='number' if i.get('number_format') == 'hours' else i.get('number_format', 'currency'),
-                 constant_value=i.get('value', 0.0), net_role=i['role'],
+                 number_format='number' if scheme.value_kind(i) == 'hours' else scheme.value_kind(i),
+                 constant_value=round(i.get('value') or 0.0, 6), net_role=i['role'],
                  net_role_source='user' if i.get('manual_role') else 'auto',
                  net_role_detail=i['detail'], net_role_confidence='certain' if i.get('manual_role')
                  else 'review' if i.get('review_role') else 'likely')
@@ -179,6 +182,10 @@ class PayDraft(models.Model):
                     rule.write(dict(column_type='formula', excel_formula=item['formula']))
                 elif account is None or name:
                     raise UserError(self.env._('This rule cannot be used. Check which columns it uses.'))
+        if name:
+            # Totals use net_role and net_role_detail. Use the same roles
+            # for report groups without reclassifying a reviewer's choices.
+            config._classify_report_groups()
         _budget(self.env, deadline)
         return config
 
@@ -201,10 +208,11 @@ class PayDraft(models.Model):
             for item in prepared:
                 if 'formula' in item and item['code'] not in converted:
                     item.pop('formula')
+                    item.pop('variants', None)
                     item.pop('evidence', None)
                     item.pop('bands', None)
                     item.update(column_type='input', state='needs', reason='function', deps=[])
-        used = {d for i in prepared for d in i['deps']}
+        used = scheme.dependencies(prepared)
         items = {k:i for k,i in items.items() if i['kind'] != 'fixed' or i['letter'] in used}
         scheme.arithmetic_roles(items)
         for item in prepared:
@@ -226,12 +234,13 @@ class PayDraft(models.Model):
             if role == 'net' and any(i != item and i.get('role') == 'net' and 'letter' in i for i in data.values()):
                 raise UserError(self.env._('Choose just one net pay column.'))
             item.update(role=role, review_role=False, detail=False, manual_role=True)
+            item['number_format'] = scheme.value_kind(item)
         elif action == 'reject' and item['state'] == 'waiting':
             item.pop('suggestion')
             item.update(state='needs' if item.get('reason') or item.get('total') else 'converted')
         elif action == 'input' and not item.get('total'):
-            item.update(state='converted', column_type='input', deps=[], kind='typed')
-            for field in ('suggestion','reason','formula','value','evidence','bands'):
+            item.update(state='converted', column_type='input', deps=[], kind='typed', changed=[])
+            for field in ('suggestion','reason','formula','value','evidence','bands','variants','unavailable','typed_months'):
                 item.pop(field, None)
         elif action == 'accept' and item['state'] == 'waiting':
             letters = {k: i['letter'] for k, i in data.items() if 'letter' in i}
@@ -240,7 +249,9 @@ class PayDraft(models.Model):
             graph[item['letter']] = [letters[k] for k in suggestion['columns']]
             if item['letter'] in scheme.ancestors(item['letter'], graph):
                 raise UserError(self.env._('This rule cannot be used. Check which columns it uses.'))
-            item.update(state='accepted', deps=graph[item['letter']])
+            item.update(state='accepted', deps=graph[item['letter']], changed=[])
+            for field in ('unavailable', 'variants', 'bands', 'reason'):
+                item.pop(field, None)
             if suggestion['kind'] == 'constant':
                 item.update(column_type='constant', value=suggestion['value'])
             else:
@@ -261,6 +272,17 @@ class PayDraft(models.Model):
         return scheme.rule_words(item, account, self.env._, lambda value:
             format_decimal(value, locale=self.env.lang or 'en_US', decimal_quantization=False))
 
+    def _choice(self, item, action):
+        if action == 'role':
+            return dict(earning=self.env._('Adds to pay'), deduction=self.env._('Taken from pay'),
+                        employer_cost=self.env._('Paid by the employer'), net=self.env._('Net pay'),
+                        info=self.env._('Information only'))[item['role']]
+        if item['state'] == 'waiting':
+            return self.env._('We found a possible rule')
+        if item['state'] == 'needs':
+            return self.env._('We could not work out the rule')
+        return self._words(item, self.account) or self.env._('Typed each month')
+
     def _summary(self):
         reasons = dict(minority=self.env._('We need the same formula for more than half the people and at least 10 matches.'),
                        reference=self.env._('A cell the formula needs is missing or belongs to another row.'),
@@ -276,7 +298,7 @@ class PayDraft(models.Model):
             if item.get('external'):
                 row['label'] = self.env._('Fixed amount')
             row.update(words=self._words(item, self.account), formula=item.get('formula'),
-                       code=item.get('code'), address=item.get('address'), bands=item.get('bands', []),
+                       code=item.get('code'), address=item.get('address'), bands=item.get('bands') or [],
                        evidence=item.get('evidence'), different=sum(map(len, item.get('different_rows', {}).values())),
                        isSum=item.get('is_sum'), countedIn=item.get('counted_in'))
             if 'too_few' in item:
@@ -290,14 +312,19 @@ class PayDraft(models.Model):
             row['total'] = item.get('total')
             row['constant'] = item.get('value') if item['kind'] != 'fixed' else None
             row['periods'] = []
-            if any(i.get('changed') and i.get('letter') in item.get('deps', [])
-                   for i in self.account.values()):
+            if item.get('variants') or any(i.get('changed') and i.get('letter') in item.get('deps', [])
+                                           for i in self.account.values()):
                 for month in sorted(item['sources']):
-                    local = {k:dict(i, value=i['monthly'][month]) if month in i.get('monthly', {}) else i
-                             for k,i in self.account.items()}
-                    words = self._words(item, local)
+                    local = scheme.for_month(self.account, month)
+                    current = local[item['key']]
+                    words = self._words(current, local)
+                    if current.get('bands'):
+                        words += ' · ' + ', '.join(self.env._('From %(start)s · %(rate)s%%',
+                            start=scheme.number(a), rate=scheme.number(b*100)) for a,b in current['bands'])
                     if not row['periods'] or words != row['periods'][-1]['words']:
                         row['periods'].append(dict(month=month, words=words))
+            if item.get('unavailable'):
+                row['reason'] = self.env._('Your file used a different rule that month.')
             row['typed'] = sum(map(len, item['typed_rows'].values()))
             if 'suggestion' in item:
                 s = item['suggestion']
@@ -312,7 +339,9 @@ class PayDraft(models.Model):
         counts = {state: sum(i['state'] == state for i in out) for state in _STATES}
         counts['converted'] = sum(i['state'] == 'converted' and bool(i['words']) for i in out)
         answers = self.env['pb.cs.pay.ask'].search([('draft_id', '=', self.id), ('answer', '!=', False)])
-        return dict(items=out, counts=counts, answers=[dict(question=a.text, answer=a.answer) for a in answers])
+        return dict(items=out, counts=counts, answers=[dict(question=a.text, answer=a.answer,
+            who=a.answered_by.name, when=_when(self.env, a.answered_at), change=a.change or None)
+            for a in answers])
 
 
 class DraftPlan(models.Model):
@@ -346,8 +375,9 @@ class DraftPlan(models.Model):
             rows = [p for p in all_rows if str(p['row']) in matches]
             columns = deepcopy(reading.columns)
             for c in columns:
-                if (reading.corrections or {}).get('columns', {}).get(c['column'], {}).get('number_format') == 'hours':
-                    c['number_format'] = 'hours'
+                choice = (reading.corrections or {}).get('columns', {}).get(c['column'], {}).get('number_format')
+                if choice in ('hours', 'percentage'):
+                    c['manual_format'] = choice
             totals = reading.totals or {}
             upload = reading.upload_id
             # Only matched rows supply inputs. Keep the full confirmed shape
@@ -365,10 +395,14 @@ class DraftPlan(models.Model):
             raise UserError(self.env._('Choose a draft for this company.'))
         current = _digest([versions, draft.id, draft.revision])
         changed = draft._changed()
-        # Never display formulas saved before the coverage check existed.
+        # Earlier drafts stored only the newest formula. Ask for a rebuild
+        # when a changed month has neither its own rule nor a recorded gap.
         stale = bool(draft and (versions != draft.sources or any(
             (i.get('state') == 'converted' and i.get('formula') and not i.get('evidence'))
             or (i.get('kind') == 'fixed' and i.get('changed') and not i.get('monthly'))
+            or (i.get('unavailable') and 'typed_months' not in i)
+            or (i.get('kind') in ('formula', 'mixed') and i.get('formula') and
+                set(i['changed']) - set(i.get('variants', {})) - set(i.get('unavailable', ())))
             for i in (draft.account or {}).values())))
         if action == 'open':
             drafts = self.env['pb.cs.pay.draft'].search([('plan_id', '=', self.id)], order='id')

@@ -414,3 +414,61 @@ OK
 - `pb_client_setup/tests/{pay_replay_cases.py,pay_screen_cases.cjs,test_pay_read.py}`
 - `pb_hr_fullandfinal/tests/test_ready_to_check.py`
 - `docs/handovers/clientsetup/SELFSERVE_S3_REPORT.md`
+
+## Send-back 9
+
+### What changed
+
+- Imports keep every choice and put active company schemes first. Pay roles and headings take priority over cell styles. Comparisons allow for currency rounding and small calculation errors.
+- Analyst mode blocks contact answers and former topic owners’ access to pay details. Shared amounts need evidence from their own column. Fixed rates can equal a salary.
+- Each month uses its own formulas, rates and bands. Rounding can start later. Sign-off names and uses the latest included month. Replay and payslip totals count the same components once. The link checks the viewer’s access.
+- Building gets 60 seconds. Each piece then finishes at least one person. Contacts see settled counts, closed questions, saved answers and sign-off. Removing a file keeps the remaining months visible and flags the change.
+- Reviewers see answer changes and can edit or remove dated notes. Changed differences need fresh review. Updated wording, translations, step tracking and loading on demand.
+- C1 was a test error. NS-12 retired into PY-13. C2’s final assertion followed a fresh copy, which needs the original rounding fix again.
+- C3 brought over only the route-card switch, password checker mock and contact-link flush. No branch merge.
+- A timed fitter case retried once on several runs. Skipping impossible sums and redundant rounding kept the original limits and assertions.
+
+Final local results
+
+- Reader — Ran 111 tests in 17.336s — OK
+- Fitter — Ran 34 tests in 86.743s — OK
+- Scheme — Ran 16 tests in 3.561s — OK
+- Replay — Ran 16 tests in 1.614s — OK
+- Pay review component checks passed. Offline Owl and jsdom used simulated replies and xmlchars for the missing XML name checker.
+- Python compilation, XML, both translation files, JavaScript syntax, standalone stylesheet compilation and whitespace checks passed.
+
+### What I could not run
+
+No database tests, upgrade, server asset build, browser walk or sign-in timing. No commit, push or deployment.
+
+### What still needs checking
+
+Verify simultaneous sign-off, scheme editing and version history, payslip totals, permissions and screen layout on the server. Three C3 failures need product changes outside scope and remain untouched.
+
+- `test_forced_password_page_reachable_for_client` needs the first-password routing fix.
+- `test_agency_invite_cannot_send_contact_link` needs the agency email guard.
+- `test_manager_cannot_strip_or_restore_group_or_switch_account_type` needs group access caches cleared after rollback.
+
+## Send-back 10
+
+### What changed
+
+- Older months saved as values use the newest rule or the rule the reviewer accepted. Each matching column gets one short message. A different amount can have a note. An unsupported formula still needs review.
+- Signing again checks the latest included month, the rules to save and the rules already stored. If these still agree and the scheme is still a draft, the same scheme keeps its ID. The plan records the new files, reviewer, date and checklist and keeps the earlier sign-off. A changed rate creates a new draft. Neither advanced import screen has a default override.
+- Money roles and totals take priority over headings and cell styles. Reviewers can still choose Hours or A rate. The tighter currency check allows at most half the rounding unit, capped at one.
+- Removing a needed note or changing the included months makes sign-off out of date. A note follows the original difference, including its direction. A change of a rounding unit or more needs a fresh review. A rounding fix can end in an older month.
+- Previous checks need to run again. Older drafts that did not distinguish pasted values from unavailable formulas need rebuilding. The contact sees a waiting message until a check finishes. Saved notes count distinct people. Updated English, Vietnamese and Indonesian counts.
+- Added database cases including both pasted-value routes, a single difference, replacement files, withdrawn evidence and shared amounts. Nine matches or one exception cannot show a shared amount. Ten unanimous matches can.
+
+### Local checks
+
+The timed fitter case in the last report was `ReviewCases.test_third_batch_and_full_confirmation`, including the mostly-zero 5,000-row sample. Plain tests now count budget checks. The timeout test runs out on purpose. Product time limits are unchanged.
+
+- Reader — Ran 111 tests in 40.573s — OK
+- Fitter — Ran 34 tests in 131.648s — OK
+- Scheme — Ran 17 tests in 4.803s — OK
+- Replay — Ran 19 tests in 2.594s — OK
+- Pay review component checks passed. The offline Node run used simulated replies and jsdom with xmlchars for the missing XML name checker.
+- Python compilation, JavaScript syntax, XML, both translation files and whitespace checks passed.
+
+No database tests, upgrade, server asset build or browser walk ran. No commit, push or deployment.

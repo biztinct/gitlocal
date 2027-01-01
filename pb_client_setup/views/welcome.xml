@@ -107,8 +107,13 @@
     <section id="client-pay" class="pbgs-card pbgs-pad pbgs-col" tabindex="-1">
       <h2>Your pay, rebuilt from your files</h2>
       <t t-if="pay">
+        <p t-if="pay.get('saved')" role="status">Thanks. Your Payobook team can see your answer.</p>
+        <p t-if="pay.get('reading')">Your Payobook team is reading your pay files.</p>
         <p t-foreach="pay['counts']" t-as="result" t-out="result"/>
-        <h3 role="status">Questions for you (<t t-out="len(pay['questions'])"/>)</h3>
+        <p t-if="pay['signed']">Your pay scheme is signed off. Your team switches it on when you are ready to run pay.</p>
+        <p t-foreach="pay['settled']" t-as="q"><span t-out="q"/> · Settled by your Payobook team</p>
+        <h3 t-if="len(pay['questions']) == 1" role="status">1 question for you</h3>
+        <h3 t-else="" role="status">Questions for you (<t t-out="len(pay['questions'])"/>)</h3>
         <form t-foreach="pay['questions']" t-as="q" method="post" action="/client-setup/pay" class="pbgs-col">
           <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
           <input type="hidden" name="question" t-att-value="q['id']"/>
