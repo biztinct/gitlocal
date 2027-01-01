@@ -497,3 +497,21 @@ Each listed fault has a plain regression test. The new cases failed before the f
 - Python compilation, review XML, translation checks and whitespace checks passed.
 
 Added database tests for draft rebuilding and the shared-note limit. Database tests, upgrade and browser walk were not run. No commit, push or deployment.
+
+## Checker's fixes after send-back 11 (2 January 2027)
+
+Review 8 found one must-fix fault and seven smaller ones; the checker fixed them directly:
+- A half-formula column in the NEWEST month keeps its question ("We could not work out the
+  rule"); only the reviewer may turn it into a typed column.
+- Headings that count time ("Overtime hours (150%)", "Ngày công") are read as time; headings
+  with a money word ("Tiền làm thêm giờ") as money; a percentage cell format is honoured.
+- A fix for one old month leaves pasted months alone. Blank pasted cells allow 1e-6.
+
+Walk 5 (administrator and contact, a pasted October, a leave-days total with one wrong row):
+the whole journey works and every count was right. Fixed after it:
+- A contact's answer that changes nothing no longer undoes the finished check.
+- Nobody is asked whether days, hours or rates add to pay.
+- Who chose a pay role no longer counts as a rule change, and a real new draft scheme is announced.
+- Empty question and difference sections are hidden after sign-off.
+
+Left as is: an exception that is removed and put back restores the earlier sign-off.

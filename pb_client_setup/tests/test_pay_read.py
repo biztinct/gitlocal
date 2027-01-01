@@ -1388,7 +1388,19 @@ class TestPayRead(HttpCase):
         with self.assertRaises(UserError):
             self._piece(u,'sign_again')
         self._finish(u)
-        self._piece(u,'sign_again')
+        # Confirming the role a column already had is not a rule change.
+        def sign_again():
+            page = self.manager.pay_review(u.id)
+            return self.manager.pay_review(u.id,u.revision,'sign_again',token=page['draft']['token'],run=page['replay']['id'])
+        self.assertTrue(sign_again()['reused'])
+        self.assertEqual(self.plan.pay_scheme_id,scheme)
+        self.assertEqual(scheme.read(['write_date','state','rule_ids']),old)
+        # An edit by the formula team must never pass as the checked version.
+        scheme.rule_ids.filtered(lambda r: r.name == 'Tax').name = 'Income tax'
+        old = scheme.read(['write_date','state','rule_ids'])
+        self._draft(u,'role',key=self._item('Net pay')['key'],role='net')
+        self._finish(u)
+        self.assertTrue(sign_again()['renewed'])
         second = self.plan.pay_scheme_id
         self.assertNotEqual(second,scheme)
         self.assertEqual(second.state,'draft')
@@ -1486,7 +1498,8 @@ class TestPayRead(HttpCase):
         self._draft(u,'build')
         self.assertTrue(self._finish(u)['checklist']['ready'])
         self._piece(u,'sign')
-        self.assertIn(11000000.0,self.plan.pay_scheme_id.rule_ids.mapped('constant_value'))
+        # The engine's eight-decimal field may keep binary noise.
+        self.assertIn(11000000.0,[round(v,4) for v in self.plan.pay_scheme_id.rule_ids.mapped('constant_value')])
 
     def test_same_allowance_as_one_salary(self):
         u = self._pay_book('equal')
@@ -1645,6 +1658,24 @@ class TestPayRead(HttpCase):
         self.client.start_pack_action(u.id,u.revision,'remove_pay')
         self.assertEqual(kept.exists().value,original)
         self.assertFalse((saved-kept).exists())
+
+    def test_answer_without_a_change_keeps_the_check(self):
+        for n in range(12):
+            self._employee('Person %s' % n,'X%s' % n)
+        lines = ['Staff number,Basic pay,Paid leave days,Fuel'] + ['X%d,%d,%d,%d' % (n,1000+n*100,n%3,n*n) for n in range(12)]
+        u,_ = self._save(('\n'.join(lines)+'\n').encode())
+        self._act(u,'confirm')
+        self._draft(u,'build')
+        contact = self.plan.main_contact_id.with_user(self.client.env.user).sudo().with_company(self.company)
+        draft = contact.plan_id.pay_draft_id
+        asks = self.env['pb.cs.pay.ask'].sudo().search([('draft_id','=',draft.id),('kind','=','role')])
+        # Days never add to pay, so nobody is asked about them.
+        self.assertEqual(asks.component,self._item('Fuel')['key'])
+        before = (draft.revision,draft.fingerprint)
+        page = contact.plan_id._pay_contact(contact,question=asks.id,answer='info')
+        self.assertTrue(asks.answer and page['saved'])
+        self.assertEqual((draft.revision,draft.fingerprint),before)
+        self.assertNotIn(asks.id,[q['id'] for q in page['questions']])
 
     def test_fixed_working_days_use_only_an_unambiguous_target(self):
         config = self.env['hr.formula.config'].sudo().with_company(self.company).create(dict(

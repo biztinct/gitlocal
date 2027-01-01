@@ -218,7 +218,9 @@ class PayDraft(models.Model):
         items = {k:i for k,i in items.items() if i['kind'] != 'fixed' or i['letter'] in used}
         scheme.arithmetic_roles(items)
         for item in prepared:
-            item['review_role'] = item['role'] == 'info' and item['kind'] != 'fixed' and not item.get('is_sum')
+            # Nobody has to say whether days, hours or rates add to pay.
+            item['review_role'] = (item['role'] == 'info' and item['kind'] != 'fixed' and not item.get('is_sum')
+                                   and item['number_format'] not in ('hours', 'percentage'))
         _budget(self.env, deadline)
         scheme.suggest(items, rows, pay_fit, deadline)
         _budget(self.env, deadline)

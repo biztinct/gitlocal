@@ -132,7 +132,7 @@ class PaySign(models.Model):
 
 def _scheme_rules(account):
     keys = ('position','letter','code','label','column_type','number_format','value','formula',
-            'bands','role','manual_role','detail','review_role')
+            'bands','role','detail')
     return _digest([[i.get(key) for key in keys] for i in sorted(account.values(), key=lambda i:i['position'])])
 
 

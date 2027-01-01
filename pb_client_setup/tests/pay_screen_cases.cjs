@@ -46,7 +46,7 @@ const tick = () => new Promise(resolve => w.setTimeout(resolve, 60));
     assert.match(el(".cs-current-file").textContent,/Checked/);
     assert.match(w.document.body.textContent,/Notes · Done/);
     assert.match(w.document.body.textContent,/Tax = 10% of Gross pay/);
-    assert.match(w.document.body.textContent,/No total deductions column/);
+    assert.match(w.document.body.textContent,/Not in this file/);
     assert.match(w.document.body.textContent,/Check against your files/);
     assert.match(w.document.body.textContent,/Draft 1/);
     assert.match(w.document.body.textContent,/How numbers are written/);

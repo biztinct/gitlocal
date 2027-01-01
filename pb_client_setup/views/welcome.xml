@@ -113,7 +113,7 @@
         <p t-if="pay['signed']">Your pay scheme is signed off. Your team switches it on when you are ready to run pay.</p>
         <p t-foreach="pay['settled']" t-as="q"><span t-out="q"/> · Settled by your Payobook team</p>
         <h3 t-if="len(pay['questions']) == 1" role="status">1 question for you</h3>
-        <h3 t-else="" role="status">Questions for you (<t t-out="len(pay['questions'])"/>)</h3>
+        <h3 t-if="len(pay['questions']) &gt; 1" role="status">Questions for you (<t t-out="len(pay['questions'])"/>)</h3>
         <form t-foreach="pay['questions']" t-as="q" method="post" action="/client-setup/pay" class="pbgs-col">
           <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
           <input type="hidden" name="question" t-att-value="q['id']"/>
@@ -125,7 +125,7 @@
           </label>
           <div><button class="pbgs-btn pbgs-btn--pri">Save answer</button></div>
         </form>
-        <t t-if="pay['allowed'] and pay['counts']">
+        <t t-if="pay['allowed'] and pay['counts'] and (pay['differs'] or pay['opened'])">
           <a class="cs-link" t-if="not pay['opened']" href="/client-setup/pay?people=1#client-pay">People who do not match yet</a>
           <t t-else="">
             <a class="cs-link" href="/client-setup/pay#client-pay">Hide people and amounts</a>

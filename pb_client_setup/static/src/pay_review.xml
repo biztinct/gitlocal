@@ -175,7 +175,7 @@
                       <span t-esc="role.name"/>
                       <t t-set="selected" t-value="state.edit.totals[role.key] !== undefined ? state.edit.totals[role.key] : reading.totals[role.key]"/>
                       <select t-on-change="ev => this.total(role.key, ev.target.value)">
-                        <option value="auto"><t t-if="role.key === 'deductions' and !reading.totals.deductions">No total deductions column in this file</t><t t-else="">Find it for me</t></option>
+                        <option value="auto"><t t-if="role.key === 'deductions' and !reading.totals.deductions">Not in this file</t><t t-else="">Find it for me</t></option>
                         <option value="" t-att-selected="selected === null">No column</option>
                         <option t-foreach="available" t-as="c" t-key="c.column" t-att-value="c.column" t-att-selected="selected === c.column" t-esc="c.column + ' · ' + c.label"/>
                       </select>
@@ -551,6 +551,7 @@
       <t t-if="signed">
         <p>Signed off by <t t-esc="signed.who"/> · <t t-esc="signed.when"/></p>
         <p t-if="state.data.reused and !signed.changed" role="status">Signed off again. The pay scheme did not need to change.</p>
+        <p t-if="state.data.renewed and !signed.changed" role="status">Signed off again. We saved a new draft pay scheme. The older one is still there.</p>
         <p t-if="signed.changed" class="pbgs-hint">Changed since sign-off</p>
         <button t-if="signed.id" class="cs-link" t-on-click="openScheme">Open the pay scheme</button>
         <p t-else=""><t t-esc="signed.name"/> · Your payroll formula team can open it in the pay scheme screen.</p>
