@@ -30618,3 +30618,10 @@ msgstr "Với tệp thông thường, PayAI bỏ qua danh sách nhân viên và 
 #: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "PayAI receives headings, formulas and counts."
 msgstr "PayAI nhận tiêu đề, công thức và số lượng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+#, python-format
+msgid "We could not read the picture in %s."
+msgstr "Chúng tôi không đọc được ảnh trong %s."

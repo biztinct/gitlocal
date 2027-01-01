@@ -324,6 +324,20 @@ class TestDocument(TransactionCase):
                 self.assertEqual(plan._read_status(person)['last_read'].model_used, expected)
                 config.onboarding_model = False
 
+    def test_unreadable_chat_picture_keeps_the_message(self):
+        from unittest.mock import patch
+        from ..models import reading
+        image = BytesIO()
+        Image.new('RGB', (5, 5)).save(image, 'PNG')
+        self.client._collect(self.zalo, 'Fern', body='Review every Monday.', upload=('rule.png', image.getvalue()))
+        for failure in (None, ValueError('unreadable')):
+            with self._reader([]) as provider, patch.object(reading, 'file_text', return_value='', side_effect=failure):
+                result = self.client._read_collection()
+            self.assertIn('could not read the picture', result['warning'])
+            self.assertIn('Review every Monday.', provider.call_args.args[-1][1]['content'])
+            plan, person = self.client._document_actor()
+            self.assertIn('could not read the picture', str(plan._read_status(person)['private_warnings']))
+
     def test_t8_verbatim_only_and_redaction(self):
         source = self.client._collect('note', 'Pay', body='<p>Send to Maple Lake at maple@example.invalid.</p><p>Pay on Friday.</p>')
         good = self._proposal(source, 'Pay on Friday.')

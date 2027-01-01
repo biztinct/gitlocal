@@ -1394,7 +1394,12 @@ class TestApprovalRoute(TransactionCase):
         with patch.object(type(self.plan), '_connection', return_value=True), patch.object(
                 type(self.plan), '_request_reading', return_value=None) as request:
             self.plan._read_pack_words(self.question, self.pack, value, 'ask Marigold, Saffron and Linh first.')
+        from ..models.reader import ReadingRequest
+        self.assertIsInstance(request.call_args.args[-1], ReadingRequest)
         body = json.loads(request.call_args.args[-1][-1]['content'])
+        self.assertEqual(body['target'], 'focus')
+        self.assertNotIn('previous', body)
+        self.assertNotIn(self.question.bank_key, str(body))
         self.assertNotIn('Marigold', str(body))
         self.assertNotIn('Saffron', str(body))
         self.assertNotIn('Linh', str(body))

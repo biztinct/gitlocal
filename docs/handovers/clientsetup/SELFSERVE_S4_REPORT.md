@@ -140,3 +140,13 @@ Masking was reworked. PayAI skips tables and lists of people or pay. The person 
 - `pb_client_setup/static/src/` — `answers_page.js`, `review.xml`, `setup.scss`
 - `pb_client_setup/tests/` — `test_document.py`, `test_payai.py`, `test_payai_reader.py`
 - `pb_client_setup/views/` — `answers.xml`, `requirements.xml`
+
+## Send-back 3
+
+Only known words and rule numbers are sent. See the tests in `pb_client_setup/tests/test_payai_reader.py`.
+
+`models/reader.py` is 68 lines shorter, down from 775 to 707.
+
+All 38 plain tests passed in 0.811 seconds. The three dictionaries matched a fresh build. Checks passed for 120 Python files, 15 XML files, five JavaScript files, eight country files and both translation files. The diff check passed.
+
+The database and browser were unavailable. The module upgrade, database and HTTP tests, page query count, server asset build, browser walkthrough, layout and contrast checks were not run. No real provider was called. The version remains 19.0.20.0.12. No commit, push or deployment was made.

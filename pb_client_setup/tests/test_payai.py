@@ -1,6 +1,7 @@
 """Question help through the real client and staff gates, with a fake provider."""
 from datetime import date, datetime
 import json
+import re
 import unicodedata
 from io import BytesIO
 from secrets import token_urlsafe
@@ -17,6 +18,7 @@ from odoo.modules.registry import Registry
 from odoo.tests import BaseCase, HttpCase, tagged, TransactionCase
 from odoo.tests.common import get_db_name
 
+from ..models.reader import ReadingRequest
 from .common import start_pay_scheme
 
 
@@ -84,6 +86,7 @@ class TestPayai(HelpFixture, TransactionCase):
         self.assertEqual(len(first['text'].split()), 90)
         self.assertEqual(self.ask('explain'), first)
         self.provider.assert_called_once()
+        self.assertIsInstance(self.provider.call_args.args[-1], ReadingRequest)
         body = json.loads(self.provider.call_args.args[-1][-1]['content'])
         self.assertEqual(set(body), {'question', 'detail', 'example', 'choices', 'country', 'people', 'language'})
         self.assertEqual(body['language'], 'English')
@@ -199,7 +202,7 @@ class TestPayai(HelpFixture, TransactionCase):
         self.ask('fill')
         sent = json.loads(self.provider.call_args.args[-1][1]['content'])
         masked, = sent['sources'].values()
-        self.assertIn('Ask [person-1] first.', masked)
+        self.assertRegex(masked, r'Ask \[person-\d+\] first\.')
         self.assertNotIn('siti', masked)
         self.provider.return_value = 'Check the leave policy.'
         for item in examples:
@@ -213,7 +216,7 @@ class TestPayai(HelpFixture, TransactionCase):
             self.assertIn('text', self.ask('follow', line))
             request = json.loads(self.provider.call_args.args[-1][1]['content'])
             self.assertNotIn(item, request['follow_up'])
-            self.assertRegex(request['follow_up'], r'\[(?:person-\d+|amount|number|phone)\]$')
+            self.assertRegex(request['follow_up'], r'\[(?:(?:name|person)-\d+|amount|number|phone)\]$')
         self.provider.reset_mock()
         for personal in ['Tran Van Nam 15000000, bank 12345678, +62 812 3456 7890, NIK C1234567',
                          'USD 5000, ' * 30]:
@@ -240,9 +243,17 @@ class TestPayai(HelpFixture, TransactionCase):
         for read, field in [(lambda: self.ask('fill'), 'message'), (self.client._read_collection, 'warning')]:
             result = read()
             self.assertIn('Guide.xlsx, Sheet Sheet', result[field])
-            self.assertIn('Sheet Note', result[field])
+            self.assertNotIn('Sheet Note', result[field])
+            self.assertIsInstance(self.provider.call_args.args[-1], ReadingRequest)
             sent = json.loads(self.provider.call_args.args[-1][1]['content'])
-            self.assertEqual(list(sent['sources'].values()), ['Review every Monday.'])
+            self.assertEqual(list(sent['sources']), ['document_1'])
+            safe = sent['sources']['document_1']
+            self.assertIn('Review every Monday.', safe)
+            self.assertIn('Your contact is [name-', safe)
+            self.assertNotRegex(safe, 'Perin|Hazel|376185|850000')
+            if field == 'warning':
+                self.assertTrue(all(re.fullmatch(r'question_\d+', k) for k in sent['targets']))
+                self.assertEqual(list(sent['areas']), [str(i+1) for i in range(len(sent['areas']))])
         self.assertEqual(self.provider.call_count, 2)
         plan, person = self.client._document_actor()
         self.assertIn('Guide.xlsx', str(plan._read_status(person)['private_warnings']))
@@ -253,8 +264,11 @@ class TestPayai(HelpFixture, TransactionCase):
             self.assertEqual(json.loads(self.provider.call_args.args[-1][1]['content'])['follow_up'], question)
         for question in ['Teru earns 3500 a month here, what applies?',
                          'Gaji karyawan saya Tala Rp. 850.000 per minggu', 'Hazel Reed gets 925000 a month']:
-            self.assertIn('error', self.ask('follow', question))
-        self.assertEqual(self.provider.call_count, 3)
+            self.assertIn('text', self.ask('follow', question))
+            request = self.provider.call_args.args[-1]
+            self.assertIsInstance(request, ReadingRequest)
+            self.assertNotRegex(request[1]['content'], 'Teru|3500|Tala|850|Hazel|925000')
+        self.assertEqual(self.provider.call_count, 6)
 
     def test_changed_during_extraction_never_sends(self):
         self.upload()

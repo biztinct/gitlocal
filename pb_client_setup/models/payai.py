@@ -17,7 +17,7 @@ from odoo.tools import format_datetime
 
 from ..credentials import check_credentials, looks_private
 from ..released import value_key
-from .reader import Masker, catalogue_terms, follow_up
+from .reader import Masker, ReadingRequest, follow_up
 from .reading import _LOCAL_ANSWERS, _PRIVATE_FILES, local_pay_answer
 
 # A client-supplied context cannot grant permission to commit the caller's cursor.
@@ -195,12 +195,9 @@ class Plan(models.Model):
         vocabulary = []
         questions = self.env['pb.cs.question'].sudo().search([])
         languages = {'en_US', 'vi_VN', 'id_ID'} & dict(self.env['res.lang'].get_installed()).keys()
-        for lang in {'vi_VN', 'id_ID'} - languages:
-            vocabulary.extend(catalogue_terms(lang))
         for lang in languages:
             bank = questions.with_context(lang=lang)
-            for field in ('name', 'example', 'detail', 'answer_hint'):
-                vocabulary.extend(bank.mapped(field))
+            vocabulary.extend(bank.mapped('name'))
             for question in bank.filtered(lambda q: q.shape == 'choice'):
                 choices = question._optional_preview(question._choices, [])
                 vocabulary.extend(c['label'] for c in choices)
@@ -218,7 +215,7 @@ class Plan(models.Model):
         masker = Masker([*identities, *extra], vocabulary, explicit=extra)
         masker.identities = identities
         masker.signature = value_key([identities, sorted(set(filter(None, extra))),
-                                      sorted(masker.safe), sorted(masker.phrases)])
+                                      sorted((k, v.pattern) for k, v in masker.phrases.items())])
         return masker
 
     def _payai_prepared(self, question, stamp, masker):
@@ -281,7 +278,7 @@ class Plan(models.Model):
         if not self._payai_settings()['enabled'] or not self._remaining_reads():
             raise UserError(self._payai_reason(question))
         reading = self._payai_log(question, action, 'reserved', model_used=self._reading_model(config) if hasattr(config, 'provider_type') else '',
-                                  chars_in=sum(len(m['content']) for m in messages), **values)
+                                  chars_in=sum(len(m['content']) for m in messages.messages()), **values)
         split = self.env.context.get('cs_reader_cursor') is _OWN_CURSOR
         if split:
             self.env.cr.commit()
@@ -369,7 +366,7 @@ class Plan(models.Model):
                 return dict(error=self.env._(
                     'This looks like personal or pay details. PayAI does not read those here. Ask the Payobook team instead.'))
         body.update(language=language, country=country, people=people)
-        messages = [dict(role='system', content=_HELP), dict(role='user', content=json.dumps(body, ensure_ascii=False))]
+        messages = ReadingRequest(masker, _HELP, body)
         self._payai_prepared(question, stamp, masker)
         reading, reply = self._payai_call(question, action, self._connection(), messages)
         if not isinstance(reply, str) or not reply or len(reply) > 4000 or looks_private(reply) or re.search(r'odoo|[<>\x00-\x08{}]', reply, re.I):
