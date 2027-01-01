@@ -102,7 +102,8 @@ class StartPack(http.Controller):
                         plan, person = service._start_scope(changing=True)
                         upload = plan._start_item(person, item, revision)
                         affected = upload._in_pay_draft()
-                        if kw.get('remove_check') != ('draft' if affected else 'file'):
+                        if (kw.get('remove_check') != ('draft' if affected else 'file')
+                                or affected and kw.get('remove_notes', '0') != str(upload._pay_note_count())):
                             raise UserError(request.env._('Check what will be removed and choose Remove again.'))
                     if not service.start_pack_action(item, revision, action):
                         return self._page(status=409)

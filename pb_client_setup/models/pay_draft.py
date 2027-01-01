@@ -16,6 +16,8 @@ import logging
 import re
 from time import monotonic
 
+from babel.numbers import format_decimal
+
 from odoo import Command, fields, models
 from odoo.exceptions import UserError
 from odoo.addons.pb_hr_payroll_formula.models.component_code import build_component_code
@@ -52,9 +54,13 @@ for _module in ('models.formula_rule', 'models.formula_simulation', 'formula_eng
     logging.getLogger('odoo.addons.pb_hr_payroll_formula.' + _module).addFilter(_private_log)
 
 
+class PayTimeout(UserError):
+    """The replay can retry the next row after the engine rolls back."""
+
+
 def _budget(env, deadline):
     if deadline is not None and monotonic() >= deadline:
-        raise UserError(env._('This is taking too long. Try fewer files. We did not save a partial draft.'))
+        raise PayTimeout(env._('This is taking too long. Try fewer files. We did not save a partial draft.'))
 
 
 def _digest(value):
@@ -99,6 +105,10 @@ class PayDraft(models.Model):
     built_at = fields.Datetime()
     revision = fields.Integer(default=0)
 
+    def _lock_pay(self):
+        self.ensure_one()
+        self.env.cr.execute('UPDATE pb_cs_pay_draft SET id=id WHERE id=%s', [self.id])
+
     def _changed(self):
         return bool(self and self.fingerprint != _digest(self.account))
 
@@ -118,6 +128,18 @@ class PayDraft(models.Model):
         back on exceptions. Explicitly roll back on success too. Invalidate
         all environments on this cursor after the savepoint closes.
         """
+        token = _private_conversion.set(True)
+        try:
+            with self.env.cr.savepoint() as point:
+                config = self._make_scheme(account, deadline)
+                yield config
+                point.rollback()
+        finally:
+            _private_conversion.reset(token)
+            self.env.invalidate_all(flush=False)
+
+    def _make_scheme(self, account, deadline, name=None):
+        # Only _sign_pay keeps the result. No validation or activation here.
         self.ensure_one()
         company = self.plan_id.company_id
         if company != self.env.company:
@@ -132,38 +154,33 @@ class PayDraft(models.Model):
         if self._unsupported():
             raise UserError(self._unsupported())
         _budget(self.env, deadline)
-        token = _private_conversion.set(True)
-        try:
-            with self.env.cr.savepoint() as point:
-                config = configs.create(dict(company_id=company.id, country_code=country,
-                    cycle_type='regular', name=self.env._('Draft from your pay files'), state='draft'))
-                mapping = {i['letter']: i['code'] for i in prepared}
-                rules = config.env['hr.formula.rule'].create([
-                    dict(config_id=config.id, sequence=(i['position']+2)*10,
-                         forced_column_letter=i['letter'], code=i['code'], name=i['label'],
-                         column_type='constant' if i['column_type'] == 'constant' else 'input',
-                         constant_value=i.get('value', 0.0), net_role=i['role'],
-                         net_role_source='user' if i.get('manual_role') else 'auto',
-                         net_role_detail=i['detail'], net_role_confidence='certain' if i.get('manual_role')
-                         else 'review' if i.get('review_role') else 'likely')
-                    for i in prepared])
-                for item, rule in zip(prepared, rules):
-                    _budget(self.env, deadline)
-                    if item.get('bands'):
-                        config.env['hr.formula.rate.table'].create(dict(
-                            config_id=config.id, name=rule.name, code='BAND' + item['key'],
-                            line_ids=[Command.create(dict(lower=lower, rate=rate))
-                                      for lower, rate in item['bands']]))
-                    if item['column_type'] == 'formula':
-                        if _checked(rule, item['formula'], mapping):
-                            rule.write(dict(column_type='formula', excel_formula=item['formula']))
-                        elif account is None:
-                            raise UserError(self.env._('This rule cannot be used. Check which columns it uses.'))
-                yield config
-                point.rollback()
-        finally:
-            _private_conversion.reset(token)
-            self.env.invalidate_all(flush=False)
+        config = configs.create(dict(company_id=company.id, country_code=country,
+            cycle_type='regular', name=name or self.env._('Draft from your pay files'), state='draft'))
+        mapping = {i['letter']: i['code'] for i in prepared}
+        rules = config.env['hr.formula.rule'].create([
+            dict(config_id=config.id, sequence=(i['position']+2)*10,
+                 forced_column_letter=i['letter'], code=i['code'], name=i['label'],
+                 column_type='constant' if i['column_type'] == 'constant' else 'input',
+                 number_format='number' if i.get('number_format') == 'hours' else i.get('number_format', 'currency'),
+                 constant_value=i.get('value', 0.0), net_role=i['role'],
+                 net_role_source='user' if i.get('manual_role') else 'auto',
+                 net_role_detail=i['detail'], net_role_confidence='certain' if i.get('manual_role')
+                 else 'review' if i.get('review_role') else 'likely')
+            for i in prepared])
+        for item, rule in zip(prepared, rules):
+            _budget(self.env, deadline)
+            if item.get('bands'):
+                config.env['hr.formula.rate.table'].create(dict(
+                    config_id=config.id, name=rule.name, code='BAND' + item['key'],
+                    line_ids=[Command.create(dict(lower=lower, rate=rate))
+                              for lower, rate in item['bands']]))
+            if item['column_type'] == 'formula':
+                if _checked(rule, item['formula'], mapping):
+                    rule.write(dict(column_type='formula', excel_formula=item['formula']))
+                elif account is None or name:
+                    raise UserError(self.env._('This rule cannot be used. Check which columns it uses.'))
+        _budget(self.env, deadline)
+        return config
 
     def _build(self, sources, versions, deadline):
         self.ensure_one()
@@ -209,6 +226,13 @@ class PayDraft(models.Model):
             if role == 'net' and any(i != item and i.get('role') == 'net' and 'letter' in i for i in data.values()):
                 raise UserError(self.env._('Choose just one net pay column.'))
             item.update(role=role, review_role=False, detail=False, manual_role=True)
+        elif action == 'reject' and item['state'] == 'waiting':
+            item.pop('suggestion')
+            item.update(state='needs' if item.get('reason') or item.get('total') else 'converted')
+        elif action == 'input' and not item.get('total'):
+            item.update(state='converted', column_type='input', deps=[], kind='typed')
+            for field in ('suggestion','reason','formula','value','evidence','bands'):
+                item.pop(field, None)
         elif action == 'accept' and item['state'] == 'waiting':
             letters = {k: i['letter'] for k, i in data.items() if 'letter' in i}
             graph = {i['letter']: i['deps'] for i in data.values() if 'letter' in i}
@@ -233,6 +257,10 @@ class PayDraft(models.Model):
             raise UserError(self.env._('Check your choices and try again.'))
         self.write(dict(account=data, fingerprint=_digest(data), reviewed=True, revision=self.revision + 1))
 
+    def _words(self, item, account):
+        return scheme.rule_words(item, account, self.env._, lambda value:
+            format_decimal(value, locale=self.env.lang or 'en_US', decimal_quantization=False))
+
     def _summary(self):
         reasons = dict(minority=self.env._('We need the same formula for more than half the people and at least 10 matches.'),
                        reference=self.env._('A cell the formula needs is missing or belongs to another row.'),
@@ -247,7 +275,7 @@ class PayDraft(models.Model):
             row['pay'] = 'letter' in item
             if item.get('external'):
                 row['label'] = self.env._('Fixed amount')
-            row.update(words=scheme.rule_words(item, self.account, self.env._), formula=item.get('formula'),
+            row.update(words=self._words(item, self.account), formula=item.get('formula'),
                        code=item.get('code'), address=item.get('address'), bands=item.get('bands', []),
                        evidence=item.get('evidence'), different=sum(map(len, item.get('different_rows', {}).values())),
                        isSum=item.get('is_sum'), countedIn=item.get('counted_in'))
@@ -256,6 +284,20 @@ class PayDraft(models.Model):
                     'At most %(count)s people have amounts in one month. We need at least 10 to suggest a rule.',
                     count=item['too_few'])
             row['reason'] = reasons.get(item.get('reason'), '')
+            row['typedRows'] = item['typed_rows']
+            row['input'] = item.get('column_type') == 'input'
+            row['sources'] = item['sources'] if row['pay'] and item['kind'] != 'fixed' else {}
+            row['total'] = item.get('total')
+            row['constant'] = item.get('value') if item['kind'] != 'fixed' else None
+            row['periods'] = []
+            if any(i.get('changed') and i.get('letter') in item.get('deps', [])
+                   for i in self.account.values()):
+                for month in sorted(item['sources']):
+                    local = {k:dict(i, value=i['monthly'][month]) if month in i.get('monthly', {}) else i
+                             for k,i in self.account.items()}
+                    words = self._words(item, local)
+                    if not row['periods'] or words != row['periods'][-1]['words']:
+                        row['periods'].append(dict(month=month, words=words))
             row['typed'] = sum(map(len, item['typed_rows'].values()))
             if 'suggestion' in item:
                 s = item['suggestion']
@@ -269,7 +311,8 @@ class PayDraft(models.Model):
             out.append(row)
         counts = {state: sum(i['state'] == state for i in out) for state in _STATES}
         counts['converted'] = sum(i['state'] == 'converted' and bool(i['words']) for i in out)
-        return dict(items=out, counts=counts)
+        answers = self.env['pb.cs.pay.ask'].search([('draft_id', '=', self.id), ('answer', '!=', False)])
+        return dict(items=out, counts=counts, answers=[dict(question=a.text, answer=a.answer) for a in answers])
 
 
 class DraftPlan(models.Model):
@@ -301,7 +344,10 @@ class DraftPlan(models.Model):
             if not matches:
                 continue
             rows = [p for p in all_rows if str(p['row']) in matches]
-            columns = reading.columns
+            columns = deepcopy(reading.columns)
+            for c in columns:
+                if (reading.corrections or {}).get('columns', {}).get(c['column'], {}).get('number_format') == 'hours':
+                    c['number_format'] = 'hours'
             totals = reading.totals or {}
             upload = reading.upload_id
             # Only matched rows supply inputs. Keep the full confirmed shape
@@ -311,7 +357,7 @@ class DraftPlan(models.Model):
                        raw=lambda u=upload: u._attachment().raw)
 
     def _draft_page(self, action='open', token=None, key=None, role=None, deadline=None):
-        """Only called on the scoped, non-live plan by pay_review."""
+        """Use only on a scoped plan. Clients supply choices from a saved question."""
         readings = self._pay_sources()
         versions = [[r.upload_id.id, r.upload_id.revision, r.matched_count] for r in readings]
         draft = self.pay_draft_id
@@ -321,11 +367,12 @@ class DraftPlan(models.Model):
         changed = draft._changed()
         # Never display formulas saved before the coverage check existed.
         stale = bool(draft and (versions != draft.sources or any(
-            i.get('state') == 'converted' and i.get('formula') and not i.get('evidence')
+            (i.get('state') == 'converted' and i.get('formula') and not i.get('evidence'))
+            or (i.get('kind') == 'fixed' and i.get('changed') and not i.get('monthly'))
             for i in (draft.account or {}).values())))
         if action == 'open':
             drafts = self.env['pb.cs.pay.draft'].search([('plan_id', '=', self.id)], order='id')
-            return dict(token=current, ready=any(v[2] for v in versions), exists=bool(draft),
+            return dict(signed=self._pay_signed(), token=current, ready=any(v[2] for v in versions), exists=bool(draft),
                         active=draft.id, unsupported=draft._unsupported() if draft else '',
                         drafts=[dict(id=d.id, edited=d.reviewed, date=_when(self.env, d.write_date)) for d in drafts],
                         months=len(versions), people=sum(v[2] for v in versions),
@@ -351,7 +398,7 @@ class DraftPlan(models.Model):
                     self.pay_draft_id = draft
                 draft._build(list(self._source_data(readings, deadline)), versions, deadline)
                 _budget(self.env, deadline)
-        elif action in ('accept', 'role') and draft and not stale and not changed:
+        elif action in ('accept', 'role', 'reject', 'input') and draft and not stale and not changed:
             for reading in readings:
                 self._verified_rows(reading)
             draft._change(key, action, role)

@@ -150,12 +150,12 @@
           <div class="pbgs-col">
             <p t-if="error" role="alert" class="pbgs-hint pbgs-hint--err" t-out="error"/>
             <section id="basics" class="pbgs-card pbgs-pad pbgs-col">
-              <h2><img alt="" src="/biz_theme/static/src/img/lucide/building.svg"/>Company basics</h2>
+              <h2><img width="22" height="22" alt="" src="/biz_theme/static/src/img/lucide/building.svg"/>Company basics</h2>
               <p><t t-out="done"/> of <t t-out="basics"/> answered</p>
               <a t-if="first" class="pbgs-btn pbgs-btn--pri" t-attf-href="/client-setup/answers?question={{ first }}">Answer the next question</a>
             </section>
             <section id="people" class="pbgs-card pbgs-pad pbgs-col">
-              <h2 id="label-people"><img alt="" src="/biz_theme/static/src/img/lucide/users.svg"/>People file</h2>
+              <h2 id="label-people"><img width="22" height="22" alt="" src="/biz_theme/static/src/img/lucide/users.svg"/>People file</h2>
               <p>Use our template or your own Excel list. Include staff numbers, names and departments. Leave out pay, bank details, identity numbers and dates of birth.</p>
               <a href="/client-setup/start/template?kind=people" class="cs-link">Get the template</a>
               <t t-call="pb_client_setup.start_upload"><t t-set="kind" t-value="'people'"/><t t-set="accept" t-value="'.xlsx'"/></t>
@@ -163,7 +163,7 @@
               <t t-if="people" t-call="pb_client_setup.start_people"/>
             </section>
             <section id="calendar" class="pbgs-card pbgs-pad pbgs-col">
-              <h2 id="label-calendar"><img alt="" src="/biz_theme/static/src/img/lucide/calendar.svg"/>Calendar and shifts</h2>
+              <h2 id="label-calendar"><img width="22" height="22" alt="" src="/biz_theme/static/src/img/lucide/calendar.svg"/>Calendar and shifts</h2>
               <p>Public holidays are filled in for your country. Add your closure days and your shifts.</p>
               <a href="/client-setup/start/template?kind=calendar" class="cs-link">Get the template</a>
               <t t-call="pb_client_setup.start_upload"><t t-set="kind" t-value="'calendar'"/><t t-set="accept" t-value="'.xlsx'"/></t>
@@ -178,14 +178,15 @@
               </t>
             </section>
             <section id="pay" class="pbgs-card pbgs-pad pbgs-col">
-              <h2 id="label-pay"><img alt="" src="/biz_theme/static/src/img/lucide/credit-card.svg"/>Past pay months</h2>
+              <h2 id="label-pay"><img width="22" height="22" alt="" src="/biz_theme/static/src/img/lucide/credit-card.svg"/>Past pay months</h2>
               <p>Keep up to six Excel, CSV or PDF files. We keep PDFs but cannot read them.</p>
               <p>We read Excel and CSV files to rebuild your pay. Nothing is sent outside Payobook.</p>
               <p t-if="pay_removed" role="status" class="pbgs-hint">
                 <t t-if="pay_removed == 'draft'">We removed the file and the draft pay scheme built from it.</t>
                 <t t-else="">We removed the pay file.</t>
               </p>
-              <p class="cs-pay-error pbgs-hint pbgs-hint--err" role="alert" hidden="hidden">We could not save your change. Check the file and try again.</p>
+              <p class="cs-pay-error pbgs-hint pbgs-hint--err" role="alert" hidden="hidden"></p>
+              <template class="cs-pay-message">We could not save your change. Check the file and try again.</template>
               <p class="cs-pay-busy" role="status" hidden="hidden">Checking your file…</p>
               <form class="pbgs-col cs-pay-month" t-foreach="pay" t-as="upload" action="/client-setup/start/check" method="post">
                 <t t-call="pb_client_setup.start_checks"/>
@@ -205,7 +206,11 @@
                     <summary>Remove</summary>
                     <t t-set="affected" t-value="upload._in_pay_draft()"/>
                     <input type="hidden" name="remove_check" t-att-value="'draft' if affected else 'file'"/>
-                    <p t-if="affected">Remove this file? The draft pay scheme built from it will be removed too.</p>
+                    <t t-set="lost_notes" t-value="upload._pay_note_count() if affected else 0"/>
+                    <input t-if="affected" type="hidden" name="remove_notes" t-att-value="str(lost_notes)"/>
+                    <p t-if="affected">Remove this file? This also removes the draft, its check results and its notes.
+                      <span>Notes to remove · <t t-out="lost_notes"/></span>
+                      <span>A pay scheme already signed off will stay.</span></p>
                     <p t-else="">Remove this pay file?</p>
                     <button class="pbgs-btn pbgs-btn--sm" name="action" value="remove_pay" formnovalidate="formnovalidate">Yes, remove this file</button>
                   </details>
@@ -215,7 +220,7 @@
               <t t-if="len(pay) &lt; 6" t-call="pb_client_setup.start_upload"><t t-set="kind" t-value="'pay'"/><t t-set="accept" t-value="'.xlsx,.xls,.csv,.pdf'"/></t>
             </section>
             <section id="handbook" class="pbgs-card pbgs-pad pbgs-col">
-              <h2 id="label-handbook"><img alt="" src="/biz_theme/static/src/img/lucide/book-open.svg"/>Handbook and policies</h2>
+              <h2 id="label-handbook"><img width="22" height="22" alt="" src="/biz_theme/static/src/img/lucide/book-open.svg"/>Handbook and policies</h2>
               <p>Optional. Add your handbook or policies to your shared files.</p>
               <a class="cs-link" href="/client-setup/requirements">Files · <t t-out="handbooks"/></a>
               <t t-call="pb_client_setup.start_upload"><t t-set="kind" t-value="'handbook'"/><t t-set="accept" t-value="'.doc,.docx,.pdf,.xlsx,.xls,.jpg,.jpeg,.webp,.png'"/></t>

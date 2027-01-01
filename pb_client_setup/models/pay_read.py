@@ -291,6 +291,7 @@ class PayRead(models.Model):
             columns.append(item)
             if c['use'] == 'pay':
                 key = c['column']
+                item['typedRows'] = next((v.get('typed_rows', []) for v in self.columns or [] if v['column'] == key), [])
                 values = [p['values'][key] for p in rows if key in p['values']]
                 item['sum'] = public_total(values)
                 item['file'] = review.get('file_totals', {}).get(key) if item['sum'] is not None else None
@@ -356,15 +357,16 @@ class PayPlan(models.Model):
         if value != upload.pay_month:
             upload.pay_month = value
             plan.env['pb.cs.pay.read']._read_upload(upload)
+            plan._fill_pay()
         return True
 
     @api.model
     def pay_review(self, item=None, revision=None, action='open', *, corrections=None, sheet=None, decisions=None, token=None, key=None, role=None,
-                   cause=None, line=None, note=None, offset=0, run=None):
+                   cause=None, line=None, note=None, offset=0, run=None, month=None, discard=None):
         """Administrator RPC. Never accept a plan, company or file contents."""
         from .pay_draft import BUILD_SECONDS
-        from .pay_replay import ACTIONS
-        deadline = monotonic() + BUILD_SECONDS
+        from .pay_replay import ACTIONS, SECONDS
+        deadline = monotonic() + (SECONDS if action in ACTIONS else BUILD_SECONDS)
         if not self._can_review_pay():
             raise AccessError(self.env._('You cannot open this review.'))
         company = self.env.company
@@ -375,8 +377,10 @@ class PayPlan(models.Model):
         if action != 'open':
             if not plan or type(revision) is not int or type(item) is not int:
                 raise AccessError(self.env._('This file is not available.'))
-            if action not in ('try_fix', 'cause'):
+            if action not in ACTIONS:
                 plan._lock_for_change()
+            if plan.pay_draft_id and action not in ('try_fix', 'cause'):
+                plan.pay_draft_id._lock_pay()
         uploads = service.env['pb.cs.upload'].search([('plan_id', '=', plan.id), ('kind', '=', 'pay'),
             ('current', '=', True), ('state', '=', 'kept')], order='pay_month, id') if plan else service.env['pb.cs.upload']
         if item is not None and (type(item) is not int or item not in uploads.ids):
@@ -389,12 +393,20 @@ class PayPlan(models.Model):
             if revision != upload.revision:
                 raise UserError(self.env._('This file changed. Open Start pack again.'))
             page = plan._draft_page()
-            replay = plan._replay_page(page, action, token, cause, line, note, offset, run)
+            replay = plan._replay_page(page, action, token, cause, line, note, offset, run, deadline, month, discard)
+            if action == 'use_fix' or action in ('replay', 'recheck', 'exclude', 'restore') and replay.get('done'):
+                plan._pay_questions()
             return dict(draft=plan._draft_page() if action == 'use_fix' else page, replay=replay)
-        if action in ('build', 'copy', 'accept', 'role', 'switch'):
+        if action in ('sign', 'sign_again'):
+            if revision != upload.revision:
+                raise UserError(self.env._('This file changed. Open Start pack again.'))
+            plan._sign_pay(token, run, action, deadline)
+        elif action in ('build', 'copy', 'accept', 'role', 'switch', 'reject', 'input'):
             if revision != upload.revision:
                 raise UserError(self.env._('This file changed. Open Start pack again.'))
             draft = plan._draft_page(action, token, key, role, deadline)
+            if not draft.get('ask'):
+                plan._pay_follow_up()
         elif action != 'open':
             if revision != upload.revision or not upload.pay_month or not reading:
                 raise UserError(self.env._('This file changed. Open Start pack again.'))
@@ -408,12 +420,16 @@ class PayPlan(models.Model):
                 reading._match(decisions, note)
             else:
                 raise UserError(self.env._('Check your choices and try again.'))
+        if action in ('read', 'sheet', 'match', 'confirm'):
+            plan._fill_pay()
         if plan and draft is None:
             draft = plan._draft_page()
-        checked = set(readings.search([('upload_id', 'in', uploads.ids),
-                                       ('confirmed_by', '!=', False)]).upload_id.ids)
-        return dict(company=company.name, draft=draft, replay=plan._replay_page(draft) if plan else None,
-                    files=[dict(id=u.id, name=u.name, checked=u.id in checked,
+        status = {r.upload_id.id:r for r in readings.search([('upload_id','in',uploads.ids)])}
+        return dict(company=company.name, draft=draft,
+                    month=upload.pay_month.isoformat()[:7] if upload.pay_month else '',
+                    replay=plan._replay_page(draft) if plan else None,
+                    files=[dict(id=u.id, name=u.name, checked=bool(status.get(u.id) and status[u.id].confirmed_by),
+                    status=status[u.id]._status().partition(' · ')[0] if u.id in status else '',
                     month=format_date(service.env, u.pay_month, date_format='MMMM y') if u.pay_month else '') for u in uploads],
                     item=upload.id, revision=upload.revision, reading=reading._page_data() if reading else None)
 
