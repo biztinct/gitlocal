@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Client set-up: self-service options</title>
+<meta name="claude:search" content="Clickable mock-up comparing three ways for a new client to set up a payroll and HR product by themselves. The client uploads a few files first, questions then arrive already filled, and payroll is proven by re-running past pay months. Tabs for an overview, three options, a re-ordered question list, question sets per plan, a PayAI helper and open questions. Indigo and white guided layout.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap">
+<style>
+:root{ /* Layout idea: dark top bar with tabs; each tab is a product screen in the three-column guided layout (steps, work, progress). */
+  --p:#5A4BB0;--ph:#4A3D96;--soft:#EDEAF8;--line:#E2E5EF;--ink:#1E1B2E;--mut:#565B6E;--bg:#F4F5FB;--card:#fff;--dark:#241F52;
+  --ok:#1F6B3F;--oksoft:#E6F3EB;--warn:#8A5105;--warnsoft:#FCF1DF;--bad:#A4262C;--badsoft:#FBE9EA;--blue:#1D4ED8;--bluesoft:#E6EEFE;
+  --display:Manrope,Inter,system-ui,sans-serif;--body:Inter,system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--body);color:var(--ink);background:var(--bg);font-size:14.5px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #9C8FE0;outline-offset:2px}
+svg{flex:none}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.01em}
+h2{font-size:21px;line-height:1.25}
+h3{font-size:15.5px}
+p{margin:0 0 8px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+.top{background:var(--dark);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 22px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;font-family:var(--display)}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--p);display:grid;place-items:center}
+.tabs{display:flex;gap:3px;background:#332C6B;border-radius:11px;padding:4px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;color:#E4E1F6;padding:7px 11px;border-radius:8px;font-weight:600;font-size:13px}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--dark)}
+.tabs .rec{font-size:10.5px;background:#CFF3DC;color:#14522E;border-radius:99px;padding:1px 6px;margin-inline-start:4px}
+main{max-width:1260px;margin:24px auto 70px;padding:0 22px}
+section[data-tab]{display:none}
+section[data-tab].on{display:block}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--p)}
+.lead{font-size:16px;color:#3A3F55;max-width:70ch}
+.sub{color:var(--mut)}
+.fine{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.pad{padding:18px}
+.dark{background:var(--dark);color:#fff;border-radius:16px;padding:18px}
+.dark .fine{color:#CFCBEA}
+.stack{display:grid;gap:14px}
+.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.cols{display:grid;grid-template-columns:250px minmax(0,1fr) 290px;gap:18px;align-items:start}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media (max-width:1050px){.cols{grid-template-columns:220px minmax(0,1fr)}.cols>.side{grid-column:1/-1}.cols2{grid-template-columns:1fr}}
+@media (max-width:720px){.cols{grid-template-columns:1fr}main{padding:0 16px}}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--soft);color:var(--ph);white-space:nowrap}
+.pill.ok{background:var(--oksoft);color:var(--ok)}.pill.wait{background:var(--warnsoft);color:var(--warn)}.pill.blue{background:var(--bluesoft);color:var(--blue)}.pill.grey{background:#EEF0F5;color:#454A5C}.pill.bad{background:var(--badsoft);color:var(--bad)}
+.primary{background:var(--p);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:600;display:inline-flex;gap:7px;align-items:center;min-height:40px}
+.primary:hover{background:var(--ph)}
+.outline{background:#fff;color:var(--ph);border:1px solid #CBC2EE;border-radius:10px;padding:8px 13px;font-weight:600;display:inline-flex;gap:7px;align-items:center;min-height:38px}
+.outline:hover{background:var(--soft)}
+.text{background:none;border:0;color:var(--ph);font-weight:600;padding:4px 2px;display:inline-flex;gap:6px;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tile b{display:block;font-family:var(--display);font-size:30px;line-height:1.1}
+.tile.f{border-top:4px solid var(--ok)}.tile.u{border-top:4px solid var(--blue)}.tile.n{border-top:4px solid var(--p)}.tile.l{border-top:4px solid #9AA0B4}.tile.t{border-top:4px solid var(--dark)}
+.cmp th:first-child,.cmp td:first-child{width:150px;color:var(--mut);font-weight:600}
+.cmp td{font-size:14px}
+.cmp .pick{background:#F5F3FC}
+.scroll{overflow-x:auto}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.flow>div{flex:1 1 170px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.flow b{display:block}
+.stepnum{width:24px;height:24px;border-radius:50%;background:var(--p);color:#fff;display:inline-grid;place-items:center;font-size:12px;font-weight:700;margin-bottom:6px}
+.shot{border:1px solid #CDD1E2;border-radius:18px;background:#F7F8FC;padding:18px;box-shadow:0 8px 24px rgba(36,31,82,.06)}
+.shotbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.who{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.stepper{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px;flex-wrap:wrap}
+.stepper button{border:0;background:none;border-radius:8px;padding:7px 12px;font-weight:600;color:var(--mut);display:flex;gap:7px;align-items:center}
+.stepper button[aria-pressed=true]{background:var(--soft);color:var(--ph)}
+.stepper i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#E8E9F3;display:grid;place-items:center;font-size:11.5px}
+.stepper button[aria-pressed=true] i{background:var(--p);color:#fff}
+.tpl{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.tpl.done{border-color:#B7DEC6;background:#FAFDFB}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--p);display:grid;place-items:center}
+.tpl.done .ico{background:var(--oksoft);color:var(--ok)}
+.found{margin-top:8px;padding:10px 12px;border-radius:10px;background:#F4F8F5;border:1px solid #D5E9DC;font-size:13.5px}
+.found ul,.plain{margin:6px 0 0;padding-inline-start:18px}
+.ask{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--warnsoft);border:1px solid #F0DDB6;font-size:13.5px}
+.meter{height:8px;background:#E8E9F3;border-radius:9px;overflow:hidden;margin:6px 0 10px}.meter i{display:block;height:100%;background:var(--ok);transition:width .4s}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}html{scroll-behavior:auto}}
+.rail{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;max-height:640px;overflow-y:auto}
+.rail h4{margin:10px 8px 4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between;gap:6px}
+.rail h4.f{color:var(--ok)}.rail h4.u{color:var(--blue)}.rail h4.n{color:var(--p)}.rail h4.l{color:var(--mut)}
+.rail button{display:block;width:100%;text-align:start;border:0;background:none;border-radius:9px;padding:7px 8px;font-size:13px;font-weight:600;line-height:1.35}
+.rail button small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.rail button[aria-current=true]{background:var(--soft)}
+.rail button:hover{background:#F3F2FA}
+.src{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;background:var(--oksoft);color:var(--ok);border-radius:8px;padding:4px 9px;font-weight:600}
+.src.u{background:var(--bluesoft);color:var(--blue)}
+.in{border:1px solid #CDD1E2;border-radius:9px;padding:7px 9px;background:#fff;width:100%;min-height:36px}
+.goes{border-inline-start:3px solid var(--p);background:#FAFAFE;border-radius:0 10px 10px 0;padding:9px 12px;font-size:13.5px}
+.drop{border:2px dashed #B9B0E6;border-radius:16px;background:#FBFAFF;padding:22px;text-align:center}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 9px;font-size:13px;font-weight:600}
+.good,.watch{border-radius:12px;padding:12px 14px;font-size:14px}
+.good{background:var(--oksoft)}.watch{background:var(--warnsoft)}
+.good ul,.watch ul{margin:4px 0 0;padding-inline-start:18px}
+.big{font-family:var(--display);font-size:34px;line-height:1.1}
+.chat{display:grid;gap:8px}
+.msg{padding:9px 12px;border-radius:12px;max-width:92%;font-size:14px}
+.msg.me{background:var(--soft);justify-self:end}
+.msg.ai{background:#fff;border:1px solid var(--line)}
+.msg.ai .do{margin-top:8px;border:1px solid #CBC2EE;border-radius:10px;padding:9px 10px;background:#FAFAFE}
+.ctl label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.ctl label:has(input:checked){border-color:var(--p);background:#F8F6FE}
+.ctl input{margin-top:3px;accent-color:var(--p)}
+.qlist{max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;margin-top:8px}
+.qlist label{display:flex;gap:8px;padding:4px 0;font-size:13.5px;align-items:flex-start}
+.grp{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px}
+.grp summary{cursor:pointer;color:var(--ph);font-weight:600;font-size:13px;margin-top:4px}
+.qn{counter-reset:q;display:grid;gap:12px;padding:0;margin:0;list-style:none}
+.qn li{counter-increment:q;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 56px;position:relative}
+.qn li:before{content:counter(q);position:absolute;inset-inline-start:16px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--ph);display:grid;place-items:center;font-weight:700}
+.qn b{display:block;margin-bottom:2px}
+.sample{font-size:12px;color:var(--mut);font-style:italic}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Payobook · Client set-up, mock-up</div>
+  <nav class="tabs" id="tabs" aria-label="Views">
+    <button data-go="overview">Overview</button>
+    <button data-go="option-1">1 Our templates</button>
+    <button data-go="option-2">2 Your own files</button>
+    <button data-go="option-3">3 Start pack and replay<span class="rec">Recommended</span></button>
+    <button data-go="question-order">Questions, re-ordered</button>
+    <button data-go="question-sets">Question sets and controls</button>
+    <button data-go="payai-help">PayAI help</button>
+    <button data-go="open-points">My questions</button>
+  </nav>
+</header>
+<main>
+
+<!-- ================= OVERVIEW ================= -->
+<section data-tab="overview" class="stack">
+  <div>
+    <div class="eyebrow">The idea</div>
+    <h1>Files first, questions second</h1>
+    <p class="lead" style="margin-top:8px">Today a new client types answers to every question, one by one, and the choices offered do not know their company. In the new design the client uploads a few files once. Most questions then arrive already filled, and the client checks instead of typing. Payroll is finished when Payobook can re-create their past pay months, not when a form is complete.</p>
+  </div>
+  <div>
+    <h3 style="margin-bottom:8px">What happens to the <span id="ovTotal"></span> questions a client sees today</h3>
+    <div class="tiles" id="ovTiles"></div>
+    <p class="fine" style="margin-top:8px">These counts come from my first sorting of every question (see the tab “Questions, re-ordered”). It is a proposal for you to correct. A further 75 questions are already hidden or merged today.</p>
+  </div>
+  <div class="card pad">
+    <h2>Three ways to get there</h2>
+    <p class="sub">All three share the same new question order, question sets per plan, PayAI help and the two controls you asked for. They differ in how the client hands over information and how payroll is built.</p>
+    <div class="scroll"><table class="cmp">
+      <thead><tr><th></th><th>1 · Our templates</th><th>2 · Your own files</th><th class="pick">3 · Start pack and replay <span class="pill ok">Recommended</span></th></tr></thead>
+      <tbody>
+        <tr><td>How the client gives information</td><td>Downloads six ready-made Excel sheets, fills them in our layout, uploads them.</td><td>Drops whatever they already have. Payobook works out what each file and column is.</td><td class="pick">One short form and four uploads. For each upload they may use our template or their own file. Templates arrive already filled with what we know.</td></tr>
+        <tr><td>How payroll is built</td><td>A “Pay items” sheet. One row per pay item, and the client picks how it is worked out from a list.</td><td>Payobook reads the formulas in their pay workbook and turns them into pay rules.</td><td class="pick">Three clues together: the country’s rules, their formulas, and their real numbers. Then Payobook re-runs their past pay months and shows who matches.</td></tr>
+        <tr><td>Work for the client</td><td>High. They re-type their data into our layout. About 1 to 2 days.</td><td>Lowest. About an hour of uploading.</td><td class="pick">Low. About half a day, mostly checking.</td></tr>
+        <tr><td>Work for our support</td><td>Medium. Most clients will need help with the pay sheet.</td><td>Hard to predict. Messy files come back to us.</td><td class="pick">Low and focused: only the pay items that do not match.</td></tr>
+        <tr><td>What can go wrong</td><td>Real pay formulas do not fit a pick-list. Mistakes show up only in the first pay run.</td><td>A wrong reading can go unnoticed. Clients coming from other pay software have no formulas to read.</td><td class="pick">Gaps show up in the replay, before go-live. Needs at least one past pay month from the client.</td></tr>
+        <tr><td>Build size <span class="sample">(rough guess)</span></td><td>Smallest. About 6 to 8 working days.</td><td>Largest. About 12 to 15 working days, and it leans on AI reading.</td><td class="pick">About 10 to 14 working days in four stages. Stage 1 is useful by itself.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="grid2">
+    <div class="card pad">
+      <h3>Why I recommend option 3</h3>
+      <ul class="plain">
+        <li><b>It proves the pay set-up.</b> The client sees “120 of 120 people match December” before anything goes live. That is what lets you step back safely.</li>
+        <li><b>It works for every kind of client.</b> Excel with formulas, a report from old pay software, or nothing at all (they start from the country’s standard scheme).</li>
+        <li><b>Most of the parts exist.</b> Payobook can already read a pay workbook, draft a pay scheme and compare with past pay. Today these are three separate expert tools. Option 3 joins them and puts them in the client’s hands.</li>
+        <li><b>It can ship in stages.</b> Start pack and the new question order first, payroll replay next.</li>
+      </ul>
+    </div>
+    <div class="card pad">
+      <h3>The client’s path in option 3</h3>
+      <div class="flow" style="margin-top:8px">
+        <div><span class="stepnum">1</span><b>Start pack</b><span class="fine">A short form and four uploads.</span></div>
+        <div><span class="stepnum">2</span><b>Check your answers</b><span class="fine">Filled answers first, “Later” last.</span></div>
+        <div><span class="stepnum">3</span><b>Payroll replay</b><span class="fine">Past pay months re-created.</span></div>
+        <div><span class="stepnum">4</span><b>Go live</b><span class="fine">Per your control: our team checks first.</span></div>
+      </div>
+      <p class="fine" style="margin-top:10px">The left-list jump you reported is a fault in today’s screen. It is fixed separately and does not wait for this work.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OPTION 1 ================= -->
+<section data-tab="option-1" class="stack">
+  <div><div class="eyebrow">Option 1</div><h1>Our templates</h1>
+  <p class="lead" style="margin-top:8px">The client downloads ready-made Excel sheets, fills them in our layout and uploads them. Payobook checks every row and says exactly what to fix.</p></div>
+  <div class="cols2">
+    <div class="shot">
+      <div class="shotbar"><span class="who">Client screen · Orchid Works (made-up company)</span><span class="pill">Start pack · 1 of 6 uploaded</span></div>
+      <div class="grid3" id="o1cards"></div>
+      <div class="card pad" style="margin-top:14px">
+        <div class="row"><h3>Inside the “Pay items” sheet</h3><span class="sample">Sample rows</span></div>
+        <p class="fine">One row per pay item. The client chooses “How it is worked out” from a list. Tax and insurance are built in for the country, so nobody types a tax formula.</p>
+        <div class="scroll"><table>
+          <thead><tr><th>Pay item</th><th>Kind</th><th>How it is worked out</th><th>Their numbers</th></tr></thead>
+          <tbody>
+            <tr><td>Basic salary</td><td>Earning</td><td><select class="in" id="o1a"><option>Monthly amount, by days worked</option><option>Fixed monthly amount</option><option>Hourly rate × hours</option></select></td><td>26 days a month</td></tr>
+            <tr><td>Meal allowance</td><td>Earning</td><td><select class="in" id="o1b"><option>Amount for each day worked</option><option>Fixed monthly amount</option></select></td><td class="num">35,000 ₫ a day</td></tr>
+            <tr><td>Overtime</td><td>Earning</td><td><select class="in" id="o1c"><option>Hours × hourly rate × rate for the kind of day</option></select></td><td class="num">150% · 200% · 300%</td></tr>
+            <tr><td>Social, health and unemployment insurance</td><td>Deduction</td><td><span class="pill blue">Built in for Vietnam</span></td><td class="fine">Kept up to date by Payobook</td></tr>
+            <tr><td>Personal income tax</td><td>Deduction</td><td><span class="pill blue">Built in for Vietnam</span></td><td class="fine">Kept up to date by Payobook</td></tr>
+            <tr><td>Seniority allowance</td><td>Earning</td><td><select class="in" id="o1d"><option>Something else (describe it)</option><option>Fixed monthly amount</option></select></td><td><span class="pill wait">Goes to our team</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="good"><b>Good</b><ul><li>Clean data. Every row is checked as it comes in.</li><li>Simple to build and to explain.</li><li>No AI needed.</li></ul></div>
+      <div class="watch"><b>Watch out</b><ul><li>The client does the hard work: moving their data into our layout.</li><li>Pay rules that do not fit the list (“Something else”) come back to our team. In real pay workbooks that is common.</li><li>Nothing proves the pay set-up is right until the first real pay run.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OPTION 2 ================= -->
+<section data-tab="option-2" class="stack">
+  <div><div class="eyebrow">Option 2</div><h1>Your own files</h1>
+  <p class="lead" style="margin-top:8px">The client drops the files they already have, in any layout. Payobook works out what each one is, matches the columns and reads the pay formulas.</p></div>
+  <div class="cols2">
+    <div class="shot stack">
+      <div class="shotbar" style="margin:0"><span class="who">Client screen · Orchid Works (made-up company)</span><span class="pill">5 files read</span></div>
+      <div class="drop">
+        <b>Drop everything you have</b>
+        <p class="fine">Staff lists, last month’s pay workbook, holiday lists, handbooks, shift tables. Excel, PDF, Word or a photo.</p>
+        <div class="flex" style="justify-content:center">
+          <span class="chip">HR list Dec.xlsx</span><span class="chip">Payroll Dec 2026.xlsx</span><span class="chip">Holidays 2027.pdf</span><span class="chip">Staff handbook.pdf</span><span class="chip">Shift table.jpg</span>
+        </div>
+      </div>
+      <div class="card pad">
+        <div class="row"><h3>HR list Dec.xlsx: what each column is</h3><span class="sample">Sample</span></div>
+        <div class="scroll"><table>
+          <thead><tr><th>Their heading</th><th>We think it is</th><th>How sure</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>Mã NV</td><td>Staff number</td><td><span class="pill ok">Sure</span></td><td></td></tr>
+            <tr><td>Bộ phận</td><td>Department</td><td><span class="pill ok">Sure</span></td><td></td></tr>
+            <tr><td>QL trực tiếp</td><td>Manager</td><td><span class="pill wait">Please check</span></td><td><button class="text">Change</button></td></tr>
+            <tr><td>TT</td><td>Not known</td><td><span class="pill bad">Needs you</span></td><td><button class="text">Tell us</button></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card pad">
+        <div class="row"><h3>Payroll Dec 2026.xlsx: 31 of 36 columns understood</h3><span class="sample">Sample</span></div>
+        <div class="scroll"><table>
+          <thead><tr><th>Column</th><th>In plain words</th><th>Read from</th><th>State</th></tr></thead>
+          <tbody>
+            <tr><td>H · Lương ngày công</td><td>Monthly salary ÷ 26 × days worked</td><td class="fine">=F5/26*G5</td><td><span class="pill ok">Understood</span></td></tr>
+            <tr><td>N · Tăng ca</td><td>Overtime hours × hourly rate × 150%</td><td class="fine">=L5*(F5/26/8)*1.5</td><td><span class="pill ok">Understood</span></td></tr>
+            <tr><td>P · Thâm niên</td><td>Looks up a table in another file</td><td class="fine">=VLOOKUP(B5,[TN.xlsx]…)</td><td><span class="pill bad">Could not read</span></td></tr>
+            <tr><td>S · Thuế TNCN</td><td>Nine steps of “if income is above …”</td><td class="fine">=IF(R5&gt;80000000, …</td><td><span class="pill wait">Please check</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="good"><b>Good</b><ul><li>Least work for the client.</li><li>Feels like magic when the files are tidy.</li></ul></div>
+      <div class="watch"><b>Watch out</b><ul><li>Files are rarely tidy. Each odd layout lands back with our team.</li><li>“Understood” is not “correct”. Nothing checks the result against real pay.</li><li>A client coming from other pay software has reports with numbers only. There are no formulas to read.</li><li>Depends most on AI reading, so it needs the wider PayAI setting for pay files.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OPTION 3 ================= -->
+<section data-tab="option-3" class="stack">
+  <div><div class="eyebrow">Option 3 · Recommended</div><h1>Start pack and replay</h1>
+  <p class="lead" style="margin-top:8px">A short start pack fills most questions. The client checks them in a clear order. Payroll is built from three clues and proven by re-running past pay months. Try the buttons: this screen responds.</p></div>
+  <div class="shot">
+    <div class="shotbar">
+      <span class="who">Client screen · Orchid Works (made-up company, 120 people, Vietnam)</span>
+      <div class="stepper" id="o3steps">
+        <button data-step="1"><i>1</i>Start pack</button>
+        <button data-step="2"><i>2</i>Check your answers</button>
+        <button data-step="3"><i>3</i>Payroll replay</button>
+      </div>
+    </div>
+    <div id="o3body"></div>
+  </div>
+</section>
+
+<!-- ================= QUESTIONS RE-ORDERED ================= -->
+<section data-tab="question-order" class="stack">
+  <div><div class="eyebrow">Same in every option</div><h1>Questions, re-ordered</h1>
+  <p class="lead" style="margin-top:8px">The groups stay as they are. Inside each group the questions are sorted into four bands, so the client meets the useful ones first and the rest last.</p></div>
+  <div class="grid2">
+    <div class="card pad"><h3>The four bands</h3>
+      <p><span class="pill ok">From your files</span> Filled from the start pack. The client checks, changes or adds rows.</p>
+      <p><span class="pill blue">Usual choice ready</span> Payobook already has a sensible answer (the law in their country, or what most companies choose). Keep it or change it.</p>
+      <p><span class="pill">Your answer</span> Only the client knows this. These few are asked plainly.</p>
+      <p style="margin:0"><span class="pill grey">Later</span> Does not stop the first pay run or day one. Shown last, folded away, and can be answered after go-live.</p>
+    </div>
+    <div class="card pad"><h3>The two questions you asked about</h3>
+      <p><b>“What letters do you send, and in which language?”</b><br>Today this only keeps the uploaded letters as a note for our team. It sets nothing up. It matters when we build their letter templates, not for going live. I put it in <span class="pill grey">Later</span>.</p>
+      <p style="margin:0"><b>“Which documents do you keep and when do they expire?”</b><br>This one has a real use: it creates the document folders on each employee record and the reminders before a work permit or contract runs out. A standard list for the country covers most clients, so I made it <span class="pill blue">Usual choice ready</span>.</p>
+    </div>
+  </div>
+  <div class="card pad">
+    <div class="row">
+      <h3>Every question and my proposed band</h3>
+      <div class="flex">
+        <label class="fine" for="fg">Group</label><select class="in" id="fg" style="width:auto"></select>
+        <label class="fine" for="fb">Band</label><select class="in" id="fb" style="width:auto"><option value="">All bands</option><option value="F">From your files</option><option value="U">Usual choice ready</option><option value="N">Your answer</option><option value="L">Later</option></select>
+      </div>
+    </div>
+    <p class="fine" id="qcount" style="margin-top:6px"></p>
+    <div class="scroll"><table id="qtable"><thead><tr><th style="width:52%">Question</th><th>Band</th><th>Filled from</th><th>Saves a setting today?</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- ================= QUESTION SETS ================= -->
+<section data-tab="question-sets" class="stack">
+  <div><div class="eyebrow">Same in every option · Administrator’s screen</div><h1>Question sets and controls</h1>
+  <p class="lead" style="margin-top:8px">One press gives a new client the right questions for their plan. You can also build your own set by mixing groups and questions, and save it for next time.</p></div>
+  <div class="cols2">
+    <div class="shot stack">
+      <div class="shotbar" style="margin:0"><span class="who">Administrator · Plan for Orchid Works</span><span class="pill" id="setTotal"></span></div>
+      <div class="flex" id="setBtns"></div>
+      <div class="stack" id="setGroups" style="gap:8px"></div>
+      <div class="flex">
+        <button class="primary" id="useSet">Use this set for Orchid Works</button>
+        <input class="in" id="setName" style="width:220px" placeholder="Name for a new set" aria-label="Name for a new set">
+        <button class="outline" id="saveSet">Save as a new set</button>
+        <span class="pill ok" id="setMsg" hidden></span>
+      </div>
+      <p class="fine" style="margin:0">Which groups belong to Essential, Professional and Enterprise is my first guess from your plan picture. The product’s plans are called Starter, Growth and Enterprise today (see “My questions”).</p>
+    </div>
+    <div class="stack">
+      <div class="card pad ctl stack" style="gap:8px">
+        <h3>Who turns answers into settings</h3>
+        <label><input type="radio" name="who" value="team"><span><b>Our team checks everything</b> <span class="pill grey">Default</span><br><span class="fine">As today. Every answer waits as a draft for our administrator.</span></span></label>
+        <label><input type="radio" name="who" value="mix"><span><b>Client applies everyday settings</b><br><span class="fine">Our team still checks pay, who approves what, and who can see what.</span></span></label>
+        <label><input type="radio" name="who" value="client"><span><b>Client applies everything</b><br><span class="fine">Nothing waits for us. The payroll replay is the safety net.</span></span></label>
+      </div>
+      <div class="card pad ctl stack" style="gap:8px">
+        <h3>What PayAI may read in pay files</h3>
+        <label><input type="radio" name="ai" value="formulas"><span><b>Formulas and headings only</b> <span class="pill grey">Default</span><br><span class="fine">No names, no amounts, no bank details leave Payobook.</span></span></label>
+        <label><input type="radio" name="ai" value="masked"><span><b>Whole workbook, private details hidden</b><br><span class="fine">Names, ID numbers, emails, bank accounts and other private details are blanked out first. Amounts are read.</span></span></label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAYAI ================= -->
+<section data-tab="payai-help" class="stack">
+  <div><div class="eyebrow">Same in every option</div><h1>PayAI beside every question</h1>
+  <p class="lead" style="margin-top:8px">Today PayAI can read one typed answer and nothing more. In the new design it sits beside each question, explains it, fills it from the client’s files, and hands over to our team when it is stuck. It fills drafts only. It never changes a setting by itself.</p></div>
+  <div class="cols2">
+    <div class="shot">
+      <div class="shotbar"><span class="who">Client screen · question with PayAI open</span><span class="sample">Press the buttons</span></div>
+      <div class="grid2">
+        <div class="card pad">
+          <div class="eyebrow">Shifts and attendance</div>
+          <h2 style="margin:4px 0 10px">Must someone work a minimum extra time before it counts as overtime?</h2>
+          <div class="flex" style="margin-bottom:8px"><label for="pmin" class="fine">Minimum minutes</label><input id="pmin" class="in" style="width:90px" inputmode="numeric"></div>
+          <div class="flex"><label for="pall" class="fine">Once reached, count</label><select id="pall" class="in" style="width:auto"><option value="">Choose one</option><option>All the extra time</option><option>Only the time above the minimum</option></select></div>
+          <p class="fine" id="pdraft" style="margin-top:10px" hidden><span class="pill ok">Filled by PayAI as a draft</span> Check it, then press Submit.</p>
+          <div class="flex" style="margin-top:12px"><button class="primary">Submit</button><button class="text">Someone else knows</button></div>
+        </div>
+        <div class="card pad" style="background:#FBFAFF">
+          <div class="row"><h3>PayAI</h3><span class="pill">Drafts only</span></div>
+          <div class="flex" style="margin:8px 0 10px">
+            <button class="outline" data-ai="explain">Explain this question</button>
+            <button class="outline" data-ai="fill">Fill it from my files</button>
+            <button class="outline" data-ai="usual">What do most companies choose?</button>
+            <button class="outline" data-ai="team">Ask the Payobook team</button>
+          </div>
+          <div class="chat" id="chat"></div>
+        </div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card pad"><h3>What PayAI does</h3><ul class="plain">
+        <li>Explains any question in one or two plain sentences, with an example from the client’s own data.</li>
+        <li>Fills an answer from the uploaded files and shows the page or cell it used.</li>
+        <li>Spots gaps after an upload: “14 people have no manager. Show me the list?”</li>
+        <li>In the payroll replay, says why a person differs and offers the fix.</li>
+        <li>Hands the question, the answer so far and the files to our team in one press.</li>
+      </ul></div>
+      <div class="card pad"><h3>What it never does</h3><ul class="plain">
+        <li>Change a setting. It fills drafts. A person confirms, and your control decides who applies.</li>
+        <li>Read more of a pay file than your control allows.</li>
+        <li>Guess without showing where the answer came from.</li>
+      </ul></div>
+      <p class="fine">Today PayAI is limited to 20 file reads a day per site. Self-service needs a higher limit. See “My questions”.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OPEN POINTS ================= -->
+<section data-tab="open-points" class="stack">
+  <div><div class="eyebrow">For you</div><h1>My questions</h1>
+  <p class="lead" style="margin-top:8px">Each one changes what gets built. My suggested answer is under each question. I will ask the first four in a card.</p></div>
+  <ol class="qn">
+    <li><b>Which option do we build?</b>I suggest option 3, in four stages: (1) start pack and the new question order, (2) question sets and controls, (3) payroll replay, (4) PayAI beside every question.</li>
+    <li><b>How close must the replay be before a client may go live?</b>I suggest every person matches exactly, in at least one past pay month. Two or three months is better and should show as “stronger proof”, not as a rule.</li>
+    <li><b>What about a client with no usable pay files?</b>I suggest they start from the country’s standard pay scheme, add their allowances from a list, and our team reviews before go-live whatever the control says.</li>
+    <li><b>Plan names.</b>Your picture says Essential, Professional, Enterprise. The product says Starter, Growth, Enterprise. I suggest renaming the product’s plans to match your picture, and tying each question set to a plan.</li>
+    <li><b>May the people file create employees straight away?</b>Today new joiners from an Excel file pass through a hiring approval. For a site that is not live yet I suggest the start pack creates the people directly, with one confirm screen that shows the totals.</li>
+    <li><b>The “Later” band.</b>Should the client see those questions folded away at the end of each group (my suggestion), or not at all until after go-live?</li>
+    <li><b>PayAI’s daily limit.</b>Today 20 file reads a day per site. I suggest 200 a day while a site is being set up, then back to 20 after go-live.</li>
+    <li><b>Who opens a new site?</b>Is a new site still created by your team, with the client invited afterwards? Or should a client be able to sign up and start the start pack alone? I have assumed your team creates it.</li>
+    <li><b>Languages.</b>Should the templates and the start pack come in English, Vietnamese and Indonesian from day one? I suggest yes for headings and help text.</li>
+    <li><b>Sites already live.</b>Two client sites are already marked live and show the old plain screen. Should the new design also serve live sites that add a new area later? I suggest not in this round.</li>
+  </ol>
+</section>
+</main>
+
+<script>
+const Q = [{"k":"WS-01","n":"What short web address would you like your people to use?","a":"Your workspace","b":"F","s":"B","c":0},{"k":"WS-02","n":"Do you want people to use an address your company already owns?","a":"Your workspace","b":"L","s":"","c":0},{"k":"WS-03","n":"Who will look after the workspace after launch?","a":"Your workspace","b":"F","s":"B","c":0},{"k":"WS-04","n":"Which parts of Payobook will your company use?","a":"Your workspace","b":"F","s":"B","c":0},{"k":"WS-05","n":"Who should receive the bills?","a":"Your workspace","b":"F","s":"B","c":0},{"k":"WS-06","n":"When do you want people to start using Payobook?","a":"Your workspace","b":"F","s":"B","c":0},{"k":"WS-07","n":"How far back should we bring your records?","a":"Your workspace","b":"U","s":"","c":0},{"k":"WS-08","n":"How will people sign in?","a":"Your workspace","b":"U","s":"","c":0},{"k":"WS-09","n":"Which Zoho region and work email domains should we use?","a":"Your workspace","b":"L","s":"","c":0},{"k":"WS-10","n":"What email address should staff see on emails from Payobook?","a":"Your workspace","b":"U","s":"","c":0},{"k":"WS-11","n":"Will you use your own mail service?","a":"Your workspace","b":"L","s":"","c":0},{"k":"WS-12","n":"Which message should a person receive to reset their password?","a":"Your workspace","b":"L","s":"","c":0},{"k":"WS-13","n":"May Payobook support request access to help your team?","a":"Your workspace","b":"U","s":"","c":0},{"k":"WS-16","n":"May PayAI look things up or prepare changes for staff?","a":"Your workspace","b":"U","s":"","c":1},{"k":"WS-17","n":"May staff ask questions about company policies, and how many each day?","a":"Your workspace","b":"U","s":"","c":0},{"k":"WS-19","n":"Which permanent roles do people need?","a":"Your workspace","b":"N","s":"","c":0},{"k":"WS-21","n":"Which suppliers and agencies will work with you?","a":"Your workspace","b":"L","s":"","c":0},{"k":"WS-22","n":"Which agreements cover those suppliers?","a":"Your workspace","b":"L","s":"","c":0},{"k":"WS-24","n":"Which columns should everyone see when they first open each list?","a":"Your workspace","b":"L","s":"","c":0},{"k":"CO-01","n":"What legal name, tax number and registration number should appear on documents?","a":"Company and look","b":"F","s":"B","c":1},{"k":"CO-02","n":"What is this company’s registered address?","a":"Company and look","b":"F","s":"B","c":1},{"k":"CO-03","n":"Which phone, email and website should appear under the company name?","a":"Company and look","b":"F","s":"B","c":1},{"k":"CO-04","n":"Should we keep the company logo on documents?","a":"Company and look","b":"F","s":"B","c":1},{"k":"CO-05","n":"What name and colour should people see when the app opens?","a":"Company and look","b":"U","s":"","c":1},{"k":"CO-06","n":"Which languages do staff need on screen and in documents?","a":"Company and look","b":"U","s":"","c":0},{"k":"CO-07","n":"Which companies belong to your group and how should their totals be shown?","a":"Company and look","b":"L","s":"","c":0},{"k":"CO-08","n":"Which dated exchange rates should we use?","a":"Company and look","b":"L","s":"","c":0},{"k":"CO-09","n":"Who may see figures for each company, country or division?","a":"Company and look","b":"U","s":"","c":1},{"k":"CO-10","n":"What should each employee group be called in reports?","a":"Company and look","b":"L","s":"","c":0},{"k":"WF-01","n":"Which shifts do you run?","a":"Shifts and attendance","b":"F","s":"S","c":0},{"k":"WF-02","n":"Which days and shifts make up a working week?","a":"Shifts and attendance","b":"F","s":"S","c":1},{"k":"WF-03","n":"Which shifts repeat outside a whole week?","a":"Shifts and attendance","b":"F","s":"S","c":1},{"k":"WF-04","n":"Who follows each working week, and from when?","a":"Shifts and attendance","b":"F","s":"P","c":1},{"k":"WF-05","n":"Which holidays and company closure days should the calendar show?","a":"Shifts and attendance","b":"F","s":"C","c":1},{"k":"WF-06","n":"When does normal time end and when are breaks taken on each shift?","a":"Shifts and attendance","b":"F","s":"S","c":1},{"k":"WF-07","n":"What happens when someone is late?","a":"Shifts and attendance","b":"N","s":"","c":1},{"k":"WF-08","n":"Which late-arrival rules apply to each person?","a":"Shifts and attendance","b":"F","s":"P","c":1},{"k":"WF-09","n":"How far before or after a shift may a clock reading count?","a":"Shifts and attendance","b":"U","s":"","c":1},{"k":"WF-10","n":"Which hours count as night work and what extra pay applies?","a":"Shifts and attendance","b":"U","s":"","c":1},{"k":"WF-11","n":"What rate applies to overtime on workdays, rest days and public holidays?","a":"Shifts and attendance","b":"U","s":"","c":1},{"k":"WF-12","n":"How many overtime hours count towards each limit?","a":"Shifts and attendance","b":"U","s":"","c":1},{"k":"WF-13","n":"How does your company count overtime?","a":"Shifts and attendance","b":"N","s":"","c":1},{"k":"WF-18","n":"Which people have shorter working days or special arrangements?","a":"Shifts and attendance","b":"L","s":"","c":0},{"k":"WF-19","n":"How many days must each person work during probation?","a":"Shifts and attendance","b":"L","s":"","c":0},{"k":"WF-20","n":"Should attendance records use the built-in extra hours count?","a":"Shifts and attendance","b":"U","s":"","c":1},{"k":"WF-21","n":"Which clocks are at each site and what time zone do they use?","a":"Shifts and attendance","b":"N","s":"","c":0},{"k":"WF-22","n":"How should the office computer send clock readings?","a":"Shifts and attendance","b":"L","s":"","c":0},{"k":"WF-23","n":"How should clocks send readings and count taps?","a":"Shifts and attendance","b":"U","s":"","c":1},{"k":"WF-24","n":"May people clock in or record project time on their own page?","a":"Shifts and attendance","b":"U","s":"","c":1},{"k":"WF-26","n":"How many people do you need on each shift?","a":"Shifts and attendance","b":"L","s":"","c":1},{"k":"WF-27","n":"Which limits apply to young workers?","a":"Shifts and attendance","b":"U","s":"","c":0},{"k":"WF-28","n":"What other rest or maximum consecutive-day rules must a roster follow?","a":"Shifts and attendance","b":"L","s":"","c":0},{"k":"WF-29","n":"How many weeks should the first roster cover?","a":"Shifts and attendance","b":"U","s":"","c":0},{"k":"WF-30","n":"Should staff see Workforce as one area in the menu?","a":"Shifts and attendance","b":"U","s":"","c":1},{"k":"LV-01","n":"Which country leave list would you like to start with?","a":"Time off","b":"F","s":"B","c":1},{"k":"LV-02","n":"What kinds of leave can people take?","a":"Time off","b":"U","s":"","c":1},{"k":"LV-03","n":"Which kinds of leave can only HR enter?","a":"Time off","b":"U","s":"","c":1},{"k":"LV-04","n":"Do people request whole days, half days or hours?","a":"Time off","b":"U","s":"","c":1},{"k":"LV-05","n":"How many days does a person get and when are they added?","a":"Time off","b":"U","s":"","c":1},{"k":"LV-07","n":"Does someone earn more leave after working here longer?","a":"Time off","b":"U","s":"","c":1},{"k":"LV-08","n":"How many days can someone keep, and can they take days early?","a":"Time off","b":"U","s":"","c":1},{"k":"LV-09","n":"How many days can someone carry forward, and when do they expire?","a":"Time off","b":"N","s":"","c":0},{"k":"LV-10","n":"Can someone enter leave after the date, and who needs to be told?","a":"Time off","b":"U","s":"","c":1},{"k":"LV-11","n":"Which kinds of leave should remind people to attach a document?","a":"Time off","b":"U","s":"","c":1},{"k":"LV-12","n":"Which days count toward a leave limit?","a":"Time off","b":"U","s":"","c":0},{"k":"LV-13","n":"How much pay continues during leave and who pays it?","a":"Time off","b":"U","s":"","c":1},{"k":"LV-15","n":"Which absences need an extra check?","a":"Time off","b":"U","s":"","c":1},{"k":"LV-16","n":"When does each leave policy begin or end?","a":"Time off","b":"L","s":"","c":0},{"k":"LV-17","n":"What leave balances should people start with?","a":"Time off","b":"F","s":"P","c":0},{"k":"AT-05","n":"Which hours should payroll read and may a pay run start with missing approvals?","a":"Shifts and attendance","b":"U","s":"","c":1},{"k":"AT-06","n":"How many working days should payroll use each month?","a":"Payroll","b":"F","s":"Y","c":1},{"k":"AT-07","n":"When should a late arrival, early departure or missing clock-out be flagged?","a":"Shifts and attendance","b":"U","s":"","c":0},{"k":"AT-08","n":"How far may a day or a week differ from the roster before someone checks it?","a":"Shifts and attendance","b":"U","s":"","c":0},{"k":"PY-02","n":"When do people get paid?","a":"Payroll","b":"N","s":"","c":1},{"k":"PY-03","n":"When do payroll changes close and what happens to a late change?","a":"Payroll","b":"U","s":"","c":1},{"k":"PY-04","n":"What are the closing date, payday and reminder days for each month?","a":"Payroll","b":"U","s":"","c":1},{"k":"PY-05","n":"Do you pay once a month or split the month’s pay in two?","a":"Payroll","b":"U","s":"","c":0},{"k":"IN-16","n":"Is there anything about how you work that we did not ask?","a":"Your workspace","b":"L","s":"","c":0},{"k":"AR-03","n":"Who holds each approval role and who is their backup?","a":"Who approves what","b":"F","s":"P","c":1},{"k":"AR-04","n":"Who may stand in, and for which dates and decisions?","a":"Who approves what","b":"L","s":"","c":1},{"k":"AR-05","n":"Which route applies to each pay scheme, company or division?","a":"Who approves what","b":"L","s":"","c":0},{"k":"AR-06","n":"Which steps may be skipped, need several people, or must go to somebody else?","a":"Who approves what","b":"L","s":"","c":0},{"k":"NS-03","n":"Which working-hours calendar is the usual one for the company?","a":"Shifts and attendance","b":"F","s":"S","c":0},{"k":"OP-13","n":"What is the staff budget for each week?","a":"Shifts and attendance","b":"L","s":"","c":1},{"k":"OP-15","n":"Which clock number belongs to each person?","a":"Shifts and attendance","b":"F","s":"P","c":0},{"k":"AP-01","n":"Who should sign off on records received from another system?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-02","n":"Who should sign off on requests for equipment?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-03","n":"Who should sign off on awards and recognition?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-04","n":"Who should sign off on back pay for past months?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-05","n":"Who should sign off on pay bands and guidance?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-07","n":"Who should sign off on creating a bank payment file?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-08","n":"Who should sign off on salary and contract changes?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-09","n":"Who should sign off on attendance corrections?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-11","n":"Who should sign off on expense claims?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-12","n":"Who should sign off on extending a contract?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-13","n":"Who should sign off on government filings?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-14","n":"Who should sign off on someone's final pay?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-15","n":"Who should sign off on fund and tax payments?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-16","n":"Who should sign off on exchange rates and budgets?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-17","n":"Who should sign off on a request that has no route of its own?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-18","n":"Who should sign off on changing a goal?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-19","n":"Who should sign off on a new goal sheet?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"HI-01","n":"Who recruits in each country, and who stands in when the talent lead is away?","a":"Hiring","b":"N","s":"","c":1},{"k":"AP-22","n":"Who should sign off on a job offer?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-23","n":"Who should sign off on opening a new role?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-24","n":"Who should sign off on a staff announcement?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-25","n":"Who should sign off on job changes?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-27","n":"Who should sign off on leave?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-28","n":"Who should sign off on letters to people?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-29","n":"Who should sign off on bringing past pay records into Payobook?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-30","n":"Who should sign off on loans and salary advances?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-31","n":"Who should sign off on changes to how connected systems match and send data?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-32","n":"Who should sign off on employee record changes?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-33","n":"Who should sign off on salary certificates?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-34","n":"Who should sign off on a change someone makes to their own details?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-35","n":"Who can approve reopening a closed pay month?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-36","n":"Who should sign off on a new hire and their first contract?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-37","n":"Who should sign off on org chart changes?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-38","n":"Who should sign off on overtime?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-39","n":"Who should sign off on a change to someone's pay?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-40","n":"Who should sign off on a pay review?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-41","n":"Who should sign off on a pay run?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-42","n":"Who should sign off on sending payslips to staff?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-43","n":"Who should sign off on recognition?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-44","n":"Who should sign off on changing several staff records together?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-45","n":"Who should approve changes to bank details?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-46","n":"Who should sign off on releasing payments?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-48","n":"Who should sign off on resignations?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-50","n":"Who should sign off on giving someone access or handing access over?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-51","n":"Who should sign off on pay entries for one run only?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-52","n":"Who should sign off on pay scale rises?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-53","n":"Who should sign off on a change to a pay scheme?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-54","n":"Who should sign off on assigning people to pay schemes?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-55","n":"Who should sign off on statutory rates and tax tables?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-56","n":"Who should sign off on support access?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-58","n":"Who should sign off on a weekly timesheet?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-59","n":"Who should sign off on a claim for training costs?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-60","n":"Who should sign off on more time on a course?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-61","n":"Who should sign off on a course request?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-62","n":"Who should sign off on business trips?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-63","n":"Who should sign off on trip cash advance settlements?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-64","n":"Who should sign off on unlocking a day of attendance?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-65","n":"Who should sign off on the outcome of probation or a growth plan?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"AP-66","n":"Who should approve a request to work remotely?","a":"Who approves what","b":"U","s":"P","c":1},{"k":"PE-01","n":"Which departments do people work in?","a":"People and jobs","b":"F","s":"P","c":0},{"k":"PE-02","n":"Which workplace should we use if a new employee has none listed?","a":"People and jobs","b":"F","s":"P","c":0},{"k":"PE-03","n":"Which jobs and levels exist?","a":"People and jobs","b":"F","s":"P","c":1},{"k":"PE-04","n":"Which cost centre pays for each team?","a":"People and jobs","b":"F","s":"P","c":1},{"k":"PE-05","n":"Who reports to whom and who handles HR for each team?","a":"People and jobs","b":"F","s":"P","c":0},{"k":"PE-06","n":"Which employee list should we start from?","a":"People and jobs","b":"F","s":"P","c":0},{"k":"PE-07","n":"Which extra details do you keep for each person or contract?","a":"People and jobs","b":"F","s":"P","c":0},{"k":"PE-08","n":"Which details may staff see or change on their own page?","a":"People and jobs","b":"U","s":"","c":0},{"k":"PE-09","n":"Which details should appear in lists or be available for pay calculations?","a":"People and jobs","b":"L","s":"","c":0},{"k":"PE-10","n":"Which documents do you keep and when do they expire?","a":"People and jobs","b":"U","s":"","c":0},{"k":"PE-11","n":"What letters do you send, and in which language?","a":"People and jobs","b":"L","s":"","c":0},{"k":"PE-12","n":"What should each letter look like and who signs it?","a":"People and jobs","b":"L","s":"","c":0},{"k":"PE-13","n":"What needs to happen when someone joins, changes jobs or leaves?","a":"People and jobs","b":"U","s":"","c":0},{"k":"PE-14","n":"Are any joining or leaving checklists already under way?","a":"People and jobs","b":"L","s":"","c":0},{"k":"PE-15","n":"What should new joiners bring, and where should they go on day one?","a":"People and jobs","b":"N","s":"","c":1},{"k":"PE-16","n":"Which equipment should a new joiner get?","a":"People and jobs","b":"L","s":"","c":0},{"k":"PE-17","n":"Which contract types and benefits do you use?","a":"People and jobs","b":"F","s":"P","c":0},{"k":"PE-18","n":"What limits apply to fixed-term contracts?","a":"People and jobs","b":"U","s":"","c":0},{"k":"PE-19","n":"How long is probation and who reviews it?","a":"People and jobs","b":"U","s":"","c":0},{"k":"PE-20","n":"What happens if probation is extended?","a":"People and jobs","b":"U","s":"","c":0},{"k":"PE-21","n":"How much notice must someone give when leaving?","a":"People and jobs","b":"U","s":"","c":0},{"k":"PE-22","n":"Which benefit plans are offered and who is covered automatically?","a":"People and jobs","b":"L","s":"","c":0},{"k":"PE-23","n":"How should staff changes from another system be handled?","a":"People and jobs","b":"L","s":"","c":0},{"k":"PE-24","n":"Which teams or jobs are paused for hiring and why?","a":"People and jobs","b":"L","s":"","c":0},{"k":"PE-25","n":"How should temporary work in another company affect pay?","a":"People and jobs","b":"L","s":"","c":0},{"k":"PE-26","n":"Should staff keep a list of their skills, and which skills matter for each job?","a":"People and jobs","b":"L","s":"","c":0},{"k":"PY-01","n":"Which groups need a different pay scheme?","a":"Payroll","b":"F","s":"Y","c":0},{"k":"PY-06","n":"What makes up a person's pay?","a":"Payroll","b":"F","s":"Y","c":0},{"k":"PY-07","n":"Which allowances do people get and what earns each one?","a":"Payroll","b":"F","s":"Y","c":0},{"k":"PY-08","n":"What deductions should payroll take and in what order?","a":"Payroll","b":"F","s":"Y","c":0},{"k":"PY-09","n":"Do you pay a bonus or an extra month's salary?","a":"Payroll","b":"N","s":"","c":0},{"k":"PY-10","n":"How should your team work out pay for part of a month?","a":"Payroll","b":"F","s":"Y","c":0},{"k":"PY-11","n":"How should earlier pay changes appear in a later pay run?","a":"Payroll","b":"U","s":"","c":0},{"k":"PY-12","n":"When should a change in take-home pay be flagged for review?","a":"Payroll","b":"U","s":"","c":1},{"k":"PY-13","n":"Which pay values come from a file, staff records or another system?","a":"Payroll","b":"F","s":"Y","c":0},{"k":"PY-14","n":"Which employee or pay details should appear on payslips?","a":"Payroll","b":"U","s":"","c":0},{"k":"PY-15","n":"What should the payslip look like?","a":"Payroll","b":"U","s":"","c":0},{"k":"PY-16","n":"What nickname do you use for the account that pays wages?","a":"Payroll","b":"N","s":"","c":0},{"k":"PY-17","n":"What payment file does the bank accept?","a":"Payroll","b":"N","s":"","c":0},{"k":"PY-18","n":"Which columns does the bank need?","a":"Payroll","b":"L","s":"","c":0},{"k":"PY-19","n":"Which month does your tax year start?","a":"Payroll","b":"U","s":"","c":1},{"k":"PY-20","n":"What rates, thresholds, exemptions or limits differ from the standard country tables?","a":"Payroll","b":"U","s":"","c":0},{"k":"PY-21","n":"Who receives each fund payment and what should the payment say?","a":"Payroll","b":"U","s":"","c":0},{"k":"PY-22","n":"Which employer details and pay totals go on each government return?","a":"Payroll","b":"L","s":"","c":0},{"k":"PY-24","n":"Which pay ranges do you use for each job level?","a":"Payroll","b":"L","s":"","c":0},{"k":"PY-25","n":"Do you use grades and pay steps?","a":"Payroll","b":"L","s":"","c":0},{"k":"PY-26","n":"What rises are usual for each performance rating and position in the pay band?","a":"Payroll","b":"L","s":"","c":0},{"k":"PY-27","n":"What pay review limits should your team know about?","a":"Payroll","b":"L","s":"","c":0},{"k":"PY-28","n":"Which components should appear in payroll workbooks and on staff input screens?","a":"Payroll","b":"F","s":"Y","c":0},{"k":"PY-29","n":"Which items make up final pay when someone leaves?","a":"Payroll","b":"U","s":"","c":0},{"k":"PY-30","n":"How is each loan or pay advance repaid?","a":"Payroll","b":"L","s":"","c":0},{"k":"EX-01","n":"Which expenses can staff claim?","a":"Claims and travel","b":"U","s":"","c":0},{"k":"EX-02","n":"What is the yearly limit for each kind of expense?","a":"Claims and travel","b":"N","s":"","c":1},{"k":"EX-03","n":"Can staff send claims above their yearly limit?","a":"Claims and travel","b":"U","s":"","c":1},{"k":"EX-04","n":"Do you need any extra receipt checks?","a":"Claims and travel","b":"L","s":"","c":0},{"k":"EX-05","n":"Which trip costs would you like to add?","a":"Claims and travel","b":"U","s":"","c":1},{"k":"EX-06","n":"How much do you pay for each day of travel?","a":"Claims and travel","b":"N","s":"","c":0},{"k":"EX-07","n":"How are approved claims paid back?","a":"Claims and travel","b":"U","s":"","c":1},{"k":"HI-02","n":"What steps does a candidate usually go through?","a":"Hiring","b":"U","s":"","c":0},{"k":"HI-03","n":"Which interviews does each role normally need?","a":"Hiring","b":"L","s":"","c":0},{"k":"HI-04","n":"What should an interviewer score and what does a good answer look like?","a":"Hiring","b":"L","s":"","c":0},{"k":"HI-05","n":"What do applicants need to tell you?","a":"Hiring","b":"U","s":"","c":0},{"k":"HI-06","n":"What words should applicants see about your company and your jobs?","a":"Hiring","b":"N","s":"","c":0},{"k":"HI-07","n":"Where should people hear about new jobs?","a":"Hiring","b":"L","s":"","c":0},{"k":"HI-08","n":"Which candidate details may each person see at each stage?","a":"Hiring","b":"U","s":"","c":0},{"k":"HI-09","n":"Which checks must finish before someone receives an offer?","a":"Hiring","b":"U","s":"","c":0},{"k":"HI-10","n":"Which documents must a new joiner send?","a":"Hiring","b":"U","s":"","c":0},{"k":"HI-11","n":"What should the offer say and who signs for the company?","a":"Hiring","b":"L","s":"","c":0},{"k":"HI-13","n":"Who else should hear when a hiring request goes over budget?","a":"Hiring","b":"L","s":"","c":1},{"k":"HI-14","n":"Which hiring messages should people receive?","a":"Hiring","b":"U","s":"","c":0},{"k":"HI-15","n":"Which hiring tasks or reminders should happen automatically?","a":"Hiring","b":"U","s":"","c":0},{"k":"HI-16","n":"Which steps should happen between accepting an offer and starting work?","a":"Hiring","b":"U","s":"","c":1},{"k":"HI-17","n":"How long should applicant details be kept in each country?","a":"Hiring","b":"U","s":"","c":0},{"k":"TA-01","n":"When does each goal year run and how long do people have to write their goals?","a":"Reviews and goals","b":"N","s":"","c":0},{"k":"TA-02","n":"Which example goals can people copy?","a":"Reviews and goals","b":"L","s":"","c":0},{"k":"TA-03","n":"Which score ranges mean each rating?","a":"Reviews and goals","b":"U","s":"","c":0},{"k":"TA-04","n":"What should people and managers answer at review time?","a":"Reviews and goals","b":"U","s":"","c":0},{"k":"TA-05","n":"How much of the review score comes from goals, skills and questions?","a":"Reviews and goals","b":"U","s":"","c":1},{"k":"TA-06","n":"When may a person see their manager's review?","a":"Reviews and goals","b":"U","s":"","c":1},{"k":"TA-07","n":"What should a performance improvement plan contain?","a":"Reviews and goals","b":"U","s":"","c":0},{"k":"TA-08","n":"Which questions should appear in staff surveys?","a":"Reviews and goals","b":"L","s":"","c":0},{"k":"TA-09","n":"Which company values should people recognise each quarter?","a":"Reviews and goals","b":"L","s":"","c":0},{"k":"TA-10","n":"Should birthdays and work anniversaries appear on the staff wall?","a":"Reviews and goals","b":"U","s":"","c":0},{"k":"LE-01","n":"Which countries’ training rules should we include?","a":"Learning","b":"F","s":"B","c":1},{"k":"LE-02","n":"How can someone meet each training requirement?","a":"Learning","b":"U","s":"","c":0},{"k":"LE-03","n":"How soon is a course due, and when must people renew it?","a":"Learning","b":"U","s":"","c":0},{"k":"LE-04","n":"How many trained people does each site need?","a":"Learning","b":"L","s":"","c":0},{"k":"LE-05","n":"Which courses should new joiners receive on day one?","a":"Learning","b":"L","s":"","c":0},{"k":"LE-06","n":"Which courses belong together and in what order?","a":"Learning","b":"L","s":"","c":0},{"k":"LE-07","n":"Which courses repeat and when should the next group start?","a":"Learning","b":"L","s":"","c":0},{"k":"LE-08","n":"Who may assign courses and manage attendance or certificates?","a":"Learning","b":"N","s":"","c":0},{"k":"LE-09","n":"Should people be reminded about unfinished courses?","a":"Learning","b":"U","s":"","c":1},{"k":"LE-10","n":"Should we remind people to renew certificates?","a":"Learning","b":"U","s":"","c":1},{"k":"LE-11","n":"How many required courses can be assigned in one morning?","a":"Learning","b":"U","s":"","c":1},{"k":"LE-12","n":"Should learners give feedback, and should their manager be asked later?","a":"Learning","b":"U","s":"","c":1},{"k":"LE-13","n":"Who should receive the training report and how often?","a":"Learning","b":"U","s":"","c":1},{"k":"LE-14","n":"How much may someone spend on outside training?","a":"Learning","b":"L","s":"","c":0},{"k":"LE-15","n":"Which tests and questions should learners see?","a":"Learning","b":"L","s":"","c":0},{"k":"LE-16","n":"Should everyone see the guide and help in Payobook?","a":"Learning","b":"U","s":"","c":1},{"k":"CM-01","n":"Which announcements should be ready to send?","a":"Your workspace","b":"L","s":"","c":0},{"k":"CM-02","n":"Who usually writes announcements for this company?","a":"Your workspace","b":"L","s":"","c":0},{"k":"CM-03","n":"Who should answer questions from staff?","a":"Your workspace","b":"F","s":"P","c":1},{"k":"CM-04","n":"Which calendar does your company use?","a":"Your workspace","b":"L","s":"","c":0},{"k":"CM-05","n":"Who needs to connect their own calendar?","a":"Your workspace","b":"L","s":"","c":0},{"k":"CM-06","n":"Which processes have their own forms and steps?","a":"Your workspace","b":"L","s":"","c":0},{"k":"CM-09","n":"Which conduct issues and letters should managers use?","a":"Your workspace","b":"L","s":"","c":0},{"k":"CM-10","n":"Which policy documents may staff read?","a":"Your workspace","b":"F","s":"H","c":0},{"k":"IN-01","n":"Which systems should Payobook get information from?","a":"Connected systems and reports","b":"N","s":"","c":0},{"k":"IN-02","n":"When should each connection run?","a":"Connected systems and reports","b":"U","s":"","c":0},{"k":"IN-03","n":"Where in each file or system do the records come from?","a":"Connected systems and reports","b":"L","s":"","c":0},{"k":"IN-04","n":"How should we match and convert each incoming value?","a":"Connected systems and reports","b":"L","s":"","c":0},{"k":"IN-06","n":"Which columns should import and update sheets use?","a":"Connected systems and reports","b":"L","s":"","c":0},{"k":"IN-07","n":"May routine changes from the staff details sheet take effect straight away?","a":"Connected systems and reports","b":"U","s":"","c":0},{"k":"IN-08","n":"Which reports should be ready to open?","a":"Connected systems and reports","b":"L","s":"","c":0},{"k":"IN-09","n":"Who should receive each report, how often, and in what format?","a":"Connected systems and reports","b":"L","s":"","c":0},{"k":"IN-11","n":"Which staffing needs and skills should planning track?","a":"Connected systems and reports","b":"L","s":"","c":0},{"k":"IN-12","n":"What should planners assume for pay, overtime, hiring and turnover?","a":"Connected systems and reports","b":"L","s":"","c":0},{"k":"NS-02","n":"How early should HR hear that a contract or work permit will expire?","a":"People and jobs","b":"U","s":"","c":0},{"k":"OP-01","n":"How long should a recruiter wait before chasing a job description or an open role?","a":"Hiring","b":"U","s":"","c":0},{"k":"OP-02","n":"May managers move applicants, share notes or continue without an interview result?","a":"Hiring","b":"U","s":"","c":1},{"k":"OP-03","n":"When do interview reminders, feedback chasers and urgent notices go out?","a":"Hiring","b":"U","s":"","c":0},{"k":"OP-05","n":"When should joiners be asked for documents and when should a contract be prepared?","a":"Hiring","b":"U","s":"","c":1},{"k":"OP-06","n":"How do you follow up unanswered questions from new starters?","a":"Hiring","b":"U","s":"","c":0},{"k":"OP-07","n":"When may an agency submit someone who applied before?","a":"Hiring","b":"U","s":"","c":1},{"k":"OP-08","n":"When would your team pause hiring?","a":"Hiring","b":"L","s":"","c":0},{"k":"OP-09","n":"Should someone receive a completion email, and what happens after a failed course test?","a":"Learning","b":"U","s":"","c":0},{"k":"OP-11","n":"May someone claim more than their training allowance?","a":"Learning","b":"U","s":"","c":0},{"k":"OP-12","n":"Should course pages be available only to staff?","a":"Learning","b":"U","s":"","c":0},{"k":"OP-16","n":"Should bank files made from payment lists include accounts in another person’s name?","a":"Payroll","b":"U","s":"","c":1},{"k":"OP-18","n":"Which workers are exempt from each fund, and for how long?","a":"Payroll","b":"L","s":"","c":0},{"k":"OP-20","n":"How should a mapped pay amount be calculated from several source rows?","a":"Payroll","b":"F","s":"Y","c":0},{"k":"OP-21","n":"Which trial payslips should be used to confirm a scheme?","a":"Payroll","b":"F","s":"Y","c":0},{"k":"OP-22","n":"Which changes need a new contract, and which pay items appear on the contract?","a":"People and jobs","b":"L","s":"","c":0},{"k":"OP-24","n":"What evidence will you use to check attendance, rosters, payroll, time off, claims and approvals?","a":"Your workspace","b":"F","s":"Y","c":0}];
+const BAND = {F:['From your files','ok'],U:['Usual choice ready','blue'],N:['Your answer',''],L:['Later','grey']};
+const SRC = {B:'Company basics form',P:'People file',C:'Calendar file',S:'Shifts file',Y:'Past pay files',H:'Handbook'};
+const AREAS = [...new Set(Q.map(q=>q.a))];
+const nBand = (b,list=Q)=>list.filter(q=>q.b===b).length;
+const nSrc = s=>Q.filter(q=>q.b==='F'&&s.includes(q.s)).length;
+const SETS = {
+  ess:{name:'Essential',off:['Hiring','Reviews and goals','Learning','Connected systems and reports']},
+  pro:{name:'Professional',off:['Connected systems and reports']},
+  ent:{name:'Enterprise',off:[]}
+};
+const S = {tab:'overview',step:1,up:{B:0,P:0,CS:0,Y:0,H:0},q:'PE-04',ok:{},fix:{sen:0,typed:0,tax:0},fg:'',fb:'',set:'ess',off:[...SETS.ess.off],omit:[],custom:[],who:'team',ai:'formulas',chat:[],filled:0};
+const $ = (s,r=document)=>r.querySelector(s), $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const I = {
+  up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  wallet:'<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M16 14h.01"/>',
+  book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+  build:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  tree:'<rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/>',
+  leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/>'
+};
+const ic = (n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const pill = b=>`<span class="pill ${BAND[b][1]}">${BAND[b][0]}</span>`;
+
+/* ---------- tabs ---------- */
+function show(tab){
+  if(!$(`section[data-tab="${tab}"]`)) tab='overview';
+  S.tab=tab;
+  $$('section[data-tab]').forEach(s=>s.classList.toggle('on',s.dataset.tab===tab));
+  $$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===tab));
+  if(location.hash.slice(1)!==tab) history.replaceState(null,'','#'+tab);
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.go);window.scrollTo(0,0)}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- overview ---------- */
+function overview(){
+  $('#ovTotal').textContent=Q.length;
+  $('#ovTiles').innerHTML=[
+    ['t',Q.length,'questions a client sees today','Typed one by one'],
+    ['f',nBand('F'),'filled from their files','They check, not type'],
+    ['u',nBand('U'),'come with the usual choice','Keep or change'],
+    ['n',nBand('N'),'need their own answer','Asked plainly'],
+    ['l',nBand('L'),'moved to “Later”','After go-live is fine']
+  ].map(t=>`<div class="tile ${t[0]}"><b class="num">${t[1]}</b>${t[2]}<div class="fine">${t[3]}</div></div>`).join('');
+}
+
+/* ---------- option 1 ---------- */
+function option1(){
+  const c=[['users','People','One row per person'],['tree','Structure','Departments, jobs, cost centres, workplaces'],['cal','Calendar','Public holidays and closure days'],['clock','Shifts','Shifts and working weeks'],['leaf','Leave','Kinds of leave, days, balances'],['wallet','Pay items','How each pay item is worked out']];
+  $('#o1cards').innerHTML=c.map((x,i)=>`<div class="card pad"><div class="flex"><span class="ico">${ic(x[0])}</span><div><b>${x[1]}</b><div class="fine">${x[2]}</div></div></div>
+    ${i===0?`<div class="found"><b>People.xlsx</b> · 120 rows read<br><span style="color:var(--bad)">2 rows to fix:</span> row 14 has no start date. Row 37 says “Finanse”, which is not in your Structure sheet.</div>`:''}
+    <div class="flex" style="margin-top:10px"><button class="outline">${ic('down',16)}Template</button><button class="${i===0?'outline':'primary'}">${ic('up',16)}${i===0?'Upload again':'Upload'}</button></div></div>`).join('');
+}
+
+/* ---------- option 3 ---------- */
+const PACK = [
+  {k:'B',icon:'build',name:'Company basics',kind:'Short form · 5 minutes',what:'Country, currency, legal name, main contact, go-live date.',btn:'Fill with sample answers',src:'B',
+   found:'<b>Vietnam · đồng · go-live 1 March 2027.</b> Payobook has switched on the Vietnam pack: public holidays, the usual kinds of leave, tax and insurance tables.'},
+  {k:'P',icon:'users',name:'People file',kind:'Our template, or your own staff list',what:'One row per person: department, job, manager, cost centre, workplace, start date.',btn:'Upload sample file',src:'P',
+   found:'<b>120 people · 9 departments · 14 jobs · 6 cost centres · 3 workplaces · 11 managers.</b><ul><li>The “who approves what” table is now filled with each person’s own manager.</li></ul>',
+   ask:'<b>2 things to check.</b> “Finance” and “Finanse” look like the same department: <button class="text">Merge them</button><br>We found 3 columns Payobook does not have (Uniform size, Union member, Motorbike plate): <button class="text">Keep as extra details</button>'},
+  {k:'CS',icon:'cal',name:'Calendar and shifts',kind:'Template arrives already filled',what:'Vietnam’s 2027 public holidays and the shift names from your people file are already in the sheet. Add your closure days and shift times.',btn:'Upload sample file',src:'CS',
+   found:'<b>11 public holidays · 2 company closure days · 3 shifts · 2 working weeks.</b>'},
+  {k:'Y',icon:'wallet',name:'Past pay months',kind:'1 to 3 months, in any form',what:'Your pay workbook with its formulas, or a report from your old pay software. This builds your pay scheme and powers the replay.',btn:'Upload sample files',src:'Y',
+   found:'<b>3 months read: October, November, December 2026.</b> 36 columns: 9 typed in, 19 worked out, 8 totals. Your pay scheme draft is ready for the replay.'},
+  {k:'H',icon:'book',name:'Handbook and policies',kind:'Optional',what:'PayAI reads it and suggests answers for lateness, overtime and leave. Each suggestion shows the page it came from.',btn:'Upload sample file',src:'H',
+   found:'<b>Staff handbook, 42 pages.</b> 9 suggested answers are waiting in “Check your answers”, each with its page number.'}
+];
+const packCount = k=>k==='CS'?nSrc('SC'):nSrc(k);
+function filledNow(){return PACK.reduce((n,p)=>n+(S.up[p.k]?packCount(p.k):0),0)}
+function option3(){
+  $$('#o3steps button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.step==S.step));
+  $('#o3body').innerHTML = S.step==1?stepStart():S.step==2?stepCheck():stepReplay();
+}
+$('#o3steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.step=+b.dataset.step;option3()}});
+function stepStart(){
+  const f=filledNow(), totalF=nBand('F'), done=PACK.filter(p=>S.up[p.k]).length;
+  return `<div class="cols2"><div class="stack">
+    ${PACK.map((p,i)=>`<div class="tpl ${S.up[p.k]?'done':''}"><span class="ico">${ic(S.up[p.k]?'check':p.icon)}</span>
+      <div><div class="flex"><b>${i+1}. ${p.name}</b><span class="pill grey">${p.kind}</span><span class="pill ${S.up[p.k]?'ok':''}">${S.up[p.k]?'Filled':'Fills'} ${packCount(p.k)} question${packCount(p.k)==1?'':'s'}</span></div>
+        <div class="fine">${p.what}</div>
+        ${S.up[p.k]?`<div class="found">${p.found}</div>${p.ask?`<div class="ask">${p.ask}</div>`:''}`:''}</div>
+      <div class="stack" style="gap:6px;justify-items:end">${S.up[p.k]?`<button class="text" data-undo="${p.k}">Remove</button>`:`<button class="primary" data-up="${p.k}">${ic('up',16)}${p.btn}</button>${p.k==='P'||p.k==='CS'?`<button class="text">${ic('down',14)}Get the template</button>`:''}`}</div></div>`).join('')}
+    <div class="flex"><button class="primary" data-next="2" ${done?'':'disabled style="opacity:.5"'}>Go to your answers</button><span class="fine">You can come back and add a file at any time. New files never overwrite an answer you have already checked.</span></div>
+  </div>
+  <div class="stack side">
+    <div class="card pad"><h3>Your set-up so far</h3>
+      <div class="big num" style="margin-top:6px">${f} <span class="fine" style="font-family:var(--body)">of ${totalF} filled from your files</span></div>
+      <div class="meter"><i style="width:${Math.round(f/totalF*100)}%"></i></div>
+      <p class="fine"><b class="num">${nBand('U')}</b> more already have the usual choice for Vietnam.<br><b class="num">${nBand('N')}</b> need your own answer.<br><b class="num">${nBand('L')}</b> can wait until after go-live.</p>
+    </div>
+    <div class="dark"><h3>Why files first</h3><p class="fine" style="margin-top:6px">The choices in later questions come from these files. The cost centre question will offer your own teams, not a list from someone else’s company.</p></div>
+  </div></div>`;
+}
+const PEQ = ()=>Q.filter(q=>q.a==='People and jobs');
+function stepCheck(){
+  const list=PEQ(), bands=['F','U','N','L'];
+  const rail=bands.map(b=>{const l=list.filter(q=>q.b===b);return `<h4 class="${b.toLowerCase()}"><span>${BAND[b][0]}</span><span>${l.length}</span></h4>`+
+    (b==='L'?`<button data-q="__later"${S.q==='__later'?' aria-current="true"':''}>${l.length} questions folded away<small>Open when you have time</small></button>`:
+    l.map(q=>`<button data-q="${q.k}"${S.q===q.k?' aria-current="true"':''}>${esc(q.n)}<small>${S.ok[q.k]?'Checked':b==='F'?'Filled, please check':b==='U'?'Usual choice ready':'Not answered'}</small></button>`).join(''))}).join('');
+  const checked=Object.keys(S.ok).length;
+  return `<div class="cols"><div><div class="rail" id="o3rail"><div class="flex" style="padding:6px 8px"><b>People and jobs</b><span class="pill grey">${list.length}</span></div>${rail}
+      <h4 class="l"><span>Also look at</span></h4>
+      <button data-q="WF-05"${S.q==='WF-05'?' aria-current="true"':''}>Holidays and closure days<small>Shifts and attendance</small></button>
+      <button data-q="__appr"${S.q==='__appr'?' aria-current="true"':''}>Who approves what<small>58 questions on one page</small></button></div></div>
+    <div class="card pad">${detail(S.q)}</div>
+    <div class="stack side"><div class="card pad"><h3>This group</h3><p class="fine" style="margin-top:6px"><b class="num">${checked}</b> checked so far. Filled answers come first, then usual choices, then the ${nBand('N',list)} only you can answer.</p><button class="outline" data-keepall="1">Keep all usual choices in this group</button></div>
+    <div class="dark"><h3>What it means</h3><p class="fine" style="margin-top:6px">${S.q==='PE-04'?'Pay costs for Sewing line A and B will both be charged to cost centre CC-210. Reports can show each team or the centre.':S.q==='WF-05'?'No one is marked absent on these days. Work on a public holiday is paid at the holiday rate.':S.q==='__appr'?'A leave request from a sewing operator goes to their line leader, then to HR.':'Your answer is kept as a draft until it is checked.'}</p></div></div></div>`;
+}
+const DEPTS=['Finance','HR and admin','Cutting','Sewing line A','Sewing line B','Finishing','Quality','Warehouse','Maintenance'];
+const okBtn = k=>S.ok[k]?`<span class="pill ok">${ic('check',13)}Checked</span>`:`<button class="primary" data-ok="${k}">Looks right</button>`;
+function detail(k){
+  const q=Q.find(x=>x.k===k);
+  const sel=v=>`<select class="in" aria-label="Team">${DEPTS.map(d=>`<option${d===v?' selected':''}>${d}</option>`).join('')}</select>`;
+  if(k==='PE-04') return `<div class="eyebrow">People and jobs</div><h2 style="margin:4px 0 8px">Which cost centre pays for each team?</h2>
+    <span class="src">${ic('check',13)}From your People file · columns “Cost centre” and “Department” · 120 rows</span>
+    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Code</th><th>Name</th><th>Team</th></tr></thead><tbody>
+    ${[['CC-100','Head office','Finance'],['CC-100','Head office','HR and admin'],['CC-200','Cutting','Cutting'],['CC-210','Sewing','Sewing line A'],['CC-210','Sewing','Sewing line B'],['CC-300','Finishing and quality','Finishing']].map(r=>`<tr><td><input class="in" value="${r[0]}" aria-label="Code"></td><td><input class="in" value="${r[1]}" aria-label="Name"></td><td>${sel(r[2])}</td></tr>`).join('')}
+    </tbody></table></div><p class="fine">3 more rows. The Team list shows your 9 departments and nothing else.</p>
+    <div class="flex">${okBtn(k)}<button class="outline">Add another</button><button class="outline">${ic('up',15)}Upload a changed list</button><button class="text">Start empty instead</button></div>
+    <div class="goes" style="margin-top:12px"><b>Where this goes</b> Cost centres, and the cost centre on each team.</div>`;
+  if(k==='PE-10') return `<div class="eyebrow">People and jobs</div><h2 style="margin:4px 0 8px">Which documents do you keep and when do they expire?</h2>
+    <span class="src u">Usual list for Vietnam</span>
+    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Document</th><th>Expires?</th><th>Remind</th></tr></thead><tbody>
+    <tr><td>National ID card</td><td>No</td><td class="fine">Never</td></tr><tr><td>Labour contract</td><td>On the contract end date</td><td>30 days before</td></tr><tr><td>Work permit (foreign staff)</td><td>Yes</td><td>60 days before</td></tr><tr><td>Health check</td><td>Every 12 months</td><td>30 days before</td></tr><tr><td>Degree and certificates</td><td>No</td><td class="fine">Never</td></tr></tbody></table></div>
+    <div class="flex" style="margin-top:10px">${S.ok[k]?okBtn(k):`<button class="primary" data-ok="${k}">Keep this list</button>`}<button class="outline">Add a row</button><button class="text">Start empty instead</button></div>
+    <div class="goes" style="margin-top:12px"><b>Where this goes</b> Document folders on each employee record, and the reminders before a document runs out.</div>`;
+  if(k==='PE-21') return `<div class="eyebrow">People and jobs</div><h2 style="margin:4px 0 8px">How much notice must someone give when leaving?</h2>
+    <span class="src u">Usual choice · the legal minimum in Vietnam</span>
+    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Kind of contract</th><th>Notice</th></tr></thead><tbody><tr><td>No end date</td><td><input class="in" value="45 days" aria-label="Notice" style="width:130px"></td></tr><tr><td>Fixed term, 12 to 36 months</td><td><input class="in" value="30 days" aria-label="Notice" style="width:130px"></td></tr><tr><td>Fixed term, under 12 months</td><td><input class="in" value="3 working days" aria-label="Notice" style="width:130px"></td></tr></tbody></table></div>
+    <div class="flex" style="margin-top:10px">${S.ok[k]?okBtn(k):`<button class="primary" data-ok="${k}">Keep the usual choice</button>`}<button class="text">Ours is different</button></div>`;
+  if(k==='WF-05') return `<div class="eyebrow">Shifts and attendance</div><h2 style="margin:4px 0 8px">Which holidays and company closure days should the calendar show?</h2>
+    <span class="src">${ic('check',13)}From your Calendar file · 13 days</span>
+    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Day</th><th>From</th><th>To</th><th>Kind</th></tr></thead><tbody>
+    <tr><td>New Year’s Day</td><td>1 Jan 2027</td><td>1 Jan 2027</td><td>Public holiday</td></tr><tr><td>Lunar New Year (Tết)</td><td>5 Feb 2027</td><td>9 Feb 2027</td><td>Public holiday</td></tr><tr><td>Reunification Day</td><td>30 Apr 2027</td><td>30 Apr 2027</td><td>Public holiday</td></tr><tr><td>Labour Day</td><td>1 May 2027</td><td>1 May 2027</td><td>Public holiday</td></tr><tr><td>Factory stocktake</td><td>28 Jun 2027</td><td>29 Jun 2027</td><td><b>Company closure</b> <span class="pill">added by you</span></td></tr></tbody></table></div>
+    <p class="fine">8 more rows. <span class="sample">Sample dates.</span></p>
+    <div class="flex">${okBtn(k)}<button class="outline">${ic('down',15)}Download as Excel</button><button class="outline">${ic('up',15)}Upload a changed list</button><button class="outline">Add a row</button></div>`;
+  if(k==='__appr') return `<div class="eyebrow">Who approves what</div><h2 style="margin:4px 0 8px">Who signs off each kind of request?</h2>
+    <span class="src">${ic('check',13)}Managers come from your People file · 11 managers · HR lead: Mira Vale</span>
+    <p style="margin-top:10px">One usual route is set for all 58 kinds of request. Change only the ones that differ.</p>
+    <div class="scroll"><table><thead><tr><th>Request</th><th>First</th><th>Then</th><th></th></tr></thead><tbody>
+    <tr><td><b>Usual route (54 kinds)</b></td><td>The person’s manager</td><td>HR lead</td><td><button class="text">Change</button></td></tr>
+    <tr><td>Overtime</td><td>The person’s manager</td><td>Department head</td><td><span class="pill">Changed by you</span></td></tr>
+    <tr><td>Pay run</td><td>Payroll lead</td><td>Finance head</td><td><span class="pill blue">Usual for pay</span></td></tr>
+    <tr><td>Bank payment file</td><td>Finance head</td><td class="fine">No second step</td><td><span class="pill blue">Usual for pay</span></td></tr>
+    <tr><td>Change to bank details</td><td>HR lead</td><td>Payroll lead</td><td><span class="pill blue">Usual for pay</span></td></tr></tbody></table></div>
+    <div class="flex" style="margin-top:10px">${okBtn(k)}<button class="outline">See all 58</button></div>`;
+  if(k==='__later') return `<div class="eyebrow">People and jobs · Later</div><h2 style="margin:4px 0 8px">These can wait until after go-live</h2><p class="sub">They do not stop your first pay run or your first day. Answer any of them now if you like.</p>
+    <ul class="plain">${PEQ().filter(x=>x.b==='L').map(x=>`<li>${esc(x.n)}</li>`).join('')}</ul>`;
+  if(!q) return '';
+  return `<div class="eyebrow">${esc(q.a)}</div><h2 style="margin:4px 0 8px">${esc(q.n)}</h2>
+    ${q.b==='F'?`<span class="src">${ic('check',13)}From your ${SRC[q.s]}</span><p class="sub" style="margin-top:10px">In the real screen this opens already filled from your file, like the cost centre question. Open “Which cost centre pays for each team?” to see a full example.</p>`:
+      q.b==='U'?`<span class="src u">Usual choice ready</span><p class="sub" style="margin-top:10px">In the real screen this shows the usual choice with “Keep” and “Ours is different”. Open “How much notice must someone give when leaving?” to see a full example.</p>`:
+      `<textarea class="in" rows="4" aria-label="Your answer" placeholder="Type your answer"></textarea>`}
+    <div class="flex" style="margin-top:10px">${q.b==='N'?'<button class="primary">Submit</button>':okBtn(k)}</div>`;
+}
+const MONTHS=[['October 2026',119,[33,2,0]],['November 2026',119,[34,2,1]],['December 2026',120,[34,2,1]]];
+function stepReplay(){
+  const fx=S.fix, order=['sen','typed','tax'];
+  const match=m=>m[1]-m[2].reduce((n,d,i)=>n+(fx[order[i]]?0:d),0);
+  const dec=MONTHS[2], m=match(dec), all=MONTHS.every(x=>match(x)===x[1]);
+  const st=(good,txt)=>`<span class="pill ${good?'ok':'wait'}">${txt}</span>`;
+  const rows=[
+    ['Basic pay for days worked','Monthly salary ÷ 26 × days worked','Your formula','',fx.typed?st(1,'Matches'):st(0,'2 people differ')],
+    ['Meal allowance','35,000 ₫ for each day worked','Your numbers','blue',st(1,'Matches')],
+    ['Overtime pay','Overtime hours × hourly rate × 150%, 200% or 300% by kind of day','Your formula','',st(1,'Matches')],
+    ['Attendance bonus','500,000 ₫ a month. Nothing if late 3 times or more.','Your formula','',st(1,'Matches')],
+    ['Seniority allowance',fx.sen?'100,000 ₫ for each full year of service, from the second year':'Your workbook looks this up in a sheet we were not given','Needs you','bad',fx.sen?st(1,'Matches'):'<span class="pill bad">Not read yet · 34 people</span>'],
+    ['Social, health and unemployment insurance','Vietnam rates and ceilings, kept up to date by Payobook','Country rule','grey',st(1,'Matches')],
+    ['Personal income tax','Vietnam tax bands with family deductions','Country rule','grey',fx.tax?st(1,'Matches'):st(0,'1 person differs')],
+    ['Union fee','1% of the insurance salary, up to the legal ceiling','Your formula','',st(1,'Matches')]
+  ];
+  if(fx.sen) rows[4][2]='Your answer', rows[4][3]='ok';
+  const diffs=[
+    ['sen','34 people: seniority allowance missing','Your December file pays it, but the rule sits in a sheet called “TN” that was not uploaded.','Use “100,000 ₫ per full year, from year 2”','PayAI tried this rule against your numbers and it fits all 34 people in all three months.'],
+    ['typed','2 people: basic pay was typed by hand','Staff 0042 and 0077 have a typed amount where the other 118 rows use the formula.','Keep as a personal fixed amount','The other choice is to use the formula for them too.'],
+    ['tax','1 person: tax differs by 550,000 ₫','Staff 0105 has 2 dependants in your pay file and 1 in the people file.','Set 2 dependants on the employee record','One dependant lowers taxable income by 4,400,000 ₫ a month.']
+  ].filter(d=>!fx[d[0]]);
+  return `<div class="cols2"><div class="stack">
+    <div class="card pad"><div class="row"><div><div class="eyebrow">Payroll replay</div><h2 style="margin-top:4px">We re-created your December payroll. <span class="num">${m}</span> of 120 people match to the đồng.</h2></div>${all?'<span class="pill ok">Ready for sign-off</span>':''}</div>
+      <div class="meter" style="margin-top:12px"><i style="width:${Math.round(m/120*100)}%"></i></div>
+      <div class="flex">${MONTHS.map(x=>`<span class="chip">${x[0]}: <span class="num">${match(x)} of ${x[1]}</span>${match(x)===x[1]?ic('check',14):''}</span>`).join('')}</div></div>
+    ${diffs.length?`<div class="card pad"><h3>Why people differ</h3><div class="stack" style="gap:10px;margin-top:8px">${diffs.map(d=>`<div class="ask" style="margin:0"><b>${d[1]}</b><br>${d[2]}<div class="flex" style="margin-top:8px"><button class="primary" data-fix="${d[0]}">${d[3]}</button><span class="fine">${d[4]}</span></div></div>`).join('')}</div></div>`:
+      `<div class="found"><b>Every person matches in all three months.</b> Your pay scheme is ready. ${S.who==='client'?'You can sign it off.':'The Payobook team will check it before it is switched on.'} <button class="text" data-reset="1">Run the demo again</button></div>`}
+    <div class="card pad"><h3>Your pay items, in plain words</h3><p class="fine">Each one shows where Payobook learned it. Press a row in the real screen to see the cells and the people behind it.</p>
+      <div class="scroll"><table><thead><tr><th>Pay item</th><th>How it is worked out</th><th>Learned from</th><th>December</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><span class="pill ${r[3]}">${r[2]}</span></td><td>${r[4]}</td></tr>`).join('')}</tbody></table></div></div>
+  </div>
+  <div class="stack side">
+    <div class="dark"><h3>Three clues, one proof</h3><p class="fine" style="margin-top:6px"><b style="color:#fff">Country rule.</b> Tax and insurance come from Payobook’s own tables. Nobody types them.<br><b style="color:#fff">Your formula.</b> Read from the cells most rows share. Rows that differ are shown as exceptions.<br><b style="color:#fff">Your numbers.</b> Where there is no formula, Payobook finds the rule that fits every person and every month.<br><b style="color:#fff">Proof.</b> The set-up is done when past months match.</p></div>
+    <div class="card pad"><h3>What PayAI saw</h3><p class="fine" style="margin-top:6px">${S.ai==='formulas'?'Formulas and column headings only. No names, amounts or bank details left Payobook.':'The whole workbook with names, ID numbers, emails and bank accounts blanked out.'} <br>Set by your Payobook administrator.</p></div>
+    <div class="card pad"><h3>No formulas?</h3><p class="fine" style="margin-top:6px">A report from old pay software works too. Payobook starts from the Vietnam standard scheme and learns the rest from the numbers.</p></div>
+  </div></div>`;
+}
+$('#o3body').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+  const railTop=$('#o3rail')?.scrollTop;
+  if(d.up) S.up[d.up]=1; else if(d.undo) S.up[d.undo]=0; else if(d.next) S.step=+d.next;
+  else if(d.q) S.q=d.q; else if(d.ok) S.ok[d.ok]=1;
+  else if(d.keepall) PEQ().filter(q=>q.b==='U').forEach(q=>S.ok[q.k]=1);
+  else if(d.fix) S.fix[d.fix]=1; else if(d.reset) S.fix={sen:0,typed:0,tax:0}; else return;
+  option3(); if(railTop!=null&&$('#o3rail')) $('#o3rail').scrollTop=railTop;
+});
+
+/* ---------- question table ---------- */
+function qtable(){
+  const fg=$('#fg'); if(!fg.options.length) fg.innerHTML='<option value="">All groups</option>'+AREAS.map(a=>`<option>${esc(a)}</option>`).join('');
+  fg.value=S.fg; $('#fb').value=S.fb;
+  const l=Q.filter(q=>(!S.fg||q.a===S.fg)&&(!S.fb||q.b===S.fb)), ord='FUNL';
+  l.sort((a,b)=>AREAS.indexOf(a.a)-AREAS.indexOf(b.a)||ord.indexOf(a.b)-ord.indexOf(b.b));
+  $('#qcount').textContent=`${l.length} questions shown: ${nBand('F',l)} from files, ${nBand('U',l)} usual choice, ${nBand('N',l)} your answer, ${nBand('L',l)} later.`;
+  let last='';
+  $('#qtable tbody').innerHTML=l.map(q=>{const h=q.a!==last?`<tr><td colspan="4" style="background:#F4F5FB"><b>${esc(q.a)}</b></td></tr>`:'';last=q.a;
+    return h+`<tr><td>${esc(q.n)}</td><td>${pill(q.b)}</td><td class="fine">${q.b==='F'?SRC[q.s]:q.k.startsWith('AP-')?'Managers in the people file':''}</td><td>${q.c?'<span class="pill ok">Yes</span>':'<span class="pill grey">Note only</span>'}</td></tr>`}).join('');
+}
+$('#fg').addEventListener('change',e=>{S.fg=e.target.value;qtable()});
+$('#fb').addEventListener('change',e=>{S.fb=e.target.value;qtable()});
+
+/* ---------- question sets ---------- */
+function sets(){
+  const all=[...Object.entries(SETS).map(([k,v])=>[k,v.name]),...S.custom.map((c,i)=>['c'+i,c.name])];
+  $('#setBtns').innerHTML=all.map(([k,n])=>`<button class="${S.set===k?'primary':'outline'}" data-set="${k}">${esc(n)}</button>`).join('')+`<button class="outline" data-set="new">+ New question set</button>`;
+  const on=a=>!S.off.includes(a), inSet=q=>on(q.a)&&!S.omit.includes(q.k);
+  $('#setGroups').innerHTML=AREAS.map((a,i)=>{const l=Q.filter(q=>q.a===a), n=l.filter(inSet).length;
+    return `<div class="grp"><label class="flex" style="cursor:pointer"><input type="checkbox" data-area="${i}" ${on(a)?'checked':''} style="accent-color:var(--p)"><b>${esc(a)}</b><span class="pill grey">${on(a)?n+' of '+l.length:'off'}</span><span class="fine">${nBand('N',l)} to answer · ${nBand('L',l)} later</span></label>
+    ${on(a)?`<details><summary>Choose questions</summary><div class="qlist">${l.map(q=>`<label><input type="checkbox" data-qk="${q.k}" ${S.omit.includes(q.k)?'':'checked'} style="accent-color:var(--p)"><span>${esc(q.n)}</span></label>`).join('')}</div></details>`:''}</div>`}).join('');
+  const t=Q.filter(inSet);
+  $('#setTotal').textContent=`${t.length} questions · ${nBand('N',t)} to answer · ${nBand('F',t)+nBand('U',t)} filled or usual · ${nBand('L',t)} later`;
+  $$('input[name=who]').forEach(r=>r.checked=r.value===S.who); $$('input[name=ai]').forEach(r=>r.checked=r.value===S.ai);
+}
+$('#setBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.set;
+  if(k==='new'){S.set='new';S.off=[];S.omit=[];$('#setName').focus()}
+  else{S.set=k;const c=k[0]==='c'&&S.custom[+k.slice(1)];S.off=[...(c?c.off:SETS[k].off)];S.omit=[...(c?c.omit:[])]}
+  $('#setMsg').hidden=true;sets()});
+$('#setGroups').addEventListener('change',e=>{const t=e.target, open=$$('#setGroups details').map(d=>d.open);
+  if(t.dataset.area!=null){const a=AREAS[+t.dataset.area];S.off=t.checked?S.off.filter(x=>x!==a):[...S.off,a]}
+  else if(t.dataset.qk){S.omit=t.checked?S.omit.filter(x=>x!==t.dataset.qk):[...S.omit,t.dataset.qk]}
+  const y=$$('#setGroups .qlist').map(d=>d.scrollTop); sets();
+  if(t.dataset.qk){$$('#setGroups details').forEach((d,i)=>d.open=open[i]);$$('#setGroups .qlist').forEach((d,i)=>d.scrollTop=y[i]||0)}});
+const say=m=>{const s=$('#setMsg');s.textContent=m;s.hidden=false};
+$('#useSet').addEventListener('click',()=>say('Set in use for Orchid Works'));
+$('#saveSet').addEventListener('click',()=>{const n=$('#setName').value.trim();if(!n){$('#setName').focus();return}
+  S.custom.push({name:n,off:[...S.off],omit:[...S.omit]});S.set='c'+(S.custom.length-1);$('#setName').value='';sets();say('Saved “'+n+'”')});
+document.addEventListener('change',e=>{if(e.target.name==='who')S.who=e.target.value;if(e.target.name==='ai')S.ai=e.target.value});
+
+/* ---------- PayAI ---------- */
+const AI = {
+  explain:['Explain this question','Some companies ignore a few extra minutes. Example from your shifts: the day shift ends at 17:00. If the minimum is 30 minutes, someone who leaves at 17:20 gets no overtime. Someone who leaves at 17:45 does.'],
+  fill:['Fill it from my files','Your handbook, page 14, says: “Overtime is counted from 30 minutes, and the full time is paid.” I have put 30 minutes and “All the extra time” in the answer as a draft. Please check it.','fill'],
+  usual:['What do most companies choose?','In Vietnam, factories most often use 30 minutes and then count all the extra time. Offices often count every minute with no minimum. The law sets no minimum, so this is your choice.'],
+  team:['Ask the Payobook team','I have sent this question, your answer so far and handbook page 14 to the Payobook team. You can carry on with other questions. Their reply will appear here.']
+};
+function chat(){
+  $('#chat').innerHTML=S.chat.length?S.chat.map(k=>`<div class="msg me">${AI[k][0]}</div><div class="msg ai">${AI[k][1]}${AI[k][2]?'<div class="do"><b>Draft filled</b><br>Minimum minutes: 30 · Count: All the extra time <span class="fine">· Source: Staff handbook, page 14</span></div>':''}</div>`).join(''):'<p class="fine">Press a button above. In the real screen the client can also type any question.</p>';
+  const f=S.chat.includes('fill'); $('#pdraft').hidden=!f; if(f){$('#pmin').value='30';$('#pall').selectedIndex=1}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(b){if(!S.chat.includes(b.dataset.ai))S.chat.push(b.dataset.ai);chat()}});
+
+/* ---------- boot ---------- */
+function start(saved){
+  if(saved&&saved.tab) Object.assign(S,saved);
+  overview();option1();option3();qtable();sets();chat();
+  show(location.hash.slice(1)||S.tab);
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>

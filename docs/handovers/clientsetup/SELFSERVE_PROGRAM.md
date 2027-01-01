@@ -1,0 +1,115 @@
+# SELFSERVE — client self-service set-up (programme)
+
+Started 1 January 2027. Designed by Claude (Fable) with the owner. Built by Codex, stage by stage,
+checked by independent Claude agents. Route: Fable + Codex (owner's choice, 1 Jan 2027).
+
+Read with: `SELFSERVE_S1_FACTS.md` (verified plumbing, do not work it out again),
+`SELFSERVE_S1_HANDOVER.md` (the first brief), `selfserve_question_bands.json` (band and source of
+every question), the mock-up `docs/design/client-setup-selfserve-poc.html` (open it in a browser;
+tab "3 Start pack and replay" is the chosen design), `CLIENTSETUP_LEDGER.md` (rulings and traps of
+the earlier programme: append new rows there, prefix `SS`), and `CLIENTSETUP_GUIDED_RUNLOG.md`
+(section "Self-service revamp": the run log).
+
+## 1. The goal
+
+A new tenant's own people finish Client set-up with minimal help from Payobook support. Today the
+client types an answer to each of 278 visible questions; the choices offered do not know their
+company (a new site's Team list shows a left-over "Administration" department); 151 of those
+questions only keep a note. The new design is "files first, questions second":
+
+1. **Start pack.** One short form and four uploads (people, calendar and shifts, past pay months,
+   handbook). For each upload the client may use our ready-made template or their own file.
+2. **Check your answers.** Questions arrive already filled from those files. Inside each topic they
+   are ordered in bands: From your files → Usual choice ready → Your answer → Can wait.
+3. **Payroll replay.** The pay scheme is built from three clues (country rules, the formulas in the
+   client's workbook, their real numbers) and proven by re-running past pay months.
+4. Go-live as today, under the control in SS-R2.
+
+## 2. Owner rulings (binding)
+
+SS-R1. **Option 3 "Start pack and replay"** of the mock-up is the design (1 Jan 2027).
+SS-R2. **Who turns answers into settings is a setting per client.** Choices: "Our team checks
+everything" (DEFAULT, today's behaviour) · "Client applies everyday settings; our team checks pay,
+who approves what and who can see what" · "Client applies everything". Stage 2.
+SS-R3. **What PayAI may read in pay files is a setting.** "Formulas and headings only" (DEFAULT) ·
+"Whole workbook with names, ID numbers, emails, bank accounts and other private details hidden".
+Stage 3 and 4. Until then pay files are never sent to the AI service (today's rule stays).
+SS-R4. **The people file creates records directly.** On a site that is NOT live, after ONE confirm
+screen that shows the totals, departments, jobs, job levels, cost centres, workplaces and people
+are created straight away. No per-person hiring approval in this path. (Owner chose this over "our
+team confirms" and over "follow the control".)
+SS-R5. **Plans are renamed** Essential / Professional / Enterprise (today Starter / Growth /
+Enterprise in `pb_tenants`), and each plan has a question set. The administrator applies a set with
+one press, can build a custom set by mixing topics and questions, and can save it. Stage 2.
+SS-R6. **Questions that do not help configuration go last** inside their topic, folded away, and
+can be answered after go-live. On screen this band is called **"Can wait"** (not "Later": the
+product already uses "Later" for a question whose prerequisite is missing).
+SS-R7. **Every filled value can be kept, changed or discarded** by the client ("Looks right",
+edit, "Start empty instead"). A new file never overwrites an answer the client has checked.
+SS-R8. **Templates for list-like questions** (holidays were the owner's example): download as
+Excel, fill in, upload, instead of row by row.
+SS-R9. **PayAI helps inside onboarding**: explains a question, fills it from the client's files
+with the page or cell as proof, says what most companies choose, hands over to the Payobook team.
+It fills drafts only, never a setting. Stage 4.
+SS-R10. Earlier rulings of CLIENTSETUP still bind where not replaced: onboarding only; the client
+sees no menus; plain easy English; never the word "Odoo" in anything a user can see; EN + vi_VN +
+id_ID; shared screens carry no customer names; demo data uses invented names; Guided Studio look.
+SS-R11. Remaining open points use Claude's suggestions until the owner says otherwise (owner,
+1 Jan 2027, "Start now, use your suggestions"): the replay must match every person in at least one
+past month before pay goes live; a client without usable pay files starts from the country's
+standard scheme and our team reviews it whatever SS-R2 says; PayAI's read limit is 200 a day while
+a site is being set up and 20 after go-live; our team still creates the site; templates and the
+start pack ship in en / vi / id; sites already live are out of scope for this round.
+
+## 3. Stages
+
+| Stage | Contents | Main risk |
+|---|---|---|
+| S1 Start pack and question order | Bands on every question and the new left-list order; Start pack step; People, Calendar and Shifts templates and uploads; one-confirm creation of master data (SS-R4); answers filled from files with the "not checked yet" mark. | A client contact triggers record creation: the service must be narrow, audited and company-scoped. |
+| S2 Question sets and controls | Usual choices ("Keep the usual choice") for the second band; question sets per plan and custom sets; plan rename; the SS-R2 control wired into review and apply. | Letting a client apply settings: every pack's ticks and refusals must still hold. |
+| S3 Payroll replay | Past pay files → pay scheme draft (existing workbook import, layout detection, number fitting) → replay of past months → difference clusters with fixes → sign-off. | Correctness of pay. Exact-match mode; exceptions per person. |
+| S4 PayAI beside every question | Explain, fill from files, usual choice, hand-over; pay-file reading under SS-R3; read limits. | Privacy of pay data; AI never writes settings. |
+
+Each stage is built on its own branch line, checked (independent code review + browser walk +
+local tests), parked on `parked/selfserve-s<n>`, then released under the project's release rules.
+
+## 4. Architecture decisions (Claude's calls: challenge them in your report if wrong)
+
+SS-A1. **Bands are data on the question**: `band` (files / usual / own / later) and `fill_source`
+(basics / people / calendar / shifts / pay / handbook), loaded from the question XML. A per-client
+override arrives with question sets in S2. The stored value stays `later`; the on-screen label is
+"Can wait".
+SS-A2. **"Can wait" questions never block.** They are not counted in "left to answer", they sit
+folded at the end of their topic, and they stay answerable.
+SS-A3. **One record per upload** (`pb.cs.upload`): the file, what was read, the problems, the
+column matching, who confirmed, what was created. Reading creates nothing. Confirming creates
+master data (SS-R4). Set-up questions are then filled as unchecked answers.
+SS-A4. **Filled answers reuse the existing "from the client's file" mark** (`sheet_revision` ==
+`revision`, `sheet_filename`): the administrator sees "From the client's file — the client has
+not checked this", guided answers stay unconfirmed until the client confirms. No second mechanism.
+SS-A5. **Master data vs settings.** Records named in the people file (departments, jobs, levels,
+cost centres, workplaces, people) are master data and follow SS-R4. Everything else an upload
+implies (holidays, shifts, who follows which week, late-rule groups, approvals) is a set-up ANSWER
+and follows the normal path: client confirms, then apply per SS-R2 (administrator until S2).
+SS-A6. **Templates are generated per company at download time**, in the reader's language, with a
+hidden machine key per column so translated headings still import, drop-down lists from the
+company's real records, one help row and one example row. A client's own file is matched by a
+synonym table (en / vi / id) and the client confirms the matching. No AI in S1.
+SS-A7. **No emails, invitations, sign-ins or contracts** are created by the start pack. People
+arrive without a contract and without a user. Pay data never enters through the people file.
+SS-A8. **Re-upload is safe**: people are matched by staff number; changed cells update; nobody is
+removed; people missing from the new file are listed only.
+
+## 5. Non-goals of the whole programme
+
+- No change to how existing Settings pages edit their own values.
+- No cross-database writes; tenant provisioning unchanged (except the plan names, S2).
+- No public (no sign-in) client link.
+- Nothing for sites already marked live.
+- Never deploy to `abm`.
+
+## 6. Report back (every stage)
+
+`docs/handovers/clientsetup/SELFSERVE_S<n>_REPORT.md`, at most 300 words plus lists: what was
+built, files changed, what was run and the result, deviations from the brief and why, new ledger
+rows, anything open. Long output goes in a file, not in the report.
