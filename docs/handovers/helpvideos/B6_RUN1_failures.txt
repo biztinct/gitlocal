@@ -1,0 +1,24 @@
+# Batch 6 practice run 1 (1 Jan 2027): 8 of 10 pass on en + vi screens
+
+## office.hand-over-access-while-away
+office.hand-over-access-while-away en: PASS (81.787s) tools/help-video/out/office.hand-over-access-while-away/en
+FAIL Complete case at step 0: locator.scrollIntoViewIfNeeded: Element is not attached to the DOM
+Call log:
+  - attempting scroll into view action
+    - waiting for element to be stable
+
+FAIL Every office caption has a checked target: Expected true, saw false
+FAIL Office duration and chapters: Expected true, saw false
+FAIL Build spoken tracks: No captions to narrate
+office.hand-over-access-while-away vi: FAIL (0.283s) tools/help-video/out/office.hand-over-access-while-away/vi
+
+## office.set-up-a-pay-scheme
+office.set-up-a-pay-scheme en: expected a complete recording, saw Screen did not settle at locator('.pbfs-cfgsw .cs-title') (0 requests pending)
+office.set-up-a-pay-scheme vi: expected a complete recording, saw Screen did not settle at locator('.pbfs-cfgsw .cs-title') (0 requests pending)
+
+Notes from the orchestrator:
+- hand-over-access-while-away: en passes (81.8 s); vi fails at step 0 in 0.28 s with "Element is not attached to the DOM"
+  on scrollIntoViewIfNeeded — the first target is looked up before the vi screen has drawn, or re-renders under it.
+- set-up-a-pay-scheme: both languages: "Screen did not settle at locator('.pbfs-cfgsw .cs-title') (0 requests pending)".
+  The scheme switcher title never settles (an animation or a repeating re-render on that element?).
+- The other eight passed on both screens. The laptop was also running a module test at the same time.

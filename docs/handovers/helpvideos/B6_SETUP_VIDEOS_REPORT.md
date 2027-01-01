@@ -1,6 +1,27 @@
 # Ten Set-up guides · batch 6
 
-**Ready for practice recording.** Guides 82–91 are drafts with no recorded duration or media. The first 81 catalogue entries are unchanged. No task was replaced. Only **pb_help_videos** changed, from **19.0.1.8.3** to **19.0.1.9.0**. No change to product permissions, access policy, pay calculations or bank processing.
+**Keep the 17 passing takes and retry three.** Guides 82–91 remain drafts in the catalogue until the reviewed recordings are exported. The first 81 catalogue entries are unchanged. No task was replaced. Only **pb_help_videos** changed, from **19.0.1.8.3** to **19.0.1.9.0**. No change to product permissions, access policy, pay calculations or bank processing.
+
+## Run 1 fixes · 1 January 2027
+
+[Practice run 1](B6_RUN1_failures.txt) passed eight guides in both languages. The English hand-over also passed in 81.8 seconds.
+
+- **83 · Hand over access, Vietnamese.** Choosing People briefly selects the old control before Access Studio replaces it. The guide tried to scroll to that control before the first caption. The shared category step in `setup-story.js` now waits for the People reply and the new selection to settle. It checks the visible label against the reply before scrolling or starting the caption. The role guide uses the same step.
+- **88 · Copy a pay scheme, both languages.** Formula Engine leaves the editor marked as loading behind the scheme picker until a scheme is opened. The picker itself was ready. `cases/office.set-up-a-pay-scheme.js` now waits for the exact `HV_SUNRISE_VN` card and checks the company in the title. For this guide alone, `office.js` ignores the editor placeholder only while its own picker shows a card. The picker’s loading message, other busy controls, pending requests and movement still block recording.
+
+The two new checks in `test/b6-setup.js` simulate the board being replaced and the picker covering the editor. Both passed offline. No product module, version, seed or catalogue change was needed for these fixes. The three corrected takes still need practice verification.
+
+With the same day's practice copies and the private app running, start at the worktree root. Leave the reset enabled. Rebuild the copies as described below if the Vietnam date has changed.
+
+```sh
+cd tools/help-video &&
+export NODE_PATH="$PWD/../../../helpvideos/tools/help-video/node_modules${NODE_PATH:+:$NODE_PATH}" &&
+export HV_BASE=http://127.0.0.1:8169 &&
+node run.js office.hand-over-access-while-away --lang vi &&
+node run.js office.set-up-a-pay-scheme --lang all
+```
+
+Check the Vietnamese category caption and the saved hand-over or approval message. On both pay screens check the company, original code, new draft code and matching pay item counts. Review all 20 takes before the batch export.
 
 ## Prepare and record
 
@@ -93,7 +114,7 @@ The catalogue, suggestions and media checks use the screen permissions. Test a p
 - `tools/help-video/` · the ten `cases/office.*.js` files listed in the retry commands, `setup-story.js`, `seed/{b6.sh,seed.py,README.md}`, `record-b6.sh`, `reset.sh`, `run.js`, `kit.js`, `office.js`, `office-cue.js`, `export-catalog.js`, `export-media.sh`, `README.md` and `test/{b6-setup.js,b6_seed.py,b5-leave.js,export.js,office.js,phone.js}`.
 - `docs/handovers/helpvideos/` · this report and `B6_NEEDS.md`.
 
-Passed 106 JavaScript tests, 30 offline help tests, 28 seed tests, 17 review tests and the five recorder helper checks below. The helper checks load Playwright and ffmpeg-static from the local packages. The case tests simulate the screens. They cannot measure the finished recordings.
+After the run 1 fixes, 108 JavaScript tests, 30 offline help tests, 28 seed tests, 17 review tests and the five recorder helper checks below passed. The helper checks load Playwright and ffmpeg-static from the local packages. The case tests simulate the screens. They cannot measure the finished recordings.
 
 ```sh
 export NODE_PATH="$PWD/../helpvideos/tools/help-video/node_modules${NODE_PATH:+:$NODE_PATH}"

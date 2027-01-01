@@ -139,6 +139,16 @@ function requestLabel(request) {
   return request.resourceType() + (path.startsWith('/web/assets/') ? ' asset' : '');
 }
 
+// Formula Studio opens the picker before it loads a scheme. The editor's
+// placeholder stays busy behind the picker until someone opens a scheme.
+function schemePickerBusy(indicators) {
+  return indicators.some(el => {
+    if (!el.matches('.pbfs > .pbfs-loading.pbfs-skel[aria-busy="true"]')) return true;
+    const card = el.parentElement.querySelector(':scope > .pbfs-cfgsw-scrim > .pbfs-cfgsw .cs-grid .cs-card');
+    return !card?.checkVisibility({ visibilityProperty: true });
+  });
+}
+
 // Use the signed-in user's own preferences and read permissions for setup and silent result checks.
 class Office {
   constructor(page, meta, language) {
@@ -294,11 +304,14 @@ class Office {
     const same = last?.targets.length === targets.length && targets.every((el, i) => last.targets[i] === el);
     let previous = same ? last.position : null;
     let since = last?.since;
-    const busy = this.page.locator('.o_loading_indicator:visible, .o_blockUI:visible, [aria-busy="true"]:visible');
+    const scheme = this.meta.key === 'office.set-up-a-pay-scheme';
+    const busy = this.page.locator('.o_loading_indicator:visible, .o_blockUI:visible, [aria-busy="true"]:visible' +
+      (scheme ? ', .pbfs-cfgsw .cs-loading:visible' : ''));
+    const isBusy = () => scheme ? busy.evaluateAll(schemePickerBusy) : busy.count();
     if (!previous) await Promise.all(targets.map(el => el.waitFor({ state: 'visible' })));
     while (Date.now() < deadline) {
       const version = this.requestVersion;
-      const [loading, ...boxes] = await Promise.all([busy.count(), ...targets.map(el => el.boundingBox({ timeout: 1500 }))]);
+      const [loading, ...boxes] = await Promise.all([isBusy(), ...targets.map(el => el.boundingBox({ timeout: 1500 }))]);
       const position = JSON.stringify([version, boxes]);
       if (boxes.some(box => !box) || loading || this.pending.size || version !== this.requestVersion) {
         previous = null;

@@ -23,10 +23,16 @@ function scene(kit) {
   const category = async chapter => {
     const select = at('.pbva-studio-scope select');
     assert.equal(await at('[data-coach="ac-tabs"] .pbva-tab').count(), 7);
-    await select.selectOption('people');
-    await at('.pbva-studio-scope option[value="people"]:checked').waitFor({ state: 'attached' });
-    const text = (await select.locator('option:checked').textContent()).trim();
-    await show(select, w('In Access Studio, choose {ui:' + text + '} for time and attendance.',
+    // The browser checks the old option immediately. setWorkspace then
+    // replaces the board, including the select, while loading the new data.
+    const studio = await office.action('pb.access', 'studio_data', () => select.selectOption('people'),
+      ([workspace]) => workspace === 'people');
+    assert.equal(studio.workspace, 'people');
+    const current = at('.pbva-studio-scope select:has(option[value="people"]:checked)');
+    await office.settle(current);
+    const text = (await current.locator('option:checked').textContent()).trim();
+    assert.equal(text, studio.workspaces.find(ws => ws.key === 'people').label);
+    await show(current, w('In Access Studio, choose {ui:' + text + '} for time and attendance.',
       'Trong Access Studio, chọn {ui:' + text + '} để quản lý chấm công.',
       'Di Access Studio, pilih {ui:' + text + '} untuk mengelola absensi.'), chapter);
   };

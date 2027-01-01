@@ -1,7 +1,7 @@
 const { assert, guide, scene, w } = require('../setup-story');
 
 const meta = guide('set-up-a-pay-scheme',
-  'pb_formula_studio.action_pb_formula_studio', '.pbfs-cfgsw .cs-title',
+  'pb_formula_studio.action_pb_formula_studio', '.pbfs-cfgsw .cs-grid .cs-card-code:text-is("HV_SUNRISE_VN")',
   w('Copy a pay scheme as a draft', 'Sao chép chế độ lương thành bản nháp', 'Salin skema gaji sebagai draf'),
   w(['copy a pay scheme', 'set up a pay scheme', 'clone a payroll scheme'],
     ['sao chép chế độ lương', 'thiết lập chế độ lương', 'nhân bản công thức lương'],
@@ -14,10 +14,10 @@ async function run(kit) {
     { fields: ['code', 'name', 'state', 'currency_id', 'company_id'] });
   const [source] = await read('HV_SUNRISE_VN');
   assert.equal(source.state, 'active');
-  await show('.pbfs-cfgsw .cs-title', w('Check the company above the list of pay schemes.',
+  await show(at('.pbfs-cfgsw .cs-title').filter({ hasText: source.company_id[1] }), w('Check the company above the list of pay schemes.',
     'Kiểm tra công ty phía trên danh sách chế độ lương.', 'Periksa perusahaan di atas daftar skema gaji.'),
   w('Find the original', 'Tìm bản gốc', 'Cari skema asal'));
-  const card = code => at('.cs-card').filter({ has: at('.cs-card-code:text-is("' + code + '")') });
+  const card = code => at('.pbfs-cfgsw .cs-grid .cs-card').filter({ has: at('.cs-card-code:text-is("' + code + '")') });
   const original = card(source.code);
   await show(original.locator('.cs-card-nm'), w('Find the monthly scheme you want to copy.',
     'Tìm chế độ lương tháng bạn muốn sao chép.', 'Cari skema bulanan yang ingin disalin.'));

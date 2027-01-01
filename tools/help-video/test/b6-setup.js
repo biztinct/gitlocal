@@ -9,6 +9,7 @@ const { brandWord, languages } = require('../config');
 const { screenWords, minimumMs } = require('../captions');
 const { cueDuration } = require('../office-cue');
 const { Office } = require('../office');
+const { scene } = require('../setup-story');
 const { people, isoDate } = require('../cases/common');
 const rows = require('../../../pb_help_videos/data/catalog.json').filter(r => r.order > 81 && r.order <= 91);
 const guides = caseKeys().map(loadCase).filter(c => c.meta.set === 12);
@@ -53,6 +54,80 @@ test('company rename is accepted only after saving on the same practice company'
   await assert.rejects(office.session(), /practice officer/);
 });
 
+test('hand-over waits for the replacement People selector before scrolling or starting the first cue', async () => {
+  const events = [];
+  const old = {
+    selectOption(value) { assert.equal(value, 'people'); events.push('change'); },
+    scrollIntoViewIfNeeded() { assert.fail('the original selector was removed'); },
+  };
+  const current = {
+    waitFor() {},
+    locator: () => ({ textContent: () => 'Con người' }),
+    scrollIntoViewIfNeeded() { events.push('scroll'); },
+  };
+  const page = { locator(s) {
+    if (s.includes('ac-tabs')) return { count: () => 7 };
+    if (s === '.pbva-studio-scope select') return old;
+    assert.equal(s, '.pbva-studio-scope select:has(option[value="people"]:checked)');
+    assert.equal(events.at(-1), 'reply');
+    return current;
+  } };
+  const office = {
+    lang: 'vi',
+    async action(model, method, select, match) {
+      assert.deepEqual([model, method], ['pb.access', 'studio_data']);
+      await select();
+      assert.equal(match(['hiring']), false);
+      assert.equal(match(['people']), true);
+      events.push('reply');
+      return { workspace: 'people', workspaces: [{ key: 'people', label: 'Con người' }] };
+    },
+    settle(el) { assert.equal(el, current); events.push('settled'); },
+  };
+  await scene({ page, office,
+    step(words) { assert.match(words.vi, /Con người/); events.push('caption'); },
+    highlight(el) { assert.equal(el, current); events.push('highlight'); },
+  }).category();
+  assert.deepEqual(events, ['change', 'reply', 'settled', 'scroll', 'caption', 'highlight']);
+});
+
+test('only a populated, visible scheme picker can cover its own busy editor', async () => {
+  const { meta } = loadCase('office.set-up-a-pay-scheme');
+  assert.match(meta.ready, /\.cs-grid .*\.cs-card-code:text-is\("HV_SUNRISE_VN"\)/);
+  let ms = 0, visible = false, card;
+  const skeleton = {
+    matches: selector => selector === '.pbfs > .pbfs-loading.pbfs-skel[aria-busy="true"]',
+    parentElement: { querySelector(selector) {
+      assert.equal(selector, ':scope > .pbfs-cfgsw-scrim > .pbfs-cfgsw .cs-grid .cs-card');
+      return card;
+    } },
+  };
+  const other = { matches: () => false };
+  const page = { on() {}, waitForTimeout(delay) { ms += delay; },
+    locator(selector) {
+      assert.ok(selector.includes('.o_blockUI:visible') && selector.includes('[aria-busy="true"]:visible'));
+      return { evaluateAll(check) {
+        assert.ok(selector.includes('.pbfs-cfgsw .cs-loading:visible'));
+        if (ms >= 100) card = { checkVisibility: () => visible };
+        visible = ms >= 250;
+        return check(ms >= 400 && ms < 550 ? [skeleton, other] : [skeleton]);
+      }, count: () => 1 };
+    },
+  };
+  const now = Date.now;
+  try {
+    Date.now = () => ms;
+    const target = { waitFor() {}, boundingBox: () => ({ x: 12 }) };
+    const office = new Office(page, meta);
+    await office.settle(target);
+    assert.ok(ms >= 800 && ms < 1000, 'wait for the other indicator and the full quiet period');
+    office.pending.add({ resourceType: () => 'xhr', url: () => 'http://127.0.0.1:8169/board' });
+    await assert.rejects(office.settle(target), /1 requests pending/);
+    const otherGuide = new Office(page, loadCase('office.hand-over-access-while-away').meta);
+    await assert.rejects(otherGuide.settle(target), /Screen did not settle/);
+  } finally { Date.now = now; }
+});
+
 async function exercise({ meta, run }, lang, stale, pending = false) {
   const company = 'DEMO Sunrise Trading';
   const fields = { '.pbco-grid input.pbco-in:0': company };
@@ -74,7 +149,7 @@ async function exercise({ meta, run }, lang, stale, pending = false) {
       waitFor: idle, press: idle, scrollIntoViewIfNeeded: idle, blur: idle, click: idle, isChecked: () => true,
       fill(value) { fields[s] = value; }, inputValue: () => fields[s] ?? '17.5',
       evaluate: () => true, isVisible: () => true,
-      selectOption(value) { fields[s] = value; }, textContent: () => 'People',
+      selectOption(value) { fields[s] = value; }, textContent: () => lang === 'vi' ? 'Con người' : 'People',
       count: () => s.includes('ac-tabs') ? 7 : s.includes('pbam-warn') || (stale && s.includes('passrole')) ? 0 : 1,
       setInputFiles(file) { assert.equal(file.mimeType, 'image/jpeg'); uploaded = true; },
       async innerText() {
@@ -120,6 +195,10 @@ async function exercise({ meta, run }, lang, stale, pending = false) {
     },
     async action(model, method, click, match) {
       await click();
+      if (method === 'studio_data') {
+        assert.ok(match(['people']));
+        return { workspace: 'people', workspaces: [{ key: 'people', label: lang === 'vi' ? 'Con người' : 'People' }] };
+      }
       if (method === 'get_workflow') { assert.ok(match([9])); return { draft, published }; }
       if (method === 'open') return doc;
       if (method === 'copy_layout') { assert.ok(match([4])); return { editable: true, id: 8, column_rows: [{}] }; }
