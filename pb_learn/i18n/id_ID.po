@@ -2640,168 +2640,200 @@ msgstr "Bantuan"
 msgid "First time on"
 msgstr "Baru pertama kali membuka"
 
-
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Clear chat"
 msgstr "Bersihkan obrolan"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Help for this screen"
 msgstr "Bantuan untuk layar ini"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Questions"
 msgstr "Pertanyaan"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Guide"
 msgstr "Panduan"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Fields"
 msgstr "Kolom"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "To do"
 msgstr "Perlu dilakukan"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "{n} waiting"
 msgstr "{n} menunggu"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "There is no guide for this screen yet."
 msgstr "Belum ada panduan untuk layar ini."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "No fields are explained on this screen yet."
 msgstr "Belum ada penjelasan kolom di layar ini."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "There are no suggested questions for this screen yet."
 msgstr "Belum ada saran pertanyaan untuk layar ini."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Nothing needs your help on this screen."
 msgstr "Tidak ada yang perlu Anda lakukan di layar ini."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "There is nothing to practise on this screen yet."
 msgstr "Belum ada latihan untuk layar ini."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Go back to your last chat"
 msgstr "Kembali ke obrolan terakhir"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Chat cleared. You can find it in Past chats."
 msgstr "Obrolan dibersihkan. Anda bisa menemukannya di Riwayat obrolan."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Chat cleared."
 msgstr "Obrolan dibersihkan."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Could not start a new chat. Try again."
 msgstr "Obrolan baru tidak bisa dimulai. Coba lagi."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Could not clear the chat. Try again."
 msgstr "Obrolan tidak bisa dibersihkan. Coba lagi."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Could not open this chat. Try again."
 msgstr "Obrolan ini tidak bisa dibuka. Coba lagi."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Past chats"
 msgstr "Riwayat obrolan"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Search past chats"
 msgstr "Cari di riwayat obrolan"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Loading past chats…"
 msgstr "Memuat riwayat obrolan…"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Today"
 msgstr "Hari ini"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Yesterday"
 msgstr "Kemarin"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Last 7 days"
 msgstr "7 hari terakhir"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Earlier"
 msgstr "Lebih lama"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Delete"
 msgstr "Hapus"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Keep"
 msgstr "Simpan"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Delete this chat? You cannot get it back."
 msgstr "Hapus obrolan ini? Anda tidak bisa memulihkannya."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "No past chats yet."
 msgstr "Belum ada riwayat obrolan."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "No chat matches that."
 msgstr "Tidak ada obrolan yang cocok."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Could not load past chats."
 msgstr "Riwayat obrolan tidak bisa dimuat."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Could not delete this chat. Try again."
 msgstr "Obrolan ini tidak bisa dihapus. Coba lagi."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "Showing the latest 50. Search to find older ones."
 msgstr ""
@@ -2809,11 +2841,13 @@ msgstr ""
 " lama."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "The Guide icon above the typing box explains what the screen is for."
 msgstr "Ikon Panduan di atas kotak ketik menjelaskan fungsi layar ini."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid ""
 "Adds the Guide icon above the PayAI typing box. It explains each screen and "
@@ -2824,11 +2858,13 @@ msgstr ""
 "bantuan."
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.js:0
 msgid "PayAI is still answering in your last chat"
 msgstr "PayAI masih menjawab di obrolan terakhir Anda"
 
 #. module: pb_learn
+#. odoo-javascript
 #: code:addons/pb_learn/static/src/coach/coach.xml:0
 msgid "Still answering"
 msgstr "Masih menjawab"

@@ -308,7 +308,7 @@ class TestAssets(TransactionCase):
                 head = chunk[:220]
                 self.assertTrue(
                     any(w in head for w in ('Exit(', 'exitLesson(', 'onLeave(',
-                                            'close(')),
+                                            'close(', '_closePanel(')),
                     "%s swallows a key in a branch that closes nothing:\n%s"
                     % (rel, head[:120]))
 

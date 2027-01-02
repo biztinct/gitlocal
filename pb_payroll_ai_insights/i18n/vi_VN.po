@@ -2463,9 +2463,14 @@ msgstr "Hạng %(rank)s trong số %(of)s mục"
 msgid "See the people (%s)"
 msgstr "Xem danh sách người (%s)"
 
-
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
 msgid "Could not clear the chat. Try again."
 msgstr "Chưa dọn được cửa sổ. Hãy thử lại."
 
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
 msgid "Could not start a new chat. Try again."
 msgstr "Chưa mở được cuộc trò chuyện mới. Hãy thử lại."

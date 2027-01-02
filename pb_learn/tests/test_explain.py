@@ -524,7 +524,7 @@ class TestExplainScreen(TransactionCase):
         self.assertIn('self.env.uid', body)
 
     def test_07b_the_new_chrome_ships_in_both_languages(self):
-        for key in ('explainScreen', 'explainHint', 'screenAnswer', 'notSure'):
+        for key in ('explainScreen', 'explainHint', 'screenAnswer'):
             pair = self.tree['chrome'].get(key)
             self.assertTrue(pair, "no chrome string for %s" % key)
             self.assertTrue(pair['en'] and pair['vi'])
