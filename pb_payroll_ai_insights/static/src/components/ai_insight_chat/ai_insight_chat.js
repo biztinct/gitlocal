@@ -1082,7 +1082,7 @@ export class AiInsightChat extends Component {
         // LEARN REFRESH step 2: a walkthrough of the real screens, in Watch
         // mode — the second shape the server's whitelist emits.
         if (action.type === "open_walkthrough" && action.walkthrough) {
-            if (!this.props.helper?.collapseWindow?.()) this.closePanel();
+            this.closePanel();
             Promise.resolve(
                 openHub(this.actionService, {
                     xmlid: "pb_learn.action_learn_hub",
@@ -1098,7 +1098,7 @@ export class AiInsightChat extends Component {
         if (action.type !== "open_lesson" || !action.lesson) {
             return;
         }
-        if (!this.props.helper?.collapseWindow?.()) this.closePanel();
+        this.closePanel();
         // `doAction` is ASYNC — it returns a promise and rejects, it does not
         // throw. A synchronous try/catch around it catches nothing, which is
         // exactly what shipped and what this replaces. The failure is live

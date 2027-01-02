@@ -1337,7 +1337,8 @@ async function bigWindowSuite() {
     chat.state.inputText = "Draft to keep";
     chat.state.isRecording = true;
     document.activeElement = box;
-    host.drawerRef.el = { contains: (el) => el === box, focus: () => { throw Error("Focus left the composer"); } };
+    host.drawerRef.el = { contains: (el) => el === box, focus: () => { throw Error("Focus left the composer"); },
+        querySelector: () => null };
     const resize = host.__hooks.effects.find(({ fn }) => fn.toString().includes("_afterResize")).fn;
     view.expand();
     patchProps(view, { ...view.props, big: host.state.big });
@@ -1395,6 +1396,23 @@ async function bigWindowSuite() {
     await view.pin();
     check(view.view.pinned && !view.view.pinning, "C2: pin success survives resizing");
     pb.rpc = originalRpc;
+
+    // The header's button: the turn being read stays where it was.
+    let turnTop = 130;
+    const reading = { scrollTop: 500, getBoundingClientRect: () => ({ top: 100 }) };
+    const turn = { isConnected: true, getBoundingClientRect: () => ({ top: turnTop, bottom: turnTop + 50 }) };
+    reading.querySelectorAll = () => [{ getBoundingClientRect: () => ({ top: 0, bottom: 90 }) }, turn];
+    host.drawerRef.el.querySelector = () => reading;
+    host._setWindowSize(true);
+    turnTop = 430;                      // a chart above it grew by 300
+    resize();
+    check(reading.scrollTop === 800, "C2: Expand keeps the turn being read in place");
+    host.drawerRef.el.querySelector = () => null;
+    for (const kind of ["show", "fill"]) {
+        host.state.big = true;
+        try { host._fieldAct(kind, "none"); } catch { /* no such field on this page */ }
+        check(!host.state.big, `C2: a field's "${kind}" shows the page first`);
+    }
 
     host._setWindowSize(true);
     chat.state.isRecording = false;

@@ -1484,7 +1484,7 @@
    "P": {
     "route": "payai",
     "why": "data",
-    "ask_only": false
+    "ask_only": true
    },
    "B": {
     "route": "miss",

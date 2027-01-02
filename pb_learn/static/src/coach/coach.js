@@ -1329,6 +1329,12 @@ export class CoachHost extends Component {
     _setWindowSize(big, chart = null) {
         if (!this.state.open || big === this.state.big) return false;
         this._resizeChart = chart;
+        // Charts change height with the window: keep the turn being read in place.
+        const body = this.drawerRef.el?.querySelector(".payai-embed-body, .lrn-stream");
+        const edge = body?.getBoundingClientRect().top;
+        const turn = body && [...body.querySelectorAll("[data-turn]")].find((el) => el.getBoundingClientRect().bottom > edge);
+        this._readingAt = turn ? { body, turn, top: turn.getBoundingClientRect().top - edge } : null;
+        if (big) closeFieldCard(false);                     // it would lie over the big window
         this.state.big = big;
         return true;
     }
@@ -1349,7 +1355,11 @@ export class CoachHost extends Component {
             // A chart at the end still needs room to reach the top.
             if (shortfall > 0) stream.style.setProperty("--payai-chart-tail", `${Math.ceil(shortfall)}px`);
             stream.scrollTop = top;
+        } else if (this._readingAt?.turn.isConnected) {
+            const { body, turn, top } = this._readingAt;
+            body.scrollTop += turn.getBoundingClientRect().top - body.getBoundingClientRect().top - top;
         }
+        this._readingAt = null;
         if (this.state.big) this._keepDrawerFocus(document.activeElement);
     }
 
@@ -1361,7 +1371,8 @@ export class CoachHost extends Component {
     }
 
     _dialogAbove() {
-        return document.querySelector(".o_dialog:not(.o_inactive_modal) .modal")
+        // `.pbd-frame`: the Helpdesk form lies over the page in a frame.
+        return document.querySelector(".o_dialog:not(.o_inactive_modal) .modal, .pbd-frame")
             || [...document.querySelectorAll("dialog[open]")].some((dialog) => dialog.matches(":modal"));
     }
 
@@ -2153,16 +2164,16 @@ export class CoachHost extends Component {
      *    3. else the lesson map, and the drawer says so in a note and stays
      *       open — never a silent landing at the top. Hubs (`hub_*`) land here. */
     openLesson(answer, station) {
-        const collapsed = this.collapseWindow();
         // PAYAI DESK P1 — the Screen guide card names its own station
         // (`doors.station`), the one whose name and minutes it shows.
         const known = !!station && ((this.bundle && this.bundle.stations) || []).some((s) => s.key === station);
         const key = known ? station : this._lessonStationFor(this.state.screen, answer);
         if (key) {
             openLearn(this.action, `station:${key}`);
-            if (!collapsed) this.close();
+            this.close();
             return;
         }
+        this.collapseWindow();
         this._pushTurn({ kind: "note", note: Object.assign({}, NO_LESSON_NOTE) });
         openLearn(this.action, "");
     }
@@ -3053,9 +3064,11 @@ export class CoachHost extends Component {
             this._guideCard("gfields", { field: key });
         } else if (kind === "fill") {
             // PLAINWORDS P1 — "Use the example" in a Fields row.
+            this.collapseWindow();
             fillField(card);
         } else if (kind === "show") {
             // "Show me" without a walkthrough: the field into view, a pulse.
+            this.collapseWindow();
             showField(key);
         } else if (kind === "watch") {
             const step = this._watchStep(card);
