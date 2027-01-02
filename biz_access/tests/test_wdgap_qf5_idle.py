@@ -4,13 +4,15 @@ import os
 import time
 from unittest.mock import patch
 
+from lxml import html
+
 import odoo
 from odoo.tests import tagged
 from odoo.tests.common import JsonRpcException
 
 from odoo.addons.biz_access.models import idle_rule, ir_http
 
-from .test_wdgap_qf5_two_step import Qf5Case
+from .test_wdgap_qf5_two_step import PASSWORD, Qf5Case
 
 MIN = 60
 
@@ -164,3 +166,33 @@ class TestQf5Idle(Qf5Case):
         response = self.url_open('/my', allow_redirects=False)
         self.assertIn(response.status_code, (302, 303))
         self.assertIn('/web/login', response.headers.get('Location', ''))
+
+    # ---------------------------------------------- an ended session, sign-in page
+    def sign_in_form(self, password, page=None):
+        page = page or self.url_open('/web/login')
+        token = html.fromstring(page.content).xpath('//input[@name="csrf_token"]/@value')[0]
+        return self.url_open('/web/login', allow_redirects=False, data={
+            'login': self.plain.login, 'password': password, 'csrf_token': token})
+
+    def assert_signed_in(self, response):
+        self.assertIn(response.status_code, (302, 303), response.text[:300])
+        self.assertNotIn('/web/login', response.headers['Location'])
+
+    def test_16_first_sign_in_works_after_the_password_was_changed(self):
+        self.sign_in(self.plain)
+        self.assertEqual(self.url_open(self.APP, allow_redirects=False).status_code, 200)
+        self.plain.password = PASSWORD + '-new'
+        self.env.flush_all()
+        self.assert_signed_in(self.sign_in_form(PASSWORD + '-new'))
+
+    def test_17_first_sign_in_works_after_idling_out(self):
+        self.idle(15)
+        self.sign_in(self.plain, pb_last_active=int(time.time()) - 20 * MIN)
+        self.assert_signed_in(self.sign_in_form(PASSWORD))
+
+    def test_18_page_opened_before_the_session_ended_still_signs_in(self):
+        self.sign_in(self.plain)
+        page = self.url_open('/web/login')
+        self.plain.password = PASSWORD + '-new'
+        self.env.flush_all()
+        self.assert_signed_in(self.sign_in_form(PASSWORD + '-new', page))

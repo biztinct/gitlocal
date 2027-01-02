@@ -92,6 +92,23 @@ class IrHttp(models.AbstractModel):
             _logger.warning('biz_access: idle check skipped, the request goes '
                             'through: %r', exc, exc_info=True)
         super()._authenticate(endpoint)
+        cls._pb_fresh_session()
+
+    @classmethod
+    def _pb_fresh_session(cls):
+        """Give an ended session its new number before the page is drawn.
+
+        The framework does it after. A sign-in page opened straight away then
+        carries a form key for the old number, and the first sign-in fails
+        with "session expired". A form being POSTED keeps the old number: its
+        key was made with it."""
+        session = request.session
+        if session.should_rotate and session.uid is None and request.httprequest.method == 'GET':
+            try:
+                root.session_store.rotate(session, request.env)
+            except Exception as exc:                          # noqa: BLE001
+                _logger.warning('biz_access: the ended session is renewed after '
+                                'the page instead: %r', exc, exc_info=True)
 
     @classmethod
     def _pb_idle_check(cls, endpoint):
