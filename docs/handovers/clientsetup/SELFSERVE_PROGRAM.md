@@ -341,7 +341,7 @@ plan page's "Review application" marks; every page counts the same questions.
   counts unchanged (71, 49, 58, 102, 99, 101), set-up pages send a visitor to sign-in, no client
   set-up errors in the log. No signed-in walk on a live site.
 
-### 10.2 Follow-up (built, not released)
+### 10.2 Follow-up — RELEASED (2 January 2027, 6:59–7:02 pm Sydney)
 
 - **New sign-in link.** A full administrator presses "New sign-in link" next to an invited
   contact. The link lasts 24 hours, ends at the next sign-in and ends an unused invitation; it is
@@ -349,4 +349,7 @@ plan page's "Review application" marks; every page counts the same questions.
   everyone is already invited.
 - **First sign-in after an ended session** (`biz_access/models/ir_http.py`): the framework renews
   an ended session after the page is drawn, so the sign-in form carried a key for the old one. It
-  is now renewed before, for page loads only. Affects every sign-in: needs the server clone.
+  is now renewed before, for page loads only. Affects every sign-in.
+- Server clone: 293 tests, 1 failure (`TestQf5TwoStep.test_07_setup_post`, the log-level name
+  difference of section 9.x). `pbrel-20270102-075933-96961` at `239e48b43`, 147 s down, six databases,
+  `pb_client_setup` 19.0.22.1.0, `biz_access` files only.
