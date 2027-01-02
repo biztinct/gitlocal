@@ -6489,7 +6489,7 @@
     "langs": {
       "en": {
         "title": "Approve or send back a request in the Inbox",
-        "seconds": 67,
+        "seconds": 65,
         "phrases": [
           "approve a request in my inbox",
           "send a request back from the inbox",
@@ -6511,7 +6511,7 @@
       },
       "vi": {
         "title": "Duyệt hoặc trả lại yêu cầu trong Hộp thư",
-        "seconds": 68,
+        "seconds": 65,
         "phrases": [
           "duyệt yêu cầu trong hộp thư",
           "gửi trả yêu cầu trong hộp thư",
@@ -6533,7 +6533,7 @@
       },
       "id": {
         "title": "Setujui atau kembalikan permintaan di Kotak Masuk",
-        "seconds": 67,
+        "seconds": 65,
         "phrases": [
           "setujui permintaan di kotak masuk",
           "kembalikan permintaan dari kotak masuk",
@@ -6570,7 +6570,7 @@
     "langs": {
       "en": {
         "title": "Approve several requests in the Inbox",
-        "seconds": 80,
+        "seconds": 89,
         "phrases": [
           "approve several requests in my inbox",
           "bulk approve in the inbox",
@@ -6589,7 +6589,7 @@
       },
       "vi": {
         "title": "Duyệt nhiều yêu cầu trong Hộp thư",
-        "seconds": 80,
+        "seconds": 87,
         "phrases": [
           "duyệt hàng loạt trong hộp thư",
           "duyệt nhiều yêu cầu trong hộp thư",
@@ -6608,7 +6608,7 @@
       },
       "id": {
         "title": "Setujui beberapa permintaan di Kotak Masuk",
-        "seconds": 80,
+        "seconds": 89,
         "phrases": [
           "setujui beberapa permintaan di kotak masuk",
           "persetujuan massal di kotak masuk",
@@ -6644,7 +6644,7 @@
     "langs": {
       "en": {
         "title": "Prepare a monthly government report",
-        "seconds": 67,
+        "seconds": 69,
         "phrases": [
           "prepare a government report",
           "prepare statutory reports",
@@ -6684,7 +6684,7 @@
       },
       "id": {
         "title": "Siapkan laporan bulanan untuk pemerintah",
-        "seconds": 67,
+        "seconds": 69,
         "phrases": [
           "siapkan laporan pemerintah",
           "buat laporan wajib",
@@ -6716,7 +6716,7 @@
     "langs": {
       "en": {
         "title": "Download the monthly payroll report",
-        "seconds": 69,
+        "seconds": 72,
         "phrases": [
           "download a payroll report",
           "export monthly payroll reports",
@@ -6737,7 +6737,7 @@
       },
       "vi": {
         "title": "Tải báo cáo lương tháng",
-        "seconds": 69,
+        "seconds": 70,
         "phrases": [
           "tải báo cáo lương",
           "xuất báo cáo tiền lương",
@@ -6757,7 +6757,7 @@
       },
       "id": {
         "title": "Unduh laporan gaji bulanan",
-        "seconds": 69,
+        "seconds": 72,
         "phrases": [
           "unduh laporan gaji",
           "ekspor laporan penggajian",
@@ -6789,7 +6789,7 @@
     "langs": {
       "en": {
         "title": "Build and save your own report",
-        "seconds": 80,
+        "seconds": 79,
         "phrases": [
           "build my own report",
           "create custom reports",
@@ -6809,7 +6809,7 @@
       },
       "vi": {
         "title": "Tự tạo và lưu báo cáo",
-        "seconds": 81,
+        "seconds": 79,
         "phrases": [
           "tự tạo báo cáo",
           "tạo báo cáo tùy chỉnh",
@@ -6829,7 +6829,7 @@
       },
       "id": {
         "title": "Buat dan simpan laporan sendiri",
-        "seconds": 80,
+        "seconds": 79,
         "phrases": [
           "buat laporan sendiri",
           "buat laporan khusus",
@@ -6880,7 +6880,7 @@
       },
       "vi": {
         "title": "Yêu cầu PayAI lập báo cáo hoặc biểu đồ",
-        "seconds": 65,
+        "seconds": 66,
         "phrases": [
           "nhờ PayAI lập báo cáo",
           "vẽ biểu đồ bằng PayAI",
@@ -6931,7 +6931,7 @@
     "langs": {
       "en": {
         "title": "Answer an employee’s question in Ask HR",
-        "seconds": 70,
+        "seconds": 69,
         "phrases": [
           "answer an HR question",
           "reply in Ask HR",
@@ -6951,7 +6951,7 @@
       },
       "vi": {
         "title": "Trả lời nhân viên trong Hỏi nhân sự",
-        "seconds": 68,
+        "seconds": 66,
         "phrases": [
           "trả lời câu hỏi nhân sự",
           "phản hồi trong Hỏi nhân sự",
@@ -6971,7 +6971,7 @@
       },
       "id": {
         "title": "Jawab pertanyaan karyawan di Tanya HR",
-        "seconds": 70,
+        "seconds": 69,
         "phrases": [
           "jawab pertanyaan karyawan",
           "balas pertanyaan HR",
@@ -7023,7 +7023,7 @@
       },
       "vi": {
         "title": "Đăng thông báo cho nhân viên",
-        "seconds": 80,
+        "seconds": 82,
         "phrases": [
           "gửi thông báo cho nhân viên",
           "đăng thông báo công ty",
@@ -7076,7 +7076,7 @@
     "langs": {
       "en": {
         "title": "Check and approve an expense claim",
-        "seconds": 69,
+        "seconds": 67,
         "phrases": [
           "check an expense claim",
           "approve expenses",
@@ -7095,7 +7095,7 @@
       },
       "vi": {
         "title": "Kiểm tra và duyệt yêu cầu hoàn chi phí",
-        "seconds": 68,
+        "seconds": 67,
         "phrases": [
           "kiểm tra yêu cầu hoàn chi phí",
           "duyệt chi phí",
@@ -7114,7 +7114,7 @@
       },
       "id": {
         "title": "Periksa dan setujui klaim biaya",
-        "seconds": 69,
+        "seconds": 67,
         "phrases": [
           "periksa klaim biaya",
           "setujui klaim pengeluaran",
