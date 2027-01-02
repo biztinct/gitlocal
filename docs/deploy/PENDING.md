@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Client set-up, self-service stages 4 and 5: "Ask PayAI" on the client's questions and on the pay pages (suggestions come from the client's own files, names hidden, pay figures off unless our team allows them); the client's own administrator can apply checked answers (built, switched OFF on every site, must stay off); a contact with a temporary password can now reach the choose-password page (live fault today) | NOT READY. Draft on a side branch. Remaining: screen walks, server clone upgrade and wider tests, owner's yes | parked/selfserve-join | pb_client_setup (sync and upgrade); six active databases | 2 Jan 2027, 11:57 am Sydney, Claude |
 
 ## Released
 
