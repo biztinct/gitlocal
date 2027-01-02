@@ -10,22 +10,6 @@ from .pay_draft import _digest
 from .reader import ReadingRequest
 
 
-def _fitted_inputs(items):
-    """Resolve the terms of a fitted total in this file's own columns."""
-    sources = {i['key']: k for k, i in items.items()}
-    result = set()
-    for item in items.values():
-        rule = item.get('suggestion') or {}
-        if (item['state'] not in ('waiting', 'accepted') or not (item.get('total') or item.get('is_sum'))
-                or rule.get('kind') != 'sum' or rule.get('matched_people', 0) < pay_scheme.MIN_PEOPLE):
-            continue
-        terms, signs = rule['columns'], rule['signs']
-        if (len(terms) == len(signs) and all(s in (-1, 1) for s in signs)
-                and all(k in sources and k != item['key'] for k in terms)):
-            result.update(sources[k] for k in terms)
-    return result
-
-
 class PayReading(models.Model):
     _inherit = 'pb.cs.read'
 
@@ -150,7 +134,7 @@ class PayHelp(models.Model):
                           letters={i['letter']: k for k, i in items.items()})
         elif not targets:
             raise UserError(self.env._('There are no columns left to choose.'))
-        return selected, targets, _fitted_inputs(items), detail
+        return selected, targets, items, detail
 
     def _pay_help_request(self, item, revision, token, cause, run, approval, *, retry=True):
         plan = self._pay_help_actor()
@@ -158,7 +142,7 @@ class PayHelp(models.Model):
         if reason:
             return dict(error=reason, left=0)
         scope = (item, revision, token, cause, run)
-        reading, targets, fitted, detail = plan._pay_help_scope(*scope)
+        reading, targets, month_items, detail = plan._pay_help_scope(*scope)
         upload = reading.upload_id
         settings = plan._payai_settings()
         rows = reading._rows()
@@ -168,8 +152,9 @@ class PayHelp(models.Model):
         masker = plan._payai_masker([*names, *banks])
         seed = tools.hmac(plan.env, 'setup-pay-sample', str((plan.id, upload.id))).encode()
         messages = ReadingRequest.for_pay(
-            dict(columns=reading.columns, review=reading.review, rows=rows, matches=reading.matches or {}),
-            settings['mode'], plan._payai_language(), masker, seed, targets=targets, fitted=fitted, cause=detail)
+            dict(columns=reading.columns, review=reading.review, rows=rows, matches=reading.matches or {},
+                 totals=reading.totals or {}),
+            settings['mode'], plan._payai_language(), masker, seed, targets=targets, draft=month_items, cause=detail)
         keys = {pay_package.column_alias(c, n): targets[c['column']]
                 for n, c in enumerate(reading.columns, 1) if c['column'] in targets}
         instructions, content = (m['content'] for m in messages.messages())
@@ -212,12 +197,15 @@ class PayHelp(models.Model):
             if self._pay_help_actor() != plan or plan._pay_help_scope(*scope)[0] != reading:
                 raise AccessError()
         except (AccessError, UserError):
-            audit.write(dict(outcome='changed', ok=False))
+            audit.write(dict(outcome='changed', ok=False, charged=False))
             return dict(error=self.env._('The draft changed. Check it again.'))
+        checked = pay_package.checked_reply(reply, body, masker) if audit.outcome == 'done' else None
+        if not checked and audit.outcome != 'failed':
+            outcome = 'changed' if audit.outcome == 'changed' else 'rejected'
+            audit.write(dict(outcome=outcome, ok=False, charged=False))
         result = dict(left=plan._remaining_reads(), history=plan._pay_help_history())
         if audit.outcome == 'changed':
             return dict(result, error=self.env._('The details changed. Ask PayAI again to see the new preview.'))
-        checked = pay_package.checked_reply(reply, body, masker)
         if not checked:
             return dict(result, error=plan._payai_error(audit))
         if detail:

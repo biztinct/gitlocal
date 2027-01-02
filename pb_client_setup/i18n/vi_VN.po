@@ -30611,14 +30611,15 @@ msgstr "PayAI nhận tiêu đề, công thức và số lượng. Số tiền l�
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Include pay figures"
 msgstr "Gửi thêm số liệu tính lương"
 
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
-msgid "PayAI also gets pay figures for up to 20 people, without their names. These figures come only from columns used to work out pay."
-msgstr "PayAI cũng nhận số liệu của tối đa 20 người, không kèm tên. Chỉ gửi số liệu từ các cột dùng để tính lương."
+msgid "PayAI also gets pay amounts for up to 20 people, without their names. These amounts must add up to a pay total in the file."
+msgstr "PayAI cũng nhận các khoản tiền lương của tối đa 20 người, không kèm tên. Các khoản này phải cộng trừ ra đúng tổng tiền lương trong tệp."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -30655,12 +30656,6 @@ msgstr "Lịch sử thay đổi cài đặt PayAI"
 #: code:addons/pb_client_setup/models/payai.py:0
 msgid "On"
 msgstr "Bật"
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/review.xml:0
-msgid "Private details hidden"
-msgstr "Đã ẩn thông tin riêng tư"
 
 #. module: pb_client_setup
 #. odoo-javascript

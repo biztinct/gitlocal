@@ -30611,14 +30611,15 @@ msgstr "PayAI menerima judul kolom, rumus, dan jumlah data. Nilai gaji dan data 
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Include pay figures"
 msgstr "Sertakan angka gaji"
 
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
-msgid "PayAI also gets pay figures for up to 20 people, without their names. These figures come only from columns used to work out pay."
-msgstr "PayAI juga menerima angka untuk paling banyak 20 orang, tanpa nama mereka. Angka hanya diambil dari kolom yang digunakan untuk menghitung gaji."
+msgid "PayAI also gets pay amounts for up to 20 people, without their names. These amounts must add up to a pay total in the file."
+msgstr "PayAI juga menerima rincian gaji paling banyak 20 orang, tanpa nama mereka. Hasil penjumlahan dan pengurangannya harus sesuai dengan total gaji di berkas."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -30655,12 +30656,6 @@ msgstr "Riwayat perubahan pengaturan PayAI"
 #: code:addons/pb_client_setup/models/payai.py:0
 msgid "On"
 msgstr "Aktif"
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/review.xml:0
-msgid "Private details hidden"
-msgstr "Data pribadi disembunyikan"
 
 #. module: pb_client_setup
 #. odoo-javascript

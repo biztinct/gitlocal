@@ -198,6 +198,24 @@ The daily message limit now counts completed sends for each sign-in and plan usi
 
 All 215 plain tests passed across pay help, question reading, pay files and draft rules. Separate local checks covered six question formats and the message limit with simulated records. Python, XML, both translations and whitespace checks passed. No database, browser or provider checks ran. The database cases still need a rerun. No commit, push or deployment.
 
+### Task 3 follow-up 2
+
+**Include pay figures** now has the same name on the settings page, in the preview and in both histories. The preview checks each draft total against the selected month. At least five people and 80% of the matched group must agree. Only matching rows contribute amounts. If no total qualifies, the preview explains why the figures are missing.
+
+I compared the previous and current builders on six invented workbooks. Each had 20 people, six money columns and one hours column. I used the same data twice per country, first with formulas and then with the calculated amounts entered as numbers. The table counts money columns with at least one value in the preview.
+
+| Sample | Formulas before | Formulas now | Typed before | Typed now |
+| --- | ---: | ---: | ---: | ---: |
+| Singapore | 6 | 6 | 5 | 6 |
+| Vietnam | 1 | 6 | 1 | 6 |
+| Indonesia | 1 | 6 | 1 | 6 |
+
+The previous formula previews also included hours in all three countries. The new previews left hours out and included basic pay in all six files. Missing amounts, hidden rows or complex calculations can still leave a genuine total unconfirmed.
+
+An ordinary word shared with a name can now appear in a reply. The name check still covers full names and distinctive capitalised names. A refused pay reply restores the read before the remaining balance is shown.
+
+All 216 plain tests passed. Python, XML, both translations and whitespace checks passed. Refunds were checked with simulated records. No database, browser or real provider checks ran. No commit, push or deployment.
+
 ## Send-back 5
 
 PayAI keeps more of the wording and numbers in leave tables. Fill can still offer the leave types it can read safely. It checks that a draft uses an option it offered and that the quoted rule supports the answer.
