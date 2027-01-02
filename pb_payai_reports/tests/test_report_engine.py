@@ -1,5 +1,6 @@
 """Integration checks on synthetic companies. Run on the isolated test database."""
 import json
+import random
 from unittest.mock import patch
 
 from odoo import fields
@@ -87,6 +88,63 @@ class TestReportEngine(TransactionCase):
         doc = self.engine(self.manager).build(plan(*(dict(type='kpi', measure=k) for k in expected)))['doc']
         self.assertEqual({f['source']['measure']: f['value'] for f in doc['figures'].values()}, expected)
         self.assertEqual(expected['payroll_gross'], 200)
+
+    def test_bulk_totals_match_one_by_one(self):
+        """The database's adding-up equals `pb_pay_totals` on every kind of payslip."""
+        Line = self.env['hr.payslip.line']
+        pick = random.Random(7)
+        codes = ['GROSS', 'BASIC', 'ALW', 'DED', 'DEDUCTION', 'COMP', 'NET', 'OTHER', 'net']
+        categories = self.env['hr.salary.rule.category'].create([
+            dict(name='Shape ' + code, code=code, company_id=self.a.id) for code in codes])
+        slips = self.env['hr.payslip']
+        # (code, role, amount, detail, back pay): the shapes that differ by rule.
+        shapes = [
+            [],
+            [('GROSS', 'earning', 100), ('DED', 'deduction', 20), ('DED', 'deduction', -5), ('NET', 'net', 85)],
+            [('GROSS', 'earning', 100), ('DED', 'deduction', -20), ('DED', 'deduction', 5), ('NET', 'net', 75)],
+            [('BASIC', False, 80), ('ALW', False, 20), ('DED', False, -10), ('COMP', False, 15), ('NET', False, 75)],
+            [('GROSS', False, 0), ('BASIC', False, 80), ('ALW', False, 20), ('NET', False, 100)],
+            [('GROSS', 'earning', 100), ('DED', 'deduction', 20, True), ('DED', 'deduction', 20), ('NET', 'net', 80, True)],
+            [('NET', 'deduction', 30, True), ('GROSS', 'info', 9), ('GROSS', 'mixed', 9), ('ALW', 'employer_cost', -7)],
+            [('GROSS', 'earning', 100), ('DED', 'deduction', 20), ('DED', 'deduction', -5, False, True), ('NET', 'net', 85)],
+        ]
+        for _i in range(40):
+            shapes.append([(pick.choice(codes), pick.choice(['earning', 'deduction', 'net', 'employer_cost',
+                                                             'info', 'mixed', False, False]),
+                            pick.choice([0, 1, -1]) * round(pick.uniform(.01, 9e6), 2),
+                            pick.random() < .2, pick.random() < .03) for _j in range(pick.randint(1, 12))])
+        by_code = dict(zip(codes, categories))
+        rule = self.slips[0].line_ids[0].salary_rule_id
+        for shape in shapes:
+            slip = self.slips[0].copy({'line_ids': False, 'name': 'Shape'})
+            slip.line_ids.unlink()
+            for code, role, amount, *more in shape:
+                detail, back = (more + [False, False])[:2]
+                line = dict(slip_id=slip.id, name=code, code=code, category_id=by_code[code].id,
+                            employee_id=slip.employee_id.id, contract_id=slip.contract_id.id,
+                            salary_rule_id=rule.id, quantity=1, rate=100, amount=amount)
+                if 'pay_role' in Line._fields:
+                    line.update(pay_role=role, component_detail=detail)
+                if back and 'pb_backpay' in Line._fields:
+                    line.update(pb_backpay=True, pb_backpay_band_amount=amount)
+                Line.create(line)
+            slips |= slip
+        self.env.flush_all()
+        slips.line_ids.invalidate_recordset()
+        bulk = self.env['pb.payai.report.measures']._slip_totals(slips)
+        self.assertEqual(set(bulk), set(slips.ids))
+        for slip, shape in zip(slips, shapes):
+            self.assertEqual(len(slip.line_ids), len(shape))
+            one = slip.line_ids.pb_pay_totals()
+            for key, value in one.items():
+                self.assertAlmostEqual(bulk[slip.id][key], value, 4, msg='%s of %s' % (key, shape))
+        # Another module in the chain: back to the one-by-one reading.
+        with patch.dict('odoo.addons.pb_payai_reports.models.report_measures.TOTALS_KNOWN',
+                        {'pb_pay_band': set()}), \
+                patch.object(type(self.env['hr.payslip.line']), '_read_group',
+                             side_effect=AssertionError('the quick way was used')):
+            slow = self.env['pb.payai.report.measures']._slip_totals(slips[:3])
+        self.assertEqual(slow, {s.id: s.line_ids.pb_pay_totals() for s in slips[:3]})
 
     def test_company_scope_and_drill(self):
         engine = self.engine(self.manager)

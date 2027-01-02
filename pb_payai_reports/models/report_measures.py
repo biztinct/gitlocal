@@ -6,12 +6,35 @@ from zoneinfo import ZoneInfo
 from odoo import models
 from odoo.exceptions import AccessError, UserError
 
+from odoo.addons.pb_payruns.models.payslip_money import uses_signed_deductions
+
 from .report_access import ReportAccessRefused
 from ..reports.catalogue import MEASURES
 from ..reports.periods import bounds, buckets
 
 MAX_SLIPS = 20_000
 BATCH = 250
+
+
+#: The modules whose reading of a payslip's totals `_slip_totals` knows. Another
+#: one in the chain means the rule changed: then every payslip is read the slow,
+#: always-right way (`pb_pay_totals`) until that module is taught here.
+TOTALS_KNOWN = {'pb_pay_totals': {'om_hr_payroll', 'pb_payruns', 'pb_retro'},
+                'pb_pay_band': {'om_hr_payroll'}, 'pb_counts_in_totals': {'om_hr_payroll'}}
+
+
+#: Groupings that depend on the person alone, whatever the payslip.
+PERSON_KEYS = ('department', 'job', 'employee', 'employment_type', 'gender')
+
+
+class Budget(dict):
+    """One report's payslips: {slip id: totals or None}, and in `facts` what was
+    already read about them. Every table, chart and comparison of the report asks
+    about the same payslips, for the same asker; each is read once."""
+
+    def __init__(self):
+        super().__init__()
+        self.facts = {}
 
 
 def _between(field, start, end):
@@ -69,7 +92,7 @@ class ReportMeasures(models.AbstractModel):
             'applicants': self._measure_applicants,
         }
         return providers[measure](
-            group_by, period, clean_filters, domain, detail, {} if budget is None else budget)
+            group_by, period, clean_filters, domain, detail, Budget() if budget is None else budget)
 
     def _company_country(self, company, scheme):
         if scheme and scheme['country_code']:
@@ -203,14 +226,84 @@ class ReportMeasures(models.AbstractModel):
             for pos in range(0, len(slips), BATCH):
                 yield slips[pos:pos + BATCH]
 
+    def _slip_totals(self, slips):
+        """{slip id: pb_pay_totals()} for many payslips, added up by the database.
+
+        The same rule as `hr.payslip.line.pb_pay_totals` (bands from om_hr_payroll,
+        signed deductions from pb_payruns), asked through `_read_group` so the
+        asker's own access still decides which lines count. Reading the lines one
+        by one took minutes for a few thousand payslips. Payslips with back pay,
+        and any database where another module changed the rule, go through
+        `pb_pay_totals` itself. `test_bulk_totals_match_one_by_one` holds the two
+        together.
+        """
+        Line = self.env['hr.payslip.line']
+        owners = {name: {c.__module__.split('.')[2] for c in type(Line).__mro__
+                         if name in c.__dict__ and c.__module__.startswith('odoo.addons.')}
+                  for name in TOTALS_KNOWN}
+        if any(owners[name] - known for name, known in TOTALS_KNOWN.items()):
+            return {slip.id: slip.line_ids.pb_pay_totals() for slip in slips}
+        mine = [('slip_id', 'in', slips.ids)]
+        special = self.env['hr.payslip']
+        if 'pb_backpay' in Line._fields:
+            special = special.union(*(slip for slip, in Line._read_group(
+                mine + [('pb_backpay', '=', True)], ['slip_id'])))
+        result = {slip.id: slip.line_ids.pb_pay_totals() for slip in special}
+        has_role = 'pay_role' in Line._fields
+        keys = ['slip_id', 'category_id'] + (['pay_role'] if has_role else []) + (
+            ['component_detail'] if 'component_detail' in Line._fields else [])
+        bands, signed, by_role = {}, {}, {}
+        codes = {}
+        for below in (False, True):
+            sign = [('total', '<', 0)] if below else ['|', ('total', '>=', 0), ('total', '=', False)]
+            for slip, category, *rest, amount in Line._read_group(mine + sign, keys, ['total:sum']):
+                slip_id = slip.id
+                if slip_id in result:
+                    continue
+                if category.id not in codes:
+                    codes[category.id] = (category.code or '').upper()
+                code = codes[category.id]
+                role = rest.pop(0) if has_role else False
+                band = (Line._PB_BAND_BY_ROLE.get(role, False) if role
+                        else Line._PB_BAND_BY_CATEGORY.get(code, False))
+                if not band or (rest and rest[0] and band != 'NET' and code != 'NET'):
+                    continue
+                amount = amount or 0.0
+                if band == 'DED':
+                    signed[slip_id] = signed.get(slip_id, 0.0) + amount
+                    by_role[slip_id] = by_role.get(slip_id, True) and role == 'deduction'
+                if band in ('DED', 'ERCOST'):
+                    amount = abs(amount)
+                mine_bands = bands.setdefault(slip_id, {})
+                mine_bands[band] = mine_bands.get(band, 0.0) + amount
+        signed_rule = 'pb_payruns' in owners['pb_pay_totals']
+        for slip_id in slips.ids:
+            if slip_id in result:
+                continue
+            got = bands.get(slip_id, {})
+            totals = dict(gross=got.get('GROSS') or (got.get('BASIC', 0.0) + got.get('ALW', 0.0)),
+                          deductions=got.get('DED', 0.0), net=got.get('NET', 0.0),
+                          employer_cost=got.get('ERCOST', 0.0))
+            if signed_rule and uses_signed_deductions(
+                    totals['gross'], totals['net'], signed.get(slip_id, 0.0), totals['deductions'],
+                    by_role.get(slip_id, False), bool({'GROSS', 'BASIC', 'ALW'} & set(got)), 'NET' in got):
+                totals['deductions'] = signed[slip_id]
+            result[slip_id] = totals
+        return result
+
     def _pay_rows(self, kind, groups, period, filters, domain, detail, budget):
         for slips in self._slip_batches(period, filters, budget):
-            schemes = self._slip_facts(slips)
-            if kind not in ('count', 'hours') and any(budget[s.id] is None for s in slips):
-                slips.mapped('line_ids')
-            for slip in slips:
-                scheme = schemes.get(slip.id)
-                company = slip.company_id or slip.employee_id.company_id
+            facts = budget.facts
+            unread = slips.filtered(lambda s: s.id not in facts)
+            schemes = self._slip_facts(unread)
+            for slip in unread:
+                person = slip.employee_id
+                facts[slip.id] = (schemes.get(slip.id), slip.company_id or person.company_id,
+                                  person, slip.date_from)
+            if kind not in ('count', 'hours'):
+                budget.update(self._slip_totals(slips.filtered(lambda s: budget[s.id] is None)))
+            for slip, slip_id in zip(slips, slips.ids):
+                scheme, company, person, day = facts[slip_id]
                 country = self._company_country(company, scheme) if (
                     'country' in groups or filters.get('country')) else None
                 if not _matches(filters, scheme, country):
@@ -221,14 +314,30 @@ class ReportMeasures(models.AbstractModel):
                     value = sum(line.number_of_hours for line in slip.worked_days_line_ids
                                 if (line.code or '').upper().startswith('OT') or (line.code or '').upper() == 'OVERTIME')
                 else:
-                    if budget[slip.id] is None:
-                        budget[slip.id] = slip.line_ids.pb_pay_totals()
-                    totals = budget[slip.id]
+                    totals = budget[slip_id]
                     value = (Decimal(str(totals['gross'])) + Decimal(str(totals['employer_cost']))
                              if kind == 'total_cost' else totals[kind])
-                yield self._observation(groups, slip.employee_id, company, slip.date_from,
-                                        value=value, scheme=scheme, country=country, paid=kind != 'hours',
-                                        record=slip, detail=detail)
+                known = dict(scheme=scheme, country=country, paid=kind != 'hours')
+                if detail:
+                    yield self._observation(groups, person, company, day, value=value,
+                                            record=slip, detail=True, **known)
+                    continue
+                row = {}
+                # The currency, then one column per grouping: each read once.
+                for key in (None, *groups):
+                    place = (key, known['paid'], slip_id)
+                    if key in PERSON_KEYS:
+                        place = (key, person.id)
+                    part = facts.get(place)
+                    if part is None:
+                        part = facts[place] = self._observation(
+                            [key] if key else [], person, company, day, **known)
+                    if '_context' in part:
+                        row.setdefault('_context', {}).update(part['_context'])
+                    row.update((k, v) for k, v in part.items()
+                               if k == key or (not key and k != 'value'))
+                row['value'] = value
+                yield row
 
     def _measure_payroll_gross(self, *args):
         return self._pay_rows('gross', *args)
