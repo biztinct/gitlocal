@@ -22,8 +22,14 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { ic } from "@pb_import_kit/js/import_icons";
 import { _t } from "@web/core/l10n/translation";
+import { user } from "@web/core/user";
 import { useNavigationState } from "@pb_hub/js/navigation_state";
 import { HubBackChip, hubBack, openHub } from "@pb_hub/js/hub_nav";
+
+// The browser's Back button and the filing's X build a NEW board, so the
+// controller memory is gone. A filing opened from this board leaves the chosen
+// month here; the next board of the same company takes it once.
+let returnTo = null;
 
 export class PbGovtReports extends Component {
     static template = "pb_govt_reports.PbGovtReports";
@@ -36,21 +42,25 @@ export class PbGovtReports extends Component {
         this.ic = ic;
         // Read ONCE, from props, never written back (the arrival protocol).
         this.back = hubBack(this.props);
-        this.state = useState({ loaded: false, data: {}, month: "", covered: [] });
+        this.state = useState({ loaded: false, data: {}, month: "", chosen: false, covered: [] });
         const saved = useNavigationState(this, "governmentReports", () => ({
-            month: this.state.month, country: this.state.data.country_code,
+            month: this.state.chosen ? this.state.month : null, country: this.state.data.country_code,
         }));
+        const kept = returnTo && returnTo.company === user.activeCompany?.id ? returnTo : null;
+        returnTo = null;
+        const start = saved || kept;
         // One navigation at a time: two clicks on Generate 40ms apart are one
         // intent, and doAction is happy to run both (C1's flag, W21.1's lesson
         // applied to navigation rather than to writes).
         this._opening = false;
-        onWillStart(async () => { await this.load(saved?.country, saved?.month); });
+        onWillStart(async () => { await this.load(start?.country, start?.month); });
     }
 
     async load(country, month) {
         const d = await this.orm.call("pb.govt.reports", "get_govt_reports_data", [country || false]);
         this.state.data = d;
         this.state.month = month || d.period.month;
+        this.state.chosen = Boolean(month);
         try {
             this.state.covered = await this.orm.call("pb.filing.flow", "covered_countries", []);
         } catch (e) {
@@ -73,9 +83,10 @@ export class PbGovtReports extends Component {
     openForm(form) {
         if (this._opening) return;
         this._opening = true;
+        this._keepMonth();
         openHub(this.action, {
             tag: "pb_gov_filing",
-            context: { pb_form_id: form.id, pb_filing_month: this.state.month },
+            context: { pb_form_id: form.id, pb_filing_month: this.state.chosen ? this.state.month : null },
             back: this.back && (this.back.tag || this.back.xmlid)
                 ? this.back : { label: _t("Government Reports"), tag: "pb_govt_reports" },
         });
@@ -92,7 +103,18 @@ export class PbGovtReports extends Component {
                 ? this.back : { label: _t("Government Reports"), tag: "pb_govt_reports" },
         });
     }
-    onMonth(ev) { this.state.month = ev.target.value || this.state.month; }
+    onMonth(ev) {
+        if (!ev.target.value) { return; }
+        this.state.month = ev.target.value;
+        this.state.chosen = true;
+    }
+
+    /** Only a month the person chose is kept. Otherwise each form picks its own usual period. */
+    _keepMonth() {
+        returnTo = this.state.chosen ? {
+            company: user.activeCompany?.id, country: this.state.data.country_code, month: this.state.month,
+        } : null;
+    }
 
     /** Is this country's wizard drivable through the facade on this database? */
     get isCovered() {
@@ -122,6 +144,7 @@ export class PbGovtReports extends Component {
         this._opening = true;
         try {
             if (this.isCovered) {
+                this._keepMonth();
                 openHub(this.action, {
                     tag: "pb_filing_flow",
                     context: { pb_filing: key, pb_country: d.country_code, pb_filing_period: this.range },

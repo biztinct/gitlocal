@@ -883,7 +883,8 @@ _EXCLUDE = {
     'office.approve-from-the-inbox': (
         _MANY + '|' + _SPECIFIC_REQUEST + '|' + _LEAVE +
         r'|who approves|nguoi duyet|ai duyet|siapa yang menyetujui|approval path|change who|route|pay|'
-        r'gio lam|luong|gaji|izin|jam kerja|hiring|hire|ot|extra hours|time|shifts?|bank'),
+        r'gio lam|luong|gaji|izin|jam kerja|hiring|hire|ot|extra hours|time|shifts?|bank|'
+        r'resign(?:s|ed|ing|ations?)?|leavers?|pengunduran diri'),
     'office.approve-several-from-the-inbox': _SPECIFIC_REQUEST,
     'office.ask-payai-for-a-report': r'org(?:ani[sz]ation(?:al)?)? charts?|so do to chuc|struktur organisasi',
     'office.build-your-own-report': r'payai|pay ai|government|statutory|pemerintah|nha nuoc|direct reports?',

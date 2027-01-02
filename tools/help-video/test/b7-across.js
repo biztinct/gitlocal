@@ -253,9 +253,10 @@ test('Filings carries the selected month into the form and submission, then resp
       Component: class {}, HubBackChip: {}, _t: s => s, useState: s => s, useService: () => orm,
       ic: () => {}, useNavigationState: (_, key, fn) => { snapshot = fn; return memory; },
       openHub: (_, action) => { opened = action; }, hubBack: () => null, onWillStart: fn => { start = fn; },
+      user: { activeCompany: { id: 1 } },
     });
   }
-  const Board = component('govt_reports', 'PbGovtReports', 'export class PbGovtReports');
+  const Board = component('govt_reports', 'PbGovtReports', 'let returnTo');
   const Flow = component('filing_flow', 'PbFilingFlow', 'const MODEL =');
   const board = new Board();
   board.props = {};
@@ -361,6 +362,44 @@ test('tax tiles pass the month, use the returned calendar and never substitute a
     assert.equal(Boolean(form.form), !!reply);
   }
   assert.match(read('../../pb_form_lines/static/src/xml/gov_filing_flow.xml'), /role="alert" t-esc="state.error"/);
+});
+
+test('the filings board sends and keeps only a month the person chose, and keeps it once', async () => {
+  const src = read('../../pb_govt_reports/static/src/js/govt_reports.js');
+  const body = src.slice(src.indexOf('let returnTo'), src.indexOf('registry.category('));
+  const opened = [], user = { activeCompany: { id: 1 } };
+  let start, memory = null;
+  const Board = require('node:vm').runInNewContext(body.replace('export class', 'class') + '\nPbGovtReports', {
+    Component: class {}, HubBackChip: {}, useState: x => x, hubBack: () => null, ic: () => {}, user, console,
+    _t: s => s, onWillStart: fn => { start = fn; }, useNavigationState: () => memory,
+    openHub: (action, target) => opened.push(target),
+    useService: () => ({ async call(model, method, [country]) {
+      return method === 'covered_countries' ? ['VN']
+        : { country_code: country || 'VN', wizard_model: 'w', period: { month: '2027-01' } };
+    } }),
+  });
+  const board = async () => { const b = new Board(); b.props = {}; b.setup(); await start(); return b; };
+  const open = b => { b._opening = false; b.openForm({ id: 7 }); return opened.at(-1).context.pb_filing_month; };
+  let b = await board();
+  assert.equal(open(b), null);                      // each form picks its usual period
+  b = await board();
+  assert.deepEqual([b.state.month, b.state.chosen], ['2027-01', false]);
+  b.onMonth({ target: { value: '2026-03' } });
+  b.onMonth({ target: { value: '' } });
+  assert.equal(open(b), '2026-03');
+  b = await board();                                // browser Back, or X: a new board
+  assert.equal(b.state.month, '2026-03');
+  b.generate('bhxhdstk01');
+  assert.deepEqual({ ...opened.at(-1).context.pb_filing_period }, { from: '2026-03-01', to: '2026-03-31' });
+  b = await board();
+  assert.equal(open(b), '2026-03');
+  user.activeCompany = { id: 2 };                   // another company never inherits it
+  assert.equal((await board()).state.month, '2027-01');
+  user.activeCompany = { id: 1 };
+  assert.equal((await board()).state.month, '2027-01');
+  memory = { month: '2026-05', country: 'VN' };     // the back chip
+  b = await board();
+  assert.equal(open(b), '2026-05');
 });
 
 test('the wall preview has readable colours, a named audience and a draft-only prompt', () => {

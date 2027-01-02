@@ -23,7 +23,7 @@ msgstr "% thay đổi"
 #. odoo-python
 #: code:addons/pb_audit/models/pb_audit_console.py:0
 msgid "%(field)s on %(rec)s"
-msgstr "%(field)s trên %(rec)s"
+msgstr "%(field)s – %(rec)s"
 
 #. module: pb_audit
 #. odoo-python

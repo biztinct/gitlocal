@@ -2588,9 +2588,12 @@ def b7_history(office, lan):
 def b7_presentation(db, people):
     # Report cards and My reports show real write times. Keep the true dates
     # and make the order unambiguous in each disposable practice copy.
-    language = find(db['res.lang'], code=LANGUAGE)
-    if language.date_format != '%Y-%m-%d':
-        language.date_format = '%Y-%m-%d'
+    # Both languages in both copies: the running app keeps the formats it read
+    # from the first copy, also after the next take restores the other one.
+    for code in ('en_US', 'vi_VN'):
+        language = find(db['res.lang'], code=code)
+        if language.date_format != '%Y-%m-%d':
+            language.date_format = '%Y-%m-%d'
     operations = ensure(db['hr.department'], dict(company_id=db.company.id, name='Operations'))
     translate_name(operations, 'Vận hành', 'Operasional')
     if people['mai'].department_id != operations:

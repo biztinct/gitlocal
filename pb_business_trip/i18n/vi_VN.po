@@ -957,7 +957,7 @@ msgstr "Cấp 2 (khác)"
 #: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
 #: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__date_to
 msgid "To"
-msgstr "Để"
+msgstr "Đến"
 
 #. module: pb_business_trip
 #: model:pb.trip.expense.category,name:pb_business_trip.cat_transport
