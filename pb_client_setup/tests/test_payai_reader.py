@@ -649,6 +649,14 @@ class TestReadingGate(unittest.TestCase):
                 self.assertIn('[number]', safe)
                 self.assertEqual(reader._quote_source(dict(safe=safe, mapping=mapping, text=text), safe), text)
 
+    def test_short_birth_headings_and_manager_word(self):
+        for heading in ('D.O.B', 'Birthdate', 'Ulang tahun', 'TTL'):
+            with self.subTest(heading=heading):
+                table = 'Child | ' + heading + ' | Plan\nLan | 09/04/2020 | Basic'
+                self.assertNotIn('2020', self.mask.clean(table))
+        self.assertEqual(self.mask.clean('Cuti ulang tahun | 1'), 'Cuti ulang tahun | 1')
+        self.assertEqual(self.mask.clean('Đến 3 ngày | Quản lý'), 'Đến 3 ngày | Quản lý')
+
     def test_age_limits_and_working_time(self):
         for line, numbers in [('Trẻ dưới 6 tuổi được nghỉ 13 ngày', ['6', '13']),
                               ('Trẻ dưới 6 tuổi được nghỉ 3 tuần', ['6', '3']),

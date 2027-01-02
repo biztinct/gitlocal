@@ -229,9 +229,9 @@ _FIGURE = r'\d+(?:[.,]\d+|[ \u00a0]+\d{3}(?!\d)){0,6}'
 _SPACE = r'(?:[ \u00a0]*\.)?[ \u00a0]*'
 _MONEY = re.compile(rf'(?<!\w){_CURRENCY}{_SPACE}{_FIGURE}|(?<!\d){_FIGURE}{_SPACE}{_CURRENCY}(?![^\W\d_])', re.I)
 _PAY = re.compile(r'\b(?:salary|wages?|earns?|earnings?|allowance|pay|gaji|upah|lương|thu nhập|penghasilan|bonus|amount|tunjangan|phụ cấp)\b', re.I)
-_BIRTH = re.compile(r'\b(?:birth(?:day)?|born|dob|sinh|lahir|kelahiran)\b', re.I)
+_BIRTH = re.compile(r'\b(?:birth(?:day|date)?|born|d\.? ?o\.? ?b|sinh|lahir|kelahiran|ulang tahun|ttl)\b', re.I)
 _LEAVE_EVENT = re.compile(r'\b(?:leave|days? off|birth of|nghỉ|sinh (?:con|nhật|thường|mổ|đôi)|'
-                          r'cuti|izin|libur|melahirkan|anak)\b', re.I)
+                          r'cuti|izin|libur|melahirkan|anak|ulang tahun)\b', re.I)
 _PERSONAL_DATE = re.compile(r'\b(?:born|dob|date of birth|birth date|ngày sinh(?! con\b)|năm sinh|'
                             r'(?:tanggal|tahun|tgl\.?) lahir(?! anak\b))\b|\bbirthday\s*:', re.I)
 _AGE = re.compile(r'\b(?:age|umur|usia|tuổi)\b', re.I)
