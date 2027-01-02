@@ -302,7 +302,11 @@ plan page's "Review application" marks; every page counts the same questions.
 - Page tests: 134 of 134. Before this, 21 of 131 failed on the released version, all from
   matchers the framework lacks, old selectors or presses faster than a person's; none was a
   product fault.
-- RESULTS_PLACEHOLDER
+- Server clone, whole module minus browser tests: 1,007 tests, 2 failures, both fixed after it:
+  two performance-review questions counted on the plan but not on the client's page, and a test
+  written in a form the server's framework refuses. RERUN_PLACEHOLDER
+- 16 browser tests pass on the local copy. Two timed out on a loaded computer and passed alone.
+- The eight `check_*.py` scripts pass.
 
 ### Open items
 
