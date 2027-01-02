@@ -6,7 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
-| Client set-up follow-up: our team can give a contact a new sign-in link from the plan (24 hours, full administrators only), "Send" says when everyone is already invited; and for everybody: the first sign-in works after a password change or an ended session (it failed once with a reference number) | NOT READY. Built; local tests and browser check done for the link. Remaining: all sign-in and access tests, server clone, then the owner's yes | parked/selfserve-f1 | pb_client_setup 19.0.22.1.0 (sync and upgrade), biz_access (files and restart only, version stays); six active databases | 2 Jan 2027, 4:10 pm Sydney, Claude |
+| Client set-up follow-up: our team can give a contact a new sign-in link from the plan (24 hours, full administrators only), "Send" says when everyone is already invited; and for everybody: the first sign-in works after a password change or an ended session (it failed once with a reference number) | READY, waiting for the owner's yes (after 7 am). Server clone: upgrade clean, 293 sign-in, access, tenancy and plan tests, 1 failure, an older test the server's framework cannot run (log level name); 268 access tests and 136 page tests pass locally; the link checked in a browser at desktop and phone width | on 19.1 | pb_client_setup 19.0.22.1.0 (sync and upgrade), biz_access (files and restart only, version stays); six active databases | 2 Jan 2027, 4:23 pm Sydney, Claude |
 
 ## Released
 
