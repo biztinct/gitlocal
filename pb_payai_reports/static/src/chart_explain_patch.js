@@ -1,6 +1,7 @@
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { ChatChart } from "@pb_payroll_ai_insights/components/chart_renderer/chart_renderer";
+import { trackChatAnswer } from "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat";
 import { groupInsights } from "./report_page";
 
 function chartExplainFailure(messages) {
@@ -10,7 +11,7 @@ function chartExplainFailure(messages) {
 export function requestChartExplanation(env, message, question, context) {
     const previous = message.explaining;
     const args = question === undefined ? [message.id] : [message.id, question];
-    const request = (async () => {
+    const request = trackChatAnswer(message.chatSessionId, async () => {
         // If a button request is already running, keep waiting and then ask
         // the typed question with its own wording.
         if (previous) {
@@ -30,7 +31,7 @@ export function requestChartExplanation(env, message, question, context) {
             message.explainNote = chartExplainFailure();
         }
         return message.explainNote;
-    })().finally(() => {
+    }).finally(() => {
         if (message.explaining === request) {
             message.explaining = false;
         }

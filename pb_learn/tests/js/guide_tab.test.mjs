@@ -196,6 +196,18 @@ check(counts() === 3, "5: an open window reads the count even with every panel c
 give.ok(two);
 await tick();
 
+// Each panel asks for current numbers, even when the screen stayed the same.
+host._guideCard("gcard");
+check(counts() === 4 && String(host.windowPanelBody).includes("2 entries need fixing"),
+      "Fix 2: Guide refreshes the same screen and keeps the old list on show");
+give.ok(nine);
+await tick();
+host._guideCard("gnow");
+check(counts() === 5 && String(host.windowPanelBody).includes("9 entries need fixing"),
+      "Fix 2: To do also refreshes the same screen");
+give.ok(nine);
+await tick();
+
 console.log("T5 one press of Show is one arrival");
 const store = {};
 globalThis.window.sessionStorage = { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } };

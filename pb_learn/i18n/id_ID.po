@@ -2822,3 +2822,13 @@ msgstr ""
 "Menambahkan ikon Panduan di atas kotak ketik PayAI. Panduan menjelaskan "
 "fungsi layar dan hal yang perlu Anda lakukan. Setiap kolom memiliki ikon "
 "bantuan."
+
+#. module: pb_learn
+#: code:addons/pb_learn/static/src/coach/coach.js:0
+msgid "PayAI is still answering in your last chat"
+msgstr "PayAI masih menjawab di obrolan terakhir Anda"
+
+#. module: pb_learn
+#: code:addons/pb_learn/static/src/coach/coach.xml:0
+msgid "Still answering"
+msgstr "Masih menjawab"

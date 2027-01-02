@@ -456,7 +456,7 @@ const talk = async (replies, { open = true, words = "Why is this stuck?", answer
     const log = [];
     pb.services.payai_desk = one.desk;
     Object.assign(target, {
-        setup() {}, _makeApi: () => ({}), _ensureSession: async () => true, _chatIsCurrent: () => true, speak: (text) => log.push(`speak:${text}`),
+        setup() {}, _makeApi: () => ({}), _ensureSession: async () => true, _chatIsCurrent: () => true, _runAnswer: (run) => run({ visible: () => true, screen: "approvals" }), speak: (text) => log.push(`speak:${text}`),
         async submitComposer() {
             if (this._bypassRouter()) { return this.sendMessage({}); }
             const text = this.state.inputText;

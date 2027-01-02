@@ -133,10 +133,6 @@ export class AiInsightChatFull extends Component {
         return AiInsightChat.prototype._ensureSession.call(this, version);
     }
 
-    _trackChatRequest(request) {
-        return request;
-    }
-
     _chatRpc(method, args, kwargs) {
         return AiInsightChat.prototype._chatRpc.call(this, method, args, kwargs);
     }

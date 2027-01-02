@@ -24,7 +24,8 @@ TOUCHED = (
     ('pb_payai_actions', 'static/src/scss/cards.scss'),
 )
 NEW_KEYS = ('hiNoName', 'windowQuestions', 'windowGuide', 'windowFields',
-            'windowTodo', 'windowPractise', 'pastChats', 'pastSearch', 'chatBack')
+            'windowTodo', 'windowPractise', 'pastChats', 'pastSearch', 'chatBack',
+            'chatLastPending', 'pastAnswerPending')
 
 
 @tagged('post_install', '-at_install', 'payaicalm')
@@ -109,8 +110,8 @@ class TestPayaiCalmP2(TransactionCase):
     def test_09_saved_rows_are_escaped_and_disabled_while_waiting(self):
         xml = _code(self.coach_xml)
         self.assertIn('t-esc="row.title"', xml)
-        self.assertIn('t-esc="row.time"', xml)
-        self.assertIn('t-att-disabled="chatBusy or state.past.busy"', xml)
+        self.assertIn('t-att-disabled="row.pending or chatBusy or state.past.busy"', xml)
+        self.assertIn("row.pending ? _word('pastAnswerPending') : row.time", xml)
         self.assertIn('"c-past-keep"', self.coach)
         self.assertIn('request === this._pastRequest', self.coach)
         self.assertNotIn('movedCardHTML', self.panel)

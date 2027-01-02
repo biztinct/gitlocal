@@ -189,6 +189,10 @@
       "en": "Chat cleared.",
       "vi": "Đã dọn cửa sổ."
     },
+    "chatLastPending": {
+      "en": "PayAI is still answering in your last chat",
+      "vi": "PayAI vẫn đang trả lời trong cuộc trò chuyện trước"
+    },
     "chatOpenFailed": {
       "en": "Could not open this chat. Try again.",
       "vi": "Chưa mở được cuộc trò chuyện này. Hãy thử lại."
@@ -1572,6 +1576,10 @@
     "overall": {
       "en": "Overall",
       "vi": "Tiến độ chung"
+    },
+    "pastAnswerPending": {
+      "en": "Still answering",
+      "vi": "Đang trả lời"
     },
     "pastChats": {
       "en": "Past chats",
@@ -47697,5 +47705,5 @@
       }
     }
   ],
-  "version": "fbe021410ed7"
+  "version": "26de9bcbd6e7"
 }

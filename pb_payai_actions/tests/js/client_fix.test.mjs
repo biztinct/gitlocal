@@ -339,7 +339,7 @@ async function chatSuite() {
         const self = Object.create(patchObj);
         self.notification = pb.services.notification;
         self._payaiRpc = async () => { throw thrown(); };
-        self._chatIsCurrent = () => true;
+        self._runAnswer = (run) => run({ visible: () => true });
         const msg = { card: { ...card, busy: true } };
         self.state = { messages: [msg] };
         await self._payaiTaskCall(msg, method, extra);

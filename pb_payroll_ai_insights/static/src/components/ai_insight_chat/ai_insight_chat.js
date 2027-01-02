@@ -909,56 +909,56 @@ export class AiInsightChat extends Component {
         const own = typeof o.text === "string";
         const text = (own ? o.text : this.state.inputText).trim();
         if (!text) return;
-        if (this.state.switchingChat || (!o._fromComposer && this.state.isLoading)) return;
-        const version = this._chatVersion;
-        if (!await this._ensureSession(version)) return;
-        if (!this._chatIsCurrent(version)) return;
-        if (!o._fromComposer && this.state.isLoading) return;
-        this._collapseContext?.();
-        const session = this.state.sessionId;
-        // The "check what I heard" hint belongs to the text that has now been
-        // sent; leaving it over the empty box would read as a warning about
-        // the next thing typed.
-        this.state.voiceHint = "";
-        this.state.voiceError = "";
-        // Sent: the kept recording is not needed any more (§6.6).
-        this._dropKeptAudio();
-
-        if (o.pushPerson !== false) {
-            this._pushMessage({
-                role: "user",
-                content: text,
-                spoken: !!o.spoken,
-                chart: null,
-                insights: [],
-                timestamp: new Date().toISOString(),
-            });
-        }
-        if (!own) {
-            this.state.inputText = "";
-        }
-        this.state.showSuggestions = false;
+        if (o.work) return this._sendAnswer(text, o, o.work);
+        if (this.state.switchingChat || this.state.isLoading) return;
         this.state.isLoading = true;
-        this._scrollToBottom(true);
-
+        const version = this._chatVersion;
         try {
-            const result = await this._trackChatRequest(this._chatRpc(
-                "rpc_send_message", [text, session, this._currentScreen()],
-                { ...this._extraSendKwargs(o), ...this._rpcContext() },
-            ));
+            return await this._runAnswer((work) => this._sendAnswer(text, o, work, own));
+        } finally {
+            if (this._chatIsCurrent(version)) this.state.isLoading = false;
+        }
+    }
 
-            if (!this._chatIsCurrent(version)) return;
-            if (this.state.sessionId !== session) {
-                if (!o._fromComposer) this.state.isLoading = false;
-                return;
+    async _sendAnswer(text, o, work, own = true) {
+        const { id: session, version } = work;
+        const kwargs = { ...work.kwargs, ...this._extraSendKwargs(o) };
+        if (work.visible()) {
+            this._collapseContext?.();
+            // The "check what I heard" hint belongs to the text that has now been
+            // sent; leaving it over the empty box would read as a warning about
+            // the next thing typed.
+            this.state.voiceHint = "";
+            this.state.voiceError = "";
+            // Sent: the kept recording is not needed any more (§6.6).
+            this._dropKeptAudio();
+
+            if (o.pushPerson !== false) {
+                this._pushMessage({
+                    role: "user",
+                    content: text,
+                    spoken: !!o.spoken,
+                    chart: null,
+                    insights: [],
+                    timestamp: new Date().toISOString(),
+                });
             }
-            this.state.sessionId = result.session_id || session;
-
-            // ONECHAT OC2 — PayAI could not answer, and the router knew the
-            // guide's answer to this: show that instead of an error.
-            if (!(result.intent === "error" && o.fallbackKey
-                    && await this._fallbackAnswer(o.fallbackKey, o.spoken))) {
-                if (!this._chatIsCurrent(version)) return;
+            if (!own) {
+                this.state.inputText = "";
+            }
+            this.state.showSuggestions = false;
+            this._scrollToBottom(true);
+        }
+        try {
+            await this._beforeChatSend?.(work);
+            const result = await this._chatRpc("rpc_send_message", [text, session, work.cockpit], kwargs);
+            this._receiveChatCard?.(result.card);
+            const visible = work.visible();
+            work.id = result.session_id || session;
+            if (visible) this.state.sessionId = work.id;
+            if (result.intent === "error" && o.fallbackKey
+                    && await this._fallbackAnswer(o.fallbackKey, o.spoken, work)) return;
+            if (work.visible()) {
                 const reply = this._pushMessage({
                     id: result.message_id,
                     role: "assistant",
@@ -981,6 +981,7 @@ export class AiInsightChat extends Component {
                     spoken: !!o.spoken,
                     timestamp: new Date().toISOString(),
                 });
+                if (reply?.card) this._presentChatCard?.(reply);
                 // ONECHAT OC3 — a SPOKEN turn is always read back; a typed
                 // one only when "Read answers aloud" is on. A plan's own
                 // read-back (`card.speak`, pb_payai_actions) replaces this.
@@ -990,10 +991,9 @@ export class AiInsightChat extends Component {
                 }
             }
         } catch (error) {
-            if (!this._chatIsCurrent(version)) return;
             console.error("PayAI error:", error);
-            if (!(o.fallbackKey && await this._fallbackAnswer(o.fallbackKey, o.spoken))) {
-                if (!this._chatIsCurrent(version)) return;
+            if (o.fallbackKey && await this._fallbackAnswer(o.fallbackKey, o.spoken, work)) return;
+            if (work.visible()) {
                 this._pushMessage({
                     role: "assistant",
                     content: _t("That did not work. An administrator can check the AI service under PayAI settings."),
@@ -1004,11 +1004,7 @@ export class AiInsightChat extends Component {
             }
         }
 
-        if (!this._chatIsCurrent(version)) return;
-        if (!o._fromComposer) {
-            this.state.isLoading = false;
-        }
-        this._scrollToBottom();
+        if (this._chatIsCurrent(version)) this._scrollToBottom();
     }
 
     /** One message into the stream. The helper drawer's copy stamps it. */
@@ -1141,18 +1137,36 @@ export class AiInsightChat extends Component {
         }, { silent: true });
     }
 
-    /** These requests can save turns after the window closes. */
-    _trackChatRequest(request) {
-        if (!this.constructor.embedded) return request;
-        const id = this.state.sessionId;
-        const requests = this._chatRequests ||= new Map();
-        if (!requests.has(id)) requests.set(id, new Set());
-        const pending = requests.get(id);
-        pending.add(request);
-        return request.finally(() => {
-            pending.delete(request);
-            if (!pending.size) requests.delete(id);
+    _chatWork() {
+        const version = this._chatVersion;
+        const work = {
+            id: this.state.sessionId, version, screen: this.props?.screen || null,
+            cockpit: this._currentScreen(), kwargs: this._rpcContext(),
+            lang: this.props?.lang || "en", guideArgs: this.props?.helper?.guideArgs?.(),
+            visible: () => this._chatIsCurrent(version) && this.state.sessionId === work.id,
+        };
+        return work;
+    }
+
+    /** Hold the answer from the moment it is accepted through its last write. */
+    async _runAnswer(run) {
+        const work = this._chatWork();
+        if (this.state.switchingChat) return;
+        const ready = this._historyReady;
+        const start = () => trackChatAnswer(work.id, async () => {
+            await ready;
+            return run(work);
         });
+        if (work.id) return start();
+        work.id = await this._answerSession(work.version, ready);
+        if (work.id) {
+            if (this.constructor.embedded && this._discarded) lastPageChat = work.id;
+            return start();
+        }
+    }
+
+    async _answerSession(version) {
+        return await this._ensureSession(version) ? this.state.sessionId : null;
     }
 
     async _ensureSession(version = this._chatVersion) {
@@ -1197,10 +1211,10 @@ export class AiInsightChat extends Component {
             return result;
         } catch {
             if (this._chatIsCurrent(version)) {
+                if (!this.state.inputText) this.state.inputText = draft;
                 if (this.constructor.embedded) {
                     this._chatNotice("chatClearFailed");
                 } else {
-                    if (!this.state.inputText) this.state.inputText = draft;
                     this.notification.add(_t("Could not clear the chat. Try again."), { type: "warning" });
                 }
             }
@@ -2043,12 +2057,32 @@ registry.category("main_components").add("AiInsightChat", {
 
 // Closing or clearing keeps the most recent visible chat for this page.
 let pageChat = null;
+let lastPageChat = null;
+const answering = new Map();
+const answerListeners = new Set();
 let TURN_SEQ = 0;
 const PRACTICE_BEAT_MS = 600;
 
-/** For tests: forget the page's memory, as a reload would. */
+/** The work belongs to the chat, even when its window has gone away. */
+export async function trackChatAnswer(id, run) {
+    if (!id) return run();
+    if (pageChat?.id === id) pageChat = null;
+    answering.set(id, (answering.get(id) || 0) + 1);
+    answerListeners.forEach((notify) => notify(false));
+    try {
+        return await run();
+    } finally {
+        const count = answering.get(id) - 1;
+        if (count > 0) answering.set(id, count);
+        else answering.delete(id);
+        answerListeners.forEach((notify) => notify(!count));
+    }
+}
+
+/** For tests: forget the page's history, as a reload would. */
 export function _resetPageMemory() {
     pageChat = null;
+    lastPageChat = null;
 }
 
 function rawOf(x) {
@@ -2080,8 +2114,7 @@ function rawOf(x) {
  * `sendMessage` / `sendSuggestion`, as they always have (OC-R4).
  *
  * Props: `helper` (from the drawer: guide, context card, practice doors —
- * one object, never re-created), `lang` (the pill: what re-renders past
- * turns in the other language), `screen` / `place` (where the person is),
+ * one object, never re-created), `lang` (the answer language) and `screen` (where the person is),
  * `close`. (The retired Ask tab's `handoff` prop is gone: it sent with
  * `sendSuggestion`, which skips the router and `ask_only`.)
  */
@@ -2098,19 +2131,30 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         this.state.lastChat = null;
         this.state.chatNote = "";
         this.state.switchingChat = false;
-        this.state.markerCount = 0;
         this.api = this._makeApi();
         useEffect((busy, hasTurns, canAct, recording, banner) => {
             this.props.helper?.updateChrome?.({ busy, hasTurns, canAct, recording, banner, attached: true });
         }, () => [!!this._chatBusy(), !!this.state.messages.length, this.state.status.can_act,
             this.state.isRecording || this.state.micStarting, this.bannerText]);
+        this.state.answeringChats = [...answering.keys()];
+        const updateAnswers = (settled) => {
+            if (this._discarded) return;
+            this.state.answeringChats = [...answering.keys()];
+            if (!this.state.messages.length && lastPageChat && lastPageChat !== this.state.sessionId) {
+                this.state.lastChat = { id: lastPageChat };
+            }
+            this.props.helper?.updateAnswers?.(this.state.answeringChats, settled);
+        };
         onMounted(() => {
+            answerListeners.add(updateAnswers);
             this.props.helper?.attach(this.api);
+            updateAnswers(false);
             setTimeout(() => {
                 if (!this.props.panelOpen) this.inputRef.el?.focus();
             }, 80);
         });
         onWillUnmount(() => {
+            answerListeners.delete(updateAnswers);
             this._rememberChat();
             this.props.helper?.detach(this.api);
         });
@@ -2123,44 +2167,52 @@ export class AiInsightChatEmbedded extends AiInsightChat {
 
     _rememberChat() {
         const id = this.state.sessionId;
-        if (!id || !this.state.messages.length) return;
-        const turns = rawOf(this.state.messages).filter((m) => m.kind !== "consent");
-        const pending = [...(this._chatRequests?.get(id) || []), ...turns.flatMap((m) => m.explaining ? [m.explaining] : [])];
-        if (this._restoring?.id === id) pending.push(this._restoring.promise);
-        pageChat = { id, turns, unfinished: !!(pending.length || this._replyPending()), pending };
+        if (!id || (!this.state.messages.length && !answering.has(id))) return;
+        lastPageChat = id;
+        if (answering.has(id) || this._replyPending()
+                || this.state.messages.some((m) => this._payaiRunActive?.(m.card))) {
+            pageChat = null;
+        } else {
+            pageChat = { id, turns: rawOf(this.state.messages).filter((m) => m.kind !== "consent") };
+        }
     }
 
     _lastChat(last) {
-        if (pageChat?.unfinished) return { id: pageChat.id };
+        if (lastPageChat && pageChat?.id !== lastPageChat) return { id: lastPageChat };
         return last || (pageChat ? { id: pageChat.id } : null);
     }
 
     async _startSession(version) {
         try {
             const result = await this._chatRpc("rpc_start_chat");
-            if (!this._chatIsCurrent(version) || !result?.session_id) return false;
-            this.state.sessionId = result.session_id;
-            this.state.lastChat = this._lastChat(result.last);
-            await this._loadHelperStatus();
-            return this._chatIsCurrent(version);
+            if (!result?.session_id) return null;
+            if (this._chatIsCurrent(version)) {
+                this.state.sessionId = result.session_id;
+                this.state.lastChat = this._lastChat(result.last);
+            }
+            await this._loadHelperStatus(result.session_id, version);
+            return result.session_id;
         } catch {
             return false;
         }
     }
 
+    async _answerSession(version, ready = this._ready) {
+        const id = await ready;
+        const sameWindow = this._chatIsCurrent(version);
+        if (sameWindow && this.state.sessionId) return this.state.sessionId;
+        if (!sameWindow && id) return id;
+        this._retryStart ||= this._startSession(version).finally(() => { this._retryStart = null; });
+        if (sameWindow) this._ready = this._historyReady = this._retryStart;
+        const retried = await this._retryStart;
+        if (!retried && this._chatIsCurrent(version)) this._chatNotice("chatStartFailed");
+        return retried;
+    }
+
     async _ensureSession(version = this._chatVersion) {
-        await this._ready;
-        if (this._restoring?.id === this.state.sessionId) await this._restoring.promise;
-        if (!this._chatIsCurrent(version) || this.state.switchingChat) return false;
-        if (!this.state.sessionId) {
-            this._retryStart ||= this._startSession(version).finally(() => { this._retryStart = null; });
-            this._ready = this._historyReady = this._retryStart;
-            await this._retryStart;
-        }
-        if (!this._chatIsCurrent(version)) return false;
-        if (this.state.sessionId) return true;
-        this._chatNotice("chatStartFailed");
-        return false;
+        if (this.state.switchingChat || !this._chatIsCurrent(version)) return false;
+        const id = await this._answerSession(version);
+        return !!id && this._chatIsCurrent(version);
     }
 
     _chatNotice(key) {
@@ -2173,77 +2225,29 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         }
     }
 
-    async _loadHistory(id, memory = pageChat?.id === id ? pageChat : null, fromList = false) {
-        let messages = memory?.turns || [];
-        if (!memory || memory.unfinished || fromList) {
-            const result = await this._chatRpc("rpc_open_chat", [id]);
-            if (result?.session_id !== id) throw new Error("No chat session");
-            const rows = result.messages || [];
-            const realTurns = messages.filter((m) => m.kind !== "context").length;
-            if (rows.length >= realTurns) {
-                messages = rows.map((row) => markerOf(row) || row);
-            } else {
-                // Even when the browser has more turns, the server owns the
-                // current state of the cards it recognizes.
-                const byId = new Map(rows.map((row) => [row.id, row]));
-                messages = messages.map((m) => {
-                    if (!m.card) return m;
-                    const row = byId.get(m.id);
-                    if (row) return { ...m, card: row.card };
-                    return { ...m, card: { ...m.card, actions: [], chips: [] } };
-                });
-                // Guide replies can take more turns in the browser than in
-                // saved history. Keep them and still show the saved reply
-                // to the question that was pending when the window closed.
-                const last = messages.at(-1);
-                if (last?.role === "user") {
-                    const index = rows.findLastIndex((row) => row.role === "user" && row.content === last.content);
-                    if (index !== -1) {
-                        messages.push(...rows.slice(index + 1).map((row) => markerOf(row) || row));
-                    }
-                }
-            }
-        }
+    async _loadHistory(id) {
+        const result = pageChat?.id === id
+            ? { session_id: id, messages: pageChat.turns }
+            : await this._chatRpc("rpc_open_chat", [id]);
+        if (result?.session_id !== id) throw new Error("No chat session");
         return {
             id,
-            messages: messages.map((message) => {
-                const m = { ...message, id: message.id || this._turnId(), isNew: false };
-                if (m.card) {
-                    const { busy, _driving, drive, ...card } = m.card;
-                    m.card = card;
-                }
-                return m;
+            messages: (result.messages || []).map((row) => {
+                const m = markerOf(row) || row;
+                return { ...m, id: m.id || this._turnId(), isNew: false, chatSessionId: id };
             }),
         };
     }
 
-    _refreshUnfinishedChat(memory, version) {
-        if (!memory?.pending.length) return;
-        const id = memory.id;
-        const current = () => this._chatIsCurrent(version) && this.state.sessionId === id;
-        const recovery = { id };
-        this._restoring = recovery;
-        recovery.promise = Promise.allSettled(memory.pending).then(async () => {
-            if (!current()) return;
-            const chat = await this._loadHistory(id, memory);
-            if (!current()) return;
-            this.state.messages = chat.messages;
-            if (pageChat === memory) pageChat = { id, turns: chat.messages, unfinished: false, pending: [] };
-            this._scrollToBottom();
-        }).catch(() => {
-            // Retain the visible turns if the refresh fails.
-        }).finally(() => {
-            if (this._restoring === recovery) this._restoring = null;
-        });
-    }
-
-    async _openChat(id, fromList = false) {
-        if (!id || this._chatBusy()) return false;
+    async _openChat(id) {
+        if (!id || answering.has(id) || this._chatBusy()) return false;
         const before = this._chatVersion;
         await this._ready;
-        if (!this._chatIsCurrent(before) || this._chatBusy()) return false;
+        if (!this._chatIsCurrent(before) || answering.has(id) || this._chatBusy()) return false;
         const version = ++this._chatVersion;
         this.state.switchingChat = true;
+        const draft = this.state.inputText;
+        this.state.inputText = "";
         this.closeReport?.();
         this.cancelRecording();
         this.state.voiceBusy = false;
@@ -2251,20 +2255,20 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         this._dropKeptAudio();
         this._stopSpeaking();
         try {
-            const memory = pageChat?.id === id ? pageChat : null;
-            const chat = await this._loadHistory(id, memory, fromList);
+            const chat = await this._loadHistory(id);
             if (!this._chatIsCurrent(version)) return false;
             if (this.state.sessionId !== id) this._rememberChat();
             this.state.sessionId = chat.id;
             this.state.messages = chat.messages;
-            if (memory?.unfinished) this._refreshUnfinishedChat(memory, version);
-            this.state.inputText = "";
             this._chatNotice("");
             this._scrollToBottom(true);
             this._focusBox();
             return true;
         } catch {
-            if (this._chatIsCurrent(version)) this._chatNotice("chatOpenFailed");
+            if (this._chatIsCurrent(version)) {
+                if (!this.state.inputText) this.state.inputText = draft;
+                this._chatNotice("chatOpenFailed");
+            }
             return false;
         } finally {
             if (this._chatIsCurrent(version)) this.state.switchingChat = false;
@@ -2272,7 +2276,7 @@ export class AiInsightChatEmbedded extends AiInsightChat {
     }
 
     async _deleteChat(id) {
-        if (this._chatBusy() || this._discarded) return false;
+        if (answering.has(id) || this._chatBusy() || this._discarded) return false;
         const version = this._chatVersion;
         this.state.switchingChat = true;
         try {
@@ -2281,6 +2285,7 @@ export class AiInsightChatEmbedded extends AiInsightChat {
             if (this._chatIsCurrent(version)) this.state.switchingChat = false;
         }
         if (pageChat?.id === id) pageChat = null;
+        if (lastPageChat === id) lastPageChat = null;
         if (!this._chatIsCurrent(version)) return false;
         if (this.state.lastChat?.id === id) this.state.lastChat = null;
         const active = this.state.sessionId === id;
@@ -2298,17 +2303,17 @@ export class AiInsightChatEmbedded extends AiInsightChat {
     }
 
     _replyPending() {
-        return this.state.isLoading || this.state.markerCount || this.deskState?.busy
-            || this.props.helperWait || this.state.messages.some((m) => m.explaining || m.card?.busy || m.card?._driving);
+        void this.state.answeringChats;
+        return this.state.isLoading || this.deskState?.busy || this.props.helperWait
+            || answering.has(this.state.sessionId) || this.state.messages.some((m) => m.explaining || m.card?.busy);
     }
 
-    async _loadHelperStatus() {
-        const version = this._chatVersion;
+    async _loadHelperStatus(id = this.state.sessionId, version = this._chatVersion) {
         try {
             const status = await rpc("/web/dataset/call_kw", {
                 model: "payroll.ai.conversation",
                 method: "rpc_helper_status",
-                args: [this.state.sessionId],
+                args: [id],
                 kwargs: this._rpcContext(),
             }, { silent: true });
             if (!this._chatIsCurrent(version)) return;
@@ -2407,6 +2412,7 @@ export class AiInsightChatEmbedded extends AiInsightChat {
 
     _pushMessage(msg, scroll = true) {
         msg.id = msg.id || this._turnId();
+        msg.chatSessionId = this.state.sessionId;
         msg.screen = msg.screen === undefined ? (this.props.screen || null) : msg.screen;
         msg.isNew = true;
         this.state.messages.push(msg);
@@ -2443,7 +2449,8 @@ export class AiInsightChatEmbedded extends AiInsightChat {
 
     greeting() {
         return stableMarkup(toRaw(this.state), "hello",
-            this.props.helper.greeting?.(this.state.lastChat, this._chatBusy(), this.props.lang) || "");
+            this.props.helper.greeting?.(this.state.lastChat, this._chatBusy(), this.props.lang,
+                this.state.answeringChats.includes(this.state.lastChat?.id)) || "");
     }
 
     extraChips(msg) {
@@ -2482,24 +2489,17 @@ export class AiInsightChatEmbedded extends AiInsightChat {
     // ------------------------------------------------------------ markers
     /** ONE content-free marker for a non-PayAI turn (OC-R3): a kind and a
      *  key, never the question and never any text from this browser. */
-    async _marker(kind, key, sourceKind) {
-        const version = this._chatVersion;
-        if (!await this._ensureSession(version)) return;
-        const session = this.state.sessionId;
-        this.state.markerCount = (this.state.markerCount || 0) + 1;
+    async _marker(kind, key, sourceKind, work) {
+        if (!work) return this._runAnswer((started) => this._marker(kind, key, sourceKind, started));
         try {
-            const out = await this._trackChatRequest(this._chatRpc("rpc_note_turn",
-                [session, kind, key || null, sourceKind || null, this.props.screen || null],
-                this._rpcContext(),
-            ));
-            if (this._chatIsCurrent(version) && this.state.sessionId === session && out?.session_id) {
-                this.state.sessionId = out.session_id;
+            const out = await this._chatRpc("rpc_note_turn",
+                [work.id, kind, key || null, sourceKind || null, work.screen || null], work.kwargs);
+            if (work.visible() && out?.session_id) {
+                work.id = out.session_id;
+                this.state.sessionId = work.id;
             }
         } catch (e) {
-            // A marker that failed loses only the reload copy of this turn.
             console.warn("PayAI: could not record the helper's turn", e);
-        } finally {
-            if (this._chatIsCurrent(version)) this.state.markerCount--;
         }
     }
 
@@ -2507,33 +2507,32 @@ export class AiInsightChatEmbedded extends AiInsightChat {
      *  the turn is returned as pushed. Not for the question-collection card:
      *  it rides along with the answer it follows, which has its marker. (The
      *  router's "Tap Do it…" notes never come this way — see `_dispatch`.) */
-    _markTurn(turn) {
+    _markTurn(turn, work) {
         if (turn && turn.kind === "practice") {
-            this._marker("practice", (turn.practice && turn.practice.key) || null);
+            return this._marker("practice", turn.practice?.key, null, work);
         } else if (turn && turn.kind === "note" && turn.note && turn.note.key) {
-            this._marker("note", turn.note.key);
+            return this._marker("note", turn.note.key, null, work);
         }
-        return turn;
     }
 
     /** Which marker a guide answer gets. */
-    async _markGuide(answer) {
+    async _markGuide(answer, work) {
         if (!answer) {
             return;
         }
         if (!answer.matched) {
-            return this._marker("miss", "noAnswer");
+            return this._marker("miss", "noAnswer", null, work);
         }
         if (answer.source_kind === "composed") {
-            return this._marker("composed", null, "composed");
+            return this._marker("composed", null, "composed", work);
         }
         if (answer.source_kind === "capability" || answer.key === "capability") {
-            return this._marker("capability");
+            return this._marker("capability", null, null, work);
         }
         if (answer.source_kind === "screen") {
-            return this._marker("explain", answer.key, "screen");
+            return this._marker("explain", answer.key, "screen", work);
         }
-        return this._marker("guide", answer.key, answer.source_kind || null);
+        return this._marker("guide", answer.key, answer.source_kind, work);
     }
 
     // ------------------------------------------------------------ sending
@@ -2572,62 +2571,46 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         await this._routeAndDispatch(t, { spoken: false, origin: opts.origin || "chip" });
     }
 
-    async _route(text) {
-        const orm = this.env.services && this.env.services.orm;
-        const kwargs = {
-            screen_key: this.props.screen || null,
-            lang: this.props.lang || "en",
-            session_id: this.state.sessionId,
-        };
-        // LEARNREV P2 — what the helper's Guide reads on this screen (the
-        // Mapping scheme), so "What should I do next here?" answers from the
-        // same Right now. In the context: the router's arguments never change.
-        const h = this.props.helper;
-        const guideArgs = h && typeof h.guideArgs === "function" ? h.guideArgs() : null;
-        if (guideArgs && Object.keys(guideArgs).length) {
-            kwargs.context = { pb_guide_args: guideArgs };
+    async _route(text, work) {
+        const kwargs = { screen_key: work.screen, lang: work.lang, session_id: work.id };
+        if (work.guideArgs && Object.keys(work.guideArgs).length) {
+            kwargs.context = { ...work.kwargs.context, pb_guide_args: work.guideArgs };
         }
-        if (orm) {
-            return orm.call("learn.helper", "route", [text], kwargs);
-        }
-        const rc = this._rpcContext();
-        const context = { ...((rc && rc.context) || {}), ...(kwargs.context || {}) };
+        const orm = this.env.services?.orm;
+        if (orm) return orm.call("learn.helper", "route", [text], kwargs);
         return rpc("/web/dataset/call_kw", {
             model: "learn.helper", method: "route", args: [text],
-            kwargs: { ...kwargs, ...rc, ...(Object.keys(context).length ? { context } : {}) },
+            kwargs: { ...work.kwargs, ...kwargs },
         }, { silent: true });
     }
 
-    async _routeAndDispatch(text, { spoken }) {
+    async _routeAndDispatch(text, { spoken, work }) {
+        if (!work && (this.state.switchingChat || this.state.isLoading)) return;
         const version = this._chatVersion;
-        if (this.state.switchingChat || this.state.isLoading) return;
-        this._chatNotice("");
-        this.state.isLoading = true;
-        const ready = await this._ensureSession(version);
-        if (!this._chatIsCurrent(version)) return;
-        if (!ready) {
-            this.state.isLoading = false;
-            return;
-        }
-        // Sent: the kept recording ("Hear it as …") goes, and so does any
-        // reading still under way (§6.5, §6.6).
-        this._dropKeptAudio();
-        this._stopSpeaking();
-        this._collapseContext();
-        this._pushMessage({ role: "user", content: text, spoken: !!spoken,
-                            chart: null, insights: [], timestamp: new Date().toISOString() });
-        this.state.isLoading = true;
-        this.state.voiceHint = "";
-        this.state.voiceError = "";
-        this._scrollToBottom(true);
-        try {
-            let r = null;
-            try {
-                r = await this._route(text);
-            } catch (e) {
-                console.warn("PayAI: the router did not answer", e);
+        const send = async (started) => {
+            if (started.visible()) {
+                this._chatNotice("");
+                this._dropKeptAudio();
+                this._stopSpeaking();
+                this._collapseContext();
+                this._pushMessage({ role: "user", content: text, spoken: !!spoken,
+                    chart: null, insights: [], timestamp: new Date().toISOString() });
+                this.state.voiceHint = "";
+                this.state.voiceError = "";
+                this._scrollToBottom(true);
             }
-            if (this._chatIsCurrent(version)) await this._dispatch(text, r, { spoken });
+            let route;
+            try {
+                route = await this._route(text, started);
+            } catch (error) {
+                console.warn("PayAI: the router did not answer", error);
+            }
+            await this._dispatch(text, route, { spoken, work: started });
+        };
+        if (work) return send(work);
+        this.state.isLoading = true;
+        try {
+            await this._runAnswer(send);
         } finally {
             if (this._chatIsCurrent(version)) {
                 this.state.isLoading = false;
@@ -2637,76 +2620,77 @@ export class AiInsightChatEmbedded extends AiInsightChat {
     }
 
     /** THE DISPATCH TABLE — the only place a route value is read. */
-    async _dispatch(text, r, { spoken }) {
-        const version = this._chatVersion;
+    async _dispatch(text, r, { spoken, work }) {
         const h = this.props.helper;
+        const draw = (turn) => {
+            if (work.visible()) this._readHelper(this._pushHelper(turn), spoken);
+        };
         if (!r || !r.route) {
-            this._pushHelper({ kind: "note", note: h.pair("routeFailed") });
-            await this._marker("note", "routeFailed");
+            draw({ kind: "note", note: h.pair("routeFailed") });
+            await this._marker("note", "routeFailed", null, work);
             return;
         }
         switch (r.route) {
             case "payai":
                 await this.sendMessage({
                     text, spoken, askOnly: !!r.ask_only, fallbackKey: r.fallback_key || null,
-                    extraChips: r.extra_chips || null, pushPerson: false, _fromComposer: true,
+                    extraChips: r.extra_chips || null, pushPerson: false, _fromComposer: true, work,
                 });
                 return;
             case "guide":
                 // `spoken` stays on the turn: its chips ("Do it for me")
                 // re-send these very words (`sendDirect`).
-                this._readHelper(this._pushHelper({ kind: "guide", answer: r.answer, lead: r.lead || null,
-                                                    extra: r.extra_chips || null, spoken: !!spoken }), spoken);
-                await h.onGuideAnswer(text, r.answer);
-                if (this._chatIsCurrent(version)) await this._markGuide(r.answer);
+                draw({ kind: "guide", answer: r.answer, lead: r.lead || null,
+                                                    extra: r.extra_chips || null, spoken: !!spoken });
+                await this._markGuide(r.answer, work);
+                if (work.visible()) await h.onGuideAnswer(text, r.answer, work);
                 return;
             case "explain": {
-                const answer = await h.explain();
-                if (this._chatIsCurrent(version)) await this._pushGuide(answer, { kind: "explain", spoken });
+                const answer = await h.explain(work);
+                await this._pushGuide(answer, { kind: "explain", spoken }, work);
                 return;
             }
             case "practice":
-                await this._practiceRoute(r);
+                await this._practiceRoute(r, work);
                 return;
             case "choose":
-                this._readHelper(this._pushHelper({ kind: "choose", note: r.note || h.pair("whichMeant"),
-                                                    choices: r.choices || [], spoken: !!spoken }), spoken);
-                await this._marker("choose", (r.note && r.note.key) || "whichMeant");
+                draw({ kind: "choose", note: r.note || h.pair("whichMeant"),
+                                                    choices: r.choices || [], spoken: !!spoken });
+                await this._marker("choose", (r.note && r.note.key) || "whichMeant", null, work);
                 return;
             case "miss":
                 if (r.note) {
-                    this._readHelper(this._pushHelper({ kind: "note", note: r.note, suggest: r.suggest || [] }), spoken);
+                    draw({ kind: "note", note: r.note, suggest: r.suggest || [] });
                 } else {
-                    this._readHelper(this._pushHelper({ kind: "guide", answer: r.answer || { matched: false, suggest: r.suggest || [] } }), spoken);
+                    draw({ kind: "guide", answer: r.answer || { matched: false, suggest: r.suggest || [] } });
                 }
-                await h.onGuideAnswer(text, r.answer || { matched: false });
-                if (this._chatIsCurrent(version)) await this._marker("miss", (r.note && r.note.key) || "noAnswer");
+                await this._marker("miss", (r.note && r.note.key) || "noAnswer", null, work);
+                if (work.visible()) await h.onGuideAnswer(text, r.answer || { matched: false }, work);
                 return;
             case "note":
             default: {
-                this._readHelper(this._pushHelper({ kind: "note", note: r.note || h.pair("smalltalk"),
-                                                    suggest: r.suggest || [] }), spoken);
+                draw({ kind: "note", note: r.note || h.pair("smalltalk"),
+                                                    suggest: r.suggest || [] });
                 // A note ABOUT the plan card ("Tap Do it…") must not make the
                 // plan "not the last thing I showed you" (OC-R3).
                 if (r.why !== "tap_card") {
                     await this._marker(r.why === "smalltalk" ? "smalltalk" : "note",
-                                       (r.note && r.note.key) || "smalltalk");
+                                       (r.note && r.note.key) || "smalltalk", null, work);
                 }
             }
         }
     }
 
-    async _practiceRoute(r) {
-        const version = this._chatVersion;
+    async _practiceRoute(r, work) {
         const p = r.practice || {};
-        if (r.answer) {
+        if (r.answer && work.visible()) {
             this._pushHelper({ kind: "guide", answer: r.answer });
         }
-        this._pushHelper({ kind: "practice", practice: p, note: r.note || null });
-        await this._marker("practice", p.key || null);
+        if (work.visible()) this._pushHelper({ kind: "practice", practice: p, note: r.note || null });
+        await this._marker("practice", p.key || null, null, work);
         // Try starts after a beat; a walkthrough with nothing to practise
         // waits for its own Watch button (the note says why).
-        if (this._chatIsCurrent(version) && p.key && (p.mode === "try" || !r.note)) {
+        if (work.visible() && p.key && (p.mode === "try" || !r.note)) {
             this._startLater(p.key, p.mode || "try");
         }
     }
@@ -2726,37 +2710,34 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         if (!h) {
             return;
         }
-        const version = this._chatVersion;
-        if (!await this._ensureSession(version)) return;
-        this._pushHelper({ kind: "practice", practice: { key, mode: mode || "try",
-                                                          name: h.scenarioName(key) || "" } });
-        await this._marker("practice", key);
-        if (this._chatIsCurrent(version)) this._startLater(key, mode || "try");
+        return this._runAnswer(async (work) => {
+            if (work.visible()) this._pushHelper({ kind: "practice", practice: {
+                key, mode: mode || "try", name: h.scenarioName(key) || "",
+            } });
+            await this._marker("practice", key, null, work);
+            if (work.visible()) this._startLater(key, mode || "try");
+        });
     }
 
-    async _pushGuide(answer, opts = {}) {
+    async _pushGuide(answer, opts, work) {
         const h = this.props.helper;
         if (!answer) {
-            this._readHelper(this._pushHelper({ kind: "note", note: h.pair("coachNoScreen") }), opts.spoken);
-            await this._marker("note", "coachNoScreen");
+            if (work.visible()) {
+                this._readHelper(this._pushHelper({ kind: "note", note: h.pair("coachNoScreen") }), opts.spoken);
+            }
+            await this._marker("note", "coachNoScreen", null, work);
             return;
         }
-        this._readHelper(this._pushHelper({ kind: "guide", answer }), opts.spoken);
-        await this._markGuide(answer);
+        if (work.visible()) this._readHelper(this._pushHelper({ kind: "guide", answer }), opts.spoken);
+        await this._markGuide(answer, work);
     }
 
-    async _fallbackAnswer(key, spoken) {
+    async _fallbackAnswer(key, spoken, work) {
         const h = this.props.helper;
-        if (!h || !key) {
-            return false;
-        }
-        const version = this._chatVersion;
-        const answer = await h.answerFor(key);
-        if (!this._chatIsCurrent(version) || !answer || !answer.matched) {
-            return false;
-        }
-        this._readHelper(this._pushHelper({ kind: "guide", answer }), spoken);
-        await this._markGuide(answer);
+        if (!h || !key) return false;
+        const answer = await h.answerFor(key, work);
+        if (!answer?.matched) return false;
+        await this._pushGuide(answer, { spoken }, work);
         return true;
     }
 
@@ -2791,34 +2772,42 @@ export class AiInsightChatEmbedded extends AiInsightChat {
     // --------------------------------------------------------------- api
     /** What the drawer may ask of this chat (`helper.attach`). */
     _makeApi() {
-        const ready = async (fn) => {
-            const version = this._chatVersion;
-            if (await this._ensureSession(version)) return fn();
-        };
         return {
-            pushGuide: (answer, opts) => ready(() => this._pushGuide(answer, opts)),
-            pushNote: (note) => ready(() => this._markTurn(this._pushHelper({ kind: "note", note }))),
+            pushGuide: (answer, opts = {}) => this._runAnswer(async (work) => {
+                const loaded = typeof answer === "function" ? await answer(work) : answer;
+                if (loaded || opts.kind === "explain") await this._pushGuide(loaded, opts, work);
+            }),
+            pushNote: (note) => this._runAnswer(async (work) => {
+                if (work.visible()) this._pushHelper({ kind: "note", note });
+                if (note?.key) await this._marker("note", note.key, null, work);
+            }),
             // A turn the drawer draws by itself (the practice chips of "Let
             // me practise this", "That control is not on this screen") is a
             // non-PayAI turn like any other: it writes its marker (OC-R3).
             pushTurn: (turn) => {
                 if (this._discarded || this.state.switchingChat) return null;
-                if (!this.state.sessionId) return ready(() => this._markTurn(this._pushHelper({ ...turn })));
-                return this._markTurn(this._pushHelper({ ...turn }));
+                if (!this.state.sessionId) return this._runAnswer(async (work) => {
+                    const shown = work.visible() ? this._pushHelper({ ...turn }) : null;
+                    await this._markTurn(turn, work);
+                    return shown;
+                });
+                const shown = this._pushHelper({ ...turn });
+                this._markTurn(turn);
+                return shown;
             },
-            sendText: (text, opts) => ready(() => this.sendText(text, opts)),
+            sendText: (text, opts) => this.sendText(text, opts),
             // False when PayAI is still answering: nothing was sent, and the
             // chip that asked stays usable (the drawer un-picks a choice).
             // `spoken`: the chip re-sends words that were heard (the turn it
             // sits under says so) — kept, so a plan from them still needs a
             // tap (Q6). Never set for anything typed.
-            sendDirect: ({ text, askOnly, spoken }) => ready(async () => {
-                if (this.state.isLoading) {
+            sendDirect: async ({ text, askOnly, spoken }) => {
+                if (this.state.isLoading || this.state.switchingChat) {
                     return false;
                 }
                 await this.sendMessage({ text, askOnly: !!askOnly, spoken: spoken === true });
                 return true;
-            }),
+            },
             practise: (key, mode) => this.practise(key, mode),
             findTurn: (id) => this.findTurn(id),
             dropTurns: (kind) => {
@@ -2835,7 +2824,7 @@ export class AiInsightChatEmbedded extends AiInsightChat {
             current: (version) => this._chatIsCurrent(version),
             leave: () => this._invalidateChat(),
             busy: () => this._chatBusy(),
-            openChat: (id, fromList) => this._openChat(id, fromList),
+            openChat: (id) => this._openChat(id),
             pastChats: (search) => this._chatRpc("rpc_past_chats", [search]),
             deleteChat: (id) => this._deleteChat(id),
             toggleReadAloud: () => this.toggleTts(),
@@ -2855,7 +2844,6 @@ export class AiInsightChatEmbedded extends AiInsightChat {
     async clearHistory() {
         if (this.state.switchingChat) return false;
         this._rememberChat();
-        this.state.markerCount = 0;
         const pending = super.clearHistory();
         this._ready = this._historyReady = pending.then(async (result) => {
             if (result && !this._discarded) {

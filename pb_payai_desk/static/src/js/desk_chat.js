@@ -72,53 +72,60 @@ patch(AiInsightChatEmbedded.prototype, {
 
     async deskAsk(text, { spoken = false } = {}) {
         const question = String(text || "").trim();
-        if (!question || this.state.isLoading || this.desk.state.busy || !this.desk.state.case) {
+        if (!question || this.state.isLoading || this.state.switchingChat || this.desk.state.busy || !this.desk.state.case) {
             return;
         }
         const version = this._chatVersion;
-        if (!await this._ensureSession(version) || !this._chatIsCurrent(version)
-                || this.state.isLoading || this.desk.state.busy || !this.desk.state.case) return;
-        this._dropKeptAudio();
-        this._stopSpeaking();
-        this._collapseContext();
-        this.state.voiceHint = "";
-        this.state.voiceError = "";
-        this._pushMessage({ role: "user", content: question, spoken: !!spoken,
-                            chart: null, insights: [], timestamp: new Date().toISOString() });
         const card = this.desk.newAsk(question);
-        const turn = this._pushHelper({ kind: "desk", card: card.id, spoken: !!spoken });
-        this._scrollToBottom(true);
-        await this._deskRun(turn, card);
+        let waiting = true;
+        this.state.isLoading = true;
+        try {
+            await this._runAnswer((work) => {
+                let turn = { spoken };
+                if (work.visible()) {
+                    this._dropKeptAudio();
+                    this._stopSpeaking();
+                    this._collapseContext();
+                    this.state.voiceHint = "";
+                    this.state.voiceError = "";
+                    this._pushMessage({ role: "user", content: question, spoken: !!spoken,
+                                        chart: null, insights: [], timestamp: new Date().toISOString() });
+                    turn = this._pushHelper({ kind: "desk", card: card.id, spoken: !!spoken });
+                    this._scrollToBottom(true);
+                    this.state.isLoading = false;
+                    waiting = false;
+                }
+                return this._deskRun(turn, card, work);
+            });
+        } finally {
+            if (waiting && this._chatIsCurrent(version)) this.state.isLoading = false;
+        }
     },
 
-    async _deskRun(turn, card) {
-        const version = this._chatVersion;
+    async _deskRun(turn, card, work) {
+        if (!work) return this._runAnswer((started) => this._deskRun(turn, card, started));
         const spoken = !!turn.spoken;
         const came = await this.desk.runAsk(card, () => {
-            if (this._chatIsCurrent(version)) this._scrollToBottom();
+            if (work.visible()) this._scrollToBottom();
         });
-        if (!this._chatIsCurrent(version)) return;
         if (came === "other") {
-            await this._deskOther(turn, card, spoken);
+            await this._deskOther(turn, card, spoken, work);
             return;
         }
-        if (came === "error" || came === "stopped") {
-            return;
-        }
-        if (spoken || this.state.ttsOn) {
+        if (came === "error" || came === "stopped") return;
+        if (work.visible() && (spoken || this.state.ttsOn)) {
             const { state, headline } = card.answer;
             this.speak(state === "unsure" ? say("unsure", this.props.lang) : headline, turn.id);
         }
-        // A plan shown before this is no longer the last thing on screen (OC-R3).
-        await this._marker("note", "deskAsked");
+        // A plan shown before this is no longer the last thing shown.
+        await this._marker("note", "deskAsked", null, work);
     },
 
     // --------------------------------------------- not about this record (D10)
     /** A written lesson, or the quiet card. Nothing is saved either way. */
-    async _deskOther(turn, card, spoken) {
-        const version = this._chatVersion;
-        const answer = await this.desk.lesson(card, this.props.screen);
-        if (!this._chatIsCurrent(version)) return;
+    async _deskOther(turn, card, spoken, work) {
+        const answer = await this.desk.lesson(card, work.screen);
+        if (!work.visible()) return;
         this.state.messages = this.state.messages.filter((m) => m.id !== turn.id);
         if (!this.desk.live(card)) {
             this._pushHelper({ kind: "note", note: WORDS.stopped });

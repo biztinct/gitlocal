@@ -60,8 +60,7 @@
                     <span class="lrn-dname"><b t-esc="coachName"/></span>
                 </span>
                 <span class="lrn-dsp"/>
-                <!-- While a lesson plays the pill gives way to "Ask a
-                     question": the chat comes back, the lesson waits. -->
+
                 <button t-if="lpFront" type="button" class="lrn-btn sm lrn-lpask" data-act="c-lpask">
                     <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-message-circle"/></svg>
                     <span t-esc="askQuestionLabel"/>
@@ -162,13 +161,13 @@
                         <t t-foreach="group.rows" t-as="row" t-key="row.id">
                             <div class="lrn-past-row">
                                 <button type="button" class="lrn-window-row" data-act="c-past-open"
-                                        t-att-data-id="row.id" t-att-disabled="chatBusy or state.past.busy" t-att-title="row.title">
+                                        t-att-data-id="row.id" t-att-disabled="row.pending or chatBusy or state.past.busy" t-att-title="row.title">
                                     <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-message-circle"/></svg>
-                                    <span><b t-esc="row.title"/><small t-esc="row.time"/></span>
+                                    <span><b t-esc="row.title"/><small t-esc="row.pending ? _word('pastAnswerPending') : row.time"/></span>
                                 </button>
                                 <button type="button" class="lrn-btn sm ghost lrn-hbtn lrn-past-delete"
                                         data-act="c-past-delete" t-att-data-id="row.id"
-                                        t-att-disabled="chatBusy or state.past.busy"
+                                        t-att-disabled="row.pending or chatBusy or state.past.busy"
                                         t-att-aria-label="_word('pastDelete')" t-att-title="_word('pastDelete')">
                                     <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-trash-2"/></svg>
                                 </button>
@@ -176,7 +175,7 @@
                             <div t-if="state.past.confirm === row.id" class="lrn-past-confirm">
                                 <span t-esc="_word('pastDeleteConfirm')"/>
                                 <button type="button" class="lrn-btn sm lrn-bad" data-act="c-past-confirm"
-                                        t-att-data-id="row.id" t-att-disabled="chatBusy or state.past.busy" t-esc="_word('pastDelete')"/>
+                                        t-att-data-id="row.id" t-att-disabled="row.pending or chatBusy or state.past.busy" t-esc="_word('pastDelete')"/>
                                 <button type="button" class="lrn-btn sm ghost" data-act="c-past-keep"
                                         t-att-data-id="row.id" t-att-disabled="state.past.busy" t-esc="_word('pastKeep')"/>
                             </div>

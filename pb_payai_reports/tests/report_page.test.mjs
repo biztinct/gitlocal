@@ -155,6 +155,7 @@ async function checkExplanation(Chat) {
     let finish;
     answer = () => new Promise((resolve) => { finish = resolve; });
     const pending = chat.explainReport();
+    await settle();
     assert.equal(chat.report.pending, "rpc_explain");
     await chat.explainReport();
     await settle();
@@ -228,20 +229,27 @@ async function checkClose(Chat) {
         await chat._historyReady;
         calls.length = 0;
         let finish;
-        answer = () => new Promise((resolve) => { finish = resolve; });
+        answer = (method) => method === "rpc_is_report" ? new Promise((resolve) => { finish = resolve; }) : page;
         chat.state.inputText = "Team report";
         const pending = chat.submitComposer ? chat.submitComposer() : chat.sendMessage();
         await new Promise((resolve) => setImmediate(resolve));
         assert.equal(chat.state.messages.at(-1).content, "Team report");
         assert.deepEqual(methods(), ["rpc_is_report"]);
-        if (close === "unmount") unmounts.forEach((fn) => fn());
-        else chat.closeReport();
+        if (close === "unmount") {
+            chat.api?.leave();
+            unmounts.forEach((fn) => fn());
+        } else {
+            chat.closeReport();
+        }
         finish(true);
         await pending;
         assert.equal(methods().filter((method) => method === "rpc_send_message").length, close === "report" ? 1 : 0);
         assert.equal(chat.state.messages.filter((m) => m.role === "user").length, 1);
         assert.equal(chat.report.page, null);
-        assert.ok(!methods().includes("rpc_ask"));
+        assert.equal(methods().includes("rpc_ask"), close === "unmount" && !!chat.api);
+        if (close === "unmount" && chat.api) {
+            assert.deepEqual(calls.at(-1).args, ["Team report", null, 4]);
+        }
     }
 }
 
@@ -466,7 +474,7 @@ async function checkPendingReportSurvivesUnmount(Chat, resetPageMemory) {
         const reopened = await mount(Chat, { helper }, { services: { orm: raw } });
         reopened._onMountLoad();
         await reopened._historyReady;
-        assert.equal(await reopened.api.openChat(30), true);
+        assert.equal(await reopened.api.openChat(30), false);
         saved = [{ id: 61, role: "user", content: "A team report" }, {
             id: 62, role: "assistant", content: "Saved team report", intent: "payai_report",
             card: { kind: "report", report_id: 7 },
@@ -474,8 +482,10 @@ async function checkPendingReportSurvivesUnmount(Chat, resetPageMemory) {
         finish({ ...page, session_id: 30 });
         assert.equal(await Promise.race([request.then(() => true), new Promise((resolve) => setTimeout(() => resolve(false), 100))]), true);
         await settle();
+        assert.equal(opened, 0);
+        assert.equal(await reopened.api.openChat(30), true);
         assert.equal(reopened.state.messages.at(-1).reportId, 7);
-        assert.equal(opened, 2);
+        assert.equal(opened, 1);
     } finally {
         resetPageMemory();
         pb.rpc = origRpc;
@@ -483,11 +493,21 @@ async function checkPendingReportSurvivesUnmount(Chat, resetPageMemory) {
     }
 }
 
-async function checkChartDrawerClose(Chat, ChatChart) {
+async function checkChartDrawerClose(Chat, ChatChart, resetPageMemory) {
     const helper = { screenLabelPair: () => ({}), detach() {} };
     for (const mode of ["button", "typed", "replaced"]) {
         unmounts.length = 0;
-        const message = { id: 81, role: "assistant", chart: { type: "bar" } };
+        resetPageMemory();
+        let next = 4;
+        const originalRpc = pb.rpc;
+        const message = { id: 81, chatSessionId: 4, role: "assistant", chart: { type: "bar" } };
+        pb.rpc = async (url, params) => {
+            if (params.method === "rpc_start_chat") return { session_id: next++ };
+            if (params.method === "rpc_open_chat") {
+                return { session_id: params.args[0], messages: [{ ...message, explained: explained.insights }] };
+            }
+            return originalRpc(url, params);
+        };
         const chat = await mount(Chat, { helper }, { services: { orm } });
         chat._onMountLoad();
         await chat._historyReady;
@@ -517,8 +537,9 @@ async function checkChartDrawerClose(Chat, ChatChart) {
         if (mode !== "replaced") {
             await reopened.api.openChat(4);
             assert.deepEqual(reopened.state.messages[0].explained, explained.insights);
-            assert.equal(reopened.state.messages.filter((row) => row.kind !== "context").length, mode === "typed" ? 2 : 1);
+            assert.equal(reopened.state.messages.length, 1);
         }
+        pb.rpc = originalRpc;
     }
 }
 
@@ -871,7 +892,7 @@ try {
         }
         await suite("Chart button restores, groups and explains a saved chart", () => checkChartButton(ChatChart));
         await suite("Chart explanations survive closing and reopening the helper drawer",
-            () => checkChartDrawerClose(AiInsightChatEmbedded, ChatChart));
+            () => checkChartDrawerClose(AiInsightChatEmbedded, ChatChart, _resetPageMemory));
         await suite("A report outlives its component and refreshes the reopened chat",
             () => checkPendingReportSurvivesUnmount(AiInsightChatEmbedded, _resetPageMemory));
         await suite("Page focus, progress, source rows, saved reports and downloads", () => checkPage(ReportPage));

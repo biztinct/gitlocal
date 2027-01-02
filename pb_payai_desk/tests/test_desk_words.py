@@ -65,5 +65,6 @@ class TestDeskWords(TransactionCase):
         root = Path(get_module_path('pb_payai_desk')) / 'static/src/js'
         embedded = (root / 'desk_chat.js').read_text()
         local = (root / 'desk_coach.js').read_text()
-        self.assertIn('if (!this._chatIsCurrent(version)) return;', embedded)
+        self.assertIn('if (!work.visible()) return;', embedded)
+        self.assertIn('if (work.visible() && (spoken || this.state.ttsOn))', embedded)
         self.assertIn('if (!this._sameChat(null, version)) return;', local)

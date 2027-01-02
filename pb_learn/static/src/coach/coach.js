@@ -292,6 +292,7 @@ export class CoachHost extends Component {
             chatNote: "",
             guideAsking: false,
             chatChrome: { hasTurns: false, busy: false, canAct: false, recording: false, banner: "" },
+            answeringChats: [],
             past: { query: "", rows: [], more: false, loading: false, error: "", confirm: null, busy: false },
             ready: false,
             screen: null,        // content screen key, or null when off-map
@@ -1003,14 +1004,14 @@ export class CoachHost extends Component {
         const version = api ? api.version() : this._chatVersion;
         this.state.guideAsking = true;
         try {
-            if (api && !await api.ready()) return;
-            if (!this._sameChat(api, version)) return;
             this._closePanel(false);
+            if (api) {
+                await api.pushGuide(load, { kind });
+                return;
+            }
             const answer = await load();
             if (!this._sameChat(api, version) || (!answer && kind !== "explain")) return;
-            if (api) {
-                await api.pushGuide(answer, { kind });
-            } else if (answer) {
+            if (answer) {
                 this._pushTurn({ kind: "guide", answer });
             } else {
                 this._pushTurn({ kind: "note", note: this._pair("coachNoScreen") });
@@ -1021,7 +1022,7 @@ export class CoachHost extends Component {
     }
 
     _explainInto() {
-        return this._showGuideAnswer(() => this.explainScreen(), "explain");
+        return this._showGuideAnswer((work) => this.explainScreen(work), "explain");
     }
 
     /** A sentence, sent as if typed: through the router. */
@@ -1056,11 +1057,18 @@ export class CoachHost extends Component {
             answerSpeech: (answer, lang) => this._inLang(lang, () => this._answerSpeech(answer)),
             turnHTML: (turn, lang, opts) =>
                 markup(this._inLang(lang, () => this._turnHTML(turn, opts || {}))),
-            greeting: (last, busy, lang) => markup(this._inLang(lang, () => this._greeting(last, busy))),
+            greeting: (last, busy, lang, pending) => markup(this._inLang(lang, () => this._greeting(last, busy, pending))),
             closePanel: () => this._closePanel(false),
             updateChrome: (chrome) => {
                 if (chrome.recording && !this.state.chatChrome.recording) this._closePanel(false);
                 this.state.chatChrome = chrome;
+            },
+            updateAnswers: (ids, settled) => {
+                this.state.answeringChats = ids;
+                if (settled && this.state.panel === "past" && this._api) {
+                    clearTimeout(this._pastTimer);
+                    this._loadPast();
+                }
             },
             consentHTML: (lang) => markup(this._inLang(lang, () => this._consentHTML())),
             chipsHTML: (chips, lang) => markup(this._inLang(lang, () => this._chipsHTML(chips, "c-extra"))),
@@ -1070,10 +1078,10 @@ export class CoachHost extends Component {
                 const sc = this.sc.get(key);
                 return sc ? sc.name : null;
             },
-            onGuideAnswer: (question, answer) => this._onGuideAnswer(question, answer),
-            explain: () => this.explainScreen(),
+            onGuideAnswer: (question, answer, work) => this._onGuideAnswer(question, answer, work),
+            explain: (work) => this.explainScreen(work),
             explainFor: (screenKey) => this._explainFor(screenKey),
-            answerFor: (key) => this._answerFor(key),
+            answerFor: (key, work) => this._answerFor(key, work),
             startPractice: (key, mode) => this.startScenario(key, mode, ""),
             // LEARNREV P2 — the Guide's arguments (the Mapping scheme), sent
             // with a routed sentence so whatnext reads the same Right now.
@@ -1130,12 +1138,13 @@ export class CoachHost extends Component {
         return this.state.turns.find((t) => t.id === id) || null;
     }
 
-    async _answerFor(key) {
+    async _answerFor(key, work) {
         if (!key) {
             return null;
         }
         try {
-            return await this.orm.call("learn.intent", "answer_for", [key, this.state.screen, RT.lang]);
+            const orm = (work && this.env.services?.orm) || this.orm;
+            return await orm.call("learn.intent", "answer_for", [key, work?.screen || this.state.screen, work?.lang || RT.lang]);
         } catch {
             return null;
         }
@@ -1144,7 +1153,7 @@ export class CoachHost extends Component {
     /** One guide answer by key — a "How it works" choice, "Explain how
      *  instead". Never routed: the person already said which they meant. */
     _answerInto(key) {
-        return this._showGuideAnswer(() => this._answerFor(key), "guide");
+        return this._showGuideAnswer((work) => this._answerFor(key, work), "guide");
     }
 
     /** "Practise this" under an answer: the scenario the answer teaches, if
@@ -1261,7 +1270,7 @@ export class CoachHost extends Component {
 
     _saveLocalChat() {
         if (this.state.turns.length) {
-            this.state.lastTurns = this.state.turns.filter((turn) => turn.kind !== "consent");
+            if (!this.chatBusy) this.state.lastTurns = this.state.turns.filter((turn) => turn.kind !== "consent");
             this.state.turns = [];
         }
         this._chatVersion++;
@@ -1293,13 +1302,14 @@ export class CoachHost extends Component {
         this._resetConsentPrompt();
     }
 
-    _greeting(last, busy) {
+    _greeting(last, busy, pending) {
         void this.state.lang;
         const name = this._brandChatTitle(this.firstName);
         const hi = name ? fmt((RT.chrome.hiName ? T("hiName") : RT.lang === "vi" ? "Chào {name}." : "Hi {name}."), { name })
             : (RT.chrome.hiNoName ? T("hiNoName") : RT.lang === "vi" ? "Xin chào." : "Hi.");
         const help = RT.chrome.howHelp ? T("howHelp") : RT.lang === "vi" ? "Tôi có thể giúp gì cho bạn?" : "How can I help?";
-        return `<div class="lrn-hello"><h2>${esc(hi)} ${esc(help)}</h2>${last
+        const waiting = `<p role="status">${esc(T("chatLastPending"))}</p>`;
+        return `<div class="lrn-hello"><h2>${esc(hi)} ${esc(help)}</h2>${pending ? waiting : last
             ? `<button type="button" class="lrn-cont" data-act="c-past-back"${busy ? " disabled" : ""}>${ic("history")}<span>${esc(T("chatBack"))}</span></button>`
             : ""}</div>`;
     }
@@ -1350,8 +1360,8 @@ export class CoachHost extends Component {
             if (opts.field) this._gQuery = "";
         }
         if (kind === "gcard" || kind === "gnow") {
-            const now = this.state.guide?.right_now;
-            this._loadNow({ refresh: !!(now?.asked && !now.ok) });
+            if (this.state.guide?.right_now?.lazy) this._loadNow({ refresh: true });
+            else this._loadGuide({ refresh: true });
         }
         this._panelFocus(kind === "past" ? "[data-past-search]" : `#lrn-window-panel-${kind}`);
         if (kind === "gfields" && opts.field) {
@@ -1482,7 +1492,8 @@ export class CoachHost extends Component {
             const at = new Date(row.at);
             const key = at >= today ? "pastToday" : at >= yesterday ? "pastYesterday" : at >= week ? "pastWeek" : "pastEarlier";
             const time = Number.isNaN(at.getTime()) ? "" : at.toLocaleTimeString(this.state.lang, { hour: "numeric", minute: "2-digit" });
-            buckets.get(key).push({ ...row, time, title: this._brandChatTitle(row.title) });
+            buckets.get(key).push({ ...row, time, title: this._brandChatTitle(row.title),
+                pending: this.state.answeringChats.includes(row.id) });
         }
         return [...buckets].filter(([, rows]) => rows.length).map(([key, rows]) => ({ key, label: T(key), rows }));
     }
@@ -1501,7 +1512,7 @@ export class CoachHost extends Component {
             this._focusComposer();
             this._scrollFallback();
         } else if (!api.busy()) {
-            const opened = await api.openChat(id || api.lastChat()?.id, !!id);
+            const opened = await api.openChat(id || api.lastChat()?.id);
             if (this._api !== api) return;
             if (opened) {
                 this._closePanel(false);
@@ -1694,8 +1705,8 @@ export class CoachHost extends Component {
         this._api = null;
         this._flushing = null;
         this.state.past.busy = false;
-        this.state.guideAsking = false;
         this._saveLocalChat();
+        this.state.guideAsking = false;
         this.state.chatChrome = { hasTurns: false, busy: false, canAct: false, recording: false, banner: "" };
         this.state.open = false;
         this.menu.close();
@@ -1791,7 +1802,7 @@ export class CoachHost extends Component {
             if (Object.keys(guideArgs).length) {
                 kwargs.context = { pb_guide_args: guideArgs };
             }
-            const r = await this.orm.call("learn.helper", "route", [q], kwargs);
+            const r = await (this.env.services?.orm || this.orm).call("learn.helper", "route", [q], kwargs);
             if (this._sameChat(null, version)) await this._fallbackDispatch(q, r || {});
         } catch {
             if (this._sameChat(null, version)) this._pushTurn({ kind: "note", note: this._pair("routeFailed") });
@@ -1843,7 +1854,7 @@ export class CoachHost extends Component {
     /** What every guide answer does once it is on screen, whichever stream
      *  drew it: the hit/miss count, and the consent-gated question store.
      *  NEVER the question text in the log. */
-    async _onGuideAnswer(q, answer) {
+    async _onGuideAnswer(q, answer, work) {
         if (!answer) {
             return;
         }
@@ -1861,7 +1872,7 @@ export class CoachHost extends Component {
             // piece of content. WHICH question they asked becomes a Phase D
             // opt-in on its own deletable model.
             this._log(answer.matched ? "coach_hit" : "coach_miss", answer.key || "");
-            await this._maybeStore(q, !!answer.matched);
+            await this._maybeStore(q, !!answer.matched, work);
         } catch {
             // Measurement and mining must never break the answer on screen.
         }
@@ -1872,7 +1883,7 @@ export class CoachHost extends Component {
      *  Three states and only one of them sends text. The server re-checks
      *  both gates in `learn.question.record`, so what happens here is a
      *  courtesy that saves a round trip — never the control. */
-    async _maybeStore(q, matched) {
+    async _maybeStore(q, matched, work) {
         // The tenant switch, read once with the bundle. With mining off this
         // returns before any RPC at all — which is what makes "with the flag
         // off the Coach behaves exactly as it did in Phase C" true of the
@@ -1882,11 +1893,12 @@ export class CoachHost extends Component {
         }
         const api = this._api;
         const version = api ? api.version() : this._chatVersion;
+        const orm = (work && this.env.services?.orm) || this.orm;
         try {
-            const state = await this.orm.call("learn.consent", "questions_state", []);
+            const state = await orm.call("learn.consent", "questions_state", []);
             if (!this._sameChat(api, version)) return;
             if (state === "granted") {
-                await this.orm.call("learn.question", "record",
+                await orm.call("learn.question", "record",
                     [q, this.state.screen, matched, RT.lang]);
                 return;
             }
@@ -1896,7 +1908,7 @@ export class CoachHost extends Component {
             // 'unset'. Only prompt when there is something to consent TO: a
             // dialog about a collection that is switched off costs attention
             // and implies the collection is happening.
-            const should = await this.orm.call("learn.consent", "should_ask_questions", []);
+            const should = await orm.call("learn.consent", "should_ask_questions", []);
             if (should && this._sameChat(api, version)) {
                 // HELD, NOT SENT. The text stays in this tab until the answer
                 // is yes; a no drops it and it is never transmitted for
@@ -1940,17 +1952,18 @@ export class CoachHost extends Component {
      *  button on would be a different collection from the one they consented
      *  to. The event log gets the press, as it does for every other control.
      */
-    async explainScreen() {
+    async explainScreen(work) {
         // ONECHAT OC2 — returns the answer; whoever asked draws it as a turn
         // (`_explainInto`, or the chat's own route dispatch).
-        if (!this.state.screen) {
+        const screen = work?.screen || this.state.screen;
+        if (!screen) {
             return null;
         }
         try {
-            const answer = await this.orm.call(
-                "learn.intent", "explain_screen", [this.state.screen, RT.lang]);
-            this._log(answer.matched ? "coach_hit" : "coach_miss",
-                      answer.key || "");
+            const orm = (work && this.env.services?.orm) || this.orm;
+            const answer = await orm.call(
+                "learn.intent", "explain_screen", [screen, work?.lang || RT.lang]);
+            if (!work || work.visible()) this._log(answer.matched ? "coach_hit" : "coach_miss", answer.key || "");
             return answer;
         } catch {
             return null;

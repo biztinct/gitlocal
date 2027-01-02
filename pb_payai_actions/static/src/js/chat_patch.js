@@ -16,7 +16,7 @@
  *
  * The client never decides a tier or a right: it draws what it is given.
  */
-import { Component, markup, onMounted, onWillUnmount, useRef, useState } from "@odoo/owl";
+import { Component, markup, reactive, onMounted, onWillUnmount, useRef, useState } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 import { registry } from "@web/core/registry";
 import { rpc, RPCError } from "@web/core/network/rpc";
@@ -305,9 +305,14 @@ function svg(name) {
     return out;
 }
 
+// Task IDs are unique on this page. Only the first reply carrying the
+// drive can start the browser steps, and every visible card uses this state.
+const PAY_RUNS = reactive({});
+
 patch(AiInsightChat.prototype, {
     setup() {
         super.setup(...arguments);
+        this.payaiRuns = useState(PAY_RUNS);
         this._payaiResolve = null;
         this._payaiDoorsReady = Promise.resolve();
         this._payaiOpenHook = null;
@@ -338,30 +343,27 @@ patch(AiInsightChat.prototype, {
         return (this.env.services || {}).pb_hub_palette || null;
     },
 
-    async _payaiRegisterDoors() {
-        const version = this._chatVersion;
-        if (this.constructor.embedded) {
+    async _payaiRegisterDoors(work) {
+        if (!work) {
             await this._historyReady;
-            if (!this._chatIsCurrent(version) || !this.state.sessionId) return;
-        } else {
-            await this._historyReady;
+            if (this._discarded || (this.constructor.embedded && !this.state.sessionId)) return;
+            work = this._chatWork();
         }
-        const session = this.state.sessionId;
+        const session = work.id;
         const palette = this._payaiPalette();
         if (!palette || typeof palette.entries !== "function") {
             return;
         }
         try {
             const rows = await palette.entries();
-            if (!this._chatIsCurrent(version) || this.state.sessionId !== session) return;
             const doors = rows.filter((r) => !r.anyQuery).map((r) => ({
                 id: r.id, label: String(r.label || ""), sublabel: String(r.sublabel || ""),
                 label_src: wordsOf(r.label), sublabel_src: wordsOf(r.sublabel),
                 group: String(r.group || ""), groups: r.groups || [],
                 restricted: !!r.restricted, kind: doorKind(r), target: doorTarget(r),
             }));
-            const key = `${this.state.sessionId || ""}|${JSON.stringify(doors)}`;
-            if (this.constructor.embedded && this.state.sessionId && DOORS.key === key) {
+            const key = `${session || ""}|${JSON.stringify(doors)}`;
+            if (this.constructor.embedded && session && DOORS.key === key) {
                 return;
             }
             const out = await rpc("/web/dataset/call_kw", {
@@ -370,11 +372,10 @@ patch(AiInsightChat.prototype, {
                 args: [session, doors],
                 kwargs: {},
             }, { silent: true });
-            if (!this._chatIsCurrent(version) || this.state.sessionId !== session) return;
             if (this.constructor.embedded) {
-                DOORS.key = `${(out && out.session_id) || this.state.sessionId || ""}|${JSON.stringify(doors)}`;
+                DOORS.key = `${out?.session_id || session || ""}|${JSON.stringify(doors)}`;
             }
-            if (out && out.session_id && !this.state.sessionId) {
+            if (out?.session_id && work.visible() && !session) {
                 this.state.sessionId = out.session_id;
             }
         } catch (e) {
@@ -383,31 +384,19 @@ patch(AiInsightChat.prototype, {
         }
     },
 
-    async sendMessage() {
-        const version = this._chatVersion;
-        try {
-            if (this.constructor.embedded) {
-                if (!await this._ensureSession(version)) return;
-                await this._payaiRegisterDoors();
-            } else {
-                await this._payaiDoorsReady;
-            }
-        } catch {
-            // never block a question on the doors
-        }
-        if (!this._chatIsCurrent(version)) return;
-        const before = this.state.messages.length;
-        const out = await super.sendMessage(...arguments);
-        if (!this._chatIsCurrent(version)) return out;
-        const fresh = this.state.messages.slice(before).find((m) => m.card && m.fresh);
-        if (fresh) {
-            fresh.fresh = false;
-            this._payaiSupersede(fresh);
-            this._payaiAutoRun(fresh);
-            if (fresh.card.speak) { this._payaiSpeak(fresh.card.speak, fresh.id, fresh.card); }
-            if (fresh.card.drive) { this._payaiDrive(fresh); }
-        }
-        return out;
+    _beforeChatSend(work) {
+        return this.constructor.embedded ? this._payaiRegisterDoors(work) : this._payaiDoorsReady;
+    },
+
+    _receiveChatCard(card) {
+        if (card?.drive) this._payaiDrive({ card });
+    },
+
+    _presentChatCard(msg) {
+        msg.fresh = false;
+        this._payaiSupersede(msg);
+        this._payaiAutoRun(msg);
+        if (msg.card.speak) this._payaiSpeak(msg.card.speak, msg.id, msg.card);
     },
 
     /** ONECHAT OC2 — what rides along with a send. A card chip's answer
@@ -613,7 +602,7 @@ patch(AiInsightChat.prototype, {
     /** Do it → the server re-checks everything, then answers with the card
      *  that replaces this one (running, result, refusal or a fresh plan). */
     async payaiDo(msg) {
-        if (!msg.card || msg.card.busy) { return; }
+        if (!msg.card || msg.card.busy || PAY_RUNS[msg.card.task_id]) { return; }
         msg.card.busy = true;
         await this._payaiTaskCall(msg, "rpc_confirm_task", ["tap"]);
     },
@@ -625,7 +614,7 @@ patch(AiInsightChat.prototype, {
     },
 
     async payaiTypedDo(msg, word, note) {
-        if (!msg.card || msg.card.busy) { return; }
+        if (!msg.card || msg.card.busy || PAY_RUNS[msg.card.task_id]) { return; }
         msg.card.busy = true;
         msg.card.typed_error = "";
         await this._payaiTaskCall(msg, "rpc_confirm_task", ["typed", word, note || ""]);
@@ -647,21 +636,21 @@ patch(AiInsightChat.prototype, {
 
     async _payaiTaskCall(msg, method, extra = []) {
         const taskId = msg.card && msg.card.task_id;
-        if (!taskId) { return; }
-        const version = this._chatVersion;
-        try {
-            const out = await this._payaiRpc(method, [taskId, ...extra]);
-            if (!this._chatIsCurrent(version) || !this.state.messages.includes(msg)) {
-                if (msg.card) msg.card.busy = false;
-                return;
+        if (!taskId) return;
+        const request = async (work) => {
+            try {
+                const out = await this._payaiRpc(method, [taskId, ...extra]);
+                this._receiveChatCard(out?.card);
+                if (work.visible() && this.state.messages.includes(msg)) this._payaiApply(msg, out?.card);
+            } catch (e) {
+                if (work.visible()) {
+                    this.notification.add(payaiCallFailedText(e, method, msg.card), { type: "warning" });
+                }
+            } finally {
+                if (work.visible() && msg.card) msg.card.busy = false;
             }
-            this._payaiApply(msg, out && out.card);
-        } catch (e) {
-            if (msg.card) { msg.card.busy = false; }
-            if (this._chatIsCurrent(version)) {
-                this.notification.add(payaiCallFailedText(e, method, msg.card), { type: "warning" });
-            }
-        }
+        };
+        return this._runAnswer(request);
     },
 
     _payaiApply(msg, card) {
@@ -694,7 +683,6 @@ patch(AiInsightChat.prototype, {
             msg.card = card;
             target = msg;
         }
-        if (card.drive) { this._payaiDrive(target); }
         this._payaiAutoRun(target);
     },
 
@@ -703,59 +691,62 @@ patch(AiInsightChat.prototype, {
      * shared run driver, the same calls in the same order — with the progress
      * drawn on the card. The browser stays open, as with the wizard.
      */
-    _payaiDrive(msg) {
-        return this._trackChatRequest(this._runPayaiPayroll(msg));
+    _payaiRunActive(card) {
+        return ["confirmed", "running"].includes(card?.state)
+            || PAY_RUNS[card?.task_id]?.state === "running";
     },
 
-    async _runPayaiPayroll(msg) {
-        const card = msg.card;
-        const drive = card && card.drive;
-        if (!drive || card._driving) { return; }
-        const version = this._chatVersion;
-        card._driving = true;
-        const vals = { ...(drive.vals || {}) };
-        delete card.drive;
-        const taskId = card.task_id;
-        const seen = { done: 0, total: (card.progress && card.progress.total) || 0 };
+    payaiShownCard(card) {
+        const active = this.payaiRuns[card.task_id];
+        return active && (active.state === "running" || ["confirmed", "running"].includes(card.state))
+            ? active : card;
+    },
+
+    _payaiDrive(msg) {
+        const { card } = msg;
+        const { drive, task_id: taskId } = card;
+        if (!drive || PAY_RUNS[taskId]) return;
+        const { busy, _driving, drive: unused, ...view } = card;
+        PAY_RUNS[taskId] = { ...view, state: "running", actions: [] };
+        return this._runPayaiPayroll(taskId, drive.vals);
+    },
+
+    async _runPayaiPayroll(taskId, vals) {
+        const updateProgress = (progress) => {
+            const card = PAY_RUNS[taskId];
+            card.progress = { ...card.progress, ...progress };
+        };
         let info;
         let runId = 0;
-        // Progress calls are not awaited mid-run, but all must settle before
-        // the result call so none lands after it (a late one would reopen
-        // the finished task on the server).
+        const seen = { done: 0, total: PAY_RUNS[taskId].progress?.total || 0 };
+        // Finish the progress writes before recording the result.
         const pending = [];
         try {
-            const res = await runPayroll(this.env.services.orm, vals, {
-                onStep: (label) => {
-                    if (msg.card.progress) { msg.card.progress = { ...msg.card.progress, label }; }
-                },
+            const res = await runPayroll(this.env.services.orm, { ...vals }, {
+                onStep: (label) => updateProgress({ label }),
                 onProgress: (p) => {
-                    if (!p) { return; }
-                    msg.card.progress = { ...(msg.card.progress || {}), done: p.done, total: p.total };
+                    if (!p) return;
+                    updateProgress({ done: p.done, total: p.total });
                     if (p.phase === "compute") {
-                        seen.done = p.done;
-                        seen.total = p.total;
+                        Object.assign(seen, { done: p.done, total: p.total });
                         pending.push(this._payaiRpc("rpc_task_progress", [taskId, p.done, p.total]).catch(() => {}));
                     }
                 },
             });
             runId = res.run_id || 0;
-            info = { stage: res.stage, done: seen.done, total: seen.total,
-                     exceptions: (res.exceptions || []).length };
+            info = { stage: res.stage, ...seen, exceptions: (res.exceptions || []).length };
         } catch (e) {
-            info = { stage: "error", done: seen.done, total: seen.total,
-                     error: String((e && (e.data && e.data.message)) || (e && e.message) || e) };
+            info = { stage: "error", ...seen, error: String(e?.data?.message || e?.message || e) };
         }
         await Promise.allSettled(pending);
         try {
             const out = await this._payaiRpc("rpc_task_result", [taskId, runId, info]);
-            if (out && out.card) { msg.card = out.card; }
+            if (!out?.card) throw new Error("Missing run result");
+            PAY_RUNS[taskId] = out.card;
         } catch {
-            msg.card = { ...msg.card, state: "failed", notes: [{ tone: "warn",
+            PAY_RUNS[taskId] = { ...PAY_RUNS[taskId], state: "failed", notes: [{ tone: "warn",
                 text: _t("I lost touch with the server at the end. Open the Runs board to see the run.") }] };
         }
-        delete msg.card._driving;
-        delete msg.card.busy;
-        if (this._chatIsCurrent(version)) this._scrollToBottom();
     },
 
     payaiPct(card) {

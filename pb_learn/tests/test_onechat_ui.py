@@ -89,7 +89,7 @@ class TestOneChatUI(TransactionCase):
                         '"c-practice"', 'markLauncherStack', '_offers(key, mode)',
                         '(sc.modes || []).includes(mode)'):
             self.assertIn(literal, coach)
-        explain = coach.split('async explainScreen()')[1].split('\n    async ')[0]
+        explain = coach.split('async explainScreen(work)')[1].split('\n    async ')[0]
         self.assertNotIn('_maybeStore', explain)
         self.assertNotIn('learn.question', explain)
         call = coach.split('this._log(answer.matched')[1].split(')')[0]
@@ -184,7 +184,7 @@ class TestOneChatUI(TransactionCase):
 
     def test_02g_the_router_is_never_told_how_the_words_arrived(self):
         """OC-R1: `route()` has no voice argument, and the client sends none."""
-        call = self.chat_js.split('async _route(text) {')[1].split('\n    }')[0]
+        call = self.chat_js.split('async _route(text, work) {')[1].split('\n    }')[0]
         self.assertNotIn('spoken', call)
         self.assertNotIn('voice', call)
 
