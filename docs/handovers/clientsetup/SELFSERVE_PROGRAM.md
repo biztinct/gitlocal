@@ -307,6 +307,8 @@ plan page's "Review application" marks; every page counts the same questions.
   written in a form the server's framework refuses. RERUN_PLACEHOLDER
 - 16 browser tests pass on the local copy. Two timed out on a loaded computer and passed alone.
 - The eight `check_*.py` scripts pass.
+- Browser walk of the administrator path with the switch off (no trace, direct calls refused) and
+  on (all earlier faults fixed, 148 questions on the plan, the review and the welcome page).
 
 ### Open items
 
@@ -320,3 +322,13 @@ plan page's "Review application" marks; every page counts the same questions.
 5. Removing an exception and adding it again brings back the earlier sign-off (stage 3).
 6. One person may be both the contact and the client's administrator.
 7. No signed-in walk on a live site.
+8. **Our team cannot give a contact a fresh sign-in link or password from the plan.** Naming the
+   contact again is refused, "Send" skips people already invited but still says the invitations
+   are ready, and Access Studio does not list contacts. Only the Users screen works. Older than
+   this release; it is the next follow-up.
+9. After a password is changed by someone else, the first sign-in in a browser that still holds
+   the old session fails with a reference number; the second works. General sign-in page, older
+   behaviour not checked on the live version.
+10. Small: one old date style in the review ("01/02/2027"); "Keep as it is"/"Remove" in the
+    administrator's After column where our team sees "Not set yet"; person lists under "People
+    and topics" have no arrow.
