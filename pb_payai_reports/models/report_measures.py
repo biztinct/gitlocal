@@ -37,6 +37,12 @@ class Budget(dict):
         self.facts = {}
 
 
+#: Closer than this to a limit in the rule, two ways of adding may disagree.
+NEAR = .001
+#: Above this size the cents of a sum depend on the order of adding.
+HUGE = 1e11
+
+
 def _between(field, start, end):
     return [(field, '>=', start), (field, '<=', end)]
 
@@ -238,25 +244,26 @@ class ReportMeasures(models.AbstractModel):
         together.
         """
         Line = self.env['hr.payslip.line']
-        owners = {name: {c.__module__.split('.')[2] for c in type(Line).__mro__
-                         if name in c.__dict__ and c.__module__.startswith('odoo.addons.')}
+        owners = {name: {c._module for c in type(Line).__mro__ if name in c.__dict__}
                   for name in TOTALS_KNOWN}
         if any(owners[name] - known for name, known in TOTALS_KNOWN.items()):
             return {slip.id: slip.line_ids.pb_pay_totals() for slip in slips}
+        slips[:1].line_ids      # may the asker open a payslip's lines at all?
         mine = [('slip_id', 'in', slips.ids)]
         special = self.env['hr.payslip']
         if 'pb_backpay' in Line._fields:
-            special = special.union(*(slip for slip, in Line._read_group(
-                mine + [('pb_backpay', '=', True)], ['slip_id'])))
+            special = special.union(*(slip for slip, in self.rk_read_group(
+                'hr.payslip.line', mine + [('pb_backpay', '=', True)], ['slip_id'], [])))
         result = {slip.id: slip.line_ids.pb_pay_totals() for slip in special}
         has_role = 'pay_role' in Line._fields
         keys = ['slip_id', 'category_id'] + (['pay_role'] if has_role else []) + (
             ['component_detail'] if 'component_detail' in Line._fields else [])
-        bands, signed, by_role = {}, {}, {}
+        bands, signed, by_role, huge = {}, {}, {}, set()
         codes = {}
         for below in (False, True):
             sign = [('total', '<', 0)] if below else ['|', ('total', '>=', 0), ('total', '=', False)]
-            for slip, category, *rest, amount in Line._read_group(mine + sign, keys, ['total:sum']):
+            for slip, category, *rest, amount in self.rk_read_group(
+                    'hr.payslip.line', mine + sign, keys, ['total:sum']):
                 slip_id = slip.id
                 if slip_id in result:
                     continue
@@ -269,6 +276,8 @@ class ReportMeasures(models.AbstractModel):
                 if not band or (rest and rest[0] and band != 'NET' and code != 'NET'):
                     continue
                 amount = amount or 0.0
+                if abs(amount) > HUGE:
+                    huge.add(slip_id)
                 if band == 'DED':
                     signed[slip_id] = signed.get(slip_id, 0.0) + amount
                     by_role[slip_id] = by_role.get(slip_id, True) and role == 'deduction'
@@ -277,17 +286,26 @@ class ReportMeasures(models.AbstractModel):
                 mine_bands = bands.setdefault(slip_id, {})
                 mine_bands[band] = mine_bands.get(band, 0.0) + amount
         signed_rule = 'pb_payruns' in owners['pb_pay_totals']
-        for slip_id in slips.ids:
+        for slip, slip_id in zip(slips, slips.ids):
             if slip_id in result:
                 continue
             got = bands.get(slip_id, {})
             totals = dict(gross=got.get('GROSS') or (got.get('BASIC', 0.0) + got.get('ALW', 0.0)),
                           deductions=got.get('DED', 0.0), net=got.get('NET', 0.0),
                           employer_cost=got.get('ERCOST', 0.0))
+            # The rule asks "is the gross zero?" and "within one cent?". Adding in
+            # another order moves a sum by less than a thousandth; where that
+            # could change the answer, the payslip is read one line at a time.
+            off = signed.get(slip_id, 0.0)
+            if slip_id in huge or ('GROSS' in got and abs(got['GROSS']) < NEAR and len(got) > 1) or any(
+                    abs(abs(gap) - .01) < NEAR for gap in (
+                        totals['gross'] - off - totals['net'], off - totals['deductions'])):
+                result[slip_id] = slip.line_ids.pb_pay_totals()
+                continue
             if signed_rule and uses_signed_deductions(
-                    totals['gross'], totals['net'], signed.get(slip_id, 0.0), totals['deductions'],
+                    totals['gross'], totals['net'], off, totals['deductions'],
                     by_role.get(slip_id, False), bool({'GROSS', 'BASIC', 'ALW'} & set(got)), 'NET' in got):
-                totals['deductions'] = signed[slip_id]
+                totals['deductions'] = off
             result[slip_id] = totals
         return result
 

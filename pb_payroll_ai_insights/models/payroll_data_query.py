@@ -698,10 +698,17 @@ class PayrollDataQuery(models.Model):
         try:
             found = Config.schemes_for_employees(employees)
         except Exception:       # noqa: BLE001 — an answer is better than
-            # a traceback in a chat box.
+            # a traceback in a chat box. One person's bad record must not take
+            # everybody's scheme away: ask again person by person.
             _logger.warning('PayAI: scheme lookup failed', exc_info=True)
-            return {}
-        return {employee_id: schemes[:1] for employee_id, schemes in found.items()}
+            found = {}
+            for employee in employees:
+                try:
+                    found[employee.id] = Config.schemes_for_employee(employee)
+                except Exception:       # noqa: BLE001
+                    _logger.debug('PayAI: scheme lookup failed for employee %s',
+                                  employee.id, exc_info=True)
+        return {employee_id: schemes[:1] for employee_id, schemes in found.items() if schemes}
 
     def _sc_narrow(self, records, schemes, context):
         """Apply a `scheme` / `country` filter from the caller's context."""

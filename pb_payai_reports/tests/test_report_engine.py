@@ -108,6 +108,15 @@ class TestReportEngine(TransactionCase):
             [('NET', 'deduction', 30, True), ('GROSS', 'info', 9), ('GROSS', 'mixed', 9), ('ALW', 'employer_cost', -7)],
             [('GROSS', 'earning', 100), ('DED', 'deduction', 20), ('DED', 'deduction', -5, False, True), ('NET', 'net', 85)],
         ]
+        # Sums that land on a limit of the rule, where the order of adding matters.
+        shapes += [
+            [('GROSS', 'earning', .1), ('GROSS', 'earning', .2), ('GROSS', 'earning', -.1),
+             ('GROSS', 'earning', -.2), ('BASIC', False, 100)],
+            [('GROSS', 'earning', 100.01), ('GROSS', 'earning', -50.02), ('GROSS', 'earning', .02),
+             ('DED', 'deduction', -10), ('NET', 'net', 60.02)],
+            [('GROSS', 'earning', 1e13), *[('GROSS', 'earning', .04)] * 12, ('GROSS', 'earning', -1e13),
+             ('DED', 'deduction', -10), ('NET', 'net', 10.48)],
+        ]
         for _i in range(40):
             shapes.append([(pick.choice(codes), pick.choice(['earning', 'deduction', 'net', 'employer_cost',
                                                              'info', 'mixed', False, False]),
@@ -131,7 +140,10 @@ class TestReportEngine(TransactionCase):
             slips |= slip
         self.env.flush_all()
         slips.line_ids.invalidate_recordset()
-        bulk = self.env['pb.payai.report.measures']._slip_totals(slips)
+        Measures = self.env['pb.payai.report.measures'].with_user(self.manager).with_context(
+            allowed_company_ids=self.a.ids)
+        slips = Measures.env['hr.payslip'].browse(slips.ids)
+        bulk = Measures._slip_totals(slips)
         self.assertEqual(set(bulk), set(slips.ids))
         for slip, shape in zip(slips, shapes):
             self.assertEqual(len(slip.line_ids), len(shape))
@@ -139,11 +151,10 @@ class TestReportEngine(TransactionCase):
             for key, value in one.items():
                 self.assertAlmostEqual(bulk[slip.id][key], value, 4, msg='%s of %s' % (key, shape))
         # Another module in the chain: back to the one-by-one reading.
-        with patch.dict('odoo.addons.pb_payai_reports.models.report_measures.TOTALS_KNOWN',
-                        {'pb_pay_band': set()}), \
+        with patch.dict(report_measures.TOTALS_KNOWN, {'pb_pay_band': set()}), \
                 patch.object(type(self.env['hr.payslip.line']), '_read_group',
                              side_effect=AssertionError('the quick way was used')):
-            slow = self.env['pb.payai.report.measures']._slip_totals(slips[:3])
+            slow = Measures._slip_totals(slips[:3])
         self.assertEqual(slow, {s.id: s.line_ids.pb_pay_totals() for s in slips[:3]})
 
     def test_company_scope_and_drill(self):

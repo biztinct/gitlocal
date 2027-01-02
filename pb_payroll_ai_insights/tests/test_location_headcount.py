@@ -47,8 +47,15 @@ class TestLocationHeadcount(TransactionCase):
                        'Show me a bar chart of the number of employees by department.',
                        'headcount per department'):
             self.assertEqual(headcount_grouping(prompt), 'department', prompt)
-        for prompt in ('count of employees by department last year', 'pie chart of staff count by department'):
-            self.assertTrue(is_headcount_question(prompt))
+        for prompt in ('pie chart of count of employees by department', 'pie chart of staff count by department',
+                       'how many people are in each department'):
+            self.assertTrue(is_headcount_question(prompt), prompt)
+        # A condition makes it another question: today's whole workforce is no answer to it.
+        for prompt in ('count of employees who did not get overtime last month',
+                       'count of employees by department last year', "number of staff that haven't been paid",
+                       'how many staff worked extra hours?', 'count of employees with insurance',
+                       'count of people by department for Sales'):
+            self.assertFalse(is_headcount_question(prompt), prompt)
         company = self.env.company
         parts = self.env['hr.department'].create([
             {'name': 'Count test A', 'company_id': company.id}, {'name': 'Count test B', 'company_id': company.id}])
@@ -101,3 +108,19 @@ class TestLocationHeadcount(TransactionCase):
         self.assertNotEqual(route(False)['route'], 'payai')
         got = route(True)
         self.assertEqual((got['route'], got['why'], got.get('ask_only')), ('payai', 'data', True))
+
+    def test_one_bad_scheme_lookup_costs_one_person(self):
+        Config = self.env.get('hr.formula.config')
+        if Config is None:
+            self.skipTest('no pay schemes here')
+        people = self.env['hr.employee'].create([{'name': 'Lookup %s' % n} for n in range(3)])
+        scheme = Config.search([], limit=1)
+
+        def one(_model, employee, *args, **kw):
+            if employee == people[1]:
+                raise ValueError('bad record')
+            return scheme
+        with patch.object(type(Config), 'schemes_for_employees', side_effect=ValueError('bad record')), \
+                patch.object(type(Config), 'schemes_for_employee', one):
+            found = self.env['payroll.data.query']._sc_schemes_for(people)
+        self.assertEqual(set(found), {people[0].id, people[2].id} if scheme else set())
