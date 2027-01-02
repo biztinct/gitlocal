@@ -8,6 +8,7 @@ as a real, non-administrator login, through the ORM or the public method.
 
 Who holds PayAI is said by the fixture (tests/common.py), never inherited.
 """
+from datetime import date
 from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
@@ -18,6 +19,10 @@ from odoo.service.model import get_public_method
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
+from odoo.addons.om_hr_payroll.models import pay_bands
+
+from ..headcount import asked_months
+from ..pay_figures import _once, overtime_by_slip
 from .common import drop_staff_payai, payai_group_ids
 
 KEY_A = 'sk-test-payaiprivacy-alpha'
@@ -599,31 +604,180 @@ class TestPayaiPrivacy(TransactionCase):
 
     # --------------------------------------- 6. a question stays in its company
     def test_12b_payslip_line_questions_stay_in_the_company(self):
-        """The two searches on payslip LINES (overtime, deductions), each with
-        a line they really match in both companies: Alpha's is found, Beta's
-        is not. A check that passes on an empty result proves nothing."""
+        """The two questions on payslip LINES (overtime, deductions), each with
+        a line they really match in both companies: Alpha's is in the answer,
+        Beta's is not. A check that passes on an empty result proves nothing."""
         this_month = fields.Date.today().replace(day=1)
-        mine = self._slip(self.co_a, this_month, 500.0, extra=('ALW', 'DED'))
-        theirs = self._slip(self.co_b, this_month, 900.0, extra=('ALW', 'DED'))
+        self._slip(self.co_a, this_month, 500.0, extra=('ALW', 'OT', 'DED'))
+        self._slip(self.co_b, this_month, 900.0, extra=('OT', 'OT', 'DED', 'DED'))
         Query = self._as('payroll.data.query', self.pay_a)
-        Line = type(self.env['hr.payslip.line'])
-        real = Line.search
-        for name, code in (('_query_overtime_data', 'PRVALW'),
-                           ('_query_deduction_data', 'PRVDED')):
-            seen = self.env['hr.payslip.line']
+        answer = Query._query_overtime_data('overtime', {})
+        self.assertEqual((answer['total_overtime'], answer['total_employees_with_overtime']), (55.0, 1))
+        self.assertEqual(Query._query_deduction_data('deductions', {})['total_deductions'], 55.0)
+        beta = self._as('payroll.data.query', self.pay_ab, self.co_b)
+        self.assertEqual(beta._query_overtime_data('overtime', {})['total_overtime'], 110.0)
+        self.assertEqual(beta._query_deduction_data('deductions', {})['total_deductions'], 110.0)
 
-            def spy(records, domain, *args, **kwargs):
-                nonlocal seen
-                found = real(records, domain, *args, **kwargs)
-                if records._name == 'hr.payslip.line':
-                    seen |= found.sudo()
-                return found
+    def test_12c_how_many_people_received_overtime(self):
+        """The owner's question. It used to answer with the whole workforce, and
+        the amount beside it added every allowance."""
+        this_month = fields.Date.today().replace(day=1)
+        last_month = this_month - relativedelta(months=1)
+        self._slip(self.co_a, last_month, 500.0, extra=('ALW', 'OT'))
+        self._slip(self.co_a, last_month, 500.0, extra=('ALW', 'OTHER'))
+        self._slip(self.co_a, this_month, 500.0, extra=('OT', 'OT'))
+        taken_back = self._slip(self.co_a, last_month, 500.0, extra=('OT',))
+        line = taken_back.line_ids.filtered(lambda l: l.code == 'PRVOT')
+        self.env['hr.payslip.line'].create({
+            'slip_id': taken_back.id, 'name': 'Correction', 'code': 'PRVOT', 'amount': -55.0, 'quantity': 1.0,
+            'rate': 100.0, 'employee_id': line.employee_id.id, 'contract_id': line.contract_id.id,
+            'category_id': line.category_id.id, 'salary_rule_id': line.salary_rule_id.id})
+        self.env.flush_all()
+        Query = self._as('payroll.data.query', self.pay_a)
+        for text in ('How many employees received overtime last month?',
+                     'number of employees with overtime on their payslip last month'):
+            answer = Query.query_for_message(text)
+            self.assertEqual(answer['query_type'], 'overtime_by_department', text)
+            self.assertEqual(answer['period'], last_month.strftime('%b %Y'))
+            self.assertEqual(answer['total_employees_with_overtime'], 1)
+            self.assertEqual(answer['total_overtime'], 55.0)
+            self.assertEqual(sum(r['employees_with_overtime'] for r in answer['data']), 1)
+        self.assertEqual(Query.query_for_message('overtime this month')['total_overtime'], 110.0)
+        empty = Query.query_for_message('overtime in January 2001')
+        self.assertEqual((empty['data'], empty['total_employees_with_overtime']), ([], 0))
+        self.assertIn('no finished payslips', empty['note'])
+        self.assertEqual(empty['latest_month_with_overtime'], this_month.strftime('%b %Y'))
+        answer = Query.query_for_message('how many employees did not receive overtime last month')
+        self.assertEqual((answer['employees_on_finished_payslips'], answer['employees_without_overtime']), (3, 2))
+        sales = self.env['hr.department'].create({'name': 'Overtime Sales', 'company_id': self.co_a.id})
+        self.assertEqual(Query.query_for_message('overtime last month', {'department_id': sales.id})['data'], [])
+        self.assertEqual(Query.query_for_message('salary by department excluding overtime')['query_type'],
+                         'salary_by_department')
+        # Counting everybody is still the headcount.
+        self.assertEqual(Query.query_for_message('how many employees do we have')['query_type'],
+                         'headcount_by_department')
 
-            with patch.object(Line, 'search', spy):
-                getattr(Query, name)('overtime and deductions', {})
-            hit = seen.filtered(lambda l: l.code == code)
-            self.assertEqual(hit.mapped('slip_id'), mine, name)
-            self.assertNotIn(theirs, seen.mapped('slip_id'), name)
+    def test_12d_working_figures_and_parts_are_not_paid_twice(self):
+        Line = self.env['hr.payslip.line']
+        if not {'pay_role', 'component_detail'} <= set(Line._fields):
+            self.skipTest('payslip lines carry no pay role here')
+        month = fields.Date.today().replace(day=1)
+        slips = [self._slip(self.co_a, month, 500.0, extra=('OT', 'OT')) for _n in range(4)]
+        lines = [slip.line_ids.filtered(lambda l: l.code == 'PRVOT') for slip in slips]
+        lines[0].write({'pay_role': 'earning', 'component_detail': True})     # two parts of gross pay
+        lines[1].write({'pay_role': 'info', 'component_detail': True})        # shown on an advance
+        lines[2].write({'pay_role': 'earning'})
+        lines[2][0].component_detail = True                                   # inside the other one
+        lines[3].write({'pay_role': 'deduction'})
+        self.env.flush_all()
+        found = overtime_by_slip(Line, [('slip_id', 'in', [s.id for s in slips])])
+        self.assertEqual({s.id: v for s, v in found.items()}, {slips[0].id: 110.0, slips[2].id: 55.0})
+
+    def test_12d2_a_total_and_its_parts(self):
+        """(amount, part of another total, called a total)"""
+        for lines, paid in (
+                ([(30, True, False), (12, False, False)], 42),           # two items, one inside gross
+                ([(30, True, False), (12, True, False)], 42),
+                ([(42, False, False), (30, True, False), (12, True, False)], 42),
+                ([(90, True, False), (60, True, False), (30, True, False)], 180),
+                ([(30, True, True), (12, True, True), (30, True, False), (12, True, False)], 42),
+                ([(42, True, True), (30, True, True), (12, True, True)], 42),
+                ([(42, True, True), (30, True, False), (10, True, False)], 42),
+                ([(30, False, False), (30, True, False)], 30),
+                ([(30, True, False), (30, True, False)], 60)):
+            self.assertEqual(_once(lines), paid, lines)
+
+    def test_12d3_overtime_codes(self):
+        Line = self.env['hr.payslip.line']
+        month = fields.Date.today().replace(day=1)
+        slip = self._slip(self.co_a, month, 500.0, extra=('ALW',))
+        line = slip.line_ids.filtered(lambda l: l.code == 'PRVALW')
+        for code, paid in (('OTHOL', True), ('OT150', True), ('VNOVERTIME', True), ('VNOTPAY', True), ('OTTAX', False), ('OTHERALW', False),
+                           ('OTHOURSAMT', True), ('OTHOURS', False),
+                           ('OTHRS150', False), ('OTWEHRS', False), ('OT15HOURS', False), ('OTH', False), ('TOTALALW', False)):
+            line.code = code
+            self.env.flush_all()
+            self.assertEqual(bool(overtime_by_slip(Line, [('slip_id', '=', slip.id)])), paid, code)
+
+    def test_12d4_the_months_a_question_names(self):
+        day = date(2027, 1, 2)
+        for text, first, last in (
+                ('overtime last month', (2026, 12, 1), (2026, 12, 31)),
+                ('overtime from June to August 2026', (2026, 6, 1), (2026, 8, 31)),
+                ('overtime from november 2026 to january', (2026, 11, 1), (2027, 1, 31)),
+                ('overtime november to january', (2026, 11, 1), (2027, 1, 31)),
+                ('overtime for June, July and August 2026', (2026, 6, 1), (2026, 8, 31)),
+                ('overtime june-july 2026', (2026, 6, 1), (2026, 7, 31)),
+                ('overtime last june', (2026, 6, 1), (2026, 6, 30)),
+                ('overtime last january', (2026, 1, 1), (2026, 1, 31)),
+                ('overtime in january', (2027, 1, 1), (2027, 1, 31)),
+                ('may I see overtime', (2026, 10, 1), (2027, 1, 31)),
+                ('overtime in february 2024', (2024, 2, 1), (2024, 2, 29))):
+            self.assertEqual(asked_months(text, day)[:2], (date(*first), date(*last)), text)
+
+    def test_12d5_two_currencies_are_never_added(self):
+        month = fields.Date.today().replace(day=1)
+        other = self.env['res.currency'].with_context(active_test=False).search(
+            [('id', '!=', self.co_a.currency_id.id)], limit=1)
+        other.active = True
+        self.co_b.currency_id = other
+        for company in (self.co_a, self.co_b):
+            self._slip(company, month, 500.0, extra=('OT', 'DED'))
+        Query = self._as('payroll.data.query', self.pay_ab)
+        overtime, taken = Query._query_overtime_data('', {}), Query._query_deduction_data('', {})
+        self.assertEqual((overtime['total_overtime'], taken['total_deductions']), (None, None))
+        self.assertEqual([r['overtime_cost'] for r in overtime['data']], [55.0, 55.0])
+        self.assertEqual([r['amount'] for r in taken['data']], [55.0, 55.0])
+        self.assertEqual(overtime['total_employees_with_overtime'], 2)
+        self.assertIsNone(Query._query_general_summary({})['data']['total_monthly_wage'])
+        self.assertEqual(len({r['currency_name'] for r in Query._query_forecast_data('', {})['data']}), 2)
+
+    def test_12d6_a_refund_is_taken_off_the_deductions(self):
+        Line = self.env['hr.payslip.line']
+        if 'pay_role' not in Line._fields:
+            self.skipTest('payslip lines carry no pay role here')
+        month = fields.Date.today().replace(day=1)
+        slip = self._slip(self.co_a, month, 500.0, extra=('DED', 'DED', 'GROSS', 'NET'))
+        by = {}
+        for line in slip.line_ids:
+            by.setdefault(line.code, []).append(line)
+        for (line, amount, role) in ((by['PRVBASIC'][0], 0, 'info'), (by['PRVGROSS'][0], 1000, 'earning'),
+                                     (by['PRVDED'][0], 100, 'deduction'), (by['PRVDED'][1], -20, 'deduction'),
+                                     (by['PRVNET'][0], 920, 'net')):
+            line.write({'amount': amount, 'pay_role': role})
+        self.env.flush_all()
+        own = slip.line_ids.pb_pay_totals()['deductions']
+        got = self._as('payroll.data.query', self.pay_a)._query_deduction_data('', {})
+        self.assertEqual(got['total_deductions'], own)
+        self.assertEqual(own, 80.0)
+
+    def test_12e_quick_answers_are_the_payslips_own_totals(self):
+        """Cost, forecast, periods and deductions, against one payslip at a time."""
+        first = fields.Date.today().replace(day=1)
+        slips = self.env['hr.payslip']
+        for back, extra in ((1, ('ALW', 'DED')), (1, ('OT', 'GROSS', 'NET')), (2, ('DED', 'DED')), (0, ('DED', 'COMP'))):
+            slips |= self._slip(self.co_a, first - relativedelta(months=back), 700.0, extra=extra)
+        one = {slip: slip.line_ids.pb_pay_totals() for slip in slips}
+        Query = self._as('payroll.data.query', self.pay_a)
+        # On the class that owns the rule: one put on top would be another rule.
+        with patch.object(pay_bands.HrPayslipLine, 'pb_counts_in_totals', side_effect=AssertionError('read one by one')):
+            cost = Query._query_payroll_cost_data('payroll cost', {})
+            forecast = Query._query_forecast_data('forecast', {})
+        for month in {s.date_from for s in slips}:
+            mine = [s for s in slips if s.date_from == month]
+            label = month.strftime('%b %Y')
+            row, = [r for r in cost['data'] if r['month'] == label]
+            self.assertAlmostEqual(row['gross_cost'], sum(one[s]['gross'] for s in mine), 2)
+            self.assertAlmostEqual(row['net_cost'], sum(one[s]['net'] for s in mine), 2)
+            self.assertEqual(row['payslip_count'], len(mine))
+            row, = [r for r in forecast['data'] if r['label'] == label]
+            self.assertAlmostEqual(row['total_cost'], sum(one[s]['gross'] + one[s]['employer_cost'] for s in mine), 2)
+            self.assertEqual(row['employee_count'], len(mine))
+        current = [s for s in slips if s.date_from == first]
+        self.assertAlmostEqual(Query._query_deduction_data('deductions', {})['total_deductions'],
+                               sum(one[s]['deductions'] for s in current), 2)
+        periods = Query._query_payroll_periods('', {})
+        self.assertEqual((periods['total_payslips'], periods['total_done'], periods['total_months']), (4, 4, 3))
 
     def _months(self):
         first = fields.Date.today().replace(day=1)
@@ -644,8 +798,8 @@ class TestPayaiPrivacy(TransactionCase):
         self.assertEqual(periods['total_payslips'], 1)
 
         seen = {}
-        Payslip, Line = type(self.env['hr.payslip']), type(self.env['hr.payslip.line'])
-        real_slips, real_lines = Payslip.search, Line.search
+        Payslip = type(self.env['hr.payslip'])
+        real_slips = Payslip.search
 
         def slips(records, domain, *args, **kwargs):
             found = real_slips(records, domain, *args, **kwargs)
@@ -654,23 +808,13 @@ class TestPayaiPrivacy(TransactionCase):
                 seen['slips'] |= found
             return found
 
-        def lines(records, domain, *args, **kwargs):
-            found = real_lines(records, domain, *args, **kwargs)
-            if records._name == 'hr.payslip.line':
-                seen.setdefault('lines', records.browse())
-                seen['lines'] |= found
-            return found
-
-        with patch.object(Payslip, 'search', slips), patch.object(Line, 'search', lines):
+        with patch.object(Payslip, 'search', slips):
             for name in ('_query_forecast_data', '_query_payroll_cost_data',
                          '_query_payroll_periods', '_query_trend_data'):
                 getattr(Query, name)('payroll cost', {})
-            for name in ('_query_overtime_data', '_query_deduction_data'):
-                getattr(Query, name)('overtime and deductions', {})
+            self.assertEqual(sum(r['payslip_count'] for r in Query._query_payroll_cost_data('cost', {})['data']), 1)
         self.assertIn(slip_a, seen['slips'].sudo())
         self.assertEqual(seen['slips'].sudo().mapped('company_id'), self.co_a)
-        self.assertLessEqual(seen.get('lines', self.env['hr.payslip.line']).sudo()
-                             .mapped('slip_id.company_id'), self.co_a)
 
         # the same person's own record rule does NOT stop them (which is why
         # every search says the company itself) ...

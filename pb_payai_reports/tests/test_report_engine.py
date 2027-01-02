@@ -9,6 +9,8 @@ from odoo.service.model import get_public_method
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
+from odoo.addons.pb_payroll_ai_insights import pay_figures
+
 from ..models import report_measures
 from ..models.report_access import ReportAccessRefused
 from ..reports.plan import PlanError
@@ -151,7 +153,7 @@ class TestReportEngine(TransactionCase):
             for key, value in one.items():
                 self.assertAlmostEqual(bulk[slip.id][key], value, 4, msg='%s of %s' % (key, shape))
         # Another module in the chain: back to the one-by-one reading.
-        with patch.dict(report_measures.TOTALS_KNOWN, {'pb_pay_band': set()}), \
+        with patch.dict(pay_figures.TOTALS_KNOWN, {'pb_pay_band': set()}), \
                 patch.object(type(self.env['hr.payslip.line']), '_read_group',
                              side_effect=AssertionError('the quick way was used')):
             slow = Measures._slip_totals(slips[:3])
@@ -301,7 +303,7 @@ class TestReportEngine(TransactionCase):
                 ('EXTRA', 'OTWEEK', 'ALW', 100, False),
                 ('OTDAY', 'DAY', 'ALW', 50, False),
                 ('NIGHT', 'NIGHT', 'OVERTIME', 20, False),
-                ('OTPART', 'PART', 'OT', 70, True)):
+                ('OTPART', 'PART', 'OT', 50, True)):
             category = self.env['hr.salary.rule.category'].create(
                 dict(name=category_code, code=category_code, company_id=self.a.id))
             rule = self.env['hr.salary.rule'].create(
@@ -320,6 +322,23 @@ class TestReportEngine(TransactionCase):
         self.assertEqual((hours['value'], hours['decimals'], hours['format']), (1.75, 2, 'number'))
         self.assertNotIn('currency', hours)
         self.assertEqual(sum(r['value'] for r in engine.drill(hours['source'])['rows']), 1.75)
+
+    def test_overtime_shown_as_a_part_of_gross_pay(self):
+        """Every demo scheme marks its overtime as a part of gross: the report
+        left all of it out."""
+        slip = self.slips[0]
+        category = self.env['hr.salary.rule.category'].create(dict(name='OT', code='OT', company_id=self.a.id))
+        for code, role, amount in (('OTPAYWD', 'earning', 30), ('OTPAYWE', 'earning', 12), ('OTPAYHO', 'info', 7)):
+            rule = self.env['hr.salary.rule'].create(
+                dict(name=code, code=code, category_id=category.id, company_id=self.a.id))
+            self.env['hr.payslip.line'].create(dict(
+                name=code, code=code, category_id=category.id, salary_rule_id=rule.id, slip_id=slip.id,
+                employee_id=slip.employee_id.id, contract_id=slip.contract_id.id,
+                amount=amount, quantity=1, rate=100, pay_role=role, component_detail=True))
+        doc = self.engine(self.manager).build(plan(dict(GROSS, measure='overtime_pay')))['doc']
+        figure, = doc['figures'].values()
+        self.assertEqual(figure['value'], 42)
+        self.assertEqual(len(self.engine(self.manager).drill(figure['source'])['rows']), 1)
 
     def test_visibility(self):
         if 'pb.group.visibility' not in self.env:

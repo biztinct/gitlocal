@@ -7,6 +7,7 @@ from dateutil.relativedelta import relativedelta
 import json
 import logging
 
+from ..pay_figures import overtime_by_slip
 from .ai_redaction import redact_names, restore_names
 
 _logger = logging.getLogger(__name__)
@@ -450,13 +451,14 @@ class PayrollAIPulse(models.Model):
         # invisible to `redact_names`, which rewrites values only. A department
         # is not a person, so this is safe; see the note in
         # `_detect_leave_anomalies` and the residual list in ai_redaction.py.
+        Line = self.env['hr.payslip.line'].sudo()
+        # The rule of `pay_figures`: any code with the letters "OT" in it used
+        # to count, and "TOTAL" has them.
+        overtime = overtime_by_slip(Line, [('slip_id', 'in', payslips.ids)])
         dept_overtime = {}
         for ps in payslips:
             dept = ps.employee_id.department_id.name or 'Unassigned'
-            ot_lines = ps.line_ids.filtered(
-                lambda l: l.salary_rule_id.code and 'OT' in l.salary_rule_id.code.upper()
-            )
-            ot_amount = sum(l.total for l in ot_lines)
+            ot_amount = overtime.get(ps, 0.0)
             if dept not in dept_overtime:
                 dept_overtime[dept] = 0
             dept_overtime[dept] += ot_amount
@@ -473,12 +475,7 @@ class PayrollAIPulse(models.Model):
                     ('date_from', '<=', prev_end),
                     ('employee_id.department_id.name', '=', dept),
                 ])
-                prev_ot = sum(
-                    sum(l.total for l in ps.line_ids.filtered(
-                        lambda l: l.salary_rule_id.code and 'OT' in l.salary_rule_id.code.upper()
-                    ))
-                    for ps in prev_ps
-                )
+                prev_ot = sum(overtime_by_slip(Line, [('slip_id', 'in', prev_ps.ids)]).values())
 
                 if prev_ot > 0:
                     deviation = ((ot_total - prev_ot) / prev_ot) * 100

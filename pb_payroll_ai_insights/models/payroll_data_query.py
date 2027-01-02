@@ -40,8 +40,10 @@ from dateutil.relativedelta import relativedelta
 import functools
 import json
 import logging
+import re
 
-from ..headcount import is_headcount_question
+from ..headcount import asked_months, is_headcount_question
+from ..pay_figures import overtime_by_slip, overtime_domain, pays_overtime, slip_totals
 
 _logger = logging.getLogger(__name__)
 
@@ -416,6 +418,16 @@ class PayrollDataQuery(models.Model):
                                              'estimate', 'projected', 'what will']):
             return self._query_forecast_data(msg_lower, context)
 
+        # Overtime, before the words "payslip" and "how many employees": "how
+        # many employees received overtime" counts the people with overtime on
+        # a payslip, not the payslips and not the whole workforce.
+        # "Salary without overtime" stays a salary question.
+        elif re.search(r'\b(?:overtime|ot|extra hours)\b', msg_lower) and not re.search(
+                r'(?=.*\b(?:salar|wage|cost|compensation|earning))'
+                r'.*\b(?:excluding|excl\.?|without|except(?: for)?|before|not including)\s+(?:any |the )?'
+                r'(?:overtime|ot|extra hours)\b', msg_lower):
+            return self._query_overtime_data(msg_lower, context)
+
         # Payroll periods/months/batches (must be before salary which matches 'pay')
         elif any(kw in msg_lower for kw in ['how many month', 'months payroll', 'payroll generated',
                                              'payroll run', 'payslip', 'pay period', 'batch',
@@ -429,8 +441,6 @@ class PayrollDataQuery(models.Model):
             if 'work location' in msg_lower or 'work-location' in msg_lower:
                 return self._query_location_headcount(context)
             return self._query_headcount_data(msg_lower, context)
-        elif any(kw in msg_lower for kw in ['overtime', 'ot ', 'extra hours']):
-            return self._query_overtime_data(msg_lower, context)
         elif any(kw in msg_lower for kw in ['deduction', 'tax', 'statutory', 'contribution',
                                              'social security', 'insurance', 'provident']):
             return self._query_deduction_data(msg_lower, context)
@@ -759,7 +769,7 @@ class PayrollDataQuery(models.Model):
         searching by name does not, and nothing here ever activates one.
         """
         currency = scheme.currency_id if (scheme and scheme.currency_id) \
-            else (record.company_id or self.env.company).currency_id
+            else (record.company_id or record.employee_id.company_id or self.env.company).currency_id
         return {'name': currency.name or '',
                 'symbol': currency.symbol or currency.name or ''}
 
@@ -903,43 +913,77 @@ class PayrollDataQuery(models.Model):
 
     @_guarded('overtime')
     def _query_overtime_data(self, message, context):
-        """Query overtime data from payslip lines."""
-        PayslipLine = self.env['hr.payslip.line']
+        """Overtime pay and the people who received it, by department.
 
-        # Look for overtime-related salary rules
-        today = fields.Date.today()
-        first_of_month = today.replace(day=1)
+        What counts as overtime is the rule the reports use (`pay_figures`).
+        This used to add every allowance line to it. Money in two currencies
+        is two rows, as in the other answers here.
+        """
+        today = fields.Date.context_today(self)
+        start, end, asked = asked_months(message, today)
+        reach = self._reach('slip_id.company_id', 'slip_id.employee_id.department_id',
+                            'slip_id.employee_id.company_id')
+        paid = [('slip_id.state', 'in', ['done', 'paid'])] + reach
+        finished = [('state', 'in', ['done', 'paid']), ('date_from', '>=', start), ('date_from', '<=', end),
+                    ] + self._reach('company_id', 'employee_id.department_id', 'employee_id.company_id')
+        if context.get('department_id'):
+            paid.append(('slip_id.employee_id.department_id', '=', context['department_id']))
+            finished.append(('employee_id.department_id', '=', context['department_id']))
+        (on_payslips,), = self.env['hr.payslip']._read_group(finished, [], ['employee_id:count_distinct'])
+        by_slip = overtime_by_slip(self.env['hr.payslip.line'], paid + [
+            ('slip_id.date_from', '>=', start), ('slip_id.date_from', '<=', end)])
 
-        domain = [
-            ('slip_id.state', 'in', ['done', 'paid']),
-            ('slip_id.date_from', '>=', first_of_month - relativedelta(months=3)),
-            ('category_id.code', 'in', ['OT', 'OVERTIME', 'ALW']),
-        ] + self._reach('slip_id.company_id', 'slip_id.employee_id.department_id',
-                        'slip_id.employee_id.company_id')
+        rows, people = {}, {}
+        for slip, amount in by_slip.items():
+            dept = slip.employee_id.department_id.name or 'Unassigned'
+            money = self._sc_money(slip, self._sc_slip_scheme(slip))
+            row = rows.setdefault((dept, money['name']), {'cost': 0.0, 'people': set(), 'money': money})
+            row['cost'] += amount
+            person = (slip.employee_id.id, dept, money['name'])
+            people[person] = people.get(person, 0.0) + amount
+        # A later correction can take the whole amount back: that person received none.
+        received = {person for person, amount in people.items() if round(amount, 2) > 0}
+        for person, dept, currency in received:
+            rows[dept, currency]['people'].add(person)
 
-        lines = PayslipLine.search(domain)
+        result = [{
+            'department': dept,
+            'employees_with_overtime': len(row['people']),
+            'overtime_cost': round(row['cost'], 2),
+            'currency': row['money']['symbol'],
+            'currency_name': row['money']['name'],
+        } for (dept, _currency), row in sorted(rows.items(), key=lambda item: item[1]['cost'], reverse=True)]
+        currencies = sorted({r['currency_name'] for r in result})
 
-        dept_ot = {}
-        for line in lines:
-            dept = line.slip_id.employee_id.department_id.name or 'Unassigned'
-            if dept not in dept_ot:
-                dept_ot[dept] = 0
-            dept_ot[dept] += line.total
-
-        result = [
-            {'department': dept, 'overtime_cost': round(total, 2)}
-            for dept, total in sorted(dept_ot.items(), key=lambda x: x[1], reverse=True)
-        ]
-
-        return {
+        answer = {
             'query_type': 'overtime_by_department',
-            'title': 'Overtime Costs by Department (Last 3 Months)',
+            'title': 'Overtime by Department (%s)' % asked,
+            'period': asked,
             'data': result,
-            'total_overtime': round(sum(d['overtime_cost'] for d in result), 2),
-            'currency': self.env.company.currency_id.symbol or '$',
+            'total_employees_with_overtime': len({person for person, _d, _c in received}),
+            'employees_on_finished_payslips': on_payslips,
+            'employees_without_overtime': on_payslips - len({person for person, _d, _c in received}),
+            'counts': 'finished payslips only',
+            'currencies': currencies,
+            'mixed_currency': len(currencies) > 1,
+            # Two currencies have no total.
+            'total_overtime': None if len(currencies) > 1 else round(sum(r['overtime_cost'] for r in result), 2),
+            'currency': result[0]['currency'] if len(currencies) == 1 else (
+                self.env.company.currency_id.symbol or '$'),
             'suggested_chart': 'bar',
             'drilldown_model': 'hr.payslip.line',
         }
+        if not result:
+            answer['note'] = (
+                'No overtime is on the finished payslips of this period.' if on_payslips else
+                'There are no finished payslips in this period yet, so nobody has overtime pay in it.')
+            Line = self.env['hr.payslip.line']
+            latest = Line.search(overtime_domain(Line) + [('total', '>', 0)] + paid,
+                                 order='date_from desc', limit=200).filtered(
+                lambda line: pays_overtime(line.category_id.code, line.code, line.salary_rule_id.code))[:1]
+            if latest:
+                answer['latest_month_with_overtime'] = latest.date_from.strftime('%b %Y')
+        return answer
 
     @_guarded('deduction')
     def _query_deduction_data(self, message, context):
@@ -963,28 +1007,42 @@ class PayrollDataQuery(models.Model):
             'slip_id.company_id', 'slip_id.employee_id.department_id',
             'slip_id.employee_id.company_id')
 
-        lines = PayslipLine.search(domain)
-
+        # Added up by the database, then each payslip in its own money. A line
+        # counts by its size; where a payslip's own total says otherwise (a
+        # refund, back pay), its lines are read by `pb_pay_totals` itself.
+        by_slip = {}
+        for slip, rule, total in PayslipLine._read_group(
+                domain + [('total', '!=', 0)], ['slip_id', 'salary_rule_id'], ['total:array_agg']):
+            by_slip.setdefault(slip, []).append((rule, total))
+        totals = slip_totals(self.env['hr.payslip'].browse([slip.id for slip in by_slip]))
         rule_data = {}
-        for line in lines:
-            if not line.pb_counts_in_totals():
-                continue
-            rule_name = line.salary_rule_id.name or line.name or 'Other'
-            if rule_name not in rule_data:
-                rule_data[rule_name] = 0
-            rule_data[rule_name] += abs(line.total)
+        for slip, lines in by_slip.items():
+            money = self._sc_money(slip, self._sc_slip_scheme(slip))
+            size = sum(abs(t) for _rule, amounts in lines for t in amounts)
+            plain = abs(totals[slip.id]['deductions'] - size) <= .005
+            for rule, amounts in lines:
+                row = rule_data.setdefault((rule.name or 'Other', money['name']), {'total': 0.0, 'money': money})
+                row['total'] += sum(abs(t) for t in amounts) if plain else slip.line_ids.filtered(
+                    lambda line, rule=rule: line.salary_rule_id == rule).pb_pay_totals()['deductions']
 
-        result = [
-            {'deduction_type': rule, 'amount': round(total, 2)}
-            for rule, total in sorted(rule_data.items(), key=lambda x: x[1], reverse=True)
-        ]
+        result = [{
+            'deduction_type': name,
+            'amount': round(row['total'], 2),
+            'currency': row['money']['symbol'],
+            'currency_name': row['money']['name'],
+        } for (name, _currency), row in sorted(rule_data.items(), key=lambda item: item[1]['total'], reverse=True)]
+        currencies = sorted({r['currency_name'] for r in result})
 
         return {
             'query_type': 'deductions_by_type',
             'title': 'Deductions by Type (Current Month)',
             'data': result,
-            'total_deductions': round(sum(d['amount'] for d in result), 2),
-            'currency': self.env.company.currency_id.symbol or '$',
+            'currencies': currencies,
+            'mixed_currency': len(currencies) > 1,
+            # Two currencies have no total.
+            'total_deductions': None if len(currencies) > 1 else round(sum(d['amount'] for d in result), 2),
+            'currency': result[0]['currency'] if len(currencies) == 1 else (
+                self.env.company.currency_id.symbol or '$'),
             'suggested_chart': 'doughnut',
             'drilldown_model': 'hr.payslip.line',
         }
@@ -1004,6 +1062,7 @@ class PayrollDataQuery(models.Model):
                         'employee_id.company_id')
 
         payslips = Payslip.search(domain)
+        totals = slip_totals(payslips)
 
         # SCHEMECTX P2 — cost by month, by payroll scheme, or by country.
         # A payslip already knows its scheme (`formula_config_id`), and the
@@ -1041,9 +1100,8 @@ class PayrollDataQuery(models.Model):
             # run it is quoting. Reading the rule category instead added
             # `GROSS` to `BASIC` on a scheme that reports both, and reported
             # nothing at all on a scheme that has neither category.
-            slip_totals = slip.line_ids.pb_pay_totals()
-            data['net'] += slip_totals['net']
-            data['gross'] += slip_totals['gross']
+            data['net'] += totals[slip.id]['net']
+            data['gross'] += totals[slip.id]['gross']
             data['count'] += 1
 
         result = [
@@ -1232,29 +1290,15 @@ class PayrollDataQuery(models.Model):
         """Query payroll periods — which months have payslips been generated."""
         Payslip = self.env['hr.payslip']
 
-        payslips = Payslip.search(
-            self._reach('company_id', 'employee_id.department_id',
-                        'employee_id.company_id'), order='date_from asc')
-
-        # Group by month and state
+        # Counted by the database, by month and state.
         month_data = {}
-        for slip in payslips:
-            month_key = slip.date_from.strftime('%Y-%m')
-            month_label = slip.date_from.strftime('%b %Y')
-            if month_key not in month_data:
-                month_data[month_key] = {
-                    'month': month_label,
-                    'draft': 0,
-                    'done': 0,
-                    'paid': 0,
-                    'total': 0,
-                }
-            state = slip.state or 'draft'
-            if state in ('done', 'paid'):
-                month_data[month_key]['done'] += 1
-            else:
-                month_data[month_key]['draft'] += 1
-            month_data[month_key]['total'] += 1
+        for month, state, count in Payslip._read_group(
+                self._reach('company_id', 'employee_id.department_id', 'employee_id.company_id'),
+                ['date_from:month', 'state'], ['__count']):
+            row = month_data.setdefault(month.strftime('%Y-%m'), {
+                'month': month.strftime('%b %Y'), 'draft': 0, 'done': 0, 'paid': 0, 'total': 0})
+            row['done' if state in ('done', 'paid') else 'draft'] += count
+            row['total'] += count
 
         result = [v for k, v in sorted(month_data.items())]
 
@@ -1279,7 +1323,16 @@ class PayrollDataQuery(models.Model):
         people = [('active', '=', True)] + self._reach('company_id', 'department_id')
         open_contracts = [('state', '=', 'open')] + self._reach('company_id', 'department_id')
         active_employees = Employee.search_count(people)
-        active_contracts = Contract.search_count(open_contracts)
+        # Wages in the money of each person's scheme: two currencies have no total.
+        contracts = Contract.search_fetch(open_contracts, ['employee_id', 'company_id', 'wage'])
+        schemes = self._sc_schemes_for(contracts.mapped('employee_id'))
+        active_contracts, wages = len(contracts), {}
+        for contract in contracts:
+            currency = self._sc_money(contract, schemes.get(contract.employee_id.id))['name']
+            row = wages.setdefault(currency, {'contracts': 0, 'total': 0.0})
+            row['contracts'] += 1
+            row['total'] += contract.wage
+        total_wage = sum(row['total'] for row in wages.values()) if len(wages) < 2 else None
 
         # Get department breakdown
         dept_groups = Employee.read_group(
@@ -1295,18 +1348,19 @@ class PayrollDataQuery(models.Model):
             for g in dept_groups
         ]
 
-        # Get total wage from contracts
-        contracts = Contract.search(open_contracts)
-        total_wage = sum(c.wage for c in contracts)
-
         return {
             'query_type': 'general_summary',
             'title': 'Payroll Overview',
             'data': {
                 'active_employees': active_employees,
                 'active_contracts': active_contracts,
-                'total_monthly_wage': round(total_wage, 2),
-                'average_wage': round(total_wage / max(active_contracts, 1), 2),
+                'total_monthly_wage': None if total_wage is None else round(total_wage, 2),
+                'average_wage': None if total_wage is None else round(total_wage / max(active_contracts, 1), 2),
+                'wages_by_currency': [{
+                    'currency': currency, 'active_contracts': row['contracts'],
+                    'total_monthly_wage': round(row['total'], 2),
+                    'average_wage': round(row['total'] / row['contracts'], 2),
+                } for currency, row in wages.items()],
                 'departments': departments,
             },
             'currency': self.env.company.currency_id.symbol or '$',
@@ -1341,37 +1395,28 @@ class PayrollDataQuery(models.Model):
 
         payslips = Payslip.search(domain)
 
-        # Aggregate by month
+        # What the company pays: gross and the employer's share, the reports'
+        # "Total payroll cost". This used to add up every line of the payslip,
+        # so gross, its parts and net pay were all counted. One row per month
+        # and currency: two currencies are never added together.
+        totals = slip_totals(payslips)
         monthly_data = {}
         for ps in payslips:
-            month_key = ps.date_from.strftime('%Y-%m')
-            month_label = ps.date_from.strftime('%b %Y')
-            if month_key not in monthly_data:
-                monthly_data[month_key] = {
-                    'month': month_key,
-                    'label': month_label,
-                    'total_cost': 0,
-                    'employee_count': 0,
-                    'employees_seen': set(),
-                }
-            monthly_data[month_key]['total_cost'] += sum(
-                line.total for line in ps.line_ids if line.total > 0
-            ) if ps.line_ids else 0
-            monthly_data[month_key]['employees_seen'].add(ps.employee_id.id)
+            money = self._sc_money(ps, self._sc_slip_scheme(ps))
+            row = monthly_data.setdefault((ps.date_from.strftime('%Y-%m'), money['name']), {
+                'label': ps.date_from.strftime('%b %Y'), 'total_cost': 0.0, 'employees': set(), 'money': money})
+            row['total_cost'] += totals[ps.id]['gross'] + totals[ps.id]['employer_cost']
+            row['employees'].add(ps.employee_id.id)
 
-        # Convert to sorted list
-        result = []
-        for key in sorted(monthly_data.keys()):
-            data = monthly_data[key]
-            result.append({
-                'month': data['month'],
-                'label': data['label'],
-                'total_cost': round(data['total_cost'], 2),
-                'employee_count': len(data['employees_seen']),
-                'avg_cost_per_employee': round(
-                    data['total_cost'] / max(len(data['employees_seen']), 1), 2
-                ),
-            })
+        result = [{
+            'month': month,
+            'label': row['label'],
+            'total_cost': round(row['total_cost'], 2),
+            'employee_count': len(row['employees']),
+            'avg_cost_per_employee': round(row['total_cost'] / max(len(row['employees']), 1), 2),
+            'currency': row['money']['symbol'],
+            'currency_name': row['money']['name'],
+        } for (month, _currency), row in sorted(monthly_data.items())]
 
         # Determine what the user wants to forecast
         forecast_focus = 'total payroll cost'
@@ -1386,6 +1431,7 @@ class PayrollDataQuery(models.Model):
             'data': result,
             'forecast_months': 3,
             'forecast_focus': forecast_focus,
+            'mixed_currency': len({r['currency_name'] for r in result}) > 1,
             'currency': self.env.company.currency_id.symbol or '$',
             'suggested_chart': 'line',
             'is_forecast': True,

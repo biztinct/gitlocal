@@ -97,7 +97,7 @@ function answerHTML(card, a, ui, t) {
     const limit = a.limitHit ? `<p class="pdesk-sub">${esc(t("limitHit"))}</p>` : "";
     const head = `<p class="pdesk-head">${esc(a.state === "unsure" ? t("unsure") : a.headline)}</p>`;
     if (a.state === "answer") {
-        return `<section class="pdesk-card${fresh}">${head}${factsHTML(card, a, t)}${limit}${helpedHTML(card, live, t)}</section>${
+        return `<section class="pdesk-card${fresh}">${head}${factsHTML(card, a, t)}${limit}${helpedHTML(card, ui, t)}</section>${
             card.offer && live ? offerHTML(card, ui, t) : ""}`;
     }
     if (a.state === "setup") {
@@ -122,14 +122,20 @@ function factsHTML(card, a, t) {
         <dl class="pdesk-facts" id="${id}"${card.open ? "" : " hidden"}>${rows}</dl>`;
 }
 
-function helpedHTML(card, live, t) {
+function helpedHTML(card, ui, t) {
     if (card.said === "yes") {
         return `<p class="pdesk-glad" role="status">${ic("check-circle")}<span>${esc(t("glad"))}</span></p>`;
     }
-    if (card.said || !live) {
+    if (card.said || !ui.live(card)) {
         return "";
     }
-    return `<div class="pdesk-ask"><span>${esc(t("didIt"))}</span>${button("yes", t("yes"))}${button("no", t("no"))}</div>`;
+    // The way to a ticket is there from the start, quiet, beside the two answers.
+    const wrong = { denied: "ticketDenied", failed: "ticketFailed" }[card.ticket];
+    const way = ui.ticket ? link("helpdesk", t("viewTicket"))
+        : card.ticket === "denied" ? ""
+        : link("ticket", t(card.ticket === "opening" ? "opening" : wrong ? "retry" : "raise"));
+    return `<div class="pdesk-ask"><span>${esc(t("didIt"))}</span>${button("yes", t("yes"))}${button("no", t("no"))}${way}</div>${
+        wrong ? `<p class="pdesk-sub" role="alert">${esc(t(wrong))}</p>` : ""}`;
 }
 
 // ------------------------------------------------------------------ the ticket
