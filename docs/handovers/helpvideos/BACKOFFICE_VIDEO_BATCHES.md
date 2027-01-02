@@ -27,3 +27,7 @@ tabs that do not fit fold behind MORE; Ask HR, Expense claims, Voice, Resignatio
 links open raw list/form pages (not the premium look) — decide per task whether to film.
 Skip: platform-only screens (Tenants, Companies, Client set-up, Updates desk, Navigation), retired entries,
 developer dashboards.
+
+## Status
+
+All seven batches are live (batch 7: 2 January 2027, 4:08 pm Sydney, release 4642b3b1d). 101 guides in all. Media folder `/odoo/help-videos/20270103`. Listed small faults: [B7_NEEDS.md](B7_NEEDS.md).
