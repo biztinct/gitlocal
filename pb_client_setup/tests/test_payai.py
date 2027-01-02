@@ -440,7 +440,6 @@ class TestPayai(HelpFixture, TransactionCase):
         instant = datetime(2027, 1, 1, 17, 29, 6)
         with patch.object(fields.Datetime, 'now', return_value=instant):
             self.assertEqual(self.plan._payai_day(), date(2027, 1, 2))
-            self.assertEqual(self.plan._payai_day(midnight=True), datetime(2027, 1, 1, 17))
             plan, _ = self.client._answer_actor()
             self.assertEqual(plan._payai_when(instant), '2 Jan 2027, 1:29 am')
             self.assertEqual(plan._payai_log(self.question, 'explain', 'cached').day, date(2027, 1, 2))

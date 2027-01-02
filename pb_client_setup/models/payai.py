@@ -3,7 +3,6 @@ import json
 import re
 from collections import defaultdict
 from contextvars import ContextVar
-from datetime import datetime, time
 
 import pytz
 from time import monotonic
@@ -99,13 +98,10 @@ class Plan(models.Model):
         label = format_datetime(self.env, value, tz=self.env.user.tz or 'UTC', dt_format='d MMM y, h:mm a')
         return label.replace(' AM', ' am').replace(' PM', ' pm')
 
-    def _payai_day(self, *, midnight=False):
+    def _payai_day(self):
         company = self.company_id
         zone = pytz.timezone(company.resource_calendar_id.tz or company.partner_id.tz or 'UTC')
-        day = pytz.UTC.localize(fields.Datetime.now()).astimezone(zone).date()
-        if midnight:
-            return zone.localize(datetime.combine(day, time.min)).astimezone(pytz.UTC).replace(tzinfo=None)
-        return day
+        return pytz.UTC.localize(fields.Datetime.now()).astimezone(zone).date()
 
     def _payai_usage(self, settings=None):
         settings = settings or self._payai_settings()

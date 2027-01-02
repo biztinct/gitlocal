@@ -18,7 +18,7 @@
             <label class="cs-area">
               <input type="radio" name="payaiMode" value="hidden" t-model="panel.values.mode"/>
               <span><b>Include pay figures</b>
-                <small>PayAI also gets pay figures for up to 20 people, without their names. These figures come only from columns used to work out pay.</small>
+                <small>PayAI also gets pay amounts for up to 20 people, without their names. These amounts must add up to a pay total in the file.</small>
               </span>
             </label>
           </fieldset>
@@ -35,7 +35,7 @@
           <summary>Changes to PayAI settings</summary>
           <p t-foreach="panel.history" t-as="entry" t-key="entry.id">
             <b t-esc="entry.by"/> · <t t-esc="entry.at"/> · <span t-esc="entry.status"/> ·
-            <span t-if="entry.mode === 'formulas'">Formulas and headings only</span><span t-else="">Private details hidden</span> ·
+            <span t-if="entry.mode === 'formulas'">Formulas and headings only</span><span t-else="">Include pay figures</span> ·
             <span>During set-up</span> <t t-esc="entry.setup"/> · <span>After go-live</span> <t t-esc="entry.live"/>
           </p>
         </details>

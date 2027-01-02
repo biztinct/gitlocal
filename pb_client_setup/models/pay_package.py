@@ -12,7 +12,7 @@ import unicodedata
 from openpyxl.formula import Tokenizer
 from openpyxl.formula.tokenizer import TokenizerError
 
-from . import pay_reader, reader
+from . import pay_fit, pay_reader, pay_scheme, reader
 
 ROLES = ('earning', 'deduction', 'employer_cost', 'info')
 ITEMS = {'basic': 'earning', 'allowance': 'earning', 'overtime': 'earning',
@@ -170,33 +170,93 @@ def _private(column, view):
     return False
 
 
-def _amounts(column, view, rows):
-    if column.get('mixed_text'):
+def _amounts(column, view, item, rows):
+    if column.get('mixed_text') or item.get('number_format') != 'currency':
         return False
+    # A pay role can override the original unit in the draft. Check both.
+    for label in filter(None, (column.get('label'), view.get('original_label'))):
+        if (pay_scheme._RATE.search(pay_scheme.normal(label)) or
+                pay_scheme.value_kind(dict(label=label, role='info',
+                                           cell_format=column.get('number_format'))) != 'currency'):
+            return False
     key = column['column']
-    values, compared, same = [], 0, 0
+    compared = same = 0
     for person in rows:
         if key not in person['values']:
             continue
         value = person['values'][key]
         if type(value) not in (int, float) or not math.isfinite(value):
             return False
-        values.append(value)
         digits = re.sub(r'\D', '', str(person.get('details', {}).get('staff', '')))
         if digits:
             if len(digits) > 100:
                 return False
             compared += 1
             same += value == int(digits)
-    if not values or same * 2 > compared or all(int(v) == v and 1900 <= v <= 2100 for v in values):
-        return False
-    if any(pay_reader._identifier(label, values) for label in
-           (column.get('label'), view.get('original_label')) if label):
-        return False
-    # Check the full column before sampling. Empty cells and a few repeated
-    # codes must not make an identifier look like an ordinary amount.
-    large = [v for v in values if abs(v) >= 100000 and int(v) == v]
-    return not large or len(set(large)) * 5 < len(large) * 4
+    return same * 2 <= compared
+
+
+def _total_rule(item, sources, letters):
+    """Translate only direct signed terms back to this month's file keys."""
+    suggestion = item.get('suggestion') or {}
+    if item.get('state') in ('waiting', 'accepted') and suggestion.get('kind') == 'sum':
+        columns = [sources.get(k) for k in suggestion['columns']]
+        signs = suggestion['signs']
+        rounding = suggestion.get('rounding')
+    elif item.get('state') in ('converted', 'accepted') and item.get('formula'):
+        expr = item['formula']
+        if re.fullmatch(r'=SUM\([A-Z]+(?:,[A-Z]+)+\)', expr):
+            expr = '=' + expr[5:-1].replace(',', '+')
+        if not re.fullmatch(r'=[+-]?[A-Z]+(?:[+-][A-Z]+)+', expr):
+            return None
+        terms = re.findall(r'([+-]?)([A-Z]+)', expr)
+        columns = [letters.get(letter) for _, letter in terms]
+        signs = [-1 if sign == '-' else 1 for sign, _ in terms]
+        rounding = None
+    else:
+        return None
+    if (len(columns) < 2 or not all(columns) or len(set(columns)) != len(columns)
+            or len(signs) != len(columns) or any(sign not in (-1, 1) for sign in signs)):
+        return None
+    return dict(kind='sum', columns=columns, signs=signs, rounding=rounding)
+
+
+def _verified_amounts(reading, draft, columns, views, people):
+    """Verify each saved draft total independently against distinct people in this file."""
+    if not draft:
+        return []
+    matches = reading.get('matches')
+    population = len(set(matches.values())) if matches is not None else len(people)
+    sources = {item['key']: k for k, item in draft.items()}
+    letters = {item['letter']: k for k, item in draft.items()}
+    available = {c['column']: c for c in columns}
+    excluded = set()
+    for col in reading['columns']:
+        if any(f.endswith('LOOKUP') or f == 'MATCH' for f in col.get('functions', ())):
+            excluded.add(col['column'])
+            excluded.update(_inputs(_tokens(col.get('relative')), available, col['column']))
+    allowed = []
+    checked = {}
+    for role, key in reading.get('totals', {}).items():
+        item = draft.get(key)
+        if not item or item.get('total') != role:
+            continue
+        rule = _total_rule(item, sources, letters)
+        if not rule or key in rule['columns']:
+            continue
+        group = {key, *rule['columns']}
+        if not group.issubset(available) or group & excluded:
+            continue
+        for k in group - checked.keys():
+            checked[k] = _amounts(available[k], views[k], draft[k], reading['rows'])
+        if not all(checked[k] for k in group):
+            continue
+        complete = [p for p in people if group.issubset(p['values'])]
+        flags = pay_fit.matching_rows(rule, complete, key, limit=0.000001)
+        matched = {p['row'] for p, ok in zip(complete, flags) if ok}
+        if len(matched) >= 5 and len(matched) * 5 >= population * 4:
+            allowed.append((group, matched))
+    return allowed
 
 
 def _sample(rows, seed):
@@ -218,7 +278,7 @@ def column_alias(column, index):
     return key if re.fullmatch('[A-Z]{1,3}', key) else None
 
 
-def build_package(reading, mode, language, masker, seed, *, targets=(), fitted=(), cause=None, money=()):
+def build_package(reading, mode, language, masker, seed, *, targets=(), draft=None, cause=None, money=()):
     """Build from a saved reading. Ignore older callers' role-based money hints."""
     if mode not in ('formulas', 'hidden') or language not in ('English', 'Vietnamese', 'Indonesian'):
         raise ValueError('Unsupported pay reading')
@@ -248,7 +308,6 @@ def build_package(reading, mode, language, masker, seed, *, targets=(), fitted=(
             columns.append(c)
     body = dict(file='File 1', sheet='Sheet 1', people=_count(len(people)),
                 column_count=len(views), columns=[])
-    calculated = set(fitted)
     shared_formulas = {}
     for c in columns:
         key = c['column']
@@ -260,8 +319,6 @@ def build_package(reading, mode, language, masker, seed, *, targets=(), fitted=(
             fixed = {ref: 'Fixed %s' % n for n, ref in enumerate(sorted(c.get('fixed', {})), 1)}
             record['formula'] = _formula(tokens, aliases, fixed, masker, shared=shared)
             if shared:
-                calculated.update(inputs)
-                calculated.add(key)
                 shared_formulas[key] = record['formula']
             if fixed:
                 record['fixed'] = {alias: _words(c['fixed'][ref].get('label'), masker)
@@ -272,12 +329,18 @@ def build_package(reading, mode, language, masker, seed, *, targets=(), fitted=(
         if len(people) < 5:
             body['rows_omitted'] = 'fewer than 5'
         else:
-            numeric = {c['column']: aliases[c['column']] for c in columns
-                       if c['column'] in calculated and _amounts(c, views[c['column']], rows)}
-            for person in _sample(people.values(), seed):
-                cells = {alias: person['values'][key] for key, alias in numeric.items() if key in person['values']}
-                if cells:
-                    body['rows'].append(dict(person='Person %s' % (len(body['rows']) + 1), values=cells))
+            verified = _verified_amounts(reading, draft or {}, columns, views, people.values())
+            if not verified:
+                body['rows_omitted'] = {
+                    'English': 'We could not confirm a pay total for this month.',
+                    'Vietnamese': 'Chúng tôi chưa xác nhận được tổng tiền lương của tháng này.',
+                    'Indonesian': 'Kami belum dapat memastikan total gaji bulan ini.',
+                }[language]
+            sample = _sample([p for p in people.values() if any(p['row'] in rows for _, rows in verified)], seed)
+            for n, person in enumerate(sample, 1):
+                keys = {k for group, matched in verified if person['row'] in matched for k in group}
+                cells = {aliases[k]: person['values'][k] for k in sorted(keys)}
+                body['rows'].append(dict(person='Person %s' % n, values=cells))
         sent = {alias for row in body['rows'] for alias in row['values']}
         body['values_not_sent'] = len(views) - len(sent)
     if cause is None:
@@ -294,19 +357,29 @@ def build_package(reading, mode, language, masker, seed, *, targets=(), fitted=(
         if cause.get('draft'):
             letters = {k: aliases[v] for k, v in cause['letters'].items() if v in aliases}
             tokens = _tokens(cause['draft'])
-            draft = _formula(tokens, letters, {}, masker, shared=True)
-            if draft != shared_formulas.get(cause.get('source')):
-                draft = _formula(tokens, letters, {}, masker)
-            body['difference']['draft'] = draft
+            formula = _formula(tokens, letters, {}, masker, shared=True)
+            if formula != shared_formulas.get(cause.get('source')):
+                formula = _formula(tokens, letters, {}, masker)
+            body['difference']['draft'] = formula
         instructions = _DIFFERENCE[language] + '\n{"reason":"…","fix":null}'
     return _COMMON[language] + '\n' + instructions, body
 
 
 def _has_name(text, masker):
-    clean = _normalized(text)
-    words = list(reader._WORD.finditer(clean))
-    return any(masker.people(clean, words)) or any(
-        reader._fold(w[0]) in masker.parts for w in words)
+    words = reader._WORD.findall(_normalized(text))
+    parts = [reader._fold(w) for w in words]
+    for i, word in enumerate(words):
+        if parts[i] in masker.parts and word[0].isupper() and word.casefold() not in masker.safe:
+            return True
+        if parts[i] in masker.joined:
+            return True
+        if parts[i] in masker.parts:
+            for j in range(i + 2, len(parts) + 1):
+                if parts[j-1] not in masker.parts:
+                    break
+                if ''.join(parts[i:j]) in masker.joined:
+                    return True
+    return False
 
 
 def checked_reply(reply, body, masker):

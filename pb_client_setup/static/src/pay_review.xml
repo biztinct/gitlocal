@@ -36,7 +36,7 @@
             <summary>Recent PayAI reads</summary>
             <p t-foreach="state.data.payai.history" t-as="h" t-key="h.id">
               <b t-esc="h.file"/> · <t t-esc="h.who"/> · <t t-esc="h.when"/> ·
-              <t t-if="h.mode === 'formulas'">Formulas and headings only</t><t t-else="">Private details hidden</t>
+              <t t-if="h.mode === 'formulas'">Formulas and headings only</t><t t-else="">Include pay figures</t>
               · <t t-esc="bytes(h.size)"/>
             </p>
           </details>
@@ -366,7 +366,7 @@
     <div t-elif="help.approval" class="pbgs-card pbgs-pad pbgs-col cs-pay-preview">
       <h3>This is what PayAI will receive</h3>
       <p t-if="help.changed" class="pbgs-hint pbgs-hint--warn" role="alert">Nothing was sent. Check the new preview before sending.</p>
-      <p><b t-esc="help.file"/> · <t t-if="help.mode === 'formulas'">Formulas and headings only</t><t t-else="">Private details hidden</t>
+      <p><b t-esc="help.file"/> · <t t-if="help.mode === 'formulas'">Formulas and headings only</t><t t-else="">Include pay figures</t>
         · <t t-esc="bytes(help.size)"/></p>
       <small>This uses one read. Check for private details before sending.</small>
       <pre tabindex="0" t-esc="help.first"/>
