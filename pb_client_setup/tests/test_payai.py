@@ -367,6 +367,9 @@ class TestPayai(HelpFixture, TransactionCase):
                 raw = example(request['format'])
                 if 'rows' in raw:
                     quote = 'We use this rule\n' + ' | '.join(raw['rows'][0].values())
+                elif raw.keys() == {'kind', 'Days each year'}:
+                    # Leave days are only accepted beside their own leave type.
+                    quote = 'We use this rule\n%s | %s' % (raw['kind'], raw['Days each year'])
                 else:
                     quote = 'We use this rule ' + json.dumps(raw, ensure_ascii=False)
                 text, mapping = masker.prepare(quote)
