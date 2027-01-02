@@ -1483,8 +1483,159 @@ async function bigWindowSuite() {
     host.close();
 }
 
+async function browserWalkFixes() {
+    const { host, chat } = await openChat();
+    reset();
+    const originalChart = globalThis.Chart;
+    globalThis.Chart = class {
+        constructor(_context, config) { this.config = config; }
+        destroy() {}
+    };
+    const chart = { type: "bar", data: { labels: ["Finance", "Customer support"], datasets: [{ data: [4, 8] }] },
+        options: { scales: { x: { ticks: { color: "green" } }, y: { beginAtZero: true }, r: { min: 0 } },
+            plugins: { title: { display: true, text: "Employees by department" } } } };
+    for (const large of [false, true]) {
+        const renderer = mountFull(ChartRenderer, { chartConfig: chart, facts: true, large, compact: !large, showToolbar: large });
+        renderer.canvasRef.el = { getContext: () => ({}) };
+        renderer.renderChart();
+        for (const type of ["pie", "doughnut", "polarArea", "radar", "line", "bar"]) {
+            renderer.switchChartType(type);
+            patchProps(renderer, renderer.props);
+            const { scales = {}, plugins } = renderer.chartInstance.config.options;
+            const cartesian = ["line", "bar"].includes(type);
+            const radial = ["polarArea", "radar"].includes(type);
+            check(cartesian ? scales.x?.ticks?.color === "green" && scales.y?.beginAtZero
+                : Object.keys(scales).join() === (radial ? "r" : ""),
+            `Browser walk 1: ${type} has only its own axes in the ${large ? "big" : "small"} chart`);
+            check(renderer.showTitle && renderer.title === chart.options.plugins.title.text && !plugins.title.display,
+                `Browser walk 8: ${type} has a single HTML title that can wrap`);
+        }
+        unmount(renderer);
+    }
+    globalThis.Chart = originalChart;
+
+    const frames = [];
+    const originalFrame = globalThis.requestAnimationFrame;
+    globalThis.requestAnimationFrame = (fn) => frames.push(fn);
+    const stream = { scrollTop: 770, scrollHeight: 1000, clientHeight: 210, isConnected: true,
+        getBoundingClientRect: () => ({ top: 0 }) };
+    host.drawerRef.el = { querySelector: () => stream, contains: () => true };
+    host._setWindowSize(true);
+    stream.scrollHeight = 1300;
+    host._afterResize();
+    stream.scrollHeight = 1550;
+    frames.shift()?.();
+    check(stream.scrollTop === 1550, "Browser walk 2: Expand sticks to the end after redraw");
+    stream.scrollTop = 1340;
+    host.collapseWindow();
+    stream.scrollHeight = 920;
+    host._afterResize();
+    frames.shift()?.();
+    check(stream.scrollTop === 920, "Browser walk 2: Collapse also stays at the end");
+    globalThis.requestAnimationFrame = originalFrame;
+
+    host.drawerRef.el = null;
+    host.state.big = true;
+    host.state.panel = "gfields";
+    let tour;
+    const startScenario = host.startScenario.bind(host);
+    host._watchStep = () => ({ scenario: "sc_payrun", key: "payrun" });
+    host.startScenario = (...args) => { tour = [host.state.panel, args]; return startScenario(...args); };
+    host._fieldAct("watch", "field");
+    check(!host.state.big && tour?.[0] === "" && tour?.[1][0] === "sc_payrun",
+        "Browser walk 3: Show me closes Fields before the tour starts");
+
+    const box = { style: {}, value: "Two\nlines", scrollHeight: 52, focus: noop };
+    chat.inputRef.el = box;
+    const effect = chat.__hooks.effects.find(({ fn }) => fn.toString().includes("_resizeBox"));
+    const observeBox = () => { box.value = chat.state.inputText; effect.fn(...effect.deps()); };
+    chat.state.inputText = box.value;
+    observeBox();
+    check(box.style.height === "54px", "Browser walk 7: the draft still grows to fit its text");
+    routeAnswer = () => ({ route: "payai" });
+    sendAnswer = () => ({ session_id: 7, response: "{}" });
+    await chat.submitComposer();
+    observeBox();
+    check(box.style.height === "", "Browser walk 7: sending restores the empty height");
+    chat.state.inputText = "Two\nlines";
+    observeBox();
+    await chat.clearHistory();
+    observeBox();
+    check(box.style.height === "", "Browser walk 7: clearing restores the empty height");
+    chat.state.inputText = "Two\nlines";
+    observeBox();
+    await chat.api.openChat(99);
+    observeBox();
+    check(box.style.height === "", "Browser walk 7: opening past history restores the empty height");
+
+    const full = Object.create(fullMod.AiInsightChatFull.prototype);
+    for (const text of [null, "", "  ", "{}", "{ \n }", "[]", "[ ]"]) {
+        check(JSON.stringify(chat.richOf(text)).includes(CONTENT.chrome.noAnswer.en)
+            && JSON.stringify(full.richOf(text)).includes(CONTENT.chrome.noAnswer.en),
+        `Browser walk 11: ${JSON.stringify(text)} shows the plain fallback in both chats`);
+    }
+    patchProps(chat, { ...chat.props, lang: "vi" });
+    check(JSON.stringify(chat.richOf("[]")).includes(CONTENT.chrome.noAnswer.vi)
+        && JSON.stringify(chat.richOf("There are [3] results.")).includes("There are [3] results."),
+    "Browser walk 11: the fallback is bilingual and leaves ordinary answers intact");
+    host.close();
+    unmount(chat);
+
+    host.chatAllowed = false;
+    host.openHelper();
+    const guideBox = { style: {}, value: "Two\nlines", scrollHeight: 52, focus: noop };
+    host.inputRef.el = guideBox;
+    const guideEffect = host.__hooks.effects.find(({ fn }) => fn.toString().includes("_grow"));
+    host.state.turns = [{ kind: "note", note: { en: "Saved guide reply" } }];
+    for (const action of [() => host._clearConversation(), () => host._goBack()]) {
+        host.state.question = guideBox.value = "Two\nlines";
+        guideEffect.fn(...guideEffect.deps());
+        await action();
+        guideBox.value = host.state.question;
+        guideEffect.fn(...guideEffect.deps());
+        check(!guideBox.style.height && !host.state.question, "Browser walk 7: changing guide chats resets the guide composer");
+    }
+    host.close();
+
+    let focuses = 0;
+    const opener = { isConnected: true, focus: () => focuses++ };
+    host.toggle({ currentTarget: opener });
+    host.close();
+    await tick();
+    check(focuses === 1, "Browser walk 10: Close focuses the actual Ask PayAI launcher");
+    host.toggle({ currentTarget: opener });
+    opener.isConnected = false;
+    host.close();
+    await tick();
+    check(focuses === 1, "Browser walk 10: a removed launcher is left alone");
+
+    const file = (name) => fs.readFileSync(path.join(ROOT, name), "utf8");
+    const coach = file("pb_learn/static/src/coach/coach.scss");
+    const guide = file("pb_learn/static/src/coach/guide.scss");
+    const chatStyle = file("pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.scss");
+    const chartStyle = file("pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.scss");
+    const reports = file("pb_payai_reports/static/src/report_page.scss");
+    check(/\.lrn-langbtn\s*\{[^}]*white-space: nowrap/.test(guide), "Browser walk 4: language names are kept on one line");
+    const token = file("biz_theme/static/src/scss/vu_tokens.scss").match(/--vuf-ink: #([0-9A-F]{6})/i)[1];
+    const linear = token.match(/../g).map((byte) => {
+        const value = parseInt(byte, 16) / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    const contrast = 1.05 / (0.05 + 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]);
+    check(contrast >= 4.5 && (coach.match(/::placeholder \{ color: var\(--vuf-ink/g) || []).length >= 2
+        && chatStyle.includes("::placeholder { color: var(--vuf-ink"),
+    "Browser walk 5: search and both composers use the opaque, high-contrast placeholder color");
+    const prompts = ["askAny", "askAnyNoAct", "askPlaceholder"].flatMap((key) => Object.values(CONTENT.chrome[key]));
+    check(prompts.every((item) => item.length <= 25), "Browser walk 6: both languages use short prompts");
+    check([coach, chatStyle, chartStyle, reports].every((sheet) => /min-block-size: 40px;\s*min-inline-size: 40px/.test(sheet)),
+        "Browser walk 9: menus, chat, charts and reports all set phone touch targets");
+    check(/\.lrn-drawer:not\(\.lrn-big\)\s*\{[^}]*--lrn-sheet-h/.test(coach)
+        && coach.includes("inset: var(--lrn-vv-top, 0px) 0 auto") && coach.includes("var(--lrn-vvh, 100dvh)"),
+    "Browser walk 12: the full-screen phone rules stay separate from the small sheet gaps");
+}
+
 for (const suite of [spokenSuite, dispatchSuite, bypassSuite, langSuite, storeSuite, queueSuite, shellSuite,
-                     leftoverSuite, reviewSuite, raceSuite, closeFixSuite, bigWindowFaults, bigWindowSuite]) {
+                     leftoverSuite, reviewSuite, raceSuite, closeFixSuite, bigWindowFaults, bigWindowSuite, browserWalkFixes]) {
     try {
         await suite();
     } catch (e) {

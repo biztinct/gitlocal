@@ -22,12 +22,12 @@
       "vi": "PayAI đang trả lời"
     },
     "askAny": {
-      "en": "Ask a question, or tell me what to do…",
-      "vi": "Đặt câu hỏi, hoặc bảo tôi cần làm gì…"
+      "en": "Ask or give a task…",
+      "vi": "Hỏi hoặc giao việc…"
     },
     "askAnyNoAct": {
-      "en": "Ask about this screen or your pay figures…",
-      "vi": "Hỏi về màn hình hoặc số liệu lương…"
+      "en": "Ask about work or pay…",
+      "vi": "Hỏi về công việc, lương…"
     },
     "askPayData": {
       "en": "Ask about your pay data",
@@ -47713,5 +47713,5 @@
       }
     }
   ],
-  "version": "d4f41a0b24ef"
+  "version": "fab3e21bd756"
 }

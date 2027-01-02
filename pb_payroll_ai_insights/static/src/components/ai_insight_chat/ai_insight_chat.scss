@@ -1242,6 +1242,7 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
         min-height: 40px;
         max-height: 120px;
         padding: 9px 12px;
+        background: var(--vuf-surface, #fff);
         border: 1px solid #E4E1F2;
         border-radius: 12px;
         font: inherit;
@@ -1250,6 +1251,7 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
         outline: none;
 
         &:focus { border-color: #5A4BB0; box-shadow: 0 0 0 3px rgba(90, 75, 176, .14); }
+        &::placeholder { color: var(--vuf-ink, #1E1B2E); opacity: 1; }
     }
     .payai-recording-indicator { flex: 1; }
 }
@@ -1280,6 +1282,10 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
 
 @media (max-width: 640px) {
     .payai-embed-icon { width: 44px; height: 44px; }
+    .payai-followup-chip, .payai-embed-btn {
+        min-block-size: 40px;
+        min-inline-size: 40px;
+    }
 }
 
 // -----------------------------------------------------------------------------

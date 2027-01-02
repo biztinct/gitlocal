@@ -14,6 +14,11 @@ export const PAYAI_COLORS = [
 ];
 const PER_LABEL_TYPES = ["bar", "pie", "doughnut", "polarArea"];
 
+function chartTitle(chart) {
+    const text = chart?.options?.plugins?.title?.text;
+    return String(Array.isArray(text) ? text.join(" ") : text || "").replace(/\bodoo\b/gi, "Payobook");
+}
+
 /** A chart with ONE set of figures gets a colour per label on the types that
  *  draw a shape per label (bar, pie, ring, polar) and one colour on the rest
  *  (line, radar) — also after the type is switched, where a bar chart's single
@@ -148,8 +153,12 @@ export class ChartRenderer extends Component {
     }
 
     get title() {
-        const text = this.props.chartConfig?.options?.plugins?.title?.text;
-        return (Array.isArray(text) ? text.join(" ") : text) || _t("Chart details");
+        return chartTitle(this.props.chartConfig) || _t("Chart details");
+    }
+
+    get showTitle() {
+        const title = this.props.chartConfig?.options?.plugins?.title;
+        return Boolean(title?.text && title.display !== false);
     }
 
     get caption() {
@@ -290,8 +299,14 @@ export class ChartRenderer extends Component {
             ? compactConfig(source) : { config: source };
         const options = config.options;
         if (this.props.large !== undefined) options.animation = false;
-        if (shown < total && options.plugins?.title) {
+        if (options.plugins?.title) {
             options.plugins = { ...options.plugins, title: { ...options.plugins.title, display: false } };
+        }
+        if (["pie", "doughnut", "polarArea", "radar"].includes(config.type)) {
+            const radial = options.scales?.r;
+            delete options.scales;
+            if (radial && ["polarArea", "radar"].includes(config.type)) options.scales = { r: radial };
+            for (const dataset of config.data.datasets) delete dataset.type;
         }
         if (["bar", "line"].includes(config.type)) {
             const axis = options.indexAxis === "y" ? "y" : "x";
@@ -534,8 +549,7 @@ export class ChatChart extends Component {
         this.view.error = "";
         try {
             const config = { ...this.props.message.chart, type: this.view.type };
-            const text = config.options?.plugins?.title?.text;
-            const title = (Array.isArray(text) ? text.join(" ") : text) || _t("Chart details");
+            const title = chartTitle(config) || _t("Chart details");
             await rpc("/web/dataset/call_kw", { model: "payroll.ai.dashboard",
                 method: "rpc_add_widget", args: [config, title], kwargs: {} }, { silent: true });
             this.view.pinned = true;

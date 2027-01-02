@@ -17,9 +17,9 @@
             <!-- Chart Canvas -->
             <t t-if="props.facts">
                 <t t-set="summary" t-value="caption"/>
-                <div t-if="summary" class="payai-chart-heading">
+                <div t-if="showTitle or summary" class="payai-chart-heading">
                     <strong t-esc="title"/>
-                    <div class="payai-chart-note" t-esc="summary"/>
+                    <div t-if="summary" class="payai-chart-note" t-esc="summary"/>
                 </div>
                 <div class="payai-chart-scroll" t-att-class="{'payai-detail-scroll': props.large}"
                      t-att-tabindex="props.large ? 0 : undefined" aria-label="Chart plot">

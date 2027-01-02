@@ -6,7 +6,7 @@ import { useService } from "@web/core/utils/hooks";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { ChatChart } from "../chart_renderer/chart_renderer";
-import { AiInsightChat, markerOf, richBlocks } from "./ai_insight_chat";
+import { AiInsightChat, isEmptyAnswer, markerOf, richBlocks } from "./ai_insight_chat";
 
 /**
  * AiInsightChatFull — Full-page PayAI chat client action.
@@ -213,7 +213,7 @@ export class AiInsightChatFull extends Component {
     }
 
     richOf(text) {
-        return richBlocks(this.brandText(text));
+        return richBlocks(this.brandText(isEmptyAnswer(text) ? _t("I do not have an answer for that") : text));
     }
 
     formatTimestamp(ts) {

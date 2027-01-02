@@ -54,11 +54,12 @@
 }
 .lrn-langbtn {
     display: inline-flex;
-    flex: 1 1 0;
+    flex: 1 0 auto;
     align-items: center;
     justify-content: center;
     gap: 4px;
     min-width: 0;
+    white-space: nowrap;
     height: 30px;
     padding: 0 8px;
     border: 1px solid #E4E1F2;
@@ -70,7 +71,7 @@
     color: #241F52;
     cursor: pointer;
 
-    .lrn-ic { width: 13px; height: 13px; }
+    .lrn-ic { width: 13px; height: 13px; flex: 0 0 auto; }
     &:hover, &:focus-visible { background: #EDEAF8; outline: none; }
     &.on { background: #5A4BB0; border-color: #5A4BB0; color: #fff; }
 }

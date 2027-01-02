@@ -20,6 +20,12 @@ import { openHub } from "@pb_hub/js/hub_nav";
 const MAX_RECORDING_SECONDS = 60;
 const TTS_PREF = "payaiReadAloud";
 
+export function isEmptyAnswer(text) {
+    if (text && typeof text === "object") return !Object.keys(text).length;
+    const body = String(text ?? "").trim();
+    return !body || /^(?:\{\s*\}|\[\s*\])$/.test(body);
+}
+
 /* ONECHAT OC2 — the marks only Vietnamese text carries. Read-aloud picks its
    voice from the text it is about to read, not from the page (§6.5): a
    Vietnamese answer is read by a Vietnamese voice whatever the pill says. */
@@ -2040,7 +2046,8 @@ export class AiInsightChat extends Component {
     }
 
     richOf(text) {
-        return richBlocks(debrandSpoken(text));
+        const answer = isEmptyAnswer(text) ? this.t("noAnswer", _t("I do not have an answer for that")) : text;
+        return richBlocks(debrandSpoken(answer));
     }
 
     formatTimestamp(ts) {
@@ -2138,6 +2145,7 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         this.state.chatNote = "";
         this.state.switchingChat = false;
         this.api = this._makeApi();
+        useEffect((box) => this._resizeBox(box), () => [this.inputRef.el, this.state.inputText]);
         useEffect((busy, hasTurns, canAct, recording, banner) => {
             this.props.helper?.updateChrome?.({ busy, hasTurns, canAct, recording, banner, attached: true });
         }, () => [!!this._chatBusy(), !!this.state.messages.length, this.state.status.can_act,
@@ -2557,7 +2565,6 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         }
         const spoken = this._takeSpoken(text);
         this.state.inputText = "";
-        this._resizeBox();
         const version = this._chatVersion;
         await this._routeAndDispatch(text, { spoken });
         if (this._chatIsCurrent(version) && !this.state.sessionId && !this.state.inputText) {
@@ -2867,19 +2874,14 @@ export class AiInsightChatEmbedded extends AiInsightChat {
     }
 
     // ------------------------------------------------------------- input
-    onInputChange(ev) {
-        super.onInputChange(ev);
-        this._resizeBox(ev.target);
-    }
-
     /** One to five lines, then it scrolls. */
     _resizeBox(el) {
         const box = el || this.inputRef.el;
         if (!box || !box.style) {
             return;
         }
-        box.style.height = "auto";
-        box.style.height = `${Math.min(box.scrollHeight || 0, 120)}px`;
+        box.style.height = "";
+        if (box.value) box.style.height = `${Math.min(box.scrollHeight + 2, 120)}px`;
     }
 
     // ------------------------------------------------------------ scroll

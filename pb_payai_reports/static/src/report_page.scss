@@ -395,6 +395,13 @@
     td:last-child, th:last-child { white-space: nowrap; }
 }
 
+@media (max-width: 640px) {
+    .par-open, .par-chart-explain, .par-page button, .par-details button {
+        min-block-size: 40px;
+        min-inline-size: 40px;
+    }
+}
+
 @media (max-width: 600px) {
     .par-page.par-sheet, .par-details { width: 100vw; border: 0; }
     .par-controls, .par-compose, .par-suggestions { padding: 10px 12px; }

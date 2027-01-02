@@ -507,6 +507,7 @@ export class CoachHost extends Component {
         useEffect(() => { this._syncDock(); },
                   () => [this.state.open, this.state.dock, this.guideOn, this.state.big]);
         useEffect(() => this._afterResize(), () => [this.state.big]);
+        useEffect((box) => this._grow(box), () => [this.inputRef.el, this.state.question]);
         onMounted(() => {
             this._resolveScreen();
             // CAPTURE PHASE, and it is not a style choice. "document, not
@@ -525,6 +526,7 @@ export class CoachHost extends Component {
             // sizes itself off the variables this sets (coach.scss).
             if (window.visualViewport) {
                 window.visualViewport.addEventListener("resize", this._onViewport);
+                window.visualViewport.addEventListener("scroll", this._onViewport);
                 this._onViewport();
             }
             // The same helper serves the top bar and full-screen actions.
@@ -551,6 +553,7 @@ export class CoachHost extends Component {
             document.removeEventListener("focusin", this._keepBigFocus, true);
             if (window.visualViewport) {
                 window.visualViewport.removeEventListener("resize", this._onViewport);
+                window.visualViewport.removeEventListener("scroll", this._onViewport);
             }
             document.body.classList.remove("lrn-one-helper");
             helperDoor.guideAt = null;
@@ -738,11 +741,11 @@ export class CoachHost extends Component {
         }
     }
 
-    toggle() {
+    toggle(ev) {
         if (this.state.open) {
             this.close();
         } else {
-            this.openHelper();
+            this.openHelper({ opener: ev?.currentTarget });
         }
         this.state.moment = null;
     }
@@ -941,6 +944,7 @@ export class CoachHost extends Component {
             }
         }
         if (!this.state.open) {
+            this._windowOpener = opts.opener || (document.activeElement?.matches?.(".lrn-fab") ? document.activeElement : null);
             this.state.big = false;
             this.state.open = true;
             this.state.chatNote = "";
@@ -1328,11 +1332,13 @@ export class CoachHost extends Component {
 
     _setWindowSize(big, chart = null) {
         if (!this.state.open || big === this.state.big) return false;
+        const body = this.drawerRef.el?.querySelector(".payai-embed-body, .lrn-stream");
+        this._bottomOnResize = body && body.scrollHeight - body.clientHeight - body.scrollTop <= 24 ? body : null;
         this._resizeChart = chart;
         // Charts change height with the window: keep the turn being read in place.
-        const body = this.drawerRef.el?.querySelector(".payai-embed-body, .lrn-stream");
         const edge = body?.getBoundingClientRect().top;
-        const turn = body && [...body.querySelectorAll("[data-turn]")].find((el) => el.getBoundingClientRect().bottom > edge);
+        const turn = body && !this._bottomOnResize && [...body.querySelectorAll("[data-turn]")]
+            .find((el) => el.getBoundingClientRect().bottom > edge);
         this._readingAt = turn ? { body, turn, top: turn.getBoundingClientRect().top - edge } : null;
         if (big) closeFieldCard(false);                     // it would lie over the big window
         this.state.big = big;
@@ -1344,12 +1350,23 @@ export class CoachHost extends Component {
     }
 
     _afterResize() {
+        const bottom = this._bottomOnResize;
+        this._bottomOnResize = null;
         const chart = this._resizeChart;
         this._resizeChart = null;
         const stream = chart?.closest(".payai-embed-body");
         this._chartStream?.style.removeProperty("--payai-chart-tail");
-        this._chartStream = stream;
-        if (stream) {
+        this._chartStream = bottom ? null : stream;
+        if (bottom) {
+            const big = this.state.big;
+            bottom.scrollTop = bottom.scrollHeight;
+            // The large canvases can finish laying out after the drawer patch.
+            requestAnimationFrame(() => {
+                if (this.state.open && this.state.big === big && bottom.isConnected) {
+                    bottom.scrollTop = bottom.scrollHeight;
+                }
+            });
+        } else if (stream) {
             const top = stream.scrollTop + chart.getBoundingClientRect().top - stream.getBoundingClientRect().top;
             const shortfall = top + stream.clientHeight - stream.scrollHeight;
             // A chart at the end still needs room to reach the top.
@@ -1397,6 +1414,7 @@ export class CoachHost extends Component {
             this._api.clear();
         } else if (!this.chat) {
             this._saveLocalChat();
+            this.state.question = "";
             this.state.chatNote = "chatClearedGuide";
             const version = this._chatVersion;
             setTimeout(() => {
@@ -1611,6 +1629,7 @@ export class CoachHost extends Component {
         const api = this._api;
         if (!api) {
             if (this.chatBusy || this.state.lastLocalPending || !this.state.lastTurns.length) return;
+            this.state.question = "";
             this.state.turns = this.state.lastTurns;
             this.state.lastTurns = [];
             this.state.chatNote = "";
@@ -1711,6 +1730,7 @@ export class CoachHost extends Component {
         }
         const root = document.documentElement;
         root.style.setProperty("--lrn-vvh", `${Math.round(vv.height)}px`);
+        root.style.setProperty("--lrn-vv-top", `${Math.round(vv.offsetTop)}px`);
         const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
         root.style.setProperty("--lrn-kb", `${kb}px`);
     }
@@ -1805,6 +1825,8 @@ export class CoachHost extends Component {
     }
 
     close() {
+        const opener = this._windowOpener;
+        this._windowOpener = null;
         this.collapseWindow();
         this._closePanel(false);
         this._api?.leave?.();
@@ -1815,6 +1837,9 @@ export class CoachHost extends Component {
         this.state.guideAsking = false;
         this.state.chatChrome = { hasTurns: false, busy: false, canAct: false, recording: false, banner: "" };
         this.state.open = false;
+        if (opener) setTimeout(() => {
+            if (!this.state.open && opener.isConnected) opener.focus({ preventScroll: true });
+        }, 0);
         this.menu.close();
         // LEARNREV P4 — a lesson in the panel ends with the panel (its place
         // is kept in `learn.progress`, so Start resumes it).
@@ -1843,7 +1868,6 @@ export class CoachHost extends Component {
     // ------------------------------------------- the guide-only stream
     onInput(ev) {
         this.state.question = ev.target.value;
-        this._grow(ev.target);
     }
 
     onSubmit(ev) {
@@ -1864,8 +1888,8 @@ export class CoachHost extends Component {
         if (!el || !el.style) {
             return;
         }
-        el.style.height = "auto";
-        el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+        el.style.height = "";
+        if (el.value) el.style.height = `${Math.min(el.scrollHeight + 2, 120)}px`;
     }
 
     _scrollFallback() {
@@ -3068,11 +3092,13 @@ export class CoachHost extends Component {
             fillField(card);
         } else if (kind === "show") {
             // "Show me" without a walkthrough: the field into view, a pulse.
+            this._closePanel(false);
             this.collapseWindow();
             showField(key);
         } else if (kind === "watch") {
             const step = this._watchStep(card);
             if (step) {
+                this._closePanel(false);
                 this.startScenario(step.scenario, "watch", step.key);
             }
         } else if (kind === "up" || kind === "down") {

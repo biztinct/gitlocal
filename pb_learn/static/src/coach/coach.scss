@@ -907,6 +907,7 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
         min-height: 38px;
         max-height: 120px;
         padding: 9px 12px;
+        background: var(--vuf-surface, #fff);
         border: 1px solid #E4E1F2;
         border-radius: 12px;
         font: inherit;
@@ -915,6 +916,7 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
         outline: none;
 
         &:focus { border-color: #5A4BB0; }
+        &::placeholder { color: var(--vuf-ink, #1E1B2E); opacity: 1; }
     }
     .lrn-send {
         display: grid;
@@ -938,8 +940,7 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
    `--lrn-vvh` / `--lrn-kb` come from window.visualViewport (coach.js
    `_onViewport`); a plain vh would put the composer under the keyboard. */
 @media (max-width: 640px) {
-    body.lrn-one-helper .lrn-drawer.lrn-has-chat,
-    body.lrn-one-helper .lrn-drawer {
+    body.lrn-one-helper .lrn-drawer:not(.lrn-big) {
         --lrn-sheet-h: min(88dvh, calc(var(--lrn-vvh, 88vh) - 96px));
         left: 0;
         right: 0;
@@ -949,9 +950,11 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
         max-height: var(--lrn-sheet-h);
         border-radius: 18px 18px 0 0;
     }
-    body.lrn-one-helper .lrn-drawer.lrn-has-chat { height: var(--lrn-sheet-h); }
     .lrn-menu { width: 232px; }
-    .lrn-tchip { min-height: 36px; }
+    .lrn-tchip, .lrn-langbtn, .lrn-menuitem[data-act="c-readaloud"] {
+        min-block-size: 40px;
+        min-inline-size: 40px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1181,6 +1184,7 @@ body.lrn-one-helper {
     }
 
     input:focus { outline: 0; }
+    input::placeholder { color: var(--vuf-ink, #1E1B2E); opacity: 1; }
     &:focus-within { outline: 2px solid var(--vuf-primary, #51459b); }
 }
 
@@ -1271,7 +1275,9 @@ body.lrn-one-helper .lrn-drawer.lrn-big {
     body.lrn-one-helper .lrn-drawer.lrn-big {
         --lrn-dw: 100%;
         --lrn-dh: var(--lrn-vvh, 100dvh);
-        inset: auto 0 var(--lrn-kb, 0px);
+        inset: var(--lrn-vv-top, 0px) 0 auto;
+        box-sizing: border-box;
+        border: 0;
         border-radius: 0;
     }
 }
