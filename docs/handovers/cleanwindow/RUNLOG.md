@@ -22,3 +22,5 @@ pb_payai_actions and `TestEgressSeams.test_04e`).
 Left as they are: after More, language switch, the chart card keeps the account's language; "How many
 employees received overtime last month?" still answers with the whole headcount (older); small chart can cut
 a long name at 360 px; the Welcome card can cover part of a running tour.
+
+Released 2 January 2027, 3:56-4:08 pm Sydney, with client set-up stages 4 and 5 and help videos batch 7 (pbrel-20270102-045553-9304, 714 s down). Not done by Claude: a signed-in walk on the live sites; the live speed is to be read from the log after the first real question.
