@@ -20,6 +20,10 @@ import { openHub } from "@pb_hub/js/hub_nav";
 const MAX_RECORDING_SECONDS = 60;
 const TTS_PREF = "payaiReadAloud";
 
+export function hasMoreThanWords(msg) {
+    return !!(msg && (msg.chart || msg.card || msg.insights?.length || msg.reportId || msg.report_id));
+}
+
 export function isEmptyAnswer(text) {
     if (text && typeof text === "object") return !Object.keys(text).length;
     const body = String(text ?? "").trim();
@@ -1031,7 +1035,9 @@ export class AiInsightChat extends Component {
         if (r.intent === "payroll_data" || r.chart || (r.insights || []).length) {
             return this.t("figuresOnScreen", _t("Here are the figures you asked for — they are on screen."));
         }
-        return String(r.response || "").replace(/[*_#`>|]+/g, "");
+        const words = isEmptyAnswer(r.response) && !hasMoreThanWords(r)
+            ? this.t("noAnswer", _t("I do not have an answer for that")) : r.response;
+        return String(words || "").replace(/[*_#`>|]+/g, "");
     }
 
     /** Extra keyword arguments for `rpc_send_message`. None by default;
@@ -2045,7 +2051,10 @@ export class AiInsightChat extends Component {
         return debrandSpoken(text);
     }
 
-    richOf(text) {
+    /** `msg` — with a chart, findings or a report beside it, no words are
+     *  needed: the plain sentence is only for an answer with nothing in it. */
+    richOf(text, msg) {
+        if (isEmptyAnswer(text) && hasMoreThanWords(msg)) return [];
         const answer = isEmptyAnswer(text) ? this.t("noAnswer", _t("I do not have an answer for that")) : text;
         return richBlocks(debrandSpoken(answer));
     }

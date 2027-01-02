@@ -1532,6 +1532,16 @@ async function browserWalkFixes() {
     host._afterResize();
     frames.shift()?.();
     check(stream.scrollTop === 920, "Browser walk 2: Collapse also stays at the end");
+    // The button under a chart: that chart comes to the top, also from the end.
+    stream.scrollTop = 710;
+    stream.style = { setProperty() {}, removeProperty() {} };
+    stream.querySelectorAll = () => [];
+    host._setWindowSize(true, { closest: () => stream, getBoundingClientRect: () => ({ top: -120 }) });
+    host._afterResize();
+    check(stream.scrollTop === 590 && !frames.length, "C2: Expand under a chart puts it at the top, also from the end of the chat");
+    host.collapseWindow();
+    host._afterResize();
+    frames.length = 0;
     globalThis.requestAnimationFrame = originalFrame;
 
     host.drawerRef.el = null;
@@ -1574,6 +1584,9 @@ async function browserWalkFixes() {
             && JSON.stringify(full.richOf(text)).includes(CONTENT.chrome.noAnswer.en),
         `Browser walk 11: ${JSON.stringify(text)} shows the plain fallback in both chats`);
     }
+    check(!chat.richOf("", { chart: {} }).length && !full.richOf("{}", { chart: {} }).length
+        && chat.richOf("Words", { chart: {} }).length, "a chart without words gets no 'no answer' above it");
+    check(chat._readable({ response: "{}" }) === CONTENT.chrome.noAnswer.en, "an empty answer is read aloud as the plain sentence");
     patchProps(chat, { ...chat.props, lang: "vi" });
     check(JSON.stringify(chat.richOf("[]")).includes(CONTENT.chrome.noAnswer.vi)
         && JSON.stringify(chat.richOf("There are [3] results.")).includes("There are [3] results."),

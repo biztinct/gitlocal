@@ -142,7 +142,7 @@
 
                         <!-- Message Content -->
                         <div class="payai-msg-content">
-                            <div class="payai-msg-text" t-att-class="{'payai-rich': msg.role !== 'user'}"><t t-if="msg.role === 'user'" t-esc="brandText(msg.content)"/><t t-else=""><t t-set="rich" t-value="richOf(msg.content)"/><t t-call="pb_payroll_ai_insights.RichText"/></t></div>
+                            <div class="payai-msg-text" t-att-class="{'payai-rich': msg.role !== 'user'}"><t t-if="msg.role === 'user'" t-esc="brandText(msg.content)"/><t t-else=""><t t-set="rich" t-value="richOf(msg.content, msg)"/><t t-call="pb_payroll_ai_insights.RichText"/></t></div>
 
                             <!-- Chart (if present) -->
                             <t t-if="msg.chart">
@@ -339,7 +339,7 @@
                                   t-att-aria-label="t('spoken', 'Spoken')" t-att-title="t('spoken', 'Spoken')">
                                 <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-mic"/></svg>
                             </span>
-                            <div class="payai-embed-text" t-att-class="{'payai-rich': msg.role !== 'user'}"><t t-if="msg.role === 'user'" t-esc="brandText(msg.content)"/><t t-else=""><t t-set="rich" t-value="richOf(msg.content)"/><t t-call="pb_payroll_ai_insights.RichText"/></t></div>
+                            <div class="payai-embed-text" t-att-class="{'payai-rich': msg.role !== 'user'}"><t t-if="msg.role === 'user'" t-esc="brandText(msg.content)"/><t t-else=""><t t-set="rich" t-value="richOf(msg.content, msg)"/><t t-call="pb_payroll_ai_insights.RichText"/></t></div>
                             <t t-if="msg.chart">
                                 <div class="payai-embed-chart">
                                     <ChatChart message="msg" big="props.big" resizeWindow="props.helper?.resizeChart"

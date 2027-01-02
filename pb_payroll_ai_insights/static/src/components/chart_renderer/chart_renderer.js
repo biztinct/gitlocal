@@ -263,6 +263,10 @@ export class ChartRenderer extends Component {
                 config.type = this.state.currentType;
             }
 
+            if (["pie", "doughnut", "polarArea", "radar"].includes(config.type)) {
+                // A set's own "bar" or "line" does not fit a round chart.
+                for (const set of config.data?.datasets || []) delete set.type;
+            }
             colourByLabel(config);
 
             // Ensure responsive options
@@ -307,7 +311,6 @@ export class ChartRenderer extends Component {
             const radial = options.scales?.r;
             delete options.scales;
             if (radial && ["polarArea", "radar"].includes(config.type)) options.scales = { r: radial };
-            for (const dataset of config.data.datasets) delete dataset.type;
         }
         if (["bar", "line"].includes(config.type)) {
             const axis = options.indexAxis === "y" ? "y" : "x";

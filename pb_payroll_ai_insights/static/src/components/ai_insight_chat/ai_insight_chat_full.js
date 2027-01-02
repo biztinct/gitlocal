@@ -7,7 +7,7 @@ import { user } from "@web/core/user";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { ChatChart } from "../chart_renderer/chart_renderer";
-import { AiInsightChat, isEmptyAnswer, markerOf, richBlocks } from "./ai_insight_chat";
+import { AiInsightChat, hasMoreThanWords, isEmptyAnswer, markerOf, richBlocks } from "./ai_insight_chat";
 
 /**
  * AiInsightChatFull — Full-page PayAI chat client action.
@@ -213,7 +213,8 @@ export class AiInsightChatFull extends Component {
         return String(text || "").replace(/\bodoo\b/gi, "Payobook");
     }
 
-    richOf(text) {
+    richOf(text, msg) {
+        if (isEmptyAnswer(text) && hasMoreThanWords(msg)) return [];
         return richBlocks(this.brandText(isEmptyAnswer(text) ? _t("I do not have an answer for that") : text));
     }
 

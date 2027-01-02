@@ -1333,7 +1333,8 @@ export class CoachHost extends Component {
     _setWindowSize(big, chart = null) {
         if (!this.state.open || big === this.state.big) return false;
         const body = this.drawerRef.el?.querySelector(".payai-embed-body, .lrn-stream");
-        this._bottomOnResize = body && body.scrollHeight - body.clientHeight - body.scrollTop <= 24 ? body : null;
+        // A chart whose own button was pressed comes to the top instead.
+        this._bottomOnResize = !chart && body && body.scrollHeight - body.clientHeight - body.scrollTop <= 24 ? body : null;
         this._resizeChart = chart;
         // Charts change height with the window: keep the turn being read in place.
         const edge = body?.getBoundingClientRect().top;

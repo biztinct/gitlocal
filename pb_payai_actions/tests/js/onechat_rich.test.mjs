@@ -183,7 +183,7 @@ const place = (src, cls) => {
 };
 for (const [src, cls] of [[xml, "payai-msg-text"], [xml, "payai-embed-text"], [fullXml, "payai-full-msg-text"]]) {
     const div = place(src, cls);
-    check(/richOf\(msg\.content\)/.test(div) && /t-call="pb_payroll_ai_insights\.RichText"/.test(div),
+    check(/richOf\(msg\.content, msg\)/.test(div) && /t-call="pb_payroll_ai_insights\.RichText"/.test(div),
           `${cls}: a PayAI answer is drawn through RichText`, div);
     check(/t-if="msg\.role === 'user'" t-esc="brandText\(msg\.content\)"/.test(div) && !/t-out/.test(div),
           `${cls}: what the person typed stays plain text`);
