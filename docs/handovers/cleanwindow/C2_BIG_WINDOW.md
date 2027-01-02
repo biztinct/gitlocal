@@ -49,3 +49,14 @@ Expand and Collapse too. All node suites, `gen_learn_data.py --check`, and every
 `#. module:`, the `#. odoo-javascript` line for JS and a `#:` place (two entries without them broke
 the upgrade last round; check each changed PO file with a script).
 Report in 250 words or fewer, naming each older test you changed and why.
+
+## First: five faults left from the third check (each with a node test that fails before)
+A. `desk_chat.js:29`: a closed chat keeps `isLoading`, so the Desk waits 135 s.
+   `chatBusy = () => !this._discarded && Boolean(this.state?.isLoading)`.
+B. `coach.js:1273`, people without the PayAI role: closing while an answer is awaited loses the whole
+   chat (there is no server copy), and "Go back" may open an older one. Always put the turns aside on
+   close, and let the late answer finish into that saved list.
+C. pb_payai_actions `chat_patch.js` `payaiDo`, `payaiTypedDo`, `payaiUndo`: return before setting
+   `busy` when `switchingChat`, or a failed Clear leaves the card and the header locked.
+D. `payaiUndoExpired`: change the card on show (`this.payaiShownCard(msg.card)`), not `msg.card`.
+E. `_runAnswer`, `lastPageChat = work.id`: only if no later chat was put aside since.
