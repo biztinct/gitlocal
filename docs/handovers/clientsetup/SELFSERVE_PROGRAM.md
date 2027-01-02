@@ -304,7 +304,8 @@ plan page's "Review application" marks; every page counts the same questions.
   product fault.
 - Server clone, whole module minus browser tests: 1,007 tests, 2 failures, both fixed after it:
   two performance-review questions counted on the plan but not on the client's page, and a test
-  written in a form the server's framework refuses. RERUN_PLACEHOLDER
+  written in a form the server's framework refuses. Re-run on the final version
+  (the eight classes the fixes touch): 219 tests, 0 failures. Clone removed by hand.
 - 16 browser tests pass on the local copy. Two timed out on a loaded computer and passed alone.
 - The eight `check_*.py` scripts pass.
 - Browser walk of the administrator path with the switch off (no trace, direct calls refused) and
