@@ -79,3 +79,16 @@ class TestLocationHeadcount(TransactionCase):
         for person in people:
             self.assertEqual(many.get(person.id, Config.browse()).ids,
                              Config.schemes_for_employee(person).ids)
+
+    def test_a_person_without_payai_is_not_sent_to_the_count(self):
+        """The direct count is PayAI's: without its role the router says so."""
+        plain = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Count No PayAI', 'login': 'count.no.payai@example.invalid',
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id])],
+        })
+        text = 'show me headcount by department'
+        got = self.env['learn.helper'].with_user(plain).route(text, 'payruns', 'en', None)
+        self.assertNotEqual(got['route'], 'payai')
+        plain.write({'group_ids': [(4, self.env.ref('pb_payroll_ai_insights.group_payai_user').id)]})
+        got = self.env['learn.helper'].with_user(plain).route(text, 'payruns', 'en', None)
+        self.assertEqual((got['route'], got['why'], got.get('ask_only')), ('payai', 'data', True))
