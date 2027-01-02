@@ -204,12 +204,30 @@ class TestClientApply(TransactionCase):
         self.assertNotIn('apply_guard', self.plan.copy_data()[0])
         for operation in (lambda: self.plan.export_data(['apply_guard']),
                           lambda: self.plan._read_group([], ['apply_guard']),
-                          lambda: self.plan._read_group([], [], ['apply_guard:array_agg'])):
+                          lambda: self.plan._read_group([], [], ['apply_guard:array_agg']),
+                          lambda: self.plan._read_grouping_sets([], [[], ['company_id', 'apply_guard']]),
+                          lambda: self.plan._read_grouping_sets([], [[]], ['apply_guard:array_agg']),
+                          lambda: self.plan.formatted_read_grouping_sets([], [['apply_guard']])):
             with self.assertRaises(AccessError):
                 operation()
         for page in (self.service.read_plan(), self.reviewer.read_plan(),
                      self.reviewer.review_settings(self.answer.id)):
             self.assertFalse(self.plan.apply_guard['check'] in str(page))
+
+    def test_manager_must_choose_their_own_password(self):
+        if 'pb_must_change_password' not in self.chosen._fields:
+            self.skipTest('The first password rule is not installed.')
+        self.backup.pb_must_change_password = True
+        self.assertNotIn(self.backup.id, [p['id'] for p in self.service.read_plan()['apply_people']])
+        with self.assertRaisesRegex(UserError, 'choose their own password'):
+            self.service.change_plan('apply_mode', self.backup.id, 'all')
+        for check in (self.reviewer.review_settings, lambda: self.reviewer.use_answer(*self.args, password=self.password)):
+            self.chosen.pb_must_change_password = True
+            self._ending(check(), 'own-password')
+            self.assertIn('choose their own password', self.service.read_plan()['apply_notice'])
+            self.chosen.pb_must_change_password = False
+            self.assertFalse(self.plan.apply_user_id)
+            self.service.change_plan('apply_mode', self.chosen.id, 'everyday')
 
     def test_eligibility_checked_when_opening_and_saving(self):
         for review in (True, False):
@@ -236,7 +254,7 @@ class TestClientApply(TransactionCase):
         self.assertFalse(self.plan.apply_user_id)
 
     def test_team_reviews_access_roles_and_cover(self):
-        keys = {'AP-50', 'AP-56', 'AR-03', 'AR-04'}
+        keys = {'AP-50', 'AP-56', 'AP-57', 'AR-03', 'AR-04'}
         questions = self.env['pb.cs.question'].search([('bank_key', 'in', list(keys))])
         self.assertEqual(set(questions.mapped('bank_key')), keys)
         for mode in ('team', 'everyday', 'all'):
@@ -319,8 +337,8 @@ class TestClientApply(TransactionCase):
             for question in self.plan._plan_questions():
                 pack = question._pack()
                 allowed = bool(pack and not pack.private_current and not pack.shared
-                    and question.bank_key not in ('WS-19', 'CO-05', 'AP-50', 'AP-56', 'AR-03', 'AR-04')
-                    and question.process_key not in ('roles', 'support', 'hiring_cover')
+                    and question.bank_key not in ('WS-19', 'CO-05', 'AP-50', 'AP-56', 'AP-57', 'AR-03', 'AR-04')
+                    and question.process_key not in ('roles', 'support', 'tenant', 'hiring_cover')
                     and pack.name not in ('self_service_time', 'approval_holders', 'approval_cover')
                     and (mode == 'everyday' and type(pack).__dict__.get('sensitivity') == 'everyday'
                          or mode == 'all' and type(pack).__dict__.get('sensitivity') in ('everyday', 'access', 'pay', 'approvals')))

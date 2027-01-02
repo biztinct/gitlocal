@@ -1,4 +1,44 @@
 <odoo>
+  <template id="contact_sign_in_layout" name="Client set-up sign-in">
+    <html t-att-lang="lang.replace('_', '-')">
+      <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title t-out="page_title"/>
+        <t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
+      </head>
+      <body class="pbim pbgs cs-welcome cs-sign-in">
+        <header class="pbgs-top"><div class="pbgs-crumb"><b>Payobook</b> · <t t-out="heading"/></div></header>
+        <main class="pbgs-stage cs-welcome-inner">
+          <section class="pbgs-card pbgs-pad"><t t-out="0"/></section>
+        </main>
+      </body>
+    </html>
+  </template>
+  <template id="contact_password" inherit_id="biz_access.first_password_page" primary="True">
+    <xpath expr="//t[@t-call='web.login_layout']" position="attributes">
+      <attribute name="t-call">pb_client_setup.contact_sign_in_layout</attribute>
+    </xpath>
+    <xpath expr="//button[@type='submit']" position="attributes">
+      <attribute name="class">pbgs-btn pbgs-btn--pri</attribute>
+    </xpath>
+    <xpath expr="//a[@href='/web/session/logout']" position="attributes">
+      <attribute name="href">/web/session/logout?redirect=/web/login</attribute>
+      <attribute name="class">cs-link</attribute>
+    </xpath>
+  </template>
+  <template id="contact_two_step" inherit_id="biz_access.two_step_page" primary="True">
+    <xpath expr="//t[@t-call='web.login_layout']" position="attributes">
+      <attribute name="t-call">pb_client_setup.contact_sign_in_layout</attribute>
+    </xpath>
+    <xpath expr="//button[@type='submit']" position="attributes">
+      <attribute name="class">pbgs-btn pbgs-btn--pri</attribute>
+    </xpath>
+    <xpath expr="//a[@href='/web/session/logout']" position="attributes">
+      <attribute name="href">/web/session/logout?redirect=/web/login</attribute>
+      <attribute name="class">cs-link</attribute>
+    </xpath>
+  </template>
   <template id="welcome" name="Client welcome">
     <html t-att-lang="lang.replace('_','-')">
       <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>

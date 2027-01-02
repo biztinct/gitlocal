@@ -22,7 +22,7 @@ class ClientApply(models.Model):
 
     def _allows_application(self, question, pack):
         if (not self._client_apply_on() or not isinstance(pack, Pack)
-                or getattr(question, 'process_key', None) in ('roles', 'support', 'hiring_cover')
+                or getattr(question, 'process_key', None) in ('roles', 'support', 'tenant', 'hiring_cover')
                 or not permitted(self.apply_mode, question.bank_key, pack)):
             return False
         return not pack.shared or not self.env['res.company'].sudo().with_context(active_test=False).search_count(
@@ -195,7 +195,10 @@ class ClientApply(models.Model):
         self._lock_for_change()
         user = self.apply_user_id
         check = self._sign_in_check(user) if user else False
-        if not check or not matches((self.apply_guard or {}).get('check'), check):
+        eligibility = self._ineligible(user)
+        if eligibility == 'own-password':
+            reason = eligibility
+        elif not check or not matches((self.apply_guard or {}).get('check'), check):
             reason = 'sign-in'
         elif not self._giver_eligible():
             reason = 'giver'
@@ -204,7 +207,7 @@ class ClientApply(models.Model):
         elif self.mode != 'client':
             reason = 'mode'
         else:
-            reason = self._ineligible(user)
+            reason = eligibility
             if not reason and self.env['pb.cs.contact'].search_count([('user_id', '=', user.id)], limit=1):
                 reason = 'role'
         if reason:

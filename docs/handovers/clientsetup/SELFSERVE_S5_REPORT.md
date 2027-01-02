@@ -1,6 +1,14 @@
 # S5 · A client administrator can use confirmed answers
 
-Updated in the selfserve-s5 worktree from 560e80f3e. The feature defaults to off. This update was checked offline. No site or database was opened or changed. This work remains uncommitted and has not been pushed or deployed.
+Updated in the selfserve-s5 worktree from f8a6efba7. The feature defaults to off. This update was checked offline. No site or database was opened or changed. This work remains uncommitted and has not been pushed or deployed.
+
+## Sign-in and plan checks
+
+Contacts use the Client set-up layout to choose their password and, when required, set up two-step sign-in. Both pages use the existing sign-in forms and validation. The sign-in pages are independent of the switch for applying answers. The contact can sign out or continue to Client set-up after saving. Website permissions are unchanged. Employees and full administrators keep the standard pages.
+
+A manager who still needs to choose a password is left out of the list. The plan explains why in English, Vietnamese and Indonesian. Opening the review or saving also checks this requirement. The plan keeps private sign-in checks out of both individual and combined grouped reports.
+
+The current company rule covers internal accounts. The new contact test simulates the rule covering a contact and leaves the actual password and app-code checks in place. This update does not expand the company rule.
 
 ## What changed
 
@@ -19,6 +27,7 @@ I checked the question list and approval routes for decisions about access, role
 | Questions | Decision |
 | --- | --- |
 | AP-50, AP-56 | Who approves giving someone access, handing it over or allowing support access. |
+| AP-57 | Who approves suspending a workspace, closing it or changing its plan. This question is hidden and stays with the team in every choice. |
 | AR-03, AR-04 | Who holds an approval role, who is the backup and who can stand in. |
 | HI-01, AP-20 | Recruiters, hiring leads, their cover and who approves that cover. HI-01 already stays with the team. AP-20 has no active settings pack. |
 | WS-03, WS-19, WS-20 | Workspace responsibility, permanent roles and access role owners. None can be applied by the client administrator. |
@@ -28,8 +37,8 @@ The approval review includes the extra notes about what changes and what can be 
 
 ## Scope and size
 
-- Whole pb_client_setup module against efe224261, including new files, tests and translations — 3,914 lines removed, 1,941 added, 1,973 fewer lines overall.
-- Module excluding tests and translations — 1,390 lines removed, 742 added, 648 fewer lines overall.
+- Whole pb_client_setup module against efe224261, including new files, tests and translations — 3,920 lines removed, 2,227 added, 1,693 fewer lines overall.
+- Module excluding tests and translations — 1,390 lines removed, 860 added, 530 fewer lines overall.
 - Counts exclude the two handover test scripts and this report.
 - I left staff clock and project access with Payobook because it can give people system access. I counted archived companies when checking for shared settings. For named roster assignments, the preview omits previous people’s names. These choices limit what the client can change or see.
 
@@ -38,7 +47,9 @@ The approval review includes the extra notes about what changes and what can be 
 | Check | Result |
 | --- | --- |
 | Permission rules | 6 tests passed, covering the three choices, protected settings, exact ticks, changed previews, password timing and the rolling failure window. |
-| Setting types and translations | 71 types and 130 visible questions passed across all three choices. On a single-company site, 30 questions stay with the team even in the widest choice. |
+| Contact sign-in forms | Compared both contact templates with the originals. Words, fields, submit actions, form protection, error messages and sign-out links passed. Simulated initial pages, validation replies and redirects passed. |
+| Manager and report checks | Simulated the password rule when absent, pending and complete. Checked private fields in grouped reports and an ordinary count. Passed. |
+| Setting types and translations | 71 types and 130 visible questions passed across all three choices. The separate check for hidden question AP-57 also passed. On a single-company site, 30 questions stay with the team even in the widest choice. |
 | Set-up packs | 15 tests passed. |
 | Usual choices and question bands | 149 decisions in three languages and 353 question entries passed. |
 | Simulated review checks | The order of checks, five reasons for ending permission, a valid action and the last retry response passed with simulated records. |
@@ -50,11 +61,12 @@ The approval review includes the extra notes about what changes and what can be 
 
 The change needs a separate test run before anyone enables it. The following checks were outside this build’s limits.
 
+- Run the new sign-in tests in TestGuidedClient with client application switched off. Check a given password, invalid entries, rejected form submissions, the app picture and code, successful saves, return to Client set-up and sign-out. Check the regular employee and administrator pages too. These tests need a database. The original contact error has not been retested on a running site.
 - Run the upgrade on an older test copy. Check that each old permission has one ending in the history, earlier activity remains, the switch is off and the old contact path is unreachable.
 - Run the account, direct request and setting tests. The new cases include the chosen manager, a second manager, a contact, an HR manager, another company’s manager and the full administrator. They cover the main plan, review and save calls and attempts to call private methods. Coverage of every method and role combination has not been established.
 - Verify real sign-in, changed sign-in details, both administrators’ eligibility, idle time, five failed passwords across sessions, loss and restoration of roles, going live, stale answers, simultaneous changes and retries, sending an old page back, saved values, attribution, rollback and undo. Inspect actual responses for private names, links, hidden values and technical errors.
 - Compare database query counts and screens with efe224261 while the switch is off. The added query test compares warmed calls with the switch check bypassed and a user write with the inherited method. It cannot prove equality to the parent revision. With the feature on, certain role and company edits lock all plans in order to prevent a simultaneous grant. Check the cost on a busy site.
-- Run the screen tests and inspect the plan, contact note and review at 390 px and wider sizes. Check keyboard focus, contrast, translations, empty, loading and error states, tables, approval routes, the last row and the progress count. No browser, screenshots or visual measurements were used here.
+- Run the screen tests and inspect the plan, contact note and review at 390 px and wider sizes. Include the contact sign-in screens. Check keyboard focus, contrast, translations, empty, loading and error states, tables, approval routes, the last row and the progress count. No browser, screenshots or visual measurements were used here.
 
 ## Deleted tests
 

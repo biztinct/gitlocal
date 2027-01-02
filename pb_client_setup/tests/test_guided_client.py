@@ -1,8 +1,10 @@
 """Client route checks for the guided answers, including evidence and revisions."""
 import ast
+import base64
 import json
 import logging
 import re
+import time
 from statistics import median
 from datetime import timedelta
 from pathlib import Path
@@ -2417,18 +2419,136 @@ class TestGuidedClient(HttpCase):
         self.assertEqual(self.plan.apply_reset_reason, 'attempts')
         self.assertFalse(answer._current_requirement())
 
+    def _sign_in_form(self, page, path, *, contact=True):
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page.url.split('?')[0].endswith(path), True)
+        tree = html.fromstring(page.content)
+        self.assertEqual(bool(tree.xpath('//body[contains(@class, "cs-sign-in")]')), contact)
+        form, = tree.xpath('//form[@action=$path]', path=path)
+        self.assertEqual(form.get('method').lower(), 'post')
+        self.assertTrue(form.xpath('.//a[starts-with(@href, "/web/session/logout")]'))
+        if contact:
+            self.assertIn('no-store', page.headers.get('Cache-Control', ''))
+            if 'website' in self.env:
+                self.assertFalse(self.env['website'].with_user(self.user).has_access('read'))
+        return form, form.xpath('.//input[@name="csrf_token"]/@value')[0]
+
+    def _sign_out_at_form(self, form):
+        link = form.xpath('.//a[starts-with(@href, "/web/session/logout")]/@href')[0]
+        response = self.url_open(link)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('/web/login', response.url)
+        self.assertIn('/web/login', self.url_open('/client-setup').url)
+
     def test_forced_password_page_reachable_for_client(self):
-        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '1')
+        params = self.env['ir.config_parameter'].sudo()
+        params.set_param('pb_client_setup.client_apply', '0')
+        params.set_param('biz_access.two_step_required', False)
         self.user.sudo().pb_must_change_password = True
         self._sign_in_reader(self.user, self.password)
-        page = self.url_open('/client-setup')
-        self.assertTrue(page.url.endswith('/biz_access/first-password'))
-        form = html.fromstring(page.content)
+        path = '/biz_access/first-password'
+        form, token = self._sign_in_form(self.url_open('/client-setup'), path)
+        self.assertEqual(form.xpath('.//input[@type="password"]/@name'), ['new1', 'new2'])
+        self._sign_out_at_form(form)
+        self._sign_in_reader(self.user, self.password)
+        form, token = self._sign_in_form(self.url_open('/client-setup'), path)
         new = token_urlsafe(28)
-        self.url_open('/biz_access/first-password', data=dict(new1=new, new2=new,
-            csrf_token=form.xpath('//input[@name="csrf_token"]/@value')[0]))
+        rejected = self.url_open(path, data=dict(new1=new, new2=new, csrf_token='invalid'), allow_redirects=False)
+        self.assertIn(rejected.status_code, (400, 403))
+        for first, second, message in [('short', 'short', 'Use at least 8 characters.'),
+                                       (new, token_urlsafe(28), 'The two passwords are not the same.')]:
+            wrong = self.url_open(path, data=dict(new1=first, new2=second, csrf_token=token))
+            form, token = self._sign_in_form(wrong, path)
+            self.assertIn(message, form.xpath('.//*[@role="alert"]')[0].text_content())
+            self.assertFalse(form.xpath('.//input[@type="password"]/@value'))
+            self.user.invalidate_recordset()
+            self.assertTrue(self.user.sudo().pb_must_change_password)
+        saved = self.url_open(path, data=dict(new1=new, new2=new, csrf_token=token), allow_redirects=False)
+        self.assertEqual(saved.status_code, 303)
+        self.assertTrue(saved.headers['Location'].endswith('/client-setup'))
+        self.user.invalidate_recordset()
         self.assertFalse(self.user.sudo().pb_must_change_password)
         self.assertTrue(self.url_open('/client-setup').url.endswith('/client-setup'))
+        self._sign_in_reader(self.user, new)
+        self.assertTrue(self.url_open('/client-setup').url.endswith('/client-setup'))
+
+    def test_contact_two_step_when_required(self):
+        from odoo.addons.biz_access.models import two_step_rule
+        if not two_step_rule.available(self.env):
+            self.skipTest('Two-step sign-in is not installed.')
+        from odoo.addons.auth_totp.models.totp import TIMESTEP, hotp
+
+        params = self.env['ir.config_parameter'].sudo()
+        params.set_param('pb_client_setup.client_apply', '0')
+        params.set_param(two_step_rule.TWO_STEP_PARAM, 'all')
+        path = '/web/two-step'
+        # The current company rule covers staff. Exercise a covered contact
+        # without changing the rule, sign-in controller or code verification.
+        with patch.object(two_step_rule, 'required_for', side_effect=lambda user, rule=None: user.id == self.user.id):
+            self._sign_in_reader(self.user, self.password)
+            form, token = self._sign_in_form(self.url_open('/client-setup'), path)
+            self._sign_out_at_form(form)
+            self._sign_in_reader(self.user, self.password)
+            form, token = self._sign_in_form(self.url_open('/client-setup'), path)
+            self.assertEqual(form.xpath('.//input[@name="redirect"]/@value'), ['/client-setup'])
+            self.assertTrue(form.xpath('.//input[@name="password"]'))
+            image = self.url_open(form.xpath('.//img/@src')[0])
+            self.assertEqual(image.status_code, 200)
+            self.assertEqual(image.headers['Content-Type'], 'image/png')
+            self.assertIn('no-store', image.headers['Cache-Control'])
+            key = ''.join(form.xpath('.//code/text()')).replace(' ', '')
+            self.assertTrue(key)
+            def current_code():
+                return '%06d' % hotp(base64.b32decode(key), int(time.time() / TIMESTEP))
+
+            rejected = self.url_open(path, data=dict(password=self.password, code=current_code(),
+                                                      csrf_token='invalid'), allow_redirects=False)
+            self.assertIn(rejected.status_code, (400, 403))
+            for password, code, message in [(token_urlsafe(28), current_code(), 'That password is not right.'),
+                                            (self.password, '1', 'Type the 6-digit code from the app.')]:
+                wrong = self.url_open(path, data=dict(password=password, code=code, csrf_token=token))
+                form, token = self._sign_in_form(wrong, path)
+                self.assertIn(message, form.xpath('.//*[@role="alert"]')[0].text_content())
+                self.assertFalse(form.xpath('.//code | .//input[@type="password"]/@value'))
+                self.user.invalidate_recordset()
+                self.assertFalse(self.user.sudo().totp_enabled)
+            saved = self.url_open(path, data=dict(password=self.password, code=current_code(),
+                                  csrf_token=token, redirect='/my'), allow_redirects=False)
+            self.assertIn(saved.status_code, (302, 303))
+            self.assertTrue(saved.headers['Location'].endswith('/client-setup'))
+            self.user.invalidate_recordset()
+            self.assertTrue(self.user.sudo().totp_enabled)
+            self.assertTrue(self.url_open('/client-setup').url.endswith('/client-setup'))
+            self.assertEqual(self.url_open(path + '/qr', allow_redirects=False).status_code, 404)
+
+    def test_staff_keep_the_standard_sign_in_forms(self):
+        from odoo.addons.biz_access.models import two_step_rule
+        params = self.env['ir.config_parameter'].sudo()
+        params.set_param('pb_client_setup.client_apply', '0')
+        for label, role in [('employee', 'base.group_user'), ('administrator', 'base.group_system')]:
+            with self.subTest(role=label):
+                params.set_param(two_step_rule.TWO_STEP_PARAM, False)
+                password = token_urlsafe(28)
+                user = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+                    name=label, login='sign-in-' + label + '@example.invalid', password=password,
+                    group_ids=[Command.set([self.env.ref('base.group_user').id, self.env.ref(role).id])],
+                    pb_must_change_password=True, lang='en_US'))
+                self._sign_in_reader(user, password)
+                path = '/biz_access/first-password'
+                form, token = self._sign_in_form(self.url_open(path), path, contact=False)
+                self.assertTrue(form.xpath('ancestor::*[@id="wrapwrap"]'))
+                wrong = self.url_open(path, data=dict(new1='short', new2='short', csrf_token=token))
+                self._sign_in_form(wrong, path, contact=False)
+                self.assertIn('Use at least 8 characters.', wrong.text)
+                if two_step_rule.available(self.env):
+                    user.pb_must_change_password = False
+                    params.set_param(two_step_rule.TWO_STEP_PARAM, 'all')
+                    path = '/web/two-step'
+                    form, token = self._sign_in_form(self.url_open(path + '?redirect=/my'), path, contact=False)
+                    self.assertEqual(form.xpath('.//input[@name="redirect"]/@value'), ['/my'])
+                    wrong = self.url_open(path, data=dict(password=password, code='1', csrf_token=token))
+                    self._sign_in_form(wrong, path, contact=False)
+                    self.assertIn('Type the 6-digit code from the app.', wrong.text)
 
     def test_leave_table_only_posts_edited_kind(self):
         if 'pb.leave.setup' not in self.env:

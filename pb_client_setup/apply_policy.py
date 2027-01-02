@@ -10,7 +10,7 @@ _TEAM_ONLY = {'site_brand', 'people_scope', 'hiring_people', 'payai_actions', 'p
 
 
 def permitted(mode, key, pack):
-    if key in ('WS-19', 'CO-05', 'AP-50', 'AP-56', 'AR-03', 'AR-04') or pack.private_current or pack.name in _TEAM_ONLY:
+    if key in ('WS-19', 'CO-05', 'AP-50', 'AP-56', 'AP-57', 'AR-03', 'AR-04') or pack.private_current or pack.name in _TEAM_ONLY:
         return False
     # A new subclass must declare its own sensitivity.
     level = type(pack).__dict__.get('sensitivity')

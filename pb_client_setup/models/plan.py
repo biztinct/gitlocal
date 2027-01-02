@@ -206,11 +206,20 @@ class SetupPlan(models.Model):
                 row['apply_guard'] = False
         return rows
 
+    def _check_group_fields(self, grouping_sets, aggregates):
+        if (any('apply_guard' in spec for group in grouping_sets for spec in group)
+                or any('apply_guard' in spec for spec in aggregates)):
+            raise AccessError(self.env._('This sign-in check cannot be exported.'))
+
     @api.model
     def _read_group(self, domain, groupby=(), aggregates=(), having=(), offset=0, limit=None, order=None):
-        if any('apply_guard' in spec for spec in (*groupby, *aggregates)):
-            raise AccessError(self.env._('This sign-in check cannot be exported.'))
+        self._check_group_fields([groupby], aggregates)
         return super()._read_group(domain, groupby, aggregates, having, offset, limit, order)
+
+    @api.model
+    def _read_grouping_sets(self, domain, grouping_sets, aggregates=(), *args, **kwargs):
+        self._check_group_fields(grouping_sets, aggregates)
+        return super()._read_grouping_sets(domain, grouping_sets, aggregates, *args, **kwargs)
 
     def _export_rows(self, fields, *, _is_toplevel_call=True):
         if any(path and path[0] == 'apply_guard' for path in fields):
@@ -246,6 +255,8 @@ class SetupPlan(models.Model):
             return 'company'
         if user._has_group('base.group_system'):
             return 'full'
+        if 'pb_must_change_password' in user._fields and user.pb_must_change_password:
+            return 'own-password'
         if (user.share or not user._has_group('base.group_user') or not user._has_group(_MANAGER)
                 or user._has_group('pb_client_setup.group_cs_client') or not user.login_date):
             return 'role'
@@ -269,12 +280,17 @@ class SetupPlan(models.Model):
         row = self.env.cr.fetchone()
         return tools.hmac(self.sudo().env, 'client-setup-sign-in', json.dumps(row)) if row and row[4] else False
 
-    def _eligible_managers(self):
+    def _eligible_managers(self, *, selecting=None):
         users = self.env['res.users'].sudo().with_context({}, active_test=True).search([
             ('company_ids', 'in', self.company_id.ids), ('share', '=', False),
             ('id', 'in', self.env.ref(_MANAGER).sudo().all_user_ids.ids)], order='name, id')
         contacts = self.env['pb.cs.contact'].sudo().search([('user_id', 'in', users.ids)]).user_id
-        candidates = (users - contacts).filtered(lambda u: not self._ineligible(u))
+        candidates = users - contacts
+        if selecting is not None:
+            candidates = candidates.filtered(lambda u: u.id == selecting)
+            if candidates and self._ineligible(candidates) == 'own-password':
+                raise UserError(self._end_reason('own-password'))
+        candidates = candidates.filtered(lambda u: not self._ineligible(u))
         if not candidates:
             return candidates
         self.env.cr.execute("SELECT id FROM res_users WHERE id IN %s AND COALESCE(password, '') <> ''",
@@ -283,6 +299,7 @@ class SetupPlan(models.Model):
 
     def _end_reason(self, reason):
         return {
+            'own-password': self.env._('This person needs to sign in and choose their own password first.'),
             'sign-in': self.env._('Your sign-in details changed. Ask the Payobook team to switch this on again.'),
             'giver': self.env._('The person who gave permission can no longer manage this site.'),
             'archived': self.env._('The account was archived.'),
@@ -327,7 +344,7 @@ class SetupPlan(models.Model):
             return self._revoke_application('team')
         if self.mode != 'client' or value not in ('everyday', 'all') or type(target) is not int:
             raise UserError(self.env._('Choose who turns answers into settings.'))
-        user = self._eligible_managers().filtered(lambda u: u.id == target)
+        user = self._eligible_managers(selecting=target)
         check = user and self._sign_in_check(user)
         if not check:
             raise UserError(self.env._('Choose a Client Set-up Manager who has signed in to this company.'))

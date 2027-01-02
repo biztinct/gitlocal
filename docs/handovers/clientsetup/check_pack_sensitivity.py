@@ -83,8 +83,12 @@ def check():
     assert all(table[key] == 'pay' for key in ('shifts', 'days_off', 'review_scores'))
     assert table['review_date'] == 'access' and table['leave_past_dates'] == 'everyday'
     assert packs['people_scope'][3:] == (True, True)
-    reserved = {'AP-50', 'AP-56', 'AR-03', 'AR-04'}
-    assert reserved <= set().union(*questions.values())
+    reserved = {'AP-50', 'AP-56', 'AP-57', 'AR-03', 'AR-04'}
+    visible = set().union(*questions.values())
+    assert reserved - visible == {'AP-57'}  # The workspace question is hidden.
+    for mode in ('team', 'everyday', 'all'):
+        sample = type('Approval', (), dict(name='approval_route', sensitivity='approvals', private_current=False))()
+        assert not ns['permitted'](mode, 'AP-57', sample)
     for key, (name, sensitivity, own, shared, private) in packs.items():
         pack = type(name, (ns['Pack'],), dict(name=name, sensitivity=sensitivity, own_rights=own, shared=shared,
                                                     private_current=private))()
@@ -105,7 +109,7 @@ def check():
     route = type('Route', (ns['Pack'],), dict(name='approval_route', sensitivity='approvals',
                                             private_current=False, shared=False))()
     plan = SimpleNamespace(apply_mode='all', _client_apply_on=lambda: True)
-    for process in ('roles', 'support', 'hiring_cover', 'expense'):
+    for process in ('roles', 'support', 'tenant', 'hiring_cover', 'expense'):
         question = SimpleNamespace(bank_key='EX', process_key=process)
         assert ns['_allows_application'](plan, question, route) == (process == 'expense')
     # Attribution must never become an extra public parameter or guard.
@@ -122,7 +126,8 @@ def check():
         tree = ast.parse((MODULE / source).read_text())
         messages = [node.args[0].value for node in ast.walk(tree)
                     if isinstance(node, ast.Call) and getattr(node.func, 'attr', None) == '_']
-        resets = ['The account was archived.', 'The company changed.', 'The site went live.',
+        resets = ['This person needs to sign in and choose their own password first.',
+                  'The account was archived.', 'The company changed.', 'The site went live.',
                   'Your sign-in details changed. Ask the Payobook team to switch this on again.',
                   'The person who gave permission can no longer manage this site.',
                   'Our team now fills in the answers.', 'The chosen administrator gave up permission.',
@@ -132,7 +137,9 @@ def check():
         for ref, texts in [('code:addons/pb_client_setup/' + source, messages),
                            ('code:addons/pb_client_setup/models/plan.py', resets),
                            ('code:addons/pb_client_setup/models/review.py', ['Payobook team']),
-                           ('code:addons/pb_client_setup/static/src/plan.xml', ['Save choice', 'Stop this']),
+                           ('code:addons/pb_client_setup/static/src/plan.xml', ['Save choice', 'Stop this',
+                            'Managers must choose their own password before you can select them.',
+                            'No one qualifies yet. Choose an active Client Set-up Manager in this company who has signed in and chosen their own password. Full administrators cannot be chosen.']),
                            ('code:addons/pb_client_setup/static/src/review.xml',
                             ['Use this on our site', 'Check answer', 'Your password', 'Send back',
                              'The Payobook team will do this one', 'There are no answers to check yet.']),

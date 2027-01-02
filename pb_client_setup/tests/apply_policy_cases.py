@@ -38,7 +38,7 @@ class PermissionCases(TestCase):
 
     def test_approval_choices_reserved_for_the_team(self):
         for mode in ('team', 'everyday', 'all'):
-            for key in ('AP-50', 'AP-56', 'AR-03', 'AR-04'):
+            for key in ('AP-50', 'AP-56', 'AP-57', 'AR-03', 'AR-04'):
                 self.assertFalse(policy.permitted(mode, key, Example()))
             for name in ('approval_holders', 'approval_cover'):
                 pack = Example()

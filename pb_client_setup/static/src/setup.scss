@@ -1209,3 +1209,23 @@
     select { display: block; max-width: 100%; width: 100%; white-space: normal; }
     :focus-visible { outline: 3px solid var(--pbgs-p-h); outline-offset: 2px; }
 }
+
+.pbim.pbgs.cs-welcome.cs-sign-in {
+    .cs-welcome-inner { max-width: 520px; }
+    form, form > div { display: grid; gap: 8px; min-width: 0; }
+    form { gap: 16px; }
+    h4, p, ol { margin: 0; }
+    h4 { display: flex; align-items: center; gap: 8px; font-size: 21px; line-height: 1.3; }
+    label { font-weight: 600; }
+    input:not([type="hidden"]) {
+        width: 100%; min-width: 0; padding: 10px 12px; font: inherit; font-size: 16px;
+        color: var(--pbgs-ink); background: var(--pbgs-card); border: 1px solid var(--pbgs-line); border-radius: 8px;
+    }
+    input:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid var(--pbgs-p); outline-offset: 2px; }
+    .pbva-twostep-qr { justify-items: center; }
+    img { max-width: 100%; height: auto; }
+    code { overflow-wrap: anywhere; }
+    [role="alert"] { color: var(--pbgs-err); font-weight: 600; }
+    a { color: var(--pbgs-p); text-decoration: underline; }
+    .cs-link { justify-self: center; padding: 8px; }
+}

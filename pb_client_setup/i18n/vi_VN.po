@@ -33430,8 +33430,8 @@ msgstr "Quản trị viên của khách hàng, tất cả câu hỏi"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/plan.xml:0
-msgid "No one qualifies yet. Choose an active Client Set-up Manager in this company who has a password and has signed in at least once. Full administrators cannot be chosen."
-msgstr "Chưa có ai đủ điều kiện. Hãy chọn người quản lý thiết lập khách hàng đang hoạt động tại công ty này, có mật khẩu và đã đăng nhập ít nhất một lần. Không thể chọn người có toàn quyền quản trị."
+msgid "No one qualifies yet. Choose an active Client Set-up Manager in this company who has signed in and chosen their own password. Full administrators cannot be chosen."
+msgstr "Chưa có ai đủ điều kiện. Hãy chọn người quản lý thiết lập khách hàng đang hoạt động tại công ty này, đã đăng nhập và tự chọn mật khẩu. Không thể chọn người có toàn quyền quản trị."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -33642,3 +33642,15 @@ msgstr "Các cài đặt hiện tại áp dụng cho %(count)s người."
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Payobook team"
 msgstr "Đội ngũ Payobook"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This person needs to sign in and choose their own password first."
+msgstr "Người này cần đăng nhập và tự chọn mật khẩu trước."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Managers must choose their own password before you can select them."
+msgstr "Bạn chỉ có thể chọn người quản lý sau khi họ tự chọn mật khẩu."

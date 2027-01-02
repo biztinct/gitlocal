@@ -6,6 +6,7 @@ from werkzeug.utils import redirect
 
 
 CLIENT_GROUP = 'pb_client_setup.group_cs_client'
+SIGN_IN_PAGES = ('/biz_access/first-password', '/web/two-step')
 
 
 def _check_grants(env, reason=None):
@@ -99,8 +100,9 @@ class Routing(models.AbstractModel):
         method = request.httprequest.method
         if path in ('/client-setup', '/client-setup/language', '/client-setup/logout', '/web/session/logout', '/pb_tenancy/paused'):
             return
-        if (method in ('GET', 'POST', 'HEAD') and path in ('/biz_access/first-password', '/web/two-step')
-                and request.env['pb.cs.plan']._client_apply_on()):
+        if method in ('GET', 'POST', 'HEAD') and path in SIGN_IN_PAGES:
+            return
+        if method in ('GET', 'HEAD') and path == '/web/two-step/qr':
             return
         if path in ('/client-setup/start', '/client-setup/start/template', '/client-setup/start/file',
                     '/client-setup/pay',
@@ -122,7 +124,13 @@ class Routing(models.AbstractModel):
     def _match(cls, path):
         # Website routing reads language and site data before dispatch. Redirect
         # restricted sessions here, without granting access to either model.
-        cls._check_client_route(request.session.uid, request.httprequest.path)
+        uid = request.session.uid
+        cls._check_client_route(uid, request.httprequest.path)
+        if (uid and path in SIGN_IN_PAGES and path == request.httprequest.path
+                and request.env['res.users'].sudo().browse(uid)._has_group(CLIENT_GROUP)):
+            # Match a non-website rule before frontend preparation. Keep the
+            # actual URL and POST intact for the sign-in rules and CSRF check.
+            return super()._match('/client-setup/sign-in')
         return super()._match(path)
 
     @classmethod
