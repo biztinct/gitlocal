@@ -444,7 +444,7 @@ class TestExplainScreen(TransactionCase):
         with open(os.path.join(base, 'static', 'src', 'coach', 'coach.js'),
                   encoding='utf-8') as fh:
             coach = fh.read()
-        body = coach.split('async explainScreen()')[1].split('\n    async ')[0]
+        body = coach.split('async explainScreen(')[1].split('\n    async ')[0]
         self.assertNotIn('_maybeStore', body,
                          "explain-this-screen feeds the question miner")
         self.assertNotIn('learn.question', body)
