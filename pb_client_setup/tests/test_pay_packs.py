@@ -299,16 +299,15 @@ class TestPayPacks(TimePackCase, TransactionCase):
         return approved
 
     def test_client_applies_tax_year_row(self):
-        from .common import application_client, application_offer, apply_offer, refuse_offer
+        from .common import application_client, preview, application_offer, apply_offer, refuse_offer
         pack = self.pay_table('py_19')
         config = self.scheme().config_id
         client = application_client(self, 'everyday')
-        answer, card = application_offer(client, pack.question, dict(rows=[dict(scheme_id=config.id, month='4')]))
+        answer, card = application_offer(self, client, pack.question, dict(rows=[dict(scheme_id=config.id, month='4')]))
         self.assertTrue(card['team'])
-        refuse_offer(self, client, answer, 'team will check', lambda: config.tax_year_start_month)
+        refuse_offer(self, answer, 'changed while', lambda: config.tax_year_start_month)
         application_client(self, 'all')
-        plan, contact = client._answer_actor()
-        apply_offer(self, client, answer, plan._application_card(answer, contact))
+        apply_offer(self, answer, preview(self, answer))
         self.assertEqual(config.tax_year_start_month, '4')
 
     def test_tax_year_month_warning_scope_and_undo(self):

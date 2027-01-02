@@ -1,4 +1,44 @@
 <odoo>
+  <template id="contact_sign_in_layout" name="Client set-up sign-in">
+    <html t-att-lang="lang.replace('_', '-')">
+      <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title t-out="page_title"/>
+        <t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
+      </head>
+      <body class="pbim pbgs cs-welcome cs-sign-in">
+        <header class="pbgs-top"><div class="pbgs-crumb"><b>Payobook</b> · <t t-out="heading"/></div></header>
+        <main class="pbgs-stage cs-welcome-inner">
+          <section class="pbgs-card pbgs-pad"><t t-out="0"/></section>
+        </main>
+      </body>
+    </html>
+  </template>
+  <template id="contact_password" inherit_id="biz_access.first_password_page" primary="True">
+    <xpath expr="//t[@t-call='web.login_layout']" position="attributes">
+      <attribute name="t-call">pb_client_setup.contact_sign_in_layout</attribute>
+    </xpath>
+    <xpath expr="//button[@type='submit']" position="attributes">
+      <attribute name="class">pbgs-btn pbgs-btn--pri</attribute>
+    </xpath>
+    <xpath expr="//a[@href='/web/session/logout']" position="attributes">
+      <attribute name="href">/web/session/logout?redirect=/web/login</attribute>
+      <attribute name="class">cs-link</attribute>
+    </xpath>
+  </template>
+  <template id="contact_two_step" inherit_id="biz_access.two_step_page" primary="True">
+    <xpath expr="//t[@t-call='web.login_layout']" position="attributes">
+      <attribute name="t-call">pb_client_setup.contact_sign_in_layout</attribute>
+    </xpath>
+    <xpath expr="//button[@type='submit']" position="attributes">
+      <attribute name="class">pbgs-btn pbgs-btn--pri</attribute>
+    </xpath>
+    <xpath expr="//a[@href='/web/session/logout']" position="attributes">
+      <attribute name="href">/web/session/logout?redirect=/web/login</attribute>
+      <attribute name="class">cs-link</attribute>
+    </xpath>
+  </template>
   <template id="welcome" name="Client welcome">
     <html t-att-lang="lang.replace('_','-')">
       <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -11,7 +51,6 @@
             <label>Language <select name="lang"><option t-foreach="languages" t-as="language" t-att-value="language.code" t-att-selected="language.code == lang" t-out="language.name"/></select></label>
             <button class="pbgs-btn pbgs-btn--sm">Apply</button>
           </form>
-          <a t-if="change_password" class="cs-link" href="/client-setup/change-password">Change my password</a>
           <a class="cs-link" href="/client-setup/logout">Sign out</a>
         </header>
         <main class="pbgs-stage cs-welcome-inner">
@@ -65,40 +104,6 @@
             <a class="pbgs-btn pbgs-btn--pri" t-att-href="'/client-setup/answers' if welcome['has_upload'] else '/client-setup/start'" target="_top">Start</a>
           </div>
           <p t-if="not has_questions" class="pbgs-sub">There are no questions for you yet.</p>
-        </main>
-      </body>
-    </html>
-  </template>
-  <template id="client_password" name="Client password">
-    <html t-att-lang="(request.env.lang or 'en_US').replace('_', '-')">
-      <head>
-        <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-        <title>Set your password</title>
-        <t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
-      </head>
-      <body class="pbim pbgs cs-welcome">
-        <main class="pbgs-stage cs-welcome-inner">
-          <h1 t-if="not company">This link is no longer valid. Ask for a new link.</h1>
-          <form t-else="" method="post" class="pbgs-card pbgs-pad pbgs-col">
-            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-            <h1 t-out="company"/>
-            <h2 t-if="own">Change my password</h2>
-            <t t-else="">
-              <p>You can turn answers into settings for this site. Some changes still need the Payobook team.</p>
-            </t>
-            <p>Choose a different password with at least 8 characters. Do not use your name or sign-in.</p>
-            <p t-if="error" role="alert">Check your passwords and try again. Make sure both new passwords match.</p>
-            <label t-if="own" class="pbgs-col">Current password
-              <input type="password" name="old_password" autocomplete="current-password" required="required"/>
-            </label>
-            <label class="pbgs-col">New password
-              <input type="password" name="password" autocomplete="new-password" required="required" minlength="8" maxlength="1024"/>
-            </label>
-            <label class="pbgs-col">Type the new password again
-              <input type="password" name="repeat" autocomplete="new-password" required="required" minlength="8" maxlength="1024"/>
-            </label>
-            <button class="pbgs-btn pbgs-btn--pri" type="submit">Save password</button>
-          </form>
         </main>
       </body>
     </html>

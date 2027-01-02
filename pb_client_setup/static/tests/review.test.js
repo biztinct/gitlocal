@@ -2090,53 +2090,79 @@ test("The Plan has no client permission section when the switch is off", async (
     expect(".cs-plan #cs-apply-mode").toHaveCount(0);
 });
 
-test("The Plan shows the address before asking and stays with the team until confirmation", async () => {
-    const target = [17, "contact@example.invalid", 4, "contact@example.invalid", 6];
-    const warning = "Check this address before giving permission";
-    const base = { apply_mode: "team", can_change_apply_mode: true, apply_target: target, apply_warning: warning };
+test("The team chooses a signed-in manager and can stop permission", async () => {
+    const base = { apply_mode: "team", apply_person: false, can_change_apply_mode: true,
+        apply_people: [{id: 17, name: "Ari Lake"}] };
     onRpc("pb.cs.plan", "read_plan", () => setPage(base));
-    const choices = ["everyday", "everyday", "team"];
-    onRpc("pb.cs.plan", "change_plan", ({ args }) => {
-        expect(args).toEqual(["apply_mode", target, choices.shift()]);
-        if (args[2] === "team") return setPage(base);
-        return setPage({ ...base, apply_pending: args[2], apply_link: "/example", apply_notice: "Waiting for Ari" });
+    const calls = [];
+    onRpc("pb.cs.plan", "change_plan", ({args}) => {
+        calls.push(args);
+        return setPage({...base, apply_person: args[1], apply_mode: args[2], can_stop: Boolean(args[1])});
     });
     await mountWithCleanup(SetupPlan);
-    expect(".cs-plan").toHaveText(new RegExp(warning));
-    await contains(".cs-plan button:contains('Client applies everyday settings')").click();
-    expect(".cs-plan [aria-labelledby=cs-apply-mode] [aria-pressed=true]").toHaveText("Our team checks everything");
-    expect(".cs-plan").toHaveText(/Waiting for Ari/);
-    expect(".cs-plan button:contains('Copy link')").toHaveCount(1);
-    await contains(".cs-plan button:contains('Send a new link')").click();
-    await contains(".cs-plan button:contains('Cancel')").click();
-    expect(".cs-plan button:contains('Copy link')").toHaveCount(0);
-    expect(choices).toEqual([]);
-});
-
-test("A refused choice refreshes the main contact without submitting again", async () => {
-    const ui = Object.create(SetupPlan.prototype);
-    const old = [17, "first@example.invalid", 5, "first@example.invalid", 61];
-    const current = [18, "second@example.invalid", 6, "second@example.invalid", 62];
-    ui.state = { plan: setPage({ apply_target: old }), page: 0, busy: false };
-    const calls = [];
-    ui.orm = { call: async (model, method, args) => {
-        calls.push([method, args]);
-        if (method === "change_plan") {
-            throw { data: { name: "odoo.exceptions.UserError", message: "The main contact changed. Check and choose again." } };
-        }
-        return setPage({ apply_target: current });
-    }};
-    await ui.changeApplication("all");
-    expect(calls).toEqual([["change_plan", ["apply_mode", old, "all"]], ["read_plan", []]]);
-    expect(ui.state.plan.apply_target).toEqual(current);
-    expect(ui.state.error).toBe("The main contact changed. Check and choose again.");
+    await contains(".cs-permission button:contains('everyday questions')").click();
+    expect(".cs-permission button:contains('Save choice')").toHaveAttribute("disabled");
+    await contains(".cs-permission select").select("17");
+    await contains(".cs-permission button:contains('Save choice')").click();
+    await contains(".cs-permission button:contains('Stop this')").click();
+    expect(calls).toEqual([["apply_mode", 17, "everyday"], ["apply_mode", false, "team"]]);
 });
 
 test("Managers can see the selected mode without changing it", async () => {
     onRpc("pb.cs.plan", "read_plan", () => setPage({ apply_mode: "all", can_change_apply_mode: false }));
     await mountWithCleanup(SetupPlan);
     expect(".cs-plan [aria-labelledby=cs-apply-mode] button:disabled").toHaveCount(3);
-    expect(".cs-plan [aria-labelledby=cs-apply-mode] [aria-pressed=true]").toHaveText("Client applies everything");
+    expect(".cs-plan [aria-labelledby=cs-apply-mode] [aria-pressed=true]").toHaveText("Client's administrator, all questions");
+    expect(".cs-permission select").toHaveCount(0);
+});
+
+test("The chosen administrator checks one answer and sees the saved count at phone width", async () => {
+    let saved = false;
+    onRpc("pb.cs.plan", "review_settings", ({args}) => review([
+        {id: 7, revision: 3, question_name: "When do you pay staff?", pack: "payday",
+            kind: saved ? "updated" : "draft", ...(args[0] === 7 ? {token: "offer",
+                before_lines: [["Day", "10"]], after_lines: [["Day", "12"]],
+                confirmations: [{code: "0", message: "I checked the pay day"}]} : {})},
+        {id: 8, question_name: "Access", kind: "draft", team: true},
+    ], {admin: false, manager: true, password: !saved, total: 2}));
+    onRpc("pb.cs.plan", "use_answer", ({args, kwargs}) => {
+        expect(args).toEqual([7, 3, ["0"], "offer"]);
+        expect(kwargs.password).toBe("example");
+        saved = true;
+        return {saved};
+    });
+    await mountWithCleanup(SetupReview);
+    const root = getFixture().querySelector(".cs-review");
+    root.style.width = "390px";
+    expect(".cs-manager").toHaveText(/0 of 2 questions are in use/);
+    expect(".cs-manager").toHaveText(/The Payobook team will do this one/);
+    await contains(".cs-manager button:contains('Check answer')").click();
+    expect(".cs-manager button:contains('Use this on our site')").toHaveAttribute("disabled");
+    expect(".cs-manager .cs-draft-check").toHaveText(/10.*12/s);
+    await contains(".cs-manager .cs-ack input").click();
+    await contains(".cs-manager input[type=password]").edit("example");
+    expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth + 1);
+    await control("Use this on our site").click();
+    expect(".cs-manager").toHaveText(/1 of 2 questions are in use/);
+    expect(".cs-manager input[type=password]").toHaveCount(0);
+});
+
+test("A changed review closes the comparison and offers Reload", async () => {
+    const message = "This changed while you were reading. Read it again.";
+    onRpc("pb.cs.plan", "review_settings", () => review([
+        {id: 7, revision: 3, question_name: "When do you pay staff?", pack: "payday",
+            kind: "draft", token: "offer", before_lines: [["Day", "10"]], after_lines: [["Day", "12"]],
+            can_send_back: true, confirmations: []},
+    ], {admin: false, manager: true, password: true, total: 1}));
+    onRpc("pb.cs.plan", "change_review", () => ({error: message}));
+    await mountWithCleanup(SetupReview);
+    await contains(".cs-manager button:contains('Check answer')").click();
+    await contains(".cs-manager textarea").edit("Check the date");
+    await control("Send back").click();
+    expect(".cs-review [role=alert] span").toHaveText(message);
+    expect(".cs-review input[type=password]").toHaveCount(0);
+    await contains(".cs-review [role=alert] button:contains('Reload')").click();
+    expect(".cs-manager").toHaveCount(1);
 });
 
 test("The review can show only settings applied by the client", async () => {

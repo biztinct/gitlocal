@@ -98,31 +98,32 @@
           <t t-if="state.plan.payai" t-call="pb_client_setup.PayaiPanel">
             <t t-set="panel" t-value="state.plan.payai"/>
           </t>
-          <section t-if="state.plan.apply_mode" class="pbgs-card pbgs-pad pbgs-col">
+          <section t-if="state.plan.apply_mode" class="pbgs-card pbgs-pad pbgs-col cs-permission">
             <h2 id="cs-apply-mode">Who turns answers into settings?</h2>
-            <p t-if="state.plan.apply_contact" style="overflow-wrap:anywhere" t-esc="state.plan.apply_contact"/>
-            <p t-if="state.plan.apply_warning" style="overflow-wrap:anywhere" t-esc="state.plan.apply_warning"/>
             <div class="cs-controls" role="group" aria-labelledby="cs-apply-mode">
               <button t-foreach="applyModes" t-as="mode" t-key="mode.key" class="pbgs-btn"
-                      t-att-aria-pressed="state.plan.apply_mode === mode.key ? 'true' : 'false'"
+                      t-att-aria-pressed="state.mode === mode.key ? 'true' : 'false'"
                       t-att-disabled="!state.plan.can_change_apply_mode || state.busy"
-                      t-att-aria-describedby="mode.key === 'everyday' and state.plan.apply_mode === mode.key ? 'cs-everyday-help' : false"
-                      t-on-click="() => this.changeApplication(mode.key)">
-                <t t-if="state.plan.apply_mode === mode.key" t-out="icon('check', 14)"/>
+                      t-on-click="() => state.mode = mode.key">
+                <t t-if="state.mode === mode.key" t-out="icon('check', 14)"/>
                 <t t-esc="mode.label"/>
               </button>
             </div>
-            <p t-if="state.plan.apply_notice" style="overflow-wrap:anywhere" role="status" t-esc="state.plan.apply_notice"/>
-            <div class="cs-controls" t-if="state.plan.apply_pending">
-              <label class="pbgs-col" t-if="state.plan.apply_link">Confirmation link
-                <input type="text" readonly="readonly" autocomplete="off" t-att-value="state.plan.apply_link"/>
+            <p t-if="state.mode === 'everyday'">Our team still checks pay, who approves what and who can see what.</p>
+            <t t-if="state.plan.can_change_apply_mode">
+              <p t-if="!state.plan.apply_people.length" class="pbgs-hint">No one qualifies yet. Choose an active Client Set-up Manager in this company who has signed in and chosen their own password. Full administrators cannot be chosen.</p>
+              <label t-elif="state.mode !== 'team'" class="pbgs-col">Client’s administrator
+                <small>Managers must choose their own password before you can select them.</small>
+                <select t-model="state.person" t-att-disabled="state.busy">
+                  <option value="">Choose a person</option>
+                  <option t-foreach="state.plan.apply_people" t-as="person" t-key="person.id" t-att-value="'' + person.id" t-esc="person.name"/>
+                </select>
               </label>
-              <button class="pbgs-btn" t-if="state.plan.apply_link" t-on-click="copyConfirmation" t-att-disabled="state.busy">Copy link</button>
-              <button class="pbgs-btn" t-on-click="() => this.changeApplication(state.plan.apply_pending)" t-att-disabled="state.busy">Send a new link</button>
-              <button class="pbgs-btn" t-on-click="() => this.changeApplication('team')" t-att-disabled="state.busy">Cancel</button>
-            </div>
-            <p id="cs-everyday-help" t-if="state.plan.apply_mode === 'everyday'">Our team still checks pay, who approves what and who can see what.</p>
-            <p t-if="state.plan.apply_mode !== 'team'">Only the main contact can apply answers. Some changes still need our team.</p>
+              <button class="pbgs-btn pbgs-btn--pri" t-if="state.mode !== state.plan.apply_mode || Number(state.person) !== Number(state.plan.apply_person)"
+                      t-att-disabled="state.busy || (state.mode !== 'team' and !state.person)" t-on-click="() => this.changeApplication()">Save choice</button>
+            </t>
+            <p t-if="state.plan.apply_notice" role="status" t-esc="state.plan.apply_notice"/>
+            <button t-if="state.plan.can_stop" class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.changeApplication(true)">Stop this</button>
           </section>
           <div class="pbgs-q"><h1 t-if="state.plan.live">Add modules</h1><h1 t-else="">What will they use?</h1><p>Tick what is needed now. More can be added later.</p></div>
           <div class="cs-grid">

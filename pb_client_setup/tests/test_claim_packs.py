@@ -309,8 +309,8 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         pack = self.pack('ex_07')
         self.company.pb_claims_paid_by = 'finance'
         client = application_client(self)
-        answer, card = application_offer(client, pack.question, dict(paid_by='payrun'))
-        apply_offer(self, client, answer, card)
+        answer, card = application_offer(self, client, pack.question, dict(paid_by='payrun'))
+        apply_offer(self, answer, card)
         self.assertEqual(self.company.pb_claims_paid_by, 'payrun')
 
     def test_payment(self):

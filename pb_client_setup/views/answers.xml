@@ -53,34 +53,6 @@
       </body>
     </html>
   </template>
-  <template id="client_application">
-    <section t-if="card" class="pbgs-card pbgs-pad pbgs-col cs-application" t-att-data-application="card['id']"
-             t-att-data-revision="card['revision']" t-att-data-apply-token="card.get('token')">
-      <b t-if="card.get('question')" t-out="card['question']"/>
-      <p t-if="card.get('changed')">Changed since it was applied.</p>
-      <p t-if="card.get('status')" role="status" t-out="card['status']"/>
-      <p t-elif="card.get('already')" role="status">This is already set on your site.</p>
-      <p t-elif="card.get('undone')"><span>The Payobook team took this back.</span> <span t-out="card['undone']"/></p>
-      <p t-elif="card.get('team')">The Payobook team will check this and turn it on.</p>
-      <p t-elif="card.get('help_needed')">The Payobook team needs to help with this one.</p>
-      <p t-elif="card.get('blocked')"><span>The Payobook team needs to help with this one.</span> <span t-out="card['blocked']"/></p>
-      <t t-elif="'ticks' in card">
-        <p>You can turn this on yourself.</p>
-        <button class="pbgs-btn" type="button" data-show-apply="" aria-expanded="false">Apply to my site</button>
-        <div class="pbgs-col" hidden="hidden" data-apply-panel="">
-          <t t-if="card.get('before')"><b>On your site now</b><p class="cs-sentence" t-out="card['before']"/></t>
-          <b>What will change</b><p class="cs-sentence" t-out="card['after']"/>
-          <label t-foreach="card['ticks']" t-as="tick">
-            <input type="checkbox" t-att-value="tick['code']"/> <t t-out="tick['message']"/>
-          </label>
-          <label class="pbgs-col">Type your password to apply
-            <input type="password" data-apply-password="" autocomplete="current-password" maxlength="1024" required="required"/>
-          </label>
-          <button class="pbgs-btn pbgs-btn--pri" type="button" data-apply-now="" t-att-disabled="bool(card['ticks'])">Apply now</button>
-        </div>
-      </t>
-    </section>
-  </template>
   <template id="answers" name="Answer your questions">
     <html t-att-lang="lang.replace('_','-')">
       <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -426,11 +398,9 @@
                 <button class="cs-link" type="button" data-pass-cancel="">Cancel</button>
               </div>
             </fieldset>
-            <div data-client-application="">
-              <t t-if="route_table">
-                <t t-foreach="route_cards" t-as="card"><t t-call="pb_client_setup.client_application"/></t>
-              </t>
-              <t t-else="" t-call="pb_client_setup.client_application"/>
+            <div data-review-note="" role="status">
+              <p t-foreach="route_notes" t-as="note"><b t-out="note[0]"/> · <t t-out="note[1]"/></p>
+              <t t-out="review_note"/>
             </div>
             <section t-if="not live and not locked and not with_colleague and answer.state != 'skipped' and found and not pack_readonly"
                      class="pbgs-col cs-guide" id="cs-found">

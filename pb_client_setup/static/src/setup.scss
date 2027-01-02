@@ -1055,22 +1055,32 @@
     .cs-row > div, .pbgs-btn { min-width: 0; max-width: 100%; white-space: normal; }
 }
 
-.cs-answers .cs-application {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    [hidden] { display: none; }
-    .pbgs-btn { align-self: flex-start; white-space: normal; max-width: 100%; }
-    label { display: flex; gap: 8px; align-items: baseline; }
-    input { flex: none; }
+.pbim.pbgs.cs-plan {
+    .cs-permission, .cs-manager {
+        overflow-wrap: anywhere;
+        min-width: 0;
+        .pbgs-btn, select, input[type=password], textarea {
+            font: inherit;
+            height: auto;
+            max-width: 100%;
+            min-width: 0;
+            white-space: normal;
+        }
+        select, input[type=password] {
+            padding: 9px 12px;
+            color: var(--pbgs-ink);
+            background: var(--pbgs-card);
+            border: 1px solid #847f97;
+            border-radius: 8px;
+        }
+        :focus-visible { outline: 3px solid var(--pbgs-p-h); outline-offset: 3px; }
+        [aria-pressed="true"] { background: var(--pbgs-p-soft); color: var(--pbgs-p-h); border-color: var(--pbgs-p); }
+        @media (max-width: 520px) {
+            .cs-controls, .cs-draft-row { display: flex; flex-direction: column; align-items: stretch; }
+            .cs-controls > *, .cs-draft-row > * { min-width: 0; width: 100%; max-width: 100%; }
+        }
+    }
 }
-.cs-plan [aria-labelledby="cs-apply-mode"] .pbgs-btn {
-    white-space: normal;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-}
-
-.cs-plan [aria-labelledby="cs-apply-mode"] button:focus-visible,
-.cs-answers .cs-application :focus-visible,
 .cs-review .cs-controls button:focus-visible {
     outline: 2px solid var(--pbgs-p);
     outline-offset: 3px;
@@ -1249,4 +1259,24 @@
     overflow-wrap: anywhere;
     max-height: 40vh;
     overflow: auto;
+}
+
+.pbim.pbgs.cs-welcome.cs-sign-in {
+    .cs-welcome-inner { max-width: 520px; }
+    form, form > div { display: grid; gap: 8px; min-width: 0; }
+    form { gap: 16px; }
+    h4, p, ol { margin: 0; }
+    h4 { display: flex; align-items: center; gap: 8px; font-size: 21px; line-height: 1.3; }
+    label { font-weight: 600; }
+    input:not([type="hidden"]) {
+        width: 100%; min-width: 0; padding: 10px 12px; font: inherit; font-size: 16px;
+        color: var(--pbgs-ink); background: var(--pbgs-card); border: 1px solid var(--pbgs-line); border-radius: 8px;
+    }
+    input:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid var(--pbgs-p); outline-offset: 2px; }
+    .pbva-twostep-qr { justify-items: center; }
+    img { max-width: 100%; height: auto; }
+    code { overflow-wrap: anywhere; }
+    [role="alert"] { color: var(--pbgs-err); font-weight: 600; }
+    a { color: var(--pbgs-p); text-decoration: underline; }
+    .cs-link { justify-self: center; padding: 8px; }
 }

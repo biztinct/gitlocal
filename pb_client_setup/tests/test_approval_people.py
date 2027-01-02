@@ -205,7 +205,9 @@ class TestApprovalPeople(TransactionCase):
             user_id=self.first.id, backup_user_id=self.second.id,
             date_from=fields.Date.context_today(self.plan), note='Previous group'))
         self.confirm(self.holders, rows(dict(role='hr_lead', clear=True)))
-        self.assertIn('old backup', str(self.review()['change_notes']))
+        card = self.review()
+        self.assertIn('old backup', str(card['change_notes']))
+        self.assertIn('old backup', str(card['after_lines']))
         saved = self.change()
         self.assertFalse(self.seat('hr_lead'))
         self.assertFalse(saved['can_undo'])
@@ -539,6 +541,7 @@ class TestApprovalPeople(TransactionCase):
         answer = self.confirm(self.cover, value)
         row = self.review()
         self.assertIn('only ended early', str(row['change_notes']))
+        self.assertIn('only ended early', str(row['after_lines']))
         self.assertNotIn('only ended early', str(self.plan._pack_client_view(self.cover.question, answer)))
         self.assertEqual(len(self.cover._active(self.company)), 1)
         self.assertTrue(self.change()['can_undo'])

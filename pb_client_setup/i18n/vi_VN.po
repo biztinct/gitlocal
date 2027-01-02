@@ -13139,7 +13139,7 @@ msgstr "Chưa thiết lập quy định đi muộn."
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0 code:addons/pb_client_setup/models/roster_packs.py:0 code:addons/pb_client_setup/models/answers.py:0 code:addons/pb_client_setup/models/leave_packs.py:0 code:addons/pb_client_setup/models/pay_rows.py:0 code:addons/pb_client_setup/models/company_packs.py:0 code:addons/pb_client_setup/models/people_packs.py:0 code:addons/pb_client_setup/models/hiring_packs.py:0
+#: code:addons/pb_client_setup/models/claim_packs.py:0 code:addons/pb_client_setup/models/roster_packs.py:0 code:addons/pb_client_setup/models/answers.py:0 code:addons/pb_client_setup/models/leave_packs.py:0 code:addons/pb_client_setup/models/pay_rows.py:0 code:addons/pb_client_setup/models/company_packs.py:0 code:addons/pb_client_setup/models/people_packs.py:0 code:addons/pb_client_setup/models/hiring_packs.py:0 code:addons/pb_client_setup/models/client_apply.py:0
 msgid "Not set yet"
 msgstr "Chưa thiết lập"
 
@@ -21731,7 +21731,8 @@ msgstr "Thêm chi phí công tác"
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/claim_packs.py:0 code:addons/pb_client_setup/static/src/review.xml:0
 msgid "In use"
 msgstr "Đang dùng"
 
@@ -25823,24 +25824,6 @@ msgstr "khoảng %s câu hỏi"
 
 #. module: pb_client_setup
 #. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.js:0 model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__apply_mode__team
-msgid "Our team checks everything"
-msgstr "Đội ngũ của chúng tôi kiểm tra mọi thay đổi"
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.js:0 model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__apply_mode__everyday
-msgid "Client applies everyday settings"
-msgstr "Khách hàng áp dụng các cài đặt thông thường"
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.js:0 model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__apply_mode__all
-msgid "Client applies everything"
-msgstr "Khách hàng áp dụng mọi cài đặt"
-
-#. module: pb_client_setup
-#. odoo-javascript
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 msgid "Who turns answers into settings?"
 msgstr "Ai áp dụng câu trả lời vào cài đặt?"
@@ -25850,12 +25833,6 @@ msgstr "Ai áp dụng câu trả lời vào cài đặt?"
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 msgid "Our team still checks pay, who approves what and who can see what."
 msgstr "Đội ngũ của chúng tôi vẫn kiểm tra lương, quyền phê duyệt và quyền xem thông tin."
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.xml:0
-msgid "Only the main contact can apply answers. Some changes still need our team."
-msgstr "Chỉ người liên hệ chính mới có thể áp dụng câu trả lời. Một số thay đổi vẫn cần đội ngũ của chúng tôi hỗ trợ."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -25878,97 +25855,15 @@ msgstr "Đã đổi từ “%(old)s” sang “%(new)s”."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/client_apply.py:0
-msgid "On your site · %(date)s · %(name)s"
-msgstr "Đã áp dụng trên trang của bạn · %(date)s · %(name)s"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/client_apply.py:0
-msgid "Only the main contact can apply answers."
-msgstr "Chỉ người liên hệ chính mới có thể áp dụng câu trả lời."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/client_apply.py:0
-msgid "Choose an answer on your plan."
-msgstr "Chọn câu trả lời trong kế hoạch của bạn."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/client_apply.py:0
-msgid "Your site is live. Ask the Payobook team for help."
-msgstr "Trang của bạn đã hoạt động. Hãy nhờ đội ngũ Payobook hỗ trợ."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/client_apply.py:0
-msgid "Check and confirm this answer before applying it."
-msgstr "Kiểm tra và xác nhận câu trả lời này trước khi áp dụng."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/client_apply.py:0
-msgid "This answer changed. Read it again."
-msgstr "Câu trả lời này đã thay đổi. Hãy đọc lại."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/client_apply.py:0
 msgid "Read the changes and tick each box shown."
 msgstr "Đọc các thay đổi và đánh dấu từng ô trên màn hình."
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/client_apply.py:0 model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "The Payobook team will check this and turn it on."
-msgstr "Đội ngũ Payobook sẽ kiểm tra và bật cài đặt này."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/client_apply.py:0 model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/client_apply.py:0 model_terms:ir.ui.view,arch_db:pb_client_setup.client_application code:addons/pb_client_setup/static/src/review.xml:0 code:addons/pb_client_setup/models/review.py:0 code:addons/pb_client_setup/static/src/review.js:0
 msgid "The Payobook team needs to help with this one."
 msgstr "Việc này cần đội ngũ Payobook hỗ trợ."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "Changed since it was applied."
-msgstr "Đã thay đổi sau khi áp dụng."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "The Payobook team took this back."
-msgstr "Đội ngũ Payobook đã hoàn tác thay đổi này."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "You can turn this on yourself."
-msgstr "Bạn có thể tự bật cài đặt này."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "Apply to my site"
-msgstr "Áp dụng cho trang của tôi"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "On your site now"
-msgstr "Hiện có trên trang của bạn"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "What will change"
-msgstr "Những gì sẽ thay đổi"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "Apply now"
-msgstr "Áp dụng ngay"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/controllers/answers.py:0
-msgid "Done. This is now on your site."
-msgstr "Xong. Cài đặt này đã được áp dụng trên trang của bạn."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26054,24 +25949,6 @@ msgstr "Mã lựa chọn thường dùng"
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "The previous administrator"
-msgstr "Quản trị viên trước đây"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Client applying is paused: %(name)s can no longer change settings. Choose the setting again to take over."
-msgstr "Tạm dừng quyền áp dụng của khách hàng vì %(name)s không còn quyền thay đổi cài đặt. Chọn lại cài đặt để tiếp quản."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Switched on by %(name)s on %(date)s. The client can turn on what %(name)s can turn on. Main contact: %(contact)s, %(email)s."
-msgstr "%(name)s đã bật vào ngày %(date)s. Khách hàng có thể bật những cài đặt mà %(name)s có quyền bật. Người liên hệ chính: %(contact)s, %(email)s."
-
-#. module: pb_client_setup
-#. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Applied by the client: %(name)s, %(date)s. Permission given by %(admin)s."
 msgstr "Khách hàng đã áp dụng: %(name)s, %(date)s. Người cấp quyền là %(admin)s."
@@ -26093,32 +25970,9 @@ msgstr "Người cấp quyền"
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Client applying was switched off because the main contact changed. Choose it again."
-msgstr "Quyền áp dụng của khách hàng đã tắt vì người liên hệ chính đã thay đổi. Hãy chọn lại."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Client applying was switched off because who answers changed. Choose it again."
-msgstr "Quyền áp dụng của khách hàng đã tắt vì người trả lời đã thay đổi. Hãy chọn lại."
-
-#. module: pb_client_setup
-#. odoo-python
 #: code:addons/pb_client_setup/models/client_apply.py:0
 msgid "This changed while you were reading. Read it again."
 msgstr "Nội dung đã thay đổi trong lúc bạn đọc. Hãy đọc lại."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/controllers/answers.py:0 model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "This is already set on your site."
-msgstr "Trang của bạn đã có cài đặt này."
-
-#. module: pb_client_setup
-#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_contact_id
-msgid "Apply Contact"
-msgstr "Người liên hệ được quyền áp dụng"
 
 #. module: pb_client_setup
 #: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_reset_reason
@@ -26126,107 +25980,10 @@ msgid "Apply Reset Reason"
 msgstr "Lý do tắt quyền áp dụng"
 
 #. module: pb_client_setup
-#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_requirement__client_undo
-msgid "Client Undo"
-msgstr "Đã hoàn tác thay đổi của khách hàng"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/access.py:0
-msgid "Only an administrator can change a client set-up sign-in or send another invitation."
-msgstr "Chỉ quản trị viên mới có thể thay đổi thông tin đăng nhập để thiết lập cho khách hàng hoặc gửi lại lời mời."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Client applying was switched off because the main contact's sign-in was changed by %(name)s. Choose it again."
-msgstr "Quyền áp dụng của khách hàng đã bị tắt vì %(name)s đã thay đổi thông tin đăng nhập của người liên hệ chính. Hãy chọn lại."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Client applying is paused because the main contact's sign-in changed. Check the email and choose again."
-msgstr "Quyền áp dụng của khách hàng tạm dừng vì thông tin đăng nhập của người liên hệ chính đã thay đổi. Hãy kiểm tra email rồi chọn lại."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Check the main contact’s email and invite them before switching this on."
-msgstr "Hãy kiểm tra email của người liên hệ chính và gửi lời mời trước khi bật tùy chọn này."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Main contact: %(name)s, %(email)s"
-msgstr "Người liên hệ chính: %(name)s, %(email)s"
-
-#. module: pb_client_setup
-#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_account_id
-msgid "Apply Account"
-msgstr "Tài khoản được quyền áp dụng"
-
-#. module: pb_client_setup
-#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_identity
-msgid "Apply Identity"
-msgstr "Thông tin đăng nhập được cấp quyền"
-
-#. module: pb_client_setup
-#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_reset_name
-msgid "Apply Reset Name"
-msgstr "Người đã thay đổi thông tin đăng nhập"
-
-#. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
 msgid "A department in this answer was removed. Check this answer."
 msgstr "Một phòng ban trong câu trả lời này đã bị xóa. Hãy kiểm tra lại câu trả lời."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/access.py:0 code:addons/pb_client_setup/models/plan.py:0
-msgid "Only a Payobook administrator can change the sign-in details of a set-up contact."
-msgstr "Chỉ quản trị viên Payobook mới có thể thay đổi thông tin đăng nhập của người liên hệ phụ trách thiết lập."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/access.py:0
-msgid "Only a Payobook administrator can send a sign-in link to a set-up contact."
-msgstr "Chỉ quản trị viên Payobook mới có thể gửi liên kết đăng nhập cho người liên hệ phụ trách thiết lập."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Ask %(name)s to sign in once first. Then switch this on."
-msgstr "Hãy đề nghị %(name)s đăng nhập một lần trước. Sau đó hãy bật tùy chọn này."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "The contact's password changed after this was switched on."
-msgstr "Mật khẩu của người liên hệ đã thay đổi sau khi tùy chọn này được bật."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Your password changed. For your safety, the Payobook team must switch this on again."
-msgstr "Mật khẩu của bạn đã thay đổi. Để bảo vệ tài khoản của bạn, đội ngũ Payobook cần bật lại tùy chọn này."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "The main contact changed. Check and choose again."
-msgstr "Người liên hệ chính đã thay đổi. Hãy kiểm tra và chọn lại."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Client applying was switched off because the site went live."
-msgstr "Quyền áp dụng câu trả lời của khách hàng đã bị tắt vì hệ thống đã đi vào hoạt động."
-
-#. module: pb_client_setup
-#: model:ir.model.fields,field_description:pb_client_setup.field__pb_cs_plan__apply_password_mark
-msgid "Apply Password Mark"
-msgstr "Dấu xác nhận mật khẩu khi cấp quyền"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26242,37 +25999,13 @@ msgstr "Trang này chưa có tính năng này."
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Waiting for %(name)s to confirm (link sent %(sent)s, valid until %(until)s)"
-msgstr "Đang chờ %(name)s xác nhận (đã gửi liên kết lúc %(sent)s, có hiệu lực đến %(until)s)"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "On since %(date)s, confirmed by %(name)s"
-msgstr "Đã bật từ %(date)s, do %(name)s xác nhận"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Confirm your permission to change settings"
-msgstr "Xác nhận quyền thay đổi cài đặt của bạn"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Choose a new password within 72 hours to start changing settings for %(company)s."
-msgstr "Hãy chọn mật khẩu mới trong vòng 72 giờ để bắt đầu thay đổi cài đặt cho %(company)s."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
+#: code:addons/pb_client_setup/models/plan.py:0 code:addons/pb_client_setup/models/client_apply.py:0
 msgid "One more incorrect password will turn off your permission."
 msgstr "Nếu nhập sai mật khẩu thêm một lần nữa, bạn sẽ mất quyền này."
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
+#: code:addons/pb_client_setup/models/plan.py:0 code:addons/pb_client_setup/models/client_apply.py:0
 msgid "Check your password and try again."
 msgstr "Hãy kiểm tra mật khẩu rồi thử lại."
 
@@ -26281,103 +26014,6 @@ msgstr "Hãy kiểm tra mật khẩu rồi thử lại."
 #: code:addons/pb_client_setup/models/plan.py:0
 msgid "Five incorrect passwords. Ask the Payobook team to switch this on again."
 msgstr "Bạn đã nhập sai mật khẩu năm lần. Hãy nhờ nhóm Payobook bật lại quyền này."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "This link was cancelled after five attempts. Send a new link."
-msgstr "Liên kết này đã bị hủy sau năm lần thử. Hãy gửi liên kết mới."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Confirmed by %(name)s with permission from %(admin)s."
-msgstr "%(name)s đã xác nhận với sự cho phép của %(admin)s."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/plan.py:0
-msgid "Anyone who can sign in as %(name)s will be able to change these settings. Switch it on only for a contact you trust, after checking this is their address: %(email)s."
-msgstr "Bất kỳ ai đăng nhập được bằng tài khoản của %(name)s đều có thể thay đổi các cài đặt này. Chỉ bật quyền này cho người bạn tin tưởng sau khi kiểm tra đây đúng là địa chỉ của họ: %(email)s."
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.xml:0
-msgid "Copy link"
-msgstr "Sao chép liên kết"
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.xml:0
-msgid "Send a new link"
-msgstr "Gửi liên kết mới"
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.js:0
-msgid "Allow copying in your browser and try again."
-msgstr "Hãy cho phép sao chép trong trình duyệt rồi thử lại."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_application
-msgid "Type your password to apply"
-msgstr "Nhập mật khẩu để áp dụng"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "Change my password"
-msgstr "Đổi mật khẩu của tôi"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "Set your password"
-msgstr "Đặt mật khẩu"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "This link is no longer valid. Ask for a new link."
-msgstr "Liên kết này không còn hiệu lực. Hãy yêu cầu liên kết mới."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "You can turn answers into settings for this site. Some changes still need the Payobook team."
-msgstr "Bạn có thể dùng câu trả lời để cài đặt cho trang này. Một số thay đổi vẫn cần nhóm Payobook hỗ trợ."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "Choose a different password with at least 8 characters. Do not use your name or sign-in."
-msgstr "Hãy chọn mật khẩu khác có ít nhất 8 ký tự. Không dùng tên hoặc tên đăng nhập của bạn."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "Check your passwords and try again. Make sure both new passwords match."
-msgstr "Hãy kiểm tra mật khẩu rồi thử lại. Đảm bảo bạn nhập cùng một mật khẩu mới cả hai lần."
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "Current password"
-msgstr "Mật khẩu hiện tại"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "New password"
-msgstr "Mật khẩu mới"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "Type the new password again"
-msgstr "Nhập lại mật khẩu mới"
-
-#. module: pb_client_setup
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.client_password
-msgid "Save password"
-msgstr "Lưu mật khẩu"
-
-#. module: pb_client_setup
-#. odoo-javascript
-#: code:addons/pb_client_setup/static/src/plan.xml:0
-msgid "Confirmation link"
-msgstr "Liên kết xác nhận"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -31005,3 +30641,243 @@ msgstr "Gửi cho PayAI"
 #: code:addons/pb_client_setup/static/src/pay_review.xml:0
 msgid "Explain this difference"
 msgstr "Giải thích chênh lệch này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0 model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__apply_mode__team
+msgid "Our team checks all"
+msgstr "Đội ngũ của chúng tôi kiểm tra tất cả"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0 model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__apply_mode__everyday
+msgid "Client's administrator, everyday questions"
+msgstr "Quản trị viên của khách hàng, các câu hỏi thường ngày"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0 model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_plan__apply_mode__all
+msgid "Client's administrator, all questions"
+msgstr "Quản trị viên của khách hàng, tất cả câu hỏi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "No one qualifies yet. Choose an active Client Set-up Manager in this company who has signed in and chosen their own password. Full administrators cannot be chosen."
+msgstr "Chưa có ai đủ điều kiện. Hãy chọn người quản lý thiết lập khách hàng đang hoạt động tại công ty này, đã đăng nhập và tự chọn mật khẩu. Không thể chọn người có toàn quyền quản trị."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Client’s administrator"
+msgstr "Quản trị viên của khách hàng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Save choice"
+msgstr "Lưu lựa chọn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Stop this"
+msgstr "Dừng cấp quyền"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The account was archived."
+msgstr "Tài khoản đã bị ngừng sử dụng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The company changed."
+msgstr "Công ty đã thay đổi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This person no longer qualifies as a Client Set-up Manager."
+msgstr "Người này không còn đủ điều kiện quản lý thiết lập khách hàng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This person became a full administrator."
+msgstr "Người này đã có toàn quyền quản trị."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The site went live."
+msgstr "Trang đã được đưa vào sử dụng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Our team now fills in the answers."
+msgstr "Đội ngũ của chúng tôi sẽ điền câu trả lời."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The chosen administrator gave up permission."
+msgstr "Quản trị viên được chọn đã từ bỏ quyền này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The Payobook team stopped this permission."
+msgstr "Đội ngũ Payobook đã thu hồi quyền này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This option was switched off for the site."
+msgstr "Tùy chọn này đã được tắt trên trang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Choose a Client Set-up Manager who has signed in to this company."
+msgstr "Chọn người quản lý thiết lập khách hàng đã đăng nhập vào công ty này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Permission ended on %(date)s. %(reason)s"
+msgstr "Quyền đã hết vào %(date)s. %(reason)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "%(person)s was chosen by %(owner)s on %(date)s."
+msgstr "%(owner)s đã chọn %(person)s vào %(date)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "%(person)s has had permission since %(date)s."
+msgstr "%(person)s có quyền từ %(date)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Only the chosen administrator can give up permission."
+msgstr "Chỉ quản trị viên được chọn mới có thể từ bỏ quyền này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Your administrator will check this"
+msgstr "Quản trị viên của bạn sẽ kiểm tra câu trả lời này"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "The Payobook team will check this"
+msgstr "Đội ngũ Payobook sẽ kiểm tra câu trả lời này"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Enter your password to continue."
+msgstr "Nhập mật khẩu của bạn để tiếp tục."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "There are no answers to check yet."
+msgstr "Chưa có câu trả lời nào để kiểm tra."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Waiting for an answer"
+msgstr "Đang chờ câu trả lời"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "The Payobook team will do this one"
+msgstr "Đội ngũ Payobook sẽ xử lý câu hỏi này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Check answer"
+msgstr "Kiểm tra câu trả lời"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Your password"
+msgstr "Mật khẩu của bạn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Use this on our site"
+msgstr "Áp dụng trên trang của chúng tôi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Send back"
+msgstr "Gửi lại"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "%s of %s questions are in use"
+msgstr "Đang áp dụng %s trong số %s câu hỏi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "Reload to check whether this was saved."
+msgstr "Tải lại để kiểm tra xem thay đổi đã được lưu chưa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Your sign-in details changed. Ask the Payobook team to switch this on again."
+msgstr "Thông tin đăng nhập của bạn đã thay đổi. Hãy nhờ đội ngũ Payobook bật lại quyền này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The person who gave permission can no longer manage this site."
+msgstr "Người đã cấp quyền không còn có thể quản lý trang này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Current settings cover one person."
+msgstr "Các cài đặt hiện tại áp dụng cho một người."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Current settings cover %(count)s people."
+msgstr "Các cài đặt hiện tại áp dụng cho %(count)s người."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Payobook team"
+msgstr "Đội ngũ Payobook"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This person needs to sign in and choose their own password first."
+msgstr "Người này cần đăng nhập và tự chọn mật khẩu trước."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Managers must choose their own password before you can select them."
+msgstr "Bạn chỉ có thể chọn người quản lý sau khi họ tự chọn mật khẩu."

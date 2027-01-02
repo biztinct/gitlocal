@@ -662,8 +662,8 @@ class TestTimePacks(TimePackCase, TransactionCase):
         pack = self.pack('wf_30')
         desired = not self.company.pb_workforce_workspace_enabled
         client = application_client(self, 'everyday')
-        answer, card = application_offer(client, pack.question, dict(on=desired))
-        apply_offer(self, client, answer, card)
+        answer, card = application_offer(self, client, pack.question, dict(on=desired))
+        apply_offer(self, answer, card)
         self.assertEqual(self.company.pb_workforce_workspace_enabled, desired)
 
     def test_workforce_menu(self):

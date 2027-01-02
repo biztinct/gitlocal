@@ -64,9 +64,9 @@ export class SetupPlan extends Component {
     }
     icon = gsIcon;
     applyModes = [
-        { key: "team", label: _t("Our team checks everything") },
-        { key: "everyday", label: _t("Client applies everyday settings") },
-        { key: "all", label: _t("Client applies everything") },
+        { key: "team", label: _t("Our team checks all") },
+        { key: "everyday", label: _t("Client's administrator, everyday questions") },
+        { key: "all", label: _t("Client's administrator, all questions") },
     ];
     bandLabels = {
         files: _t("From your files"),
@@ -143,6 +143,8 @@ export class SetupPlan extends Component {
         try {
             this.state.setNotice = "";
             this.state.plan = await this.orm.call("pb.cs.plan", method, args);
+            this.state.mode = this.state.plan.apply_mode;
+            this.state.person = String(this.state.plan.apply_person || "");
             this.state.page = Math.max(0, Math.min(this.state.page, this.pageCount - 1));
             return true;
         } catch (error) {
@@ -152,19 +154,11 @@ export class SetupPlan extends Component {
         } finally { this.state.busy = false; }
     }
     change(action, key = false, value = false) { return this.load("change_plan", [action, key, value]); }
-    async copyConfirmation() {
-        const plan = this.state.plan;
-        try {
-            await navigator.clipboard.writeText(plan.apply_link);
-            plan.apply_link = false;
-        } catch {
-            this.state.error = _t("Allow copying in your browser and try again.");
-        }
-    }
-    async changeApplication(mode) {
+    async changeApplication(stop = false) {
         if (this.state.busy) return;
-        if (!await this.change("apply_mode", this.state.plan.apply_target, mode)) {
-            // A stale contact must be visible before another choice is made.
+        const action = stop && !this.state.plan.can_change_apply_mode ? "stop_apply" : "apply_mode";
+        const mode = stop ? "team" : this.state.mode;
+        if (!await this.change(action, mode === "team" ? false : Number(this.state.person), mode)) {
             const message = this.state.error;
             if (await this.load()) this.state.error = message;
         }
