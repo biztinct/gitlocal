@@ -2,9 +2,12 @@ const { guide, assert, w } = require('../across-story');
 
 module.exports = guide('prepare-a-government-report', 'compliance', 'filings', '.gov-period input',
   w('Prepare a monthly government report', 'Lập báo cáo tháng cho cơ quan nhà nước', 'Siapkan laporan bulanan untuk pemerintah'),
-  w(['prepare a government report', 'prepare statutory reports', 'monthly government filing'],
-    ['lập báo cáo nhà nước', 'chuẩn bị báo cáo theo luật', 'lập báo cáo bảo hiểm xã hội'],
-    ['siapkan laporan pemerintah', 'buat laporan wajib', 'laporan bulanan pemerintah']),
+  w(['prepare a government report', 'prepare statutory reports', 'monthly government filing',
+      'file social insurance report'],
+    ['lập báo cáo nhà nước', 'chuẩn bị báo cáo theo luật', 'lập báo cáo bảo hiểm xã hội',
+      'lập báo cáo bảo hiểm'],
+    ['siapkan laporan pemerintah', 'buat laporan wajib', 'laporan bulanan pemerintah',
+      'buat laporan BPJS']),
   { 1: w('Find the form', 'Tìm biểu mẫu', 'Cari formulir'),
     4: w('Check the period', 'Kiểm tra kỳ báo cáo', 'Periksa periode'),
     8: w('Send for approval', 'Gửi duyệt', 'Kirim untuk persetujuan') }, [

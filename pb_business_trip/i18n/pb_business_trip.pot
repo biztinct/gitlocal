@@ -1,0 +1,1657 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pb_business_trip
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "<span> days</span>"
+msgstr ""
+
+#. module: pb_business_trip
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "<span> · </span>"
+msgstr ""
+
+#. module: pb_business_trip
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "<span> – </span>"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid ""
+"A trip can only be reset to draft from Submitted or Refused. An authorized trip must be cancelled."
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Action failed."
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_expense_category__active
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_policy__active
+msgid "Active"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Adv"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Advance outstanding"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip_line__amount
+#: code:addons/pb_business_trip/models/workflow_lines.py:0
+msgid "Amount"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "An authorized trip is immutable. Cancel it to make changes (field: %s)."
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__approval_widget_json
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Approval Trail"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Approve"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Approve as Finance"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Approve as Manager"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Approved."
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model,name:pb_business_trip.model_hr_attendance_timecard
+msgid "Attendance Timecard API"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Authorize"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+#: model:ir.model.fields.selection,name:pb_business_trip.selection__pb_business_trip__state__approved
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_search
+msgid "Authorized"
+msgstr ""
+
+#. module: pb_business_trip
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_search
+msgid "Awaiting Approval"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Awaiting my approval"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/attendance_weekentry_trip.py:0
+msgid "BT"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/attendance_timecard_trip.py:0
+#: model:ir.model,name:pb_business_trip.model_pb_business_trip
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Business Trip"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model,name:pb_business_trip.model_pb_trip_expense_category
+msgid "Business Trip Expense Category"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model,name:pb_business_trip.model_pb_business_trip_line
+msgid "Business Trip Expense Line"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model,name:pb_business_trip.model_pb_trip_policy
+msgid "Business Trip Per-Diem Policy"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+#: model:ir.actions.act_window,name:pb_business_trip.action_pb_business_trip
+#: model:ir.actions.client,name:pb_business_trip.action_pb_trips
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_list
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_search
+msgid "Business Trips"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model,name:pb_business_trip.model_pb_trips
+msgid "Business Trips Cockpit API"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__can_cancel
+msgid "Can Cancel"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__can_finance_approve
+msgid "Can Finance Approve"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__can_hr_approve
+msgid "Can Hr Approve"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__can_manager_approve
+msgid "Can Manager Approve"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__can_refuse
+msgid "Can Refuse"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__can_reset
+msgid "Can Reset"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__can_submit
+msgid "Can Submit"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Cancel"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+#: model:ir.model.fields.selection,name:pb_business_trip.selection__pb_business_trip__state__cancelled
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Cancelled"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__advance_amount
+msgid "Cash Advance"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip_line__category_id
+#: code:addons/pb_business_trip/models/workflow_lines.py:0
+msgid "Category"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_policy__city_tier
+msgid "City Tier"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__company_id
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_policy__company_id
+msgid "Company"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__destination_country_id
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_policy__country_id
+msgid "Country"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__create_uid
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip_line__create_uid
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_expense_category__create_uid
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_policy__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__create_date
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip_line__create_date
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_expense_category__create_date
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_policy__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__currency_id
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip_line__currency_id
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_policy__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip_line__date
+#: code:addons/pb_business_trip/models/workflow_lines.py:0
+msgid "Date"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__duration_days
+msgid "Days"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Days travelled (MTD)"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__department_id
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_search
+msgid "Department"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip_line__description
+#: code:addons/pb_business_trip/models/workflow_lines.py:0
+msgid "Description"
+msgstr ""
+
+#. module: pb_business_trip
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Destination"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__destination_city
+msgid "Destination City"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_hr_attendance_timecard__display_name
+#: model:ir.model.fields,field_description:pb_business_trip.field_hr_attendance_weekentry__display_name
+#: model:ir.model.fields,field_description:pb_business_trip.field_hr_workforce_dashboard__display_name
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__display_name
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip_line__display_name
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_expense_category__display_name
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_policy__display_name
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trips__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+#: model:ir.model.fields.selection,name:pb_business_trip.selection__pb_business_trip__state__draft
+msgid "Draft"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/trip_composer.xml:0
+msgid "Drop receipt or click"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__employee_id
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_search
+msgid "Employee"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__estimated_total
+msgid "Estimated Total"
+msgstr ""
+
+#. module: pb_business_trip
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_trip_expense_category_list
+msgid "Expense Categories"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__line_ids
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Expense Lines"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields.selection,name:pb_business_trip.selection__pb_trip_policy__per_diem_channel__expense
+msgid "Expense claim"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "Expense lines of an authorized trip are immutable — cancel the trip to make changes."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Finance"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields.selection,name:pb_business_trip.selection__pb_business_trip__state__finance_approved
+msgid "Finance Approved"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,help:pb_business_trip.field_pb_business_trip__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__date_from
+msgid "From"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "HR"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_hr_attendance_timecard__id
+#: model:ir.model.fields,field_description:pb_business_trip.field_hr_attendance_weekentry__id
+#: model:ir.model.fields,field_description:pb_business_trip.field_hr_workforce_dashboard__id
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__id
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip_line__id
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_expense_category__id
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_policy__id
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trips__id
+msgid "ID"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,help:pb_business_trip.field_pb_business_trip__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,help:pb_business_trip.field_pb_business_trip__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,help:pb_business_trip.field_pb_business_trip__message_has_error
+#: model:ir.model.fields,help:pb_business_trip.field_pb_business_trip__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: pb_business_trip
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Internal notes…"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: pb_business_trip
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Itinerary"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__write_uid
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip_line__write_uid
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_expense_category__write_uid
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_policy__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__write_date
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip_line__write_date
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_expense_category__write_date
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_policy__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,help:pb_business_trip.field_pb_trip_policy__country_id
+msgid "Leave blank for a global fallback policy."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "Line manager"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Loading…"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:pb.trip.expense.category,name:pb_business_trip.cat_lodging
+msgid "Lodging"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__manager_id
+msgid "Manager"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields.selection,name:pb_business_trip.selection__pb_business_trip__state__manager_approved
+msgid "Manager Approved"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:pb.trip.expense.category,name:pb_business_trip.cat_meals
+msgid "Meals"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: pb_business_trip
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Money"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: pb_business_trip
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_search
+msgid "My Trips"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_expense_category__name
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_policy__name
+msgid "Name"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "New"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "New trip"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/trip_composer.xml:0
+msgid "No receipt"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__notes
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Notes"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,help:pb_business_trip.field_pb_business_trip__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,help:pb_business_trip.field_pb_business_trip__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/attendance_weekentry_trip.py:0
+msgid "On authorized trip — attendance is automatic."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/trip_composer.js:0
+msgid "Only JPG, PNG or PDF receipts are accepted."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Open trips"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:pb.trip.expense.category,name:pb_business_trip.cat_other
+msgid "Other"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "PD"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields.selection,name:pb_business_trip.selection__pb_trip_policy__per_diem_channel__payroll
+msgid "Payroll allowance"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__per_diem_rate
+msgid "Per-Diem / Day"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_policy__per_diem_channel
+msgid "Per-Diem Channel"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.actions.act_window,name:pb_business_trip.action_pb_trip_policy
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_trip_policy_list
+msgid "Per-Diem Policies"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__policy_id
+msgid "Per-Diem Policy"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_policy__per_diem_rate
+msgid "Per-Diem Rate / Day"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__per_diem_total
+msgid "Per-Diem Total"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__purpose
+msgid "Purpose"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Reason (optional)…"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip_line__receipt_attachment_id
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Receipt"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/trip_composer.js:0
+msgid "Receipt is larger than 10 MB."
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__name
+msgid "Reference"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Refuse"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Refuse failed."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Refuse trip"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+#: model:ir.model.fields.selection,name:pb_business_trip.selection__pb_business_trip__state__refused
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Refused"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/trip_composer.xml:0
+msgid "Remove receipt"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "Request"
+msgstr ""
+
+#. module: pb_business_trip
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Reset to Draft"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "Reset to draft"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_expense_category__sequence
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_trip_policy__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/trip_composer.xml:0
+msgid "Set the dates and a per-diem rate to see the trip allowance."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__state
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_search
+msgid "Status"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,help:pb_business_trip.field_pb_business_trip__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "Submit"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+#: model:ir.model.fields.selection,name:pb_business_trip.selection__pb_business_trip__state__submitted
+msgid "Submitted"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "The per-diem rate is locked once a trip is submitted. Reset it to draft to change the rate."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "The trip end date cannot precede the start date."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "The trip end date must be on or after the start date."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "This trip is already closed."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid ""
+"This trip overlaps an approved leave (%s). Submitted anyway — HR should reconcile the overlap."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "This trip overlaps an existing trip (%s, %s → %s)."
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields.selection,name:pb_business_trip.selection__pb_trip_policy__city_tier__tier1
+msgid "Tier 1 (major city)"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields.selection,name:pb_business_trip.selection__pb_trip_policy__city_tier__tier2
+msgid "Tier 2 (other)"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__date_to
+msgid "To"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:pb.trip.expense.category,name:pb_business_trip.cat_transport
+msgid "Transport"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip_line__trip_id
+msgid "Trip"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.actions.act_window,name:pb_business_trip.action_pb_trip_expense_category
+msgid "Trip Expense Categories"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Trip authorized — attendance will be marked automatically."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Trip refused."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: model:pb.sidebar.item,name:pb_business_trip.item_wf_trips
+msgid "Trips"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,help:pb_business_trip.field_pb_business_trip__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/trip_composer.js:0
+msgid "Upload failed."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/trip_composer.xml:0
+msgid "Uploading…"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,help:pb_business_trip.field_pb_business_trip__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model,name:pb_business_trip.model_hr_attendance_weekentry
+msgid "Weekly Entry Grid API"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model.fields,help:pb_business_trip.field_pb_trip_policy__per_diem_channel
+msgid ""
+"Where the per-diem is paid. Exclusive — a trip never yields both a payroll allowance AND an "
+"expense claim for the same per-diem."
+msgstr ""
+
+#. module: pb_business_trip
+#: model:ir.model,name:pb_business_trip.model_hr_workforce_dashboard
+msgid "Workforce Dashboard"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "advance"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "d waiting"
+msgstr ""
+
+#. module: pb_business_trip
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_business_trip_form
+msgid "e.g. Đà Nẵng"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "refused / cancelled ("
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+# ===================================================================
+#  Quiet board (2026-09-23): numbers line, numbered steps, showing line.
+# ===================================================================
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "%s trips"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "%s waiting on you"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "1 trip"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Days travelled this month"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "No trips on the board yet"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Showing %s of %s trips at %s"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Showing %s of %s trips"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Showing all %s trips · press a step or a number to narrow it"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Showing the 1 trip · press a step or a number to narrow it"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "With HR"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "With finance"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "With the manager"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Show all"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "%(lane)s: %(n)s trips with these filters. Press to add this step."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "%s: 1 trip with these filters. Press to add this step."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid ""
+"A trip request goes to the manager, then finance, then HR. Start one for yourself or for someone "
+"on your team."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Awaiting authorisation"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Back on"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Biggest cash advance first"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Cash advance"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Earliest start first"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Expected cost"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Find a trip, a person or a place"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Latest start first"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Leaves on"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Loading trips"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Most expensive first"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "No country given"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "No policy"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "No trip matches these filters"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "No trip matches “"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "No trips yet"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Nothing here"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Per-diem policy"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Refused or cancelled"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Reload the page to try again. If it keeps happening, tell your administrator."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Remove a filter above, or start again from the open trips."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Show every trip"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Show the %s refused or cancelled trips"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Show the 1 refused or cancelled trip"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "The trip numbers could not be read. Try again in a moment."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "The trips could not be listed. Try again in a moment."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "The trips could not be loaded"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Travelling this month"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Trips at a step you can approve now."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Try a trip reference, the traveller’s name, a city or a country."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "Where every trip is"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Where the trip is"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Who is travelling"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "With a cash advance"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "further down · show more"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/js/pb_trips.js:0
+msgid "trips"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Clear the search"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "How many days"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Me"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Newest request first"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "No department"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "No manager"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Show"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Showing"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Somebody else"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "Start again"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Their manager"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Waiting longest first"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "Who it waits on"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "more"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-javascript
+#: code:addons/pb_business_trip/static/src/xml/pb_trips.xml:0
+msgid "of"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+# ===================================================================
+#  WORKFLOW-2 P6a
+# ===================================================================
+#: code:addons/pb_business_trip/models/workflow_lines.py:0
+msgid "Costs"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/workflow_lines.py:0
+msgid "cost"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/workflow_lines.py:0
+msgid "Has a receipt"
+msgstr ""
+
+#. module: pb_business_trip
+# ===================================================================
+#  WORKFLOW-2 P6a
+# ===================================================================
+#: model:mail.template,name:pb_business_trip.mail_template_trip_returned
+msgid "Business trip: sent back (to the employee)"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:mail.template,subject:pb_business_trip.mail_template_trip_returned
+msgid "Your business trip request was sent back"
+msgstr ""
+
+#. module: pb_business_trip
+#: model:mail.template,body_html:pb_business_trip.mail_template_trip_returned
+msgid ""
+"<div style=\"margin:0;padding:24px 0;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f2430;font-size:15px;line-height:1.55;\">\n"
+"          <div style=\"max-width:520px;margin:0 auto;\">\n"
+"            <p style=\"margin:0 0 6px;font-size:13px;color:#6b6f80;\" t-out=\"object.name or ''\">TRIP/2026/0012</p>\n"
+"            <h2 style=\"margin:0 0 16px;font-size:20px;font-weight:600;color:#1f2430;\">Your trip request was sent back</h2>\n"
+"            <p style=\"margin:0 0 12px;\">Hello <t t-out=\"object.employee_id.name or ''\">Lan</t>,</p>\n"
+"            <p style=\"margin:0 0 12px;\">\n"
+"              Your trip to <strong t-out=\"object.destination_city or object.destination_country_id.name or ''\">Hanoi</strong>\n"
+"              from <t t-out=\"object.date_from or ''\">2026-11-20</t>\n"
+"              to <t t-out=\"object.date_to or ''\">2026-11-22</t>\n"
+"              was sent back to you.\n"
+"            </p>\n"
+"            <div style=\"margin:4px 0 16px;padding:12px 14px;border-left:3px solid #5A4BB0;background:#f4f2fb;border-radius:6px;\">\n"
+"              <div style=\"font-size:12px;color:#6b6f80;margin-bottom:2px;\">The reason given</div>\n"
+"              <div t-out=\"object._pb_sent_back_note() or 'No reason was given.'\">Please add the hotel cost.</div>\n"
+"            </div>\n"
+"            <p style=\"margin:0 0 12px;\">Change what is needed, then send it again.</p>\n"
+"            <p style=\"margin:20px 0 8px;\">\n"
+"              <a t-att-href=\"object._pb_sent_back_url()\" style=\"display:inline-block;background:#5A4BB0;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600;\">Open your trip</a>\n"
+"            </p>\n"
+"          </div>\n"
+"        </div>\n"
+"      "
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Check the destination. A domestic trip stays in the country of work."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Choose a currency and enter non-negative travel amounts."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "Domestic"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Finance approver"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "HR lead"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "International"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Per diem"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "The end date must be on or after the start date."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Trip type"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Trip · %(who)s · %(where)s"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "What it is expected to cost"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "approved"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "cancelled"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "days"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "not said"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "refused"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
+msgid "submitted"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Enter a trip cost name of up to 200 characters."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "The trip cost name “%s” is already in use."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Check the trip cost named “%s” again."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Other companies also use this list. Ask your Payobook team."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "A trip already uses this cost. You cannot undo the addition."
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Trip dates"
+msgstr ""
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Trip dates and costs"
+msgstr ""

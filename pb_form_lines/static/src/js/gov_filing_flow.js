@@ -30,9 +30,10 @@ export class PbGovFiling extends Component {
         this.icon = pbfIcon;
         this.back = hubBack(this.props);
         const ctx = (this.props.action && this.props.action.context) || {};
+        this.month = ctx.pb_filing_month || null;
         this.formId = ctx.pb_form_id || 0;
         this.state = useState({
-            loaded: false, step: "period", form: null, period: "", periodKind: "month",
+            loaded: false, error: "", step: "period", form: null, period: "", periodKind: "month",
             year: new Date().getFullYear(), quarter: 1, schemeIds: [], currencyId: 0,
             check: null, filing: null, busy: false,
         });
@@ -41,7 +42,7 @@ export class PbGovFiling extends Component {
 
     async load() {
         try {
-            const form = await this.orm.call(MODEL, "flow_start", [this.formId]);
+            const form = await this.orm.call(MODEL, "flow_start", [this.formId, this.month]);
             this.formId = form.id;
             this.state.form = form;
             this.state.period = form.default_period;
@@ -52,7 +53,7 @@ export class PbGovFiling extends Component {
             if (/^\d{4}$/.test(form.default_period || "")) { this.state.year = parseInt(form.default_period, 10); }
             this.state.schemeIds = form.schemes.map((s) => s.id);
         } catch (e) {
-            this.notif.add(this._msg(e, _t("This form could not be opened.")), { type: "danger" });
+            this.state.error = this._msg(e, _t("This form could not be opened."));
         } finally {
             this.state.loaded = true;
         }
@@ -238,7 +239,7 @@ export class PbGovFiling extends Component {
 
     async _refreshHistory() {
         try {
-            const form = await this.orm.call(MODEL, "flow_start", [this.formId]);
+            const form = await this.orm.call(MODEL, "flow_start", [this.formId, this.month]);
             this.state.form.history = form.history;
         } catch {
             // the history is a convenience; the filing itself is on screen

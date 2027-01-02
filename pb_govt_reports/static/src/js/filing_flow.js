@@ -69,6 +69,7 @@ export class PbFilingFlow extends Component {
         this.back = hubBack(this.props);
         const ctx = (this.props.action && this.props.action.context) || {};
 
+        this.boardPeriod = ctx.pb_filing_period;
         this.state = useState({
             ready: false,
             busy: false,
@@ -97,7 +98,7 @@ export class PbFilingFlow extends Component {
             const asked = this.state.asked;
             this.state.asked = "";
             if (asked && (this.state.cat.filings || []).some((f) => f.key === asked)) {
-                await this.pickFiling(asked, ctx.pb_filing_period);
+                await this.pickFiling(asked);
             }
         });
     }
@@ -154,7 +155,8 @@ export class PbFilingFlow extends Component {
     }
 
     /** A CLICK handler: creates the transient and moves to Scope. */
-    async pickFiling(key, period = null) {
+    async pickFiling(key) {
+        const period = this.boardPeriod;
         const c = this.cat;
         // Re-entering the SAME filing keeps its transient and its values: the
         // point of saving on Back is that coming forward finds them again.
@@ -166,7 +168,7 @@ export class PbFilingFlow extends Component {
             const d = await this.orm.call(MODEL, "scope", [c.country_code, key]);
             this.state.scope = d;
             this.state.form = { ...d.values };
-            // Only the initial board selection overrides the latest payroll month.
+            // Subsequent filings start in the same month. Reopening the same form keeps edits.
             if (d.period_kind === "range" && period?.from && period?.to) {
                 this.state.form.date_from = period.from;
                 this.state.form.date_to = period.to;
@@ -205,8 +207,7 @@ export class PbFilingFlow extends Component {
      */
     get hiddenLabel() {
         const n = (this.state.scope && this.state.scope.hidden_count) || 0;
-        return _t("%s further parameters belong to the other filings of this "
-                  + "country and are not asked for here.", n);
+        return _t("We hid %s fields that only apply to other forms.", n);
     }
 
     get employeeHint() {
@@ -232,6 +233,10 @@ export class PbFilingFlow extends Component {
                       + "download them and file them yourself.", n);
         }
         return _t("This filing ran and produced no file.");
+    }
+
+    get referenceLabel() {
+        return _t("Reference %s. The file will be ready once the request is approved.", this.state.result.reference);
     }
 
     get isWaiting() { return !!(this.state.result && this.state.result.pending); }

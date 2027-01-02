@@ -2550,13 +2550,15 @@ def b7_inbox(db, office, people, today):
     expenses = portal_session(db, lan)['pb.me.expense']
     claim = find(db['pb.expense.claim'], company_id=co.id, employee_id=lan.id)
     if not claim:
+        # Use a recent, unmistakable day even in the first week of a month.
+        taxi_day = today if today.day > 12 else today.replace(day=1) - DAY
         buffer = io.BytesIO()
         receipt = canvas.Canvas(buffer, invariant=1)
-        receipt.drawString(55, 760, 'Sunrise Taxi   /   Lan Nguyen   /   ' + str(today))
+        receipt.drawString(55, 760, 'Sunrise Taxi   /   Lan Nguyen   /   ' + str(taxi_day))
         receipt.drawString(55, 730, 'VND 150,000')
         receipt.save()
         claim = expenses.new_claim(lan, ('taxi.pdf', buffer.getvalue(), 'application/pdf'),
-                                   150000, product.id, today, 'Taxi')
+                                   150000, product.id, taxi_day, 'Taxi')
     if claim.state == 'draft':
         claim = expenses.send(claim)
     waiting(claim, False)
@@ -2568,19 +2570,44 @@ def b7_history(office, lan):
     # the edit as Hoa, then read it through the same console as the film.
     def events():
         page = office['pb.audit.console'].get_stream({'text': lan.name})
-        return [r['key'] for r in page['rows'] if r['old'] == 'Sales assistant'
-                and r['new'] == 'Sales representative' and r['actor']['name'] == 'Hoa Pham'
+        return [r['key'] for r in page['rows'] if r['old'] == 'Sales representative'
+                and r['new'] == 'Senior sales representative' and r['actor']['name'] == 'Hoa Pham'
                 and r['employee'] and r['employee']['name'] == lan.name]
 
     ids = events()
     if not ids:
         employee = lan.with_env(office)
-        employee.write({'job_title': 'Sales assistant'})
-        employee.write({'job_title': 'Sales representative'})
+        expect('original job title', 'Sales representative', employee.job_title)
+        employee.write({'job_title': 'Senior sales representative'})
         office.flush_all()
         ids = events()
-    expect('position history', (1, 'Sales representative'), (len(ids), lan.job_title))
+    expect('position history', (1, 'Senior sales representative'), (len(ids), lan.job_title))
     return ids[0]
+
+
+def b7_presentation(db, people):
+    # Report cards and My reports show real write times. Keep the true dates
+    # and make the order unambiguous in each disposable practice copy.
+    language = find(db['res.lang'], code=LANGUAGE)
+    if language.date_format != '%Y-%m-%d':
+        language.date_format = '%Y-%m-%d'
+    operations = ensure(db['hr.department'], dict(company_id=db.company.id, name='Operations'))
+    translate_name(operations, 'Vận hành', 'Operasional')
+    if people['mai'].department_id != operations:
+        people['mai'].department_id = operations
+    expect('two departments', True, people['lan'].department_id != people['mai'].department_id)
+    # The same invented sunrise mark as the company guide, entirely in memory.
+    image = Image.new('RGB', (160, 160), '#17375c')
+    pen = ImageDraw.Draw(image)
+    pen.pieslice((30, 40, 130, 140), 180, 360, fill='#ffc55e')
+    pen.rectangle((22, 98, 138, 105), fill='#ffc55e')
+    pen.rectangle((42, 113, 118, 118), fill='#ffc55e')
+    buf = io.BytesIO()
+    image.save(buf, 'PNG')
+    logo = base64.b64encode(buf.getvalue())
+    if db.company.with_context(bin_size=False).logo != logo:
+        db.company.logo = logo
+    expect('report logo', True, bool(db['pb.payai.report.engine']._brand().get('logo_png_b64')))
 
 
 def seed_b7(db, today, variant):
@@ -2616,6 +2643,7 @@ def seed_b7(db, today, variant):
     office = portal_session(db, people['hoa'])
     expect('ordinary officer', False, office.user.has_group('base.group_system'))
     expect('no report provider', False, bool(office['pb.payai.report.planner']._provider()))
+    b7_presentation(db, people)
     catalogue = office['pb.payai.report.engine'].catalogue_for_asker()
     for question in ('Report on headcount by department', 'Báo cáo số nhân viên theo phòng ban'):
         expect('local report question', True, office['pb.payai.report'].rpc_is_report(question))

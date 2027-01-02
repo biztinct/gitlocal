@@ -350,7 +350,16 @@ def office_allowed(env, row, visibility=None):
         leave_rule = rule in ('leave', 'leave_days', 'leave_apply', 'leave_change',
                               'leave_refuse', 'leave_setup', 'leave_policy', 'leave_holiday')
         state = visibility['items'].get(item.id)
-        if (visibility['sections'].get(item.sudo().section_id.id) != 'on'
+        # Filings can be opened directly from search by a payroll officer.
+        # Keep explicit locks and check the actual lens and form below.
+        if rule == 'filings':
+            if state == 'locked' or visibility['sections'].get(item.sudo().section_id.id) == 'locked':
+                return False
+            if 'locked_actions' not in visibility:
+                visibility['locked_actions'] = _locked_actions(env)
+            if visibility['locked_actions'].intersection((row['screen']['tag'], 'pb_compliance_hub.action_pb_compliance_hub')):
+                return False
+        elif (visibility['sections'].get(item.sudo().section_id.id) != 'on'
                 or (state != 'on' and not (leave_rule and state == 'hidden'))):
             return False
         if (row['screen']['tag'] in ('pb_workforce', 'pb_leave_set_up', 'pb_leave_policies') and 'pb.tenancy' in env
@@ -583,6 +592,11 @@ def _normalize(text):
 
 
 def _matches_text(row, query):
+    # Broad Inbox phrases must not bury a more specific approval task in search.
+    if row['key'] == 'office.approve-from-the-inbox' and _has(query, _EXCLUDE[row['key']]):
+        return False
+    if row['key'] == 'answers.ask-hr' and _has(query, r'(?:answer|reply) to my hr questions?'):
+        return True
     text = catalogue()[row['key']]['langs'][row['page_lang']]
     phrases = [_normalize(phrase) for phrase in [text['title'], *text['phrases']]]
     # A short search can use part of the title. A full question can
@@ -689,26 +703,26 @@ _INBOX = r'inbox|hop thu|kotak masuk'
 _INBOX_BATCH = _INBOX + r'|trips?|chuyen cong tac|perjalanan|requests? in one go'
 _MANY = (r'several|multiple|many|at once|together|bulk|one go|selected|nhieu|cung luc|hang loat|'
          r'da chon|beberapa|sekaligus|massal|banyak')
-_SPECIFIC_REQUEST = (r'leave|overtime|time requests?|expenses?|pay runs?|payroll|nghi phep|tang ca|cham cong|'
+_SPECIFIC_REQUEST = (r'leave|overtime|time off|timesheets?|time requests?|expenses?|pay runs?|payroll|nghi|tang ca|lam them|cham cong|'
                      r'chi phi|dot luong|cuti|lembur|absensi|klaim|penggajian')
 
 _TASKS = {
     'office.approve-from-the-inbox': (
-        _INBOX, r'approve|send (?:.* )?back|return|duyet|tra lai|gui tra|setujui|menyetujui|mengembalikan|kembalikan'),
+        _INBOX + r'|requests?|business trips?|yeu cau|chuyen cong tac|permintaan|perjalanan dinas', r'approve|send (?:.* )?back|return|duyet|tra lai|gui tra|setujui|menyetujui|mengembalikan|kembalikan'),
     'office.approve-several-from-the-inbox': (
         _INBOX_BATCH, _MANY,
         r'approve|duyet|setujui|menyetujui|persetujuan'),
     'office.prepare-a-government-report': (
-        r'government|statutory|nha nuoc|theo luat|bao hiem xa hoi|pemerintah|wajib',
-        r'reports?|filings?|bao cao|laporan', r'prepare|create|make|monthly|lap|chuan bi|tao|thang|siapkan|buat|bulanan'),
+        r'government|statutory|social insurance|nha nuoc|theo luat|bao hiem|pemerintah|wajib|bpjs',
+        r'reports?|filings?|bao cao|laporan', r'prepare|create|make|monthly|file|lap|chuan bi|tao|thang|siapkan|buat|bulanan'),
     'office.download-the-payroll-report': (
-        r'payroll|pay run|bang luong|bao cao luong|laporan gaji|penggajian',
-        r'reports?|results|bao cao|ket qua|laporan|hasil', r'download|export|tai|xuat|(?:meng)?unduh|(?:meng)?ekspor'),
+        r'payroll|pay run|salary|bang luong|bao cao luong|laporan gaji|penggajian',
+        r'reports?|results|excel|bao cao|ket qua|laporan|hasil', r'download|export|tai|xuat|(?:meng)?unduh|(?:meng)?ekspor'),
     'office.build-your-own-report': (
-        r'reports?|bao cao|laporan', r'custom|own|builder|columns?|filters?|tuy chinh|tu tao|cot|loc|sendiri|khusus|kolom|filter'),
+        r'reports?|bao cao|laporan', r'build|custom|own|builder|columns?|filters?|tuy chinh|tu tao|cot|loc|sendiri|khusus|kolom|filter'),
     'office.ask-payai-for-a-report': (r'payai|pay ai', r'reports?|charts?|graphs?|bao cao|bieu do|laporan|grafik|bagan'),
     'office.answer-an-hr-question': (
-        r'answer|reply|respond|tra loi|phan hoi|(?:men)?jawab|(?:mem)?balas',
+        r'answer|reply|respond|close (?:an? |the )?hr questions?|tra loi|phan hoi|(?:men)?jawab|(?:mem)?balas',
         r'hr|employee questions?|employee s questions?|nhan su|cau hoi cua nhan vien|pertanyaan karyawan'),
     'office.send-an-announcement': (
         r'announcements?|company notices?|staff notices?|thong bao|dang tin|pengumuman',
@@ -792,7 +806,7 @@ _TASKS = {
     'time.fix-a-clock-time': (_CLOCK, r'fix|correct|forgot|missed|missing|wrong|sua|quen|thieu|dieu chinh|lupa|perbaiki|salah'),
     'time.ask-for-overtime': (r'overtime|ot|extra hours|tang ca|lam them gio|lembur', r'ask|request|apply|submit|xin|dang ky|gui|ajukan|mengajukan|minta'),
     'answers.see-your-requests': (r'my requests|my submissions|yeu cau cua toi|permintaan saya|pengajuan saya',),
-    'answers.ask-hr': (r'ask hr|message hr|contact hr|hr reply|hoi nhan su|gui cau hoi cho nhan su|tanya hr|hubungi hr|jawaban hr',),
+    'answers.ask-hr': (r'(?:answer|reply) to my hr questions?|ask hr|message hr|contact hr|hr reply|hoi nhan su|gui cau hoi cho nhan su|tanya hr|hubungi hr|jawaban hr',),
     'answers.read-policies': (r'policies|company rules|policy documents|chinh sach|noi quy|kebijakan|aturan perusahaan',
                               r'read|find|see|open|where|doc|xem|tim|o dau|baca|cari|lihat'),
     'office.load-pay-data': (r'load|import|upload|nhap|nap|tai (?:len|(?:tep|file) .+ len)|(?:meng)?impor|(?:meng)?unggah|muat',
@@ -866,15 +880,18 @@ _TASKS = {
 _GENERIC = {'leave.ask-for-days-off', 'time.clock-in-and-out'}
 _PERSONAL = r'my|mine|cua toi|cua minh|toi muon tu|saya sendiri|milik saya'
 _EXCLUDE = {
-    'office.approve-from-the-inbox': _MANY + '|' + _SPECIFIC_REQUEST,
+    'office.approve-from-the-inbox': (
+        _MANY + '|' + _SPECIFIC_REQUEST + '|' + _LEAVE +
+        r'|who approves|nguoi duyet|ai duyet|siapa yang menyetujui|approval path|change who|route|pay|'
+        r'gio lam|luong|gaji|izin|jam kerja|hiring|hire|ot|extra hours|time|shifts?|bank'),
     'office.approve-several-from-the-inbox': _SPECIFIC_REQUEST,
     'office.ask-payai-for-a-report': r'org(?:ani[sz]ation(?:al)?)? charts?|so do to chuc|struktur organisasi',
     'office.build-your-own-report': r'payai|pay ai|government|statutory|pemerintah|nha nuoc|direct reports?',
     'office.download-the-payroll-report': r'payai|pay ai|bank|payslips?|phieu luong|slip gaji|government|statutory',
     'office.prepare-a-government-report': r'payai|pay ai',
     'answers.ask-hr': r'answer (?:an? |the )?(?:employee|hr)|(?<!the )(?<!a )reply (?:in|to)|respond to|'
-                      r'(?<!cau )tra loi|phan hoi|(?:men)?jawab|(?:mem)?balas',
-    'office.answer-an-hr-question': r'my questions?|from hr|read (?:the |an? )?(?:answer|reply)|cua toi|tu nhan su|doc cau tra loi|cau tra loi cua|pertanyaan saya|dari hr',
+                      r'dong cau hoi|(?<!cau )tra loi|phan hoi|(?:men)?jawab|(?:mem)?balas',
+    'office.answer-an-hr-question': r'my (?:hr )?questions?|from hr|read (?:the |an? )?(?:answer|reply)|cua toi|tu nhan su|doc cau tra loi|cau tra loi cua|pertanyaan saya|dari hr',
     'office.check-an-expense-claim': _MANY + r'|my (?:own )?expenses?|cua toi|saya|submit|apply|ajukan|gui yeu cau',
     'answers.see-your-requests': r'kiem tra yeu cau hoan (?:chi phi|tien)',
     'start.sign-in-and-home': r'(?:change|update|edit|doi|sua|cap nhat|(?:meng)?ubah|ganti) .*'

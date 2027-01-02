@@ -5,7 +5,7 @@
     <div class="pbim pbim-page pbgf pbgf-flow">
       <div t-if="!state.loaded" class="pbim-busy"><div class="pbim-spin"/><span>Loading…</span></div>
       <div t-elif="!form" class="pbim-wrap">
-        <div class="pbim-panel"><div class="pbim-empty pbgf-empty"><t t-out="icon('fileText', 28)"/><h3>This form is not available here</h3></div></div>
+        <div class="pbim-panel"><div class="pbim-empty pbgf-empty"><t t-out="icon('fileText', 28)"/><h3 role="alert" t-esc="state.error"/><HubBackChip t-if="back" back="back" tone="'light'"/></div></div>
       </div>
       <div t-else="" class="pbim-wrap">
 

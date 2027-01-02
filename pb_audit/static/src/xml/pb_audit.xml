@@ -39,7 +39,7 @@
           <div class="pbau-hero__grid">
             <!-- Sources present -->
             <div class="pbau-card pbau-sources">
-              <div class="pbau-card__hd">Sources <span class="pbau-card__sub" t-esc="'· ' + presentCount() + ' present'"/></div>
+              <div class="pbau-card__hd">Sources <span class="pbau-card__sub" t-esc="'· ' + presentLabel()"/></div>
               <div class="pbau-source-pills">
                 <t t-foreach="sourcePills()" t-as="s" t-key="s.key">
                   <span t-attf-class="pbau-spill pbau-spill--{{ s.color }} {{ s.installed ? '' : 'pbau-spill--ghost' }} {{ s.error ? 'pbau-spill--err' : '' }}"
@@ -159,7 +159,7 @@
             <div class="pbau-day" t-foreach="groupedStream" t-as="g" t-key="g.day">
               <div class="pbau-day__hd">
                 <span class="pbau-day__label" t-esc="g.label"/>
-                <span class="pbau-day__count" t-esc="g.rows.length + ' events'"/>
+                <span class="pbau-day__count" t-esc="eventCount(g.rows.length)"/>
               </div>
               <div class="pbau-timeline">
                 <t t-foreach="g.rows" t-as="r" t-key="r.key">

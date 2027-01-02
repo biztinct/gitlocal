@@ -348,7 +348,7 @@ class PbGovFormBoard(models.AbstractModel):
         return years, quarters
 
     @api.model
-    def flow_start(self, form_id):
+    def flow_start(self, form_id, month=None):
         company = self._door()
         if not form_id:
             # a reload or a deep link carries no form: the company's first one
@@ -360,14 +360,19 @@ class PbGovFormBoard(models.AbstractModel):
             form_id = first.id
         form = self._form(form_id)
         card = self._form_card(form, company)
-        self.env.cr.execute("""
-            SELECT max(date_to) FROM hr_payslip
-             WHERE company_id = %s AND state IN ('done', 'paid')""", (company.id,))
-        ref = (self.env.cr.fetchone() or [None])[0] or fields.Date.context_today(self)
-        if form.valid_to and ref > form.valid_to:
-            ref = form.valid_to
-        if form.valid_from and ref < form.valid_from:
-            ref = form.valid_from
+        if month:
+            if not isinstance(month, str) or not re.fullmatch(r'[1-9]\d{3}-(?:0[1-9]|1[0-2])', month):
+                raise UserError(_("Choose a valid month."))
+            ref = date.fromisoformat(month + '-01')
+        else:
+            self.env.cr.execute("""
+                SELECT max(date_to) FROM hr_payslip
+                 WHERE company_id = %s AND state IN ('done', 'paid')""", (company.id,))
+            ref = (self.env.cr.fetchone() or [None])[0] or fields.Date.context_today(self)
+            if form.valid_to and ref > form.valid_to:
+                ref = form.valid_to
+            if form.valid_from and ref < form.valid_from:
+                ref = form.valid_from
         start_month = TY.month_of(form.year_start_month or 1)
         if form.period_kind == 'quarter':
             first, _last = TY.tax_quarter_bounds(start_month, ref)
@@ -378,6 +383,10 @@ class PbGovFormBoard(models.AbstractModel):
             default = str(TY.tax_year_key(start_month, ref))
         else:
             default = '%d-%02d' % (ref.year, ref.month)
+        if month:
+            start, end = self._bounds(form, default)
+            if not form._pb_valid_for(start) or not form._pb_valid_for(end):
+                raise UserError(_("This form has no filing period for %s. Choose another month.", month))
         years, quarters = self._period_choices(form, ref)
         history = []
         for f in self.env['pb.gov.filing'].sudo().search(

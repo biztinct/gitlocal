@@ -4496,3 +4496,15 @@ msgstr "Bảo hiểm tai nạn lao động (JKK) — người sử dụng lao đ
 #: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__tile_group
 msgid "Tile group"
 msgstr "Nhóm ô hiển thị"
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Choose a valid month."
+msgstr "Chọn tháng hợp lệ."
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "This form has no filing period for %s. Choose another month."
+msgstr "Biểu mẫu này không có kỳ kê khai cho tháng %s. Hãy chọn tháng khác."

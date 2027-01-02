@@ -593,7 +593,7 @@ msgstr "Mungkin sudah dihapus, atau tidak dikirimkan kepada Anda. Semua pemberit
 #. odoo-javascript
 #: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
 msgid "Item so far"
-msgstr "Barang sejauh ini"
+msgstr "Ringkasan saat ini"
 
 #. module: pb_me_portal_comm
 #. odoo-javascript
@@ -836,7 +836,7 @@ msgstr "Posting ke papan informasi"
 #. odoo-javascript
 #: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
 msgid "Preview audience"
-msgstr "Pratinjau penonton"
+msgstr "Pratinjau untuk penerima"
 
 #. module: pb_me_portal_comm
 #. odoo-javascript
@@ -884,6 +884,7 @@ msgstr "Terbitkan sekarang"
 
 #. module: pb_me_portal_comm
 #. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
 #: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
 msgid "Published"
 msgstr "Diterbitkan"
@@ -892,7 +893,7 @@ msgstr "Diterbitkan"
 #. odoo-javascript
 #: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
 msgid "Published to the employee wall."
-msgstr "Dipublikasikan ke papan informasi karyawan."
+msgstr "Sudah diterbitkan di papan pengumuman karyawan."
 
 #. module: pb_me_portal_comm
 #. odoo-javascript

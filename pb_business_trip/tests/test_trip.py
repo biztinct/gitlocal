@@ -83,6 +83,14 @@ class TestBusinessTrip(TransactionCase):
             'company_id': self.company.id,
         })
 
+    def test_inbox_dates_and_costs(self):
+        trip = self._trip(rate=0).with_context(lang='en_US')
+        detail = trip._approval_detail(None)
+        self.assertEqual(detail['title'], 'Trip dates')
+        self.assertEqual([c['value'] for c in detail['chips']], [str(self.d1), str(self.d3)])
+        trip.per_diem_rate = 200000
+        self.assertEqual(trip._approval_detail(None)['title'], 'Trip dates and costs')
+
     def _drive_to_approved(self, trip):
         """Full chain as superuser (bypasses auth) — for the overlay/helper tests."""
         trip.action_submit()

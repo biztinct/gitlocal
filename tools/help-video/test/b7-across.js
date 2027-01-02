@@ -59,13 +59,13 @@ async function play(t, row, lang, stale, wrongSelection = false) {
   const warm = meta.prepareNarration().map(line => screenWords(line, lang));
   const names = meta.prepareNarration().flatMap(line => line.en.match(/\{ui:([^}]+)\}/)?.[1] || [])
     .filter((_, i) => i % 2 === (lang === 'vi' ? 1 : 0));
-  let entered, clock = 0, checks = 0, last, id = 0, message, subject;
+  let audienceHidden = false, entered, clock = 0, checks = 0, last, id = 0, message, subject;
   const chapters = [], lines = [], fields = new Map();
   const claim = row.access.rule === 'expense_inbox';
   const bytes = Buffer.from('PK-practice');
   const report = { ok: true, report_id: 88, title: 'Example' };
   const actor = { name: 'Hoa Pham' };
-  const event = { old: 'Sales assistant', new: 'Sales representative', actor,
+  const event = { old: 'Sales representative', new: 'Senior sales representative', actor,
     employee: { name: 'Lan Nguyen' }, stamp_display: '09:15' };
   const approved = { mine: false, state: 'pending', decisions: [{ action: 'approve', who: actor.name }],
     steps: [{ status: 'done' }, { status: 'active' }] };
@@ -83,12 +83,18 @@ async function play(t, row, lang, stale, wrongSelection = false) {
         return this;
       },
       getByText() { return this; },
-      waitFor() {}, scrollIntoViewIfNeeded() {}, blur() {}, click() {}, press() {}, isVisible: () => !(stale && checks),
+      async elementHandle() {
+        return { async waitForElementState(state) {
+          assert.equal(state, 'hidden');
+          audienceHidden = true;
+        } };
+      },
+      hover() {}, waitFor() {}, scrollIntoViewIfNeeded() {}, blur() {}, click() {}, press() {}, isVisible: () => !(stale && checks),
       isChecked: () => true, evaluate: () => 0,
       evaluateAll: fn => selector === '.pbam-req--sel'
         ? fn([wrongSelection ? '4' : '2', '1'].map(deskId => ({ dataset: { deskId } })))
         : fn([{ value: '2027-02-01' }, { value: '2027-02-28' }]),
-      getAttribute: key => key === 'data-desk-id' ? String(++id) : key === 'data-id' ? '4' : 'true',
+      getAttribute: key => key === 'data-desk-id' ? String(++id) : key === 'data-id' ? '4' : key === 'aria-selected' && lang === 'vi' ? 'false' : 'true',
       count: () => selector.includes('req--sel') ? 2 : 0,
       selectOption() {},
       fill(value) {
@@ -99,7 +105,9 @@ async function play(t, row, lang, stale, wrongSelection = false) {
       },
       inputValue: () => fields.get(selector) || (selector.includes('gov-period') ? '2027-03'
         : selector.includes('pbrb-editor select') ? 'contains' : ''),
-      innerText: () => selector.includes('pbr-totals') ? (stale ? '53,000,000' : '54,000,000')
+      innerText: () => selector.includes('pbf-tab-l') ? (lang === 'vi' ? 'Phê duyệt của tôi' : 'My approvals')
+        : selector.includes('ancestor::tr') ? 'Sales 3'
+        : selector.includes('pbr-totals') ? (stale ? '53,000,000' : '54,000,000')
         : selector.includes('pbam-detail') ? '150,000' : selector.includes('option:checked') ? 'DEMO Sunrise Trading'
         : selector.includes('event__time') ? '09:15' : selector.includes('empchip') ? 'Lan Nguyen' : 'Example',
     };
@@ -165,6 +173,7 @@ async function play(t, row, lang, stale, wrongSelection = false) {
     },
   };
   const kit = {
+    hold(ms) { assert.equal(ms, 900); },
     office, page, lang, moveOfficePointer: () => ({ x: 2, y: 2 }),
     step(line, { chapter }) {
       const title = screenWords(line, lang);
@@ -194,6 +203,7 @@ async function play(t, row, lang, stale, wrongSelection = false) {
     },
   };
   await run(kit);
+  if (row.access.rule === 'wall_publish') assert.ok(audienceHidden);
   if (row.access.rule === 'inbox') {
     const pair = ['.pbam-req.is-mine .pbam-reqt', '.pbam-req.is-mine .pbam-reqs2'];
     const expected = row.key.includes('several') ? pair.concat(pair) : pair;
@@ -217,19 +227,22 @@ for (const row of rows) test(row.key + ' checks the final screen in both languag
 });
 
 test('Filings carries the selected month into the form and submission, then respects edits and direct entry', async () => {
-  let opened, start, submitted;
+  let opened, start, submitted, snapshot, memory;
   const defaults = { date_from: '2027-01-01', date_to: '2027-01-31' };
   const key = 'bhxhdstk01';
   const orm = {
     async call(model, method, args) {
+      if (method === 'get_govt_reports_data') return { country_code: 'VN', wizard_model: 'practice', period: { month: '2027-01' } };
       assert.equal(model, 'pb.filing.flow');
+      if (method === 'covered_countries') return ['VN'];
+      if (method === 'save_scope') return true;
       if (method === 'start') return { country_code: 'VN', filings: [{ key }] };
       if (method === 'generate') {
         submitted = args[3];
         return { pending: false };
       }
       assert.equal(method, 'scope');
-      return { wizard_id: 23, country: 'VN', filing_key: key, period_kind: 'range', values: defaults,
+      return { wizard_id: 23, country: 'VN', filing_key: args[1], period_kind: 'range', values: defaults,
         fields: Object.keys(defaults).map(name => ({ name, type: 'date' })) };
     },
   };
@@ -238,13 +251,17 @@ test('Filings carries the selected month into the form and submission, then resp
     const body = src.slice(src.indexOf(marker), src.lastIndexOf('registry.category('));
     return require('node:vm').runInNewContext(body.replace('export class', 'class') + '\n' + name, {
       Component: class {}, HubBackChip: {}, _t: s => s, useState: s => s, useService: () => orm,
+      ic: () => {}, useNavigationState: (_, key, fn) => { snapshot = fn; return memory; },
       openHub: (_, action) => { opened = action; }, hubBack: () => null, onWillStart: fn => { start = fn; },
     });
   }
   const Board = component('govt_reports', 'PbGovtReports', 'export class PbGovtReports');
   const Flow = component('filing_flow', 'PbFilingFlow', 'const MODEL =');
   const board = new Board();
-  board.state = { covered: ['VN'], data: { country_code: 'VN', wizard_model: 'practice' } };
+  board.props = {};
+  board.setup();
+  await start();
+  assert.equal(board.state.month, '2027-01');
   board.onMonth({ target: { value: '2028-02' } });
   board.generate(key);
   assert.equal(opened.tag, 'pb_filing_flow');
@@ -256,13 +273,143 @@ test('Filings carries the selected month into the form and submission, then resp
   assert.deepEqual({ ...flow.state.form }, leap);
   await flow.generate();
   assert.deepEqual({ ...submitted }, leap);
-  flow.state.form.date_from = '2028-02-03';
+  flow.state.form.date_to = '2028-02-23';
+  await flow.backToFilings();
   await flow.pickFiling(key);
-  assert.equal(flow.payload.date_from, '2028-02-03');
+  assert.equal(flow.payload.date_to, '2028-02-23');
+  await flow.backToFilings();
+  await flow.pickFiling('another');
+  assert.deepEqual({ ...flow.payload }, leap);
+  // The hub stores the board state when leaving and restores it on Back.
+  async function back() {
+    memory = snapshot();
+    const restored = new Board();
+    restored.props = {};
+    restored.setup();
+    await start();
+    return restored;
+  }
+  const board2 = await back();
+  assert.equal(board2.state.month, '2028-02');
+  board2.onMonth({ target: { value: '2026-03' } });
+  board2.generate(key);
+  const board3 = await back();
+  board3.generate('another');
+  assert.deepEqual({ ...opened.context.pb_filing_period }, { from: '2026-03-01', to: '2026-03-31' });
+  const tax = await back();
+  tax.onMonth({ target: { value: '2026-02' } });
+  tax.openForm({ id: 42 });
+  assert.deepEqual({ ...opened.context }, { pb_form_id: 42, pb_filing_month: '2026-02' });
   const direct = new Flow();
   direct.props = {};
   direct.setup();
   await start();
   await direct.pickFiling(key);
   assert.deepEqual({ ...direct.payload }, defaults);
+});
+
+test('Audit chips and day headings use the reader’s calendar across midnight and daylight saving', async () => {
+  const src = read('../../pb_audit/static/src/js/pb_audit.js');
+  const body = src.slice(src.indexOf('const MODEL'), src.indexOf('registry.category('));
+  let clock;
+  class Clock extends Date {
+    constructor(...args) { super(...(args.length ? args : [clock])); }
+  }
+  const Audit = require('node:vm').runInNewContext(body.replace('export class', 'class') + '\nPbAudit', {
+    Component: class {}, Date: Clock, _t: (s, n) => s.replace('%s', n),
+  });
+  for (const [timezone, instant, today, yesterday, first] of [
+    ['Asia/Ho_Chi_Minh', '2029-12-31T17:00:01Z', '2030-01-01', '2029-12-31', '2029-12-26'],
+    ['Australia/Sydney', '2026-10-04T13:00:01Z', '2026-10-05', '2026-10-04', '2026-09-29'],
+    ['America/Los_Angeles', '2026-11-02T07:59:59Z', '2026-11-01', '2026-10-31', '2026-10-26'],
+  ]) {
+    clock = instant;
+    const screen = new Audit();
+    screen.state = { kpis: { timezone }, filters: {} };
+    screen.reloadCurrent = async () => {};
+    await screen.quickToday();
+    assert.deepEqual(screen.state.filters, { date_from: today, date_to: today });
+    assert.equal(screen._dayLabel(today), 'Today');
+    assert.equal(screen._dayLabel(yesterday), 'Yesterday');
+    await screen.quickWeek();
+    assert.deepEqual(screen.state.filters, { date_from: first, date_to: today });
+    assert.equal(screen.eventCount(1), '1 event');
+    assert.equal(screen.eventCount(2), '2 events');
+  }
+});
+
+test('tax tiles pass the month, use the returned calendar and never substitute a period after a refusal', async () => {
+  const src = read('../../pb_form_lines/static/src/js/gov_filing_flow.js');
+  const body = src.slice(src.indexOf('const MODEL'), src.indexOf('registry.category('));
+  let start, reply;
+  const orm = { async call(model, method, args) {
+    assert.deepEqual([model, method, ...args], ['pb.gov.form.board', 'flow_start', 42, '2026-02']);
+    if (!reply) throw { data: { message: 'No period for February' } };
+    return { id: 42, period_kind: reply[0], default_period: reply[1], schemes: [] };
+  } };
+  const Form = require('node:vm').runInNewContext(body.replace('export class', 'class') + '\nPbGovFiling', {
+    Component: class {}, HubBackChip: {}, useState: x => x, hubBack: () => null, pbfIcon: () => {},
+    _t: s => s, useService: () => orm, onWillStart: fn => { start = fn; },
+  });
+  for (reply of [['month', '2026-02'], ['quarter', '2025-Q4'], ['tax_year', '2025'], null]) {
+    const form = new Form();
+    form.props = { action: { context: { pb_form_id: 42, pb_filing_month: '2026-02' } } };
+    form.setup();
+    await start();
+    assert.equal(form.periodKey, reply ? reply[1] : '');
+    assert.equal(form.state.error, reply ? '' : 'No period for February');
+    assert.equal(Boolean(form.form), !!reply);
+  }
+  assert.match(read('../../pb_form_lines/static/src/xml/gov_filing_flow.xml'), /role="alert" t-esc="state.error"/);
+});
+
+test('the wall preview has readable colours, a named audience and a draft-only prompt', () => {
+  const css = read('../../pb_me_portal_comm/static/src/backend/studio.scss');
+  const xml = read('../../pb_me_portal_comm/static/src/backend/studio.xml');
+  assert.match(css, /\.pbgs-side \.wh-summary \{ padding: 16px/);
+  const preview = css.slice(css.indexOf('.pbgs-side .wh-studio-preview'));
+  assert.match(preview, /background: #241f52;\s*&, h3, p, label, small \{ color: #fff/);
+  assert.match(preview, /select, select option \{\s*color: #241f52;\s*background-color: #fff;/);
+  const [r, g, b] = [0x24, 0x1f, 0x52].map(v => ((v / 255 + 0.055) / 1.055) ** 2.4);
+  assert.ok(1.05 / (0.05 + 0.2126 * r + 0.7152 * g + 0.0722 * b) >= 4.5);
+  assert.match(xml, /class="pbgs-card wh-summary"/);
+  assert.match(xml, /<option value="">Everyone in this company<\/option>/);
+  assert.match(xml, /<strong t-if="!locked"[^>]+readyToPublish/);
+});
+
+test('the translated screen labels have working source references in both languages', () => {
+  const phrases = {
+    pb_audit: ['Top actors', '1 event', '%s events', '%s available'],
+    pb_payrun_results: ['Open results', 'Employee', 'Employees', 'Results exported to Excel'],
+    pb_me_portal_comm: ['Preview audience', 'Everyone in this company', 'Item so far', 'Published', 'Published to the employee wall.'],
+    pb_business_trip: ['Trip dates', 'Trip dates and costs'],
+    pb_payroll_ai_insights: ["Hello! I'm PayAI", 'Ask a payroll question or request a report or chart.'],
+    pb_ask_hr: ['Find a number, a name or a word'],
+    pb_govt_reports: ['We hid %s fields that only apply to other forms.',
+      'Reference %s. The file will be ready once the request is approved.', 'Payment frequency', 'What changed',
+      'Registered hospital code', 'Monthly', 'Every three months', 'Every six months', 'Yearly', 'Once'],
+    pb_form_lines: ['Choose a valid month.', 'This form has no filing period for %s. Choose another month.'],
+  };
+  for (const [module, words] of Object.entries(phrases)) {
+    for (const file of [module + '.pot', 'vi_VN.po', 'id_ID.po']) {
+      const blocks = read('../../' + module + '/i18n/' + file).split(/\n\s*\n/);
+      for (const word of words) {
+        const found = blocks.filter(b => b.includes('\nmsgid ' + JSON.stringify(word) + '\n'));
+        assert.equal(found.length, 1, module + ' ' + file + ' ' + word);
+        const [entry] = found;
+        const ref = entry.match(/^#: code:addons\/(\S+):\d+/m)?.[1];
+        assert.ok(ref?.startsWith(module + '/') && read('../../' + ref).includes(word), entry);
+        assert.ok(entry.includes('#. odoo-' + (ref.endsWith('.py') ? 'python' : 'javascript')), entry);
+        if (file.endsWith('.pot')) continue;
+        const value = entry.split('\nmsgstr ')[1].trim().split('\n').map(s => JSON.parse(s)).join('');
+        assert.ok(value && value !== word, entry);
+        assert.equal(value.split('%s').length, word.split('%s').length);
+        assert.doesNotMatch(value, /Diễn viên|Kết quả mở|tuyến đường nói có|I can generate/i);
+        if (word === 'Published to the employee wall.' && file === 'vi_VN.po') assert.match(value, /^Đã đăng/);
+        if (word === 'Open results' && file === 'vi_VN.po') assert.equal(value, 'Mở kết quả');
+      }
+    }
+  }
+  assert.match(read('../../pb_ask_hr/static/src/xml/askhr_lens.xml'), /searchPlaceholder.translate="Find a number/);
+  assert.match(read('../../pb_payrun_results/static/src/xml/payrun_results.xml'), />Employee<\/t><t t-else="">Employees<\/t>/);
 });

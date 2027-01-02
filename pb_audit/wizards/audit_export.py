@@ -73,7 +73,7 @@ class PbAuditExport(models.TransientModel):
         ws = wb.add_worksheet('Audit Trail')
         headers = ['When', 'Source', 'Actor', 'Employee', 'Event', 'Old', 'New',
                    'Reference']
-        widths = [18, 14, 22, 24, 40, 22, 22, 24]
+        widths = [23, 14, 22, 24, 40, 22, 22, 24]
         for c, (h, w) in enumerate(zip(headers, widths)):
             ws.write(0, c, h, hdr)
             ws.set_column(c, c, w)
@@ -86,7 +86,7 @@ class PbAuditExport(models.TransientModel):
         truncated = capped or len(rows) > _EXPORT_CAP
         rows = rows[:_EXPORT_CAP]
         for r, row in enumerate(rows, start=1):
-            when = row['stamp'] or ''
+            when = row['stamp_local'] or ''
             emp = (row['employee'] or {}).get('name', '') if row['employee'] else ''
             ref = ('%s#%s' % (row['ref']['model'], row['ref']['res_id'])
                    if row['ref'] else '')

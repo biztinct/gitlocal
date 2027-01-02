@@ -46,6 +46,6 @@ save_twice() {
 }
 restore "hv_office_seeded$suffix"
 modules=pb_home_hub,pb_approval_config,pb_business_trip,pb_me_expense,pb_ask_hr,pb_me_portal_comm,pb_compliance_hub,pb_hr_govt,pb_govt_reports,pb_employee_vault,pb_audit,pb_payrun_results,pb_insights_hub,pb_report_builder,pb_payai_reports,pb_help_videos
-app --no-http --stop-after-init -i "$modules" -u "pb_hub,pb_learn,pb_me_portal,biz_access,$modules" --i18n-overwrite
+app --no-http --stop-after-init -i "$modules" -u "pb_hub,pb_learn,pb_me_portal,biz_access,pb_form_lines,pb_payroll_ai_insights,$modules" --i18n-overwrite
 export HV_B7=main
 save_twice "hv_b7_main$suffix"

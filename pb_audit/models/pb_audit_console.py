@@ -23,7 +23,9 @@ overview.
 
 import logging
 from collections import defaultdict
-from datetime import timedelta
+from datetime import datetime, time, timedelta
+
+import pytz
 
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError
@@ -96,17 +98,33 @@ class PbAuditConsole(models.AbstractModel):
         digits = ''.join(ch for ch in (number or '') if ch.isdigit())
         return ('•••• ' + digits[-4:]) if len(digits) >= 4 else (digits or '')
 
-    @staticmethod
-    def _dt_bounds(filters):
-        """(datetime_from, datetime_to) inclusive, from YYYY-MM-DD strings."""
-        df = dt = None
-        raw_from = (filters or {}).get('date_from')
-        raw_to = (filters or {}).get('date_to')
-        if raw_from:
-            df = fields.Datetime.to_datetime(raw_from + ' 00:00:00')
-        if raw_to:
-            dt = fields.Datetime.to_datetime(raw_to + ' 23:59:59')
-        return df, dt
+    def _reader_zone(self):
+        name = self.env.user.tz
+        if not name or name not in pytz.all_timezones_set:
+            name = self.env.company.resource_calendar_id.tz
+        return pytz.timezone(name) if name and name in pytz.all_timezones_set else pytz.UTC
+
+    def _local(self, stamp):
+        return pytz.UTC.localize(stamp).astimezone(self._reader_zone())
+
+    def _midnight(self, day):
+        # Localize each boundary separately. A local day can be 23 or 25 hours.
+        zone = self._reader_zone()
+        start = datetime.combine(day, time.min)
+        try:
+            local = zone.localize(start, is_dst=None)
+        except pytz.AmbiguousTimeError:
+            local = zone.localize(start, is_dst=True)
+        except pytz.NonExistentTimeError:
+            local = zone.localize(start, is_dst=False)
+        return local.astimezone(pytz.UTC).replace(tzinfo=None)
+
+    def _dt_bounds(self, filters):
+        """Inclusive local dates become a half-open UTC interval."""
+        start = fields.Date.to_date((filters or {}).get('date_from'))
+        end = fields.Date.to_date((filters or {}).get('date_to'))
+        return (self._midnight(start) if start else None,
+                self._midnight(end + timedelta(days=1)) if end else None)
 
     def _avatar(self, model, res_id):
         return '/web/image/%s/%s/avatar_128' % (model, res_id) if res_id else ''
@@ -126,6 +144,7 @@ class PbAuditConsole(models.AbstractModel):
     def _row(self, source, rid, stamp, actor_user, title, old, new,
              ref_model, ref_id, employee=None):
         stamp_dt = fields.Datetime.to_datetime(stamp) if stamp else None
+        local = self._local(stamp_dt) if stamp_dt else None
         meta = _SOURCE_META[source]
         return {
             'key': '%s-%s' % (source, rid),
@@ -134,8 +153,9 @@ class PbAuditConsole(models.AbstractModel):
             'icon': meta['icon'],
             'color': meta['color'],
             'stamp': fields.Datetime.to_string(stamp_dt) if stamp_dt else '',
-            'stamp_display': stamp_dt.strftime('%H:%M') if stamp_dt else '',
-            'day': stamp_dt.strftime('%Y-%m-%d') if stamp_dt else '',
+            'stamp_display': local.strftime('%H:%M') if local else '',
+            'stamp_local': local.strftime('%Y-%m-%d %H:%M:%S') if local else '',
+            'day': local.strftime('%Y-%m-%d') if local else '',
             'sort': (stamp_dt.isoformat() if stamp_dt else '', source, rid),
             'actor': self._actor(actor_user),
             'employee': self._employee(employee) if employee else None,
@@ -181,7 +201,7 @@ class PbAuditConsole(models.AbstractModel):
         if df:
             dom.append(('stamp', '>=', df))
         if dt:
-            dom.append(('stamp', '<=', dt))
+            dom.append(('stamp', '<', dt))
         if self._actor_filter(filters):
             dom.append(('user_id', '=', self._actor_filter(filters)))
         if self._model_filter(filters):
@@ -213,7 +233,7 @@ class PbAuditConsole(models.AbstractModel):
         if df:
             dom.append(('stamp', '>=', df))
         if dt:
-            dom.append(('stamp', '<=', dt))
+            dom.append(('stamp', '<', dt))
         if self._actor_filter(filters):
             dom.append(('user_id', '=', self._actor_filter(filters)))
         if self._model_filter(filters):
@@ -250,7 +270,7 @@ class PbAuditConsole(models.AbstractModel):
         if df:
             dom.append(('stamp', '>=', df))
         if dt:
-            dom.append(('stamp', '<=', dt))
+            dom.append(('stamp', '<', dt))
         if self._actor_filter(filters):
             dom.append(('user_id', '=', self._actor_filter(filters)))
         if self._model_filter(filters):
@@ -278,7 +298,7 @@ class PbAuditConsole(models.AbstractModel):
         if df:
             dom.append(('changed_at', '>=', df))
         if dt:
-            dom.append(('changed_at', '<=', dt))
+            dom.append(('changed_at', '<', dt))
         if self._actor_filter(filters):
             dom.append(('changed_by', '=', self._actor_filter(filters)))
         if self._emp_filter(filters):
@@ -309,7 +329,7 @@ class PbAuditConsole(models.AbstractModel):
         if df:
             dom.append(('export_date', '>=', df))
         if dt:
-            dom.append(('export_date', '<=', dt))
+            dom.append(('export_date', '<', dt))
         if self._actor_filter(filters):
             dom.append(('created_by', '=', self._actor_filter(filters)))
         if self._emp_filter(filters):  # export is period-level, no employee
@@ -337,7 +357,7 @@ class PbAuditConsole(models.AbstractModel):
         if df:
             dom.append(('create_date', '>=', df))
         if dt:
-            dom.append(('create_date', '<=', dt))
+            dom.append(('create_date', '<', dt))
         if self._emp_filter(filters):
             dom.append(('employee_id', '=', self._emp_filter(filters)))
         # delivery lines record no actor user; an actor filter excludes them.
@@ -357,13 +377,16 @@ class PbAuditConsole(models.AbstractModel):
                 '', state, 'hr.payslip', d.slip_id.id, employee=d.employee_id))
         return rows
 
+    def _login_domain(self):
+        return ['|', ('create_uid', '=', False), ('create_uid.share', '=', False)]
+
     def _fetch_login(self, filters, limit):
         df, dt = self._dt_bounds(filters)
         dom = []
         if df:
             dom.append(('create_date', '>=', df))
         if dt:
-            dom.append(('create_date', '<=', dt))
+            dom.append(('create_date', '<', dt))
         if self._actor_filter(filters):
             dom.append(('create_uid', '=', self._actor_filter(filters)))
         if self._emp_filter(filters):  # a login has no employee subject
@@ -371,13 +394,12 @@ class PbAuditConsole(models.AbstractModel):
         mf = self._model_filter(filters)
         if mf and mf != 'res.users':
             return []
+        # Apply the same internal-user filter as the tile before pagination.
         logs = self.env['res.users.log'].sudo().search(
-            dom, order='create_date desc, id desc', limit=limit)
+            dom + self._login_domain(), order='create_date desc, id desc', limit=limit)
         rows = []
         for lg in logs:
             u = lg.create_uid
-            if u and u.share:  # internal users only (handover §3)
-                continue
             rows.append(self._row(
                 'login', lg.id, lg.create_date, u, _('Session started'),
                 '', '', 'res.users', u.id if u else False, employee=None))
@@ -397,7 +419,7 @@ class PbAuditConsole(models.AbstractModel):
         if df:
             dom.append(('create_date', '>=', df))
         if dt:
-            dom.append(('create_date', '<=', dt))
+            dom.append(('create_date', '<', dt))
         if self._actor_filter(filters):
             dom.append(('user_id', '=', self._actor_filter(filters)))
         if self._emp_filter(filters):  # a request has no employee subject
@@ -575,7 +597,7 @@ class PbAuditConsole(models.AbstractModel):
         if df:
             dom.append(('stamp', '>=', df))
         if dt:
-            dom.append(('stamp', '<=', dt))
+            dom.append(('stamp', '<', dt))
         if self._actor_filter(filters):
             dom.append(('user_id', '=', self._actor_filter(filters)))
         entries = self.env['biz.audit.entry'].sudo().search(
@@ -599,7 +621,7 @@ class PbAuditConsole(models.AbstractModel):
             if delta_pct is not None:
                 mag = abs(delta_pct)
                 band = 'rose' if mag >= rose else ('amber' if mag >= amber else 'green')
-            stamp_dt = e.stamp
+            stamp_dt = self._local(e.stamp) if e.stamp else None
             if stamp_dt:
                 month_counts[stamp_dt.strftime('%Y-%m')] += 1
             rows.append({
@@ -612,7 +634,7 @@ class PbAuditConsole(models.AbstractModel):
                 'delta_pct': round(delta_pct, 1) if delta_pct is not None else None,
                 'band': band,
                 'actor': self._actor(e.user_id),
-                'stamp': fields.Datetime.to_string(stamp_dt) if stamp_dt else '',
+                'stamp': fields.Datetime.to_string(e.stamp) if e.stamp else '',
                 'stamp_display': stamp_dt.strftime('%Y-%m-%d %H:%M') if stamp_dt else '',
                 'ref': {'model': 'hr.contract', 'res_id': e.res_id},
             })
@@ -636,14 +658,15 @@ class PbAuditConsole(models.AbstractModel):
         if df:
             dom.append(('create_date', '>=', df))
         if dt:
-            dom.append(('create_date', '<=', dt))
+            dom.append(('create_date', '<', dt))
         if self._actor_filter(filters):
             dom.append(('create_uid', '=', self._actor_filter(filters)))
         # Aggregate session count per user over the filtered window.
         grouped = Log.read_group(dom, ['create_uid'], ['create_uid'],
                                  orderby='create_uid')
-        today = fields.Date.context_today(self)
-        window_start = fields.Datetime.now() - timedelta(days=30)
+        today = self._local(fields.Datetime.now()).date()
+        window_start = self._midnight(today - timedelta(days=29))
+        window_end = self._midnight(today + timedelta(days=1))
         cards = []
         for g in grouped:
             uid_tuple = g.get('create_uid')
@@ -656,10 +679,11 @@ class PbAuditConsole(models.AbstractModel):
             recent = Log.search([
                 ('create_uid', '=', user.id),
                 ('create_date', '>=', window_start),
+                ('create_date', '<', window_end),
             ], order='create_date desc')
             day_counts = defaultdict(int)
             for r in recent:
-                day_counts[r.create_date.date()] += 1
+                day_counts[self._local(r.create_date).date()] += 1
             spark = []
             for i in range(29, -1, -1):
                 d = today - timedelta(days=i)
@@ -674,7 +698,7 @@ class PbAuditConsole(models.AbstractModel):
                 'sessions': g.get('create_uid_count') or g.get('__count') or 0,
                 'sessions_30d': sum(spark),
                 'sparkline': spark,
-                'last': last.create_date.strftime('%Y-%m-%d %H:%M') if last else '',
+                'last': self._local(last.create_date).strftime('%Y-%m-%d %H:%M') if last else '',
             })
         cards.sort(key=lambda c: c['sessions'], reverse=True)
         return {'cards': cards, 'note': _(
@@ -685,10 +709,10 @@ class PbAuditConsole(models.AbstractModel):
     @api.model
     def get_kpis(self):
         self._require_manager()
-        now = fields.Datetime.now()
-        today_start = fields.Datetime.to_datetime(
-            fields.Date.context_today(self).strftime('%Y-%m-%d') + ' 00:00:00')
-        week_start = now - timedelta(days=7)
+        day = self._local(fields.Datetime.now()).date()
+        today_start = self._midnight(day)
+        tomorrow = self._midnight(day + timedelta(days=1))
+        week_start = self._midnight(day - timedelta(days=6))
         today = week = 0
         sources = []
         for key in _SOURCE_ORDER:
@@ -705,34 +729,38 @@ class PbAuditConsole(models.AbstractModel):
                 # own companies, like the list (`_fetch_payai`).
                 own = [('company_id', 'in', self.env.companies.ids)] \
                     if key == 'payai' else []
+                if key == 'login':
+                    own = self._login_domain()
                 entry['count'] = Model.search_count(own)
+                own = own + [(date_field, '<', tomorrow)]
                 today += Model.search_count(own + [(date_field, '>=', today_start)])
                 week += Model.search_count(own + [(date_field, '>=', week_start)])
             sources.append(entry)
         # Top actors over the last 30 days across the actor-bearing sources.
-        top = self._top_actors(now - timedelta(days=30))
+        top = self._top_actors(self._midnight(day - timedelta(days=29)), tomorrow)
         oldest = self.env['biz.audit.entry'].sudo().search(
             [], order='stamp asc, id asc', limit=1)
         return {
+            'timezone': self._reader_zone().zone,
             'events_today': today,
             'events_week': week,
             'top_actors': top,
             'sources': sources,
-            'oldest': oldest.stamp.strftime('%Y-%m-%d') if oldest else '',
+            'oldest': self._local(oldest.stamp).strftime('%Y-%m-%d') if oldest else '',
             'retention_days': self._retention_days(),
             'can_edit_retention': True,  # every reader of KPIs is a manager
         }
 
-    def _top_actors(self, since):
+    def _top_actors(self, since, until):
         counts = defaultdict(int)
         # field-change entries
         for g in self.env['biz.audit.entry'].sudo().read_group(
-                [('stamp', '>=', since)], ['user_id'], ['user_id']):
+                [('stamp', '>=', since), ('stamp', '<', until)], ['user_id'], ['user_id']):
             if g.get('user_id'):
                 counts[g['user_id'][0]] += g.get('user_id_count') or g.get('__count') or 0
         # approval transitions
         for g in self.env['biz.approval.step.log'].sudo().read_group(
-                [('stamp', '>=', since)], ['user_id'], ['user_id']):
+                [('stamp', '>=', since), ('stamp', '<', until)], ['user_id'], ['user_id']):
             if g.get('user_id'):
                 counts[g['user_id'][0]] += g.get('user_id_count') or g.get('__count') or 0
         top_ids = sorted(counts, key=lambda i: counts[i], reverse=True)[:5]

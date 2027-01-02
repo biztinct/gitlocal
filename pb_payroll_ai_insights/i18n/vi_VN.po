@@ -1260,16 +1260,6 @@ msgid "Your dashboard is empty"
 msgstr "Trang tổng quan của bạn trống"
 
 #. module: pb_payroll_ai_insights
-#. odoo-javascript
-#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
-msgid ""
-"Your intelligent payroll analytics assistant. I can generate charts, analyze data, and"
-" answer any question."
-msgstr ""
-"Trợ lý phân tích bảng lương thông minh của bạn. I can generate charts, analyze data, "
-"and answer any question."
-
-#. module: pb_payroll_ai_insights
 #. odoo-python
 #: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
 msgid "attendance records"
@@ -2462,3 +2452,9 @@ msgstr "Hạng %(rank)s trong số %(of)s mục"
 #: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:0
 msgid "See the people (%s)"
 msgstr "Xem danh sách người (%s)"
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
+msgid "Ask a payroll question or request a report or chart."
+msgstr "Hãy đặt câu hỏi về lương hoặc yêu cầu tạo báo cáo hay biểu đồ."

@@ -260,7 +260,7 @@
                   <div class="pbp-card-stats">
                     <div class="pbp-stat">
                       <span class="num" t-esc="pNum(c.employees)"/>
-                      <span class="lbl">Employee<t t-if="c.employees !== 1">s</t></span>
+                      <span class="lbl"><t t-if="c.employees === 1">Employee</t><t t-else="">Employees</t></span>
                     </div>
                     <div t-if="pRunMoney(c)" class="pbp-stat r">
                       <span class="num money" t-esc="pRunMoney(c)"/>

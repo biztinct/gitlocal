@@ -278,6 +278,17 @@ class S2AFixture(TransactionCase):
 @tagged('post_install', '-at_install', 'wdgap_s2a')
 class TestS2AFormLines(S2AFixture):
 
+    def test_filing_opens_selected_month_only_for_the_right_layout(self):
+        board = self.board(self.officer, self.co_vn)
+        february = board.flow_start(self.form_vn80.id, '2026-02')
+        self.assertEqual(february['default_period'], '2026-02')
+        self.assertEqual(board.flow_start(self.form_vn.id, '2026-08')['default_period'], '2026-Q3')
+        for form, month in ((self.form_vn, '2026-02'), (self.form_vn80, '2026-07'),
+                            (self.form_vn80, '2026-13')):
+            with self.assertRaises(UserError):
+                board.flow_start(form.id, month)
+
+
     # ================================================================ T1
     def test_t1_mapping_crud_two_lines_and_company_isolation(self):
         # one item on two lines of one form, and on a line of another form

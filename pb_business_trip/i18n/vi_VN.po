@@ -1703,3 +1703,15 @@ msgstr "Các công ty khác cũng dùng danh sách này. Hãy hỏi nhóm Payobo
 #: code:addons/pb_business_trip/models/pb_trip_policy.py:0
 msgid "A trip already uses this cost. You cannot undo the addition."
 msgstr "Một chuyến công tác đã dùng chi phí này. Bạn không thể hoàn tác việc thêm chi phí."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Trip dates"
+msgstr "Ngày đi và về"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Trip dates and costs"
+msgstr "Ngày đi, ngày về và chi phí"

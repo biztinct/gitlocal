@@ -220,6 +220,17 @@ class Office(unittest.TestCase):
             (folder / name).write_bytes(b'file')
         return folder
 
+    def test_across_areas_search_phrases(self):
+        def matches(key, query, lang='en'):
+            return v._matches_text({'key': key, 'page_lang': lang}, v._normalize(query))
+        inbox = 'office.approve-from-the-inbox'
+        self.assertTrue(matches(inbox, 'How do I approve a request?'))
+        self.assertTrue(matches(inbox, 'duyệt yêu cầu', 'vi'))
+        self.assertTrue(matches(inbox, 'setujui permintaan', 'id'))
+        for kind in ('leave', 'overtime', 'time off', 'a pay run'):
+            self.assertFalse(matches(inbox, 'approve a request for ' + kind))
+        self.assertTrue(matches('answers.ask-hr', 'How do I see the answer to my HR question?'))
+
     def test_across_areas_permissions_and_direct_links(self):
         rows = deepcopy(self.rows)
         self.enterContext(patch.object(v, 'catalogue', return_value=rows))
@@ -247,6 +258,8 @@ class Office(unittest.TestCase):
                 env.groups.clear()
                 for group in row['access'].get('groups') or ['base.group_user']:
                     env.groups.add(group)
+                    if rule == 'filings':
+                        env.visibility['items'][1] = 'hidden'
                     self.assertTrue(v.office_allowed(env, row))
                     self.assertIn(key, [r['key'] for r in v._office_videos(env, row['screen'])])
                     self.assertEqual(routes.office_video_media(key, 'en.id.vtt'), 206)
@@ -259,6 +272,15 @@ class Office(unittest.TestCase):
                 self.assertFalse(v.office_allowed(env, row))
                 self.assertEqual(routes.office_video_media(key, 'en.en.mp4'), 404)
                 env.allowed = True
+                if rule == 'filings':
+                    env.visibility['sections'][2] = 'hidden'
+                    self.assertTrue(v.office_allowed(env, row))
+                    env.visibility['sections'][2] = 'locked'
+                    self.assertFalse(v.office_allowed(env, row))
+                    env.visibility['sections'][2] = 'on'
+                    env.sidebar = [{'restricted': True, 'items': [{'action_tag': row['screen']['tag']}]}]
+                    self.assertFalse(v.office_allowed(env, row))
+                    env.sidebar = []
                 env.portal_only = True
                 self.assertFalse(v.office_allowed(env, row))
                 env.portal_only = False

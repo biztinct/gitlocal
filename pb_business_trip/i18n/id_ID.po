@@ -227,3 +227,15 @@ msgstr "Perjalanan dinas · %(who)s · %(where)s"
 #: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
 msgid "not said"
 msgstr "belum diisi"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Trip dates"
+msgstr "Tanggal perjalanan"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Trip dates and costs"
+msgstr "Tanggal dan biaya perjalanan"

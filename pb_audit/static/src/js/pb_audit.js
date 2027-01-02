@@ -160,9 +160,12 @@ export class PbAudit extends Component {
 
     // quick chips -----------------------------------------------------------
     _todayStr(offsetDays = 0) {
-        const d = new Date();
-        d.setDate(d.getDate() - offsetDays);
-        return d.toISOString().slice(0, 10);
+        const local = new Intl.DateTimeFormat("sv-SE", {
+            timeZone: this.state.kpis.timezone || "UTC", year: "numeric", month: "2-digit", day: "2-digit",
+        }).format(new Date());
+        const day = new Date(local + "T00:00:00Z");
+        day.setUTCDate(day.getUTCDate() - offsetDays);
+        return day.toISOString().slice(0, 10);
     }
     async quickToday() {
         const t = this._todayStr(0);
@@ -288,6 +291,8 @@ export class PbAudit extends Component {
 
     // ------------------------------------------------------------- helpers
     sourcePills() { return this.state.kpis.sources || []; }
+    presentLabel() { return _t("%s available", this.presentCount()); }
+    eventCount(n) { return n === 1 ? _t("1 event") : _t("%s events", n); }
     presentCount() { return this.sourcePills().filter((s) => s.installed).length; }
     retentionDialPct() {
         // a simple 0..1 fill for the dial: 730d = full ring baseline.

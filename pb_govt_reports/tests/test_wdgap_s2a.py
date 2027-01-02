@@ -30,6 +30,17 @@ class TestS2AFilingsBoard(TransactionCase):
     def _as(self, user):
         return dict(allowed_company_ids=[self.company.id])
 
+    def test_participant_fields_follow_screen_language(self):
+        flow = self.env['pb.filing.flow'].with_user(self.officer).with_context(
+            lang='en_US', **self._as(self.officer))
+        scope = flow.scope('VN', 'bhxhdstk01')
+        fields = {f['name']: f for f in scope['fields']}
+        method = fields['bhxhdstk_contribution_method']
+        self.assertEqual(method['label'], 'Payment frequency')
+        self.assertEqual(method['options'][0], {'id': 'monthly', 'label': 'Monthly'})
+        self.assertEqual(fields['bhxhdstk_change_content']['label'], 'What changed')
+        self.assertEqual(fields['bhxhdstk_hospital_code']['label'], 'Registered hospital code')
+
     def test_s2a_1_an_officer_without_the_old_group_can_produce_a_vn_report(self):
         self.assertFalse(self.officer.has_group('pb_hr_govt.group_pb_hr_govt_user'))
         Flow = self.env['pb.filing.flow'].with_user(self.officer).with_context(**self._as(self.officer))

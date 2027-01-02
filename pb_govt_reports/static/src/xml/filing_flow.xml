@@ -134,7 +134,7 @@
               </div>
 
               <div t-if="isWaiting and state.result.reference" class="pplw-note gfw-msg">
-                Reference <t t-esc="state.result.reference"/>. The file is produced when the route says yes.
+                <t t-esc="referenceLabel"/>
               </div>
               <div t-if="!isWaiting and resultMessage" class="pplw-note gfw-msg" t-esc="resultMessage"/>
             </t>

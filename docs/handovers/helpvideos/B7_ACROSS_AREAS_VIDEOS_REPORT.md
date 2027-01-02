@@ -1,6 +1,6 @@
 # Across areas · ten Back office guides
 
-All ten guides use the planned tasks. The orchestrator completed the first practice run. See [the checks still needed](B7_NEEDS.md).
+**Current handover** — [Check fixes](#check-fixes) replaces the run 1 retry list. Rebuild both practice copies and re-record all 20 takes. See [the open items](B7_NEEDS.md).
 
 ## Run 1 fixes
 
@@ -98,7 +98,7 @@ node export-catalog.js --b7-only &&
 sh export-media.sh --b7-only "$HOME/help-video-b7-media"
 ```
 
-Expect ten folders with 60 MP4 files and 60 VTT files in total. Earlier recordings are unnecessary. The draft rows were generated with `node tools/help-video/export-catalog.js --prepare-b7`. Do not publish the draft. It has no recorded times or tracks.
+Expect ten folders with 60 MP4 files and 60 VTT files in total. Earlier recordings are unnecessary. The current lengths and tracks come from the earlier recordings. Refresh them from the reviewed replacements.
 
 ## Screens and visible proof
 
@@ -107,15 +107,15 @@ Every selector still needs checking in the running app in both languages. The ta
 | Guide | Path and reason | What to check |
 |---|---|---|
 | 92 · Approve or return one request | Home → Inbox. Show **Approve**, then use **Send it back** for Minh's Hue trip. | `.pbam-req.is-mine`, `.pbam-detail-chips`, `.pbam-modalbox textarea` and `.pbam-decisions .pbam-drow`. Check Hoa's name, the exact note and the returned status. |
-| 93 · Approve several requests | Home → Inbox. Select Hue and Hanoi together. The Time guide covers time requests separately. | `.pbam-pick`, `.pbam-tray-bar` and `.pbam-tray-confirm`. Check the count of two, both saved decisions and the claim left in the Inbox. |
+| 93 · Approve several requests | Home → Inbox. Select Hue and Hanoi together. The Time guide covers time requests separately. | `.pbam-pick`, `.pbam-tray-bar` and `.pbam-tray-confirm`. Check the count of two, both saved decisions and the claim left in My approvals. |
 | 94 · Prepare a government report | Compliance → Filings. Go back one month and open the participant list for social insurance. | `.gov-period input`, `.gov-tile` for BHXHDSTK01, `.gov-gen`, `.gfw-sec` and `[data-coach=cp-gen-go]`. Check the company, both dates and the waiting reference in `.gfw-msg`. No file or submission to an authority. |
-| 95 · Download the monthly payroll report | Payroll → Results has the Excel button. Choose one run and keep every department. | `.pbp-card`, `.pbp-open`, `.pbr-col`, `.pbr-count`, `[data-coach=rs-head] .primary` and `.pbr-totals`. Check three people and the basic pay total. Compare the temporary download byte for byte with the export reply and remove it. |
+| 95 · Download the monthly payroll report | Payroll → Results has the Excel button. Choose one run and keep every department. | `.pbp-card`, `.pbp-open`, `.pbr-col`, `.pbr-count`, `[data-coach=rs-head] .primary` and `.pbr-totals`. Check three people and the basic pay total. Compare the temporary download byte for byte with the export reply and remove it. End on the Excel confirmation. |
 | 96 · Build a report | Insights → Build a report. Choose People, Name and Department. Filter names containing Lan. | `.pbrb-home .pbrb-primary`, `.pbrb-fields`, `.pbrb-editor`, `.pbrb-table` and `.pbrb-card__name`. Check one row and the saved private report. Read it back to check both columns and the filter. |
-| 97 · Ask PayAI for a report | PayAI → Chat with PayAI. The full screen supports a typed report without AI. | `.payai-full-input`, `.payai-full-send-btn`, `.par-content table`, `.par-controls` and `.par-mine`. Show Sales and the Excel option. Reopen the same report from **My reports**. |
+| 97 · Ask PayAI for a report | PayAI → Chat with PayAI. The full screen supports a typed report without AI. | `.payai-full-input`, `.payai-full-send-btn`, `.par-content table`, `.par-controls` and `.par-mine`. Show Sales with its count, Operations and the Excel option. Reopen the same report from **My reports**. |
 | 98 · Answer an HR question | Home → Ask HR. Use **Close with a note** on Lan's staff card question without opening a separate form. | `.pbah-c`, `.pbah-bulk`, `.pbah-note-in`, `.pbah-radio` and `.pbim-st`. Match the ticket number in closed questions and check HR's public reply. |
 | 99 · Post an announcement | Home → Announce → Publishing calendar. Use **Create item** to post a Monday entrance notice to the local staff wall. | `.wh-heading .wh-primary`, `fieldset.wh-fields`, `.pbgs-btn--pri`, `.wh-copy` and `.pbwall p[role=status]`. Check sent status, audience, company, title and wall only with email off. |
-| 100 · Review an expense | Home → Inbox. Open Lan's claim in its drawer. Check one taxi receipt for 150,000 VND. | `.pbam-detail tbody tr`, `.pbam-detail-chips`, `[data-coach=ai-approve]`, `.pbam-decisions` and `.pbam-tl-current`. Check Hoa's saved approval and the next Finance step still waiting. |
-| 101 · See who made a change | Compliance → Audit. Search for Lan Nguyen to distinguish the employee from the editor. | `.pbau-search__in`, `.pbau-event`, `.pbau-day__label`, `.pbau-event__time`, `.pbau-empchip` and `.pbau-actorchip`. Check Sales assistant → Sales representative, the time and Hoa Pham as editor. |
+| 100 · Review an expense | Home → Inbox. Open Lan's claim in its drawer. Check the taxi amount of 150,000 VND, the receipt count and the total. | `.pbam-detail tbody tr`, `.pbam-detail-chips`, `[data-coach=ai-approve]`, `.pbam-decisions` and `.pbam-tl-current`. Check Hoa's saved approval and the next Finance step still waiting. |
+| 101 · See who made a change | Compliance → Audit. Search for Lan Nguyen to distinguish the employee from the editor. | `.pbau-search__in`, `.pbau-event`, `.pbau-day__label`, `.pbau-event__time`, `.pbau-empchip` and `.pbau-actorchip`. Check Sales representative → Senior sales representative, the local time and Hoa Pham as editor. |
 
 ## Help, access and search
 
@@ -146,3 +146,64 @@ node --test pb_help_videos/tests/*.cjs tools/help-video/test/b*.js tools/help-vi
 ```
 
 Python, JavaScript, shell syntax, XML, JSON, stylesheet compilation and whitespace checks passed. All 34 messages match the translation template in each language. The translation checker flagged existing missing revision date, translator and language team headers. The first 91 catalogue entries and all 71 earlier seed helpers match the starting revision. No test screenshots were created. Browser checks, actual sound, elapsed time, live permissions and saved practice results remain for the orchestrator.
+
+## Check fixes
+
+[Independent review](B7_FIX_ROUND_CHECK.md) · 2 January 2027
+
+**The seed changed.** Rebuild both B7 snapshots from fresh office baselines. Replace all ten English and all ten Vietnamese takes. The first 91 guides, their media and their seed routines are unchanged. No pay, approval, evidence or product access rules changed.
+
+### Product files and versions
+
+Each version is in the module’s `__manifest__.py`. The eight modules with screen text have complete translation templates in `i18n/<module>.pot` and Vietnamese and Indonesian entries in `vi_VN.po` and `id_ID.po`. Existing correct entries were kept.
+
+| Module | New version | Main files |
+|---|---|---|
+| `pb_audit` | 19.0.1.4.3 | `models/pb_audit_console.py`, `wizards/audit_export.py`, `static/src/js/pb_audit.js`, `static/src/xml/pb_audit.xml`, `tests/test_audit_console.py` |
+| `pb_govt_reports` | 19.0.1.4.7 | `static/src/js/{govt_reports,filing_flow}.js`, `static/src/xml/filing_flow.xml`, `models/pb_filing_flow.py`, `tests/test_wdgap_s2a.py` |
+| `pb_form_lines` | 19.0.1.1.2 | `models/board.py`, `static/src/js/gov_filing_flow.js`, `static/src/xml/gov_filing_flow.xml`, `tests/{test_s2a_form_lines,test_s2b1_year_end}.py` |
+| `pb_help_videos` | 19.0.1.10.1 | `videos.py`, `data/catalog.json`, `tests/{offers.tsv,office_offline.py}` |
+| `pb_me_portal_comm` | 19.0.1.2.5 | `static/src/backend/studio.js`, `studio.xml` and `studio.scss` |
+| `pb_business_trip` | 19.0.1.7.10 | `models/pb_business_trip_approval.py`, `tests/test_trip.py` |
+| `pb_payrun_results` | 19.0.1.5.6 | `static/src/xml/payrun_results.xml` and translations |
+| `pb_payroll_ai_insights` | 19.0.3.20.6 | `static/src/components/ai_insight_chat/ai_insight_chat_full.xml` and translations |
+| `pb_ask_hr` | 19.0.1.3.4 | `static/src/xml/askhr_lens.xml` and translations |
+
+### Changes by review item
+
+Guide numbers below refer to the matching `tools/help-video/cases/office.<name>.js` files in the [recording commands](#terminal-two--record-all-ten). Shared files are `tools/help-video/across-story.js`, `seed/{seed.py,b7.sh}` and `test/{b7-across.js,b7_seed.py}` under the same folder.
+
+| Item | Change and check |
+|---|---|
+| 1 | Audit uses the reader’s time zone, then the company calendar, then UTC. The stream, salary changes, logins, charts, date filters, counts and spreadsheets use local days. Each day ends just before the next local midnight. The stored UTC timestamp still determines order. Server tests cover both edges, tile versus list, workbook contents and salary month rollover. |
+| 2 | 93 ends on **My approvals**. It checks the active tab, both trip IDs leaving the list and both saved decisions. It outlines the tab and the claim still waiting. |
+| 3 | Filings remembers the country and month while returning from another screen. Back within a filing keeps edits to the same form and uses the chosen month for another. Tests cover March 2026, leap February, an edited end date, submission and fresh entry. |
+| 4 | Tax tiles pass the month to the form’s calendar. February 2026 opens February on the older 05/KK-TNCN. August opens the third quarter on the newer form. An unavailable period gives an explanation and a way back. Tests cover both layouts and April-based quarters and years. |
+| 5 | The announcement test now waits for the original audience button to disappear. The real wait remains in 99. The complete requested test command passed. |
+| 6 | The Filings guide checks the screen groups, officer check, feature and explicit locks even with a hidden menu. Tests cover all three eligible groups, denied users, suggestions and direct links. |
+| 7 | Added catalogue phrases to 92, 94–96 and 98 and 34 search examples in three languages. Specific leave, overtime, time and pay requests keep their own guides. Reading an HR answer goes to employee help. |
+| 8 | Studio gives the preview a white heading on navy, a readable audience choice and a padded summary. The draft prompt disappears after publication. The status and Vietnamese confirmation say it was published. The declared colours give 15.08 to 1 contrast. Check rendered colours in both themes. |
+| 9 | The filing reference explains that approval comes before the file. The hidden-field count, three participant labels and payment choices follow the screen language. Tests check the wording, references and original option values. |
+| 10 | A trip shows **Trip dates** or **Trip dates and costs**. The server test checks both headings and the original dates. |
+| 11 | Fixed Audit user and event labels, **Mở kết quả**, employee counts, the PayAI greeting and the Ask HR search hint. Tests check the translations and how the screens use them. |
+| 12 | 98 describes telling Lan about the reply without claiming that email is off. The practice mail block stays in place. |
+| 13 | 100 checks the taxi amount, date, receipt count and total. The receipt link is missing from the drawer, as listed in [B7_NEEDS.md](B7_NEEDS.md). The expense and PDF use a day above 12. Reports in 96 and 97 display the actual save date. Both practice languages use year-month-day for those automatic dates. To show a day above 12 there too, record those takes on the 13th or later. |
+| 14 | 101 outlines the whole source list. Hoa changes Lan’s title just once. The guide distinguishes the job record’s start date from the change date and checks the displayed local time. The seed test checks one edit across repeated runs. |
+| 15 | 97 uses the invented sunrise logo and two departments. It outlines the Sales row including the figure, checks Operations and reopens the saved report. The AI-off claim is gone. |
+| 16 | 95 explains that pointing at the card reveals **Open results**. It checks the basic pay total and downloaded file, then holds the Excel success message in view. |
+| 17 | 92, 98 and 100 close the ordinary confirmation after a short pause once the response is verified. 93 also closes its confirmation before checking the tab. Other notices still block filming. Measure actual gaps in the replacement takes. |
+
+### Verification and handover
+
+The full requested command passed all 64 tests. The wider run passed 140 JavaScript tests including those 64, 33 help tests, 31 seed tests, 17 review tests and the five recorder helper scripts. The export test used dummy media.
+
+```sh
+export NODE_PATH="$PWD/../helpvideos/tools/help-video/node_modules${NODE_PATH:+:$NODE_PATH}"
+node --test pb_help_videos/tests/*.cjs tools/help-video/test/b7-across.js
+```
+
+Offline checks exercised the actual date helpers for Asia/Ho_Chi_Minh, Australia/Sydney and America/Los_Angeles on 24, 23 and 25 hour days. Monthly, quarterly, yearly and unavailable periods passed. The translation reader, run in isolation with the templates, retained all translated entries. Translation file checks, stylesheet compilation, syntax and whitespace checks passed.
+
+**Still to run** — the server tests listed above, the translation suite `TestTidy3Vietnamese`, browser checks and recordings. No app, database, recorder or deployment was run here. No commit was made.
+
+**Re-record both en and vi for every row** — 92 return a request, 93 approve two trips, 94 government report, 95 payroll download, 96 report builder, 97 PayAI report, 98 HR reply, 99 announcement, 100 expense claim and 101 Audit. Rebuild the two copies with [Prepare and record](#prepare-and-record), run `sh tools/help-video/record-b7.sh`, review all 20 takes and use [Export after checking all 20 takes](#export-after-checking-all-20-takes). Check the three voices and caption tracks per take. Expect 60 movies and 60 caption files.

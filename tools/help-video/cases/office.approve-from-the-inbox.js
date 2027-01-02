@@ -2,9 +2,12 @@ const { guide, assert, w, inbox, inboxReady, cardFor, requestId } = require('../
 
 module.exports = guide('approve-from-the-inbox', 'home', 'approvals', inboxReady,
   w('Approve or send back a request in the Inbox', 'Duyệt hoặc trả lại yêu cầu trong Hộp thư', 'Setujui atau kembalikan permintaan di Kotak Masuk'),
-  w(['approve a request in my inbox', 'send a request back from the inbox', 'approve from the inbox'],
-    ['duyệt yêu cầu trong hộp thư', 'gửi trả yêu cầu trong hộp thư', 'trả lại yêu cầu từ hộp thư'],
-    ['setujui permintaan di kotak masuk', 'kembalikan permintaan dari kotak masuk', 'menyetujui dari kotak masuk']),
+  w(['approve a request in my inbox', 'send a request back from the inbox', 'approve from the inbox',
+      'approve a request', 'send back a request', 'approve a business trip'],
+    ['duyệt yêu cầu trong hộp thư', 'gửi trả yêu cầu trong hộp thư', 'trả lại yêu cầu từ hộp thư',
+      'duyệt yêu cầu', 'trả lại yêu cầu', 'duyệt chuyến công tác'],
+    ['setujui permintaan di kotak masuk', 'kembalikan permintaan dari kotak masuk', 'menyetujui dari kotak masuk',
+      'setujui permintaan', 'kembalikan permintaan', 'setujui perjalanan dinas']),
   { 1: w('Check the trip', 'Kiểm tra chuyến đi', 'Periksa perjalanan'),
     5: w('Choose a response', 'Chọn cách trả lời', 'Pilih tanggapan'),
     9: w('Check your note', 'Kiểm tra ghi chú', 'Periksa catatan') }, [
@@ -18,7 +21,7 @@ module.exports = guide('approve-from-the-inbox', 'home', 'approvals', inboxReady
     w('Choose @ to return it with your note.', 'Chọn @ để trả lại kèm ghi chú.', 'Pilih @ untuk mengembalikannya beserta catatan.'),
     w('Look for your name beside the decision.', 'Tìm tên bạn bên cạnh quyết định.', 'Cari nama Anda di samping keputusan.'),
     w('Your note is saved with the request.', 'Ghi chú đã được lưu cùng yêu cầu.', 'Catatan tersimpan bersama permintaan.'),
-  ], async ({ at, office, lang, show, tap, click, fill, check }) => {
+  ], async ({ closeNotice, at, office, lang, show, tap, click, fill, check }) => {
     const card = cardFor(at, 'Hue');
     const id = await requestId(office, card, 'pb.business.trip');
     await show(card.locator('.pbam-reqt').filter({ hasText: 'Hue' }));
@@ -35,6 +38,7 @@ module.exports = guide('approve-from-the-inbox', 'home', 'approvals', inboxReady
     const result = await office.action(inbox, 'decide', () => click('.pbam-modalbox .pbam-mf button.primary'),
       args => args[0] === id && args[2] === 'return' && args[3] === note);
     assert.equal(result.state, 'returned');
+    await closeNotice('info');
     const row = at('.pbam-decisions .pbam-drow').filter({ hasText: note });
     await show(row.locator('.pbam-mt').filter({ hasText: 'Hoa Pham' }));
     await show(row.locator('.pbam-ms').filter({ hasText: note }));

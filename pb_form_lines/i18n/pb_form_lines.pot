@@ -1,0 +1,4898 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/form_lines_board.js:0
+msgid "%(done)s of %(all)s lines set"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0
+msgid ""
+"%(n)s finished payslips of %(schemes)s are not counted: none of that scheme's pay items is on this"
+" form."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0
+msgid "%(n)s people have no %(what)s on their employee record."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "%(n)s people · %(who)s · %(when)s"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "%(who)s approved the filing %(name)s (%(n)s people)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "%(who)s downloaded %(file)s (%(n)s people)."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/form.py:0
+msgid "%(who)s marked “%(form)s” as accepted by the authority."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/form.py:0
+msgid ""
+"%(who)s took back “accepted by the authority” for “%(form)s”. Files will say “Check with your "
+"adviser before first filing” again."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "%(who)s · %(file)s · %(n)s people"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/form_lines_board.js:0
+msgid "%s pay items put on their lines."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "%s payslips"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0
+msgid "%s payslips in this period are not finished yet and are left out."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "%s people"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "%s people need a look"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_line__round_digits
+msgid "-1: the money's own rounding."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/form_lines_board.js:0
+msgid "1 pay item put on its line."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "1 person"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0
+msgid "1 person has no %s on their employee record."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "1 person needs a look"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model,name:pb_form_lines.model_pb_gov_form_company
+msgid "A company's settings for a government form"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.constraint,message:pb_form_lines.constraint_pb_gov_form_code_uniq
+msgid "A form code is used once."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.constraint,message:pb_form_lines.constraint_pb_gov_form_line_form_code_uniq
+msgid "A line code is used once per form."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "A month"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form__quarter_allowed
+msgid "A monthly form the authority also accepts per quarter."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0 code:addons/pb_form_lines/models/filing.py:0
+msgid "A newer filing has replaced this one. Download that one instead."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "A newer filing has replaced this one. Send that one in instead."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "A newer filing replaced this one."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "A quarter"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Accepted"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__accepted_by
+msgid "Accepted By"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__accepted_on
+msgid "Accepted On"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__accepted
+msgid "Accepted by the authority"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "Accepted by the authority before"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/form_lines_board.js:0
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "Accepted by the authority — marked by %(who)s on %(when)s."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__message_needaction
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__message_needaction
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__active
+msgid "Active"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_map__sign__add
+msgid "Add"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Adds to pay"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_line__kind__money
+msgid "Amount"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__approval_request_id
+msgid "Approval"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model,name:pb_form_lines.model_biz_approval_request_seat
+msgid "Approval Request Seat"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "Approval and download"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__approval_state
+msgid "Approval status"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_filing__state__approved
+msgid "Approved"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "Approved by %s."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__approved_hash
+msgid "Approved stamp"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "April – June"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_line__sign_rule__as_read
+msgid "As read from the payslips"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__seat_user_ids
+msgid "Asked to decide"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_file__attachment_id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__attachment_id
+msgid "Attachment"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__message_attachment_count
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__message_attachment_count
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__authority
+msgid "Authority"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Back"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Both added and taken off"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Cambodia"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Cancel"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Change"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0 code:addons/pb_form_lines/models/render_vn.py:0
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "Check"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Check the figures"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0 code:addons/pb_form_lines/models/fund_form.py:0
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form__adviser_wording__adviser
+msgid "Check with your adviser before first filing"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+#: code:addons/pb_form_lines/static/src/xml/fund_files.xml:0
+msgid ""
+"Check with your adviser before first filing. Every file says so until a payroll manager marks this"
+" form accepted by the authority."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+#: code:addons/pb_form_lines/static/src/xml/fund_files.xml:0
+msgid "Check with your adviser before first filing. The files say so too."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Choose one currency: a filing never adds two currencies together."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__code
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__code
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_map__code
+msgid "Code"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_line__operand_codes
+msgid "Comma-separated line codes."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_line__suggest_roles
+msgid "Comma-separated pay roles the Suggest pass accepts."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form__output_kinds
+msgid "Comma-separated: xml, xlsx, csv."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__company_id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_file__company_id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__company_id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_map__company_id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__company_id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__company_id
+#: code:addons/pb_form_lines/models/fund_common.py:0
+msgid "Company"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__compute_op
+msgid "Compute Op"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Counted from the people in the filing"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__country_code
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__country_code
+msgid "Country"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,note:pb_form_lines.form_vn_05kk_tt80_l17
+#: model:pb.gov.form.line,note:pb_form_lines.form_vn_05kk_tt89_l16
+msgid ""
+"Counts every tax resident in the filing; the length of the labour contract (3 months or more) is "
+"not checked."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_line__only_if_line_id
+msgid "Counts or adds only the people for whom that line is not zero."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__create_uid
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_file__create_uid
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__create_uid
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__create_uid
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__create_uid
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_map__create_uid
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__create_uid
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__create_date
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_file__create_date
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__create_date
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__create_date
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__create_date
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_map__create_date
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__create_date
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__currency_id
+#: code:addons/pb_form_lines/models/fund_common.py:0
+msgid "Currency"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_biz_approval_request_seat__display_name
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__display_name
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_file__display_name
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__display_name
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_board__display_name
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__display_name
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__display_name
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_map__display_name
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_reader__display_name
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_rights__display_name
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__display_name
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Download"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__downloaded_at
+msgid "Downloaded At"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__downloaded_by
+msgid "Downloaded By"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Earlier filings"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Employer cost"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__employer_tax_id
+#: code:addons/pb_form_lines/static/src/xml/fund_files.xml:0
+msgid "Employer's tax number"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Empty: the tax number followed by 000000"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Every line that can be suggested already has a pay item, or no pay item's name matches."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_line__population__all
+msgid "Everyone"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l37
+msgid "Exempt income of high-quality digital industry staff"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l39
+msgid "Exempt income of high-technology staff"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l25
+msgid "Exempt under oil and gas contracts"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l27
+msgid "Exempt: experts supporting start-ups"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l26
+msgid "Exempt: science, technology and innovation tasks"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__factor
+msgid "Factor"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Figure"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__file_ids
+msgid "File"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model,name:pb_form_lines.model_pb_gov_filing_file
+msgid "File of a government filing"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__file_hash
+msgid "File stamp"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__output_kinds
+msgid "Files made"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_file__filing_id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__filing_id
+msgid "Filing"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "Fill in the employer's tax number (NPWP, 15 or 16 digits) for this form on Form lines first."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Find a pay item by name or code"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form__valid_from
+msgid "First period this layout is for."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__message_follower_ids
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__message_follower_ids
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__message_partner_ids
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__message_partner_ids
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "For periods %(a)s to %(b)s"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "For periods from %s"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "For periods up to %s"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__form_id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__form_id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__form_id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_map__form_id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__form_id
+msgid "Form"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_map__line_id
+msgid "Form line"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/form_lines_board.js:0
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+#: model:ir.actions.client,name:pb_form_lines.action_pb_form_lines
+msgid "Form lines"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Forms"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Forms appear here for the countries of your company and of your pay schemes."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+#: model:ir.model,name:pb_form_lines.model_pb_gov_filing
+msgid "Government filing"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "Government filing downloaded"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model,name:pb_form_lines.model_pb_gov_form
+msgid "Government form"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model,name:pb_form_lines.model_pb_gov_form_reader
+msgid "Government form figures from finished payslips"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/form.py:0
+msgid ""
+"Government forms are prepared by payroll. Ask somebody who looks after payroll to do this, or to "
+"give you the payroll officer permission."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model,name:pb_form_lines.model_pb_gov_form_board
+msgid "Government forms: screens"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model,name:pb_form_lines.model_pb_gov_form_rights
+msgid "Government forms: who may do what"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpmp_gross
+msgid "Gross income"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_line__mappable
+msgid "HR may put pay items on this line."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__has_message
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__has_message
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_biz_approval_request_seat__id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_file__id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_board__id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_map__id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_reader__id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_rights__id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__id
+msgid "ID"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_filing__message_needaction
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_company__message_needaction
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_year_settlement__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_filing__message_has_error
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_filing__message_has_sms_error
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_company__message_has_error
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_company__message_has_sms_error
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_year_settlement__message_has_error
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_year_settlement__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "In the import file"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l35
+msgid "Income tax to be withheld in the period"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpmp_pph21
+msgid "Income tax withheld (PPh 21)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l45
+msgid "Income tax withheld on the insurance premiums of line 23 (10%)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l32
+msgid "Income tax withheld on the insurance premiums of line 24 (10%)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "India"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Indonesia"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Information only"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__message_is_follower
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__message_is_follower
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "It could not be sent in."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/form_map.py:0
+msgid "Its name contains “%s”."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "January – March"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "July – September"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__kind
+msgid "Kind"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__label
+msgid "Label"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__write_uid
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_file__write_uid
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__write_uid
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__write_uid
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__write_uid
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_map__write_uid
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__write_uid
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__write_date
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_file__write_date
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__write_date
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__write_date
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__write_date
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_map__write_date
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__write_date
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "Last downloaded by %(who)s on %(when)s."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form__valid_to
+msgid "Last period this layout is for."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+#: code:addons/pb_form_lines/models/fund_common.py:0
+msgid "Line"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0
+msgid "Line %(code)s “%(label)s” has no pay item from %(schemes)s."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0
+msgid "Line %s was below zero and is shown as zero"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model,name:pb_form_lines.model_pb_gov_form_line
+msgid "Line of a government form"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__line_ids
+msgid "Lines"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Loading forms…"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Loading…"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Look again"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Malaysia"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__mappable
+msgid "Mappable"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Mark accepted by the authority"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__quarter_allowed
+msgid "May also be filed for a quarter"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__message_has_error
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__message_has_error
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__message_ids
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__message_ids
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_file__mimetype
+msgid "Mimetype"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form__period_kind__month
+msgid "Month"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "Monthly income tax slips — permanent employees (BPMP)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_id_bpmp
+msgid "Monthly income tax slips — permanent employees (PPh 21)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "Monthly tax slips summary"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0
+msgid "NIK or tax number"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0 code:addons/pb_form_lines/models/render_vn.py:0
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__name
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_file__name
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__name
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__name
+#: code:addons/pb_form_lines/models/fund_common.py:0
+msgid "Name"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__official_name
+msgid "Name on the form"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__required
+msgid "Needs a pay item"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Needs pay items"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_line__sign_rule__never_negative
+msgid "Never below zero"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0 code:addons/pb_form_lines/models/render_vn.py:0
+#: code:addons/pb_form_lines/models/fund_common.py:0
+msgid "No"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0 code:addons/pb_form_lines/models/fund_form.py:0
+msgid "No %s on the employee record"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "No government form for your countries yet"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "No pay item found."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0
+msgid ""
+"No pay item is on any line of this form yet. Open Form lines and say which pay items go where."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "No pay item on this line yet. Pick one below."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "No position on the employee record"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "Nobody in this filing can go into the import file: %s."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "Nobody is in this filing, so there is nothing to prepare."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_line__population__non_resident
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l20
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l25
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l30
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l33
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l19
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l24
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l32
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l35
+msgid "Non-residents"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0
+msgid "None of the pay schemes on this form pays in %s."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid ""
+"None — every pay item that adds to pay, is taken off or paid by the employer is on a line, or "
+"there is none."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,note:pb_form_lines.form_id_bpmp_pph21
+msgid "Not a column of the import file: it gives the rate and the control total."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Not active"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Not confirmed"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__inferred
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__inferred
+msgid "Not confirmed from an official source"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Not fully confirmed from an official source"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Not printed on payslips"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__note
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__note
+msgid "Note"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/form_lines_board.js:0
+msgid "Nothing could be suggested just now."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Nothing to suggest"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__message_needaction_counter
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__message_needaction_counter
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__message_has_error_counter
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__message_has_error_counter
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_filing__message_needaction_counter
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_company__message_needaction_counter
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_year_settlement__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_filing__message_has_error_counter
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_company__message_has_error_counter
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_year_settlement__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_line__kind__count
+msgid "Number of people"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "October – December"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l23
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l28
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l31
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l22
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l31
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l34
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l44
+msgid "Of which: non-residents"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l22
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l27
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l30
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l21
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l30
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l33
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l43
+msgid "Of which: tax residents"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l20
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l19
+msgid "Of whom: non-residents"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l19
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l18
+msgid "Of whom: tax residents"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l17
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l16
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l17
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l16
+msgid "Of whom: tax residents with a labour contract"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_line__compute_op__ratio
+msgid "One line divided by another"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.constraint,message:pb_form_lines.constraint_pb_gov_form_company_company_form_uniq
+msgid "One setting per company and form."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/form.py:0
+msgid "Only a payroll manager can say a form was accepted by the authority."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__only_if_line_id
+msgid "Only people with an amount on"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__operand_codes
+msgid "Operand Codes"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l28
+msgid "Other exempt income"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l41
+msgid "Other tax exempted"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form__inferred
+msgid "Part of this layout could not be confirmed from the authority's own published specification."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Part of this layout is not confirmed from an official source:"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "Passport"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_map__rule_id
+msgid "Pay item"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model,name:pb_form_lines.model_pb_gov_form_map
+msgid "Pay item on a government form line"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__map_ids
+msgid "Pay items"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Pay items on no line of this form"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_map__config_id
+msgid "Pay scheme"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__scheme_ids
+msgid "Pay schemes"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__payslip_ids
+msgid "Payslip"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/form_lines_board.js:0
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_map__source__payslip_line
+msgid "Payslip line"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0 code:addons/pb_form_lines/models/render_id.py:0
+#: code:addons/pb_form_lines/models/render_vn.py:0
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__row_count
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpmp_people
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpa1_people
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_24q_lpeople
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_lpeople
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form138_lpeople
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_lpeople
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_lpeople
+#: code:addons/pb_form_lines/models/fund_common.py:0
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_kes_people
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_tk_people
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_epf_ecr_people
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_esi_people
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_cpf_ezpay_people
+msgid "People"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "People in the import file"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "People left out of the import file"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,note:pb_form_lines.form_vn_05kk_tt80_l26
+msgid ""
+"People subject to withholding are taken to be the people whose tax was withheld (line 29 above "
+"zero)."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,note:pb_form_lines.form_vn_05kk_tt89_l29
+msgid ""
+"People subject to withholding are taken to be the people whose tax was withheld (line 42 above "
+"zero)."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l18
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l17
+msgid "People whose tax was withheld"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_line__scope__employee
+msgid "Per person"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_line__compute_op__percent
+msgid "Percentage of a line"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0 code:addons/pb_form_lines/models/render_id.py:0
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+#: code:addons/pb_form_lines/models/fund_common.py:0
+msgid "Period"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__period_end
+msgid "Period End"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__period_kind
+msgid "Period Kind"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__period_label
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__period_label
+msgid "Period Label"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__period_start
+msgid "Period Start"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_vn_05kk_tt89
+msgid "Personal income tax declaration 05/KK-TNCN (from July 2026, by quarter)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_vn_05kk_tt80
+msgid "Personal income tax declaration 05/KK-TNCN (up to June 2026)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn.py:0
+msgid "Personal tax code"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Philippines"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "Pick at least one pay scheme."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0 code:addons/pb_form_lines/models/reader.py:0
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "Pick the period first."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__place_of_business
+msgid "Place of business number"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "Points to check"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__population
+msgid "Population"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "Position"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+#: model:ir.actions.client,name:pb_form_lines.action_pb_gov_filing
+msgid "Prepare a filing"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Prepare and send for approval"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Prepare another"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_filing__state__draft
+msgid "Prepared"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "Prepared and approved. The files can be downloaded."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "Prepared and sent for approval."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__generated_by
+msgid "Prepared by"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "Prepared by %(who)s from %(n)s finished payslips: %(people)s people, %(files)s files."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "Prepared by %(who)s on %(when)s · %(n)s people"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__generated_at
+msgid "Prepared on"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__source_url
+msgid "Published at"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form__period_kind__quarter
+msgid "Quarter"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpmp_rate
+msgid "Rate (%)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__rating_ids
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__rating_ids
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "Read from finished payslips"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,note:pb_form_lines.form_id_bpmp_ptkp
+#: model:pb.gov.form.line,note:pb_form_lines.form_id_bpa1_ptkp
+msgid "Read from the pay item put here; when none, from the employee record."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid ""
+"Read from the pay items' names and what they do to pay. Nothing is saved until you press Save. "
+"Untick anything that is not right."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Remove"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_filing__state__superseded
+msgid "Replaced"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__superseded_by_id
+msgid "Replaced by"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "Replaced by a newer filing."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__round_digits
+msgid "Round Digits"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__message_has_sms_error
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__message_has_sms_error
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__base_line_id
+msgid "Same people and items as"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Save"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/form_lines_board.js:0
+msgid "Saved."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid ""
+"Say once which pay item goes on each line of each government form. Filings add those items up from"
+" finished payslips."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__adviser_mark
+msgid "Says \"check with your adviser\""
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__scope
+msgid "Scope"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Send in again"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_filing__state__returned
+msgid "Sent back"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Sent back. Prepare it again or send it in again."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "Sent back: %s"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_file__sequence
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__sequence
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_file__sha256
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__sha256
+msgid "Sha256"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_map__share_pct
+msgid "Share (%)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_map__sign
+msgid "Sign"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__sign_rule
+msgid "Sign Rule"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Singapore"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_file__size
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__size
+msgid "Size"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_map__source
+msgid "Source"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__state
+msgid "State"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__suggest_roles
+msgid "Suggest Roles"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__suggest_words
+msgid "Suggest Words"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Suggest from my pay schemes"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Suggested from your pay schemes"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Suggested pay items"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_line__compute_op__sum
+msgid "Sum of lines"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0 code:addons/pb_form_lines/models/fund_common.py:0
+msgid "Summary"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0 code:addons/pb_form_lines/models/form.py:0
+msgid "Switch to that company first."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_map__sign__subtract
+msgid "Take away"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Take back"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Take-home pay"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Taken off pay"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l38
+msgid "Tax exempted for high-quality digital industry staff"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l40
+msgid "Tax exempted for high-technology research or strategic technology staff"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "Tax number"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,authority:pb_form_lines.form_vn_05kk_tt80
+#: model:pb.gov.form,authority:pb_form_lines.form_vn_05kk_tt89
+#: model:pb.gov.form,authority:pb_form_lines.form_vn_05qtt_tt80
+#: model:pb.gov.form,authority:pb_form_lines.form_vn_05qtt_tt89
+msgid "Tax office"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,authority:pb_form_lines.form_id_bpmp
+#: model:pb.gov.form,authority:pb_form_lines.form_id_bpa1
+msgid "Tax office (DJP)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn.py:0
+msgid "Tax resident"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_line__population__resident
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l19
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l24
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l29
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l32
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l18
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l23
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l31
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l34
+msgid "Tax residents"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "Tax status"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpmp_ptkp
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpa1_ptkp
+msgid "Tax status (TK / K / HB)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "Tax withheld"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#. odoo-python
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form__period_kind__tax_year
+#: code:addons/pb_form_lines/models/certificate.py:0
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+#: code:addons/pb_form_lines/models/render_in.py:0
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Tax year"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l25
+msgid "Taxable income exempt under oil and gas contracts"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l24
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l23
+msgid ""
+"Taxable income from life and other voluntary insurance bought from insurers not set up in Vietnam"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l26
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l29
+msgid "Taxable income paid to people subject to withholding"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form__code
+msgid "Technical key; also picks the file renderer."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_line__kind__text
+msgid "Text"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Thailand"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/form.py:0
+msgid "That company no longer exists."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/form_lines_board.js:0
+msgid "That could not be changed."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/form_lines_board.js:0
+msgid "That could not be saved."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "That file could not be downloaded."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0 code:addons/pb_form_lines/models/filing.py:0
+msgid "That file is not part of this filing."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "That filing could not be opened."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "That filing is not available here."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0 code:addons/pb_form_lines/models/reader.py:0
+msgid "That government form is not available here."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0 code:addons/pb_form_lines/models/form_map.py:0
+msgid "That line belongs to another form."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_line__code
+msgid "The box number or column on the form."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "The figures could not be read."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0 code:addons/pb_form_lines/models/fund_sg.py:0
+msgid "The file could not be made."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "The file is missing, so it cannot be approved."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "The files can be downloaded once it is approved."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_filing__adviser_mark
+msgid ""
+"The files carry the adviser sentence: the company had not marked this form accepted by the "
+"authority when they were prepared."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid ""
+"The filing changed after it was sent in, so this approval no longer covers it. Prepare it again."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "The filing could not be prepared."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/form_lines_board.js:0
+msgid "The form could not be read."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_line__required
+msgid "The form is not complete until a pay item is on this line."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form__official_name
+msgid "The form's own title, in the authority's language. Never translated."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/form_lines_board.js:0
+msgid "The forms could not be read."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form__total_line_code
+msgid "The line whose total an approver sees as the amount."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_line__official_label
+msgid "The line's own words on the form, in the authority's language. Never translated."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0
+msgid ""
+"The pay schemes on this form pay in %s. Two currencies are never added together: choose one "
+"currency and make one filing for each."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/form_map.py:0
+msgid "The share is a percentage above 0 and up to 100."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0
+msgid "There are no finished payslips in this period."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "There is no file to approve."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+#: code:addons/pb_form_lines/static/src/xml/fund_files.xml:0
+msgid "These files say “Check with your adviser before first filing”."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "This company has no pay scheme for this country."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "This filing has already been sent in."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0 code:addons/pb_form_lines/models/filing.py:0
+msgid "This filing has not been approved yet, so it cannot be downloaded."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "This filing is not waiting to be sent in."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "This filing was turned down. Prepare it again."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "This form could not be opened."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "This form has no file layout yet."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "This form is filed per month: pick a month."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "This form is filed per quarter: pick a quarter."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "This form is not available here"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0 code:addons/pb_form_lines/models/filing.py:0
+msgid ""
+"This is not the approved filing — what is stored no longer matches what was signed off. Prepare it"
+" again."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/form_map.py:0
+msgid "This item is not printed on payslips, so it is read from the value the scheme worked out."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "This layout is not the one for that period. Pick the other version of the form."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "This layout of “%s” is not the one for that period."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_line__base_line_id
+msgid ""
+"This line takes the per-person amounts of that line, for its own population only. Nothing is "
+"mapped to it."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.constraint,message:pb_form_lines.constraint_pb_gov_form_map_line_rule_uniq
+msgid "This pay item is already on this line."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0
+msgid "This period crosses the start of the tax year of “%s”. Make one filing for each tax year."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0 code:addons/pb_form_lines/models/render_vn.py:0
+msgid "To check"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__total_amount
+msgid "Total"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__total_line_code
+msgid "Total Line Code"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l32
+msgid "Total assessable income for working out the tax"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l16
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l15
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l16
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l15
+msgid "Total employees"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l36
+msgid "Total income tax exempted in the period"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l29
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l42
+msgid "Total income tax withheld"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_line__scope__total
+msgid "Total only"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l24
+msgid "Total tax-exempt income in the period"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt80_l21
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05kk_tt89_l20
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l23
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l22
+msgid "Total taxable income paid"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__totals_json
+msgid "Totals Json"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_filing__state__rejected
+msgid "Turned down"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Turned down. Prepare it again if it is needed."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "Turned down: %s"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_map__code
+msgid "Unique code for this rule (e.g., BASIC, HRA, PIT)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__valid_from
+msgid "Valid From"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__valid_to
+msgid "Valid To"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Vietnam"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "Waiting for %s."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_filing__state__pending
+msgid "Waiting for approval"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "Waiting for its approver."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__warning_count
+msgid "Warning Count"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__warnings_json
+msgid "Warnings Json"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__website_message_ids
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_company__website_message_ids
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_filing__website_message_ids
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_company__website_message_ids
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_year_settlement__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__inferred_note
+msgid "What is not confirmed"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+#: code:addons/pb_form_lines/models/render_in.py:0 code:addons/pb_form_lines/models/render_sg.py:0
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "What it is"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "What this filing says"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__source_note
+msgid "Where the layout comes from"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+msgid "Where this layout comes from"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "Which filing"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Which pay schemes"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Which period"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/filing.py:0
+msgid "Whole company"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form_line__suggest_words
+msgid "Words (any language, comma-separated) the Suggest pass looks for in pay item names."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form_line__official_label
+msgid "Words on the form"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,note:pb_form_lines.form_id_bpmp_rate
+msgid "Worked out as tax withheld divided by gross income, unless a pay item is put on this line."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Worked out from line %s"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Worked out from lines %s unless a pay item is put here"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_line__kind__computed
+msgid "Worked out from other lines"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/form_lines_board.js:0
+#: code:addons/pb_form_lines/static/src/xml/form_lines_board.xml:0
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_map__source__computed_value
+msgid "Worked-out value"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Year"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0 code:addons/pb_form_lines/models/render_vn.py:0
+#: code:addons/pb_form_lines/models/fund_common.py:0
+msgid "Yes"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "currency"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "finished payslips"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "no NIK or tax number"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "no gross income"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "no tax status (TK/K/HB)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "people"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "period"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0
+msgid "personal tax code"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id.py:0
+msgid "rate below zero"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/form_map.py:0
+msgid "“%s” belongs to a pay scheme of another company."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/form_map.py:0
+msgid "“%s” belongs to no company."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0 code:addons/pb_form_lines/models/form_map.py:0
+msgid "“%s” is worked out from other lines, so no pay item can be put on it."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+msgid "%(a)s to %(b)s"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "%(company)s · %(form)s · %(year)s"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "%(name)s · tax year %(year)s"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "%(who)s downloaded their own certificate %(file)s."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "%(who)s released %(n)s certificates to employees on My Payobook."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "%(who)s took the certificates back from My Payobook."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "%(who)s · %(file)s"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "%s people have a different number of dependants on record and on the contract: to check."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid ""
+"%s people have benefits in kind: IRAS needs Appendix 8A with them, which Payobook does not make. "
+"Add it in the myTax Portal before you submit."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid ""
+"%s people have gains from share options: IRAS needs Appendix 8B with them, which Payobook does not"
+" make. Add it in the myTax Portal before you submit."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "%s personal certificates"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "1 person has a different number of dependants on record and on the contract: to check."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "1 personal certificate"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form__year_start_month
+msgid ""
+"1-12. The month the authority's own tax year starts in (India: April). Used for tax-year and "
+"quarter periods; each pay scheme still says its own tax year and the reader warns when they "
+"differ."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model,name:pb_form_lines.model_pb_gov_filing_certificate
+msgid "A person's year-end certificate"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form__screen_note
+msgid "A plain sentence shown on the screen beside the form (what the files are for)."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Address"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_ld1
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_si_items_allow
+msgid "Allowances"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_24q_lpaid
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form138_lpaid
+msgid "Amount paid or credited"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid ""
+"An information copy laid out like the sample 03/TNCN. The official withholding certificate carries"
+" the company's own series and number."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_in.py:0
+msgid "Annexure II is empty: the year-end certificate form is not set up yet."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_in.py:0
+msgid ""
+"Annexure II reads the year's salary figures from “%s”. Put the year's pay items on its lines on "
+"Form lines, then prepare this quarter again."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_vn_05qtt_tt89
+msgid "Annual personal income tax finalisation 05/QTT-TNCN (tax year 2026 onwards)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_vn_05qtt_tt80
+msgid "Annual personal income tax finalisation 05/QTT-TNCN (tax years up to 2025)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__year_start_month
+msgid "Authority's tax year starts in"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "Before sending"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpa1_l6
+msgid "Benefits in kind taxed through pay"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_lb
+msgid "Bonus"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpa1_l7
+msgid "Bonus, holiday allowance (THR) and similar"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "CPF"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__certificate_ids
+msgid "Certificate"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__certificate_count
+msgid "Certificate Count"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l4d
+msgid "Commuted value of pension"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_ld3b
+msgid "Compensation for loss of office"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l4e
+msgid "Compensation received by workmen"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Compulsory insurance deducted"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_lins
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_lins
+msgid "Compulsory insurance deducted (appendix 05-1)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_lmbf
+msgid "Contributions to the Mosque Building Fund"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,note:pb_form_lines.form_vn_05qtt_tt80_l17
+#: model:pb.gov.form.line,note:pb_form_lines.form_vn_05qtt_tt89_l16
+msgid "Counts every tax resident; the length of the labour contract is not checked."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "Date of birth"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Dependants counted for the family deduction: %s."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_lc
+msgid "Director's fees"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_ldon
+msgid "Donations deducted from salary"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__download_count
+msgid "Download Count"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+#: code:addons/pb_form_lines/models/render_in.py:0 code:addons/pb_form_lines/models/render_sg.py:0
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__employee_id
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__employee_id
+msgid "Employee"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__employee_name
+msgid "Employee Name"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "Employee income for the year — Form IR8A"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_sg_ir8a
+msgid "Employee income for the year — Form IR8A (Auto-Inclusion Scheme)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_in.py:0
+msgid "Employee number"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_lcpf
+msgid "Employee's compulsory CPF contribution"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_in.py:0
+msgid "Employees"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "Employer"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_ld5
+msgid "Employer contributions to an overseas pension or provident fund without tax concession"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l4b
+msgid "Entertainment allowance"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_ld6
+msgid "Excess or voluntary CPF contribution by the employer"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_le
+msgid "Exempt income or income under tax remission"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l27
+msgid "Exempt under a petroleum contract"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l2h
+msgid "Exempt: any other exemption under section 10"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l2e
+msgid "Exempt: any other exemption under section 11"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l2c
+msgid "Exempt: commuted pension"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l2b
+msgid "Exempt: gratuity"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l2b
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l2e
+msgid "Exempt: house rent allowance"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l2d
+msgid "Exempt: leave encashment"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l2c
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l2f
+msgid "Exempt: other special allowances"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l28
+msgid "Exempt: science, technology and innovation work"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l29
+msgid "Exempt: start-up support experts"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l2a
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l2a
+msgid "Exempt: travel concession"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_lfamded
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_lfamded
+msgid "Family deduction: self and dependants (appendix 05-1)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Field"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_in.py:0
+msgid ""
+"Figures for your return preparer. The official certificate's Part A comes from the tax "
+"department's portal; rows 13 to 17 show only figures your pay scheme holds."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_in.py:0
+#: model:pb.gov.form,screen_note:pb_form_lines.form_in_24q
+#: model:pb.gov.form,screen_note:pb_form_lines.form_in_form130c
+#: model:pb.gov.form,screen_note:pb_form_lines.form_in_form138
+#: model:pb.gov.form,screen_note:pb_form_lines.form_in_form16b
+msgid ""
+"Figures for your return preparer: the upload file itself is made with the tax department's own "
+"utility."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "Figures read from the finished payslips of this tax year. Nothing was worked out again."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "Fill in the employer's tax reference number (UEN) for this form on Form lines first."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid ""
+"Fill in the software company name and check the contact person, number and e-mail. The file asks "
+"IRAS to check it only (validateOnly true): change that to false to submit."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,note:pb_form_lines.form_id_bpa1_l22
+msgid ""
+"For the summary and the person's certificate. The import file carries 0 here: the tax office's "
+"system adds up the monthly slips itself."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form__tile_group__fund_file
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form__filing_section__fund
+msgid "Fund files"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_ld7a
+msgid "Gains from share options, section 10(1)(b)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_ld7b
+msgid "Gains from share options, section 10(1)(g)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Gifts to charity, humanitarian and study funds"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_lcharity
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_lcharity
+msgid "Gifts to charity, humanitarian and study funds (appendix 05-1)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l4c
+msgid "Gratuity"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_ld3
+msgid "Gratuity, notice pay, ex-gratia payment and others"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_ld2
+msgid "Gross commission"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpa1_l8
+msgid "Gross income (1 to 7)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_la
+msgid "Gross salary, fees, leave pay, wages and overtime pay"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l9
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l9
+msgid "Gross total income"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l16
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l16
+msgid "Health and education cess"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpa1_l4
+msgid "Honorarium and similar payments"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l7a
+msgid "House property income or loss reported by the employee"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "ID number"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "ID or passport number"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "IR8A summary"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,authority:pb_form_lines.form_sg_ir8a
+msgid "IRAS"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "IRAS takes at most 2,000 people in one submission. Prepare one filing per pay scheme."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "In the submission"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,authority:pb_form_lines.form_in_24q
+#: model:pb.gov.form,authority:pb_form_lines.form_in_form130c
+#: model:pb.gov.form,authority:pb_form_lines.form_in_form138
+#: model:pb.gov.form,authority:pb_form_lines.form_in_form16b
+msgid "Income Tax Department"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+msgid "Income and deductions"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "Income and deductions (whole dollars)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Income and tax for the year"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l6
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l6
+msgid "Income chargeable under \"Salaries\""
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Income tax is worked out on"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_lassess
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_lassess
+msgid "Income tax is worked out on (appendix 05-1)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpa1_l22
+msgid "Income tax withheld in the year (PPh 21)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "Income year"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpa1_l5
+msgid "Insurance premiums paid by the employer"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "Item"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Kind of income"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__last_download
+msgid "Last Download"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l4g
+msgid "Leave encashment"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_llife
+msgid "Life insurance premiums deducted from salary"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+msgid ""
+"Lines 9 and 12 to 21 and 23 are worked out by the tax office's system from these figures and the "
+"monthly slips."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l7b
+msgid "Loss from house property reported by the employee"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__employee_certificates
+msgid "Makes a certificate for each person"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+msgid "Months"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Months paid"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0
+msgid "NRIC or FIN"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "NRIC, FIN or other ID"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Nationality"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,note:pb_form_lines.form_sg_ir8a_ld8
+msgid "Needs Appendix 8A, which Payobook does not make."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,note:pb_form_lines.form_sg_ir8a_ld7a
+#: model:pb.gov.form.line,note:pb_form_lines.form_sg_ir8a_ld7b
+msgid "Needs Appendix 8B, which Payobook does not make."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l21
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l21
+msgid "Net tax payable"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "Nobody in this filing can go into the submission file: %s."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+msgid "Not in the import file yet: %s."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "Not in the submission file yet: %s."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Not shown to employees yet. A payroll manager releases them."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Not shown to employees yet. Releasing lets each person download only their own."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_24q_lcess
+msgid "Of which: health and education cess"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_24q_lsurch
+msgid "Of which: surcharge"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l34
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l36
+msgid "Of which: tax withheld on insurance premiums from insurers not set up in Vietnam"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l27
+msgid "Of which: taxable income exempt under a petroleum contract"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l26
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l25
+msgid ""
+"Of which: taxable premiums of life and other voluntary insurance from insurers not set up in "
+"Vietnam"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l37
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l39
+msgid "Of which: withheld by the former company before a transfer"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid ""
+"Once the filing is approved, a payroll manager can release each person's certificate to them on My"
+" Payobook."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,screen_note:pb_form_lines.form_id_bpa1
+msgid ""
+"One slip per person for the tax year: the tax office's import file, a summary, and a certificate "
+"for each person that a payroll manager can release to employees."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "Only a payroll manager can release certificates to employees."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,note:pb_form_lines.form_in_form130c_l13
+#: model:pb.gov.form.line,note:pb_form_lines.form_in_form130c_l14
+#: model:pb.gov.form.line,note:pb_form_lines.form_in_form130c_l15
+#: model:pb.gov.form.line,note:pb_form_lines.form_in_form130c_l16
+#: model:pb.gov.form.line,note:pb_form_lines.form_in_form16b_l13
+#: model:pb.gov.form.line,note:pb_form_lines.form_in_form16b_l14
+#: model:pb.gov.form.line,note:pb_form_lines.form_in_form16b_l15
+#: model:pb.gov.form.line,note:pb_form_lines.form_in_form16b_l16
+msgid "Only from a pay item that holds it: Payobook does not work tax out again."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form_line__sign_rule__positive_part
+msgid "Only the part above zero"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,note:pb_form_lines.form_vn_05qtt_tt80_l38
+#: model:pb.gov.form.line,note:pb_form_lines.form_vn_05qtt_tt89_l40
+msgid ""
+"Only when the pay scheme itself works out the year's tax due; Payobook does not work tax out "
+"again."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_in.py:0
+msgid "Opting out of the new regime"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpa1_l3
+msgid "Other allowances, overtime and the like"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l10n
+msgid "Other deductions under Chapter VI-A"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l10k
+msgid "Other deductions under Chapter VIII"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l7a
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l7b
+msgid "Other income reported by the employee"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/reader.py:0
+msgid "PAN"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+msgid "Paid for months %(a)s to %(b)s only"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_in.py:0
+msgid "Paid from – to"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpa1_l10
+msgid "Pension and old-age contributions paid by the employee"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l22
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l21
+msgid "People given the family deduction"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "People in the submission"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l35
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l37
+msgid "People who asked the company to settle their tax"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l21
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l20
+msgid "People with income exempt under a tax treaty"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l18
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l17
+msgid "People with tax withheld"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "Period of payment"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Personal income tax withheld"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Phone"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form__employee_certificates
+msgid ""
+"Preparing this form also makes one PDF per person, which a payroll manager can release to "
+"employees on My Payobook once the filing is approved."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l1c
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l1c
+msgid "Profits in lieu of salary"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_in_form138
+msgid "Quarterly salary tax statement figures — Form 138 (from April 2026)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_in_24q
+msgid "Quarterly salary tax statement figures — Form 24Q (quarters up to March 2026)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l14
+msgid "Rebate under section 156"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l14
+msgid "Rebate under section 87A"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid "Release to employees"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__pb_released_by
+msgid "Released by"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__pb_released_at
+msgid "Released on"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing__pb_released
+msgid "Released to employees"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "Released to employees by %(who)s on %(when)s."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "Released. Each person now sees their own certificate on My Payobook."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l18
+msgid "Relief under section 157"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l18
+msgid "Relief under section 89"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_ld4
+msgid "Retirement benefits accrued from 1993"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_in.py:0
+msgid "Row"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l1a
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l1a
+msgid "Salary"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_in.py:0
+msgid "Salary and tax deducted — Form 130 Part C (figures)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_in.py:0
+msgid "Salary and tax deducted — Form 16 Part B (figures)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Salary and wages"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_in_form130c
+msgid "Salary certificate figures — Form 130 Part C (tax year 2026-27 onwards)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_in_form16b
+msgid "Salary certificate figures — Form 16 Part B (tax years up to 2025-26)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l3
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l3
+msgid "Salary from this employer after exemptions"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpa1_l1
+msgid "Salary or regular pension"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l1e
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l1e
+msgid "Salary reported from other employers"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_in.py:0
+msgid "Salary, deductions and tax"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__screen_note
+msgid "Screen Note"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l10a
+msgid "Section 123: life insurance premia, provident fund, pension schemes"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l10c
+msgid "Section 124(1)(a): employer to pension scheme"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l10b
+msgid "Section 124(3): notified pension scheme (own)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l10f
+msgid "Section 125(1): employee to the Agnipath scheme"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l10g
+msgid "Section 125(2): Central Government to the Agnipath scheme"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l10d
+msgid "Section 126: health insurance"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l10e
+msgid "Section 129: education loan interest"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l10h
+msgid "Section 133: donations"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l10i
+msgid "Section 153: savings account interest"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l10a
+msgid "Section 80C: life insurance premia, provident fund"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l10b
+msgid "Section 80CCC: pension funds"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l10c
+msgid "Section 80CCD(1): pension scheme (own)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l10e
+msgid "Section 80CCD(1B): notified pension scheme"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l10f
+msgid "Section 80CCD(2): employer to pension scheme"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l10j
+msgid "Section 80CCH: Central Government to the Agnipath scheme"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l10i
+msgid "Section 80CCH: employee to the Agnipath scheme"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l10g
+msgid "Section 80D: health insurance"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l10h
+msgid "Section 80E: education loan interest"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l10k
+msgid "Section 80G: donations"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l10l
+msgid "Section 80TTA: savings account interest"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__filing_section
+msgid "Shown under"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l4b
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l4a
+msgid "Standard deduction"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l15
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l15
+msgid "Surcharge"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "Taken back. Employees no longer see these certificates."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpa1_l2
+msgid "Tax allowance"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l20
+msgid "Tax collected elsewhere, reported on Form 122"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l20
+msgid "Tax collected elsewhere, reported on Form 12BAA"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_24q_ltds
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form138_ltds
+msgid "Tax deducted (tax, surcharge and cess)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l19
+msgid "Tax deducted elsewhere, reported on Form 122"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l19
+msgid "Tax deducted elsewhere, reported on Form 12BAA"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_ltds
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_ltds
+msgid "Tax deducted from pay in the year"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l38
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l40
+msgid "Tax due for the year (settled for them)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l4a
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l4c
+msgid "Tax on employment (professional tax)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l13
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l13
+msgid "Tax on total income"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l41
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l45
+msgid "Tax overpaid"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l17
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l17
+msgid "Tax payable"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form__tile_group__tax_return
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form__filing_section__tax
+msgid "Tax returns"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l40
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l44
+msgid "Tax still to pay"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l42
+msgid "Tax waived: high-quality digital technology workers"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l43
+msgid "Tax waived: high-technology workers"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l39
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l41
+msgid "Tax waived: still due of 50,000 dong or less"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l36
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l38
+msgid "Tax withheld from them"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Tax withheld in the year"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_ltreaty
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_ltreaty
+msgid "Taxable income exempt under a tax treaty (appendix 05-1)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l28
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l30
+msgid "Taxable income of people with tax withheld"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Taxable income subject to withholding"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "That could not be done."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_filing_certificate__title
+msgid "The certificate's title, as printed on it."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "The certificates could not be printed: %s"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "The filing must be approved before its certificates can be released."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "The submission file starts with this sentence as a note: take it out before sending."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,screen_note:pb_form_lines.form_sg_ir8a
+msgid ""
+"The submission payload for AIS software, the IR8A import workbook for the myTax Portal, a summary,"
+" and an IR8A for each person."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,screen_note:pb_form_lines.form_vn_05qtt_tt80
+#: model:pb.gov.form,screen_note:pb_form_lines.form_vn_05qtt_tt89
+msgid ""
+"The year-end declaration in its own line order with appendices 05-1, 05-2 and 05-3 as sheets, and "
+"a tax-withheld statement for each person."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "This certificate is not available any more."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "This certificate is not yours."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "This filing has no certificates for employees."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "This form is filed per tax year: pick a year."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__title
+msgid "Title"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid ""
+"To check: %(records)s dependants on record for the year, %(contract)s registered on the contract"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l11
+msgid "Total deductions under Chapter VI-A"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l11
+msgid "Total deductions under Chapter VIII"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l5
+msgid "Total deductions under section 16"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l5
+msgid "Total deductions under section 19(1)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l26
+msgid "Total exempt income in the year"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l2f
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l2i
+msgid "Total exemption claimed"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l1d
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l1d
+msgid "Total gross salary"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_ltotal
+msgid "Total income"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "Total income (whole dollars)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_lothers
+msgid "Total of items d1 to d8"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l8
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l8
+msgid "Total other income reported"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_l31
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_l33
+msgid "Total personal income tax withheld"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l12
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l12
+msgid "Total taxable income"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l10d
+msgid "Total under sections 80C, 80CCC and 80CCD(1)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_ir8a_ld8
+msgid "Value of benefits in kind"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l1b
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form16b_l1b
+msgid "Value of perquisites"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt80_lpension
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_05qtt_tt89_lpension
+msgid "Voluntary pension fund deducted (appendix 05-1)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_form130c_l4f
+msgid "Voluntary retirement or termination payment"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_form__tile_group
+msgid "Which group of tiles on Compliance › Filings shows this form."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form__tile_group__year_end
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form__filing_section__year_end
+msgid "Year-end"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "Year-end certificate downloaded"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "Year-end certificates released"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/certificate.py:0
+msgid "Year-end certificates taken back"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+msgid "Year-end income tax slip (BPA1)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+#: model:pb.gov.form,name:pb_form_lines.form_id_bpa1
+msgid "Year-end income tax slips — permanent employees (BPA1)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+msgid "Year-end tax slips summary"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpa1_l11
+msgid "Zakat or required religious gifts paid through the employer"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "an amount below zero"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "an amount longer than 9 digits"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "no NRIC, FIN, work permit or passport number"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "no date of birth"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "no position (needed with a passport)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_sg.py:0
+msgid "no sex on the employee record"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_id_bpa1.py:0
+msgid "tax status %s cannot go in the import file"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/settle.py:0
+msgid "%(who)s marked that %(name)s asked us to settle year-end tax for %(year)s."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/settle.py:0
+msgid ""
+"%(who)s took back “asked us to settle year-end tax” for %(name)s, %(year)s. A certificate appears "
+"only when the year is prepared and released again."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "%s people asked us to settle"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "%s people asked us to settle their year-end tax: no certificate is made for them."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "1 person asked us to settle"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "1 person asked us to settle their year-end tax: no certificate is made for them."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_filing_certificate__list_note
+msgid ""
+"A short line shown beside the download on My Payobook (e.g. that this is an information copy)."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model,name:pb_form_lines.model_pb_gov_year_settlement
+msgid "Asked the employer to settle year-end tax"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__asked
+msgid "Asked us to settle year-end tax"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Asked us to settle year-end tax: no certificate for this year"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,note:pb_form_lines.form_vn_05qtt_tt80_l35
+#: model:pb.gov.form.line,note:pb_form_lines.form_vn_05qtt_tt89_l37
+msgid "Counts the people HR marked \"Asked us to settle year-end tax\" for the year."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid "Information copy"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_in.py:0
+msgid "Information copy — your official certificate comes from the tax department"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_filing_certificate__list_note
+msgid "List Note"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__marked_by
+msgid "Marked By"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__marked_on
+msgid "Marked On"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/js/gov_filing_flow.js:0
+msgid "Marked by %(who)s on %(when)s"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.constraint,message:pb_form_lines.constraint_pb_gov_year_settlement_employee_year_uniq
+msgid "One answer per person, country and tax year."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/render_vn_qtt.py:0
+msgid ""
+"Part II needs the tax due for the year from your pay scheme: put that pay item on its line on Form"
+" lines. Until then the balance lines stay at 0."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_year_settlement__tax_year
+msgid "Tax Year"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "That person is not available here."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,help:pb_form_lines.field_pb_gov_year_settlement__tax_year
+msgid "The calendar year the tax year starts in."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "This form has no “asked us to settle” choice."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/gov_filing_flow.xml:0
+msgid ""
+"Tick the people who asked the company to settle their year-end tax for this year. They stay in the"
+" figures and are counted in Part II; they get no certificate."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/settle.py:0
+msgid "That person belongs to another company."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_compare.py:0
+msgid ""
+"%(n)s people are left out of the file — the summary lists each with the reason. The file's total "
+"leaves out their %(amount)s: %(total)s."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_common.py:0
+msgid "%s people are left out of the file. Their figures are not in the file's totals."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_compare.py:0
+msgid ""
+"1 person is left out of the file (%(why)s). The file's total leaves out their %(amount)s: "
+"%(total)s."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_common.py:0
+msgid "1 person is left out of the file. Their figures are not in the file's totals."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_in.py:0
+msgid "A figure is below zero"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_sg.py:0
+msgid "A figure is below zero or too large for the file"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_cpf_ezpay_aw
+msgid "Additional wages"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,authority:pb_form_lines.form_id_bpjs_kes
+msgid "BPJS Kesehatan"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_id.py:0
+msgid "BPJS Kesehatan card number"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,employer_label:pb_form_lines.form_id_bpjs_kes
+msgid "BPJS Kesehatan company code"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_id_bpjs_kes
+msgid "BPJS Kesehatan — monthly member and contribution sheet (e-Dabu)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,authority:pb_form_lines.form_id_bpjs_tk
+msgid "BPJS Ketenagakerjaan"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,employer_label:pb_form_lines.form_id_bpjs_tk
+msgid "BPJS Ketenagakerjaan company number (NPP)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_id.py:0
+msgid "BPJS Ketenagakerjaan number"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_id_bpjs_tk
+msgid "BPJS Ketenagakerjaan — monthly wage report (SIPP)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_cpf_ezpay_cdac
+msgid "CDAC"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,authority:pb_form_lines.form_sg_cpf_ezpay
+msgid "CPF Board"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_sg.py:0
+msgid "CPF account number"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_sg_cpf_ezpay
+msgid "CPF contributions, SDL and self-help funds — CPF EZPay file"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_sg.py:0
+msgid "CPF submission number (CSN)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,employer_label:pb_form_lines.form_sg_cpf_ezpay
+msgid "CPF submission number (CSN), for example 201912345APTE01"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_cpf_ezpay_cpf_total
+msgid "CPF — employee and employer"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_cpf_ezpay_cpf_ee
+msgid "CPF — employee share"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_cpf_ezpay_cpf_er
+msgid "CPF — employer share"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_common.py:0
+msgid "Check first"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_form.py:0
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form__adviser_wording__fund
+msgid "Check with the fund before the first upload"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/fund_files.xml:0
+msgid ""
+"Check with the fund before the first upload. Every file says so until a payroll manager marks this"
+" form accepted."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/fund_files.xml:0
+msgid "Check with the fund before the first upload. The files say so too."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__compare_line_codes
+msgid "Compare Line Codes"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_epf_ecr_ncp_days
+msgid "Days not paid (NCP days)"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_in.py:0
+msgid "Days not paid rounded to a whole day"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_esi_days
+msgid "Days paid in the month"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_tk_jkm_er
+msgid "Death cover (JKM) — employer"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_cpf_ezpay_ecf
+msgid "ECF"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_in.py:0
+msgid "EPF wages are more than gross wages"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,authority:pb_form_lines.form_in_epf_ecr
+msgid "EPFO"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,employer_label:pb_form_lines.form_in_epf_ecr
+msgid "EPFO establishment code"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_in.py:0
+msgid "ESI insurance number"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_in_esi
+msgid "ESI monthly contribution sheet (ESIC)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_esi_esi_ee
+msgid "ESI — employee share"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_esi_esi_er
+msgid "ESI — employer share"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,authority:pb_form_lines.form_in_esi
+msgid "ESIC"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,employer_label:pb_form_lines.form_in_esi
+msgid "ESIC employer code"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_tk_ee_total
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_epf_ecr_ee_total
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_cpf_ezpay_ee_total
+msgid "Employee share"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_tk_er_total
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_epf_ecr_er_total
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_cpf_ezpay_er_total
+msgid "Employer share"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_common.py:0
+msgid "Everyone read from payslips"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_sg.py:0
+msgid ""
+"Fill in the CPF submission number (CSN) for this form on Form lines first: the company's UEN, the "
+"payment type and the serial number, for example 201912345APTE01."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_compare.py:0
+msgid "Fund payments for %(month)s: %(amount)s — the same as this file."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_compare.py:0
+msgid "Fund payments for %(month)s: %(amount)s. This file: %(file)s. They differ by %(diff)s."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_compare.py:0
+msgid "Fund payments has not worked out this month yet: its figure is what it would work out today."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_epf_ecr_gross
+msgid "Gross wages"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_kes_kes_ee
+msgid "Health insurance — employee"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_kes_kes_er
+msgid "Health insurance — employer"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_common.py:0 code:addons/pb_form_lines/models/fund_in.py:0
+msgid "In the file"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_epf_ecr_edli_wages
+msgid "Insurance wages (EDLI)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_cpf_ezpay_mbmf
+msgid "MBMF"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_si_items_mat
+msgid "Maternity leave days"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_id.py:0
+msgid "NIK"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_id.py:0
+msgid "NIK (16 digits)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__employer_label
+msgid "Name of the company's number"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_sg.py:0
+msgid "Name written without the characters the file cannot carry"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_sg.py:0
+msgid "No CPF account number (NRIC starting S or T) on the employee record"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_in.py:0
+msgid "No days paid: type the reason code for zero working days on the portal"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_id.py:0
+msgid "No wage for BPJS"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_common.py:0
+msgid "Nobody in this filing can go into the upload file: %s."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__adviser_wording
+msgid "Note until accepted"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_tk_jht_ee
+msgid "Old-age savings (JHT) — employee"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_tk_jht_er
+msgid "Old-age savings (JHT) — employer"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_cpf_ezpay_ow
+msgid "Ordinary wages"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_si_items_extra
+msgid "Other additions"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_tk_jp_ee
+msgid "Pension (JP) — employee"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_tk_jp_er
+msgid "Pension (JP) — employer"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_epf_ecr_eps_er
+msgid "Pension fund (EPS) — employer share"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_epf_ecr_eps_wages
+msgid "Pension fund wages (EPS)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_in_epf_ecr
+msgid "Provident fund monthly return — ECR file (EPFO)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_epf_ecr_epf_wages
+msgid "Provident fund wages (EPF)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_epf_ecr_epf_ee
+msgid "Provident fund — employee share"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_epf_ecr_diff_er
+msgid "Provident fund — employer share (EPF less EPS)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_epf_ecr_refund
+msgid "Refund of advances"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_cpf_ezpay_sinda
+msgid "SINDA"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_cpf_ezpay_shg_total
+msgid "Self-help group funds"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_vn_si_items_sick
+msgid "Sick leave days"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_cpf_ezpay_sdl
+msgid "Skills Development Levy (SDL)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,name:pb_form_lines.form_vn_si_items
+msgid "Social-insurance reports — pay items they read"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_in.py:0
+msgid "The ESI insurance number is not 10 digits"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_in.py:0
+msgid "The UAN is not 12 digits"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_in.py:0 code:addons/pb_form_lines/models/fund_sg.py:0
+msgid "The name has letters the file cannot carry"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/fund_files.xml:0
+msgid "These files say “Check with the fund before the first upload”."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/vn_si_items.py:0
+msgid ""
+"These pay items are read by the Vietnamese social-insurance reports on Compliance › Filings. There"
+" is no file of its own to prepare."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-javascript
+#: code:addons/pb_form_lines/static/src/xml/fund_files.xml:0
+msgid ""
+"These pay items are read by the Vietnamese social-insurance reports on Compliance › Filings. Until"
+" a pay item is on a line, the reports read their usual codes."
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_sg_cpf_ezpay_total
+msgid "Total for CPF Board"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_kes_total
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_tk_total
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_epf_ecr_total
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_esi_total
+msgid "Total for the fund"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_in.py:0
+msgid "UAN"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_in.py:0
+msgid "UAN (provident fund number)"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields.selection,name:pb_form_lines.selection__pb_gov_form__filing_section__reports
+msgid "Used by reports"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form,authority:pb_form_lines.form_vn_si_items
+msgid "Vietnam Social Security"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_tk_wage
+msgid "Wage reported to BPJS"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_kes_wage
+msgid "Wage reported to BPJS Health"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_in_esi_wages
+msgid "Wages for ESI"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_in.py:0
+msgid "Whole rupees, rounded half up"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/fund_common.py:0
+msgid "Why not / to check"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:pb.gov.form.line,label:pb_form_lines.form_id_bpjs_tk_jkk_er
+msgid "Work accident cover (JKK) — employer"
+msgstr ""
+
+#. module: pb_form_lines
+#: model:ir.model.fields,field_description:pb_form_lines.field_pb_gov_form__tile_group
+msgid "Tile group"
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "Choose a valid month."
+msgstr ""
+
+#. module: pb_form_lines
+#. odoo-python
+#: code:addons/pb_form_lines/models/board.py:0
+msgid "This form has no filing period for %s. Choose another month."
+msgstr ""

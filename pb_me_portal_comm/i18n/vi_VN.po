@@ -765,7 +765,7 @@ msgstr "Bao gồm các cột mốc được chia sẻ bởi nhân viên."
 #. odoo-javascript
 #: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
 msgid "Item so far"
-msgstr "Mục cho đến nay"
+msgstr "Tóm tắt nội dung"
 
 #. module: pb_me_portal_comm
 #. odoo-javascript
@@ -983,7 +983,7 @@ msgstr "Đăng lên bảng tin"
 #. odoo-javascript
 #: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
 msgid "Preview audience"
-msgstr "Xem trước khán giả"
+msgstr "Xem trước theo nhóm người nhận"
 
 #. module: pb_me_portal_comm
 #. odoo-javascript
@@ -1031,6 +1031,7 @@ msgstr "Công bố ngay"
 
 #. module: pb_me_portal_comm
 #. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
 #: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
 msgid "Published"
 msgstr "Đã công bố"
@@ -1039,7 +1040,7 @@ msgstr "Đã công bố"
 #. odoo-javascript
 #: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
 msgid "Published to the employee wall."
-msgstr "Xuất bản lên bảng tin nhân viên."
+msgstr "Đã đăng lên bảng tin nhân viên."
 
 #. module: pb_me_portal_comm
 #. odoo-javascript

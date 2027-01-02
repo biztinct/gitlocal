@@ -8,7 +8,7 @@ module.exports = guide('ask-payai-for-a-report', null, '', '.payai-full-input',
   { 1: w('Write the question', 'Viết câu hỏi', 'Tulis pertanyaan'),
     4: w('Read the report', 'Đọc báo cáo', 'Baca laporan'),
     7: w('Find it again', 'Tìm lại báo cáo', 'Cari kembali') }, [
-    w('Open the full PayAI chat. This example works with AI off.', 'Mở trò chuyện PayAI toàn màn hình. Ví dụ này vẫn chạy khi tắt AI.', 'Buka obrolan penuh PayAI. Contoh ini bisa berjalan tanpa AI.'),
+    w('Open the full PayAI chat to ask for a report.', 'Mở trò chuyện PayAI toàn màn hình để yêu cầu báo cáo.', 'Buka obrolan penuh PayAI untuk meminta laporan.'),
     w('Ask for a report. Say what to count and how to group it.', 'Yêu cầu báo cáo. Nêu rõ cần đếm gì và chia theo nhóm nào.', 'Minta laporan. Sebutkan apa yang dihitung dan kelompoknya.'),
     w('Send the question with the arrow.', 'Bấm mũi tên để gửi câu hỏi.', 'Kirim pertanyaan dengan tombol panah.'),
     w('Check the title of the new report.', 'Kiểm tra tiêu đề báo cáo mới.', 'Periksa judul laporan baru.'),
@@ -30,7 +30,10 @@ module.exports = guide('ask-payai-for-a-report', null, '', '.payai-full-input',
     await show(title);
     const text = await title.innerText();
     const sales = at('.par-content table').getByText(/^(Sales|Kinh doanh)$/i).first();
-    await show(sales);
+    const salesRow = sales.locator('xpath=ancestor::tr[1]');
+    await show(salesRow);
+    assert.match(await salesRow.innerText(), /[1-9]/);
+    await at('.par-content table').getByText(/^(Operations|Vận hành)$/i).first().waitFor();
     await click('.par-controls .payai-btn--primary');
     await show('.par-menu button:text-is("Excel")');
     const mine = '.par-page > .par-controls > button.payai-btn--ghost[aria-expanded]';
@@ -41,7 +44,7 @@ module.exports = guide('ask-payai-for-a-report', null, '', '.payai-full-input',
     assert.equal((await latest.locator('span').innerText()).trim(), saved[0].title.trim());
     const opened = await office.action(model, 'rpc_open', () => tap(latest), ([id]) => id === report.report_id);
     assert.equal(opened.report_id, report.report_id);
-    await show(sales);
+    await show(salesRow);
     await check('Reopened the report saved for this person', async () =>
       !!text && (await title.innerText()) === text && await sales.isVisible() && !await at('.par-note[role=alert]').count());
   });

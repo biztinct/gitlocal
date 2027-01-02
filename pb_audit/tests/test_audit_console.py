@@ -16,9 +16,12 @@ which sudo() leaves as the with_user user.
 """
 
 import base64
+import io
+import zipfile
 from datetime import date, datetime, timedelta
 from unittest.mock import patch
 
+from odoo import fields
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, tagged
 
@@ -115,6 +118,54 @@ class TestAuditConsole(TransactionCase):
         return con.get_stream(filters or {}, offset)
 
     # ================================================================= §6.1
+    def test_reader_midnights_tile_stream_and_download(self):
+        console = self.Console.with_user(self.mgr_user)
+        second = timedelta(seconds=1)
+        # Expected UTC boundaries are independent of the code under test.
+        for zone, day, start, end in (
+            ('Asia/Ho_Chi_Minh', '2030-01-01', datetime(2029, 12, 31, 17), datetime(2030, 1, 1, 17)),
+            ('Australia/Sydney', '2026-10-04', datetime(2026, 10, 3, 14), datetime(2026, 10, 4, 13)),
+            ('America/Los_Angeles', '2026-11-01', datetime(2026, 11, 1, 7), datetime(2026, 11, 2, 8)),
+        ):
+            with self.subTest(zone=zone), patch(_AVAIL, side_effect=lambda key: key == 'field'):
+                self.mgr_user.tz = zone
+                filters = {'date_from': day, 'date_to': day}
+                self.assertEqual(console._dt_bounds(filters), (start, end))
+                self.assertEqual(console._dt_bounds({'date_from': day}), (start, None))
+                self.assertEqual(console._dt_bounds({'date_to': day}), (None, end))
+                # Only fixtures made in this transaction are backdated.
+                keys = []
+                for stamp in (start - second, start, end - second, end):
+                    entry = self._seed_field()
+                    entry.sudo().write({'stamp': stamp})
+                    keys.append('field-%s' % entry.id)
+                with patch.object(fields.Datetime, 'now', return_value=start + second):
+                    kpis = console.get_kpis()
+                    rows = console.get_stream(filters)['rows']
+                self.assertEqual(kpis['timezone'], zone)
+                self.assertEqual(kpis['events_today'], len(rows))
+                own = [r for r in rows if r['key'] in keys]
+                self.assertEqual([r['key'] for r in own], [keys[2], keys[1]])
+                self.assertEqual([r['day'] for r in own], [day, day])
+                self.assertEqual([r['stamp_display'] for r in own], ['23:59', '00:00'])
+                self.assertEqual(own[1]['stamp'], str(start))
+                self.assertEqual(own[1]['stamp_local'], day + ' 00:00:00')
+                console.export_stream(filters, 'stream')
+                wiz = self.env['pb.audit.export'].search([], order='id desc', limit=1)
+                with zipfile.ZipFile(io.BytesIO(base64.b64decode(wiz.export_file))) as workbook:
+                    strings = workbook.read('xl/sharedStrings.xml').decode()
+                self.assertIn(day + ' 00:00:00', strings)
+                self.assertIn(day + ' 23:59:59', strings)
+                self.assertNotIn(str(start), strings)
+
+    def test_salary_month_rolls_over_at_local_midnight(self):
+        self.mgr_user.tz = 'Asia/Ho_Chi_Minh'
+        self._seed_wage().sudo().write({'stamp': datetime(2030, 1, 31, 17)})
+        lens = self.Console.with_user(self.mgr_user).get_salary_lens({
+            'date_from': '2030-02-01', 'date_to': '2030-02-01', 'employee_id': self.emp.id})
+        self.assertEqual(lens['rows'][0]['stamp_display'], '2030-02-01 00:00')
+        self.assertEqual(lens['sparkline'][-1], {'month': '2030-02', 'count': 1})
+
     def test_01_stream_merge_and_normalize(self):
         seeded = self._seed_all()
         data = self._stream()

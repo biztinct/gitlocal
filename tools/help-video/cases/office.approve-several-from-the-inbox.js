@@ -19,8 +19,9 @@ module.exports = guide('approve-several-from-the-inbox', 'home', 'approvals', in
     w('Choose @ to review your choice.', 'Chọn @ để kiểm tra lựa chọn.', 'Pilih @ untuk meninjau pilihan.'),
     w('Both decisions will carry your name.', 'Cả hai quyết định đều ghi tên bạn.', 'Kedua keputusan akan mencantumkan nama Anda.'),
     w('Choose @ to approve your part of both trips.', 'Chọn @ để duyệt bước của bạn cho cả hai chuyến.', 'Pilih @ untuk menyetujui tahap Anda pada kedua perjalanan.'),
+    w('Check the first tab for requests that still need you.', 'Xem các yêu cầu còn chờ bạn duyệt ở thẻ đầu tiên.', 'Periksa tab pertama untuk permintaan yang masih menunggu Anda.'),
     w('Both trips have left your queue. The claim is still waiting.', 'Cả hai chuyến đã rời hàng chờ của bạn. Khoản chi vẫn chờ duyệt.', 'Kedua perjalanan keluar dari antrean Anda. Klaim masih menunggu.'),
-  ], async ({ at, office, show, tap, click, check }) => {
+  ], async ({ closeNotice, at, office, show, tap, click, check }) => {
     const trips = [];
     const ids = [];
     for (const city of ['Hue', 'Hanoi']) {
@@ -48,10 +49,19 @@ module.exports = guide('approve-several-from-the-inbox', 'home', 'approvals', in
       ([selected]) => onlyTrips(selected));
     assert.deepEqual([answer.done, answer.failed], [2, 0]);
     assert.deepEqual(answer.results.map(r => r.id).sort(), ids.sort());
-    for (const card of trips) await card.waitFor({ state: 'hidden' });
-    await show(claim.locator('.pbam-reqt'));
+    await closeNotice('success');
+    const mine = at('[data-coach="ai-tabs"] button.pbf-tab').first();
+    await office.settle(mine);
+    assert.match((await mine.locator('.pbf-tab-l').innerText()).trim(), /^(My approvals|Phê duyệt của tôi)$/i);
+    if (await mine.getAttribute('aria-selected') === 'true') await show(mine);
+    else await tap(mine);
+    const active = at('[data-coach="ai-tabs"] button.pbf-tab:first-child[aria-selected=true]');
+    await active.waitFor();
+    await office.settle(active);
+    for (const id of ids) await at('.pbam-req[data-desk-id="' + id + '"]').waitFor({ state: 'hidden' });
+    await show(claim.locator('.pbam-reqt'), { also: [active] });
     await check('Both trips advanced and the expense stayed open', async () => {
       const saved = await Promise.all(ids.map(id => office.call(inbox, 'get_request', [id])));
-      return saved.every(d => !d.mine && d.decisions.some(r => r.action === 'approve' && r.who === 'Hoa Pham')) && await claim.isVisible();
+      return saved.every(d => !d.mine && d.decisions.some(r => r.action === 'approve' && r.who === 'Hoa Pham')) && await claim.isVisible() && await active.isVisible();
     });
   });

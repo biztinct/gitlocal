@@ -30,16 +30,6 @@ msgstr "Nhân viên %s đã chọn - hồ sơ bao gồm chính xác những đi�
 #. module: pb_govt_reports
 #. odoo-javascript
 #: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
-msgid ""
-"%s further parameters belong to the other filings of this country and are not asked "
-"for here."
-msgstr ""
-"Các tham số khác của %s thuộc về các hồ sơ khác của quốc gia này và không được yêu cầu"
-" ở đây."
-
-#. module: pb_govt_reports
-#. odoo-javascript
-#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
 #: code:addons/pb_govt_reports/static/src/js/filing_flow.js:326
 msgid "%s produced %s file(s) — download them below."
 msgstr "%s đã tạo (các) tệp %s - tải chúng xuống bên dưới."
@@ -329,12 +319,6 @@ msgstr "thông số"
 
 #. module: pb_govt_reports
 #. odoo-javascript
-#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:203
-msgid "%s further parameters belong to the other filings of this"
-msgstr "Các tham số khác của %s thuộc về các hồ sơ khác của điều này"
-
-#. module: pb_govt_reports
-#. odoo-javascript
 #: code:addons/pb_govt_reports/static/src/js/filing_flow.js:211
 msgid "Leave empty to cover everyone in range, narrowed by the"
 msgstr "Để trống để bao quát mọi người trong phạm vi, bị thu hẹp bởi"
@@ -502,12 +486,6 @@ msgstr "Hãy kiểm tra với quỹ trước lần tải lên đầu tiên"
 #. module: pb_govt_reports
 #. odoo-javascript
 #: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
-msgid ". The file is produced when the route says yes."
-msgstr ". Tệp được tạo khi tuyến đường nói có."
-
-#. module: pb_govt_reports
-#. odoo-javascript
-#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
 msgid "Reference"
 msgstr "Mã tham chiếu"
 
@@ -516,3 +494,63 @@ msgstr "Mã tham chiếu"
 #: code:addons/pb_govt_reports/models/filing_approval.py:0
 msgid "The file is produced and kept, ready to send to the authority"
 msgstr "Hồ sơ được lập và lưu giữ, sẵn sàng gửi cơ quan có thẩm quyền"
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+msgid "We hid %s fields that only apply to other forms."
+msgstr "Đã ẩn %s trường chỉ dùng cho các biểu mẫu khác."
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+msgid "Reference %s. The file will be ready once the request is approved."
+msgstr "Mã tham chiếu %s. Tệp sẽ được tạo sau khi yêu cầu được phê duyệt."
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Payment frequency"
+msgstr "Kỳ đóng"
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "What changed"
+msgstr "Nội dung thay đổi"
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Registered hospital code"
+msgstr "Mã bệnh viện đã đăng ký"
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Monthly"
+msgstr "Hằng tháng"
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Every three months"
+msgstr "Ba tháng một lần"
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Every six months"
+msgstr "Sáu tháng một lần"
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Yearly"
+msgstr "Hằng năm"
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Once"
+msgstr "Một lần"

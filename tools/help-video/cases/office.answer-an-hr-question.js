@@ -2,9 +2,12 @@ const { guide, assert, w } = require('../across-story');
 
 module.exports = guide('answer-an-hr-question', 'home', 'askhr', '.pbah-c >> nth=0',
   w('Answer an employee’s question in Ask HR', 'Trả lời nhân viên trong Hỏi nhân sự', 'Jawab pertanyaan karyawan di Tanya HR'),
-  w(['answer an HR question', 'reply in Ask HR', 'answer employee questions'],
-    ['trả lời câu hỏi nhân sự', 'phản hồi trong Hỏi nhân sự', 'trả lời câu hỏi của nhân viên'],
-    ['jawab pertanyaan karyawan', 'balas pertanyaan HR', 'menjawab di Tanya HR']),
+  w(['answer an HR question', 'reply in Ask HR', 'answer employee questions',
+      'close an HR question'],
+    ['trả lời câu hỏi nhân sự', 'phản hồi trong Hỏi nhân sự', 'trả lời câu hỏi của nhân viên',
+      'đóng câu hỏi nhân sự'],
+    ['jawab pertanyaan karyawan', 'balas pertanyaan HR', 'menjawab di Tanya HR',
+      'tutup pertanyaan HR']),
   { 1: w('Read the question', 'Đọc câu hỏi', 'Baca pertanyaan'),
     5: w('Write a reply', 'Viết câu trả lời', 'Tulis jawaban'),
     9: w('Check closed questions', 'Xem câu đã đóng', 'Periksa pertanyaan tertutup') }, [
@@ -15,10 +18,10 @@ module.exports = guide('answer-an-hr-question', 'home', 'askhr', '.pbah-c >> nth
     w('Choose @ to answer and close it together.', 'Chọn @ để trả lời và đóng câu hỏi.', 'Pilih @ untuk menjawab sekaligus menutupnya.'),
     w('Give Lan a clear place and time.', 'Cho Lan biết rõ địa điểm và thời gian.', 'Beri tahu Lan tempat dan waktunya.'),
     w('Keep the first option so Lan can read your answer.', 'Giữ lựa chọn đầu để Lan đọc được câu trả lời.', 'Biarkan pilihan pertama agar Lan bisa membaca jawaban.'),
-    w('Choose @. Practice email stays off.', 'Chọn @. Bản thực hành đã tắt email.', 'Pilih @. Email latihan tetap nonaktif.'),
+    w('Choose @ to send your reply and close the question.', 'Chọn @ để gửi câu trả lời và đóng câu hỏi.', 'Pilih @ untuk mengirim jawaban dan menutup pertanyaan.'),
     w('Select the last step to see closed questions.', 'Chọn bước cuối để xem các câu hỏi đã đóng.', 'Pilih tahap terakhir untuk melihat pertanyaan tertutup.'),
     w('Match the question number. Lan’s question is now closed.', 'Đối chiếu mã câu hỏi. Câu của Lan đã đóng.', 'Cocokkan nomornya. Pertanyaan Lan kini ditutup.'),
-  ], async ({ at, office, lang, show, tap, fill, click, check }) => {
+  ], async ({ closeNotice, at, office, lang, show, tap, fill, click, check }) => {
     const card = at('.pbah-c').filter({ hasText: /staff card|thẻ nhân viên/i });
     await show(card.locator('.pbah-c__who').filter({ hasText: 'Lan Nguyen' }));
     await show(card.locator('.pbah-c__q'));
@@ -36,6 +39,7 @@ module.exports = guide('answer-an-hr-question', 'home', 'askhr', '.pbah-c >> nth
     const result = await office.action('pb.ask.hr', 'act', () => click('.pbah-sheet__f button:last-child'),
       ([verb, data]) => verb === 'close' && data.tell && data.note === answer && data.ids.length === 1 && data.ids[0] === id);
     assert.deepEqual([result.done, result.skipped], [1, 0]);
+    await closeNotice('success');
     await card.waitFor({ state: 'hidden' });
     const closed = at('[data-coach="ah-steps"] .pbim-st').last();
     await tap(closed);

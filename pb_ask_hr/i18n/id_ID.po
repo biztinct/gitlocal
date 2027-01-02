@@ -1303,3 +1303,9 @@ msgstr "Peralatan dan akses"
 #: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__other
 msgid "Something else"
 msgstr "Hal lainnya"
+
+#. module: pb_ask_hr
+#. odoo-javascript
+#: code:addons/pb_ask_hr/static/src/xml/askhr_lens.xml:0
+msgid "Find a number, a name or a word"
+msgstr "Cari nomor, nama, atau kata"

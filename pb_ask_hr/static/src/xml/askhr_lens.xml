@@ -89,7 +89,7 @@
                Views, search, the left panel with counts, chips. The cards
                are its slot, one page at a time. The Learn anchor is the
                layout's bar: coach= renders data-coach="ah-filters" there. -->
-          <PbFilterLayout kit="kit" coach="'ah-filters'" searchPlaceholder="'Find a number, a name or a word'">
+          <PbFilterLayout kit="kit" coach="'ah-filters'" searchPlaceholder.translate="Find a number, a name or a word">
             <t t-set-slot="toolbar">
               <label t-if="canAct and cards.length" class="pbah-all">
                 <input type="checkbox" t-att-checked="allSel" t-on-change="toggleAll"/>

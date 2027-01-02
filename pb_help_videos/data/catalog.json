@@ -6493,7 +6493,10 @@
         "phrases": [
           "approve a request in my inbox",
           "send a request back from the inbox",
-          "approve from the inbox"
+          "approve from the inbox",
+          "approve a request",
+          "send back a request",
+          "approve a business trip"
         ],
         "voices": [
           "en",
@@ -6512,7 +6515,10 @@
         "phrases": [
           "duyệt yêu cầu trong hộp thư",
           "gửi trả yêu cầu trong hộp thư",
-          "trả lại yêu cầu từ hộp thư"
+          "trả lại yêu cầu từ hộp thư",
+          "duyệt yêu cầu",
+          "trả lại yêu cầu",
+          "duyệt chuyến công tác"
         ],
         "voices": [
           "en",
@@ -6531,7 +6537,10 @@
         "phrases": [
           "setujui permintaan di kotak masuk",
           "kembalikan permintaan dari kotak masuk",
-          "menyetujui dari kotak masuk"
+          "menyetujui dari kotak masuk",
+          "setujui permintaan",
+          "kembalikan permintaan",
+          "setujui perjalanan dinas"
         ],
         "voices": [],
         "captions": []
@@ -6639,7 +6648,8 @@
         "phrases": [
           "prepare a government report",
           "prepare statutory reports",
-          "monthly government filing"
+          "monthly government filing",
+          "file social insurance report"
         ],
         "voices": [
           "en",
@@ -6658,7 +6668,8 @@
         "phrases": [
           "lập báo cáo nhà nước",
           "chuẩn bị báo cáo theo luật",
-          "lập báo cáo bảo hiểm xã hội"
+          "lập báo cáo bảo hiểm xã hội",
+          "lập báo cáo bảo hiểm"
         ],
         "voices": [
           "en",
@@ -6677,7 +6688,8 @@
         "phrases": [
           "siapkan laporan pemerintah",
           "buat laporan wajib",
-          "laporan bulanan pemerintah"
+          "laporan bulanan pemerintah",
+          "buat laporan BPJS"
         ],
         "voices": [],
         "captions": []
@@ -6708,7 +6720,9 @@
         "phrases": [
           "download a payroll report",
           "export monthly payroll reports",
-          "download the pay report"
+          "download the pay report",
+          "export payroll to Excel",
+          "download the salary report"
         ],
         "voices": [
           "en",
@@ -6727,7 +6741,8 @@
         "phrases": [
           "tải báo cáo lương",
           "xuất báo cáo tiền lương",
-          "tải bảng lương tháng"
+          "tải bảng lương tháng",
+          "xuất bảng lương ra Excel"
         ],
         "voices": [
           "en",
@@ -6746,7 +6761,8 @@
         "phrases": [
           "unduh laporan gaji",
           "ekspor laporan penggajian",
-          "unduh laporan penggajian bulanan"
+          "unduh laporan penggajian bulanan",
+          "ekspor penggajian ke Excel"
         ],
         "voices": [],
         "captions": []
@@ -6777,7 +6793,8 @@
         "phrases": [
           "build my own report",
           "create custom reports",
-          "choose report columns"
+          "choose report columns",
+          "build a report"
         ],
         "voices": [
           "en",
@@ -6796,7 +6813,8 @@
         "phrases": [
           "tự tạo báo cáo",
           "tạo báo cáo tùy chỉnh",
-          "chọn cột báo cáo"
+          "chọn cột báo cáo",
+          "tạo báo cáo riêng"
         ],
         "voices": [
           "en",
@@ -6815,7 +6833,8 @@
         "phrases": [
           "buat laporan sendiri",
           "buat laporan khusus",
-          "pilih kolom laporan"
+          "pilih kolom laporan",
+          "susun laporan sendiri"
         ],
         "voices": [],
         "captions": []
@@ -6916,7 +6935,8 @@
         "phrases": [
           "answer an HR question",
           "reply in Ask HR",
-          "answer employee questions"
+          "answer employee questions",
+          "close an HR question"
         ],
         "voices": [
           "en",
@@ -6935,7 +6955,8 @@
         "phrases": [
           "trả lời câu hỏi nhân sự",
           "phản hồi trong Hỏi nhân sự",
-          "trả lời câu hỏi của nhân viên"
+          "trả lời câu hỏi của nhân viên",
+          "đóng câu hỏi nhân sự"
         ],
         "voices": [
           "en",
@@ -6954,7 +6975,8 @@
         "phrases": [
           "jawab pertanyaan karyawan",
           "balas pertanyaan HR",
-          "menjawab di Tanya HR"
+          "menjawab di Tanya HR",
+          "tutup pertanyaan HR"
         ],
         "voices": [],
         "captions": []

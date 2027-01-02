@@ -92,9 +92,8 @@ msgstr "Khối"
 
 #. module: pb_payrun_results
 #. odoo-javascript
-#. odoo-python
-#: code:addons/pb_payrun_results/models/payrun_results.py:0
 #: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+#: code:addons/pb_payrun_results/models/payrun_results.py:0
 msgid "Employee"
 msgstr "Nhân viên"
 
@@ -192,7 +191,7 @@ msgstr "Cũ nhất"
 #. odoo-javascript
 #: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
 msgid "Open results"
-msgstr "Kết quả mở"
+msgstr "Mở kết quả"
 
 #. module: pb_payrun_results
 #. odoo-javascript
@@ -498,6 +497,6 @@ msgstr "Xuất Thất bại"
 
 #. module: pb_payrun_results
 #. odoo-javascript
-#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:290
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:0
 msgid "Results exported to Excel"
-msgstr "Kết quả được xuất sang Excel"
+msgstr "Đã xuất kết quả sang Excel"

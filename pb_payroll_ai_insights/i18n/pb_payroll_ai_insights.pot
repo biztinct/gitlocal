@@ -1,0 +1,2453 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_dashboard.py:0
+msgid "%(user)s's PayAI Dashboard"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_config_form
+msgid "<span>PayAI Configuration</span>"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_config_form
+msgid "<strong>💡 Quick Start:</strong>"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.xml:0
+msgid "AI"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__ai_icon
+msgid "AI Chat Avatar"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_config__purpose__insights
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "AI Insights"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_report_wizard_form
+msgid "AI Options"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__provider_type
+msgid "AI Provider"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.ui.menu,name:pb_payroll_ai_insights.menu_payai_config
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_config_form
+msgid "AI Provider Settings"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__summary
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_pulse_form
+msgid "AI Summary"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__include_ai_narratives
+msgid "AI-Generated Narratives"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_pulse__summary
+msgid "AI-generated narrative explaining the anomaly"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__api_key
+msgid "API Key"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__api_key
+msgid "API key for the selected AI provider"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_pulse_form
+msgid "Acknowledge"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_pulse__state__acknowledged
+msgid "Acknowledged"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__is_active
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_conversation__state__active
+msgid "Active"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__name
+msgid "Alert Title"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__include_anomalies
+msgid "Anomaly Alerts"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_config__provider_type__anthropic
+msgid "Anthropic Claude"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_config_form
+msgid "Appearance"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_conversation__state__archived
+msgid "Archived"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
+msgid "Ask PayAI anything about payroll, HR, or anything else..."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.xml:0
+msgid "Ask PayAI anything..."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.xml:0
+msgid "Ask PayAI to add a chart... (e.g., 'Add salary distribution chart')"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
+msgid "Ask anything about payroll, HR data, or get general assistance"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.xml:0
+msgid "Ask me anything about your payroll, attendance, leaves, or recruitment data:"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_pulse__category__attendance
+msgid "Attendance"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__include_attendance
+msgid "Attendance Summary"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__base_url
+msgid "Base URL (Optional)"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:res.groups,comment:pb_payroll_ai_insights.group_payai_manager
+msgid "Can configure PayAI settings and manage dashboards"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:res.groups,comment:pb_payroll_ai_insights.group_payai_user
+msgid "Can use PayAI chat and view dashboards"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__category
+msgid "Category"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__chart_config
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_message__chart_config
+msgid "Chart Configuration"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_pulse__chart_config
+msgid "Chart.js JSON config for mini-chart visualization in the alert card"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.xml:0
+msgid "Chat"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.actions.act_window,name:pb_payroll_ai_insights.action_payai_conversations
+#: model:ir.ui.menu,name:pb_payroll_ai_insights.menu_payai_history
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_conversation_tree
+msgid "Chat History"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: model:ir.ui.menu,name:pb_payroll_ai_insights.menu_payai_chat
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
+msgid "Chat with PayAI"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_message__intent
+msgid "Classified intent: payroll_data, payroll_knowledge, general"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.xml:0
+msgid "Clear chat"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_config_form
+msgid "Click \"Test Connection\" to verify"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Click chart element to view details"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.xml:0
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:0
+msgid "Close"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__company_id
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard__company_id
+msgid "Company"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.ui.menu,name:pb_payroll_ai_insights.menu_payai_config_parent
+msgid "Configuration"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.actions.act_window,help:pb_payroll_ai_insights.action_payroll_ai_config
+msgid "Configure your AI provider to start using PayAI"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Connection failed: %(message)s"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid ""
+"Connection successful!\n"
+"Latency: %(latency)s ms\n"
+"Response: %(message)s"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_message__content
+msgid "Content"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_message__conversation_id
+msgid "Conversation"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__include_cost_trend
+msgid "Cost Trend"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__create_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_consent__create_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_conversation__create_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard__create_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__create_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_engine__create_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_message__create_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__create_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__create_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_chart_schema__create_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_data_query__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__create_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_consent__create_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_conversation__create_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard__create_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__create_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_engine__create_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_message__create_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__create_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__create_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_chart_schema__create_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_data_query__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__temperature
+msgid "Creativity level (0=deterministic, 1=creative)"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_pulse__severity__critical
+msgid "Critical"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__metric_value
+msgid "Current Value"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__base_url
+msgid "Custom API base URL. Leave empty for default."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__ai_icon
+msgid ""
+"Custom icon/avatar for the PayAI chat panel. Recommended size: 128×128 pixels. If not set, a "
+"default icon is used."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__dashboard_id
+#: model:ir.ui.menu,name:pb_payroll_ai_insights.menu_payai_dashboard
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
+msgid "Dashboard"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard__name
+msgid "Dashboard Name"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_consent__decided_at
+msgid "Decided At"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__department_id
+msgid "Department"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_pulse_form
+msgid "Details"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_pulse_tree
+msgid "Detected"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__user_id
+msgid "Detected By"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__deviation_pct
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_pulse_tree
+msgid "Deviation %"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__display_name
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_consent__display_name
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_conversation__display_name
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard__display_name
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__display_name
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_engine__display_name
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_message__display_name
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__display_name
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__display_name
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_chart_schema__display_name
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_data_query__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_config__purpose__doc_ocr
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Document OCR"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Error: %(error)s"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.report_payai_executive
+msgid "Executive Summary"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__baseline_value
+msgid "Expected Baseline"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__include_forecast
+msgid "Forecast"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__report_format
+msgid "Format"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__date_from
+msgid "From Date"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:res.groups,comment:pb_payroll_ai_insights.group_payai_admin
+msgid "Full access to PayAI configuration and all data"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.actions.act_window,name:pb_payroll_ai_insights.action_payroll_ai_report_wizard
+msgid "Generate AI Report"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_report_wizard__include_ai_narratives
+msgid ""
+"Generate AI narrative summaries for each section. This makes multiple API calls and can take 30-60"
+" seconds."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.ui.menu,name:pb_payroll_ai_insights.menu_payai_report
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_report_wizard_form
+msgid "Generate Report"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.report_payai_executive
+msgid "Generated by PayAI — Intelligent Payroll Analytics | Powered by AI"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.report_payai_executive
+msgid "Generated on"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_config_form
+msgid "Generation Settings"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_config_form
+msgid "Get an API key from"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__position
+msgid "Grid Position"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__grid_x
+msgid "Grid X"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__grid_y
+msgid "Grid Y"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_pulse__category__headcount
+msgid "Headcount"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__include_headcount
+msgid "Headcount Analysis"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__height
+msgid "Height (grid units)"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
+msgid "Hello! I'm PayAI"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "Tap to speak"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__grid_x
+msgid "Horizontal position in the Gridstack grid (0-based)"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_pulse__deviation_pct
+msgid "How far the metric is from baseline"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid ""
+"I can't answer that one for you — your role is not allowed to read %(topic)s, and PayAI answers with your own access rights rather than around them.\n"
+"\n"
+"In Payobook this data sits behind the payroll roles — a Payroll Officer, a Payroll Manager or a Payroll Super Administrator can see it. Ask one of them for the figure, or ask whoever administers roles in your company to add you."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "I could not turn that into text. Please try typing."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "I did not catch anything in that recording."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__id
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_consent__id
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_conversation__id
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard__id
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__id
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_engine__id
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_message__id
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__id
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__id
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_chart_schema__id
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_data_query__id
+msgid "ID"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_dashboard__is_shared
+msgid "If checked, other users can view this dashboard"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_report_wizard_form
+msgid "Include Sections"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_pulse__severity__info
+msgid "Information"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_message__insights
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.js:0
+msgid "Insights"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.xml:0
+msgid "Intelligent Payroll Analytics"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_message__intent
+msgid "Intent"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__chart_config
+msgid "JSON Chart.js configuration"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_message__chart_config
+msgid "JSON Chart.js configuration for inline chart rendering"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_message__insights
+msgid "JSON list of insight strings"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_pulse__details
+msgid "JSON with metric values"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_conversation__redaction_map
+msgid ""
+"JSON: which placeholder stands for which person in this conversation. Never leaves the server; see"
+" the retention note at the top of this file."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.xml:0
+msgid "Key Insights"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__write_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_consent__write_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_conversation__write_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard__write_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__write_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_engine__write_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_message__write_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__write_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__write_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_chart_schema__write_uid
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_data_query__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__write_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_consent__write_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_conversation__write_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard__write_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__write_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_engine__write_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_message__write_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__write_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__write_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_chart_schema__write_date
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_data_query__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_pulse__category__leave
+msgid "Leave / Absence"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__include_leaves
+msgid "Leave Summary"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_config_form
+msgid "Leave empty for default"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.xml:0
+msgid "Loading dashboard..."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__max_tokens
+msgid "Max Tokens"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__timeout
+msgid "Maximum time to wait for AI response"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__max_tokens
+msgid "Maximum tokens in AI response"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_conversation__message_count
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_conversation__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__chart_config
+msgid "Mini Chart Config"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__model_name
+msgid "Model Name"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__model_name
+msgid "Model identifier (e.g., gpt-4o-mini, gpt-4o)"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_pulse__state__new
+msgid "New"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.xml:0
+msgid "No chart data"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "No speech service is set up here."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_consent.py:0
+msgid "Not asked yet"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "Not available with your access"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_config__provider_type__ollama
+msgid "Ollama (local)"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid ""
+"One thing I left out: I can't list individual salaries for your role. Reading a named person's pay"
+" needs the Payroll Manager or the Payroll Final Approver group; below that I answer in aggregate "
+"only. What you have above is the same payroll, without the names."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.xml:0
+msgid "Online"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.xml:0
+msgid "Open PayAI Chat"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_config_form
+msgid "OpenAI"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_config__provider_type__openai
+msgid "OpenAI (GPT-4o / GPT-4o-mini)"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__refresh_query
+msgid "Original query to re-execute for data refresh"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_pulse__category__other
+msgid "Other"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_pulse__category__overtime
+msgid "Overtime"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard__user_id
+msgid "Owner"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_report_wizard__report_format__pdf
+msgid "PDF Report"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_config_form
+msgid "Paste your API key above"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.xml:0
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_message__role__assistant
+#: model:ir.ui.menu,name:pb_payroll_ai_insights.menu_payai_root
+#: model:res.groups.privilege,name:pb_payroll_ai_insights.res_groups_privilege_payai
+msgid "PayAI"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:res.groups,name:pb_payroll_ai_insights.group_payai_admin
+msgid "PayAI Administrator"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model,name:pb_payroll_ai_insights.model_payroll_chart_schema
+msgid "PayAI Chart Schema Builder"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+#: model:ir.actions.client,name:pb_payroll_ai_insights.action_payai_chat_full
+msgid "PayAI Chat"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.actions.act_window,name:pb_payroll_ai_insights.action_payroll_ai_config
+#: model:ir.model,name:pb_payroll_ai_insights.model_payroll_ai_config
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_config_form
+msgid "PayAI Configuration"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_config_tree
+msgid "PayAI Configurations"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model,name:pb_payroll_ai_insights.model_payroll_ai_conversation
+msgid "PayAI Conversation"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.xml:0
+#: model:ir.actions.client,name:pb_payroll_ai_insights.action_payai_dashboard
+#: model:ir.model,name:pb_payroll_ai_insights.model_payroll_ai_dashboard
+msgid "PayAI Dashboard"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model,name:pb_payroll_ai_insights.model_payroll_ai_dashboard_widget
+msgid "PayAI Dashboard Widget"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model,name:pb_payroll_ai_insights.model_payroll_data_query
+msgid "PayAI Data Query Engine"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model,name:pb_payroll_ai_insights.model_payroll_ai_engine
+msgid "PayAI Engine"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.actions.report,name:pb_payroll_ai_insights.action_report_payai_executive
+msgid "PayAI Executive Report"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:res.groups,name:pb_payroll_ai_insights.group_payai_manager
+msgid "PayAI Manager"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model,name:pb_payroll_ai_insights.model_payroll_ai_message
+msgid "PayAI Message"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model,name:pb_payroll_ai_insights.model_payroll_ai_pulse
+msgid "PayAI Pulse — Proactive Anomaly Detection"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model,name:pb_payroll_ai_insights.model_payroll_ai_report_wizard
+msgid "PayAI Report Generator"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:res.groups,name:pb_payroll_ai_insights.group_payai_user
+msgid "PayAI User"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
+msgid "PayAI can make mistakes. Verify important data."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_engine.py:0
+msgid "PayAI is not configured. Please go to PayAI > Configuration and set up your AI provider."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model,name:pb_payroll_ai_insights.model_payroll_ai_consent
+msgid "PayAI user consent"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.actions.server,name:pb_payroll_ai_insights.ir_cron_payai_pulse_detection_ir_actions_server
+msgid "PayAI: Anomaly Detection (Daily)"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_pulse__category__cost
+msgid "Payroll Cost"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.xml:0
+msgid "Pin to Dashboard"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Please configure an API key first."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
+msgid "Assistant"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.actions.act_window,name:pb_payroll_ai_insights.action_payroll_ai_pulse
+#: model:ir.ui.menu,name:pb_payroll_ai_insights.menu_payai_pulse
+msgid "Pulse Alerts"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__purpose
+msgid "Purpose"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__details
+msgid "Raw Details"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
+msgid "Read answers aloud"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.xml:0
+msgid "Recording"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_consent.py:0
+msgid "Recordings may be sent for transcription"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_consent.py:0
+msgid "Recordings must not be sent"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_conversation__redaction_map
+msgid "Redaction map"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.xml:0
+msgid "Refresh"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__refresh_query
+msgid "Refresh Query"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.xml:0
+msgid "Remove widget"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__report_json
+msgid "Report Data (JSON)"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__name
+msgid "Report Title"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_pulse_form
+msgid "Resolve"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_pulse__state__resolved
+msgid "Resolved"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_message__role
+msgid "Role"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__include_salary
+msgid "Salary Distribution"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_conversation__name
+msgid "Session Name"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__severity
+msgid "Severity"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard__is_shared
+msgid "Shared"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_config_form
+msgid "Start chatting with PayAI!"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_conversation__state
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__state
+msgid "Status"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_message__role__system
+msgid "System"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__temperature
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Temperature"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_config__provider_type__tesseract
+msgid "Tesseract OCR"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "This kind of recording cannot be used here. Please try typing."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "That recording did not arrive in one piece."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "That recording is too long. Try a shorter one."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "That recording was empty."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "This is what I heard. Edit it, then press send."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__timeout
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Timeout (seconds)"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_report_wizard__date_to
+msgid "To Date"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_config_form
+msgid "Upload a custom avatar for the PayAI chat panel. 128×128px recommended."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.xml:0
+msgid "Use the copilot bar above to add charts, or pin charts from the PayAI chat."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_consent__user_id
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_conversation__user_id
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_message__role__user
+msgid "User"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__grid_y
+msgid "Vertical position in the Gridstack grid (0-based)"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_consent__voice
+msgid "Voice"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "Voice input is switched off for this database."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "Voice input needs your agreement first."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields.selection,name:pb_payroll_ai_insights.selection__payroll_ai_pulse__severity__warning
+msgid "Warning"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.xml:0
+msgid "Welcome to PayAI"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_consent__voice
+msgid ""
+"Whether this user agreed to their microphone recording being sent to the configured speech-to-text"
+" provider."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__name
+msgid "Widget Title"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard__widget_ids
+msgid "Widgets"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__width
+msgid "Width (grid units)"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__width
+msgid "Width in grid units (1-12)"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
+msgid "You"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.xml:0
+msgid "Your dashboard is empty"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "attendance records"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.report_payai_executive
+msgid "by"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_consent.py:0
+msgid "declined"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_consent.py:0
+msgid "granted"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "individual employee salaries"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "leave and time-off records"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "payslip totals"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "that payroll data"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "the deduction and contribution lines on payslips"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "the department-level payroll summary"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "the employee list"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "the overtime lines on payslips"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "the payroll history a forecast is built from"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "the payroll overview"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "the payslip history"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "the recruitment pipeline"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "the wages on employment contracts"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "timesheet entries"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.report_payai_executive
+msgid "to"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model_terms:ir.ui.view,arch_db:pb_payroll_ai_insights.view_payroll_ai_config_form
+msgid "🔌 Test Connection"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.js:191
+msgid "Widget removed"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.js:224
+msgid "Dashboard updated!"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.js:231
+msgid "Failed to generate. Check AI configuration."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.js:244
+msgid "Dashboard refreshed"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:248
+msgid "Chat history cleared"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:265
+msgid "Chart pinned to dashboard!"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:268
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.js:145
+msgid "Failed to pin chart"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:37
+msgid "Bar"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:38
+msgid "Line"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:39
+msgid "Pie"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:40
+msgid "Doughnut"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:41
+msgid "Radar"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:42
+msgid "Polar"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
+msgid "Ask about your payroll…"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
+msgid "That did not work. An administrator can check the AI service under PayAI settings."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
+msgid "How do I run payroll?"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
+msgid "Who approves my pay run?"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
+msgid "Where is the formula engine?"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
+msgid "Show me around Payobook"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.js:0
+msgid "Show me salary distribution by department"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.js:0
+msgid "What is the total headcount?"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
+msgid "The guided lessons are not installed on this database."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
+msgid "How do I send the bank file and payslips?"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
+msgid "Why is a first payslip smaller?"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
+msgid "How do I settle someone who is leaving?"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.js:0
+msgid "Overtime costs for the last 3 months"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.js:0
+msgid "Total payroll cost trend"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.js:0
+msgid "Compare department payroll costs"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.js:0
+msgid "Show deduction breakdown this month"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_message__card
+msgid "PayAI card"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_engine.py:0
+msgid ""
+"Something went wrong on my side. Please try again, or ask your administrator to check the "
+"assistant settings."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "That conversation belongs to somebody else."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "That note cannot be recorded."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
+msgid "From your pay data"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
+msgid "Here are the figures you asked for — they are on screen."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
+msgid "New Chat"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.js:0
+msgid "Chart pinned to the dashboard."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
+msgid "Send"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_pulse__dedupe_key
+msgid "Company, kind and department: one open alert per key."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__direction
+msgid "Direction"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_pulse__ack_level
+msgid "How bad it was when somebody pressed \"Got it\"."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_pulse__ack_severity
+msgid "Its severity when somebody pressed \"Got it\"."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__ack_level
+msgid "Level when put away"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__dedupe_key
+msgid "Same-alert key"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_pulse__ack_severity
+msgid "Severity when put away"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_pulse__direction
+msgid "Which way it moved: up, down, joined, left, approved."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "No work location assigned"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "Employees by work location"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_engine.py:0
+msgid "Employees"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_engine.py:0
+msgid "There are no active employees in this selection."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_engine.py:0
+msgid "Active employees by work location. Total: %(count)s"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "AI providers"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Manage the AI connection for PayAI chat and payroll questions."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Manage the providers that read text from uploaded documents."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Enable, pause and test the saved connections used across this workspace."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "The connections could not be loaded. Check your access and try again."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Connection successful."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Connection failed. Check the provider credentials and availability."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Change saved."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "The request could not be completed. Reopen the settings and try again."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid ""
+"To pause external AI, disable every external connection in both AI Insights and Document OCR. Chat"
+" can use a document provider as a fallback."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Loading connections…"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Try again"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "There are no configured connections for this purpose."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Enabled"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Disabled"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Disable"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Enable"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Test connection"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Working…"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Only an administrator can manage AI providers."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Choose AI Insights or Document OCR."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "This provider is unavailable. Reopen the settings."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Save a provider key before enabling this connection."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Enable the connection before testing it."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Expand chart"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Analysis"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Collapse"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Chart plot"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Saved to PayAI Dashboard"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Pinned"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Pinning…"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
+msgid "Pin to dashboard"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:0
+msgid "Chart details"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:0
+msgid "Could not pin this chart. Try again."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.xml:0
+msgid "Your pinned charts"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.xml:0
+msgid "Your charts could not be loaded. Select Refresh to try again."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_dashboard/ai_dashboard.js:0
+msgid "Pinned charts"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__desk_enabled
+msgid "Use PayAI Desk"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "PayAI Desk"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__desk_enabled
+msgid "Staff can point at a record and ask why."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__desk_model
+msgid "Everyday model"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__desk_hard_model
+msgid "Model for hard questions"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+#: model:ir.model.fields,field_description:pb_payroll_ai_insights.field_payroll_ai_config__desk_monthly_limit
+msgid "Questions per person per month"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Answers most questions. A low-cost model is enough."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Used only when the everyday model is not sure. It may cost more."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "0 means no limit. After the limit, PayAI Desk still works without AI."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "None"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Use the general model"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Check the PayAI Desk model names."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Check the PayAI Desk settings."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Enter a number of questions from 0 to 100,000."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__desk_model
+msgid "Answers most PayAI Desk questions."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__desk_hard_model
+msgid "Asked only when the everyday model is not sure. Leave blank to never use one."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_config__desk_monthly_limit
+msgid "0 means no limit."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Saved. PayAI Desk works without AI until you add an API key."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "You can save without a key. PayAI Desk still works, but without AI."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid ""
+"PayAI Desk uses this company’s AI connection. Without one it still answers from its ready-made "
+"checks."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "API key"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "API key needed"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "API key saved"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Add"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Another model"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid ""
+"Chat can also use a document provider. To pause external AI, disable all external connections in "
+"both sections."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Client onboarding model"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Client onboarding ·"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Edit settings"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "For reading files, notes and answers in Client set-up. Uses the same API key."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "GPT-6 ignores this setting. Other models may use it for more varied replies."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "General questions model"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "How long to wait"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Leave blank to keep the saved key. Enter a new key to replace it."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Limits and response style"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Max tokens"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Model name"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "No connections set up yet."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Other general model name"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Other onboarding model name"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Paste the key without spaces."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Paste your provider’s key. It stays hidden after saving."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid ""
+"Reads files, notes and answers in Client set-up using the same API key. Sol and Astra may cost "
+"more."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Reply length"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Save settings"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Set up"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "This connection uses a custom address. You can change the model and limits here."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Use the exact name from your provider."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Used for PayAI chat and payroll questions. Luna is the lowest-cost GPT-6 choice here."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Could not save. Check your access and try again."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "GPT-4o mini · Legacy"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "GPT-6 Astra · Complex work"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "GPT-6 Luna · Lower cost"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "GPT-6 Sol · General work"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Manage the API key, model and limits for PayAI."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "PayAI uses this connection to answer payroll questions."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Read text from uploaded documents."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Saved. Enable this connection when you are ready."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Settings saved."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Add the API key first."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Check the client onboarding model name."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Check the provider and model name."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Check the time limit, token limit and temperature."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Choose an unused provider and add its API key."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Only a PayAI administrator can edit provider settings."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "Paste the key without spaces or line breaks."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "The connection changed. Reload Settings before saving."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "This connection cannot take a new key here."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.js:0
+msgid "Anthropic"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Cancel"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "Saving…"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "A conversation cannot be given to somebody else."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "A conversation is started by the person it belongs to."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "A message cannot be moved to another conversation."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_dashboard.py:0
+msgid "A dashboard cannot be given to somebody else."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_dashboard.py:0
+msgid "A dashboard is made by the person it belongs to."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_dashboard.py:0
+msgid "A pinned chart cannot be moved to another dashboard."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_dashboard.py:0
+msgid "That dashboard belongs to somebody else."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "An AI connection cannot be moved to another company."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_engine.py:0
+msgid "PayAI is not switched on for you."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_pulse.py:0
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_report.py:0
+msgid "Payroll alerts are for the payroll team."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_consent.py:0
+msgid "This answer belongs to somebody else."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid ""
+"This connection belongs to another company. Only an administrator working in that company can "
+"change it."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid ""
+"This company may be using a connection shared by another company. To pause it, ask that company's "
+"administrator."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_report.py:0
+msgid "The written analysis could not be made this time. The figures in this section are complete."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_report.py:0
+msgid "The written summary could not be made this time. The figures in this report are complete."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:0
+msgid "Top %(shown)s of %(total)s. Open the full chart to see all."
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:0
+msgid "Click a bar to see more"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:0
+msgid "Click a slice to see more"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:0
+msgid "%s% of the total"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:0
+msgid "Number %(rank)s of %(of)s"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.js:0
+msgid "See the people (%s)"
+msgstr ""
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
+msgid "Ask a payroll question or request a report or chart."
+msgstr ""

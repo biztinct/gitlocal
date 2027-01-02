@@ -22,6 +22,7 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { ic } from "@pb_import_kit/js/import_icons";
 import { _t } from "@web/core/l10n/translation";
+import { useNavigationState } from "@pb_hub/js/navigation_state";
 import { HubBackChip, hubBack, openHub } from "@pb_hub/js/hub_nav";
 
 export class PbGovtReports extends Component {
@@ -36,17 +37,20 @@ export class PbGovtReports extends Component {
         // Read ONCE, from props, never written back (the arrival protocol).
         this.back = hubBack(this.props);
         this.state = useState({ loaded: false, data: {}, month: "", covered: [] });
+        const saved = useNavigationState(this, "governmentReports", () => ({
+            month: this.state.month, country: this.state.data.country_code,
+        }));
         // One navigation at a time: two clicks on Generate 40ms apart are one
         // intent, and doAction is happy to run both (C1's flag, W21.1's lesson
         // applied to navigation rather than to writes).
         this._opening = false;
-        onWillStart(async () => { await this.load(); });
+        onWillStart(async () => { await this.load(saved?.country, saved?.month); });
     }
 
-    async load(country) {
+    async load(country, month) {
         const d = await this.orm.call("pb.govt.reports", "get_govt_reports_data", [country || false]);
         this.state.data = d;
-        this.state.month = d.period.month;
+        this.state.month = month || d.period.month;
         try {
             this.state.covered = await this.orm.call("pb.filing.flow", "covered_countries", []);
         } catch (e) {
@@ -71,7 +75,7 @@ export class PbGovtReports extends Component {
         this._opening = true;
         openHub(this.action, {
             tag: "pb_gov_filing",
-            context: { pb_form_id: form.id },
+            context: { pb_form_id: form.id, pb_filing_month: this.state.month },
             back: this.back && (this.back.tag || this.back.xmlid)
                 ? this.back : { label: _t("Government Reports"), tag: "pb_govt_reports" },
         });

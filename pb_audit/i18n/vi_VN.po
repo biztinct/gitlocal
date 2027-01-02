@@ -499,7 +499,7 @@ msgstr "Hôm nay"
 #. odoo-javascript
 #: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
 msgid "Top actors"
-msgstr "Diễn viên hàng đầu"
+msgstr "Người thao tác nhiều nhất"
 
 #. module: pb_audit
 #. odoo-javascript
@@ -646,3 +646,21 @@ msgstr "Đã lên lịch"
 #: code:addons/pb_audit/models/pb_audit_console.py:0
 msgid "Sent"
 msgstr "Đã gửi"
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+msgid "%s available"
+msgstr "Có %s nguồn"
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+msgid "1 event"
+msgstr "1 sự kiện"
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+msgid "%s events"
+msgstr "%s sự kiện"

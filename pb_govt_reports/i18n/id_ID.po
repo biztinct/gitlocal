@@ -1,0 +1,68 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+msgid "We hid %s fields that only apply to other forms."
+msgstr "Kami menyembunyikan %s kolom yang hanya berlaku untuk formulir lain."
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+msgid "Reference %s. The file will be ready once the request is approved."
+msgstr "Referensi %s. Berkas akan siap setelah permintaan disetujui."
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Payment frequency"
+msgstr "Frekuensi pembayaran"
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "What changed"
+msgstr "Apa yang berubah"
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Registered hospital code"
+msgstr "Kode rumah sakit terdaftar"
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Monthly"
+msgstr "Setiap bulan"
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Every three months"
+msgstr "Setiap tiga bulan"
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Every six months"
+msgstr "Setiap enam bulan"
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Yearly"
+msgstr "Setiap tahun"
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Once"
+msgstr "Satu kali"

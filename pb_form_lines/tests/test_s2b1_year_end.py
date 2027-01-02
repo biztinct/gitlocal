@@ -254,6 +254,8 @@ class TestS2B1YearEnd(S2B1Fixture):
         self.assertEqual(board._bounds(self.form_130, '2026'), y26)
         self.assertEqual(board._bounds(self.form_138, '2026-Q2'), (date(2026, 7, 1), date(2026, 9, 30)))
         self.assertEqual(board._bounds(self.form_24q, '2025-Q4'), (date(2026, 1, 1), date(2026, 3, 31)))
+        self.assertEqual(board.flow_start(self.form_130.id, '2027-02')['default_period'], '2026')
+        self.assertEqual(board.flow_start(self.form_138.id, '2026-07')['default_period'], '2026-Q2')
         start = board.flow_start(self.form_130.id)
         self.assertIn('2026–27', [y['label'] for y in start['year_options']])
         self.assertEqual(start['quarter_labels'][0], 'April – June')

@@ -198,7 +198,7 @@ class PbFilingFlow(models.AbstractModel):
     # =================================================================== scope
     @api.model
     def _field_spec(self, Model, name):
-        """One field, described from the MODEL — never from a restated label."""
+        """Use the wizard definition and translate the local form labels for this screen."""
         f = Model._fields.get(name)
         if f is None:
             return None
@@ -209,9 +209,21 @@ class PbFilingFlow(models.AbstractModel):
             'required': bool(f.required),
             'help': f._description_help(self.env) or '',
         }
+        # The Vietnamese wizard stores native labels even in English.
+        if name.startswith('bhxhdstk_'):
+            spec['label'] = {
+                'bhxhdstk_contribution_method': _('Payment frequency'),
+                'bhxhdstk_change_content': _('What changed'),
+                'bhxhdstk_hospital_code': _('Registered hospital code'),
+            }.get(name, spec['label'])
         if f.type == 'selection':
             spec['options'] = [{'id': k, 'label': v}
                                for k, v in (f._description_selection(self.env) or [])]
+            if name == 'bhxhdstk_contribution_method':
+                labels = {'monthly': _('Monthly'), 'quarterly': _('Every three months'),
+                          'halfyear': _('Every six months'), 'yearly': _('Yearly'), 'once': _('Once')}
+                for option in spec['options']:
+                    option['label'] = labels.get(option['id'], option['label'])
         elif name in _PICKERS:
             comodel, limit = _PICKERS[name]
             if comodel not in self.env:

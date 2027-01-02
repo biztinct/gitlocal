@@ -1232,3 +1232,37 @@ office.see-who-reports-to-whom	Lihat struktur organisasi di PayAI
 -	Can I approve expense claims together?
 -	Duyệt nhiều yêu cầu chi phí cùng lúc
 -	Setujui beberapa klaim biaya sekaligus
+office.approve-from-the-inbox	How do I approve a request?
+office.approve-from-the-inbox	duyệt yêu cầu
+office.approve-from-the-inbox	setujui permintaan
+office.approve-from-the-inbox	send back a request
+office.approve-from-the-inbox	approve a business trip
+office.approve-from-the-inbox	How do I approve business trips?
+office.approve-from-the-inbox	Duyệt chuyến công tác
+office.approve-from-the-inbox	Setujui perjalanan dinas
+office.build-your-own-report	build a report
+office.build-your-own-report	build reports
+office.download-the-payroll-report	export payroll to excel
+office.download-the-payroll-report	download the salary report
+office.download-the-payroll-report	download salary reports
+office.prepare-a-government-report	lập báo cáo bảo hiểm
+office.prepare-a-government-report	file social insurance report
+office.prepare-a-government-report	buat laporan BPJS
+office.answer-an-hr-question	how do I close an HR question
+answers.ask-hr	how do I see the answer to my HR question
+office.approve-leave	How do I approve a request for leave?
+office.approve-overtime	How do I approve a request for overtime?
+office.approve-several-requests	How do I approve several time requests?
+office.approve-leave	Duyệt yêu cầu nghỉ phép
+office.approve-overtime	Setujui permintaan lembur
+office.send-run-for-approval	How do I approve a request for a pay run?
+office.send-run-for-approval	Duyệt yêu cầu cho đợt lương
+office.send-run-for-approval	Setujui permintaan penggajian
+office.approve-from-the-inbox	trả lại yêu cầu
+office.approve-from-the-inbox	kembalikan permintaan
+office.download-the-payroll-report	xuất bảng lương ra Excel
+office.download-the-payroll-report	ekspor penggajian ke Excel
+office.build-your-own-report	tạo báo cáo riêng
+office.build-your-own-report	susun laporan sendiri
+office.answer-an-hr-question	đóng câu hỏi nhân sự
+office.answer-an-hr-question	tutup pertanyaan HR

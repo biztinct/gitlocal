@@ -12,7 +12,7 @@ const controls = {
   'approve-from-the-inbox': [approve, back, back],
   'approve-several-from-the-inbox': [['Approve selected', 'Duyệt các mục đã chọn'], ['Approve 2', 'Duyệt 2']],
   'prepare-a-government-report': [generate, generate],
-  'download-the-payroll-report': [['Open results', 'Kết quả mở'], ['Export to Excel', 'Xuất ra Excel']],
+  'download-the-payroll-report': [['Open results', 'Mở kết quả'], ['Export to Excel', 'Xuất ra Excel']],
   'build-your-own-report': [['New report', 'Báo cáo mới'], ['Name', 'Tên'], ['Department', 'Phòng ban'],
     ['Filter', 'Lọc'], ['Apply', 'Áp dụng'], ['Save', 'Lưu']],
   'ask-payai-for-a-report': [['Download', 'Tải xuống'], ['My reports', 'Báo cáo của tôi']],
@@ -86,7 +86,16 @@ function guide(key, hub, lens, ready, title, ask, chapters, lines, walk) {
       assert.equal(i, lines.length);
       await kit.check(description, verify);
     };
-    await walk({ ...base, at, office, lang, show, tap, fill, click, check, page: kit.page, kit });
+    // After a verified decision, close only its ordinary confirmation.
+    // Error, action and help notices must still stop the recording.
+    const closeNotice = async type => {
+      const notice = at('.o_notification:has(.o_notification_bar.bg-' + type + '):not(:has(.o_notification_buttons))');
+      await notice.waitFor();
+      await kit.hold(900);
+      await notice.locator('.o_notification_close').press('Enter');
+      await notice.waitFor({ state: 'hidden' });
+    };
+    await walk({ ...base, closeNotice, at, office, lang, show, tap, fill, click, check, page: kit.page, kit });
   }
   return { meta, run };
 }

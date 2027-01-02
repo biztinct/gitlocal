@@ -1,0 +1,1545 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/pb_me_home.py:0
+msgid "1 unread notice"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/pb_me_home.py:0
+msgid "%s unread notices"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/pb_me_home.py:0
+msgid "There is a new notice for you."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/pb_me_home.py:0
+msgid "There are %s new notices for you."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model:ir.model,name:pb_me_portal_comm.model_pb_me_notice_read
+msgid "Notice opened by an employee"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model:ir.model,name:pb_me_portal_comm.model_pb_me_notices
+msgid "Employee notice board facts"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model:ir.model.fields,field_description:pb_me_portal_comm.field_pb_me_notice_read__post_id
+msgid "Notice"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model:ir.model.fields,field_description:pb_me_portal_comm.field_pb_me_notice_read__employee_id
+msgid "Employee"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model:ir.model.fields,field_description:pb_me_portal_comm.field_pb_me_notice_read__company_id
+msgid "Company"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model:ir.model.fields,field_description:pb_me_portal_comm.field_pb_me_notice_read__read_on
+msgid "Opened on"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_breadcrumbs_notices
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_home_notices
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "Notices"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_home_notices
+msgid "What the company announced"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbnb_ago
+msgid "just now"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbnb_ago
+msgid "min ago"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbnb_ago
+msgid "h ago"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbnb_ago
+msgid "yesterday"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbnb_ago
+msgid "d ago"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "new"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "All notices"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.feed_post
+msgid "Unread"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "No notices yet"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "When HR posts one, it lands here."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "What the company announced, newest first."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "When HR posts one, it lands here. You will also see it on your home page."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "Back to my home"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "unread"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "in all"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "<i class=\"pbnb-dot\" aria-hidden=\"true\"/>New"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "Read the notice"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "Show earlier"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
+msgid "Tip: use the arrow keys to move between notices, and Enter to open one."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "<span class=\"pbme-eyebrow\">Notice</span>"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "Sent"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "This notice has no words, only what is attached below."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "Newer"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "Older"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "More notices"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_missing
+msgid "We could not find that notice"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_missing
+msgid "It may have been taken down, or it was not sent to you. Your notices are all on the board."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_missing
+msgid "Open my notices"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "One notice"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_missing
+msgid "Notice not found"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "%(a)s–%(b)s of %(total)s"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "%s replies"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "1 reply"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid ""
+"<b>Your company, in the loop</b><span>Read the latest updates, add a comment or show your "
+"support.</span>"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.wall_links
+msgid "<i class=\"fa fa-comments-o\" aria-hidden=\"true\"/> The wall"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.wall_links
+msgid "<i class=\"fa fa-home\" aria-hidden=\"true\"/> My home"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "<span class=\"pbme-eyebrow\">Together at work</span>"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.feed_post
+msgid "<span class=\"pbnb-post-tag\">Announcement</span>"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "<span>Company news</span><span>Team celebrations</span><span>Events and reminders</span>"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "A place to stay connected"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Add a title and message."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Add to the conversation…"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "All"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "All conversations"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "An employee login is required."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "An employee profile is required."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Announcement"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Announcement publishing access is required."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Announcement tools"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/notices.py:0
+msgid "Announcement unavailable."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "Announcements, conversations and the moments that connect us."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Appears on the employee wall after any required approval."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Applaud"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Appreciation"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Audience"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
+msgid "Awaiting approval"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_action_error
+msgid "Back to announcement"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Back to calendar"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Birthday"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Birthdays"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Calendar"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Calendar date"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Calendar preferences"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Calendar preferences saved."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Calendar settings"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Celebrate"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Check and publish"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Choose a colleague"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Choose a colleague in your company."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Choose a department"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Choose a department first."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Choose a department."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Choose a future publication time."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Choose a month within five years."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Choose a reaction"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/notices.py:0
+msgid "Choose a valid action."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Choose a valid content type and audience."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Choose a valid wall action."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Choose an available company value."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Choose the calendar date."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Choose the publication time."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Choose which milestones colleagues can see. Birthdays show only the day and month."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Close panel"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Colleague"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Coming up"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Comment"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_notice_action_error
+msgid "Comment could not be saved"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notice
+msgid "Comments"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Comments are visible to people who received this announcement."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Community inbox"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid ""
+"Company announcements will appear here when they are shared with you. Join the conversation with "
+"likes and comments."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "Company feed"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Company value"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Company wall"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Content type"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Continue →"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Conversation"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Conversations"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Conversations that match these filters appear here."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Create item"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Create revised draft"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Department"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
+msgid "Draft"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Earlier replies"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Editorial calendar"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.wall_links
+msgid "Employee workspace"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Enter the title, message and a future scheduled time, or choose Publish now."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Event"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Event details"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Everyone"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Everyone in this company"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Featured event"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Feed pages"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Find a colleague"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Give appreciation"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "HR access is required."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "HR workspace"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Include milestones for employees who choose to share them."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Include milestones shared by employees."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Item so far"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Join the conversation"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Later replies"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Like"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Liked"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Loading your wall…"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Local time"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Location"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Love"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Mark reviewed"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Message"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Move back to draft"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "My calendar"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "My milestone preferences"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "My portal"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Needs attention"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Needs review"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Next"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Next month"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "No items in this view."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "No posts here yet"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "No upcoming events or reminders."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Nothing scheduled."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Older posts →"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "One department"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Open calendar"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Open my calendar"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "Open notice board"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Open original notice and attachments"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Open this announcement in the announcements calendar."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Optional"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Outside the selected audience."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Plan the announcements, events and reminders employees see on their wall."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Please reopen the composer and try again."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Post comment"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Post to wall"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Preview audience"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Previous"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Previous month"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Publication unavailable."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Publish"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Publish at (your local time)"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Publish before the event or reminder date."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Publish now"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
+msgid "Published"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Published to the employee wall."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Publishing calendar"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Publishing queue"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "React"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Read employee conversations and reply on the same thread."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.feed_post
+msgid "Read full announcement"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Ready to publish"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Ready to publish?"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Recognise a colleague →"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Recognition board"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Reminder"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Remove"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Remove comment"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Reopen review"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Reply"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Reply added."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Reply to %s"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Review status"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Reviewed"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Save preferences"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Say thanks"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Schedule"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Schedule for later"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.js:0
+msgid "Scheduled"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Scheduled for publication."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Search by name"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Send reply"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Settings"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Share an update, thank a colleague or join a conversation."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Shared on the wall."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Submitted for approval."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Team milestone"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+msgid "Team milestones"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Thank"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Thank you,"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "That reply is unavailable."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.employee_wall
+msgid "The wall"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "This conversation is unavailable."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "This could not be loaded. Please try again."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "This draft has changed. Reopen it before editing."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "This month"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "This publication cannot be revised yet."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Timing"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "Title"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Title needed"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Try again"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/controllers/wall.py:0
+msgid "Untitled draft"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Untitled item"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Update"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "View calendar"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "View details"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "View more comments"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Visible to employees at"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Wall and calendar"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Wall feed"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "What are you sharing?"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "What should people know?"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "What would you like to share"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "When should it appear?"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Who made your week a little easier?"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Who should see it?"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Work anniversaries"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+msgid "Work anniversary"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "Write a comment"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/notices.py:0
+msgid "Write a comment of 1 to 2,000 characters."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Write a message of 1 to 2,400 characters."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Write a post"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Write a post or thank a colleague to start a conversation."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/wall.py:0
+msgid "Write a reply of 1 to 2,000 characters."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Write a reply…"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-python
+#: code:addons/pb_me_portal_comm/models/notices.py:0
+msgid "You cannot remove this comment."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Your calendar is clear."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Your message"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Your message appears here."
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
+msgid "Your title here"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "Your week at a glance"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "comment"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "comments"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "like"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.social_thread
+msgid "likes"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "replying to"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "· All day"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
+msgid "← Calendar"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#. odoo-javascript
+#: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
+msgid "← Newer posts"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "<span class=\"pbnb-avatar\" aria-hidden=\"true\">✦</span>"
+msgstr ""
+
+#. module: pb_me_portal_comm
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.pbme_card_notices
+msgid "<span class=\"pbnb-empty-mark\" aria-hidden=\"true\">✦</span>"
+msgstr ""

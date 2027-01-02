@@ -2,9 +2,12 @@ const { guide, assert, w } = require('../across-story');
 
 module.exports = guide('build-your-own-report', 'insights', 'report_builder', '.pbrb-home .pbrb-primary',
   w('Build and save your own report', 'Tự tạo và lưu báo cáo', 'Buat dan simpan laporan sendiri'),
-  w(['build my own report', 'create custom reports', 'choose report columns'],
-    ['tự tạo báo cáo', 'tạo báo cáo tùy chỉnh', 'chọn cột báo cáo'],
-    ['buat laporan sendiri', 'buat laporan khusus', 'pilih kolom laporan']),
+  w(['build my own report', 'create custom reports', 'choose report columns',
+      'build a report'],
+    ['tự tạo báo cáo', 'tạo báo cáo tùy chỉnh', 'chọn cột báo cáo',
+      'tạo báo cáo riêng'],
+    ['buat laporan sendiri', 'buat laporan khusus', 'pilih kolom laporan',
+      'susun laporan sendiri']),
   { 1: w('Pick columns', 'Chọn cột', 'Pilih kolom'),
     5: w('Filter by name', 'Lọc theo tên', 'Saring menurut nama'),
     9: w('Save and find it', 'Lưu và tìm lại', 'Simpan dan cari kembali') }, [

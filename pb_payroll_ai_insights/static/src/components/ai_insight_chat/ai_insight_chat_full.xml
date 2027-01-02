@@ -37,7 +37,7 @@
                         <div class="payai-full-welcome">
                             <div class="payai-full-welcome-icon"><svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-sparkles"/></svg></div>
                             <h2>Hello! I'm PayAI</h2>
-                            <p>Your intelligent payroll analytics assistant. I can generate charts, analyze data, and answer any question.</p>
+                            <p>Ask a payroll question or request a report or chart.</p>
                             <div class="payai-full-suggestions">
                                 <t t-foreach="suggestions" t-as="s" t-key="s_index">
                                     <button class="payai-full-suggestion"

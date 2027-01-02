@@ -111,7 +111,8 @@ export class WallStudio extends Component {
         d.audience === "everyone"
           ? _t("Everyone")
           : this.department || _t("Choose a department"),
-      timing: d.scheduled ? d.local.replace("T", " ") : _t("Publish now"),
+      timing: d.state === "sent" ? _t("Published")
+        : d.scheduled ? d.local.replace("T", " ") : _t("Publish now"),
       check: d.state,
     }[k];
     return {

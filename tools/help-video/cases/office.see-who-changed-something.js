@@ -12,27 +12,27 @@ module.exports = guide('see-who-changed-something', 'compliance', 'audit', '.pba
     w('Check the sources of the records you can see.', 'Xem nguồn của những bản ghi bạn được phép xem.', 'Periksa sumber catatan yang dapat Anda lihat.'),
     w('Keep the first tab open for the list of changes.', 'Giữ thẻ đầu để xem danh sách thay đổi.', 'Tetap di tab pertama untuk daftar perubahan.'),
     w('Enter the person’s name, then press Enter.', 'Nhập tên nhân viên rồi nhấn Enter.', 'Ketik nama orangnya, lalu tekan Enter.'),
-    w('Find the change to Lan’s job title.', 'Tìm lần sửa chức danh của Lan.', 'Cari perubahan jabatan Lan.'),
+    w('Check Lan’s name beside the change.', 'Kiểm tra tên Lan bên cạnh thay đổi.', 'Periksa nama Lan di samping perubahan.'),
     w('Read the old job title first.', 'Đọc chức danh cũ trước.', 'Baca jabatan sebelumnya.'),
     w('The arrow points to the new job title.', 'Mũi tên chỉ sang chức danh mới.', 'Panah menunjuk ke jabatan baru.'),
-    w('Check the date above the change.', 'Kiểm tra ngày phía trên thay đổi.', 'Periksa tanggal di atas perubahan.'),
-    w('This is the time the change was recorded.', 'Đây là giờ ghi nhận thay đổi.', 'Ini waktu perubahan dicatat.'),
+    w('The title shows when the job record began. Look above for the day it changed.', 'Ngày trong tiêu đề là ngày hồ sơ có hiệu lực. Xem ngày sửa ở phía trên.', 'Tanggal di judul menunjukkan awal berlakunya data jabatan. Lihat hari perubahan di atas.'),
+    w('Read the time in your own time zone.', 'Xem giờ thay đổi theo múi giờ của bạn.', 'Baca waktunya dalam zona waktu Anda.'),
     w('Hoa Pham made the change. Lan is the person whose record changed.', 'Hoa Pham là người sửa. Hồ sơ được sửa là của Lan.', 'Hoa Pham yang mengubah data. Data itu milik Lan.'),
   ], async ({ at, office, show, fill, check }) => {
     assert.equal(await at('.pbau-spill--err').count(), 0);
     await show(at('.pbau-count').first());
-    await show(at('.pbau-source-pills .pbau-spill:not(.pbau-spill--ghost)').first());
+    await show('.pbau-source-pills');
     await show('.pbau-tab--on');
     const search = at('.pbau-search__in');
     await fill(search, 'Lan Nguyen');
     const page = await office.action('pb.audit.console', 'get_stream', () => search.press('Enter'),
       ([filters]) => filters.text === 'Lan Nguyen');
-    const old = 'Sales assistant';
-    const current = 'Sales representative';
+    const old = 'Sales representative';
+    const current = 'Senior sales representative';
     const hit = page.rows.find(row => row.old === old && row.new === current && row.actor.name === 'Hoa Pham');
     assert.ok(hit && hit.employee.name === 'Lan Nguyen');
     const row = at('.pbau-event').filter({ hasText: old }).filter({ hasText: current }).first();
-    await show(row.locator('.pbau-event__title'));
+    await show(row.locator('.pbau-empchip'));
     await show(row.locator('.pbau-diff--old'));
     await show(row.locator('.pbau-diff--new'));
     await show(row.locator('xpath=ancestor::div[contains(@class,"pbau-day")]').locator('.pbau-day__label'));

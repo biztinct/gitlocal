@@ -92,7 +92,7 @@ class PbBusinessTripApproval(models.Model):
             chips.append({'label': _('Per diem'),
                           'value': '{:,.0f}'.format(
                               float(self.per_diem_total))})
-        return {'title': _('What it is expected to cost'),
+        return {'title': _('Trip dates and costs') if rows or self.per_diem_total else _('Trip dates'),
                 'columns': [_('Amount')], 'rows': rows, 'chips': chips,
                 'note': (self.purpose or '')[:240]}
 
