@@ -364,6 +364,22 @@ class TestPayaiReader(unittest.TestCase):
         self.assertNotIn('Kira', masker.clean('Your contact is Kira in Human Resources.'))
         self.assertIn('[word]', masker.clean('mbak nariko mikoru talaru'))
 
+    def test_page_templates_use_only_known_words(self):
+        # A template cannot see Number, String and friends: the page then fails to open.
+        known = {'Object', 'Array', 'Math', 'Date', 'RegExp', 'NaN'}
+        unknown = set()
+        for path in sorted((ROOT / 'static/src').glob('*.xml')):
+            for tag in ElementTree.parse(path).iter():
+                for name, value in tag.attrib.items():
+                    if name in ('t-name', 't-call', 't-ref', 't-model') or name.startswith('t-attf-'):
+                        continue
+                    if not (name.startswith('t-') or str(tag.tag)[:1].isupper()):
+                        continue
+                    plain = re.sub(r"'[^']*'|\"[^\"]*\"", "''", value)
+                    words = re.findall(r'(?<![\w.$])([A-Z]\w*|parseInt|parseFloat|isNaN)\b', plain)
+                    unknown.update((path.name, word) for word in words if word not in known)
+        self.assertFalse(unknown)
+
     def test_style_math_is_quoted_for_the_server(self):
         text = (ROOT / 'static/src/setup.scss').read_text()
         unquoted = re.sub(r'unquote\("(?:[^"\\]|\\.)*"\)', '', text)

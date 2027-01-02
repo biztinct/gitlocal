@@ -119,7 +119,7 @@
                   <option t-foreach="state.plan.apply_people" t-as="person" t-key="person.id" t-att-value="'' + person.id" t-esc="person.name"/>
                 </select>
               </label>
-              <button class="pbgs-btn pbgs-btn--pri" t-if="state.mode !== state.plan.apply_mode || Number(state.person) !== Number(state.plan.apply_person)"
+              <button class="pbgs-btn pbgs-btn--pri" t-if="applicationChanged"
                       t-att-disabled="state.busy || (state.mode !== 'team' and !state.person)" t-on-click="() => this.changeApplication()">Save choice</button>
             </t>
             <p t-if="state.plan.apply_notice" role="status" t-esc="state.plan.apply_notice"/>

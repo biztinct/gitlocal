@@ -159,7 +159,7 @@ class TestClientApply(TransactionCase):
         self.assertTrue(result['stopped'])
         self.assertEqual(self.plan.apply_mode, 'team')
         self.assertEqual(self.plan.apply_reset_reason, reason)
-        self.assertFalse(self.plan.apply_user_id or self.plan.apply_guard)
+        self.assertFalse(self.plan.apply_user_id or self.plan.sudo().apply_guard)
         self.assertTrue(self.plan.apply_ended_at)
         log = self.env['pb.settings.source'].sudo().search([
             ('company_id', '=', self.company.id), ('step_ref', '=', 'client_setup/apply_mode')],

@@ -154,6 +154,11 @@ export class SetupPlan extends Component {
         } finally { this.state.busy = false; }
     }
     change(action, key = false, value = false) { return this.load("change_plan", [action, key, value]); }
+    get applicationChanged() {
+        const plan = this.state.plan;
+        return this.state.mode !== plan.apply_mode
+            || this.state.person !== String(plan.apply_person || "");
+    }
     async changeApplication(stop = false) {
         if (this.state.busy) return;
         const action = stop && !this.state.plan.can_change_apply_mode ? "stop_apply" : "apply_mode";
