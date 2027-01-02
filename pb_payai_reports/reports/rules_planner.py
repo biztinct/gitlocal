@@ -119,9 +119,18 @@ def wanted_format(question):
     return _first(fold(question), FORMAT_WORDS)
 
 
+HOW_TO = re.compile(
+    r'\W*(?:(?:hi|hello|please|chao|halo)\W+)?(?:how (?:do|can|should|would) (?:i|we|you)|how to|where (?:do|can) (?:i|we)|show me how|'
+    r'(?:toi )?(?:lam the nao|lam sao|cach)|bagaimana(?: cara)?|cara)(?![a-z])')
+
+
 def is_report_request(question):
     """Does this message ask for a report (as opposed to a chat answer)?"""
     text = fold(question)
+    # "How do I build a report?" asks for help with the product, not for figures.
+    # "How do I get a report on overtime?" names a figure, so it stays a report.
+    if HOW_TO.match(text) and not find_measures(text, MEASURE_WORDS):
+        return False
     return any(_has(text, w) for w in (
         'report', 'one page', 'one-page', 'summary page', 'slides', 'deck', 'presentation', 'powerpoint',
         'excel', 'spreadsheet', 'word document', 'word file', 'pdf', 'xlsx', 'docx', 'pptx',

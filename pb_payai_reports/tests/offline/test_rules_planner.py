@@ -76,6 +76,13 @@ class RulesPlanner(unittest.TestCase):
         self.assertTrue(is_report_request('Give me a report on overtime'))
         self.assertTrue(is_report_request('báo cáo chi phí lương'))
         self.assertFalse(is_report_request('how many people joined'))
+        for q in ('How do I prepare a government report?', 'How can I build my own report', 'how to export payroll to excel',
+                  'Show me how to download the payroll report', 'Làm thế nào để tạo báo cáo?', 'Cách lập báo cáo bảo hiểm',
+                  'Bagaimana cara membuat laporan?'):
+            self.assertFalse(is_report_request(q), q)
+        for q in ('How do I get a report on overtime hours by department?', 'Show me a report', 'Báo cáo số nhân viên theo phòng ban',
+                  'Report on headcount by department', 'Show me how headcount changed, as a report'):
+            self.assertTrue(is_report_request(q), q)
 
     def test_fold(self):
         self.assertEqual(fold('  Phòng   BAN đã '), 'phong ban da')
