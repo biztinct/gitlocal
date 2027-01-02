@@ -127,7 +127,7 @@ test("the real drawer, embedded dispatch, guide-only dispatch and Learn buttons"
     } };
     const noop = () => {};
     const host = Object.assign(Object.create(CoachHost.prototype), {
-        env, state: { turns: [] }, _scrollFallback: noop, _onGuideAnswer: noop, _offers: () => false,
+        env, state: { turns: [], open: true }, _localRequests: new WeakMap(), _scrollFallback: noop, _onGuideAnswer: noop, _offers: () => false,
     });
     assert.equal(host._chatEntry(), null); // optional chat loads later
     const { AiInsightChatEmbedded } = await load("@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat");
@@ -142,6 +142,7 @@ test("the real drawer, embedded dispatch, guide-only dispatch and Learn buttons"
         },
     });
     const note = { en: "Help", vi: "Trợ giúp" };
+    const ask = (text, reply) => host._fallbackDispatch(text, reply, host._localChatWork());
     const approval = { matched: true, label: note, source_kind: "screen", key: "screen:wftimeoff",
         lesson_station: "wftime", blocks: [] };
     host.bundle = { stations: content.stations };
@@ -162,8 +163,8 @@ test("the real drawer, embedded dispatch, guide-only dispatch and Learn buttons"
             const reply = { route, note, choices: [], practice: {} };
             if (route === "guide") reply.answer = answer;
             if (route === "miss") delete reply.note;
-            if (embedded) await chat._dispatch("approve leave", reply, { spoken: false });
-            else await host._fallbackDispatch("approve leave", reply);
+            if (embedded) await chat._dispatch("approve leave", reply, { spoken: false, work: { visible: () => true } });
+            else await ask("approve leave", reply);
             await tick();
             const turn = turns.at(-1);
             const chip = turn.extra.at(-1);
@@ -188,7 +189,7 @@ test("the real drawer, embedded dispatch, guide-only dispatch and Learn buttons"
 
     let finish;
     env.services.orm.call = () => new Promise(resolve => { finish = resolve; });
-    await host._fallbackDispatch("slow", { route: "note", note });
+    await ask("slow", { route: "note", note });
     const original = host.state.turns.at(-1);
     host.state.turns.push({ kind: "person" });
     finish([{ ...video, seconds: 45 }]);
@@ -196,7 +197,7 @@ test("the real drawer, embedded dispatch, guide-only dispatch and Learn buttons"
     assert.match(original.extra[0].label.en, / · 45 s$/);
     assert.equal(host.state.turns.at(-1).extra, undefined);
     env.services.orm.call = async () => { throw Error("offline"); };
-    await host._fallbackDispatch("offline", { route: "note", note });
+    await ask("offline", { route: "note", note });
     await tick();
     assert.equal(host.state.turns.at(-1).extra, undefined);
 
