@@ -27,7 +27,7 @@ class TestReadyToCheck(TransactionCase):
         cls.company = cls.env.company
         cls.config = cls.env['hr.formula.config'].create({
             'name': 'RC scheme', 'country_code': 'VN', 'cycle_type': 'regular',
-            'company_id': cls.company.id, 'state': 'draft'})
+            'company_id': cls.company.id, 'state': 'active'})
         rules = cls.env['hr.formula.rule'].create([
             {'config_id': cls.config.id, 'name': 'Basic pay', 'code': 'BASICPAY',
              'column_type': 'input', 'sequence': 10},
@@ -146,3 +146,45 @@ class TestReadyToCheck(TransactionCase):
             'computed_values_json': json.dumps(self.FIGS)})
         found = self.FF.with_user(self.officer).search([('id', '=', rec.id)])
         self.assertEqual(found, rec)
+
+    def test_only_active_schemes_can_supply_a_settlement(self):
+        wizard = self.env['hr.full.final.generate.wizard']
+        schemes = self.env['hr.formula.config']
+        active = schemes.create(dict(name='Current pay', company_id=self.company.id,
+                                     country_code='VN', state='active'))
+        later = schemes.create(dict(name='Later changes', company_id=self.company.id,
+                                    country_code='VN', state='draft'))
+        self.assertEqual(wizard._default_formula_config(), active)
+        for state in ('draft', 'testing', 'validated', 'archived'):
+            later.state = state
+            with self.assertRaisesRegex(UserError, 'active pay scheme'):
+                self.FF._compute_from_config(later, self.emp, False)
+        active.active = False
+        with self.assertRaisesRegex(UserError, 'active pay scheme'):
+            self.FF._compute_from_config(active, self.emp, False)
+
+    def test_monthly_load_explains_inactive_scheme(self):
+        self.config.state = 'draft'
+        batch = self._batch()
+        batch._generate_full_and_final_records()
+        rec = self.FF.search([('employee_id', '=', self.emp.id)])
+        self.assertIn('scheme is not in use', rec.pb_compute_issue)
+        self.assertNotIn('Check the pay data', rec.pb_compute_issue)
+        self.assertFalse(rec.pb_to_check)
+
+    def test_saved_settlement_survives_archiving_scheme(self):
+        rec = self.FF.create(dict(name='Earlier pay', employee_id=self.emp.id,
+            settlement_date=date(2026, 7, 21), formula_config_id=self.config.id,
+            computed_values_json=json.dumps(self.FIGS)))
+        self.config.write(dict(active=False, state='archived'))
+        self.assertEqual(rec.read(['net_payable'])[0]['net_payable'], 8500)
+        rec._approval_freeze(False)
+        rec._approval_apply(False)
+        # Skip the administrator's first-print layout wizard on a fresh company.
+        if not self.company.external_report_layout_id:
+            self.company.external_report_layout_id = self.env.ref('web.external_layout_standard')
+        action = rec.action_download_full_and_final()
+        self.assertEqual(action['type'], 'ir.actions.report')
+        report = self.env.ref('pb_hr_fullandfinal.action_report_full_and_final')
+        self.assertEqual(action['report_name'], report.report_name)
+        self.assertTrue(report._render_qweb_html(report.report_name, rec.ids)[0])

@@ -22,11 +22,13 @@ _CONFIRMATION = dict(apply_link_hash=False, apply_link_deadline=False, apply_pen
 
 # The client band, progress count and importer share the same destinations.
 START_FILL = {
+    'pay': ('PY-06', 'PY-07', 'PY-08', 'PY-13', 'NS-12', 'AT-06'),
     'people': ('PE-02', 'PE-17', 'WF-08'),
     'calendar': ('WF-05', 'WF-01'),
     'confirmed': ('PE-01', 'PE-03', 'PE-04', 'PE-05', 'PE-06', 'OP-15'),
 }
-START_KEYS = frozenset(key for keys in START_FILL.values() for key in keys)
+# Pay questions join the file group only when an actual answer is available.
+START_KEYS = frozenset(key for source, keys in START_FILL.items() if source != 'pay' for key in keys)
 
 
 class SetupArea(models.Model):
@@ -761,7 +763,13 @@ class SetupPlan(models.Model):
         editable = not self._is_live() and self.env.user.has_group('base.group_system')
         if editable and self._client_apply_on() and self.apply_mode != 'team' and self._identity_matches():
             self._password_refusal()
-        return {**self._set_snapshot(editable=editable), 'journey': self._journey('plan'),
+        pay_files = []
+        if self._can_review_pay() and not self._is_live():
+            pay_files = [dict(id=u.id, name=u.name, status=u._start_status())
+                         for u in self.env['pb.cs.upload'].sudo().search([
+                             ('plan_id', '=', self.id), ('current', '=', True), ('kind', '=', 'pay'),
+                             ('pay_month', '!=', False)])]
+        return {**self._set_snapshot(editable=editable), 'journey': self._journey('plan'), 'pay_files': pay_files,
                 'company': self.company_id.name, 'live': self._is_live(), 'mode': self.mode,
                 **self._application_snapshot(editable),
                 'analyst': self.analyst_id.name or '',

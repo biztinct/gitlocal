@@ -2806,6 +2806,7 @@ class TestGuidedClient(HttpCase):
         return response.json()
 
     def test_route_cards_are_separate_and_keep_the_table_open(self):
+        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.client_apply', '1')
         paths = [r for r in self.approval_table() if not r['fixed']]
         first, second = [r for r in paths if r['id'] != self.q.id][:2]
         answers = self.env['pb.cs.answer'].create([

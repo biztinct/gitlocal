@@ -422,8 +422,12 @@ class TestClientApply(TransactionCase):
         old = self.plan.apply_password_mark
         context = user._crypt_context()
         replacement = context.hash(self.password)
-        with patch.object(context, 'verify_and_update', return_value=(True, replacement)):
+        # The test harness returns a fresh checker on every call and
+        # suppresses replacements. Bind the actual checker used by login.
+        with patch.object(type(user), '_crypt_context', return_value=context), \
+                patch.object(context, 'verify_and_update', return_value=(True, replacement)) as verify:
             user._check_credentials(dict(type='password', password=self.password), {'interactive': True})
+            verify.assert_called_once()
         self.assertNotEqual(old, self.plan.apply_password_mark)
         self.assertTrue(self.plan._password_matches())
         self.assertEqual(self.plan.apply_mode, 'all')
@@ -954,6 +958,8 @@ class TestClientApply(TransactionCase):
                         other = self.plan.contact_ids - self.contact
                         account = other.user_id
                         other.with_env(self.owner.env).sudo().user_id = False
+                        # Release the unique link before assigning the lower-id row.
+                        other.flush_recordset(['user_id'])
                         self.contact.with_env(self.owner.env).sudo().user_id = account
                         actor = self.other
                         self.password = other_password

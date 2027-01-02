@@ -1,5 +1,6 @@
 /** @odoo-module **/
-import { Component, onWillStart, useEffect, useRef, useState } from "@odoo/owl";
+import { LazyComponent } from "@web/core/assets";
+import { Component, xml, onWillStart, useEffect, useRef, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -8,6 +9,10 @@ import { gsIcon } from "@pb_guided_studio/js/icons";
 export class SetupPlan extends Component {
     static template = "pb_client_setup.Plan";
     static props = ["*"];
+
+    openPay(item) {
+        return this.action.doAction("pb_client_setup.action_pay_review", {additionalContext: {pay_upload: item}});
+    }
 
     setup() {
         this.orm = useService("orm");
@@ -257,3 +262,11 @@ export class SetupPlan extends Component {
     toggle(key, id) { this.state[key][id] = !this.state[key][id]; }
 }
 registry.category("actions").add("pb_client_setup.plan", SetupPlan);
+
+class PayReviewAction extends Component {
+    static props = ["*"];
+    static components = { LazyComponent };
+    static template = xml`<LazyComponent Component="'pb_client_setup.pay_review'"
+        bundle="'pb_client_setup.assets_pay_review'" props="props"/>`;
+}
+registry.category("actions").add("pb_client_setup.pay_review", PayReviewAction);

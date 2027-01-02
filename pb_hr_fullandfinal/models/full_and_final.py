@@ -175,8 +175,8 @@ class HrFullFinalSettlement(models.Model):
 
     @api.model
     def _compute_from_config(self, config, employee, contract, raw_data=None):
-        if not config:
-            raise UserError(_("No salary structure selected for full and final computation."))
+        if not config or not config.active or config.state != 'active':
+            raise UserError(_("Choose an active pay scheme for the final settlement."))
         raw_data = raw_data or {}
         batch_helper = self.env['hr.payroll.import.batch'].new({
             'formula_config_id': config.id,

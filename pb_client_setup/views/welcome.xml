@@ -30,6 +30,10 @@
           <t t-else=""><h1>Let's set up Payobook for <t t-out="welcome['company']"/></h1>
           <p t-if="welcome['total'] == 1">1 short question, saved as you go. Here is what we will ask about.</p>
           <p t-elif="welcome['total']">About <t t-out="welcome['total']"/> short questions, saved as you go. Here is what we will ask about.</p></t></div>
+          <t t-if="welcome.get('pay') and not preview">
+            <script defer="defer" src="/pb_client_setup/static/src/client_pay.js"></script>
+            <t t-call="pb_client_setup.client_pay"><t t-set="pay" t-value="welcome['pay']"/></t>
+          </t>
           <t t-set="has_questions" t-value="welcome['total'] or any(t['can_wait'] for t in welcome['topics'])"/>
           <div class="cs-grid">
             <div class="cs-area" t-foreach="welcome['topics']" t-as="topic">
@@ -98,5 +102,44 @@
         </main>
       </body>
     </html>
+  </template>
+  <template id="client_pay" name="Pay questions">
+    <section id="client-pay" class="pbgs-card pbgs-pad pbgs-col" tabindex="-1">
+      <h2>Your pay, rebuilt from your files</h2>
+      <t t-if="pay">
+        <p t-if="pay.get('saved')" role="status">Thanks. Your Payobook team can see your answer.</p>
+        <p t-if="pay.get('reading')">Your Payobook team is reading your pay files.</p>
+        <p t-foreach="pay['counts']" t-as="result" t-out="result"/>
+        <p t-if="pay['signed']">Your pay scheme is signed off. Your team switches it on when you are ready to run pay.</p>
+        <p t-foreach="pay['settled']" t-as="q"><span t-out="q"/> · Settled by your Payobook team</p>
+        <h3 t-if="len(pay['questions']) == 1" role="status">1 question for you</h3>
+        <h3 t-if="len(pay['questions']) &gt; 1" role="status">Questions for you (<t t-out="len(pay['questions'])"/>)</h3>
+        <form t-foreach="pay['questions']" t-as="q" method="post" action="/client-setup/pay" class="pbgs-col">
+          <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+          <input type="hidden" name="question" t-att-value="q['id']"/>
+          <label><span t-out="q['text']"/>
+            <select name="answer" required="required">
+              <option value="">Please choose</option>
+              <option t-foreach="q['choices']" t-as="choice" t-att-value="choice" t-out="q['choices'][choice]"/>
+            </select>
+          </label>
+          <div><button class="pbgs-btn pbgs-btn--pri">Save answer</button></div>
+        </form>
+        <t t-if="pay['allowed'] and pay['counts'] and (pay['differs'] or pay['opened'])">
+          <a class="cs-link" t-if="not pay['opened']" href="/client-setup/pay?people=1#client-pay">People who do not match yet</a>
+          <t t-else="">
+            <a class="cs-link" href="/client-setup/pay#client-pay">Hide people and amounts</a>
+            <p t-if="not pay['people']">No differences left.</p>
+            <div t-foreach="pay['people']" t-as="p">
+              <b t-out="p['name']"/> · <t t-out="p['month']"/> · <t t-out="p['column']"/>
+              <p>File · <span t-out="p['file']" t-options="{'widget':'float', 'precision': 4}"/>
+                · Worked out by Payobook · <span t-out="p['rebuilt']" t-options="{'widget':'float', 'precision': 4}"/></p>
+            </div>
+          </t>
+        </t>
+      </t>
+      <p t-else="">The draft changed. Check it again.</p>
+      <template><p role="alert">We could not save your change. Open this page again.</p></template>
+    </section>
   </template>
 </odoo>

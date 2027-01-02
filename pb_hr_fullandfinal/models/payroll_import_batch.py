@@ -82,6 +82,8 @@ class HrPayrollImportBatch(models.Model):
                         if not batch.formula_config_id:
                             issue = _("This month's pay data has no pay scheme, "
                                       "so nothing could be worked out.")
+                        elif not batch.formula_config_id.active or batch.formula_config_id.state != 'active':
+                            issue = _("This person's pay scheme is not in use. Choose a pay scheme that is in use, then work it out again.")
                         elif not contract:
                             issue = _("%s has no contract to work the "
                                       "settlement out from.", employee.name)

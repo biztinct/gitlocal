@@ -6,6 +6,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
+| Client set-up, self-service stage 3 ("Pay from your files"): past pay months from the client's Excel are read on the site, pay rules are proposed in plain words, every person in every month is checked against the file, exceptions are noted, and sign-off saves one new DRAFT pay scheme (never switched on by this page); client card with counts and questions; settlements accept only an active default scheme | READY. Server clone: upgrade 0 errors in 114 s, page files build, 907 wider tests with 4 failures, all in the switched-off "client applies" path (3 also fail on the released version, 1 is a log-level name difference in the test tool on the server). Local: 86 pay tests and 19 usual-choice tests pass; administrator and contact walk in Chrome, desktop and 390 px | on 19.1 | pb_client_setup 19.0.21.0.0, pb_hr_fullandfinal 19.0.1.4.4 · six databases · risky tier | 2 Jan 2027, 10:15 am Sydney. Owner approved this release on the question card ("Yes, once tests pass") |
 
 ## Released
 
