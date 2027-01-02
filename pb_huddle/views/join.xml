@@ -1,0 +1,51 @@
+<odoo>
+    <template id="join_page" name="Join Huddle">&lt;!DOCTYPE html&gt;<t t-call="pb_huddle.join_content"/></template>
+    <template id="join_content" name="Huddle room registration">
+        <html lang="en"><head>
+            <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+            <meta name="referrer" content="no-referrer"/><meta name="robots" content="noindex, nofollow"/>
+            <meta name="theme-color" content="#5a4bb0"/><title t-out="page_title"/>
+            <link rel="icon" href="/pb_huddle/static/img/icon-192.png"/>
+            <link rel="stylesheet" href="/pb_huddle/static/join/join.css"/>
+            <script src="/pb_huddle/static/join/join.js" defer="defer"/>
+        </head><body><main>
+            <header><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.3-4.2A8.5 8.5 0 1 1 21 11.5Z"/></svg><b>Huddle</b></header>
+            <form id="open-room" method="post" action="/huddle/join/open" hidden="hidden"><input name="csrf_token" type="hidden" t-att-value="request.csrf_token()"/><input type="hidden" name="token"/></form>
+            <section class="panel" id="join-panel">
+                <t t-if="step == 'closed'"><h1>Open a room invitation</h1><p>Scan the QR from your room admin. If your code no longer opens the room, ask for the current one.</p><a class="secondary" href="/huddle">Open my Huddle</a></t>
+                <t t-else="">
+                    <div class="room"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span t-out="room_name"/></div>
+                    <p t-if="error" class="error" role="alert" t-out="error"/>
+                    <t t-if="step == 'welcome'"><h1>Join this room</h1><p>Use your Payobook account or create one to join the conversation.</p>
+                        <a class="primary" href="/web/login?redirect=%2Fhuddle%2Fjoin">Sign in with Payobook</a><a class="secondary" href="/huddle/join/register">Create an account</a></t>
+                    <t t-if="step in ('register', 'profile')">
+                        <h1 t-if="step == 'register'">Create your account</h1><h1 t-else="">Your Huddle profile</h1>
+                        <p t-if="step == 'register'">Choose a password to join this room. You can add a photo and tell the team what you do.</p>
+                        <p t-else="">Check how you’ll appear to the room. You can edit these details later.</p>
+                        <form method="post" t-att-action="'/huddle/join/create' if step == 'register' else '/huddle/join/finish'" enctype="multipart/form-data"><t t-call="pb_huddle.join_csrf"/>
+                            <div class="names"><label>First name<input name="first_name" autocomplete="given-name" required="required" maxlength="100" t-att-value="profile['first_name']"/></label>
+                                <label>Last name <small>(optional)</small><input name="last_name" autocomplete="family-name" maxlength="100" t-att-value="profile['last_name']"/></label></div>
+                            <label>Email<input t-if="step == 'register'" name="email" type="email" required="required" autocomplete="email" maxlength="254" t-att-value="profile['email']"/><input t-else="" type="text" readonly="readonly" t-att-value="profile['email']"/></label>
+                            <t t-if="step == 'register'">
+                                <label>Password<input name="password" type="password" autocomplete="new-password" required="required"/></label>
+                                <label>Confirm password<input name="confirm_password" type="password" autocomplete="new-password" required="required"/></label>
+                            </t>
+                            <details class="profile-extras" t-att-open="step == 'profile' or error or profile['skills'] or profile['domains'] or None">
+                                <summary>Photo, skills and domains <small>(optional)</small></summary>
+                            <div class="photo"><span class="avatar"><span t-out="initials"/><img t-if="photo" t-att-src="photo" alt=""/></span>
+                                <label>Profile photo <small>(optional)</small><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"/><small>JPG, PNG or WebP, up to 8 MB</small></label></div>
+                            <label for="skill">Key skills <small>(optional)</small></label><div class="skill-entry"><input id="skill" name="skill_draft" maxlength="60" placeholder="Type a strength"/><button type="button" id="add-skill">Add skill</button></div>
+                            <ul id="skills" aria-label="Key skills"><li t-foreach="profile['skills']" t-as="skill"><button type="button" t-att-aria-label="skill"><span t-out="skill"/> ×</button><input type="hidden" name="skills" t-att-value="skill"/></li></ul>
+                            <fieldset><legend>Domain <small>(optional)</small></legend><div class="domains">
+                            <label t-foreach="domains" t-as="d"><input type="checkbox" name="domains" t-att-value="d[0]" t-att-checked="d[0] in profile['domains']"/><span t-out="d[1]"/></label>
+                            </div></fieldset>
+                            </details>
+                            <button t-if="step == 'register'" class="primary">Create account and join</button>
+                            <button t-else="" class="primary">Save and open room</button></form>
+                        <a t-if="step == 'register'" class="back" href="/web/login?redirect=%2Fhuddle%2Fjoin">Already have an account? Sign in</a>
+                    </t>
+                </t>
+            </section></main></body></html>
+    </template>
+    <template id="join_csrf"><input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/></template>
+</odoo>

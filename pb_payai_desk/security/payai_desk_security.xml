@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Staff hold no access line on this model at all: they reach their own
+         cases through the `payai.desk` methods only. This rule is the second
+         lock, for the day somebody adds an access line. -->
+    <record id="rule_payai_desk_case_own" model="ir.rule">
+        <field name="name">PayAI Desk: own cases</field>
+        <field name="model_id" ref="model_payai_desk_case"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <!-- PAYAIPRIVACY (29 Dec 2026) — no "administrators read all" rule and
+         no access line for them any more. `payai.desk.rpc_case` promises that
+         an administrator never sees what somebody else asked about the
+         administrator's own record; a direct read of the table went around
+         that promise. The administrator's reading now happens inside
+         `rpc_case` only, after its checks. -->
+</odoo>

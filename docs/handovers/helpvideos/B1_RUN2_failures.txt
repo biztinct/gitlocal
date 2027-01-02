@@ -1,0 +1,40 @@
+B1 recording run 2 (30 Dec). Seeds pass twice. Diagnostics: tools/help-video/out/<case>/<lang>/failed-*.png and run.json in this worktree.
+
+=== office.give-a-loan
+R1: expected at most 120 seconds, recorded 122.739s
+FAIL Office duration and chapters: Expected true, saw false
+office.give-a-loan en: FAIL (122.739s) tools/help-video/out/office.give-a-loan/en
+office.give-a-loan vi: PASS (78.901s) tools/help-video/out/office.give-a-loan/vi
+
+=== office.load-pay-data
+FAIL Complete case at step 4: Expected values to be strictly deep-equal:
++ actual - expected
+  [
++   '',
++   ''
+-   '2026-12-01',
+-   '2026-12-31'
+  ]
+FAIL Office duration and chapters: Expected true, saw false
+office.load-pay-data en: FAIL (26.951s) tools/help-video/out/office.load-pay-data/en
+FAIL Complete case at step 4: Expected values to be strictly deep-equal:
++ actual - expected
+  [
++   '',
++   ''
+-   '2026-12-01',
+-   '2026-12-31'
+  ]
+FAIL Office duration and chapters: Expected true, saw false
+office.load-pay-data vi: FAIL (26.922s) tools/help-video/out/office.load-pay-data/vi
+
+=== office.send-run-for-approval
+office.send-run-for-approval en: PASS (74.527s) tools/help-video/out/office.send-run-for-approval/en
+FAIL Complete case at step 3: step 4: jsHandle.evaluate: Error: Target or outline is outside the viewport
+    at measure (eval at evaluate (:234:30), <anonymous>:23:13)
+    at Object.show (eval at evaluate (:234:30), <anonymous>:43:17)
+    at eval (eval at evaluate (:234:30), <anonymous>:1:16)
+    at UtilityScript.evaluate (<anonymous>:236:17)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+FAIL Office duration and chapters: Expected true, saw false
+office.send-run-for-approval vi: FAIL (23.144s) tools/help-video/out/office.send-run-for-approval/vi

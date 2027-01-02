@@ -1,0 +1,7 @@
+{
+  "backup_root": "/odoo/nightly-backups",
+  "filestore_root": "/odoo/.local/share/Odoo/filestore",
+  "databases": ["payobook", "payobook_template", "p0clone", "rize", "sudima", "boustead"],
+  "keep_days": {"default": 7, "rize": 15},
+  "count_today_in_keep_days": ["rize"]
+}

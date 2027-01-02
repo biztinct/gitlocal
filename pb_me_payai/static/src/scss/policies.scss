@@ -1,0 +1,79 @@
+// =====================================================================
+//  Policies on My Payobook — .pbpo-* (portal3 P1)
+//  A thin layer on pb_me_portal's .pbme kit. Tokens only, flat.
+// =====================================================================
+
+.pbme.pbpo {
+    .pbpo-note {
+        margin: 0 0 14px; padding: 12px 14px; border-radius: var(--pbim-r);
+        background: var(--pbim-soft); color: var(--pbim-ink); font-size: 13.5px;
+    }
+
+    // ---------- search ----------
+    .pbpo-search {
+        display: flex; align-items: center; gap: 8px; margin: 0 0 16px;
+        padding: 6px 6px 6px 12px; max-width: 520px;
+        background: var(--pbim-surface); border: 1px solid var(--pbim-line); border-radius: 14px;
+        transition: border-color .15s, box-shadow .15s;
+        &:focus-within { border-color: var(--pbim-primary); box-shadow: 0 0 0 3px var(--pbim-ring); }
+    }
+    .pbpo-search-ic { display: inline-flex; color: var(--pbim-muted); flex: none; }
+    .pbpo-search-in {
+        flex: 1; min-width: 0; min-height: 40px; border: 0; background: transparent;
+        font: inherit; font-size: 15px; color: var(--pbim-text);
+        &:focus { outline: none; }
+        &::placeholder { color: var(--pbim-slate); }
+    }
+    .pbpo-search.is-live .pbpo-search-go { display: none; }
+
+    // ---------- the cards ----------
+    .pbpo-grid {
+        list-style: none; margin: 0; padding: 0;
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px;
+    }
+    .pbpo-card {
+        display: flex; flex-direction: column; gap: 8px; min-width: 0;
+        background: var(--pbim-surface); border: 1px solid var(--pbim-line);
+        border-radius: var(--pbim-r-lg); box-shadow: var(--pbim-sh); padding: 18px 20px;
+        &[hidden] { display: none; }
+    }
+    .pbpo-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pbpo-ic {
+        display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+        background: var(--pbim-soft); color: var(--pbim-primary-strong); flex: none;
+    }
+    .pbpo-lang {
+        display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+        font-size: 11.5px; font-weight: 800; background: var(--pbim-slate-soft); color: var(--pbim-ink);
+    }
+    .pbme-btn:focus-visible { outline: 2px solid var(--pbim-primary); outline-offset: 2px; }
+    .pbpo-title {
+        margin: 2px 0 0; font-size: 16px; font-weight: 800; line-height: 1.3; color: var(--pbim-ink);
+        overflow-wrap: anywhere;
+    }
+    .pbpo-meta {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0;
+        font-size: 12.5px; color: var(--pbim-muted);
+    }
+    .pbpo-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--pbim-muted); display: inline-block; }
+    .pbpo-preview {
+        margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--pbim-text); overflow-wrap: anywhere;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+    }
+    .pbpo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .pbpo-actions .pbme-btn { min-height: 44px; }
+
+    .pbpo-none { margin: 16px 2px; font-size: 14px; color: var(--pbim-muted); &[hidden] { display: none; } }
+    .pbpo-ask { margin: 18px 2px 4px; font-size: 13.5px;
+        a { display: inline-flex; align-items: center; gap: 6px; color: var(--pbim-primary-strong); font-weight: 700; text-decoration: none; min-height: 44px;
+            &:hover { text-decoration: underline; }
+            &:focus-visible { outline: 2px solid var(--pbim-primary); outline-offset: 2px; border-radius: 6px; }
+        }
+    }
+}
+
+@media (max-width: 520px) {
+    .pbme.pbpo .pbpo-grid { grid-template-columns: minmax(0, 1fr); }
+    .pbme.pbpo .pbpo-actions .pbme-btn { flex: 1 1 auto; justify-content: center; }
+    .pbme.pbpo .pbpo-search { max-width: none; }
+}

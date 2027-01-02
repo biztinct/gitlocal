@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="private_demo_page" name="Payobook Private Demo Request">
+        <t t-call="website.layout">
+            <t t-set="no_header" t-value="true"/>
+            <t t-set="no_footer" t-value="true"/>
+            <div class="pbdemo-wrap">
+                <section class="pbdemo-card" aria-labelledby="demo-title">
+                    <div class="pbdemo-brand"><span aria-hidden="true">P</span>Payobook</div>
+                    <h1 id="demo-title">Book a private demo</h1>
+                    <p>Email us to arrange a one-on-one tour of Payobook.
+                       Tell us your company name and a good time to meet, including your time zone.</p>
+                    <a class="pbdemo-submit" href="mailto:hello@payobook.com?subject=Private%20demo%20request">
+                        <i class="fa fa-envelope-o" aria-hidden="true"/>hello@payobook.com
+                    </a>
+                    <p class="pbdemo-note">Please leave employee and payroll details out of your email.</p>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>

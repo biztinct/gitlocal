@@ -1,0 +1,4 @@
+<odoo>
+  <!-- Runs on every module upgrade, even when no versioned migration is due. -->
+  <function model="pb.cs.answer" name="_reset_answer_recovery"/>
+</odoo>

@@ -1,0 +1,16 @@
+<templates xml:space="preserve">
+    <t t-name="pb_ess_workforce.LateClock">
+        <span t-if="props.record.data[props.name]" class="pbew-late"
+              t-att-title="props.record.data[props.name]">Sent late</span>
+    </t>
+    <t t-inherit="pb_attendance_flow.PbAttendanceFlow" t-inherit-mode="extension">
+        <xpath expr="//t[@t-esc='p.source']" position="after">
+            <span t-if="p.late_note" class="pbew-late" t-att-title="p.late_note">Sent late</span>
+        </xpath>
+    </t>
+    <t t-inherit="pb_time_hub.DaySheet" t-inherit-mode="extension">
+        <xpath expr="//t[@t-esc='e.source']" position="after">
+            <span t-if="e.late_note" class="pbew-late" t-att-title="e.late_note">Sent late</span>
+        </xpath>
+    </t>
+</templates>

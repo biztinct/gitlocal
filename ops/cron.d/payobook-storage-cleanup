@@ -1,0 +1,4 @@
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# Check the size cap hourly as well as the system's daily log rotation.
+17 * * * * root /usr/sbin/logrotate /etc/logrotate.d/odoo-server >> /var/log/payobook-storage-cleanup.log 2>&1

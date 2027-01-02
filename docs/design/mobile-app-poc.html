@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Payobook on a phone: mock-up</title>
+<meta name="claude:search" content="A clickable mock-up of the Payobook employee pages made to feel like a phone app. You can clock in and out, open payslips, ask for leave, approve requests, read alerts and follow the guide to put the app on an iPhone or Android home screen. It shows a purple and white phone screen with five icons along the bottom, next to switches for phone type, person and internet. Also known as a mobile app shell or home-screen web app prototype.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--p:#5A4BB0;--p2:#4A3D96;--tint:#EEEBFA;--ink:#1B1733;--mut:#5B6678;--line:#E2E8F0;--bg:#F5F6FA;--ok:#2E7D4F;--okbg:#E6F4EC;--warn:#9A4A06;--warnbg:#FDF1E0;--red:#C62828}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#ECEAF6;font-size:14px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #1B1733;outline-offset:2px}
+.ic{flex:none;vertical-align:middle}
+
+/* ---------- page layout ---------- */
+.stage{display:grid;grid-template-columns:minmax(250px,300px) minmax(400px,1fr) minmax(280px,360px);gap:24px;padding:20px 24px;height:100vh;align-items:start}
+.side{background:#fff;border-radius:18px;padding:18px 18px 22px;max-height:calc(100vh - 40px);overflow:auto;box-shadow:0 1px 2px rgba(27,23,51,.06)}
+.side h1{font-size:18px;margin:0 0 4px;font-weight:800;letter-spacing:-.01em}
+.side h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:20px 0 8px;font-weight:700}
+.side p{margin:0 0 8px;color:var(--mut)}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:3px;margin-bottom:4px}
+.seg button{flex:1;padding:8px 4px;border-radius:8px;font-weight:600;font-size:13px;color:var(--mut)}
+.seg button.on{background:#fff;color:var(--p);box-shadow:0 1px 3px rgba(27,23,51,.14)}
+.lab{font-size:12.5px;font-weight:600;margin:12px 0 5px;display:block}
+.cbtn{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-weight:600;margin-top:8px;text-align:left;background:#fff}
+.cbtn:hover{border-color:var(--p);color:var(--p)}
+.cbtn[disabled]{opacity:.45;cursor:not-allowed}
+.side ol,.side ul{margin:0;padding-left:20px}
+.side li{margin-bottom:8px}
+.side li b{color:var(--ink)}
+.choice{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.choice b{display:block;margin-bottom:2px}
+.choice span{color:var(--mut);font-size:13px}
+.rec{display:inline-block;background:var(--okbg);color:var(--ok);font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:4px}
+.limit{background:var(--warnbg);color:#5E2D03;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px}
+.mid{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.cap{max-width:420px;text-align:center;color:#3F3A5C;font-size:13px;margin:0;min-height:38px}
+.optbtn,.optclose{display:none}
+
+/* ---------- phone frame ---------- */
+.phone{width:384px;height:min(812px,calc(100vh - 104px));min-height:560px;background:#111;border-radius:46px;padding:10px;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(40,30,90,.28);position:relative}
+.phone>*{background:#fff}
+.sb{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 26px 0 30px;font-weight:700;font-size:13px;border-radius:36px 36px 0 0;flex:none}
+.phone.android .sb{border-radius:30px 30px 0 0;font-weight:600}
+.sbi{display:flex;gap:5px;align-items:center}
+.bat{width:22px;height:11px;border:1.5px solid var(--ink);border-radius:3px;position:relative}
+.bat:after{content:"";position:absolute;inset:1.5px;right:5px;background:var(--ink);border-radius:1px}
+.vp{flex:1;position:relative;overflow:hidden;min-height:0}
+.hi{height:20px;flex:none;border-radius:0 0 36px 36px;display:flex;justify-content:center;align-items:center}
+.hi:after{content:"";width:118px;height:4.5px;border-radius:3px;background:#1B1733}
+.chr,.saf{flex:none;background:#EEF0F4 !important;display:flex;align-items:center;gap:10px;padding:7px 12px;color:#3C4250}
+.url{flex:1;background:#fff;border-radius:18px;padding:6px 12px;font-size:12.5px;display:flex;gap:6px;align-items:center;color:#3C4250;min-width:0}
+.saf{flex-direction:column;gap:6px;padding:7px 12px 4px}
+.saf .url{width:100%;justify-content:center;border-radius:10px}
+.saf .row{display:flex;justify-content:space-between;width:100%;padding:0 10px;color:#2F6BDE}
+.pulse{position:relative;border-radius:50%}
+.pulse:after{content:"";position:absolute;inset:-9px;border:3px solid var(--p);border-radius:50%;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.35);opacity:0}}
+
+/* ---------- the app ---------- */
+.app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);font-size:14.5px}
+.off{background:#3B3654;color:#fff;font-size:12.5px;font-weight:600;padding:7px 14px;display:flex;gap:8px;align-items:center;flex:none}
+.scr::-webkit-scrollbar{display:none}
+.scr{scrollbar-width:none;flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:18px}
+.top{position:sticky;top:0;z-index:3;background:rgba(245,246,250,.94);backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;padding:10px 16px}
+.top h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em;flex:1}
+.top .hello{flex:1;min-width:0}
+.top .hello b{display:block;font-size:16px;font-weight:700}
+.top .hello span{font-size:12.5px;color:var(--mut)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.ibtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;position:relative;background:#fff;border:1px solid var(--line);flex:none}
+.dot{position:absolute;top:-2px;right:-2px;min-width:19px;height:19px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid #fff}
+.card{background:#fff;border-radius:18px;margin:0 16px 12px;padding:16px;box-shadow:0 1px 2px rgba(27,23,51,.05)}
+.sec{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 20px 8px}
+.row{display:flex;align-items:center;gap:12px}
+.li{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 0;text-align:left;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .t{flex:1;min-width:0}
+.li .t b{display:block;font-weight:600;font-size:14.5px}
+.li .t span{font-size:12.5px;color:var(--mut)}
+.li .chev{color:#94A0B4}
+.bub{width:38px;height:38px;border-radius:12px;background:var(--tint);color:var(--p);display:grid;place-items:center;flex:none}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:20px;padding:4px 10px;background:var(--bg);color:var(--mut)}
+.chip.ok{background:var(--okbg);color:var(--ok)}
+.chip.wait{background:var(--warnbg);color:var(--warn)}
+.chip.no{background:#FCE8E8;color:var(--red)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;font-weight:700;font-size:15.5px;padding:0 12px;width:100%;white-space:nowrap}
+.btn.pri{background:var(--p);color:#fff}
+.btn.pri:hover{background:var(--p2)}
+.btn.sec2{background:var(--tint);color:var(--p2)}
+.btn.line{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn.sm{min-height:44px;font-size:14px}
+
+/* clock card */
+.clock{background:linear-gradient(160deg,#fff 0%,#F3F0FD 100%);text-align:center;padding:18px 16px 16px}
+.clock .day{font-size:12.5px;color:var(--mut);font-weight:600}
+.clock .now{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:2px 0 2px;font-variant-numeric:tabular-nums}
+.clock .shift{font-size:13px;color:var(--mut);margin-bottom:10px}
+.big{width:148px;height:148px;border-radius:50%;background:var(--p);color:#fff;margin:14px auto 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:18px;box-shadow:0 0 0 10px rgba(90,75,176,.13),0 10px 24px rgba(90,75,176,.35);transition:transform .12s}
+.big:active{transform:scale(.95)}
+.big.out{background:#1B1733;box-shadow:0 0 0 10px rgba(27,23,51,.1),0 10px 24px rgba(27,23,51,.3)}
+.punches{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 16px 12px}
+.two .card{margin:0;padding:14px;text-align:left;width:100%;display:block}
+.two small{display:block;color:var(--mut);font-size:12px;font-weight:600}
+.two strong{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.two em{font-style:normal;font-size:12px;color:var(--mut)}
+.quick{display:flex;gap:10px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:none;width:86px;background:#fff;border-radius:16px;padding:12px 6px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;line-height:1.25}
+.bar{height:8px;border-radius:5px;background:var(--bg);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--p);border-radius:5px}
+
+/* bottom icons */
+.nav{flex:none;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(4px + env(safe-area-inset-bottom))}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--mut);padding:4px 0;min-height:50px;position:relative}
+.nav .pill{width:52px;height:30px;border-radius:15px;display:grid;place-items:center;position:relative}
+.nav button.on{color:var(--p2)}
+.nav button.on .pill{background:var(--tint)}
+.nav .dot{top:-4px;right:2px}
+
+/* inner pages, sheets, toasts */
+.inner{position:absolute;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column}
+.inner.fx{animation:slide .26s cubic-bezier(.2,.8,.2,1)}
+.inner.up.fx{animation:rise .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{transform:translateX(100%)}to{transform:none}}
+@keyframes rise{from{transform:translateY(100%)}to{transform:none}}
+.ihead{display:flex;align-items:center;gap:4px;padding:6px 8px;background:#fff;border-bottom:1px solid var(--line);flex:none}
+.ihead b{flex:1;text-align:center;font-size:16px;margin-right:44px}
+.ihead button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.shade{position:absolute;inset:0;z-index:20;background:rgba(27,23,51,.45);display:flex;align-items:flex-end}
+.sheet{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-height:92%;overflow:auto}
+.sheet.fx{animation:rise .28s cubic-bezier(.2,.8,.2,1)}
+.sheet:before{content:"";display:block;width:40px;height:4.5px;border-radius:3px;background:#CBD2DE;margin:0 auto 14px}
+.sheet h4{font-size:19px;font-weight:800;margin:0 0 6px;letter-spacing:-.01em}
+.sheet p{color:var(--mut);margin:0 0 12px}
+.steps{list-style:none;padding:0;margin:0 0 12px}
+.steps li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.steps li:last-child{border:0}
+.steps i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;font-weight:700;display:grid;place-items:center;flex:none;font-size:13px}
+.kbd{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-weight:600;white-space:nowrap}
+.fine{font-size:12.5px !important}
+.point{text-align:center;color:var(--p);font-weight:700;font-size:12.5px;margin-top:10px;animation:bob 1s infinite alternate}
+@keyframes bob{to{transform:translateY(5px)}}
+.btns{display:flex;gap:10px;margin-top:6px}
+.toast{position:absolute;left:14px;right:14px;bottom:84px;z-index:30;background:#1B1733;color:#fff;border-radius:14px;padding:12px 14px;font-size:13.5px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.fx{animation:pop .22s}
+@keyframes pop{from{transform:translateY(12px);opacity:0}}
+.push{position:absolute;left:8px;right:8px;top:8px;z-index:40;background:rgba(255,255,255,.97);border-radius:18px;padding:11px 13px;display:flex;gap:11px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.28);text-align:left;width:calc(100% - 16px)}
+.push.fx{animation:drop .35s cubic-bezier(.2,.9,.2,1)}
+@keyframes drop{from{transform:translateY(-130%)}}
+.push small{display:block;color:var(--mut);font-size:11px;font-weight:600;letter-spacing:.03em}
+.push b{display:block;font-size:13.5px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--p);color:#fff;font-weight:800;font-size:21px;display:grid;place-items:center;flex:none}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.fld input,.fld select,.fld textarea,.srch input{width:100%;font:inherit;font-size:16px;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;min-height:48px}
+.srch{position:relative;margin:0 16px 4px}
+.srch input{padding-left:42px;border-radius:14px}
+.srch .ic{position:absolute;left:14px;top:14px;color:var(--mut)}
+.net{font-size:34px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.kv:last-child{border:0}
+.skel{height:12px;border-radius:6px;background:linear-gradient(90deg,#EDEFF4,#F7F8FB,#EDEFF4);background-size:200% 100%;animation:sh 1.3s infinite;margin:10px 0}
+@keyframes sh{to{background-position:-200% 0}}
+.track{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin-top:8px}
+.track i{flex:1;height:3px;border-radius:2px;background:var(--line)}
+.track i.d{background:var(--ok)}
+.track b{font-weight:600}
+.track b.d{color:var(--ok)}
+.unread{width:9px;height:9px;border-radius:50%;background:var(--p);flex:none}
+
+/* home screen + splash */
+.hs{position:absolute;inset:0;background:linear-gradient(165deg,#2A2360,#6B5BD0 55%,#E29BC1);padding:34px 22px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 14px;align-content:start}
+.hs .a{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-size:11.5px;font-weight:500;position:relative}
+.hs .a>span:first-child{width:58px;height:58px;border-radius:16px;background:rgba(255,255,255,.28);display:grid;place-items:center;color:#fff}
+.hs .a.me>span:first-child{background:#fff;color:var(--p);font-weight:800;font-size:30px;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:land .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes land{from{transform:scale(.2)}}
+.hs .dot{top:-6px;right:2px;border-color:transparent}
+.menu{position:absolute;top:70px;left:-8px;width:204px;background:#fff;border-radius:16px;z-index:5;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.35);color:var(--ink)}
+.menu button{display:flex;gap:10px;align-items:center;width:100%;padding:11px 10px;font-size:14px;font-weight:600;border-radius:10px;text-align:left}
+.menu button:hover{background:var(--bg)}
+.menu p{margin:6px 10px;font-size:12.5px;color:var(--mut);text-align:left}
+.splash{position:absolute;inset:0;background:var(--p);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font-weight:800;font-size:22px}
+.splash .logo{width:84px;height:84px;border-radius:24px;background:#fff;color:var(--p);font-size:48px}
+
+/* laptop */
+.laptop{width:min(100%,780px);background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(40,30,90,.2);border:1px solid #D9D5EE}
+.lbar{background:#EEF0F4;padding:8px 12px;display:flex;gap:8px;align-items:center}
+.lbar i{width:11px;height:11px;border-radius:50%;background:#C7CCD6}
+.lnav{display:flex;gap:20px;align-items:center;padding:12px 22px;border-bottom:1px solid var(--line);font-weight:600;color:var(--mut)}
+.lnav .on{color:var(--p)}
+.lbody{background:var(--bg);padding:20px 22px;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:14px}
+.lbody .card{margin:0}
+.qr{width:92px;height:92px;flex:none;background:
+ conic-gradient(#1B1733 25%,#fff 0 50%,#1B1733 0 75%,#fff 0) 0 0/14px 14px;border:6px solid #fff;outline:1px solid var(--line);border-radius:6px;position:relative}
+.qr:before,.qr:after{content:"";position:absolute;width:26px;height:26px;border:6px solid #1B1733;background:#fff;top:0;left:0}
+.qr:after{left:auto;right:0}
+
+/* real phone: the app fills the screen */
+@media (max-width:760px){
+ body{background:var(--bg)}
+ .stage{display:block;padding:0;height:auto}
+ .side,.cap{display:none}
+ .bare{position:fixed;inset:0;height:100dvh;padding-top:env(safe-area-inset-top)}
+ .optbtn{display:block;position:fixed;right:0;top:38%;z-index:60;background:#1B1733;color:#fff;font-size:11px;font-weight:700;padding:10px 6px;border-radius:10px 0 0 10px;writing-mode:vertical-rl}
+ body.opts .side{display:block;border-radius:0;max-height:none;box-shadow:none}
+ body.opts .mid,body.opts .optbtn{display:none}
+ body.opts .optclose{display:block;position:fixed;top:10px;right:10px;z-index:70;background:#1B1733;color:#fff;font-weight:700;border-radius:20px;padding:10px 16px}
+}
+@media (min-width:761px) and (max-width:1180px){
+ .stage{grid-template-columns:minmax(240px,280px) 1fr;height:auto}
+ .side.notes{grid-column:1/-1;max-height:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="side ctl">
+    <h1>My Payobook on a phone</h1>
+    <p>A mock-up you can click. Nothing here is saved, and all the people and numbers are made up.</p>
+
+    <span class="lab">Opened on</span>
+    <div class="seg"><button data-a="set:device=ios">iPhone</button><button data-a="set:device=android">Android</button><button data-a="set:device=laptop">Laptop</button></div>
+    <span class="lab">Opened from</span>
+    <div class="seg"><button data-a="set:from=browser">The browser</button><button data-a="set:from=icon">Home screen icon</button></div>
+    <span class="lab">Person</span>
+    <div class="seg"><button data-a="set:role=employee">Employee</button><button data-a="set:role=manager">Manager</button></div>
+    <span class="lab">Company uses clock in / out</span>
+    <div class="seg"><button data-a="set:clockOn=1">Yes</button><button data-a="set:clockOn=0">No</button></div>
+    <span class="lab">Internet</span>
+    <div class="seg"><button data-a="set:online=1">Working</button><button data-a="set:online=0">No signal</button></div>
+
+    <button class="cbtn" id="bGuide" data-a="guide">Show the home-screen guide</button>
+    <button class="cbtn" id="bIcon" data-a="homescreen">See the icon on the phone</button>
+    <button class="cbtn" id="bPush" data-a="testPush">Send a test alert</button>
+    <button class="cbtn" data-a="reset">Start again</button>
+
+    <h2>Try this</h2>
+    <ol>
+      <li>Tap the big <b>Clock in</b> button, then take a break and clock out.</li>
+      <li>Follow the <b>home-screen guide</b>, then tap the new icon. The browser bar is gone.</li>
+      <li>Switch between <b>iPhone</b> and <b>Android</b>: the guide changes. Pick <b>Laptop</b>: no guide at all.</li>
+      <li>Tap the <b>bell</b>, then <b>Turn on</b> alerts.</li>
+      <li>Switch to <b>Manager</b>: the fourth icon becomes Approvals with a count.</li>
+      <li>Open <b>More</b> and type in the search box.</li>
+    </ol>
+  </aside>
+
+  <main class="mid">
+    <div id="device"></div>
+    <p class="cap" id="cap"></p>
+  </main>
+
+  <aside class="side notes">
+    <h1>What is in this mock-up</h1>
+    <h2>From your list</h2>
+    <ul>
+      <li><b>Clock in / clock out first</b> on Home, with the time, today's shift and where you are.</li>
+      <li><b>Five icons at the bottom</b>: Home, Payslips, Leave, Approvals, More.</li>
+      <li><b>Alerts</b> behind the bell, with a count.</li>
+      <li><b>More</b> holds every other page, in groups.</li>
+      <li><b>Home-screen guide</b>, different for iPhone and Android, never on a laptop.</li>
+    </ul>
+
+    <h2>What I added</h2>
+    <ol>
+      <li><b>Opens full screen from the icon.</b> No browser bar, and a short welcome screen while it loads.</li>
+      <li><b>A number on the icon</b> for things that are waiting, like other apps.</li>
+      <li><b>Press and hold the icon</b> to jump to Clock in, Ask for leave or the latest payslip (Android).</li>
+      <li><b>Alerts reach the phone when the app is closed.</b> We ask permission only when the person taps Turn on, never in the first second.</li>
+      <li><b>Pay amounts stay hidden until tapped</b>, in case someone is looking over a shoulder.</li>
+      <li><b>The fourth icon fits the person.</b> Managers get Approvals. Everyone else gets Requests, which shows where each request is now.</li>
+      <li><b>Everything opens inside the app</b> with a back arrow. Forms slide up from the bottom. Buttons are thumb-sized.</li>
+      <li><b>Search in More</b>, so nobody hunts through a long list.</li>
+      <li><b>Weak signal is handled.</b> The app says there is no internet and shows the last saved information, not an error page.</li>
+      <li><b>On a laptop: a code to scan</b>, so people can open it on their phone in one step.</li>
+      <li><b>Small touches:</b> pull down to refresh, a short buzz on clock in, receipt photos straight from the camera, the keyboard that fits each box.</li>
+    </ol>
+
+    <h2>Good to know</h2>
+    <div class="limit"><b>iPhone:</b> Apple only allows alerts and the number on the icon after the app is on the home screen. So the guide matters most on iPhone, and it takes three taps there. On Android it is one tap.</div>
+    <div class="limit"><b>Not in the app stores.</b> People get it from the link, not from the App Store or Google Play. A store listing would be a separate, bigger job.</div>
+
+    <h2>Choices for you</h2>
+    <div class="choice"><b>1. Fourth icon for people who are not managers</b><span>Requests <span class="rec">my pick</span> or let each person choose their own icon.</span></div>
+    <div class="choice"><b>2. Name and picture of the icon</b><span>Each company's own name and logo <span class="rec">my pick</span> or "Payobook" for everyone.</span></div>
+    <div class="choice"><b>3. Clock in with no internet</b><span>Keep it on the phone and send it when the signal is back, marked "sent late" <span class="rec">my pick</span> or do not allow it.</span></div>
+    <div class="choice"><b>4. Staying signed in on a phone</b><span>Stay signed in for 30 days <span class="rec">my pick</span> or the same as today.</span></div>
+    <div class="choice"><b>5. Pay amounts</b><span>Hidden until tapped <span class="rec">my pick</span> or always shown.</span></div>
+  </aside>
+</div>
+<button class="optbtn" data-a="opts">Mock-up options</button>
+<button class="optclose" data-a="opts">Back to the app</button>
+
+<script>
+const I={
+home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+pay:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M15 15h3"/>',
+cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+ok:'<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',
+grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+right:'<path d="m9 18 6-6-6-6"/>',left:'<path d="m15 18-6-6 6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',
+eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+eyeOff:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><path d="m4 3 16 18"/>',
+pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+coffee:'<path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
+out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/>',
+phone:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+share:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/>',
+plusSq:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
+dots:'<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>',
+wifiOff:'<path d="M2 8.8a15 15 0 0 1 4.2-2.7M22 8.8A15 15 0 0 0 10.7 5M5 12.9a10 10 0 0 1 3.5-2.2M19 12.9a10 10 0 0 0-3-2M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',
+dl:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M22 21a7 7 0 0 0-4-6.3"/>',
+target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+book:'<path d="M2 4h7a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H2zM22 4h-7a3 3 0 0 0-3 3v14a2.5 2.5 0 0 1 2.5-2.5H22z"/>',
+award:'<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/>',
+chat:'<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12z"/>',
+horn:'<path d="m3 11 16-6v14L3 13z"/><path d="M7 14.5V19a2 2 0 0 0 4 0v-3"/>',
+send:'<path d="M2 12 22 3l-6 18-4-8z"/><path d="m12 13 10-10"/>',
+laptop:'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 20h20"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+sig:'<path d="M4 20v-3M9 20v-7M14 20V9M19 20V4"/>'
+};
+const ic=(n,s=22)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]||''}</svg>`;
+const $=s=>document.querySelector(s);
+const narrow=matchMedia('(max-width:760px)').matches;
+const fresh=()=>({device:/Android/i.test(navigator.userAgent)?'android':'ios',from:'browser',role:'employee',clockOn:1,online:1,
+  scene:'app',tab:'home',stack:[],sheet:null,clock:'out',inAt:0,breakAt:0,breakMs:0,worked:0,punches:[],showPay:false,push:false,
+  guideSeen:false,hold:false,unread:3,toast:'',pushMsg:null,fx:'',
+  approvals:[{id:1,who:'An Pham',what:'Annual leave',when:'29 to 31 Dec',n:'3 days'},{id:2,who:'Bao Le',what:'Overtime',when:'Sat 19 Dec',n:'4 hours'},{id:3,who:'Chi Vo',what:'Expense claim',when:'Taxi to client',n:'₫320,000'}],
+  requests:[{what:'Annual leave',when:'29 to 31 Dec',n:'3 days',st:'ok'},{what:'Expense claim',when:'Team lunch, 12 Dec',n:'₫850,000',st:'wait'}]});
+let S=fresh();
+const SLIPS=[['December 2026','20,070,000','Paid 22 Dec',1],['November 2026','19,420,000','Paid 30 Nov'],['October 2026','19,420,000','Paid 30 Oct'],['September 2026','18,920,000','Paid 30 Sep']];
+const MORE=[
+ ['Me',[['My details','user'],['Documents','file'],['Letters','file'],['Tax','receipt'],['Expenses','receipt'],['My equipment','laptop']]],
+ ['Time',[['Clock history','clock'],['My schedule','cal'],['Timesheet','clock'],['Overtime','sun'],['Public holidays','sun'],['Leave calendar','cal'],['Remote work','laptop'],['Trips','send']]],
+ ['Growth',[['Goals','target'],['Reviews','award'],['Training','book'],['Recognition','award']]],
+ ['People',[['Ask HR','chat'],['Notices','horn'],['Policies','shield'],['Who is who','users'],['Refer a friend','users']]]];
+const t12=d=>d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
+const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const workedMs=()=>S.clock==='in'?Date.now()-S.inAt-S.breakMs:S.clock==='break'?S.breakAt-S.inAt-S.breakMs:S.worked;
+const fx=n=>S.fx.includes(n)?' fx':'';
+const isPhone=()=>narrow||S.device!=='laptop';
+const waiting=()=>(S.role==='manager'?S.approvals.length:0);
+
+/* ---------- screens ---------- */
+function bell(){return `<button class="ibtn" data-a="open:alerts" aria-label="Alerts, ${S.unread} new">${ic('bell')}${S.unread?`<span class="dot">${S.unread}</span>`:''}</button>`}
+function topBar(title){return `<header class="top"><h3>${title}</h3>${bell()}</header>`}
+
+function clockCard(){
+  const today=new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
+  if(!S.clockOn) return `<div class="card"><div class="row"><span class="bub">${ic('cal')}</span><div><b>Today, ${today}</b><div style="color:var(--mut);font-size:13px">Your shift: 9:00 am to 6:00 pm · Head office</div></div></div></div>`;
+  const where=S.online?`<span class="chip ok">${ic('pin',14)} You are at Head office</span>`:`<span class="chip wait">${ic('wifiOff',14)} No signal. Your clock in will be sent later.</span>`;
+  let mid='';
+  if(S.clock==='out') mid=`${where}<button class="big" data-a="clockIn">${ic('clock',34)}Clock in</button><div class="shift" style="margin:0">Tap when you start work</div>`;
+  if(S.clock==='in') mid=`<span class="chip ok">${ic('ok',14)} Clocked in at ${S.punches[0][1]}</span>
+    <div style="margin:14px 0 4px;font-size:12.5px;color:var(--mut);font-weight:600">Worked today</div><div class="now" style="font-size:36px" data-live="worked"></div>
+    <div class="btns" style="margin-top:14px"><button class="btn sec2" data-a="breakStart">${ic('coffee',20)}Start break</button><button class="btn pri" style="background:#1B1733" data-a="sheet:clockOut">${ic('out',20)}Clock out</button></div>`;
+  if(S.clock==='break') mid=`<span class="chip wait">${ic('coffee',14)} On a break since ${S.punches.at(-1)[1]}</span>
+    <div style="margin:14px 0 4px;font-size:12.5px;color:var(--mut);font-weight:600">Worked today</div><div class="now" style="font-size:36px" data-live="worked"></div>
+    <div class="btns" style="margin-top:14px"><button class="btn pri" data-a="breakEnd">${ic('clock',20)}Back to work</button></div>`;
+  if(S.clock==='done') mid=`<span class="chip ok">${ic('ok',14)} Done for today</span>
+    <div style="margin:14px 0 4px;font-size:12.5px;color:var(--mut);font-weight:600">You worked</div><div class="now" style="font-size:36px">${dur(S.worked)}</div>
+    <div class="btns" style="margin-top:14px"><button class="btn line sm" data-a="open:Timesheet">See my timesheet</button></div>`;
+  const p=S.punches.length?`<div class="punches">${S.punches.map(x=>`<span class="chip">${x[0]} ${x[1]}</span>`).join('')}</div>`:'';
+  return `<div class="card clock"><div class="day">${today}</div>
+    ${S.clock==='out'?`<div class="now" data-live="hm"></div><div class="shift">Your shift: 9:00 am to 6:00 pm</div>`:''}${mid}${p}</div>`;
+}
+function home(){
+  const h=new Date().getHours(), hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  const needs=[];
+  if(S.role==='manager'&&S.approvals.length) needs.push(['ok',`${S.approvals.length} request${S.approvals.length>1?'s are':' is'} waiting for your OK`,'From your team','tab:four']);
+  needs.push(['user','Check your bank details','HR asked on 18 Dec','open:My details'],['horn','Read: office closed over New Year','Notice from HR','open:Notices']);
+  return `<header class="top"><span class="av">LN</span><div class="hello"><b>${hi}, Linh</b><span>Demo Trading Co.</span></div>${bell()}</header>
+  ${clockCard()}
+  <div class="sec">Needs you</div>
+  <div class="card" style="padding:4px 16px">${needs.map(n=>`<button class="li" data-a="${n[3]}"><span class="bub">${ic(n[0],20)}</span><span class="t"><b>${n[1]}</b><span>${n[2]}</span></span><span class="chev">${ic('right',18)}</span></button>`).join('')}</div>
+  <div class="two">
+    <button class="card" data-a="open:payslip"><small>Latest payslip</small><strong>${S.showPay?'₫20,070,000':'₫ ••••••••'}</strong><em>December · tap to open</em></button>
+    <button class="card" data-a="tab:leave"><small>Annual leave left</small><strong>12.5 days</strong><div class="bar"><i style="width:69%"></i></div></button>
+  </div>
+  <div class="sec">Quick actions</div>
+  <div class="quick">
+    <button data-a="sheet:leave"><span class="bub">${ic('cal',20)}</span>Ask for leave</button>
+    <button data-a="open:Expenses"><span class="bub">${ic('receipt',20)}</span>Claim an expense</button>
+    <button data-a="open:My schedule"><span class="bub">${ic('clock',20)}</span>My schedule</button>
+    <button data-a="open:Ask HR"><span class="bub">${ic('chat',20)}</span>Ask HR</button>
+  </div>
+  <div class="sec">Coming up</div>
+  <div class="card" style="padding:4px 16px">
+    <div class="li"><span class="bub">${ic('sun',20)}</span><span class="t"><b>Public holiday</b><span>Friday 25 December</span></span></div>
+    <div class="li"><span class="bub">${ic('clock',20)}</span><span class="t"><b>Shift starts at 10:00 am</b><span>Monday 28 December</span></span></div>
+    <div class="li"><span class="bub">${ic('pay',20)}</span><span class="t"><b>Next payday</b><span>Friday 29 January</span></span></div>
+  </div>`;
+}
+function pay(){
+  return `${topBar('Payslips')}
+  <div class="card row"><div style="flex:1"><b>Amounts are ${S.showPay?'showing':'hidden'}</b><div style="font-size:12.5px;color:var(--mut)">Handy when someone is next to you</div></div>
+    <button class="btn sec2 sm" style="width:auto" data-a="eye">${ic(S.showPay?'eyeOff':'eye',18)}${S.showPay?'Hide':'Show'}</button></div>
+  <div class="card" style="padding:4px 16px">${SLIPS.map(s=>`<button class="li" data-a="open:payslip"><span class="bub">${ic('pay',20)}</span><span class="t"><b>${s[0]} ${s[3]?'<span class="chip ok" style="padding:1px 8px">New</span>':''}</b><span>${s[2]}</span></span><b style="font-variant-numeric:tabular-nums">${S.showPay?'₫'+s[1]:'••••••'}</b><span class="chev">${ic('right',18)}</span></button>`).join('')}</div>
+  <div class="card" style="padding:4px 16px"><button class="li" data-a="open:Tax"><span class="bub">${ic('receipt',20)}</span><span class="t"><b>Tax papers</b><span>Yearly tax letters and forms</span></span><span class="chev">${ic('right',18)}</span></button></div>`;
+}
+const stChip=s=>s==='ok'?'<span class="chip ok">Approved</span>':s==='no'?'<span class="chip no">Declined</span>':'<span class="chip wait">Waiting</span>';
+function reqCard(r){const d=r.st!=='wait';
+  return `<div class="card"><div class="row"><div style="flex:1"><b>${r.what}</b><div style="font-size:13px;color:var(--mut)">${r.when} · ${r.n}</div></div>${stChip(r.st)}</div>
+  <div class="track"><b class="d">Sent</b><i class="d"></i><b class="d">With Minh Tran</b><i class="${d?'d':''}"></i><b class="${d?'d':''}">Answer</b></div></div>`}
+function leave(){
+  const bal=[['Annual leave','12.5 of 18 days left',69],['Sick leave','6 of 10 days left',60],['Family leave','3 of 3 days left',100]];
+  return `${topBar('Leave')}
+  <div class="card">${bal.map(b=>`<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><b>${b[0]}</b><span style="font-size:13px;color:var(--mut)">${b[1]}</span></div><div class="bar"><i style="width:${b[2]}%"></i></div></div>`).join('')}
+    <button class="btn pri" data-a="sheet:leave">${ic('plus',20)}Ask for leave</button></div>
+  <div class="sec">My leave requests</div>
+  ${S.requests.filter(r=>/leave/i.test(r.what)).map(reqCard).join('')}
+  <div class="card" style="padding:4px 16px"><button class="li" data-a="open:Leave calendar"><span class="bub">${ic('users',20)}</span><span class="t"><b>Who else is away</b><span>Your team's leave calendar</span></span><span class="chev">${ic('right',18)}</span></button></div>`;
+}
+function four(){
+  if(S.role!=='manager') return `${topBar('Requests')}<div class="sec">Everything you have asked for</div>${S.requests.map(reqCard).join('')}`;
+  if(!S.approvals.length) return `${topBar('Approvals')}<div class="card" style="text-align:center;padding:36px 20px"><span class="bub" style="margin:0 auto 12px;background:var(--okbg);color:var(--ok)">${ic('ok')}</span><b>All done</b><div style="color:var(--mut)">Nothing is waiting for you.</div></div>`;
+  return `${topBar('Approvals')}<div class="sec">Waiting for your OK</div>
+  ${S.approvals.map(a=>`<div class="card"><div class="row"><span class="av" style="background:var(--tint);color:var(--p2)">${a.who.split(' ').map(w=>w[0]).join('')}</span><div style="flex:1"><b>${a.who}</b><div style="font-size:13px;color:var(--mut)">${a.what} · ${a.when} · ${a.n}</div></div></div>
+    <div class="btns" style="margin-top:12px"><button class="btn line sm" data-a="decide:${a.id}:no">Decline</button><button class="btn pri sm" data-a="decide:${a.id}:ok">Approve</button></div></div>`).join('')}`;
+}
+function more(){
+  const groups=MORE.map(g=>g[0]==='People'&&S.role==='manager'?[g[0],[...g[1],['My team','users'],['Team attendance','clock']]]:g);
+  const rows=(items)=>items.map(i=>`<button class="li mi" data-a="${i[2]||'open:'+i[0]}"><span class="bub">${ic(i[1],20)}</span><span class="t"><b>${i[0]}</b>${i[3]?`<span>${i[3]}</span>`:''}</span><span class="chev">${ic('right',18)}</span></button>`).join('');
+  return `${topBar('More')}
+  <div class="srch">${ic('search',20)}<input id="q" type="search" placeholder="Search, for example: tax" aria-label="Search all pages" autocomplete="off"></div>
+  ${groups.map(g=>`<div class="grp"><div class="sec">${g[0]}</div><div class="card" style="padding:4px 16px">${rows(g[1])}</div></div>`).join('')}
+  <div class="grp"><div class="sec">This app</div><div class="card" style="padding:4px 16px">${rows([
+    ['Alerts on this phone','bell','open:alerts',S.push?'On':'Off'],
+    ['Put on home screen','phone','guide',S.from==='icon'?'Already done':'Opens like an app'],
+    ['Language','globe',null,'English'],['Sign-in and security','lock'],['Sign out','out']])}</div></div>
+  <p id="none" hidden style="text-align:center;color:var(--mut);padding:20px">Nothing found. Try another word.</p>`;
+}
+
+/* ---------- inner pages ---------- */
+function inner(name){
+  let title=name, body, cls='';
+  if(name==='alerts'){title='Alerts';cls=' up';
+    const iosBlocked=S.device==='ios'&&S.from==='browser';
+    const banner=S.push?`<div class="card row" style="background:var(--okbg)"><span style="color:var(--ok)">${ic('ok')}</span><div><b>Alerts are on for this phone</b><div style="font-size:12.5px;color:#245E3C">You will hear about payslips, leave answers and shift changes.</div></div></div>`
+      :iosBlocked?`<div class="card"><b>Get alerts on this iPhone</b><p style="color:var(--mut);margin:4px 0 12px;font-size:13.5px">On iPhone, alerts work once Payobook is on your home screen.</p><button class="btn pri sm" data-a="guide">Show me how</button></div>`
+      :`<div class="card"><b>Get alerts on this phone</b><p style="color:var(--mut);margin:4px 0 12px;font-size:13.5px">Know straight away when your payslip is ready or your leave is answered, even when the app is closed.</p><div class="btns"><button class="btn line sm" data-a="back">Not now</button><button class="btn pri sm" data-a="pushOn">Turn on</button></div></div>`;
+    const al=[['pay','Your December payslip is ready','Today, 8:02 am','open:payslip',1],['ok','Minh Tran approved your leave, 29 to 31 Dec','Today, 7:45 am','tab:leave',1],['clock','Your shift on Mon 28 Dec now starts at 10:00 am','Yesterday','open:My schedule',1],['horn','Notice: office closed over New Year','Yesterday','open:Notices'],['receipt','Your expense claim was sent to Minh Tran','12 Dec','tab:four']];
+    if(S.role==='manager') al.unshift(['users','An Pham asked for 3 days of annual leave','Today, 9:10 am','tab:four',1]);
+    body=banner+`<div class="card" style="padding:4px 16px">${al.map(a=>`<button class="li" data-a="${a[3]}"><span class="bub">${ic(a[0],20)}</span><span class="t"><b>${a[1]}</b><span>${a[2]}</span></span>${a[4]?'<span class="unread"></span>':''}</button>`).join('')}</div>`;
+  } else if(name==='payslip'){title='December 2026';
+    const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${S.showPay?b:'••••••'}</b></div>`;
+    body=`<div class="card" style="text-align:center"><div style="color:var(--mut);font-size:13px;font-weight:600">Money paid to you</div><div class="net">${S.showPay?'₫20,070,000':'₫ ••••••••'}</div>
+      <div style="color:var(--mut);font-size:13px;margin-bottom:10px">Paid Tuesday 22 December to your bank account ending 4471</div>
+      <button class="btn sec2 sm" style="width:auto;margin:0 auto" data-a="eye">${ic(S.showPay?'eyeOff':'eye',18)}${S.showPay?'Hide amounts':'Show amounts'}</button></div>
+      <div class="sec">What you earned</div><div class="card" style="padding:6px 16px">${kv('Basic salary','20,000,000')}${kv('Allowances','2,500,000')}${kv('Overtime','1,150,000')}</div>
+      <div class="sec">What was taken off</div><div class="card" style="padding:6px 16px">${kv('Social insurance','2,100,000')}${kv('Income tax','1,480,000')}</div>
+      <div style="padding:0 16px"><button class="btn line" data-a="say:In the real app this saves the PDF to your phone, or opens the phone's own share menu.">${ic('dl',20)}Download or share the PDF</button></div>`;
+  } else {
+    body=`<div class="card"><b>${name}</b><p style="color:var(--mut);margin:6px 0 0">This page opens right here inside the app, with a back arrow at the top. No new browser tab and no website menu. It is not drawn in this mock-up.</p><div class="skel" style="width:90%"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:80%"></div></div>`;
+  }
+  return `<section class="inner${cls}${fx('page')}"><div class="ihead"><button data-a="back" aria-label="Back">${ic(cls?'down':'left',24)}</button><b>${title}</b></div><div class="scr" data-k="i-${name}" style="padding-top:14px">${body}</div></section>`;
+}
+
+/* ---------- sheets ---------- */
+function sheet(){
+  let b='';
+  if(S.sheet==='clockOut') b=`<h4>Clock out now?</h4><p>You have worked <b data-live="worked" style="color:var(--ink)"></b> today.</p><div class="btns"><button class="btn line" data-a="close">Not yet</button><button class="btn pri" style="background:#1B1733" data-a="clockOut">Clock out</button></div>`;
+  if(S.sheet==='leave') b=`<h4>Ask for leave</h4>
+    <label class="fld"><span>What kind of leave?</span><select id="lvType"><option>Annual leave</option><option>Sick leave</option><option>Family leave</option></select></label>
+    <div class="btns" style="margin:0"><label class="fld" style="flex:1"><span>First day off</span><input id="lvFrom" type="date" value="2027-01-11"></label><label class="fld" style="flex:1"><span>Last day off</span><input id="lvTo" type="date" value="2027-01-12"></label></div>
+    <label class="fld"><span>Note for your manager (if you like)</span><textarea id="lvNote" rows="2" placeholder="For example: family trip"></textarea></label>
+    <p class="fine">You have 12.5 days of annual leave left. This goes to Minh Tran.</p>
+    <div class="btns"><button class="btn line" data-a="close">Cancel</button><button class="btn pri" data-a="sendLeave">${ic('send',18)}Send</button></div>`;
+  if(S.sheet==='perm') b=`<h4 style="text-align:center">Allow Payobook to send you alerts?</h4><p style="text-align:center">This is the phone's own question. It shows only after the person taps Turn on.</p><div class="btns"><button class="btn line" data-a="close">Don't allow</button><button class="btn pri" data-a="permYes">Allow</button></div>`;
+  if(S.sheet==='guide'){
+    if(S.device==='android') b=`<div class="row" style="margin-bottom:10px"><span class="logo">P</span><div><h4 style="margin:0">Put Payobook on your home screen</h4></div></div>
+      <p>It opens like any other app. No address to type, and you can get alerts.</p>
+      <button class="btn pri" data-a="installed">${ic('plusSq',20)}Add to home screen</button>
+      <details style="margin:12px 0 4px"><summary style="font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer">The button did nothing?</summary>
+      <ol class="steps"><li><i>1</i><span>Tap the three dots ${ic('dots',18)} at the top right.</span></li><li><i>2</i><span>Tap <span class="kbd">Add to Home screen</span></span></li><li><i>3</i><span>Tap <span class="kbd">Install</span></span></li></ol></details>
+      <button class="btn line sm" data-a="notNow">Not now</button>`;
+    else b=`<div class="row" style="margin-bottom:10px"><span class="logo">P</span><div><h4 style="margin:0">Put Payobook on your home screen</h4></div></div>
+      <p>It opens like any other app. No address to type, and you can get alerts.</p>
+      <ol class="steps"><li><i>1</i><span>Tap the Share button ${ic('share',20)} at the bottom of the screen.</span></li>
+      <li><i>2</i><span>Scroll down and tap <span class="kbd">Add to Home Screen ${ic('plusSq',16)}</span></span></li>
+      <li><i>3</i><span>Tap <span class="kbd">Add</span> at the top right.</span></li></ol>
+      <p class="fine">Using Chrome on your iPhone? The Share button is at the top, next to the address.</p>
+      <div class="btns"><button class="btn line" data-a="notNow">Not now</button><button class="btn pri" data-a="installed">I have added it</button></div>
+      ${narrow?'':`<div class="point">${ic('down',16)} The Share button is here</div>`}`;
+  }
+  return `<div class="shade" data-a="shade"><div class="sheet${fx('sheet')}" role="dialog" aria-modal="true">${b}</div></div>`;
+}
+
+/* ---------- frames ---------- */
+function app(){
+  const tabs=[['home','Home','home'],['pay','Payslips','pay'],['leave','Leave','cal'],S.role==='manager'?['four','Approvals','ok']:['four','Requests','inbox'],['more','More','grid']];
+  const page={home,pay,leave,four,more}[S.tab]();
+  return `<div class="app">
+    ${S.online?'':`<div class="off">${ic('wifiOff',16)}No internet. Showing what was saved at 8:40 am.</div>`}
+    <div class="scr" data-k="${S.tab}">${page}</div>
+    <nav class="nav" aria-label="Main">${tabs.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-a="tab:${t[0]}"${S.tab===t[0]?' aria-current="page"':''}><span class="pill">${ic(t[2])}${t[1]==='Approvals'&&S.approvals.length?`<span class="dot">${S.approvals.length}</span>`:''}</span>${t[1]}</button>`).join('')}</nav>
+    ${S.stack.length?inner(S.stack.at(-1)):''}
+    ${S.sheet?sheet():''}
+    ${S.toast?`<div class="toast${fx('toast')}" role="status">${S.toast}</div>`:''}
+    ${S.pushMsg?`<button class="push${fx('push')}" data-a="pushTap"><span class="logo">P</span><span><small>PAYOBOOK · now</small><b>${S.pushMsg}</b></span></button>`:''}
+  </div>`;
+}
+function homescreen(){
+  const n=S.unread+waiting();
+  const others=[['phone','Phone'],['chat','Messages'],['pin','Maps'],['sun','Weather'],['cal','Calendar'],['clock','Clock'],['book','Books']];
+  const menu=!S.hold?'':S.device==='android'?`<div class="menu"><button data-a="shortcut:clock">${ic('clock',18)}Clock in</button><button data-a="shortcut:leave">${ic('cal',18)}Ask for leave</button><button data-a="shortcut:pay">${ic('pay',18)}Latest payslip</button></div>`
+    :`<div class="menu"><p>Shortcuts from the icon work on Android. iPhone does not offer them for this kind of app.</p></div>`;
+  return `<div class="hs">${others.slice(0,4).map(o=>`<div class="a"><span>${ic(o[0],26)}</span>${o[1]}</div>`).join('')}
+    <div class="a me"><span role="button" tabindex="0" data-a="launch" aria-label="Open Payobook">P</span>Payobook${n?`<span class="dot">${n}</span>`:''}${menu}</div>
+    ${others.slice(4).map(o=>`<div class="a"><span>${ic(o[0],26)}</span>${o[1]}</div>`).join('')}</div>`;
+}
+function phone(){
+  const os=S.device==='android'?'android':'ios', inB=S.from==='browser'&&S.scene==='app', g=S.sheet==='guide';
+  const body=S.scene==='homescreen'?homescreen():S.scene==='splash'?`<div class="splash"><span class="logo">P</span>Payobook</div>`:app();
+  if(narrow) return `<div class="bare">${body}</div>`;
+  return `<div class="phone ${os}">
+    <div class="sb"><span data-live="hm24"></span><span class="sbi">${ic('sig',15)}<span class="bat"></span></span></div>
+    ${inB&&os==='android'?`<div class="chr">${ic('home',18)}<div class="url">${ic('lock',13)}demo.payobook.com/my</div>${ic('plusSq',18)}<span class="${g?'pulse':''}">${ic('dots',18)}</span></div>`:''}
+    <div class="vp">${body}</div>
+    ${inB&&os==='ios'?`<div class="saf"><div class="url">${ic('lock',13)}demo.payobook.com</div><div class="row">${ic('left',20)}${ic('right',20)}<span class="${g?'pulse':''}">${ic('share',20)}</span>${ic('book',20)}${ic('grid',20)}</div></div>`:''}
+    <div class="hi"></div></div>`;
+}
+function laptop(){
+  return `<div class="laptop"><div class="lbar"><i></i><i></i><i></i><div class="url" style="max-width:340px">${ic('lock',13)}demo.payobook.com/my</div></div>
+   <div class="lnav"><span class="logo" style="width:30px;height:30px;font-size:17px;border-radius:9px">P</span><span class="on">Home</span><span>Pay</span><span>Leave</span><span>Time</span><span>Growth</span><span>People</span><span style="flex:1"></span>${ic('bell',20)}<span class="av" style="width:32px;height:32px;font-size:12px">LN</span></div>
+   <div class="lbody">
+    <div class="card" style="grid-row:span 2;text-align:center"><div style="color:var(--mut);font-size:12.5px;font-weight:600">Today</div><div style="font-size:34px;font-weight:800" data-live="hm"></div><div style="color:var(--mut);font-size:13px">Shift: 9:00 am to 6:00 pm</div><div class="big" style="width:112px;height:112px;font-size:15px">${ic('clock',26)}Clock in</div></div>
+    <div class="card"><small style="color:var(--mut);font-weight:600">Latest payslip</small><div style="font-size:20px;font-weight:800">₫ ••••••••</div><div style="color:var(--mut);font-size:12.5px">December 2026</div></div>
+    <div class="card"><small style="color:var(--mut);font-weight:600">Annual leave left</small><div style="font-size:20px;font-weight:800">12.5 days</div><div class="bar"><i style="width:69%"></i></div></div>
+    <div class="card" style="grid-column:span 2"><div class="row"><div class="qr" aria-hidden="true"></div><div><b>Take Payobook with you</b><div style="color:var(--mut);font-size:13px;margin-top:4px">Point your phone's camera at this code to open Payobook on your phone.</div></div></div></div>
+   </div></div>`;
+}
+function caption(){
+  if(!isPhone()) return 'On a laptop the page stays wide as it is today: no bottom icons and no home-screen guide. The one extra is a code to scan with a phone.';
+  if(S.scene==='homescreen') return S.hold?'Press and hold shows shortcuts.':'The icon sits with the other apps, and the red number shows what is waiting. <b>Tap the Payobook icon.</b>';
+  if(S.scene==='splash') return 'A short welcome screen while it opens.';
+  if(S.from==='icon') return 'Opened from the home screen icon: full screen, no browser bar, and the guide does not show again.';
+  return S.device==='android'?'Opened in the phone\'s browser. The grey bar at the top belongs to the browser. It goes away once the app is on the home screen.':'Opened in the phone\'s browser. The grey bar at the bottom belongs to the browser. It goes away once the app is on the home screen.';
+}
+
+/* ---------- draw ---------- */
+function render(){
+  const d=$('#device'), old=[...d.querySelectorAll('.scr')].pop(), key=old&&old.dataset.k, y=old?old.scrollTop:0;
+  d.innerHTML=isPhone()?phone():laptop();
+  const now=[...d.querySelectorAll('.scr')].pop(); if(now&&now.dataset.k===key) now.scrollTop=y;
+  document.querySelectorAll('.seg button').forEach(b=>{const [k,v]=b.dataset.a.slice(4).split('=');b.classList.toggle('on',String(S[k])===v);b.setAttribute('aria-pressed',String(S[k])===v)});
+  $('#bGuide').disabled=!isPhone()||S.from==='icon'; $('#bIcon').disabled=!isPhone(); $('#bPush').disabled=!isPhone();
+  $('#bIcon').textContent=S.scene==='homescreen'?(S.hold?'Let go of the icon':'Press and hold the icon'):'See the icon on the phone';
+  $('#cap').innerHTML=caption(); S.fx=''; tick();
+}
+function tick(){const n=new Date();
+  document.querySelectorAll('[data-live]').forEach(e=>{const k=e.dataset.live;e.textContent=k==='hm'?t12(n):k==='hm24'?n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):dur(workedMs())})}
+setInterval(tick,1000);
+let tT,pT,gT;
+function toast(m){S.toast=m;S.fx+='toast';clearTimeout(tT);tT=setTimeout(()=>{S.toast='';render()},3400)}
+function push(m){S.pushMsg=m;S.fx+='push';clearTimeout(pT);pT=setTimeout(()=>{S.pushMsg=null;render()},4500)}
+const punch=l=>S.punches.push([l,t12(new Date())]);
+
+const A={
+ set(v){const [k,val]=v.split('=');S[k]=/^\d$/.test(val)?+val:val;
+   if(k==='device'||k==='from'){S.scene='app';S.hold=false;if(S.sheet==='guide')S.sheet=null}
+   if(k==='role'&&S.tab==='four')S.stack=[];},
+ tab(v){S.tab=v;S.stack=[]},
+ open(v){if(v==='alerts')S.unread=0;S.stack.push(v);S.fx+='page'},
+ back(){S.stack.pop()},
+ sheet(v){S.sheet=v;S.fx+='sheet'},
+ close(){S.sheet=null},
+ shade(v,t,e){if(e.target===t){if(S.sheet==='guide')S.guideSeen=true;S.sheet=null}else return false},
+ say(v){toast(v)},
+ eye(){S.showPay=!S.showPay},
+ clockIn(){S.clock='in';S.inAt=Date.now();S.breakMs=0;S.punches=[];punch('In');navigator.vibrate&&navigator.vibrate(30);
+   toast(S.online?'You are clocked in. Have a good day.':'Saved on this phone. It will be sent when the signal is back.')},
+ breakStart(){S.clock='break';S.breakAt=Date.now();punch('Break')},
+ breakEnd(){S.breakMs+=Date.now()-S.breakAt;S.clock='in';punch('Back')},
+ clockOut(){S.worked=workedMs();S.clock='done';S.sheet=null;punch('Out');navigator.vibrate&&navigator.vibrate(30);toast('You are clocked out. See you tomorrow.')},
+ decide(v){const [id,r]=v.split(':'),a=S.approvals.find(x=>x.id==id);S.approvals=S.approvals.filter(x=>x.id!=id);toast(r==='ok'?`Approved. ${a.who} has been told.`:`Declined. ${a.who} has been told.`)},
+ sendLeave(){const f=$('#lvFrom').value,t=$('#lvTo').value,days=Math.max(1,Math.round((new Date(t)-new Date(f))/864e5)+1)||1;
+   const sh=x=>new Date(x).toLocaleDateString('en-AU',{day:'numeric',month:'short'});
+   S.requests.unshift({what:$('#lvType').value,when:f&&t?`${sh(f)} to ${sh(t)}`:'Dates to confirm',n:days+(days>1?' days':' day'),st:'wait'});
+   S.sheet=null;S.tab='leave';S.stack=[];toast('Sent to Minh Tran. We will alert you when there is an answer.')},
+ pushOn(){S.sheet='perm';S.fx+='sheet'},
+ permYes(){S.sheet=null;S.push=true;render();setTimeout(()=>{push('Alerts are on. This is how they will look.');render()},700);return false},
+ testPush(){S.scene='app';push(S.role==='manager'?'An Pham asked for 3 days of annual leave':'Your December payslip is ready')},
+ pushTap(){S.pushMsg=null;S.stack=[];if(S.role==='manager')S.tab='four';else{S.tab='pay';S.stack=['payslip'];S.fx+='page'}},
+ guide(){if(!isPhone()||S.from==='icon'){toast('Payobook is already on this home screen.');return}S.scene='app';S.sheet='guide';S.fx+='sheet'},
+ notNow(){S.sheet=null;S.guideSeen=true;toast('No problem. You can find this later under More, Put on home screen.')},
+ installed(){S.sheet=null;S.guideSeen=true;S.stack=[];S.scene='homescreen';S.hold=false},
+ homescreen(){if(S.scene==='homescreen')S.hold=!S.hold;else{S.scene='homescreen';S.hold=false;S.sheet=null}},
+ launch(){A.shortcut('')},
+ shortcut(v){S.scene='splash';S.from='icon';S.hold=false;S.stack=[];S.sheet=null;S.tab='home';render();
+   setTimeout(()=>{S.scene='app';if(v==='leave'){S.tab='leave';S.sheet='leave';S.fx+='sheet'}if(v==='pay'){S.tab='pay';S.stack=['payslip']}if(v==='clock'&&S.clock==='out'&&S.clockOn)A.clockIn();render()},1000);return false},
+ reset(){S=fresh();document.body.classList.remove('opts');render();autoGuide();return false},
+ opts(){document.body.classList.toggle('opts');return false}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;
+  const i=t.dataset.a.indexOf(':'),name=i<0?t.dataset.a:t.dataset.a.slice(0,i),arg=i<0?'':t.dataset.a.slice(i+1);
+  if(A[name]&&A[name](arg,t,e)!==false)render()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[role=button]'))e.target.click();if(e.key==='Escape'&&S.sheet){S.sheet=null;render()}});
+document.addEventListener('input',e=>{if(e.target.id!=='q')return;const q=e.target.value.trim().toLowerCase();let any=false;
+  document.querySelectorAll('.grp').forEach(g=>{let n=0;g.querySelectorAll('.mi').forEach(m=>{const hit=m.textContent.toLowerCase().includes(q);m.style.display=hit?'':'none';if(hit)n++});g.style.display=n?'':'none';if(n)any=true});
+  $('#none').hidden=any});
+function autoGuide(){clearTimeout(gT);gT=setTimeout(()=>{if(isPhone()&&S.from==='browser'&&!S.guideSeen&&!S.sheet&&S.scene==='app'&&!S.stack.length){A.guide();render()}},1600)}
+
+const hot=window.claude&&window.claude.hot;
+function start(d){if(d&&d.device){S=Object.assign(fresh(),d,{toast:'',pushMsg:null,fx:'',scene:d.scene==='splash'?'app':d.scene})}render();if(!d||!d.device)autoGuide()}
+if(hot&&hot.snapshot)hot.snapshot(()=>S);
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+// =====================================================================
+//  RFIT F1 — "How did the interview go?", the sign-off chip, the
+//  "Decide" and "No recruiter yet" chips.
+//
+//  `--pbim-*` tokens only, so the dark palette P1 sets on `.pbhr` (and on
+//  every `.pbhr .pbim-modal`, P8) covers every rule here. No gradients;
+//  motion only under `prefers-reduced-motion: no-preference`; no mixed-unit
+//  min()/max(); @keyframes at the top level with an explicit `to`.
+// =====================================================================
+
+@keyframes pbhr-rf-in { from { transform: translateY(6px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pbhr-rf-tick { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.pbhr {
+    .pbhr-rf-scrim { z-index: 1060; }
+    .pbhr-rf-lock { width: 640px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); display: flex; flex-direction: column; }
+    .pbhr-rf-lock .pbim-modal__body { overflow: auto; }
+    .pbhr-rf-lock .pbhr-drawer-title { display: flex; align-items: center; gap: 8px; }
+    .pbhr-rf-rows { display: flex; flex-direction: column; gap: 10px; }
+    .pbhr-rf-row {
+        display: flex; flex-direction: column; gap: 10px; padding: 12px 14px;
+        border: 1px solid var(--pbim-line); border-radius: 14px; background: var(--pbim-surface);
+        transition: border-color .15s ease, background-color .15s ease;
+        &.is-focus { border-color: var(--pbim-primary); box-shadow: 0 0 0 3px var(--pbim-ring); }
+        &.is-done { background: var(--pbim-green-soft); border-color: transparent; }
+    }
+    .pbhr-rf-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .pbhr-rf-av {
+        flex: none; width: 34px; height: 34px; border-radius: 50%; display: inline-flex;
+        align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+        background: var(--pbim-soft); color: var(--pbim-primary);
+    }
+    .pbhr-rf-tx { display: flex; flex-direction: column; min-width: 0;
+        b { color: var(--pbim-ink); font-weight: 600; }
+        small { color: var(--pbim-muted); font-size: 12.5px; }
+    }
+    .pbhr-rf-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pbhr-rf-a {
+        display: inline-flex; align-items: center; gap: 6px;
+        kbd {
+            display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px;
+            padding: 0 4px; border-radius: 5px; border: 1px solid var(--pbim-line); background: var(--pbim-line-2);
+            color: var(--pbim-muted); font: 600 11px/1 inherit; box-shadow: none;
+        }
+        &.is-ok:hover { background: var(--pbim-green-soft); color: var(--pbim-green); }
+    }
+    .pbhr-rf-done { display: inline-flex; align-items: center; gap: 6px; color: var(--pbim-green); font-weight: 600; }
+    .pbhr-rf-hint { margin-right: auto; color: var(--pbim-muted); font-size: 12.5px; }
+
+    // the sign-off chip on the offer panel and in the offers register
+    .pbhr-rf-signoff {
+        display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+        font-size: 12.5px; font-weight: 600; background: var(--pbim-line-2); color: var(--pbim-muted);
+        &.is-waiting, &.is-stale { background: var(--pbim-amber-soft); color: var(--pbim-amber); }
+        &.is-agreed { background: var(--pbim-green-soft); color: var(--pbim-green); }
+        &.is-objected { background: var(--pbim-rose-soft); color: var(--pbim-rose); }
+    }
+    .pbhr-rf-signoff-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+    .pbhr-rf-signoff-note { color: var(--pbim-muted); font-size: 12.5px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .pbhr .pbhr-rf-lock { animation: pbhr-rf-in .18s ease-out; }
+    .pbhr .pbhr-rf-done svg { animation: pbhr-rf-tick .2s ease-out; }
+}
+
+@media (max-width: 575px) {
+    .pbhr .pbhr-rf-acts { flex-direction: column; align-items: stretch; }
+}

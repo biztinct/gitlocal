@@ -1,0 +1,47 @@
+.pbme-alerts-heading, .pbme-alerts {
+    max-width: 720px;
+    margin-inline: auto;
+}
+
+.pbme-alerts {
+    @include pbim-root-vars;
+    font: 400 15px/1.5 "Inter", sans-serif; color: var(--pbim-ink);
+    margin-block: 20px 32px; overflow-wrap: anywhere;
+    [hidden] { display: none !important; }
+    h1, h2 { font: inherit; font-weight: 700; margin: 0 0 10px; }
+    h1 { font-size: 23px; }
+    h2 { font-size: 16px; }
+    .pbme-alert-box {
+        margin-bottom: 22px; padding: 16px; background: var(--pbim-surface);
+        border: 1px solid var(--pbim-line); border-radius: var(--pbim-r-lg); box-shadow: var(--pbim-sh);
+    }
+    .pbme-alert-group .pbme-alert-box { padding: 0; overflow: hidden; }
+    a, .pbme-actions, [data-mode="on"] { display: flex; gap: 12px; align-items: center; }
+    a {
+        min-height: 60px; padding: 14px; text-decoration: none; color: inherit; font-weight: 600;
+        & + a { border-top: 1px solid var(--pbim-line); }
+        &:hover { background: var(--pbim-bg); }
+        &:focus-visible { outline: 3px solid var(--pbim-ink); outline-offset: -3px; }
+    }
+    small { display: block; font-weight: 400; font-size: 13px; color: var(--pbim-primary-hover); }
+    .pbme-unread { margin-left: auto; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--pbim-primary); }
+    .pbme-alert-icon {
+        display: grid; place-items: center; flex: none; width: 40px; height: 40px;
+        border-radius: 50%; color: $pbim-primary; background: $pbim-soft;
+        &[data-icon="banknote"], &[data-icon="check-circle"] { color: $pbim-green; background: $pbim-green-soft; }
+        &[data-icon="umbrella"], &[data-icon="clock"] { color: $pbim-cyan; background: $pbim-cyan-soft; }
+    }
+    .pbme-push { background: $pbim-soft; }
+    .pbme-actions, [data-mode="on"] { flex-wrap: wrap; justify-content: space-between; }
+    button {
+        color: var(--pbim-primary-hover); background: transparent; min-height: 44px; min-width: 44px;
+        font: inherit; font-weight: 600; border: 0; border-radius: var(--pbim-r-sm); padding: 8px 14px;
+        &:hover { background: var(--pbim-surface); }
+        &:focus-visible { outline: 3px solid var(--pbim-ink); outline-offset: 2px; }
+        &:disabled { cursor: wait; }
+        &.pbme-cta {
+            background: var(--pbim-primary); color: var(--pbim-surface);
+            &:hover { background: var(--pbim-primary-hover); }
+        }
+    }
+}

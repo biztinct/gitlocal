@@ -1,0 +1,47 @@
+<templates xml:space="preserve">
+ <t t-name="pb_huddle.ConversationSheet">
+  <t t-if="s.sheet==='everyone'">
+    <h2 t-esc="_t('Notify everyone?')"/>
+    <p t-esc="_t('This will mention all other members in this room. Their alert settings still apply.')"/>
+    <button class="hud-primary" t-on-click="()=>{this.close();s.confirmAll=true;this.send()}" t-esc="_t('Send to everyone')"/>
+    <button class="hud-line" t-on-click="close" t-esc="_t('Keep writing')"/>
+  </t>
+  <t t-elif="s.sheet==='remind'">
+    <h2 t-esc="_t('Remind me')"/>
+    <button t-foreach="[[30,_t('In 30 minutes')],[60,_t('In an hour')],[180,_t('In 3 hours')],[1440,_t('Tomorrow at this time')]]" t-as="delay" t-key="delay[0]" class="hud-line" t-on-click="()=>this.remind(delay[0])" t-esc="delay[1]"/>
+  </t>
+  <t t-elif="s.sheet==='inbox'">
+    <h2 t-esc="_t('Notifications')"/>
+    <div class="hud-mini-actions">
+      <button t-on-click="()=>this.searchMessages()" t-esc="_t('Search chat')"/>
+      <button t-on-click="()=>this.searchMessages('star')" t-esc="_t('Starred')"/>
+      <button t-if="s.alerts.some(a=>!a.opened)" t-on-click="()=>this.inbox('all')" t-esc="_t('Mark all as read')"/>
+    </div>
+    <div class="hud-chips"><button t-foreach="alertFilters" t-as="f" t-key="f[0]" t-att-class="{on:s.alertFilter===f[0]}" t-on-click="()=>s.alertFilter=f[0]" t-esc="f[1]"/></div>
+    <p t-if="!filteredAlerts.length" class="hud-list-empty" t-esc="_t('You’re all caught up.')"/>
+    <div t-foreach="filteredAlerts" t-as="item" t-key="item.id" class="hud-alert-row">
+      <button class="hud-inbox-item" t-on-click="()=>this.viewNotice(item)">
+        <strong t-att-class="{unread:!item.opened}" t-esc="item.title"/>
+        <span t-esc="item.body"/><small t-esc="dateTime(item.at,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})"/>
+      </button>
+      <button class="hud-doc-link" t-on-click="()=>this.inbox(item.id,!item.opened)" t-esc="item.opened?_t('Mark unread'):_t('Mark read')"/>
+    </div>
+  </t>
+  <t t-elif="s.sheet==='findChat'">
+    <h2 t-esc="s.form.mode==='thread'?_t('Replies'):_t('Search chat')"/>
+    <t t-if="s.form.mode!=='thread'">
+      <form t-on-submit.prevent="()=>this.searchMessages(s.form.mode)">
+        <input type="search" maxlength="100" t-model="s.form.query" t-att-placeholder="_t('Search messages')"/>
+        <div class="hud-chips"><button type="button" t-foreach="searchModes" t-as="f" t-key="f[0]" t-att-class="{on:s.form.mode===f[0]}" t-on-click="()=>this.searchMessages(f[0])" t-esc="f[1]"/></div>
+        <details><summary t-esc="_t('Person and day')"/><select t-model="s.form.person"><option value="" t-esc="_t('Anyone')"/><option t-foreach="people" t-as="p" t-key="p.id" t-att-value="p.id" t-esc="p.name"/></select><input type="date" t-model="s.form.day"/></details>
+        <button class="hud-primary" t-esc="_t('Search')"/>
+      </form>
+    </t>
+    <p t-if="!s.form.results" t-esc="_t('Looking…')"/>
+    <p t-elif="!s.form.results.length" t-esc="_t('No messages here yet.')"/>
+    <button t-foreach="s.form.results || []" t-as="m" t-key="m.id" class="hud-inbox-item" t-on-click="()=>this.sourceMessage(m)">
+      <strong t-esc="who(m.author)+' · '+dayLabel(m.at.slice(0,10))"/><span t-esc="m.body || m.files[0]?.name || _t('Voice note')"/>
+    </button>
+  </t>
+ </t>
+</templates>

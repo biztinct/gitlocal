@@ -1,0 +1,5654 @@
+{
+ "en_US": {
+  "columns": {
+   "WS-02": [
+    "Web address",
+    "First choice or backup",
+    "Who manages it"
+   ],
+   "WS-03": [
+    "Full name",
+    "Work email",
+    "Backup person"
+   ],
+   "WS-04": [
+    "Areas and plan",
+    "Country",
+    "Number of people",
+    "Probation end date if agreed"
+   ],
+   "WS-07": [
+    "Area",
+    "Earliest date",
+    "Where the records are",
+    "Who has them"
+   ],
+   "WS-09": [
+    "Region",
+    "Domains",
+    "Match existing accounts by email",
+    "Page after sign-in"
+   ],
+   "WS-15": [
+    "Provider",
+    "Model",
+    "Purpose",
+    "Custom service address",
+    "Time limit",
+    "Answer length",
+    "Creativity",
+    "Icon and enabled state"
+   ],
+   "WS-17": [
+    "Allow questions?",
+    "Daily limit for each person",
+    "Daily limit for the company"
+   ],
+   "WS-18": [
+    "Role",
+    "Sections",
+    "Screens and order"
+   ],
+   "WS-19": [
+    "Person",
+    "Role",
+    "Company",
+    "Access dates",
+    "Reason",
+    "Cover"
+   ],
+   "WS-20": [
+    "Role",
+    "Abilities",
+    "Owner",
+    "Review date",
+    "Automatic department"
+   ],
+   "WS-21": [
+    "Service",
+    "Countries",
+    "Contact",
+    "Internal owner",
+    "Allowed access"
+   ],
+   "WS-22": [
+    "Dates",
+    "Renewal",
+    "Value",
+    "Currency and agreement file"
+   ],
+   "WS-23": [
+    "Records",
+    "Details to track",
+    "Company and whether tracking is on"
+   ],
+   "WS-24": [
+    "Screen",
+    "Columns",
+    "Order",
+    "Width and company"
+   ],
+   "WS-25": [
+    "Country",
+    "Company",
+    "Label",
+    "Short description",
+    "Icon",
+    "Order",
+    "Destination and whether shown"
+   ],
+   "CO-01": [
+    "Legal company name",
+    "Tax number",
+    "Registration number"
+   ],
+   "CO-02": [
+    "Company",
+    "Street address",
+    "Second address line",
+    "City",
+    "State or province",
+    "Postcode",
+    "Country"
+   ],
+   "CO-03": [
+    "Company",
+    "Phone",
+    "Work email",
+    "Website"
+   ],
+   "CO-05": [
+    "Company name on screen",
+    "Product name on screen",
+    "Colour",
+    "Website",
+    "Logo or image address"
+   ],
+   "CO-06": [
+    "Language",
+    "Audience",
+    "Letters or payslips"
+   ],
+   "CO-07": [
+    "Members",
+    "Reporting currency",
+    "Exchange-rate policy",
+    "Financial year start",
+    "Split pay"
+   ],
+   "CO-08": [
+    "From currency",
+    "To currency",
+    "Exchange rate",
+    "Company",
+    "Start date"
+   ],
+   "CO-09": [
+    "Person",
+    "Companies, countries or divisions they may see"
+   ],
+   "CO-10": [
+    "Grouping",
+    "Field",
+    "Values",
+    "Units and order"
+   ],
+   "WF-02": [
+    "Named week",
+    "Shifts by day",
+    "Days off"
+   ],
+   "WF-03": [
+    "Cycle length",
+    "Slots",
+    "Teams",
+    "Members",
+    "Start date",
+    "Holiday working"
+   ],
+   "WF-04": [
+    "People",
+    "Week or pattern",
+    "Starting date"
+   ],
+   "WF-05": [
+    "Country",
+    "First date",
+    "Last date",
+    "Name of holiday",
+    "Type of holiday"
+   ],
+   "WF-06": [
+    "Shift name",
+    "Normal finishing time",
+    "First break starts",
+    "First break in minutes",
+    "Second break starts",
+    "Second break in minutes"
+   ],
+   "WF-08": [
+    "Worker or manager",
+    "Person and policy"
+   ],
+   "WF-09": [
+    "Shift name",
+    "Hours before the start",
+    "Hours after the finish",
+    "Time zone"
+   ],
+   "WF-10": [
+    "Use night pay?",
+    "Night starts",
+    "Night ends",
+    "Extra pay as a percentage"
+   ],
+   "WF-11": [
+    "Day kind",
+    "Day or night and rate for each"
+   ],
+   "WF-12": [
+    "Company",
+    "Day",
+    "Week",
+    "Fortnight",
+    "Month",
+    "Ordinary and special year caps"
+   ],
+   "WF-13": [
+    "Group name",
+    "After shift",
+    "Daily or weekly threshold",
+    "Minimum normal hours"
+   ],
+   "WF-14": [
+    "Minimum minutes",
+    "All time or excess",
+    "Can a late starter qualify"
+   ],
+   "WF-15": [
+    "Group",
+    "Exact minutes or full blocks",
+    "Minutes in each block",
+    "Grace in minutes",
+    "Starts on"
+   ],
+   "WF-16": [
+    "Shift",
+    "From",
+    "Before",
+    "Credit until",
+    "Grace"
+   ],
+   "WF-17": [
+    "Start",
+    "Duration",
+    "Shift or group",
+    "Whether those hours count"
+   ],
+   "WF-18": [
+    "Person",
+    "Start and end",
+    "Group",
+    "Required and paid hours",
+    "Early work limit"
+   ],
+   "WF-19": [
+    "Worker",
+    "Period",
+    "Full day hours",
+    "Overtime hours and required days"
+   ],
+   "WF-21": [
+    "Device type",
+    "Serial",
+    "Site",
+    "Time zone",
+    "First day of history"
+   ],
+   "WF-22": [
+    "Source type",
+    "Group",
+    "Person identifier",
+    "Update interval",
+    "Time zone",
+    "Publish readings"
+   ],
+   "WF-23": [
+    "Duplicate minutes",
+    "Maximum span",
+    "Use device direction",
+    "Alert email"
+   ],
+   "WF-26": [
+    "Shift",
+    "Job",
+    "Date or weekday",
+    "Location",
+    "Coverage"
+   ],
+   "WF-27": [
+    "Country",
+    "Ages",
+    "Maximum daily and weekly hours",
+    "Night window",
+    "Night work or overtime allowed"
+   ],
+   "WF-28": [
+    "Group",
+    "Period",
+    "Maximum and exceptions"
+   ],
+   "WF-29": [
+    "People",
+    "First week",
+    "Number of weeks",
+    "Who receives notices"
+   ],
+   "LV-01": [
+    "Home country",
+    "Company and kinds to include"
+   ],
+   "LV-02": [
+    "Kind",
+    "Names in each language",
+    "Country",
+    "Company",
+    "Enabled"
+   ],
+   "LV-03": [
+    "Eligibility",
+    "Country",
+    "Company",
+    "HR-only choice"
+   ],
+   "LV-05": [
+    "Kind of leave",
+    "Days each year",
+    "When days are added",
+    "First date"
+   ],
+   "LV-06": [
+    "Waiting months per kind"
+   ],
+   "LV-07": [
+    "Kind of leave",
+    "Years worked from",
+    "Years worked to",
+    "Extra days each year"
+   ],
+   "LV-08": [
+    "Maximum balance and permission to borrow"
+   ],
+   "LV-09": [
+    "Kind of leave",
+    "Days carried forward",
+    "Months until they expire"
+   ],
+   "LV-11": [
+    "Attachment",
+    "Medical proof after how many days",
+    "Proof for an event"
+   ],
+   "LV-12": [
+    "Calendar or working days",
+    "Maximum per request and period"
+   ],
+   "LV-13": [
+    "Kind of leave",
+    "Percentage of normal pay",
+    "Paid by the employer",
+    "Paid by another fund"
+   ],
+   "LV-15": [
+    "Long absence and day threshold",
+    "Unpaid leave",
+    "Pay run check"
+   ],
+   "LV-16": [
+    "Country",
+    "Company",
+    "Version dates and affected kinds"
+   ],
+   "LV-18": [
+    "Country",
+    "Days off and calendar"
+   ],
+   "AT-01": [
+    "Eligible shifts",
+    "Matching minutes",
+    "Tie margin"
+   ],
+   "AT-03": [
+    "Lose a day",
+    "Lose a month or keep allowance",
+    "Days used in calculation"
+   ],
+   "AT-06": [
+    "Scheduled",
+    "Attendance-based or fixed number",
+    "Effective month",
+    "Inputs to bring across"
+   ],
+   "AT-07": [
+    "Late and early minutes",
+    "Hours before a missing clock-out is flagged",
+    "How lateness is counted"
+   ],
+   "AT-08": [
+    "Minutes per clock reading and total hours per week"
+   ],
+   "PY-03": [
+    "Fixed cut-off",
+    "Working days before pay day or other cut-off rule",
+    "Late inputs"
+   ],
+   "PY-04": [
+    "Country",
+    "Company",
+    "Month",
+    "Input cut-off",
+    "Pay date",
+    "Reminder days"
+   ],
+   "AR-02": [
+    "Amount",
+    "Currency",
+    "Condition",
+    "Tiers",
+    "Scope and order"
+   ],
+   "AR-03": [
+    "Company",
+    "Scope",
+    "Role",
+    "Holder and cover"
+   ],
+   "AR-04": [
+    "Person giving cover",
+    "Person taking over",
+    "Which decisions",
+    "Start date",
+    "End date"
+   ],
+   "AR-05": [
+    "Process",
+    "Scope",
+    "Active route or explicitly no approval"
+   ],
+   "AR-06": [
+    "When",
+    "Who can decide",
+    "Conflicts",
+    "Coverage and escalation"
+   ],
+   "NS-01": [
+    "Sign-in",
+    "Attendance",
+    "Email activity",
+    "Minimum email activity",
+    "Permitted office network ranges"
+   ],
+   "NS-03": [
+    "Days",
+    "Times",
+    "Hours",
+    "Time zone and holiday calendar"
+   ],
+   "NS-06": [
+    "Automatic clock-out",
+    "Extra time allowed",
+    "Track absences"
+   ],
+   "NS-07": [
+    "Company and employee tolerance",
+    "Show extra hours",
+    "Who validates"
+   ],
+   "NS-08": [
+    "Hours or days",
+    "Entry method",
+    "Staff and manager reminders",
+    "Include time off"
+   ],
+   "NS-13": [
+    "Invitation-only",
+    "Reset link",
+    "Extra sign-in check and who needs it"
+   ],
+   "NS-14": [
+    "Alias domain",
+    "Hosted or own email",
+    "Google or Microsoft",
+    "Template editing rights",
+    "Two email colours"
+   ],
+   "NS-15": [
+    "Sign-in provider",
+    "Directory",
+    "App name",
+    "Layout and language"
+   ],
+   "NS-19": [
+    "Currency",
+    "Other currencies",
+    "Exchange journals and gain or loss accounts",
+    "Transfer and suspense accounts"
+   ],
+   "NS-22": [
+    "Allowed services",
+    "Translation",
+    "Calling provider",
+    "Ownership and account setup"
+   ],
+   "NS-24": [
+    "Look up companies or street addresses",
+    "Find locations",
+    "Select stock photos",
+    "Service owner"
+   ],
+   "OP-13": [
+    "Department",
+    "Week and budget"
+   ],
+   "OP-15": [
+    "Code on the clock",
+    "Staff number"
+   ],
+   "PE-01": [
+    "Department",
+    "Parent department"
+   ],
+   "PE-02": [
+    "Team",
+    "Workplace",
+    "Days",
+    "Other location"
+   ],
+   "PE-03": [
+    "Job title",
+    "Level",
+    "Order",
+    "Job family"
+   ],
+   "PE-04": [
+    "Name",
+    "Code",
+    "Company",
+    "Team"
+   ],
+   "PE-05": [
+    "Person",
+    "Manager",
+    "Country",
+    "Team",
+    "HR contact"
+   ],
+   "PE-07": [
+    "Detail and translations",
+    "Type and choices",
+    "Required",
+    "Countries",
+    "Who can see it"
+   ],
+   "PE-08": [
+    "Section",
+    "Detail",
+    "Order",
+    "Who can see it",
+    "Who can edit or approve it"
+   ],
+   "PE-09": [
+    "Detail",
+    "Country",
+    "Use in lists",
+    "Use in pay"
+   ],
+   "PE-10": [
+    "Document",
+    "Provided by",
+    "Expiry",
+    "Reminder"
+   ],
+   "PE-12": [
+    "Letter",
+    "Layout and page",
+    "When to use",
+    "Country and language",
+    "Signer",
+    "Filing category"
+   ],
+   "PE-13": [
+    "Checklist",
+    "Task in order",
+    "Person responsible",
+    "Due date",
+    "Instructions"
+   ],
+   "PE-16": [
+    "Team",
+    "Equipment",
+    "When to provide",
+    "Company",
+    "Return required"
+   ],
+   "PE-17": [
+    "Contract type",
+    "Benefit",
+    "Unit",
+    "Amount"
+   ],
+   "PE-18": [
+    "Country",
+    "Contracts in a row",
+    "Months each",
+    "Total months",
+    "Time between contracts"
+   ],
+   "PE-19": [
+    "Country",
+    "Months",
+    "When to review",
+    "Time for feedback",
+    "Number of colleagues",
+    "Reviewers"
+   ],
+   "PE-20": [
+    "Extra days",
+    "Extension in months"
+   ],
+   "PE-21": [
+    "Country",
+    "Days of notice"
+   ],
+   "PE-22": [
+    "Benefit",
+    "Provider",
+    "Country",
+    "Cover",
+    "Who qualifies",
+    "Link"
+   ],
+   "PE-23": [
+    "Change",
+    "How to match",
+    "Action",
+    "Order"
+   ],
+   "PE-24": [
+    "Team or job",
+    "Reason",
+    "Start date"
+   ],
+   "PE-25": [
+    "Home company",
+    "Host company",
+    "Division",
+    "Pay plan",
+    "Period",
+    "Who pays what"
+   ],
+   "PE-26": [
+    "Use a skills list",
+    "Job",
+    "Skill",
+    "Levels"
+   ],
+   "PY-01": [
+    "Company",
+    "Country",
+    "Division",
+    "Group",
+    "Currency",
+    "Pay plan",
+    "Start date"
+   ],
+   "PY-06": [
+    "Pay item",
+    "Amount or calculation",
+    "Unit",
+    "Who qualifies",
+    "Source",
+    "When it applies"
+   ],
+   "PY-07": [
+    "Allowance",
+    "Group",
+    "Days or hours",
+    "Amount",
+    "Limit",
+    "Tax",
+    "Start date"
+   ],
+   "PY-08": [
+    "Reason",
+    "Amount or percentage",
+    "Pay used",
+    "Limit",
+    "When and in what order"
+   ],
+   "PY-09": [
+    "Who qualifies",
+    "Amount",
+    "Month",
+    "Part of a year",
+    "Source"
+   ],
+   "PY-10": [
+    "Pay items",
+    "Days to count",
+    "Rounding"
+   ],
+   "PY-11": [
+    "Earlier change",
+    "Pay item",
+    "When to include",
+    "Approval"
+   ],
+   "PY-12": [
+    "Percentage or off"
+   ],
+   "PY-13": [
+    "Pay item",
+    "Source",
+    "Column",
+    "Priority",
+    "Usual value",
+    "Can it be zero"
+   ],
+   "PY-14": [
+    "Item",
+    "Order",
+    "Label",
+    "When to hide",
+    "Decimal places",
+    "Language"
+   ],
+   "PY-16": [
+    "Pay run",
+    "Bank",
+    "Country",
+    "Currency",
+    "Account label"
+   ],
+   "PY-18": [
+    "Heading",
+    "Source or fixed text",
+    "Order",
+    "Width",
+    "What fills gaps",
+    "Required checks"
+   ],
+   "PY-19": [
+    "Country",
+    "Start date",
+    "Tax year starts",
+    "Tax table",
+    "Fund and policy"
+   ],
+   "PY-20": [
+    "Pay range",
+    "Amount or rate",
+    "Start date",
+    "Employee share",
+    "Company share",
+    "Pay used",
+    "Document"
+   ],
+   "PY-21": [
+    "Recipient",
+    "Currency",
+    "Due day",
+    "Pay items",
+    "Payment wording"
+   ],
+   "PY-22": [
+    "Form",
+    "Region",
+    "Employer reference",
+    "Line",
+    "Pay item",
+    "Add or subtract",
+    "Share"
+   ],
+   "PY-23": [
+    "Journal",
+    "Debit account",
+    "Credit account",
+    "Pay plan",
+    "When to record"
+   ],
+   "PY-24": [
+    "Job family",
+    "Level",
+    "Country",
+    "Minimum",
+    "Middle",
+    "Maximum",
+    "Currency",
+    "Start date"
+   ],
+   "PY-25": [
+    "Grade",
+    "Jobs",
+    "Range",
+    "Step",
+    "Start date",
+    "Base pay",
+    "Other amounts"
+   ],
+   "PY-26": [
+    "Country",
+    "Rating",
+    "Position in range",
+    "Usual rise"
+   ],
+   "PY-27": [
+    "Division",
+    "Budget",
+    "Warning or stop",
+    "Finance threshold",
+    "What staff see"
+   ],
+   "PY-28": [
+    "Heading",
+    "Order",
+    "Format",
+    "Can edit",
+    "Required",
+    "Identifies a person"
+   ],
+   "PY-29": [
+    "Pay still due",
+    "Loans",
+    "Leave",
+    "Deductions",
+    "Approval"
+   ],
+   "PY-30": [
+    "Loan or advance",
+    "Amount per payment",
+    "Number of payments",
+    "First month",
+    "Balance on leaving"
+   ],
+   "EX-01": [
+    "Kind",
+    "Name",
+    "Currency",
+    "Who may claim"
+   ],
+   "EX-02": [
+    "Year",
+    "Kind",
+    "Person or everyone",
+    "Amount",
+    "Currency",
+    "Reason"
+   ],
+   "EX-04": [
+    "Amount",
+    "Currency",
+    "Kind",
+    "Exceptions"
+   ],
+   "EX-05": [
+    "Category",
+    "Order",
+    "In use"
+   ],
+   "EX-06": [
+    "Country",
+    "City group",
+    "Daily amount",
+    "Currency",
+    "How to pay"
+   ],
+   "HI-01": [
+    "Country",
+    "Recruiter",
+    "Lead",
+    "Stand-in",
+    "Dates"
+   ],
+   "HI-02": [
+    "Job",
+    "Steps in order",
+    "People involved"
+   ],
+   "HI-03": [
+    "Job and stage",
+    "Interview type",
+    "Minutes",
+    "Interviewer",
+    "Score sheet"
+   ],
+   "HI-04": [
+    "What to score",
+    "Order",
+    "Good answer",
+    "Score sheet",
+    "Weight"
+   ],
+   "HI-05": [
+    "Job",
+    "Question",
+    "Language",
+    "Answer type",
+    "Order",
+    "Required",
+    "Choices"
+   ],
+   "HI-07": [
+    "Channel",
+    "Countries",
+    "Contact",
+    "Posting rules"
+   ],
+   "HI-08": [
+    "Role",
+    "Stage",
+    "Details visible",
+    "Details hidden"
+   ],
+   "HI-09": [
+    "Country",
+    "Check",
+    "Required",
+    "Proof of completion"
+   ],
+   "HI-10": [
+    "Document",
+    "Required",
+    "Instructions",
+    "Order"
+   ],
+   "HI-12": [
+    "Country",
+    "Pay plan",
+    "Pay before deductions",
+    "Company costs",
+    "Usual values",
+    "Start date"
+   ],
+   "HI-15": [
+    "Event",
+    "Delay",
+    "Stage",
+    "Team and country",
+    "Action",
+    "Recipient",
+    "Message",
+    "Repeat"
+   ],
+   "HI-16": [
+    "Task",
+    "Person responsible",
+    "Days before or after starting"
+   ],
+   "HI-17": [
+    "Country",
+    "Months",
+    "How to remove",
+    "Approved notice"
+   ],
+   "HI-18": [
+    "Service",
+    "Countries",
+    "Account owner",
+    "Sender",
+    "Purpose"
+   ],
+   "TA-01": [
+    "Cycle",
+    "Start",
+    "End",
+    "Midpoint",
+    "Days to submit"
+   ],
+   "TA-02": [
+    "Jobs and teams",
+    "Goal",
+    "Description",
+    "Results",
+    "Note",
+    "Order"
+   ],
+   "TA-03": [
+    "Cycle",
+    "Rating",
+    "Lowest score",
+    "Upper limit",
+    "Meaning"
+   ],
+   "TA-04": [
+    "Form",
+    "Skill",
+    "Question",
+    "Answer type",
+    "Choices",
+    "Who answers",
+    "Required"
+   ],
+   "TA-05": [
+    "Part",
+    "Percentage"
+   ],
+   "TA-07": [
+    "Focus",
+    "Length",
+    "How often to meet",
+    "Support"
+   ],
+   "TA-08": [
+    "Question",
+    "Topic",
+    "Answer type",
+    "Choices",
+    "Order"
+   ],
+   "TA-09": [
+    "Value",
+    "Description",
+    "Order",
+    "Icon",
+    "Dates",
+    "Company"
+   ],
+   "TA-10": [
+    "Event",
+    "Show it",
+    "Permission needed"
+   ],
+   "LE-01": [
+    "Country",
+    "Course",
+    "Job or team",
+    "Site",
+    "Staff or contractors",
+    "Safety group"
+   ],
+   "LE-02": [
+    "Requirement",
+    "Accepted proof",
+    "Name",
+    "Hours",
+    "Who issued it"
+   ],
+   "LE-03": [
+    "Course",
+    "Days until due",
+    "Months between renewals",
+    "Extra time",
+    "Refresher"
+   ],
+   "LE-04": [
+    "Site or team",
+    "Training",
+    "Minimum on duty",
+    "Team size"
+   ],
+   "LE-05": [
+    "Course",
+    "Job or department",
+    "Days until due",
+    "Counts for probation"
+   ],
+   "LE-06": [
+    "Course group",
+    "Steps",
+    "Deadlines",
+    "Job or team",
+    "Counts for probation"
+   ],
+   "LE-07": [
+    "Course",
+    "Job or team",
+    "Repeat every few months",
+    "Next start",
+    "Days to finish"
+   ],
+   "LE-08": [
+    "Role",
+    "Person",
+    "Company",
+    "Tasks",
+    "Stand-in"
+   ],
+   "LE-09": [
+    "Reminders on",
+    "When to remind learner",
+    "Days late for manager",
+    "Days late for HR"
+   ],
+   "LE-10": [
+    "Certificate",
+    "Who to tell",
+    "Days before expiry",
+    "Days to renew"
+   ],
+   "LE-12": [
+    "Ask learner",
+    "Ask manager",
+    "Days after finishing"
+   ],
+   "LE-13": [
+    "Send email",
+    "How often",
+    "Recipients"
+   ],
+   "LE-14": [
+    "Person or company",
+    "Year",
+    "Currency",
+    "Amount",
+    "Reason"
+   ],
+   "LE-15": [
+    "Topic",
+    "Questions",
+    "Answers",
+    "What counts as passing"
+   ],
+   "LE-16": [
+    "Team",
+    "Guide",
+    "When to show"
+   ],
+   "CM-01": [
+    "Template",
+    "Subject",
+    "Text",
+    "Pictures",
+    "Order",
+    "Company"
+   ],
+   "CM-02": [
+    "Person",
+    "Company",
+    "Note"
+   ],
+   "CM-03": [
+    "Team or person",
+    "Name",
+    "Backup"
+   ],
+   "CM-04": [
+    "Calendar service",
+    "Connect or pause",
+    "Person responsible"
+   ],
+   "CM-05": [
+    "Person",
+    "Calendar service"
+   ],
+   "CM-06": [
+    "Process",
+    "What starts it",
+    "Company",
+    "Version",
+    "Steps",
+    "Conditions",
+    "Finish"
+   ],
+   "CM-08": [
+    "Stage",
+    "When it starts",
+    "Team",
+    "Hours allowed"
+   ],
+   "CM-09": [
+    "Reason",
+    "Country guidance",
+    "Steps",
+    "Letter"
+   ],
+   "IN-01": [
+    "System",
+    "Company",
+    "Country",
+    "Send or receive",
+    "Owner",
+    "Information"
+   ],
+   "IN-02": [
+    "Connection",
+    "Action",
+    "How often",
+    "Day",
+    "Local time"
+   ],
+   "IN-03": [
+    "Source",
+    "Information",
+    "Sheet",
+    "Heading row",
+    "First record",
+    "Staff identifier"
+   ],
+   "IN-04": [
+    "Source column",
+    "Destination",
+    "Format",
+    "How to match",
+    "If missing",
+    "Conversion"
+   ],
+   "IN-05": [
+    "Pay item",
+    "Preferred source",
+    "If missing",
+    "Is zero allowed",
+    "Who checks"
+   ],
+   "IN-08": [
+    "Report",
+    "Numbers and columns",
+    "Filters",
+    "Grouping and order",
+    "Readers",
+    "Owner"
+   ],
+   "IN-09": [
+    "Report",
+    "Recipients",
+    "Day",
+    "How often",
+    "Format and layout"
+   ],
+   "IN-10": [
+    "Pay item",
+    "Change to flag",
+    "Report or email",
+    "Recipients"
+   ],
+   "IN-11": [
+    "Role",
+    "Site",
+    "Skills",
+    "People needed",
+    "Dates",
+    "Expected pay"
+   ],
+   "IN-12": [
+    "Company or region",
+    "Workdays",
+    "Pay and extras",
+    "Hiring",
+    "People leaving",
+    "Cost assumptions"
+   ],
+   "IN-13": [
+    "Team or grade",
+    "Limit",
+    "Warning or stop",
+    "Approval steps"
+   ],
+   "IN-14": [
+    "Team or grade",
+    "Rating",
+    "Pay range",
+    "Rise",
+    "Start date",
+    "Who qualifies"
+   ],
+   "NS-02": [
+    "Days before contract ends",
+    "Days before permit ends"
+   ],
+   "NS-09": [
+    "Claims email",
+    "Read receipts",
+    "Company card",
+    "Pay with salary"
+   ],
+   "NS-10": [
+    "Journal",
+    "Payment methods"
+   ],
+   "NS-11": [
+    "Publish openings",
+    "Interview surveys",
+    "Read résumés"
+   ],
+   "NS-12": [
+    "Use spreadsheets",
+    "Record in accounts"
+   ],
+   "NS-16": [
+    "Site",
+    "Address",
+    "Company",
+    "Icon",
+    "Languages",
+    "First language",
+    "Shared sign-in"
+   ],
+   "NS-17": [
+    "Notice",
+    "Outside services",
+    "Shared picture",
+    "Search",
+    "Visitor statistics"
+   ],
+   "NS-18": [
+    "Feature",
+    "Use it",
+    "Who can use it"
+   ],
+   "NS-20": [
+    "Country",
+    "Tax and rounding",
+    "When to record",
+    "Cost tracking",
+    "Payment format",
+    "Change history"
+   ],
+   "NS-21": [
+    "Report",
+    "Recipients",
+    "How often",
+    "Figures"
+   ],
+   "NS-23": [
+    "Check to use",
+    "When to check again",
+    "Person responsible"
+   ],
+   "NS-28": [
+    "Use a delivery service",
+    "Address",
+    "Files"
+   ],
+   "NS-29": [
+    "Payment service",
+    "Currencies",
+    "Person responsible"
+   ],
+   "OP-01": [
+    "What is missing",
+    "Days before reminder",
+    "Days without progress",
+    "Recipient"
+   ],
+   "OP-02": [
+    "Role",
+    "Move applicants",
+    "Share notes",
+    "Finish with missing scores",
+    "Who signs off"
+   ],
+   "OP-03": [
+    "Meeting minutes",
+    "Feedback deadline",
+    "Urgent after",
+    "Repeat interval",
+    "When to stop",
+    "Who to tell"
+   ],
+   "OP-04": [
+    "Event",
+    "Sender",
+    "Recipient",
+    "Message",
+    "When to send"
+   ],
+   "OP-05": [
+    "When to ask",
+    "Days to respond",
+    "Reminder days",
+    "First-day reminder",
+    "When to prepare contract"
+   ],
+   "OP-06": [
+    "Time to wait",
+    "Person to contact"
+   ],
+   "OP-07": [
+    "Months to wait",
+    "Channel",
+    "Who handles it"
+   ],
+   "OP-08": [
+    "Where to pause",
+    "Who can pause",
+    "Reason"
+   ],
+   "OP-09": [
+    "Email on completion",
+    "What happens after failing"
+   ],
+   "OP-10": [
+    "Days to finish",
+    "Days before expiry"
+   ],
+   "OP-17": [
+    "Fund",
+    "Company rate",
+    "Staff rate",
+    "Maximum",
+    "Pay used",
+    "Include in costs",
+    "Dates"
+   ],
+   "OP-18": [
+    "Fund",
+    "Group",
+    "Reason",
+    "Start",
+    "End"
+   ],
+   "OP-19": [
+    "Tax year",
+    "Personal deduction",
+    "Dependant deduction",
+    "Insurance exemption",
+    "From",
+    "To",
+    "Rate"
+   ],
+   "OP-20": [
+    "Which rows",
+    "Period",
+    "Group by",
+    "Calculation",
+    "If missing",
+    "Preferred source"
+   ],
+   "OP-22": [
+    "Change",
+    "Pay items",
+    "How often",
+    "Start date"
+   ],
+   "OP-23": [
+    "Column",
+    "Order and width",
+    "Keep visible",
+    "Row height",
+    "Number format",
+    "Other layout choices"
+   ],
+   "OP-24": [
+    "Area",
+    "Past data or test cases",
+    "Period",
+    "Who signs off"
+   ]
+  },
+  "choices": {
+   "EX-07": {
+    "payrun": "In the next pay run",
+    "finance": "By finance"
+   },
+   "TA-06": {
+    "complete": "When the review is complete",
+    "release": "When it is shared",
+    "date": "On a chosen date"
+   },
+   "WS-08": {
+    "work": "Use a work sign-in",
+    "local": "Use a Payobook password"
+   },
+   "WS-16": {
+    "read": "Look things up",
+    "prepare": "Prepare a change for a person to check"
+   },
+   "WF-24": {
+    "clock": "Clock in",
+    "project": "Record project time",
+    "both": "Both",
+    "neither": "Neither"
+   },
+   "LV-04": {
+    "day": "Whole days",
+    "half": "Half days",
+    "hours": "Hours"
+   },
+   "AT-02": {
+    "absence": "Flag an absence",
+    "check": "Ask a supervisor to check"
+   },
+   "AT-05": {
+    "approved": "Approved weeks only",
+    "recorded": "Recorded hours"
+   },
+   "PY-02": {
+    "last_working": "Last working day of the month",
+    "next_5": "5th of the next month",
+    "next_10": "10th of the next month"
+   },
+   "PY-05": {
+    "monthly": "Once a month",
+    "split": "More than one pay run"
+   },
+   "NS-04": {
+    "badge": "A badge",
+    "pin": "A personal number",
+    "both": "A badge and a personal number"
+   },
+   "NS-25": {
+    "leave": "Include the leave on the timesheet",
+    "exclude": "Keep leave off the timesheet"
+   },
+   "default": {
+    "yes": "Yes",
+    "no": "No"
+   }
+  },
+  "kind": {
+   "manager": "Their manager",
+   "manager2": "Manager’s manager",
+   "role": "A role",
+   "person": "A named person",
+   "amount": "Only above an amount"
+  },
+  "outcome": {
+   "none": "Nothing is taken off",
+   "minutes": "The minutes late are not paid",
+   "half_hour": "30 minutes are not paid",
+   "hour": "1 hour is not paid",
+   "four_hours": "4 hours are not paid",
+   "bonus": "The attendance bonus is lost for that day"
+  },
+  "labels": {
+   "name": "Name",
+   "amount": "Amount",
+   "currency": "Currency",
+   "from": "From",
+   "to": "to",
+   "minutes": "min late",
+   "all": "Everyone",
+   "worker": "Worker",
+   "manager": "Manager / supervisor",
+   "other": "Something else"
+  },
+  "shifts": {
+   "name": "Shift name",
+   "start": "Start",
+   "end": "End",
+   "break": "Unpaid break in minutes"
+  },
+  "titles": {
+   "WS-01": "What short web address would you like your people to use?",
+   "WS-02": "Do you want people to use an address your company already owns?",
+   "WS-03": "Who will look after the workspace after launch?",
+   "WS-04": "Which parts of Payobook will your company use?",
+   "WS-05": "Who should receive the bills?",
+   "WS-06": "When do you want people to start using Payobook?",
+   "WS-07": "How far back should we bring your records?",
+   "WS-08": "How will people sign in?",
+   "WS-09": "Which Zoho region and work email domains should we use?",
+   "WS-10": "Which address and name should people see on email from Payobook?",
+   "WS-11": "Will you use your own mail service?",
+   "WS-12": "Which message should a person receive to reset their password?",
+   "WS-13": "May Payobook support request access to help your team?",
+   "WS-14": "Should example people be available for training?",
+   "WS-15": "Which AI service may your company use, and for which tasks?",
+   "WS-16": "May PayAI look things up, prepare changes or make decisions for staff?",
+   "WS-17": "May staff ask questions about company policies, and how many each day?",
+   "WS-18": "Which menus should each role see after launch, and in what order?",
+   "WS-19": "Which people need which roles, companies and time away cover?",
+   "WS-20": "Who owns each access role and when should they review it?",
+   "WS-21": "Which suppliers and agencies will work with you?",
+   "WS-22": "Which agreements cover those suppliers?",
+   "WS-23": "Which changes should your company keep a history of?",
+   "WS-24": "Which columns should everyone see when they first open each list?",
+   "WS-25": "Which payroll shortcuts should appear on each country’s dashboard?",
+   "CO-01": "What legal name, tax number and registration number should appear on documents?",
+   "CO-02": "What is each company's registered address?",
+   "CO-03": "Which phone, email and website should appear under the company name?",
+   "CO-04": "Which logo should appear on your documents?",
+   "CO-05": "What name, colour, website and logo should people see when the app opens?",
+   "CO-06": "Which languages do staff need on screen and in documents?",
+   "CO-07": "Which companies belong to your group and how should their totals be shown?",
+   "CO-08": "Which dated exchange rates should we use?",
+   "CO-09": "Who may see figures for each company, country or division?",
+   "CO-10": "What should each employee group be called in reports?",
+   "WF-01": "Which shifts do you run?",
+   "WF-02": "Which days and shifts make up a working week?",
+   "WF-03": "Which rosters repeat, and where in the cycle does each team start?",
+   "WF-04": "Who works each week or pattern, and from when?",
+   "WF-05": "Which holidays and company closure days should the calendar show?",
+   "WF-06": "When does normal time end and when are breaks taken on each shift?",
+   "WF-07": "What happens when someone is late?",
+   "WF-08": "Which late-arrival rules apply to each person?",
+   "WF-09": "How far before or after a shift may a clock reading count?",
+   "WF-10": "Which hours count as night work and what extra pay applies?",
+   "WF-11": "What rate applies to overtime on workdays, rest days and public holidays?",
+   "WF-12": "How much overtime is allowed in each period?",
+   "WF-13": "When does overtime start for each group?",
+   "WF-14": "Must someone work a minimum extra time, and does the whole time count once they reach it?",
+   "WF-15": "Do you count exact minutes or complete blocks of overtime?",
+   "WF-16": "Which finishing times earn a set amount of overtime?",
+   "WF-17": "When are breaks taken during extra time or early work?",
+   "WF-18": "Which people have shorter working days or special arrangements?",
+   "WF-19": "How do you count full days and extra hours during probation?",
+   "WF-20": "Do you want the time clock's extra hours shown as well?",
+   "WF-21": "Which clocks are at each site and what time zone do they use?",
+   "WF-22": "How should the office computer send clock readings?",
+   "WF-23": "How should repeated taps and long gaps between taps be handled?",
+   "WF-24": "May people clock in or record project time on their own page?",
+   "WF-25": "Who may correct a missed clock reading or unlock a day?",
+   "WF-26": "How many people and which skills do you need on each shift?",
+   "WF-27": "Which limits apply to young workers?",
+   "WF-28": "What other rest or maximum consecutive-day rules must a roster follow?",
+   "WF-29": "Which days and people should the first published roster cover?",
+   "WF-30": "Should staff see Workforce as one area in the menu?",
+   "LV-01": "Which country leave lists would you like to start from?",
+   "LV-02": "What kinds of leave can people take?",
+   "LV-03": "Who can request each kind, and which kinds can only HR enter?",
+   "LV-04": "Do people request whole days, half days or hours?",
+   "LV-05": "How many days does a person get and when are they added?",
+   "LV-06": "How soon after joining can someone start earning leave?",
+   "LV-07": "Does someone earn more leave after working here longer?",
+   "LV-08": "What is the most leave someone can hold or take in advance?",
+   "LV-09": "How many days can someone carry forward, and when do they expire?",
+   "LV-10": "Can someone enter leave after the date, and who needs to be told?",
+   "LV-11": "What proof is needed and when must someone supply it?",
+   "LV-12": "Which days count toward a leave limit?",
+   "LV-13": "How much pay continues during leave and who pays it?",
+   "LV-14": "Which leave path applies to each kind and division?",
+   "LV-15": "Which absences need an extra check?",
+   "LV-16": "When does each leave policy begin or end?",
+   "LV-17": "What leave balances should people start with?",
+   "LV-18": "Which public holidays do your leave calculations use?",
+   "AT-01": "Should a person's clock time use the rota or the closest matching shift?",
+   "AT-02": "When nobody clocks in, should the day be unpaid or reviewed?",
+   "AT-03": "Does being late or absent change an attendance allowance?",
+   "AT-04": "If someone works on a holiday, do they keep basic holiday pay as well?",
+   "AT-05": "Which hours should payroll read and may a pay run start with missing approvals?",
+   "AT-06": "What should payroll use for normal days and hours?",
+   "AT-07": "When should a late arrival, early departure or missing clock-out be flagged?",
+   "AT-08": "How far may a day or a week differ from the roster before someone checks it?",
+   "PY-02": "When do people get paid?",
+   "PY-03": "When do payroll changes close and what happens to a late change?",
+   "PY-04": "Which dates, holidays and reminders apply for this payroll month?",
+   "PY-05": "Do you pay once a month or in more than one run?",
+   "IN-16": "Is there anything about how you work that we did not ask?",
+   "AR-01": "Who can approve each request, and in what order?",
+   "AR-02": "Which steps apply only above an amount or for a certain group?",
+   "AR-03": "Who holds each approval role and who is their backup?",
+   "AR-04": "Who may stand in, and for which dates and decisions?",
+   "AR-05": "Which route applies to each pay scheme, company or division?",
+   "AR-06": "Which steps may be skipped, need several people, or must go to somebody else?",
+   "NS-01": "How should the company tell whether someone is at work?",
+   "NS-03": "Which working-hours calendar is the usual one for the company?",
+   "NS-04": "How should staff identify themselves at a shared clock?",
+   "NS-05": "May people clock in from the top bar, and should their location be recorded?",
+   "NS-06": "Should the system clock someone out after their expected finish?",
+   "NS-07": "How many extra or missing minutes may be ignored on the ordinary time clock?",
+   "NS-08": "How should people record time on projects and who should receive reminders?",
+   "NS-13": "Who may receive an invitation, reset a password or sign in with an extra verification code?",
+   "NS-14": "Which account and email domain should send and receive work messages?",
+   "NS-15": "Which identity service, company app name and document layout should people use?",
+   "NS-19": "Which currencies, accounting country and local accounts does payroll need?",
+   "NS-22": "May staff exchange documents, use live chat or join calls through another service?",
+   "NS-24": "Which address, location and picture services should staff use?",
+   "NS-25": "What should happen when someone records time off on a project timesheet?",
+   "NS-26": "May external users connect their own tools to their portal accounts?",
+   "NS-27": "Should staff be able to import records, send text messages or use the mail add-in?",
+   "NS-30": "Should a payroll company also prepare accounting entries for another company in the group?",
+   "NS-31": "Should people see an animation when they finish an action?",
+   "OP-13": "What work schedule and cost limit apply to each team each week?",
+   "OP-14": "Must office clocks use an encrypted connection?",
+   "OP-15": "Which device code belongs to each person?",
+   "AP-01": "Who should sign off on records received from another system?",
+   "AP-02": "Who should sign off on requests for equipment?",
+   "AP-03": "Who should sign off on awards and recognition?",
+   "AP-04": "Who should sign off on back pay for past months?",
+   "AP-05": "Who should sign off on pay bands and guidance?",
+   "AP-06": "Who should sign off on a change to bank details?",
+   "AP-07": "Who should sign off on creating a bank payment file?",
+   "AP-08": "Who should sign off on salary and contract changes?",
+   "AP-09": "Who should sign off on attendance corrections?",
+   "AP-10": "Who should sign off on example data on a real account?",
+   "AP-11": "Who should sign off on expense claims?",
+   "AP-12": "Who should sign off on extending a contract?",
+   "AP-13": "Who should sign off on government filings?",
+   "AP-14": "Who should sign off on someone's final pay?",
+   "AP-15": "Who should sign off on fund and tax payments?",
+   "AP-16": "Who should sign off on exchange rates and budgets?",
+   "AP-17": "Who should sign off on a request that has no route of its own?",
+   "AP-18": "Who should sign off on changing a goal?",
+   "AP-19": "Who should sign off on a new goal sheet?",
+   "AP-20": "Who should sign off on recruiter cover?",
+   "AP-21": "Who should sign off on a job description?",
+   "AP-22": "Who should sign off on a job offer?",
+   "AP-23": "Who should sign off on opening a new role?",
+   "AP-24": "Who should sign off on a staff announcement?",
+   "AP-25": "Who should sign off on job changes?",
+   "AP-26": "Who should sign off on payroll journal and funding?",
+   "AP-27": "Who should sign off on leave?",
+   "AP-28": "Who should sign off on letters to people?",
+   "AP-29": "Who should sign off on bringing past pay records into Payobook?",
+   "AP-30": "Who should sign off on loans and salary advances?",
+   "AP-31": "Who should sign off on changes to how connected systems match and send data?",
+   "AP-32": "Who should sign off on employee record changes?",
+   "AP-33": "Who should sign off on salary certificates?",
+   "AP-34": "Who should sign off on a change someone makes to their own details?",
+   "AP-35": "Who should sign off on closing or reopening a payroll month?",
+   "AP-36": "Who should sign off on a new hire and their first contract?",
+   "AP-37": "Who should sign off on org chart changes?",
+   "AP-38": "Who should sign off on overtime?",
+   "AP-39": "Who should sign off on a change to someone's pay?",
+   "AP-40": "Who should sign off on a pay review?",
+   "AP-41": "Who should sign off on a pay run?",
+   "AP-42": "Who should sign off on sending payslips to staff?",
+   "AP-43": "Who should sign off on recognition?",
+   "AP-44": "Who should sign off on changing several staff records together?",
+   "AP-45": "Who should sign off on bank details from Records and Updates?",
+   "AP-46": "Who should sign off on releasing payments?",
+   "AP-47": "Who should sign off on reopening an approved pay run?",
+   "AP-48": "Who should sign off on resignations and contract extensions?",
+   "AP-49": "Who should sign off on corrections to past pay and amounts carried forward?",
+   "AP-50": "Who should sign off on giving someone access or handing access over?",
+   "AP-51": "Who should sign off on pay entries for one run only?",
+   "AP-52": "Who should sign off on pay scale rises?",
+   "AP-53": "Who should sign off on a change to a pay scheme?",
+   "AP-54": "Who should sign off on assigning people to pay schemes?",
+   "AP-55": "Who should sign off on statutory rates and tax tables?",
+   "AP-56": "Who should sign off on support access?",
+   "AP-57": "Who should sign off on suspending a workspace, closing it or changing its plan?",
+   "AP-58": "Who should sign off on a weekly timesheet?",
+   "AP-59": "Who should sign off on a claim for training costs?",
+   "AP-60": "Who should sign off on more time on a course?",
+   "AP-61": "Who should sign off on a course request?",
+   "AP-62": "Who should sign off on business trips?",
+   "AP-63": "Who should sign off on trip cash advance settlements?",
+   "AP-64": "Who should sign off on unlocking a day of attendance?",
+   "AP-65": "Who should sign off on the outcome of probation or a growth plan?",
+   "PE-01": "Which departments do people work in?",
+   "PE-02": "Where do people work on each day of the week?",
+   "PE-03": "Which jobs and levels exist?",
+   "PE-04": "Which cost centre pays for each team?",
+   "PE-05": "Who reports to whom and who handles HR for each team?",
+   "PE-06": "Which employee list should we start from?",
+   "PE-07": "Which extra details do you keep for each person or contract?",
+   "PE-08": "Which details may staff see or change on their own page?",
+   "PE-09": "Which details should appear in lists or be available for pay calculations?",
+   "PE-10": "Which documents do you keep and when do they expire?",
+   "PE-11": "What letters do you send, and in which language?",
+   "PE-12": "What should each letter look like and who signs it?",
+   "PE-13": "What needs to happen when someone joins, changes jobs or leaves?",
+   "PE-14": "Are any joining or leaving checklists already under way?",
+   "PE-15": "What should new joiners bring, and where should they go on day one?",
+   "PE-16": "Which equipment should a new joiner get?",
+   "PE-17": "Which contract types and benefits do you use?",
+   "PE-18": "What limits apply to fixed-term contracts?",
+   "PE-19": "How long is probation and who reviews it?",
+   "PE-20": "What happens if probation is extended?",
+   "PE-21": "How much notice must someone give when leaving?",
+   "PE-22": "Which benefit plans are offered and who is covered automatically?",
+   "PE-23": "How should staff changes from another system be handled?",
+   "PE-24": "Which teams or jobs are paused for hiring and why?",
+   "PE-25": "How should temporary work in another company affect pay?",
+   "PE-26": "Should staff keep a list of their skills, and which skills matter for each job?",
+   "PY-01": "Which groups need a different pay scheme?",
+   "PY-06": "What makes up a person's pay?",
+   "PY-07": "Which allowances do people get and what earns each one?",
+   "PY-08": "What deductions should payroll take and in what order?",
+   "PY-09": "Do you pay a bonus or an extra month's salary?",
+   "PY-10": "How do you pay someone who joins or leaves part way through a period?",
+   "PY-11": "How should earlier pay changes appear in a later pay run?",
+   "PY-12": "When should a change in take-home pay be flagged for review?",
+   "PY-13": "Which pay values come from a file, staff records or another system?",
+   "PY-14": "Which employee or pay details should appear on payslips?",
+   "PY-15": "What should the payslip look like?",
+   "PY-16": "Which bank and account identifier should each pay run use?",
+   "PY-17": "What payment file does the bank accept?",
+   "PY-18": "Which columns does the bank need?",
+   "PY-19": "Which funds and tax tables apply to each country and scheme?",
+   "PY-20": "What rates, thresholds, exemptions or limits differ from the standard country tables?",
+   "PY-21": "Who receives each fund payment and what should the payment say?",
+   "PY-22": "Which employer details and pay totals go on each government return?",
+   "PY-23": "Which accounts should payroll post to?",
+   "PY-24": "Which pay ranges do you use for each job level?",
+   "PY-25": "Do you use grades and pay steps?",
+   "PY-26": "What rises are usual for each performance rating and position in the pay band?",
+   "PY-27": "What limits apply to pay reviews and which changes need Finance?",
+   "PY-28": "Which components should appear in payroll workbooks and on staff input screens?",
+   "PY-29": "Which items make up final pay when someone leaves?",
+   "PY-30": "How is each loan or pay advance repaid?",
+   "EX-01": "What can a person claim back?",
+   "EX-02": "What is the yearly limit for each kind of expense?",
+   "EX-03": "Can someone claim more than their limit?",
+   "EX-04": "Above what amount do you require a receipt?",
+   "EX-05": "Which trip costs should people be able to choose?",
+   "EX-06": "How much does a day of travel pay?",
+   "EX-07": "How are approved claims paid back?",
+   "EX-08": "Who approves trips, advances, expense claims and their settlement?",
+   "HI-01": "Who looks after hiring and who covers the recruiter in each country?",
+   "HI-02": "What steps does a candidate usually go through?",
+   "HI-03": "Which interviews does each role normally need?",
+   "HI-04": "What should an interviewer score and what does a good answer look like?",
+   "HI-05": "What do applicants need to tell you?",
+   "HI-06": "What words should applicants see about your company and your jobs?",
+   "HI-07": "Where should roles be advertised and who looks after each channel?",
+   "HI-08": "Which candidate details may each person see at each stage?",
+   "HI-09": "Which checks must finish before someone receives an offer?",
+   "HI-10": "Which documents must a new joiner send?",
+   "HI-11": "What should the offer say and who signs for the company?",
+   "HI-12": "How do you estimate the total cost of an offer?",
+   "HI-13": "Who must be told when an offer or request exceeds budget?",
+   "HI-14": "Which emails or messages should applicants and interviewers receive?",
+   "HI-15": "Which hiring tasks or reminders should happen automatically?",
+   "HI-16": "Which steps should happen between accepting an offer and starting work?",
+   "HI-17": "How long should applicant details be kept in each country?",
+   "HI-18": "Which calendar, interview, job board or signing services may recruiters use?",
+   "HI-19": "Who may approve a request for a new role?",
+   "TA-01": "When does each goal year run and how long do people have to write their goals?",
+   "TA-02": "Which goals should new goal sheets start with?",
+   "TA-03": "Which score ranges mean each rating?",
+   "TA-04": "What should people and managers answer at review time?",
+   "TA-05": "How much of the review score comes from goals, skills and questions?",
+   "TA-06": "When may a person see their manager's review?",
+   "TA-07": "What should a performance improvement plan contain?",
+   "TA-08": "Which questions should appear in staff surveys?",
+   "TA-09": "Which company values and recognition periods do you use?",
+   "TA-10": "Should birthdays and work anniversaries appear on the staff wall?",
+   "LE-01": "Which country course packs apply and who should take each course?",
+   "LE-02": "How can someone meet each training requirement?",
+   "LE-03": "How soon is a course due, and when must people renew it?",
+   "LE-04": "Do any sites need a minimum number of trained people on duty?",
+   "LE-05": "Which courses should new joiners receive on day one?",
+   "LE-06": "Which courses belong together and in what order?",
+   "LE-07": "Which courses repeat and when should the next group start?",
+   "LE-08": "Who may assign courses and manage attendance or certificates?",
+   "LE-09": "Should people be reminded about unfinished courses?",
+   "LE-10": "When should people hear that a certificate will expire?",
+   "LE-11": "How many required courses can be assigned in one morning?",
+   "LE-12": "Should learners give feedback, and should their manager be asked later?",
+   "LE-13": "Who should receive the training report and how often?",
+   "LE-14": "How much may someone spend on outside training?",
+   "LE-15": "Which tests and questions should learners see?",
+   "LE-16": "What learning help should staff see inside Payobook?",
+   "CM-01": "Which announcements should be ready to send?",
+   "CM-02": "Who writes announcements for each company?",
+   "CM-03": "Who should answer questions from staff?",
+   "CM-04": "Which calendar services may staff connect?",
+   "CM-05": "Who needs to connect their own calendar?",
+   "CM-06": "Which processes have their own forms and steps?",
+   "CM-07": "Who handles each step and what happens if it runs late?",
+   "CM-08": "Which team owns each stage and how long should it take?",
+   "CM-09": "Which conduct issues and letters should managers use?",
+   "CM-10": "Which policy documents may staff read?",
+   "IN-01": "Which systems send information to Payobook or receive it back?",
+   "IN-02": "When should each connection run?",
+   "IN-03": "Where in each file or system do the records come from?",
+   "IN-04": "How should we match and convert each incoming value?",
+   "IN-05": "What happens when two sources provide the same pay value?",
+   "IN-06": "Which columns should import and update sheets use?",
+   "IN-07": "May routine changes from the staff details sheet take effect straight away?",
+   "IN-08": "Which reports should be ready to open?",
+   "IN-09": "Who should receive each report, how often, and in what format?",
+   "IN-10": "Which payroll changes deserve an alert and who receives it?",
+   "IN-11": "Which staffing needs and skills should planning track?",
+   "IN-12": "What should planners assume for pay, overtime, hiring and turnover?",
+   "IN-13": "What limits should a plan check before approval?",
+   "IN-14": "Which pay rises should planners model?",
+   "IN-15": "Which accounting, payroll and bank layouts do you need to export?",
+   "NS-02": "How early should HR hear that a contract or work permit will expire?",
+   "NS-09": "May people send claims by email or use a company expense card?",
+   "NS-10": "Which journal and payment methods should staff claims use?",
+   "NS-11": "Should your careers page post openings, send interview surveys or read CVs?",
+   "NS-12": "Should payroll accept spreadsheet inputs and post accounting entries?",
+   "NS-16": "Which public site should show jobs or courses, and in which languages?",
+   "NS-17": "Which notices and pictures should visitors see, and may the site use analytics?",
+   "NS-18": "Which learning features do you use on the public site?",
+   "NS-20": "Which tax calculations, payment formats and reporting controls affect payroll and expenses?",
+   "NS-21": "Which people should receive scheduled summary emails and which figures should they see?",
+   "NS-23": "How should your public job or course forms check that a visitor is a person?",
+   "NS-28": "How should the jobs or courses site deliver large pictures and files?",
+   "NS-29": "Who should set up payments for courses that people buy?",
+   "OP-01": "How long should a recruiter wait before chasing a job description or an open role?",
+   "OP-02": "Who may move an applicant, share interview notes or finish an interview without all scores?",
+   "OP-03": "When do interview reminders, feedback chasers and urgent notices go out?",
+   "OP-04": "Which recruiting messages go to candidates, referrers, managers and agencies?",
+   "OP-05": "When should joiners be asked for documents and when should a contract be prepared?",
+   "OP-06": "How soon should an unanswered joining question be passed on?",
+   "OP-07": "When may an agency submit someone who applied before?",
+   "OP-08": "Should managers be able to pause hiring across the company?",
+   "OP-09": "Should someone receive a completion email, and what happens after a failed course test?",
+   "OP-10": "What is the usual course deadline and when do managers hear about expiring certificates?",
+   "OP-11": "May someone claim more than their training allowance?",
+   "OP-12": "Should course pages be available only to staff?",
+   "OP-16": "May a bank payment go into an account in another person's name?",
+   "OP-17": "Which insurance contributions apply, on which pay base, and up to what ceiling?",
+   "OP-18": "Which workers are exempt from each fund, and for how long?",
+   "OP-19": "What deductions and tax bands should this tax year use?",
+   "OP-20": "How should a mapped pay amount be calculated from several source rows?",
+   "OP-21": "Which trial payslips should be used to confirm a scheme?",
+   "OP-22": "Which changes need a new contract, and which pay items appear on the contract?",
+   "OP-23": "How should a workbook look when your payroll team opens it?",
+   "OP-24": "What evidence will you use to check attendance, rosters, payroll, time off, claims and approvals?"
+  }
+ },
+ "vi_VN": {
+  "columns": {
+   "WS-02": [
+    "Địa chỉ web",
+    "Lựa chọn chính hay dự phòng",
+    "Ai quản lý"
+   ],
+   "WS-03": [
+    "Họ và tên",
+    "Email công việc",
+    "Người thay thế"
+   ],
+   "WS-04": [
+    "Các phần sẽ dùng và gói sử dụng",
+    "Quốc gia",
+    "Số người",
+    "Ngày kết thúc thử nghiệm nếu đã thống nhất"
+   ],
+   "WS-07": [
+    "Lĩnh vực",
+    "Ngày sớm nhất",
+    "Nơi lưu hồ sơ",
+    "Ai đang giữ hồ sơ"
+   ],
+   "WS-09": [
+    "Khu vực",
+    "Tên miền",
+    "Ghép tài khoản hiện có theo email",
+    "Trang mở sau khi đăng nhập"
+   ],
+   "WS-15": [
+    "Nhà cung cấp",
+    "Tên lựa chọn trong dịch vụ trí tuệ nhân tạo",
+    "Mục đích sử dụng",
+    "Địa chỉ dịch vụ riêng",
+    "Giới hạn thời gian",
+    "Độ dài câu trả lời",
+    "Mức độ đa dạng của câu trả lời",
+    "Biểu tượng và có bật không"
+   ],
+   "WS-17": [
+    "Có cho phép đặt câu hỏi không?",
+    "Giới hạn mỗi người mỗi ngày",
+    "Giới hạn cả công ty mỗi ngày"
+   ],
+   "WS-18": [
+    "Vai trò",
+    "Các phần",
+    "Các trang và thứ tự"
+   ],
+   "WS-19": [
+    "Người",
+    "Vai trò",
+    "Công ty",
+    "Thời gian được truy cập",
+    "Lý do",
+    "Người làm thay"
+   ],
+   "WS-20": [
+    "Vai trò",
+    "Việc được phép làm",
+    "Người phụ trách",
+    "Ngày kiểm tra lại",
+    "Phòng ban được chọn tự động"
+   ],
+   "WS-21": [
+    "Dịch vụ",
+    "Các quốc gia",
+    "Người liên hệ",
+    "Người phụ trách trong công ty",
+    "Quyền truy cập được phép"
+   ],
+   "WS-22": [
+    "Các ngày áp dụng",
+    "Gia hạn",
+    "Giá trị",
+    "Đơn vị tiền và tệp hợp đồng"
+   ],
+   "WS-23": [
+    "Hồ sơ",
+    "Thông tin cần lưu lịch sử",
+    "Công ty và có bật lưu lịch sử không"
+   ],
+   "WS-24": [
+    "Trang",
+    "Các cột",
+    "Thứ tự",
+    "Độ rộng cột và công ty áp dụng"
+   ],
+   "WS-25": [
+    "Quốc gia",
+    "Công ty",
+    "Tên hiển thị",
+    "Mô tả ngắn",
+    "Biểu tượng",
+    "Thứ tự",
+    "Trang sẽ mở và có hiển thị không"
+   ],
+   "CO-01": [
+    "Tên pháp lý của công ty",
+    "Mã số thuế",
+    "Số đăng ký"
+   ],
+   "CO-02": [
+    "Công ty",
+    "Địa chỉ đường phố",
+    "Dòng địa chỉ thứ hai",
+    "Thành phố",
+    "Bang hoặc tỉnh",
+    "Mã bưu chính",
+    "Quốc gia"
+   ],
+   "CO-03": [
+    "Công ty",
+    "Điện thoại",
+    "Email công việc",
+    "Trang web"
+   ],
+   "CO-05": [
+    "Tên công ty trên màn hình",
+    "Tên sản phẩm trên màn hình",
+    "Màu sắc",
+    "Trang web",
+    "Biểu trưng hoặc địa chỉ hình ảnh"
+   ],
+   "CO-06": [
+    "Ngôn ngữ",
+    "Người cần xem",
+    "Thư hay phiếu lương"
+   ],
+   "CO-07": [
+    "Thành viên",
+    "Đơn vị tiền dùng trong báo cáo",
+    "Quy định về tỷ giá",
+    "Mốc bắt đầu năm tài chính",
+    "Trả lương thành nhiều đợt"
+   ],
+   "CO-08": [
+    "Đổi từ đơn vị tiền",
+    "Đổi sang đơn vị tiền",
+    "Tỷ giá",
+    "Công ty",
+    "Ngày bắt đầu"
+   ],
+   "CO-09": [
+    "Người",
+    "Công ty, quốc gia hoặc bộ phận được xem"
+   ],
+   "CO-10": [
+    "Cách chia nhóm",
+    "Thông tin dùng để chia nhóm",
+    "Các giá trị",
+    "Đơn vị và thứ tự"
+   ],
+   "WF-02": [
+    "Tên lịch tuần",
+    "Ca theo từng ngày",
+    "Ngày nghỉ"
+   ],
+   "WF-03": [
+    "Độ dài một vòng lịch",
+    "Các ca trong vòng lịch",
+    "Các nhóm",
+    "Thành viên",
+    "Ngày bắt đầu",
+    "Làm việc ngày lễ"
+   ],
+   "WF-04": [
+    "Những người liên quan",
+    "Lịch tuần hoặc lịch ca lặp lại",
+    "Ngày bắt đầu áp dụng"
+   ],
+   "WF-05": [
+    "Quốc gia",
+    "Ngày đầu tiên",
+    "Ngày cuối",
+    "Tên ngày lễ",
+    "Loại ngày lễ"
+   ],
+   "WF-06": [
+    "Tên ca",
+    "Giờ kết thúc bình thường",
+    "Giờ bắt đầu nghỉ lần đầu",
+    "Số phút nghỉ lần đầu",
+    "Giờ bắt đầu nghỉ lần hai",
+    "Số phút nghỉ lần hai"
+   ],
+   "WF-08": [
+    "Nhân viên hay quản lý",
+    "Người và quy định áp dụng"
+   ],
+   "WF-09": [
+    "Tên ca",
+    "Số giờ trước khi bắt đầu",
+    "Số giờ sau khi hết ca",
+    "Múi giờ"
+   ],
+   "WF-10": [
+    "Có trả thêm cho giờ đêm không?",
+    "Giờ bắt đầu tính ca đêm",
+    "Giờ kết thúc tính ca đêm",
+    "Tỷ lệ phần trăm trả thêm"
+   ],
+   "WF-11": [
+    "Loại ngày",
+    "Ngày hoặc đêm và mức trả tương ứng"
+   ],
+   "WF-12": [
+    "Công ty",
+    "Ngày",
+    "Tuần",
+    "Kỳ hai tuần",
+    "Tháng",
+    "Giới hạn năm thường và năm có quy định riêng"
+   ],
+   "WF-13": [
+    "Tên nhóm",
+    "Sau ca làm",
+    "Mốc giờ theo ngày hoặc tuần",
+    "Số giờ thường tối thiểu"
+   ],
+   "WF-14": [
+    "Số phút tối thiểu",
+    "Tính cả thời gian hay chỉ phần vượt mức",
+    "Người vào ca muộn có được hưởng không?"
+   ],
+   "WF-15": [
+    "Nhóm",
+    "Tính từng phút hay theo khoảng đủ",
+    "Số phút trong mỗi khoảng",
+    "Số phút linh động",
+    "Bắt đầu từ ngày"
+   ],
+   "WF-16": [
+    "Ca làm",
+    "Từ",
+    "Trước giờ nào",
+    "Tính đến giờ nào",
+    "Thời gian linh động cho phép"
+   ],
+   "WF-17": [
+    "Bắt đầu",
+    "Thời lượng",
+    "Ca hoặc nhóm",
+    "Giờ đó có được tính không?"
+   ],
+   "WF-18": [
+    "Người",
+    "Bắt đầu và kết thúc",
+    "Nhóm",
+    "Số giờ cần làm và số giờ được trả lương",
+    "Giới hạn giờ làm trước ca"
+   ],
+   "WF-19": [
+    "Nhân viên",
+    "Khoảng thời gian",
+    "Số giờ để tính đủ một ngày",
+    "Giờ làm thêm và số ngày cần có"
+   ],
+   "WF-21": [
+    "Loại thiết bị",
+    "Số sê-ri của máy",
+    "Cơ sở",
+    "Múi giờ",
+    "Ngày đầu cần lấy hồ sơ cũ"
+   ],
+   "WF-22": [
+    "Nguồn dữ liệu",
+    "Nhóm",
+    "Số hoặc tên dùng để nhận biết nhân viên",
+    "Khoảng thời gian giữa hai lần cập nhật",
+    "Múi giờ",
+    "Công bố dữ liệu chấm công"
+   ],
+   "WF-23": [
+    "Khoảng phút coi là chấm lặp",
+    "Khoảng thời gian dài nhất",
+    "Dùng thông tin vào hay ra do máy ghi",
+    "Email nhận cảnh báo"
+   ],
+   "WF-26": [
+    "Ca làm",
+    "Công việc",
+    "Ngày cụ thể hoặc thứ trong tuần",
+    "Địa điểm",
+    "Phạm vi phụ trách"
+   ],
+   "WF-27": [
+    "Quốc gia",
+    "Độ tuổi",
+    "Số giờ tối đa mỗi ngày và mỗi tuần",
+    "Khoảng giờ ban đêm",
+    "Có cho làm đêm hoặc làm thêm không?"
+   ],
+   "WF-28": [
+    "Nhóm",
+    "Khoảng thời gian",
+    "Giới hạn và ngoại lệ"
+   ],
+   "WF-29": [
+    "Những người liên quan",
+    "Tuần đầu tiên",
+    "Số tuần",
+    "Ai nhận thông báo"
+   ],
+   "LV-01": [
+    "Quốc gia chính",
+    "Công ty và loại hồ sơ cần đưa vào"
+   ],
+   "LV-02": [
+    "Loại",
+    "Tên bằng từng ngôn ngữ",
+    "Quốc gia",
+    "Công ty",
+    "Có bật không?"
+   ],
+   "LV-03": [
+    "Điều kiện được hưởng",
+    "Quốc gia",
+    "Công ty",
+    "Loại chỉ nhân sự được nhập"
+   ],
+   "LV-05": [
+    "Loại nghỉ",
+    "Số ngày mỗi năm",
+    "Khi nào được cộng ngày phép",
+    "Ngày đầu tiên"
+   ],
+   "LV-06": [
+    "Số tháng chờ của từng loại nghỉ"
+   ],
+   "LV-07": [
+    "Loại nghỉ",
+    "Số năm làm việc từ",
+    "Số năm làm việc đến",
+    "Số ngày thêm mỗi năm"
+   ],
+   "LV-08": [
+    "Số phép tối đa và có được dùng trước không"
+   ],
+   "LV-09": [
+    "Loại nghỉ",
+    "Số ngày phép chuyển sang kỳ sau",
+    "Số tháng đến khi hết hạn"
+   ],
+   "LV-11": [
+    "Tệp đính kèm",
+    "Sau bao nhiêu ngày cần giấy tờ y tế",
+    "Giấy tờ chứng minh sự kiện"
+   ],
+   "LV-12": [
+    "Ngày theo lịch hay ngày làm việc",
+    "Giới hạn cho mỗi đơn và mỗi kỳ"
+   ],
+   "LV-13": [
+    "Loại nghỉ",
+    "Phần trăm lương thường",
+    "Phần do công ty chi trả",
+    "Phần do quỹ khác chi trả"
+   ],
+   "LV-15": [
+    "Nghỉ dài ngày và mốc số ngày",
+    "Nghỉ không lương",
+    "Bước kiểm tra khi tính lương"
+   ],
+   "LV-16": [
+    "Quốc gia",
+    "Công ty",
+    "Ngày áp dụng từng phiên bản và loại nghỉ liên quan"
+   ],
+   "LV-18": [
+    "Quốc gia",
+    "Ngày nghỉ và lịch áp dụng"
+   ],
+   "AT-01": [
+    "Các ca được áp dụng",
+    "Khoảng phút dùng để ghép ca",
+    "Chênh lệch bao nhiêu thì phải kiểm tra hai ca gần nhau"
+   ],
+   "AT-03": [
+    "Mất khoản của một ngày",
+    "Mất khoản của tháng hay giữ nguyên phụ cấp",
+    "Số ngày dùng để tính"
+   ],
+   "AT-06": [
+    "Theo lịch",
+    "Dựa trên chấm công hay dùng số cố định",
+    "Tháng bắt đầu áp dụng",
+    "Những dữ liệu cần chuyển sang"
+   ],
+   "AT-07": [
+    "Số phút đi muộn và về sớm",
+    "Bao nhiêu giờ thì báo thiếu lần chấm ra",
+    "Cách tính thời gian đi muộn"
+   ],
+   "AT-08": [
+    "Số phút mỗi lần chấm và tổng số giờ mỗi tuần"
+   ],
+   "PY-03": [
+    "Hạn chốt cố định",
+    "Số ngày làm việc trước ngày trả lương hoặc quy định chốt khác",
+    "Thay đổi gửi sau hạn"
+   ],
+   "PY-04": [
+    "Quốc gia",
+    "Công ty",
+    "Tháng",
+    "Hạn nhận thay đổi",
+    "Ngày trả lương",
+    "Ngày gửi lời nhắc"
+   ],
+   "AR-02": [
+    "Số tiền",
+    "Đơn vị tiền",
+    "Điều kiện áp dụng",
+    "Các mức",
+    "Phạm vi và thứ tự"
+   ],
+   "AR-03": [
+    "Công ty",
+    "Phạm vi áp dụng",
+    "Vai trò",
+    "Người phụ trách và người thay"
+   ],
+   "AR-04": [
+    "Người làm thay",
+    "Người nhận bàn giao",
+    "Những quyết định nào",
+    "Ngày bắt đầu",
+    "Ngày kết thúc"
+   ],
+   "AR-05": [
+    "Loại yêu cầu",
+    "Phạm vi áp dụng",
+    "Các bước duyệt, hoặc ghi rõ không cần duyệt"
+   ],
+   "AR-06": [
+    "Thời điểm",
+    "Ai được quyết định",
+    "Cách xử lý trường hợp trùng hoặc mâu thuẫn",
+    "Phạm vi phụ trách và nơi chuyển việc khi cần"
+   ],
+   "NS-01": [
+    "Cách đăng nhập",
+    "Chấm công",
+    "Hoạt động email",
+    "Mức hoạt động email tối thiểu",
+    "Phạm vi địa chỉ mạng văn phòng được phép"
+   ],
+   "NS-03": [
+    "Số ngày",
+    "Các mốc giờ",
+    "Số giờ",
+    "Múi giờ và lịch ngày lễ"
+   ],
+   "NS-06": [
+    "Tự động chấm ra",
+    "Thời gian thêm được phép",
+    "Theo dõi vắng mặt"
+   ],
+   "NS-07": [
+    "Số phút chênh lệch cho phép của công ty và nhân viên",
+    "Có hiển thị giờ làm thêm không?",
+    "Ai xác nhận"
+   ],
+   "NS-08": [
+    "Theo giờ hay theo ngày",
+    "Cách nhập",
+    "Lời nhắc cho nhân viên và quản lý",
+    "Có ghi giờ nghỉ không"
+   ],
+   "NS-13": [
+    "Chỉ người được mời",
+    "Liên kết đặt lại mật khẩu",
+    "Bước xác minh khi đăng nhập và ai cần dùng"
+   ],
+   "NS-14": [
+    "Tên miền cho địa chỉ email phụ",
+    "Dùng dịch vụ email có sẵn hay dịch vụ riêng",
+    "Google hay Microsoft",
+    "Ai được sửa mẫu",
+    "Hai màu dùng trong email"
+   ],
+   "NS-15": [
+    "Dịch vụ đăng nhập",
+    "Danh bạ tài khoản công việc",
+    "Tên ứng dụng",
+    "Cách trình bày và ngôn ngữ"
+   ],
+   "NS-19": [
+    "Đơn vị tiền",
+    "Các đơn vị tiền khác",
+    "Sổ theo dõi tỷ giá và tài khoản lãi, lỗ",
+    "Tài khoản ghi chuyển tiền và tài khoản chờ đối chiếu"
+   ],
+   "NS-22": [
+    "Dịch vụ được phép dùng",
+    "Dịch thuật",
+    "Dịch vụ gọi điện",
+    "Người quản lý và cách lập tài khoản"
+   ],
+   "NS-24": [
+    "Tra cứu công ty hoặc địa chỉ",
+    "Tìm vị trí",
+    "Chọn ảnh từ thư viện",
+    "Người quản lý dịch vụ"
+   ],
+   "OP-13": [
+    "Phòng ban",
+    "Tuần và ngân sách"
+   ],
+   "OP-15": [
+    "Mã trên máy chấm công",
+    "Mã nhân viên"
+   ],
+   "PE-01": [
+    "Phòng ban",
+    "Phòng ban cấp trên"
+   ],
+   "PE-02": [
+    "Đội",
+    "Nơi làm việc",
+    "Ngày",
+    "Nơi thay thế"
+   ],
+   "PE-03": [
+    "Chức danh",
+    "Cấp bậc",
+    "Thứ tự",
+    "Nhóm nghề"
+   ],
+   "PE-04": [
+    "Tên",
+    "Mã",
+    "Công ty",
+    "Đội"
+   ],
+   "PE-05": [
+    "Nhân viên",
+    "Quản lý",
+    "Quốc gia",
+    "Đội",
+    "Liên hệ nhân sự"
+   ],
+   "PE-07": [
+    "Thông tin và bản dịch",
+    "Loại và lựa chọn",
+    "Bắt buộc",
+    "Quốc gia",
+    "Ai được xem"
+   ],
+   "PE-08": [
+    "Phần",
+    "Thông tin",
+    "Thứ tự",
+    "Ai được xem",
+    "Ai được sửa hoặc duyệt"
+   ],
+   "PE-09": [
+    "Thông tin",
+    "Quốc gia",
+    "Dùng trong danh sách",
+    "Dùng tính lương"
+   ],
+   "PE-10": [
+    "Giấy tờ",
+    "Người cung cấp",
+    "Hạn dùng",
+    "Lời nhắc"
+   ],
+   "PE-12": [
+    "Thư",
+    "Bố cục và trang",
+    "Khi nào dùng",
+    "Quốc gia và ngôn ngữ",
+    "Người ký",
+    "Nhóm lưu trữ"
+   ],
+   "PE-13": [
+    "Danh sách",
+    "Việc theo thứ tự",
+    "Người phụ trách",
+    "Hạn",
+    "Hướng dẫn"
+   ],
+   "PE-16": [
+    "Đội",
+    "Thiết bị",
+    "Lúc cấp",
+    "Công ty",
+    "Cần trả lại"
+   ],
+   "PE-17": [
+    "Loại hợp đồng",
+    "Phúc lợi",
+    "Đơn vị",
+    "Mức hưởng"
+   ],
+   "PE-18": [
+    "Quốc gia",
+    "Số hợp đồng liên tiếp",
+    "Số tháng mỗi hợp đồng",
+    "Tổng số tháng",
+    "Khoảng nghỉ giữa hai hợp đồng"
+   ],
+   "PE-19": [
+    "Quốc gia",
+    "Số tháng",
+    "Lúc đánh giá",
+    "Thời gian góp ý",
+    "Số đồng nghiệp",
+    "Người đánh giá"
+   ],
+   "PE-20": [
+    "Số ngày thêm",
+    "Số tháng gia hạn"
+   ],
+   "PE-21": [
+    "Quốc gia",
+    "Số ngày báo trước"
+   ],
+   "PE-22": [
+    "Phúc lợi",
+    "Đơn vị cung cấp",
+    "Quốc gia",
+    "Phạm vi",
+    "Ai đủ điều kiện",
+    "Liên kết"
+   ],
+   "PE-23": [
+    "Thay đổi",
+    "Cách đối chiếu",
+    "Việc cần làm",
+    "Thứ tự"
+   ],
+   "PE-24": [
+    "Đội hoặc vị trí",
+    "Lý do",
+    "Ngày bắt đầu"
+   ],
+   "PE-25": [
+    "Công ty cử đi",
+    "Công ty tiếp nhận",
+    "Bộ phận",
+    "Chế độ lương",
+    "Thời gian",
+    "Bên trả từng khoản"
+   ],
+   "PE-26": [
+    "Dùng danh sách",
+    "Công việc",
+    "Kỹ năng",
+    "Cấp độ"
+   ],
+   "PY-01": [
+    "Công ty",
+    "Quốc gia",
+    "Bộ phận",
+    "Nhóm",
+    "Tiền tệ",
+    "Chế độ lương",
+    "Ngày bắt đầu"
+   ],
+   "PY-06": [
+    "Khoản lương",
+    "Số tiền hoặc cách tính",
+    "Đơn vị",
+    "Đối tượng",
+    "Nguồn",
+    "Khi áp dụng"
+   ],
+   "PY-07": [
+    "Phụ cấp",
+    "Nhóm",
+    "Ngày hoặc giờ",
+    "Số tiền",
+    "Giới hạn",
+    "Thuế",
+    "Ngày bắt đầu"
+   ],
+   "PY-08": [
+    "Lý do",
+    "Số tiền hoặc tỷ lệ",
+    "Lương dùng để tính",
+    "Giới hạn",
+    "Thời điểm và thứ tự"
+   ],
+   "PY-09": [
+    "Đối tượng",
+    "Số tiền",
+    "Tháng",
+    "Làm chưa đủ năm",
+    "Nguồn"
+   ],
+   "PY-10": [
+    "Khoản lương",
+    "Ngày được tính",
+    "Làm tròn"
+   ],
+   "PY-11": [
+    "Thay đổi trước đó",
+    "Khoản lương",
+    "Kỳ tính",
+    "Duyệt"
+   ],
+   "PY-12": [
+    "Tỷ lệ hoặc tắt"
+   ],
+   "PY-13": [
+    "Khoản lương",
+    "Nguồn",
+    "Cột",
+    "Ưu tiên",
+    "Giá trị thường dùng",
+    "Được bằng không"
+   ],
+   "PY-14": [
+    "Mục",
+    "Thứ tự",
+    "Tên hiển thị",
+    "Khi ẩn",
+    "Số chữ số thập phân",
+    "Ngôn ngữ"
+   ],
+   "PY-16": [
+    "Kỳ lương",
+    "Ngân hàng",
+    "Quốc gia",
+    "Tiền tệ",
+    "Tên gọi tài khoản"
+   ],
+   "PY-18": [
+    "Tiêu đề",
+    "Nguồn hoặc chữ cố định",
+    "Thứ tự",
+    "Độ rộng",
+    "Ký tự điền chỗ trống",
+    "Kiểm tra bắt buộc"
+   ],
+   "PY-19": [
+    "Quốc gia",
+    "Ngày áp dụng",
+    "Đầu năm thuế",
+    "Bảng thuế",
+    "Quỹ và quy định"
+   ],
+   "PY-20": [
+    "Khoảng lương",
+    "Số tiền hoặc tỷ lệ",
+    "Ngày bắt đầu",
+    "Phần nhân viên",
+    "Phần công ty",
+    "Cơ sở tính",
+    "Tài liệu"
+   ],
+   "PY-21": [
+    "Bên nhận",
+    "Tiền tệ",
+    "Ngày đến hạn",
+    "Khoản lương",
+    "Nội dung chuyển"
+   ],
+   "PY-22": [
+    "Mẫu",
+    "Khu vực",
+    "Mã công ty",
+    "Dòng",
+    "Khoản lương",
+    "Cộng hay trừ",
+    "Tỷ lệ"
+   ],
+   "PY-23": [
+    "Sổ nhật ký",
+    "Tài khoản nợ",
+    "Tài khoản có",
+    "Chế độ lương",
+    "Thời điểm ghi"
+   ],
+   "PY-24": [
+    "Nhóm nghề",
+    "Cấp bậc",
+    "Quốc gia",
+    "Thấp nhất",
+    "Giữa",
+    "Cao nhất",
+    "Tiền tệ",
+    "Ngày bắt đầu"
+   ],
+   "PY-25": [
+    "Ngạch",
+    "Công việc",
+    "Khoảng lương",
+    "Bậc",
+    "Ngày bắt đầu",
+    "Lương cơ bản",
+    "Khoản khác"
+   ],
+   "PY-26": [
+    "Quốc gia",
+    "Xếp loại",
+    "Vị trí trong khoảng",
+    "Mức tăng thường lệ"
+   ],
+   "PY-27": [
+    "Bộ phận",
+    "Ngân sách",
+    "Cảnh báo hay dừng",
+    "Ngưỡng cần Tài chính",
+    "Nhân viên được xem"
+   ],
+   "PY-28": [
+    "Tiêu đề",
+    "Thứ tự",
+    "Định dạng",
+    "Được sửa",
+    "Bắt buộc",
+    "Nhận biết nhân viên"
+   ],
+   "PY-29": [
+    "Lương còn thiếu",
+    "Khoản vay",
+    "Phép",
+    "Khoản trừ",
+    "Duyệt"
+   ],
+   "PY-30": [
+    "Vay hoặc tạm ứng",
+    "Mỗi lần trả",
+    "Số lần",
+    "Tháng đầu",
+    "Số dư khi nghỉ"
+   ],
+   "EX-01": [
+    "Loại",
+    "Tên",
+    "Tiền tệ",
+    "Ai được yêu cầu"
+   ],
+   "EX-02": [
+    "Năm",
+    "Loại",
+    "Người hoặc tất cả",
+    "Số tiền",
+    "Tiền tệ",
+    "Lý do"
+   ],
+   "EX-04": [
+    "Số tiền",
+    "Tiền tệ",
+    "Loại",
+    "Ngoại lệ"
+   ],
+   "EX-05": [
+    "Loại",
+    "Thứ tự",
+    "Đang dùng"
+   ],
+   "EX-06": [
+    "Quốc gia",
+    "Nhóm thành phố",
+    "Mức ngày",
+    "Tiền tệ",
+    "Cách trả"
+   ],
+   "HI-01": [
+    "Quốc gia",
+    "Người tuyển",
+    "Trưởng nhóm",
+    "Người thay",
+    "Ngày"
+   ],
+   "HI-02": [
+    "Vị trí",
+    "Thứ tự các bước",
+    "Người tham gia"
+   ],
+   "HI-03": [
+    "Vị trí và bước",
+    "Loại phỏng vấn",
+    "Số phút",
+    "Người phỏng vấn",
+    "Phiếu điểm"
+   ],
+   "HI-04": [
+    "Tiêu chí",
+    "Thứ tự",
+    "Câu trả lời tốt",
+    "Phiếu điểm",
+    "Trọng số"
+   ],
+   "HI-05": [
+    "Vị trí",
+    "Câu hỏi",
+    "Ngôn ngữ",
+    "Kiểu trả lời",
+    "Thứ tự",
+    "Bắt buộc",
+    "Lựa chọn"
+   ],
+   "HI-07": [
+    "Kênh",
+    "Quốc gia",
+    "Liên hệ",
+    "Cách đăng"
+   ],
+   "HI-08": [
+    "Vai trò",
+    "Bước",
+    "Mục được xem",
+    "Mục bị ẩn"
+   ],
+   "HI-09": [
+    "Quốc gia",
+    "Nội dung kiểm tra",
+    "Bắt buộc",
+    "Bằng chứng hoàn thành"
+   ],
+   "HI-10": [
+    "Giấy tờ",
+    "Bắt buộc",
+    "Hướng dẫn",
+    "Thứ tự"
+   ],
+   "HI-12": [
+    "Quốc gia",
+    "Chế độ lương",
+    "Lương trước khi trừ",
+    "Chi phí công ty",
+    "Mức thường dùng",
+    "Ngày áp dụng"
+   ],
+   "HI-15": [
+    "Sự kiện",
+    "Chờ",
+    "Bước",
+    "Đội và nước",
+    "Hành động",
+    "Người nhận",
+    "Tin nhắn",
+    "Lặp lại"
+   ],
+   "HI-16": [
+    "Việc",
+    "Người phụ trách",
+    "Số ngày trước hoặc sau khi vào làm"
+   ],
+   "HI-17": [
+    "Quốc gia",
+    "Số tháng",
+    "Cách xóa",
+    "Thông báo đã duyệt"
+   ],
+   "HI-18": [
+    "Dịch vụ",
+    "Quốc gia",
+    "Chủ tài khoản",
+    "Người gửi",
+    "Mục đích"
+   ],
+   "TA-01": [
+    "Kỳ",
+    "Bắt đầu",
+    "Kết thúc",
+    "Giữa kỳ",
+    "Số ngày để nộp"
+   ],
+   "TA-02": [
+    "Vị trí và đội",
+    "Mục tiêu",
+    "Mô tả",
+    "Kết quả",
+    "Ghi chú",
+    "Thứ tự"
+   ],
+   "TA-03": [
+    "Kỳ",
+    "Xếp loại",
+    "Điểm thấp nhất",
+    "Giới hạn trên",
+    "Ý nghĩa"
+   ],
+   "TA-04": [
+    "Mẫu",
+    "Kỹ năng",
+    "Câu hỏi",
+    "Kiểu trả lời",
+    "Lựa chọn",
+    "Người trả lời",
+    "Bắt buộc"
+   ],
+   "TA-05": [
+    "Phần",
+    "Tỷ lệ"
+   ],
+   "TA-07": [
+    "Trọng tâm",
+    "Thời hạn",
+    "Tần suất gặp",
+    "Hỗ trợ"
+   ],
+   "TA-08": [
+    "Câu hỏi",
+    "Chủ đề",
+    "Kiểu trả lời",
+    "Lựa chọn",
+    "Thứ tự"
+   ],
+   "TA-09": [
+    "Giá trị",
+    "Mô tả",
+    "Thứ tự",
+    "Biểu tượng",
+    "Ngày",
+    "Công ty"
+   ],
+   "TA-10": [
+    "Sự kiện",
+    "Hiển thị",
+    "Cần đồng ý"
+   ],
+   "LE-01": [
+    "Quốc gia",
+    "Khóa học",
+    "Việc hoặc đội",
+    "Cơ sở",
+    "Nhân viên hay nhà thầu",
+    "Nhóm an toàn"
+   ],
+   "LE-02": [
+    "Yêu cầu",
+    "Bằng chứng được nhận",
+    "Tên",
+    "Số giờ",
+    "Nơi cấp"
+   ],
+   "LE-03": [
+    "Khóa học",
+    "Số ngày đến hạn",
+    "Số tháng giữa hai lần gia hạn",
+    "Thời gian thêm",
+    "Ôn lại"
+   ],
+   "LE-04": [
+    "Cơ sở hoặc đội",
+    "Đào tạo",
+    "Tối thiểu trong ca",
+    "Quy mô đội"
+   ],
+   "LE-05": [
+    "Khóa học",
+    "Việc hoặc phòng ban",
+    "Ngày đến hạn",
+    "Tính vào thử việc"
+   ],
+   "LE-06": [
+    "Nhóm khóa",
+    "Các bước",
+    "Hạn",
+    "Việc hoặc đội",
+    "Tính vào thử việc"
+   ],
+   "LE-07": [
+    "Khóa học",
+    "Việc hoặc đội",
+    "Chu kỳ theo tháng",
+    "Ngày bắt đầu tới",
+    "Ngày để hoàn thành"
+   ],
+   "LE-08": [
+    "Vai trò",
+    "Người",
+    "Công ty",
+    "Nhiệm vụ",
+    "Người thay"
+   ],
+   "LE-09": [
+    "Bật nhắc",
+    "Khi nhắc học viên",
+    "Số ngày trễ báo quản lý",
+    "Số ngày trễ báo nhân sự"
+   ],
+   "LE-10": [
+    "Chứng chỉ",
+    "Người nhận",
+    "Số ngày báo trước",
+    "Số ngày để gia hạn"
+   ],
+   "LE-12": [
+    "Hỏi học viên",
+    "Hỏi quản lý",
+    "Số ngày sau khi xong"
+   ],
+   "LE-13": [
+    "Gửi email",
+    "Tần suất",
+    "Người nhận"
+   ],
+   "LE-14": [
+    "Người hoặc công ty",
+    "Năm",
+    "Tiền tệ",
+    "Số tiền",
+    "Lý do"
+   ],
+   "LE-15": [
+    "Chủ đề",
+    "Câu hỏi",
+    "Đáp án",
+    "Điều kiện đạt"
+   ],
+   "LE-16": [
+    "Đội",
+    "Hướng dẫn",
+    "Khi hiển thị"
+   ],
+   "CM-01": [
+    "Mẫu",
+    "Tiêu đề",
+    "Nội dung",
+    "Hình",
+    "Thứ tự",
+    "Công ty"
+   ],
+   "CM-02": [
+    "Người",
+    "Công ty",
+    "Ghi chú"
+   ],
+   "CM-03": [
+    "Đội hoặc người",
+    "Tên",
+    "Người thay"
+   ],
+   "CM-04": [
+    "Dịch vụ lịch",
+    "Kết nối hay tạm dừng",
+    "Người phụ trách"
+   ],
+   "CM-05": [
+    "Người",
+    "Dịch vụ lịch"
+   ],
+   "CM-06": [
+    "Quy trình",
+    "Việc bắt đầu",
+    "Công ty",
+    "Phiên bản",
+    "Các bước",
+    "Điều kiện",
+    "Kết thúc"
+   ],
+   "CM-08": [
+    "Bước",
+    "Khi bắt đầu",
+    "Đội",
+    "Số giờ cho phép"
+   ],
+   "CM-09": [
+    "Lý do",
+    "Hướng dẫn theo nước",
+    "Các bước",
+    "Thư"
+   ],
+   "IN-01": [
+    "Hệ thống",
+    "Công ty",
+    "Quốc gia",
+    "Gửi hoặc nhận",
+    "Người phụ trách",
+    "Dữ liệu"
+   ],
+   "IN-02": [
+    "Kết nối",
+    "Hành động",
+    "Tần suất",
+    "Ngày",
+    "Giờ địa phương"
+   ],
+   "IN-03": [
+    "Nguồn",
+    "Dữ liệu",
+    "Trang",
+    "Dòng tiêu đề",
+    "Bản ghi đầu",
+    "Mã nhân viên"
+   ],
+   "IN-04": [
+    "Cột nguồn",
+    "Nơi nhận",
+    "Định dạng",
+    "Cách ghép",
+    "Khi thiếu",
+    "Chuyển đổi"
+   ],
+   "IN-05": [
+    "Khoản lương",
+    "Nguồn ưu tiên",
+    "Khi thiếu",
+    "Cho phép số không",
+    "Người kiểm tra"
+   ],
+   "IN-08": [
+    "Báo cáo",
+    "Số liệu và cột",
+    "Bộ lọc",
+    "Nhóm và thứ tự",
+    "Người xem",
+    "Người phụ trách"
+   ],
+   "IN-09": [
+    "Báo cáo",
+    "Người nhận",
+    "Ngày",
+    "Tần suất",
+    "Dạng và bố cục"
+   ],
+   "IN-10": [
+    "Khoản lương",
+    "Thay đổi cần báo",
+    "Báo cáo hay email",
+    "Người nhận"
+   ],
+   "IN-11": [
+    "Vai trò",
+    "Cơ sở",
+    "Kỹ năng",
+    "Số người cần",
+    "Ngày",
+    "Lương dự kiến"
+   ],
+   "IN-12": [
+    "Công ty hoặc vùng",
+    "Ngày làm",
+    "Lương và khoản thêm",
+    "Tuyển mới",
+    "Người nghỉ",
+    "Giả định chi phí"
+   ],
+   "IN-13": [
+    "Đội hoặc ngạch",
+    "Giới hạn",
+    "Cảnh báo hay dừng",
+    "Các bước duyệt"
+   ],
+   "IN-14": [
+    "Đội hoặc ngạch",
+    "Xếp loại",
+    "Khoảng lương",
+    "Mức tăng",
+    "Ngày bắt đầu",
+    "Đối tượng"
+   ],
+   "NS-02": [
+    "Ngày trước khi hết hợp đồng",
+    "Ngày trước khi hết giấy phép"
+   ],
+   "NS-09": [
+    "Email nhận",
+    "Đọc hóa đơn",
+    "Thẻ công ty",
+    "Trả cùng lương"
+   ],
+   "NS-10": [
+    "Sổ nhật ký",
+    "Cách thanh toán"
+   ],
+   "NS-11": [
+    "Đăng việc",
+    "Khảo sát phỏng vấn",
+    "Đọc hồ sơ"
+   ],
+   "NS-12": [
+    "Dùng bảng tính",
+    "Ghi sổ kế toán"
+   ],
+   "NS-16": [
+    "Trang",
+    "Địa chỉ",
+    "Công ty",
+    "Biểu tượng",
+    "Ngôn ngữ",
+    "Tiếng hiện đầu",
+    "Tài khoản chung"
+   ],
+   "NS-17": [
+    "Thông báo",
+    "Dịch vụ ngoài",
+    "Hình chia sẻ",
+    "Tìm kiếm",
+    "Thống kê khách"
+   ],
+   "NS-18": [
+    "Tính năng",
+    "Sử dụng",
+    "Đối tượng"
+   ],
+   "NS-20": [
+    "Quốc gia",
+    "Thuế và làm tròn",
+    "Lúc ghi sổ",
+    "Theo dõi chi phí",
+    "Dạng thanh toán",
+    "Lịch sử thay đổi"
+   ],
+   "NS-21": [
+    "Báo cáo",
+    "Người nhận",
+    "Tần suất",
+    "Số liệu"
+   ],
+   "NS-23": [
+    "Cách kiểm tra",
+    "Khi kiểm tra lại",
+    "Người phụ trách"
+   ],
+   "NS-28": [
+    "Dùng dịch vụ riêng",
+    "Địa chỉ",
+    "Tệp"
+   ],
+   "NS-29": [
+    "Dịch vụ thanh toán",
+    "Tiền tệ",
+    "Người phụ trách"
+   ],
+   "OP-01": [
+    "Mục còn thiếu",
+    "Ngày chờ nhắc",
+    "Ngày không tiến triển",
+    "Người nhận"
+   ],
+   "OP-02": [
+    "Vai trò",
+    "Chuyển bước",
+    "Chia sẻ ghi chú",
+    "Kết thúc khi thiếu điểm",
+    "Người xác nhận"
+   ],
+   "OP-03": [
+    "Số phút họp",
+    "Hạn nhận xét",
+    "Khi báo gấp",
+    "Chu kỳ nhắc",
+    "Khi dừng",
+    "Người nhận"
+   ],
+   "OP-04": [
+    "Sự kiện",
+    "Người gửi",
+    "Người nhận",
+    "Tin nhắn",
+    "Khi gửi"
+   ],
+   "OP-05": [
+    "Khi yêu cầu",
+    "Ngày để trả lời",
+    "Ngày nhắc",
+    "Nhắc ngày đầu",
+    "Khi soạn hợp đồng"
+   ],
+   "OP-06": [
+    "Thời gian chờ",
+    "Người liên hệ"
+   ],
+   "OP-07": [
+    "Số tháng chờ",
+    "Kênh",
+    "Người xử lý"
+   ],
+   "OP-08": [
+    "Phạm vi dừng",
+    "Người được dừng",
+    "Lý do"
+   ],
+   "OP-09": [
+    "Email hoàn thành",
+    "Xử lý khi trượt"
+   ],
+   "OP-10": [
+    "Ngày để hoàn thành",
+    "Ngày trước khi hết hạn"
+   ],
+   "OP-17": [
+    "Quỹ",
+    "Tỷ lệ công ty",
+    "Tỷ lệ nhân viên",
+    "Tối đa",
+    "Lương tính",
+    "Tính vào chi phí",
+    "Ngày"
+   ],
+   "OP-18": [
+    "Quỹ",
+    "Nhóm",
+    "Lý do",
+    "Bắt đầu",
+    "Kết thúc"
+   ],
+   "OP-19": [
+    "Năm thuế",
+    "Giảm trừ bản thân",
+    "Giảm trừ người phụ thuộc",
+    "Miễn bảo hiểm",
+    "Từ",
+    "Đến",
+    "Tỷ lệ"
+   ],
+   "OP-20": [
+    "Dòng cần lấy",
+    "Kỳ",
+    "Nhóm theo",
+    "Cách tính",
+    "Khi thiếu",
+    "Nguồn ưu tiên"
+   ],
+   "OP-22": [
+    "Thay đổi",
+    "Khoản lương",
+    "Tần suất",
+    "Ngày bắt đầu"
+   ],
+   "OP-23": [
+    "Cột",
+    "Thứ tự và độ rộng",
+    "Giữ hiển thị",
+    "Chiều cao dòng",
+    "Định dạng số",
+    "Bố cục khác"
+   ],
+   "OP-24": [
+    "Mảng",
+    "Dữ liệu cũ hay tình huống thử",
+    "Kỳ",
+    "Người xác nhận"
+   ]
+  },
+  "choices": {
+   "EX-07": {
+    "payrun": "Trong kỳ lương tới",
+    "finance": "Bộ phận tài chính trả"
+   },
+   "TA-06": {
+    "complete": "Khi đánh giá hoàn tất",
+    "release": "Khi được chia sẻ",
+    "date": "Vào ngày đã chọn"
+   },
+   "WS-08": {
+    "work": "Dùng tài khoản công việc",
+    "local": "Dùng mật khẩu Payobook"
+   },
+   "WS-16": {
+    "read": "Tra cứu thông tin",
+    "prepare": "Chuẩn bị thay đổi để có người kiểm tra"
+   },
+   "WF-24": {
+    "clock": "Chấm công",
+    "project": "Ghi giờ làm cho dự án",
+    "both": "Cả hai",
+    "neither": "Không dùng cách nào"
+   },
+   "LV-04": {
+    "day": "Cả ngày",
+    "half": "Nửa ngày",
+    "hours": "Theo giờ"
+   },
+   "AT-02": {
+    "absence": "Đánh dấu vắng mặt",
+    "check": "Nhờ quản lý kiểm tra"
+   },
+   "AT-05": {
+    "approved": "Chỉ các tuần đã duyệt",
+    "recorded": "Giờ đã ghi nhận"
+   },
+   "PY-02": {
+    "last_working": "Ngày làm việc cuối tháng",
+    "next_5": "Ngày 5 tháng sau",
+    "next_10": "Ngày 10 tháng sau"
+   },
+   "PY-05": {
+    "monthly": "Mỗi tháng một lần",
+    "split": "Nhiều lần trong tháng"
+   },
+   "NS-04": {
+    "badge": "Thẻ chấm công",
+    "pin": "Mã số cá nhân",
+    "both": "Thẻ và mã số cá nhân"
+   },
+   "NS-25": {
+    "leave": "Ghi giờ nghỉ vào bảng giờ làm",
+    "exclude": "Không ghi giờ nghỉ vào bảng giờ làm"
+   },
+   "default": {
+    "yes": "Có",
+    "no": "Không"
+   }
+  },
+  "kind": {
+   "manager": "Quản lý trực tiếp",
+   "manager2": "Cấp trên của quản lý trực tiếp",
+   "role": "Người giữ một vai trò",
+   "person": "Một người cụ thể",
+   "amount": "Chỉ khi vượt mức tiền"
+  },
+  "outcome": {
+   "none": "Không trừ gì",
+   "minutes": "Không trả lương cho số phút đi muộn",
+   "half_hour": "Không trả lương cho 30 phút",
+   "hour": "Không trả lương cho 1 giờ",
+   "four_hours": "Không trả lương cho 4 giờ",
+   "bonus": "Mất tiền thưởng chuyên cần của ngày đó"
+  },
+  "labels": {
+   "name": "Tên",
+   "amount": "Số tiền",
+   "currency": "Đơn vị tiền",
+   "from": "Từ",
+   "to": "đến",
+   "minutes": "phút đi muộn",
+   "all": "Mọi người",
+   "worker": "Nhân viên",
+   "manager": "Quản lý / giám sát viên",
+   "other": "Câu trả lời khác"
+  },
+  "shifts": {
+   "name": "Tên ca",
+   "start": "Bắt đầu",
+   "end": "Kết thúc",
+   "break": "Số phút nghỉ không lương"
+  },
+  "titles": {
+   "WS-01": "Nhân viên nên dùng địa chỉ web ngắn nào?",
+   "WS-02": "Bạn có muốn nhân viên dùng địa chỉ web công ty đã sở hữu không?",
+   "WS-03": "Ai sẽ phụ trách Payobook sau khi công ty bắt đầu sử dụng?",
+   "WS-04": "Công ty bạn sẽ dùng những phần nào của Payobook?",
+   "WS-05": "Ai sẽ nhận hóa đơn?",
+   "WS-06": "Bạn muốn nhân viên bắt đầu dùng Payobook khi nào?",
+   "WS-07": "Bạn muốn đưa hồ sơ cũ vào Payobook từ khi nào?",
+   "WS-08": "Mọi người sẽ đăng nhập bằng cách nào?",
+   "WS-09": "Bạn dùng khu vực Zoho và tên miền email công việc nào?",
+   "WS-10": "Email từ Payobook nên hiển thị tên và địa chỉ người gửi nào?",
+   "WS-11": "Bạn có dùng dịch vụ email riêng của công ty không?",
+   "WS-12": "Người quên mật khẩu nên nhận được lời nhắn nào?",
+   "WS-13": "Bộ phận hỗ trợ Payobook có thể xin quyền truy cập để giúp công ty bạn không?",
+   "WS-14": "Bạn có cần hồ sơ nhân viên giả định để tập sử dụng không?",
+   "WS-15": "Công ty cho phép dùng dịch vụ trí tuệ nhân tạo nào và vào việc gì?",
+   "WS-16": "PayAI được tra cứu, chuẩn bị thay đổi hay đưa ra quyết định giúp nhân viên?",
+   "WS-17": "Nhân viên có thể hỏi về quy định công ty không? Mỗi ngày được hỏi bao nhiêu câu?",
+   "WS-18": "Sau khi bắt đầu sử dụng, mỗi vai trò cần thấy những mục nào trên trình đơn và theo thứ tự nào?",
+   "WS-19": "Mỗi người cần vai trò và quyền vào công ty nào? Ai cần thay khi họ vắng mặt?",
+   "WS-20": "Ai phụ trách từng vai trò truy cập và khi nào cần kiểm tra lại?",
+   "WS-21": "Những nhà cung cấp và đơn vị dịch vụ nào sẽ làm việc với bạn?",
+   "WS-22": "Công ty đã ký những thỏa thuận nào với các nhà cung cấp đó?",
+   "WS-23": "Công ty muốn lưu lại lịch sử của những thay đổi nào?",
+   "WS-24": "Khi mở một danh sách lần đầu, mọi người cần thấy những cột nào?",
+   "WS-25": "Trang tiền lương của mỗi nước cần có những nút mở nhanh nào?",
+   "CO-01": "Tên pháp lý, mã số thuế và số đăng ký nào cần xuất hiện trên giấy tờ?",
+   "CO-02": "Địa chỉ đăng ký của từng công ty là gì?",
+   "CO-03": "Số điện thoại, email và trang web nào cần xuất hiện dưới tên công ty?",
+   "CO-04": "Biểu trưng nào cần xuất hiện trên giấy tờ?",
+   "CO-05": "Khi mở ứng dụng, mọi người cần thấy tên, màu sắc, trang web và biểu trưng nào?",
+   "CO-06": "Nhân viên cần dùng ngôn ngữ nào trên màn hình và trong giấy tờ?",
+   "CO-07": "Nhóm của bạn gồm những công ty nào và cần trình bày tổng số như thế nào?",
+   "CO-08": "Cần dùng tỷ giá nào và bắt đầu từ ngày nào?",
+   "CO-09": "Ai được xem số liệu của từng công ty, quốc gia hoặc bộ phận?",
+   "CO-10": "Trong báo cáo, mỗi nhóm nhân viên nên mang tên gì?",
+   "WF-01": "Công ty có những ca làm nào?",
+   "WF-02": "Mỗi tuần mọi người làm những ngày và ca nào?",
+   "WF-03": "Lịch ca nào lặp lại và mỗi nhóm bắt đầu ở đâu trong lịch đó?",
+   "WF-04": "Ai làm theo từng lịch tuần hoặc lịch lặp lại, bắt đầu từ khi nào?",
+   "WF-05": "Lịch cần hiển thị những ngày lễ và ngày công ty đóng cửa nào?",
+   "WF-06": "Giờ làm bình thường kết thúc khi nào và mỗi ca nghỉ vào giờ nào?",
+   "WF-07": "Khi có người đi làm muộn thì xử lý thế nào?",
+   "WF-08": "Mỗi người phải theo quy định đi muộn nào?",
+   "WF-09": "Một lần chấm công được tính cho ca nếu xảy ra trước hoặc sau ca bao lâu?",
+   "WF-10": "Những giờ nào được tính là làm đêm và được trả thêm bao nhiêu?",
+   "WF-11": "Mức lương làm thêm là bao nhiêu vào ngày làm việc, ngày nghỉ và ngày lễ?",
+   "WF-12": "Mỗi kỳ được làm thêm tối đa bao nhiêu giờ?",
+   "WF-13": "Mỗi nhóm bắt đầu tính giờ làm thêm từ khi nào?",
+   "WF-14": "Phải làm thêm ít nhất bao lâu? Khi đạt mức đó, có tính cả thời gian từ phút đầu không?",
+   "WF-15": "Bạn tính từng phút làm thêm hay chỉ tính những khoảng thời gian trọn vẹn?",
+   "WF-16": "Giờ kết thúc nào được tính số giờ làm thêm cố định?",
+   "WF-17": "Người làm thêm hoặc đến làm sớm được nghỉ giữa giờ khi nào?",
+   "WF-18": "Những ai làm ngày ngắn hơn hoặc có thỏa thuận làm việc riêng?",
+   "WF-19": "Trong thời gian thử việc, bạn tính ngày công và giờ làm thêm thế nào?",
+   "WF-20": "Bạn có muốn xem cả số giờ làm thêm do máy chấm công ghi nhận không?",
+   "WF-21": "Mỗi cơ sở có máy chấm công nào và máy dùng múi giờ nào?",
+   "WF-22": "Máy tính văn phòng cần gửi dữ liệu chấm công thế nào?",
+   "WF-23": "Cần xử lý thế nào khi chấm công lặp hoặc hai lần chấm cách nhau quá lâu?",
+   "WF-24": "Nhân viên có được tự chấm công hoặc ghi giờ làm dự án trên trang của mình không?",
+   "WF-25": "Ai được sửa một lần quên chấm công hoặc mở lại một ngày đã khóa?",
+   "WF-26": "Mỗi ca cần bao nhiêu người và cần những kỹ năng nào?",
+   "WF-27": "Lao động trẻ phải tuân theo những giới hạn nào?",
+   "WF-28": "Lịch ca còn phải theo quy định nào về nghỉ ngơi hoặc số ngày làm liên tiếp tối đa?",
+   "WF-29": "Lịch ca công bố lần đầu gồm những ngày nào và những ai?",
+   "WF-30": "Có nên gom các mục về ca làm và chấm công vào một mục Quản lý nhân lực không?",
+   "LV-01": "Bạn muốn bắt đầu từ danh sách nghỉ phép của những nước nào?",
+   "LV-02": "Nhân viên có thể xin những loại nghỉ nào?",
+   "LV-03": "Ai được xin từng loại nghỉ? Loại nào chỉ nhân sự mới được nhập?",
+   "LV-04": "Nhân viên xin nghỉ theo ngày, nửa ngày hay theo giờ?",
+   "LV-05": "Mỗi người được bao nhiêu ngày phép và khi nào được cộng?",
+   "LV-06": "Sau khi vào làm bao lâu thì một người bắt đầu tích lũy ngày phép?",
+   "LV-07": "Người làm việc lâu năm có được thêm ngày phép không?",
+   "LV-08": "Được giữ tối đa bao nhiêu ngày phép hoặc dùng trước bao nhiêu ngày?",
+   "LV-09": "Bao nhiêu ngày phép được chuyển sang năm sau và hết hạn khi nào?",
+   "LV-10": "Có được nhập đơn nghỉ sau ngày đã nghỉ không và cần báo cho ai?",
+   "LV-11": "Cần giấy tờ chứng minh nào và phải nộp khi nào?",
+   "LV-12": "Những ngày nào bị trừ vào số ngày nghỉ được phép?",
+   "LV-13": "Trong thời gian nghỉ, người lao động được trả bao nhiêu lương và ai trả?",
+   "LV-14": "Mỗi loại nghỉ và bộ phận cần theo trình tự duyệt nào?",
+   "LV-15": "Trường hợp nghỉ nào cần kiểm tra thêm?",
+   "LV-16": "Mỗi quy định nghỉ phép bắt đầu hoặc kết thúc khi nào?",
+   "LV-17": "Khi bắt đầu sử dụng, mỗi người còn bao nhiêu ngày phép?",
+   "LV-18": "Khi tính nghỉ phép, công ty dùng những ngày lễ nào?",
+   "AT-01": "Khi có lần chấm công, nên dùng ca đã xếp hay ca có giờ bắt đầu gần nhất?",
+   "AT-02": "Nếu một người không chấm công cả ngày thì ngày đó không được trả lương hay cần kiểm tra?",
+   "AT-03": "Đi muộn hoặc vắng mặt có làm thay đổi tiền chuyên cần không?",
+   "AT-04": "Người làm việc ngày lễ có được giữ cả tiền lương ngày lễ thông thường không?",
+   "AT-05": "Bộ phận tiền lương cần lấy giờ làm từ đâu? Có thể bắt đầu tính lương khi chưa duyệt đủ không?",
+   "AT-06": "Khi tính lương, dùng số ngày và số giờ nào làm giờ công bình thường?",
+   "AT-07": "Khi nào cần đánh dấu đi muộn, về sớm hoặc quên chấm ra?",
+   "AT-08": "Giờ thực tế trong ngày hoặc tuần lệch lịch bao nhiêu thì cần kiểm tra?",
+   "PY-02": "Mọi người được trả lương vào ngày nào?",
+   "PY-03": "Hạn gửi thay đổi để tính lương là khi nào? Thay đổi gửi muộn được xử lý thế nào?",
+   "PY-04": "Trong tháng lương này có những mốc ngày, ngày lễ và lời nhắc nào?",
+   "PY-05": "Bạn trả lương một lần mỗi tháng hay chia thành nhiều đợt?",
+   "IN-16": "Còn cách làm việc nào của công ty mà chúng tôi chưa hỏi đến không?",
+   "AR-01": "Ai được duyệt từng loại yêu cầu và theo thứ tự nào?",
+   "AR-02": "Bước nào chỉ áp dụng khi vượt một số tiền hoặc cho một nhóm nhất định?",
+   "AR-03": "Ai giữ từng vai trò duyệt và ai thay khi họ vắng mặt?",
+   "AR-04": "Ai được duyệt thay, trong thời gian nào và được quyết định việc gì?",
+   "AR-05": "Từng cách tính lương, công ty hoặc bộ phận cần theo trình tự duyệt nào?",
+   "AR-06": "Có bước nào được bỏ qua, cần nhiều người cùng duyệt hoặc phải giao người khác không?",
+   "NS-01": "Công ty dựa vào đâu để biết một người đang làm việc?",
+   "NS-03": "Lịch giờ làm mặc định của công ty là lịch nào?",
+   "NS-04": "Nhân viên xác nhận mình là ai khi dùng chung máy chấm công như thế nào?",
+   "NS-05": "Nhân viên có thể chấm công từ thanh trên cùng không? Có cần ghi vị trí lúc đó không?",
+   "NS-06": "Nếu đã qua giờ dự kiến kết thúc ca, hệ thống có nên tự chấm ra không?",
+   "NS-07": "Trong báo cáo chấm công thông thường, có thể bỏ qua bao nhiêu phút thừa hoặc thiếu?",
+   "NS-08": "Mọi người ghi thời gian làm dự án thế nào và ai cần nhận lời nhắc?",
+   "NS-13": "Ai được nhận thư mời, đặt lại mật khẩu hoặc đăng nhập bằng mã xác minh bổ sung?",
+   "NS-14": "Tài khoản và tên miền email nào dùng để gửi, nhận thư công việc?",
+   "NS-15": "Mọi người dùng dịch vụ đăng nhập, tên ứng dụng và cách trình bày giấy tờ nào?",
+   "NS-19": "Tiền lương cần dùng loại tiền nào, sổ kế toán của nước nào và những tài khoản kế toán nào?",
+   "NS-22": "Nhân viên được trao đổi tài liệu, trò chuyện trực tuyến hoặc gọi qua dịch vụ bên ngoài nào?",
+   "NS-24": "Nhân viên được dùng dịch vụ nào để tìm địa chỉ, xem vị trí và chọn hình ảnh?",
+   "NS-25": "Khi nhân viên nghỉ, giờ nghỉ cần hiện thế nào trên bảng giờ làm dự án?",
+   "NS-26": "Người dùng bên ngoài có được kết nối công cụ riêng với tài khoản cổng thông tin của họ không?",
+   "NS-27": "Nhân viên có được nhập hồ sơ từ tệp, gửi tin nhắn điện thoại hoặc dùng tiện ích email không?",
+   "NS-30": "Khi trả lương, một công ty có cần lập bút toán cho công ty khác trong cùng nhóm không?",
+   "NS-31": "Bạn có muốn hiện hiệu ứng chuyển động sau khi hoàn thành một thao tác không?",
+   "OP-13": "Mỗi tuần, từng nhóm có lịch làm và giới hạn chi phí nào?",
+   "OP-14": "Máy chấm công tại các cơ sở có phải dùng kết nối được mã hóa không?",
+   "OP-15": "Mỗi người dùng mã nào trên máy chấm công?",
+   "AP-01": "Ai cần duyệt dữ liệu nhận từ hệ thống khác?",
+   "AP-02": "Ai cần duyệt yêu cầu cấp thiết bị?",
+   "AP-03": "Ai cần duyệt việc trao thưởng và tuyên dương?",
+   "AP-04": "Ai cần duyệt khoản lương trả bù cho những tháng trước?",
+   "AP-05": "Ai cần duyệt khung lương và hướng dẫn trả lương?",
+   "AP-06": "Ai cần duyệt việc đổi thông tin tài khoản ngân hàng?",
+   "AP-07": "Ai cần duyệt việc lập tệp chuyển tiền cho ngân hàng?",
+   "AP-08": "Ai cần duyệt việc thay đổi lương và hợp đồng?",
+   "AP-09": "Ai cần duyệt việc sửa thông tin chấm công?",
+   "AP-10": "Ai cần duyệt việc dùng dữ liệu mẫu trong tài khoản đang hoạt động?",
+   "AP-11": "Ai cần duyệt yêu cầu hoàn chi phí?",
+   "AP-12": "Ai cần duyệt việc gia hạn hợp đồng?",
+   "AP-13": "Ai cần duyệt hồ sơ nộp cho cơ quan nhà nước?",
+   "AP-14": "Ai cần duyệt khoản lương cuối cùng khi nhân viên nghỉ việc?",
+   "AP-15": "Ai cần duyệt việc nộp tiền quỹ và thuế?",
+   "AP-16": "Ai cần duyệt tỷ giá và ngân sách?",
+   "AP-17": "Ai cần duyệt yêu cầu chưa có quy trình duyệt riêng?",
+   "AP-18": "Ai cần duyệt việc thay đổi mục tiêu?",
+   "AP-19": "Ai cần duyệt bảng mục tiêu mới?",
+   "AP-20": "Ai cần duyệt việc bố trí người thay cho nhân viên tuyển dụng?",
+   "AP-21": "Ai cần duyệt bản mô tả công việc?",
+   "AP-22": "Ai cần duyệt thư mời nhận việc?",
+   "AP-23": "Ai cần duyệt việc tuyển thêm một vị trí?",
+   "AP-24": "Ai cần duyệt thông báo gửi nhân viên?",
+   "AP-25": "Ai cần duyệt việc thay đổi công việc của nhân viên?",
+   "AP-26": "Ai cần duyệt bút toán tiền lương và nguồn tiền trả lương?",
+   "AP-27": "Ai cần duyệt đơn xin nghỉ?",
+   "AP-28": "Ai cần duyệt thư gửi cho nhân viên?",
+   "AP-29": "Ai cần duyệt việc nhập hồ sơ lương cũ vào Payobook?",
+   "AP-30": "Ai cần duyệt khoản vay và tạm ứng lương?",
+   "AP-31": "Ai cần duyệt việc đổi cách các hệ thống đối chiếu và gửi dữ liệu?",
+   "AP-32": "Ai cần duyệt việc thay đổi hồ sơ nhân viên?",
+   "AP-33": "Ai cần duyệt giấy xác nhận lương?",
+   "AP-34": "Ai cần duyệt thông tin cá nhân do chính nhân viên sửa?",
+   "AP-35": "Ai cần duyệt việc khóa hoặc mở lại kỳ lương tháng?",
+   "AP-36": "Ai cần duyệt việc nhận nhân viên mới và hợp đồng đầu tiên của họ?",
+   "AP-37": "Ai cần duyệt việc thay đổi sơ đồ tổ chức?",
+   "AP-38": "Ai cần duyệt việc làm thêm giờ?",
+   "AP-39": "Ai cần duyệt việc thay đổi tiền lương của một nhân viên?",
+   "AP-40": "Ai cần duyệt việc xét lại mức lương?",
+   "AP-41": "Ai cần duyệt một kỳ tính lương?",
+   "AP-42": "Ai cần duyệt việc gửi phiếu lương cho nhân viên?",
+   "AP-43": "Ai cần duyệt việc tuyên dương nhân viên?",
+   "AP-44": "Ai cần duyệt việc sửa cùng lúc hồ sơ của nhiều nhân viên?",
+   "AP-45": "Ai cần duyệt thông tin ngân hàng gửi từ trang cập nhật hồ sơ?",
+   "AP-46": "Ai cần duyệt việc chuyển khoản thanh toán?",
+   "AP-47": "Ai cần duyệt việc mở lại kỳ lương đã duyệt?",
+   "AP-48": "Ai cần duyệt đơn xin thôi việc và việc gia hạn hợp đồng?",
+   "AP-49": "Ai cần duyệt việc sửa lương kỳ trước và khoản chuyển sang kỳ sau?",
+   "AP-50": "Ai cần duyệt việc cấp hoặc bàn giao quyền truy cập?",
+   "AP-51": "Ai cần duyệt khoản lương chỉ áp dụng cho một kỳ?",
+   "AP-52": "Ai cần duyệt việc tăng lương theo thang lương?",
+   "AP-53": "Ai cần duyệt việc thay đổi cách tính lương?",
+   "AP-54": "Ai cần duyệt việc chọn cách tính lương cho từng nhân viên?",
+   "AP-55": "Ai cần duyệt mức đóng theo luật và bảng thuế?",
+   "AP-56": "Ai cần duyệt quyền truy cập cho người hỗ trợ?",
+   "AP-57": "Ai cần duyệt việc tạm dừng, đóng hoặc đổi gói sử dụng Payobook?",
+   "AP-58": "Ai cần duyệt bảng giờ làm hằng tuần?",
+   "AP-59": "Ai cần duyệt yêu cầu hoàn chi phí đào tạo?",
+   "AP-60": "Ai cần duyệt yêu cầu có thêm thời gian hoàn thành khóa học?",
+   "AP-61": "Ai cần duyệt yêu cầu tham gia khóa học?",
+   "AP-62": "Ai cần duyệt chuyến công tác?",
+   "AP-63": "Ai cần duyệt việc quyết toán tiền tạm ứng công tác?",
+   "AP-64": "Ai cần duyệt việc mở lại bảng chấm công của một ngày?",
+   "AP-65": "Ai cần duyệt kết quả thử việc hoặc kế hoạch phát triển của nhân viên?",
+   "PE-01": "Nhân viên làm việc ở những phòng ban nào?",
+   "PE-02": "Mỗi ngày trong tuần nhân viên làm việc ở đâu?",
+   "PE-03": "Có những công việc và cấp bậc nào?",
+   "PE-04": "Ngân sách nào trả lương cho từng đội?",
+   "PE-05": "Ai báo cáo cho ai và ai phụ trách nhân sự cho mỗi đội?",
+   "PE-06": "Nên dùng danh sách nhân viên nào để bắt đầu?",
+   "PE-07": "Bạn lưu thêm thông tin gì về mỗi người hoặc hợp đồng?",
+   "PE-08": "Nhân viên được xem hoặc sửa gì trên trang cá nhân?",
+   "PE-09": "Thông tin nào cần hiện trong danh sách hoặc dùng để tính lương?",
+   "PE-10": "Bạn lưu giấy tờ gì và khi nào chúng hết hạn?",
+   "PE-11": "Bạn gửi những thư gì và bằng ngôn ngữ nào?",
+   "PE-12": "Mỗi thư trình bày thế nào và ai ký?",
+   "PE-13": "Khi có người vào làm, đổi việc hoặc nghỉ việc thì cần làm gì?",
+   "PE-14": "Có ai đang làm thủ tục nhận việc hoặc nghỉ việc không?",
+   "PE-15": "Ngày đầu tiên người mới cần mang gì và đến đâu?",
+   "PE-16": "Người mới cần được cấp thiết bị gì?",
+   "PE-17": "Bạn dùng loại hợp đồng và phúc lợi nào?",
+   "PE-18": "Hợp đồng có thời hạn bị giới hạn thế nào?",
+   "PE-19": "Thử việc bao lâu và ai đánh giá?",
+   "PE-20": "Điều gì xảy ra khi kéo dài thử việc?",
+   "PE-21": "Khi nghỉ việc cần báo trước bao lâu?",
+   "PE-22": "Có chương trình phúc lợi nào và ai được tham gia tự động?",
+   "PE-23": "Xử lý thay đổi nhân sự từ hệ thống khác thế nào?",
+   "PE-24": "Đội hoặc vị trí nào đang ngừng tuyển và vì sao?",
+   "PE-25": "Làm tạm ở công ty khác ảnh hưởng đến lương thế nào?",
+   "PE-26": "Có cần danh sách kỹ năng không và mỗi việc cần kỹ năng nào?",
+   "PY-01": "Nhóm nào cần chế độ lương riêng?",
+   "PY-06": "Lương của một người gồm những khoản nào?",
+   "PY-07": "Có phụ cấp nào và làm gì để được hưởng?",
+   "PY-08": "Cần trừ khoản nào khỏi lương và theo thứ tự nào?",
+   "PY-09": "Có thưởng hoặc trả thêm một tháng lương không?",
+   "PY-10": "Tính lương thế nào nếu vào làm hoặc nghỉ việc giữa kỳ?",
+   "PY-11": "Điều chỉnh lương kỳ trước hiện thế nào ở kỳ sau?",
+   "PY-12": "Khi nào cần kiểm tra thay đổi lương thực nhận?",
+   "PY-13": "Số liệu lương nào lấy từ tệp, hồ sơ hoặc hệ thống khác?",
+   "PY-14": "Phiếu lương cần hiện thông tin nhân viên và khoản lương nào?",
+   "PY-15": "Phiếu lương cần trình bày thế nào?",
+   "PY-16": "Mỗi kỳ lương dùng ngân hàng và tên gọi tài khoản nào?",
+   "PY-17": "Ngân hàng nhận tệp thanh toán dạng nào?",
+   "PY-18": "Ngân hàng cần những cột nào?",
+   "PY-19": "Mỗi nước và chế độ lương dùng bảng thuế và quỹ nào?",
+   "PY-20": "Mức đóng, ngưỡng, miễn trừ hoặc giới hạn nào khác bảng chung của quốc gia?",
+   "PY-21": "Ai nhận tiền từng quỹ và nội dung chuyển khoản là gì?",
+   "PY-22": "Mỗi tờ khai cho cơ quan nhà nước cần thông tin công ty và tổng lương nào?",
+   "PY-23": "Hạch toán lương vào tài khoản nào?",
+   "PY-24": "Mỗi cấp bậc có khoảng lương nào?",
+   "PY-25": "Bạn có dùng ngạch và bậc lương không?",
+   "PY-26": "Thường tăng lương bao nhiêu theo xếp loại và vị trí trong khoảng lương?",
+   "PY-27": "Xét tăng lương có giới hạn nào và khi nào cần Tài chính?",
+   "PY-28": "Bảng lương và màn hình nhập liệu cần những mục nào?",
+   "PY-29": "Lương cuối khi nghỉ việc gồm những khoản nào?",
+   "PY-30": "Hoàn trả khoản vay hoặc tạm ứng lương thế nào?",
+   "EX-01": "Nhân viên được hoàn những chi phí nào?",
+   "EX-02": "Hạn mức năm cho từng loại chi phí là bao nhiêu?",
+   "EX-03": "Có thể yêu cầu hoàn vượt hạn mức không?",
+   "EX-04": "Trên số tiền nào cần hóa đơn?",
+   "EX-05": "Nhân viên được chọn những khoản công tác phí nào?",
+   "EX-06": "Mỗi ngày công tác được trả bao nhiêu?",
+   "EX-07": "Chi phí đã duyệt được hoàn thế nào?",
+   "EX-08": "Ai duyệt chuyến đi, tạm ứng, chi phí và quyết toán?",
+   "HI-01": "Ai tuyển dụng ở từng nước và ai thay khi vắng mặt?",
+   "HI-02": "Ứng viên thường qua những bước nào?",
+   "HI-03": "Mỗi vị trí thường cần những buổi phỏng vấn nào?",
+   "HI-04": "Người phỏng vấn chấm gì và câu trả lời tốt là thế nào?",
+   "HI-05": "Ứng viên cần cho biết gì?",
+   "HI-06": "Ứng viên nên đọc gì về công ty và công việc?",
+   "HI-07": "Đăng tuyển ở đâu và ai phụ trách từng kênh?",
+   "HI-08": "Mỗi người được xem thông tin ứng viên nào ở từng bước?",
+   "HI-09": "Cần kiểm tra gì trước khi gửi thư mời làm việc?",
+   "HI-10": "Người mới phải gửi giấy tờ nào?",
+   "HI-11": "Thư mời làm việc ghi gì và ai ký thay công ty?",
+   "HI-12": "Ước tính tổng chi phí mời một người thế nào?",
+   "HI-13": "Cần báo ai nếu đề nghị hoặc yêu cầu vượt ngân sách?",
+   "HI-14": "Ứng viên và người phỏng vấn nhận email hoặc tin nhắn nào?",
+   "HI-15": "Việc tuyển dụng hoặc lời nhắc nào cần tự động thực hiện?",
+   "HI-16": "Cần làm gì từ khi nhận lời đến khi bắt đầu làm việc?",
+   "HI-17": "Mỗi nước lưu thông tin ứng viên bao lâu?",
+   "HI-18": "Người tuyển được dùng dịch vụ lịch, phỏng vấn, đăng tin hoặc ký nào?",
+   "HI-19": "Ai được duyệt yêu cầu mở vị trí mới?",
+   "TA-01": "Năm mục tiêu bắt đầu, kết thúc khi nào và có bao lâu để viết mục tiêu?",
+   "TA-02": "Phiếu mục tiêu mới cần có sẵn mục tiêu nào?",
+   "TA-03": "Khoảng điểm nào ứng với từng xếp loại?",
+   "TA-04": "Nhân viên và quản lý cần trả lời gì khi đánh giá?",
+   "TA-05": "Mục tiêu, kỹ năng và câu hỏi chiếm bao nhiêu điểm?",
+   "TA-06": "Khi nào nhân viên được xem đánh giá của quản lý?",
+   "TA-07": "Kế hoạch cải thiện kết quả làm việc gồm những gì?",
+   "TA-08": "Khảo sát nhân viên cần hỏi gì?",
+   "TA-09": "Công ty ghi nhận những giá trị nào và vào kỳ nào?",
+   "TA-10": "Có hiện sinh nhật và ngày kỷ niệm vào làm trên bảng tin không?",
+   "LE-01": "Dùng bộ khóa học nước nào và ai học từng khóa?",
+   "LE-02": "Làm thế nào để đáp ứng từng yêu cầu đào tạo?",
+   "LE-03": "Hạn hoàn thành và khi nào phải học lại?",
+   "LE-04": "Nơi nào cần đủ người đã qua đào tạo trong ca?",
+   "LE-05": "Ngày đầu người mới được giao khóa nào?",
+   "LE-06": "Các khóa nào đi cùng nhau và học theo thứ tự nào?",
+   "LE-07": "Khóa nào lặp lại và nhóm sau bắt đầu khi nào?",
+   "LE-08": "Ai được giao khóa, điểm danh hoặc quản lý chứng chỉ?",
+   "LE-09": "Có nhắc về khóa chưa xong không?",
+   "LE-10": "Khi nào cần báo chứng chỉ sắp hết hạn?",
+   "LE-11": "Mỗi sáng được giao tối đa bao nhiêu khóa bắt buộc?",
+   "LE-12": "Có hỏi ý kiến học viên và sau đó hỏi quản lý không?",
+   "LE-13": "Ai nhận báo cáo đào tạo và bao lâu một lần?",
+   "LE-14": "Một người được chi bao nhiêu cho đào tạo bên ngoài?",
+   "LE-15": "Học viên làm bài kiểm tra và câu hỏi nào?",
+   "LE-16": "Nhân viên cần thấy hướng dẫn học nào trong Payobook?",
+   "CM-01": "Cần soạn sẵn thông báo nào?",
+   "CM-02": "Ai viết thông báo cho từng công ty?",
+   "CM-03": "Ai trả lời câu hỏi của nhân viên?",
+   "CM-04": "Nhân viên được kết nối dịch vụ lịch nào?",
+   "CM-05": "Ai cần kết nối lịch riêng?",
+   "CM-06": "Quy trình nào có mẫu và các bước riêng?",
+   "CM-07": "Ai lo từng bước và nếu chậm thì sao?",
+   "CM-08": "Đội nào lo mỗi bước và cần bao lâu?",
+   "CM-09": "Quản lý dùng lý do và mẫu thư nào khi xử lý hành vi?",
+   "CM-10": "Nhân viên được đọc tài liệu chính sách nào?",
+   "IN-01": "Hệ thống nào gửi dữ liệu đến Payobook hoặc nhận lại?",
+   "IN-02": "Mỗi kết nối chạy khi nào?",
+   "IN-03": "Lấy bản ghi từ đâu trong từng tệp hoặc hệ thống?",
+   "IN-04": "Đối chiếu và đổi từng giá trị nhận được thế nào?",
+   "IN-05": "Làm gì khi hai nguồn cung cấp cùng khoản lương?",
+   "IN-06": "Bảng nhập và cập nhật cần các cột nào?",
+   "IN-07": "Thay đổi thông thường từ bảng nhân viên có thể áp dụng ngay không?",
+   "IN-08": "Cần có sẵn báo cáo nào?",
+   "IN-09": "Ai nhận từng báo cáo, bao lâu một lần và ở dạng nào?",
+   "IN-10": "Thay đổi lương nào cần cảnh báo và gửi cho ai?",
+   "IN-11": "Kế hoạch cần theo dõi nhu cầu người và kỹ năng nào?",
+   "IN-12": "Khi lập kế hoạch nên ước tính lương, làm thêm, tuyển và nghỉ việc thế nào?",
+   "IN-13": "Trước khi duyệt kế hoạch cần kiểm tra giới hạn nào?",
+   "IN-14": "Kế hoạch cần tính thử những đợt tăng lương nào?",
+   "IN-15": "Cần xuất theo mẫu kế toán, bảng lương hoặc ngân hàng nào?",
+   "NS-02": "Cần báo nhân sự trước bao lâu khi hợp đồng hoặc giấy phép lao động sắp hết hạn?",
+   "NS-09": "Có thể gửi yêu cầu hoàn tiền qua email hoặc dùng thẻ công ty không?",
+   "NS-10": "Dùng sổ kế toán và cách thanh toán nào cho hoàn chi phí?",
+   "NS-11": "Trang tuyển dụng có đăng việc, gửi khảo sát phỏng vấn hay đọc hồ sơ không?",
+   "NS-12": "Có nhận dữ liệu lương từ bảng tính và ghi vào sổ kế toán không?",
+   "NS-16": "Trang công khai nào đăng việc hoặc khóa học và dùng tiếng gì?",
+   "NS-17": "Khách xem thông báo và hình nào, có cho phân tích lượt truy cập không?",
+   "NS-18": "Trang công khai dùng tính năng học nào?",
+   "NS-20": "Cách tính thuế, dạng thanh toán và kiểm soát báo cáo nào ảnh hưởng đến lương và chi phí?",
+   "NS-21": "Ai nhận email tổng hợp định kỳ và cần xem số nào?",
+   "NS-23": "Mẫu xin việc hoặc đăng ký khóa học công khai xác nhận người điền là người thật thế nào?",
+   "NS-28": "Trang tuyển dụng hoặc khóa học tải hình và tệp lớn từ đâu?",
+   "NS-29": "Ai thiết lập thanh toán cho khóa học có phí?",
+   "OP-01": "Chờ bao lâu trước khi nhắc về mô tả việc hoặc vị trí còn trống?",
+   "OP-02": "Ai được chuyển bước ứng viên, chia sẻ ghi chú hoặc kết thúc phỏng vấn khi chưa đủ điểm?",
+   "OP-03": "Khi nào nhắc lịch phỏng vấn, nhắc gửi nhận xét và báo gấp?",
+   "OP-04": "Gửi tin nào cho ứng viên, người giới thiệu, quản lý và đại lý?",
+   "OP-05": "Khi nào yêu cầu giấy tờ và soạn hợp đồng cho người mới?",
+   "OP-06": "Bao lâu thì chuyển câu hỏi chưa được trả lời của người mới?",
+   "OP-07": "Khi nào đại lý được giới thiệu lại người đã từng ứng tuyển?",
+   "OP-08": "Quản lý được tạm dừng tuyển dụng toàn công ty không?",
+   "OP-09": "Có gửi email hoàn thành không và trượt bài kiểm tra thì sao?",
+   "OP-10": "Hạn học thông thường là bao lâu và khi nào báo quản lý về chứng chỉ sắp hết hạn?",
+   "OP-11": "Có được yêu cầu hoàn vượt hạn mức đào tạo không?",
+   "OP-12": "Chỉ nhân viên được xem trang khóa học phải không?",
+   "OP-16": "Có thể chuyển tiền vào tài khoản đứng tên người khác không?",
+   "OP-17": "Đóng bảo hiểm nào, tính trên khoản lương nào và tối đa bao nhiêu?",
+   "OP-18": "Nhóm nào được miễn đóng từng quỹ và trong bao lâu?",
+   "OP-19": "Năm thuế này dùng mức giảm trừ và bậc thuế nào?",
+   "OP-20": "Tính một khoản lương từ nhiều dòng nguồn thế nào?",
+   "OP-21": "Dùng phiếu lương thử nào để xác nhận chế độ?",
+   "OP-22": "Thay đổi nào cần hợp đồng mới và khoản lương nào ghi trong hợp đồng?",
+   "OP-23": "Khi đội lương mở bảng tính, bảng cần hiện thế nào?",
+   "OP-24": "Dùng gì để kiểm tra chấm công, lịch ca, lương, nghỉ phép, chi phí và phê duyệt?"
+  }
+ },
+ "id_ID": {
+  "columns": {
+   "WS-02": [
+    "Alamat web",
+    "Pilihan utama atau cadangan",
+    "Siapa yang mengelola"
+   ],
+   "WS-03": [
+    "Nama lengkap",
+    "Surel kerja",
+    "Orang pengganti"
+   ],
+   "WS-04": [
+    "Bagian yang digunakan dan paket layanan",
+    "Negara",
+    "Jumlah orang",
+    "Tanggal akhir uji coba jika sudah disepakati"
+   ],
+   "WS-07": [
+    "Bagian",
+    "Tanggal paling awal",
+    "Tempat penyimpanan catatan",
+    "Siapa yang menyimpannya"
+   ],
+   "WS-09": [
+    "Wilayah",
+    "Domain",
+    "Cocokkan akun yang ada melalui surel",
+    "Halaman setelah masuk"
+   ],
+   "WS-15": [
+    "Penyedia",
+    "Nama pilihan model pada layanan AI",
+    "Tujuan penggunaan",
+    "Alamat layanan khusus",
+    "Batas waktu",
+    "Panjang jawaban",
+    "Seberapa bervariasi jawabannya",
+    "Ikon dan apakah diaktifkan"
+   ],
+   "WS-17": [
+    "Bolehkah mengajukan pertanyaan?",
+    "Batas harian per orang",
+    "Batas harian perusahaan"
+   ],
+   "WS-18": [
+    "Peran",
+    "Bagian",
+    "Halaman dan urutan"
+   ],
+   "WS-19": [
+    "Orang",
+    "Peran",
+    "Perusahaan",
+    "Tanggal berlakunya akses",
+    "Alasan",
+    "Pengganti"
+   ],
+   "WS-20": [
+    "Peran",
+    "Tindakan yang diizinkan",
+    "Penanggung jawab",
+    "Tanggal peninjauan",
+    "Bagian yang dipilih otomatis"
+   ],
+   "WS-21": [
+    "Layanan",
+    "Negara yang dicakup",
+    "Kontak",
+    "Penanggung jawab di perusahaan",
+    "Akses yang diperbolehkan"
+   ],
+   "WS-22": [
+    "Tanggal yang berlaku",
+    "Perpanjangan",
+    "Nilai",
+    "Mata uang dan berkas perjanjian"
+   ],
+   "WS-23": [
+    "Catatan",
+    "Data yang perlu dicatat riwayatnya",
+    "Perusahaan dan apakah riwayat dicatat"
+   ],
+   "WS-24": [
+    "Halaman",
+    "Kolom",
+    "Urutan",
+    "Lebar kolom dan perusahaan yang memakai"
+   ],
+   "WS-25": [
+    "Negara",
+    "Perusahaan",
+    "Nama yang ditampilkan",
+    "Uraian singkat",
+    "Ikon",
+    "Urutan",
+    "Halaman tujuan dan apakah ditampilkan"
+   ],
+   "CO-01": [
+    "Nama resmi perusahaan",
+    "Nomor pajak",
+    "Nomor pendaftaran"
+   ],
+   "CO-02": [
+    "Perusahaan",
+    "Alamat jalan",
+    "Baris alamat kedua",
+    "Kota",
+    "Negara bagian atau provinsi",
+    "Kode pos",
+    "Negara"
+   ],
+   "CO-03": [
+    "Perusahaan",
+    "Telepon",
+    "Surel kerja",
+    "Situs web"
+   ],
+   "CO-05": [
+    "Nama perusahaan di layar",
+    "Nama produk di layar",
+    "Warna",
+    "Situs web",
+    "Logo atau alamat gambar"
+   ],
+   "CO-06": [
+    "Bahasa",
+    "Orang yang perlu melihat",
+    "Surat atau slip gaji"
+   ],
+   "CO-07": [
+    "Anggota",
+    "Mata uang laporan",
+    "Kebijakan kurs",
+    "Awal tahun buku",
+    "Pembayaran gaji dalam beberapa tahap"
+   ],
+   "CO-08": [
+    "Mata uang asal",
+    "Mata uang tujuan",
+    "Kurs",
+    "Perusahaan",
+    "Tanggal mulai"
+   ],
+   "CO-09": [
+    "Orang",
+    "Perusahaan, negara, atau divisi yang boleh dilihat"
+   ],
+   "CO-10": [
+    "Cara mengelompokkan",
+    "Data untuk membedakan kelompok",
+    "Nilai yang digunakan",
+    "Unit dan urutan"
+   ],
+   "WF-02": [
+    "Nama jadwal mingguan",
+    "Sif menurut hari",
+    "Hari istirahat"
+   ],
+   "WF-03": [
+    "Lama satu putaran jadwal",
+    "Sif dalam putaran jadwal",
+    "Tim",
+    "Anggota",
+    "Tanggal mulai",
+    "Kerja pada hari libur"
+   ],
+   "WF-04": [
+    "Orang yang terlibat",
+    "Jadwal mingguan atau pola sif",
+    "Tanggal mulai berlaku"
+   ],
+   "WF-05": [
+    "Negara",
+    "Tanggal pertama",
+    "Tanggal terakhir",
+    "Nama hari libur",
+    "Jenis hari libur"
+   ],
+   "WF-06": [
+    "Nama sif",
+    "Jam selesai biasa",
+    "Awal istirahat pertama",
+    "Lama istirahat pertama dalam menit",
+    "Awal istirahat kedua",
+    "Lama istirahat kedua dalam menit"
+   ],
+   "WF-08": [
+    "Pekerja atau atasan",
+    "Orang dan kebijakan yang berlaku"
+   ],
+   "WF-09": [
+    "Nama sif",
+    "Jam sebelum mulai",
+    "Jam setelah sif berakhir",
+    "Zona waktu"
+   ],
+   "WF-10": [
+    "Apakah ada tambahan upah malam?",
+    "Awal jam malam",
+    "Akhir jam malam",
+    "Persentase tambahan upah"
+   ],
+   "WF-11": [
+    "Jenis hari",
+    "Siang atau malam dan tarif masing-masing"
+   ],
+   "WF-12": [
+    "Perusahaan",
+    "Hari",
+    "Minggu",
+    "Periode dua minggu",
+    "Bulan",
+    "Batas tahunan biasa dan khusus"
+   ],
+   "WF-13": [
+    "Nama kelompok",
+    "Setelah sif",
+    "Batas jam harian atau mingguan",
+    "Jam kerja biasa minimum"
+   ],
+   "WF-14": [
+    "Menit minimum",
+    "Seluruh waktu atau hanya kelebihannya",
+    "Apakah orang yang masuk terlambat tetap berhak?"
+   ],
+   "WF-15": [
+    "Kelompok",
+    "Per menit atau per blok penuh",
+    "Jumlah menit per blok",
+    "Toleransi dalam menit",
+    "Berlaku mulai"
+   ],
+   "WF-16": [
+    "Sif",
+    "Dari",
+    "Sebelum pukul berapa",
+    "Dihitung sampai pukul berapa",
+    "Toleransi waktu"
+   ],
+   "WF-17": [
+    "Mulai",
+    "Durasi",
+    "Sif atau kelompok",
+    "Apakah jam itu dihitung?"
+   ],
+   "WF-18": [
+    "Orang",
+    "Mulai dan selesai",
+    "Kelompok",
+    "Jam wajib dan jam yang dibayar",
+    "Batas jam kerja sebelum sif"
+   ],
+   "WF-19": [
+    "Pekerja",
+    "Periode",
+    "Jam untuk satu hari penuh",
+    "Jam lembur dan jumlah hari yang diperlukan"
+   ],
+   "WF-21": [
+    "Jenis perangkat",
+    "Nomor seri perangkat",
+    "Lokasi kerja",
+    "Zona waktu",
+    "Tanggal awal riwayat yang diperlukan"
+   ],
+   "WF-22": [
+    "Sumber data",
+    "Kelompok",
+    "Nomor atau nama yang mengenali pegawai",
+    "Selang antar pembaruan",
+    "Zona waktu",
+    "Terbitkan catatan kehadiran"
+   ],
+   "WF-23": [
+    "Selang menit yang dianggap catatan ganda",
+    "Rentang waktu maksimum",
+    "Gunakan arah masuk atau keluar dari mesin",
+    "Surel untuk peringatan"
+   ],
+   "WF-26": [
+    "Sif",
+    "Pekerjaan",
+    "Tanggal atau hari dalam minggu",
+    "Lokasi",
+    "Cakupan"
+   ],
+   "WF-27": [
+    "Negara",
+    "Usia",
+    "Jam maksimum per hari dan per minggu",
+    "Rentang jam malam",
+    "Apakah kerja malam atau lembur diizinkan?"
+   ],
+   "WF-28": [
+    "Kelompok",
+    "Periode",
+    "Batas tertinggi dan pengecualian"
+   ],
+   "WF-29": [
+    "Orang yang terlibat",
+    "Minggu pertama",
+    "Jumlah minggu",
+    "Siapa yang menerima pemberitahuan"
+   ],
+   "LV-01": [
+    "Negara asal",
+    "Perusahaan dan jenis catatan yang disertakan"
+   ],
+   "LV-02": [
+    "Jenis",
+    "Nama dalam setiap bahasa",
+    "Negara",
+    "Perusahaan",
+    "Diaktifkan atau tidak?"
+   ],
+   "LV-03": [
+    "Syarat kelayakan",
+    "Negara",
+    "Perusahaan",
+    "Pilihan khusus SDM"
+   ],
+   "LV-05": [
+    "Jenis cuti",
+    "Jumlah hari per tahun",
+    "Kapan hari cuti ditambahkan",
+    "Tanggal pertama"
+   ],
+   "LV-06": [
+    "Bulan tunggu per jenis cuti"
+   ],
+   "LV-07": [
+    "Jenis cuti",
+    "Masa kerja mulai dari tahun ke berapa",
+    "Masa kerja hingga tahun ke berapa",
+    "Tambahan hari per tahun"
+   ],
+   "LV-08": [
+    "Saldo cuti maksimum dan izin menggunakan di muka"
+   ],
+   "LV-09": [
+    "Jenis cuti",
+    "Hari cuti yang dibawa ke periode berikutnya",
+    "Jumlah bulan hingga kedaluwarsa"
+   ],
+   "LV-11": [
+    "Lampiran",
+    "Setelah berapa hari perlu bukti medis",
+    "Bukti kejadian"
+   ],
+   "LV-12": [
+    "Hari kalender atau hari kerja",
+    "Batas per permintaan dan per periode"
+   ],
+   "LV-13": [
+    "Jenis cuti",
+    "Persentase upah biasa",
+    "Bagian yang dibayar pemberi kerja",
+    "Bagian yang dibayar dana lain"
+   ],
+   "LV-15": [
+    "Absen panjang dan batas jumlah hari",
+    "Cuti tanpa upah",
+    "Pemeriksaan saat penggajian"
+   ],
+   "LV-16": [
+    "Negara",
+    "Perusahaan",
+    "Tanggal berlaku setiap versi dan jenis yang terdampak"
+   ],
+   "LV-18": [
+    "Negara",
+    "Hari istirahat dan kalender"
+   ],
+   "AT-01": [
+    "Sif yang memenuhi syarat",
+    "Selang menit untuk mencocokkan sif",
+    "Batas selisih waktu untuk memeriksa dua sif yang hampir sama"
+   ],
+   "AT-03": [
+    "Kehilangan tunjangan satu hari",
+    "Kehilangan tunjangan bulanan atau tetap menerimanya",
+    "Hari yang dipakai dalam perhitungan"
+   ],
+   "AT-06": [
+    "Sesuai jadwal",
+    "Berdasarkan kehadiran atau angka tetap",
+    "Bulan mulai berlaku",
+    "Data yang perlu dipindahkan"
+   ],
+   "AT-07": [
+    "Menit datang terlambat dan pulang lebih awal",
+    "Jam sebelum catatan pulang yang hilang ditandai",
+    "Cara menghitung keterlambatan"
+   ],
+   "AT-08": [
+    "Menit per catatan kehadiran dan total jam per minggu"
+   ],
+   "PY-03": [
+    "Batas waktu tetap",
+    "Jumlah hari kerja sebelum gajian atau aturan batas waktu lain",
+    "Perubahan setelah batas waktu"
+   ],
+   "PY-04": [
+    "Negara",
+    "Perusahaan",
+    "Bulan",
+    "Batas pengajuan perubahan",
+    "Tanggal gajian",
+    "Hari pengingat"
+   ],
+   "AR-02": [
+    "Jumlah uang",
+    "Mata uang",
+    "Syarat berlaku",
+    "Tingkatan",
+    "Cakupan dan urutan"
+   ],
+   "AR-03": [
+    "Perusahaan",
+    "Cakupan",
+    "Peran",
+    "Penanggung jawab dan pengganti"
+   ],
+   "AR-04": [
+    "Orang yang menggantikan",
+    "Orang yang mengambil alih",
+    "Keputusan apa saja",
+    "Tanggal mulai",
+    "Tanggal akhir"
+   ],
+   "AR-05": [
+    "Jenis permintaan",
+    "Cakupan",
+    "Urutan persetujuan, atau nyatakan tanpa persetujuan"
+   ],
+   "AR-06": [
+    "Kapan",
+    "Siapa yang boleh memutuskan",
+    "Cara menangani benturan",
+    "Cakupan dan kepada siapa masalah diteruskan"
+   ],
+   "NS-01": [
+    "Cara masuk",
+    "Kehadiran",
+    "Aktivitas surel",
+    "Aktivitas surel minimum",
+    "Rentang alamat jaringan kantor yang diizinkan"
+   ],
+   "NS-03": [
+    "Jumlah hari",
+    "Waktu",
+    "Jumlah jam",
+    "Zona waktu dan kalender libur"
+   ],
+   "NS-06": [
+    "Pencatatan pulang otomatis",
+    "Waktu tambahan yang diizinkan",
+    "Catat ketidakhadiran"
+   ],
+   "NS-07": [
+    "Toleransi selisih menit untuk perusahaan dan pegawai",
+    "Tampilkan jam tambahan?",
+    "Siapa yang memeriksa dan mengesahkan"
+   ],
+   "NS-08": [
+    "Jam atau hari",
+    "Cara pengisian",
+    "Pengingat untuk pegawai dan atasan",
+    "Sertakan waktu cuti"
+   ],
+   "NS-13": [
+    "Hanya dengan undangan",
+    "Tautan penggantian kata sandi",
+    "Pemeriksaan masuk tambahan dan siapa yang memerlukannya"
+   ],
+   "NS-14": [
+    "Domain untuk alamat surel tambahan",
+    "Gunakan layanan surel yang disediakan atau milik sendiri",
+    "Google atau Microsoft",
+    "Siapa yang boleh menyunting templat",
+    "Dua warna surel"
+   ],
+   "NS-15": [
+    "Penyedia layanan masuk",
+    "Direktori akun kerja",
+    "Nama aplikasi",
+    "Tata letak dan bahasa"
+   ],
+   "NS-19": [
+    "Mata uang",
+    "Mata uang lain",
+    "Jurnal kurs dan akun laba atau rugi",
+    "Akun transfer dan akun sementara"
+   ],
+   "NS-22": [
+    "Layanan yang diperbolehkan",
+    "Penerjemahan",
+    "Penyedia layanan panggilan",
+    "Pengelola dan cara menyiapkan akun"
+   ],
+   "NS-24": [
+    "Cari perusahaan atau alamat jalan",
+    "Cari lokasi",
+    "Pilih foto dari pustaka",
+    "Pengelola layanan"
+   ],
+   "OP-13": [
+    "Departemen",
+    "Minggu dan anggaran"
+   ],
+   "OP-15": [
+    "Kode pada mesin absensi",
+    "Nomor pegawai"
+   ],
+   "PE-01": [
+    "Bagian",
+    "Bagian induk"
+   ],
+   "PE-02": [
+    "Tim",
+    "Tempat kerja",
+    "Hari",
+    "Tempat lain"
+   ],
+   "PE-03": [
+    "Jabatan",
+    "Tingkat",
+    "Urutan",
+    "Kelompok jabatan"
+   ],
+   "PE-04": [
+    "Nama",
+    "Kode",
+    "Perusahaan",
+    "Tim"
+   ],
+   "PE-05": [
+    "Karyawan",
+    "Atasan",
+    "Negara",
+    "Tim",
+    "Petugas personalia"
+   ],
+   "PE-07": [
+    "Data dan terjemahan",
+    "Jenis dan pilihan",
+    "Wajib",
+    "Negara",
+    "Siapa yang boleh melihat"
+   ],
+   "PE-08": [
+    "Bagian",
+    "Data",
+    "Urutan",
+    "Yang boleh melihat",
+    "Yang boleh mengubah atau menyetujui"
+   ],
+   "PE-09": [
+    "Data",
+    "Negara",
+    "Penggunaan di daftar",
+    "Penggunaan untuk gaji"
+   ],
+   "PE-10": [
+    "Dokumen",
+    "Pemberi",
+    "Masa berlaku",
+    "Pengingat"
+   ],
+   "PE-12": [
+    "Surat",
+    "Tata letak dan halaman",
+    "Kapan dipakai",
+    "Negara dan bahasa",
+    "Penanda tangan",
+    "Kategori arsip"
+   ],
+   "PE-13": [
+    "Daftar",
+    "Tugas berurutan",
+    "Penanggung jawab",
+    "Tenggat",
+    "Petunjuk"
+   ],
+   "PE-16": [
+    "Tim",
+    "Peralatan",
+    "Waktu pemberian",
+    "Perusahaan",
+    "Harus dikembalikan"
+   ],
+   "PE-17": [
+    "Jenis kontrak",
+    "Manfaat",
+    "Satuan",
+    "Jumlah"
+   ],
+   "PE-18": [
+    "Negara",
+    "Kontrak berturut-turut",
+    "Bulan per kontrak",
+    "Total bulan",
+    "Jeda antarkontrak"
+   ],
+   "PE-19": [
+    "Negara",
+    "Bulan",
+    "Waktu penilaian",
+    "Waktu memberi masukan",
+    "Jumlah rekan",
+    "Penilai"
+   ],
+   "PE-20": [
+    "Hari tambahan",
+    "Perpanjangan dalam bulan"
+   ],
+   "PE-21": [
+    "Negara",
+    "Hari pemberitahuan"
+   ],
+   "PE-22": [
+    "Manfaat",
+    "Penyedia",
+    "Negara",
+    "Cakupan",
+    "Yang berhak",
+    "Tautan"
+   ],
+   "PE-23": [
+    "Perubahan",
+    "Cara mencocokkan",
+    "Tindakan",
+    "Urutan"
+   ],
+   "PE-24": [
+    "Tim atau jabatan",
+    "Alasan",
+    "Tanggal mulai"
+   ],
+   "PE-25": [
+    "Perusahaan asal",
+    "Perusahaan penerima",
+    "Divisi",
+    "Skema gaji",
+    "Periode",
+    "Pembagian pembayaran"
+   ],
+   "PE-26": [
+    "Gunakan daftar",
+    "Pekerjaan",
+    "Keterampilan",
+    "Tingkat"
+   ],
+   "PY-01": [
+    "Perusahaan",
+    "Negara",
+    "Divisi",
+    "Kelompok",
+    "Mata uang",
+    "Skema gaji",
+    "Tanggal mulai"
+   ],
+   "PY-06": [
+    "Komponen",
+    "Jumlah atau perhitungan",
+    "Satuan",
+    "Penerima",
+    "Sumber",
+    "Kapan berlaku"
+   ],
+   "PY-07": [
+    "Tunjangan",
+    "Kelompok",
+    "Hari atau jam",
+    "Jumlah",
+    "Batas",
+    "Pajak",
+    "Tanggal mulai"
+   ],
+   "PY-08": [
+    "Alasan",
+    "Jumlah atau persentase",
+    "Dasar gaji",
+    "Batas",
+    "Waktu dan urutan"
+   ],
+   "PY-09": [
+    "Penerima",
+    "Jumlah",
+    "Bulan",
+    "Sebagian tahun",
+    "Sumber"
+   ],
+   "PY-10": [
+    "Komponen",
+    "Hari yang dihitung",
+    "Pembulatan"
+   ],
+   "PY-11": [
+    "Perubahan lalu",
+    "Komponen",
+    "Waktu pembayaran",
+    "Persetujuan"
+   ],
+   "PY-12": [
+    "Persentase atau nonaktif"
+   ],
+   "PY-13": [
+    "Komponen",
+    "Sumber",
+    "Kolom",
+    "Prioritas",
+    "Nilai biasa",
+    "Boleh nol"
+   ],
+   "PY-14": [
+    "Komponen",
+    "Urutan",
+    "Judul",
+    "Kapan disembunyikan",
+    "Angka desimal",
+    "Bahasa"
+   ],
+   "PY-16": [
+    "Penggajian",
+    "Bank",
+    "Negara",
+    "Mata uang",
+    "Nama rekening"
+   ],
+   "PY-18": [
+    "Judul",
+    "Sumber atau teks tetap",
+    "Urutan",
+    "Lebar",
+    "Isian ruang kosong",
+    "Pemeriksaan wajib"
+   ],
+   "PY-19": [
+    "Negara",
+    "Tanggal mulai",
+    "Awal tahun pajak",
+    "Tabel pajak",
+    "Dana dan aturan"
+   ],
+   "PY-20": [
+    "Rentang gaji",
+    "Jumlah atau tarif",
+    "Tanggal mulai",
+    "Bagian karyawan",
+    "Bagian perusahaan",
+    "Dasar gaji",
+    "Dokumen"
+   ],
+   "PY-21": [
+    "Penerima",
+    "Mata uang",
+    "Jatuh tempo",
+    "Komponen",
+    "Keterangan"
+   ],
+   "PY-22": [
+    "Formulir",
+    "Wilayah",
+    "Referensi perusahaan",
+    "Baris",
+    "Komponen",
+    "Tambah atau kurang",
+    "Porsi"
+   ],
+   "PY-23": [
+    "Jurnal",
+    "Akun debit",
+    "Akun kredit",
+    "Skema gaji",
+    "Waktu pencatatan"
+   ],
+   "PY-24": [
+    "Kelompok jabatan",
+    "Tingkat",
+    "Negara",
+    "Terendah",
+    "Tengah",
+    "Tertinggi",
+    "Mata uang",
+    "Tanggal mulai"
+   ],
+   "PY-25": [
+    "Golongan",
+    "Pekerjaan",
+    "Rentang",
+    "Jenjang",
+    "Tanggal mulai",
+    "Gaji pokok",
+    "Jumlah lain"
+   ],
+   "PY-26": [
+    "Negara",
+    "Nilai",
+    "Posisi dalam rentang",
+    "Kenaikan biasa"
+   ],
+   "PY-27": [
+    "Divisi",
+    "Anggaran",
+    "Peringatan atau hentikan",
+    "Ambang Keuangan",
+    "Yang dilihat karyawan"
+   ],
+   "PY-28": [
+    "Judul",
+    "Urutan",
+    "Format",
+    "Boleh diubah",
+    "Wajib",
+    "Pengenal karyawan"
+   ],
+   "PY-29": [
+    "Sisa upah",
+    "Pinjaman",
+    "Cuti",
+    "Potongan",
+    "Persetujuan"
+   ],
+   "PY-30": [
+    "Pinjaman atau uang muka",
+    "Per pembayaran",
+    "Jumlah pembayaran",
+    "Bulan pertama",
+    "Saldo saat keluar"
+   ],
+   "EX-01": [
+    "Jenis",
+    "Nama",
+    "Mata uang",
+    "Yang berhak"
+   ],
+   "EX-02": [
+    "Tahun",
+    "Jenis",
+    "Orang atau semua",
+    "Jumlah",
+    "Mata uang",
+    "Alasan"
+   ],
+   "EX-04": [
+    "Jumlah",
+    "Mata uang",
+    "Jenis",
+    "Pengecualian"
+   ],
+   "EX-05": [
+    "Kategori",
+    "Urutan",
+    "Dipakai"
+   ],
+   "EX-06": [
+    "Negara",
+    "Kelompok kota",
+    "Jumlah harian",
+    "Mata uang",
+    "Cara bayar"
+   ],
+   "HI-01": [
+    "Negara",
+    "Perekrut",
+    "Kepala tim",
+    "Pengganti",
+    "Tanggal"
+   ],
+   "HI-02": [
+    "Jabatan",
+    "Urutan tahap",
+    "Peserta"
+   ],
+   "HI-03": [
+    "Jabatan dan tahap",
+    "Jenis wawancara",
+    "Menit",
+    "Pewawancara",
+    "Lembar nilai"
+   ],
+   "HI-04": [
+    "Kriteria",
+    "Urutan",
+    "Jawaban baik",
+    "Lembar nilai",
+    "Bobot"
+   ],
+   "HI-05": [
+    "Posisi",
+    "Pertanyaan",
+    "Bahasa",
+    "Jenis jawaban",
+    "Urutan",
+    "Wajib",
+    "Pilihan"
+   ],
+   "HI-07": [
+    "Saluran",
+    "Negara",
+    "Kontak",
+    "Aturan pemasangan"
+   ],
+   "HI-08": [
+    "Peran",
+    "Tahap",
+    "Data terlihat",
+    "Data tersembunyi"
+   ],
+   "HI-09": [
+    "Negara",
+    "Pemeriksaan",
+    "Wajib",
+    "Bukti selesai"
+   ],
+   "HI-10": [
+    "Dokumen",
+    "Wajib",
+    "Petunjuk",
+    "Urutan"
+   ],
+   "HI-12": [
+    "Negara",
+    "Skema gaji",
+    "Gaji sebelum potongan",
+    "Biaya perusahaan",
+    "Nilai biasa",
+    "Tanggal mulai"
+   ],
+   "HI-15": [
+    "Peristiwa",
+    "Jeda",
+    "Tahap",
+    "Tim dan negara",
+    "Tindakan",
+    "Penerima",
+    "Pesan",
+    "Ulangi"
+   ],
+   "HI-16": [
+    "Tugas",
+    "Penanggung jawab",
+    "Hari sebelum atau sesudah mulai"
+   ],
+   "HI-17": [
+    "Negara",
+    "Bulan",
+    "Cara menghapus",
+    "Pemberitahuan disetujui"
+   ],
+   "HI-18": [
+    "Layanan",
+    "Negara",
+    "Pemilik akun",
+    "Pengirim",
+    "Tujuan"
+   ],
+   "TA-01": [
+    "Periode",
+    "Mulai",
+    "Selesai",
+    "Pertengahan",
+    "Hari untuk mengirim"
+   ],
+   "TA-02": [
+    "Jabatan dan tim",
+    "Sasaran",
+    "Uraian",
+    "Hasil",
+    "Catatan",
+    "Urutan"
+   ],
+   "TA-03": [
+    "Periode",
+    "Peringkat",
+    "Nilai terendah",
+    "Batas atas",
+    "Arti"
+   ],
+   "TA-04": [
+    "Formulir",
+    "Keterampilan",
+    "Pertanyaan",
+    "Jenis jawaban",
+    "Pilihan",
+    "Penjawab",
+    "Wajib"
+   ],
+   "TA-05": [
+    "Bagian",
+    "Persentase"
+   ],
+   "TA-07": [
+    "Fokus",
+    "Durasi",
+    "Frekuensi bertemu",
+    "Dukungan"
+   ],
+   "TA-08": [
+    "Pertanyaan",
+    "Topik",
+    "Jenis jawaban",
+    "Pilihan",
+    "Urutan"
+   ],
+   "TA-09": [
+    "Nilai",
+    "Uraian",
+    "Urutan",
+    "Ikon",
+    "Tanggal",
+    "Perusahaan"
+   ],
+   "TA-10": [
+    "Peristiwa",
+    "Tampilkan",
+    "Izin diperlukan"
+   ],
+   "LE-01": [
+    "Negara",
+    "Kursus",
+    "Jabatan atau tim",
+    "Lokasi",
+    "Karyawan atau kontraktor",
+    "Kelompok keselamatan"
+   ],
+   "LE-02": [
+    "Syarat",
+    "Bukti yang diterima",
+    "Nama",
+    "Jam",
+    "Penerbit"
+   ],
+   "LE-03": [
+    "Kursus",
+    "Hari hingga tenggat",
+    "Bulan antarperpanjangan",
+    "Waktu tambahan",
+    "Penyegaran"
+   ],
+   "LE-04": [
+    "Lokasi atau tim",
+    "Pelatihan",
+    "Minimum bertugas",
+    "Ukuran tim"
+   ],
+   "LE-05": [
+    "Kursus",
+    "Jabatan atau bagian",
+    "Hari hingga tenggat",
+    "Dihitung untuk masa percobaan"
+   ],
+   "LE-06": [
+    "Kelompok kursus",
+    "Tahap",
+    "Tenggat",
+    "Jabatan atau tim",
+    "Dihitung untuk masa percobaan"
+   ],
+   "LE-07": [
+    "Kursus",
+    "Jabatan atau tim",
+    "Jarak dalam bulan",
+    "Mulai berikutnya",
+    "Hari untuk selesai"
+   ],
+   "LE-08": [
+    "Peran",
+    "Orang",
+    "Perusahaan",
+    "Tugas",
+    "Pengganti"
+   ],
+   "LE-09": [
+    "Aktifkan pengingat",
+    "Waktu pengingat peserta",
+    "Hari terlambat untuk atasan",
+    "Hari terlambat untuk personalia"
+   ],
+   "LE-10": [
+    "Sertifikat",
+    "Penerima",
+    "Hari sebelum kedaluwarsa",
+    "Hari untuk memperbarui"
+   ],
+   "LE-12": [
+    "Tanya peserta",
+    "Tanya atasan",
+    "Hari setelah selesai"
+   ],
+   "LE-13": [
+    "Kirim email",
+    "Frekuensi",
+    "Penerima"
+   ],
+   "LE-14": [
+    "Orang atau perusahaan",
+    "Tahun",
+    "Mata uang",
+    "Jumlah",
+    "Alasan"
+   ],
+   "LE-15": [
+    "Topik",
+    "Soal",
+    "Jawaban",
+    "Syarat lulus"
+   ],
+   "LE-16": [
+    "Tim",
+    "Panduan",
+    "Kapan tampil"
+   ],
+   "CM-01": [
+    "Contoh",
+    "Subjek",
+    "Isi",
+    "Gambar",
+    "Urutan",
+    "Perusahaan"
+   ],
+   "CM-02": [
+    "Orang",
+    "Perusahaan",
+    "Catatan"
+   ],
+   "CM-03": [
+    "Tim atau orang",
+    "Nama",
+    "Pengganti"
+   ],
+   "CM-04": [
+    "Layanan kalender",
+    "Hubungkan atau jeda",
+    "Penanggung jawab"
+   ],
+   "CM-05": [
+    "Orang",
+    "Layanan kalender"
+   ],
+   "CM-06": [
+    "Proses",
+    "Pemicu",
+    "Perusahaan",
+    "Versi",
+    "Langkah",
+    "Syarat",
+    "Selesai"
+   ],
+   "CM-08": [
+    "Tahap",
+    "Waktu mulai",
+    "Tim",
+    "Batas jam"
+   ],
+   "CM-09": [
+    "Alasan",
+    "Panduan negara",
+    "Langkah",
+    "Surat"
+   ],
+   "IN-01": [
+    "Sistem",
+    "Perusahaan",
+    "Negara",
+    "Kirim atau terima",
+    "Pengelola",
+    "Data"
+   ],
+   "IN-02": [
+    "Koneksi",
+    "Tindakan",
+    "Frekuensi",
+    "Hari",
+    "Waktu setempat"
+   ],
+   "IN-03": [
+    "Sumber",
+    "Data",
+    "Lembar",
+    "Baris judul",
+    "Data pertama",
+    "Pengenal karyawan"
+   ],
+   "IN-04": [
+    "Kolom sumber",
+    "Tujuan",
+    "Format",
+    "Cara mencocokkan",
+    "Jika kosong",
+    "Konversi"
+   ],
+   "IN-05": [
+    "Komponen",
+    "Sumber utama",
+    "Jika kosong",
+    "Boleh nol",
+    "Pemeriksa"
+   ],
+   "IN-08": [
+    "Laporan",
+    "Angka dan kolom",
+    "Filter",
+    "Kelompok dan urutan",
+    "Pembaca",
+    "Pengelola"
+   ],
+   "IN-09": [
+    "Laporan",
+    "Penerima",
+    "Hari",
+    "Frekuensi",
+    "Format dan tata letak"
+   ],
+   "IN-10": [
+    "Komponen",
+    "Perubahan untuk ditandai",
+    "Laporan atau email",
+    "Penerima"
+   ],
+   "IN-11": [
+    "Jabatan",
+    "Lokasi",
+    "Keterampilan",
+    "Jumlah orang",
+    "Tanggal",
+    "Perkiraan gaji"
+   ],
+   "IN-12": [
+    "Perusahaan atau wilayah",
+    "Hari kerja",
+    "Gaji dan tambahan",
+    "Perekrutan",
+    "Karyawan keluar",
+    "Perkiraan biaya"
+   ],
+   "IN-13": [
+    "Tim atau golongan",
+    "Batas",
+    "Peringatan atau hentikan",
+    "Langkah persetujuan"
+   ],
+   "IN-14": [
+    "Tim atau golongan",
+    "Nilai",
+    "Rentang gaji",
+    "Kenaikan",
+    "Tanggal mulai",
+    "Yang berhak"
+   ],
+   "NS-02": [
+    "Hari sebelum kontrak habis",
+    "Hari sebelum izin habis"
+   ],
+   "NS-09": [
+    "Email klaim",
+    "Baca kuitansi",
+    "Kartu perusahaan",
+    "Bayar bersama gaji"
+   ],
+   "NS-10": [
+    "Jurnal",
+    "Metode pembayaran"
+   ],
+   "NS-11": [
+    "Pasang lowongan",
+    "Survei wawancara",
+    "Baca riwayat hidup"
+   ],
+   "NS-12": [
+    "Pakai lembar kerja",
+    "Catat di pembukuan"
+   ],
+   "NS-16": [
+    "Situs",
+    "Alamat",
+    "Perusahaan",
+    "Ikon",
+    "Bahasa",
+    "Bahasa awal",
+    "Akun bersama"
+   ],
+   "NS-17": [
+    "Pemberitahuan",
+    "Layanan luar",
+    "Gambar berbagi",
+    "Pencarian",
+    "Statistik pengunjung"
+   ],
+   "NS-18": [
+    "Fitur",
+    "Dipakai",
+    "Pengguna"
+   ],
+   "NS-20": [
+    "Negara",
+    "Pajak dan pembulatan",
+    "Waktu pencatatan",
+    "Pelacakan biaya",
+    "Format pembayaran",
+    "Riwayat perubahan"
+   ],
+   "NS-21": [
+    "Laporan",
+    "Penerima",
+    "Frekuensi",
+    "Angka"
+   ],
+   "NS-23": [
+    "Pemeriksaan",
+    "Kapan memeriksa lagi",
+    "Penanggung jawab"
+   ],
+   "NS-28": [
+    "Pakai layanan terpisah",
+    "Alamat",
+    "Berkas"
+   ],
+   "NS-29": [
+    "Layanan pembayaran",
+    "Mata uang",
+    "Penanggung jawab"
+   ],
+   "OP-01": [
+    "Yang kurang",
+    "Hari sebelum pengingat",
+    "Hari tanpa kemajuan",
+    "Penerima"
+   ],
+   "OP-02": [
+    "Peran",
+    "Pindahkan pelamar",
+    "Bagikan catatan",
+    "Selesai tanpa nilai lengkap",
+    "Pemberi persetujuan"
+   ],
+   "OP-03": [
+    "Menit pertemuan",
+    "Tenggat masukan",
+    "Mendesak setelah",
+    "Jeda pengingat",
+    "Kapan berhenti",
+    "Penerima"
+   ],
+   "OP-04": [
+    "Peristiwa",
+    "Pengirim",
+    "Penerima",
+    "Pesan",
+    "Waktu kirim"
+   ],
+   "OP-05": [
+    "Kapan meminta",
+    "Hari untuk menjawab",
+    "Hari pengingat",
+    "Pengingat hari pertama",
+    "Waktu membuat kontrak"
+   ],
+   "OP-06": [
+    "Waktu tunggu",
+    "Orang yang dihubungi"
+   ],
+   "OP-07": [
+    "Bulan menunggu",
+    "Saluran",
+    "Penanggung jawab"
+   ],
+   "OP-08": [
+    "Cakupan",
+    "Yang boleh menghentikan",
+    "Alasan"
+   ],
+   "OP-09": [
+    "Email saat selesai",
+    "Tindakan jika gagal"
+   ],
+   "OP-10": [
+    "Hari untuk selesai",
+    "Hari sebelum kedaluwarsa"
+   ],
+   "OP-17": [
+    "Dana",
+    "Tarif perusahaan",
+    "Tarif karyawan",
+    "Batas",
+    "Dasar gaji",
+    "Masuk biaya",
+    "Tanggal"
+   ],
+   "OP-18": [
+    "Dana",
+    "Kelompok",
+    "Alasan",
+    "Mulai",
+    "Selesai"
+   ],
+   "OP-19": [
+    "Tahun pajak",
+    "Pengurang pribadi",
+    "Pengurang tanggungan",
+    "Pembebasan asuransi",
+    "Dari",
+    "Sampai",
+    "Tarif"
+   ],
+   "OP-20": [
+    "Baris",
+    "Periode",
+    "Kelompokkan menurut",
+    "Perhitungan",
+    "Jika kosong",
+    "Sumber utama"
+   ],
+   "OP-22": [
+    "Perubahan",
+    "Komponen",
+    "Frekuensi",
+    "Tanggal mulai"
+   ],
+   "OP-23": [
+    "Kolom",
+    "Urutan dan lebar",
+    "Tetap terlihat",
+    "Tinggi baris",
+    "Format angka",
+    "Tata letak lain"
+   ],
+   "OP-24": [
+    "Bagian",
+    "Data lama atau kasus uji",
+    "Periode",
+    "Pemberi pengesahan"
+   ]
+  },
+  "choices": {
+   "EX-07": {
+    "payrun": "Dalam penggajian berikutnya",
+    "finance": "Oleh bagian keuangan"
+   },
+   "TA-06": {
+    "complete": "Ketika penilaian selesai",
+    "release": "Ketika dibagikan",
+    "date": "Pada tanggal yang dipilih"
+   },
+   "WS-08": {
+    "work": "Gunakan akun kerja",
+    "local": "Gunakan kata sandi Payobook"
+   },
+   "WS-16": {
+    "read": "Cari informasi",
+    "prepare": "Siapkan perubahan untuk diperiksa seseorang"
+   },
+   "WF-24": {
+    "clock": "Catat kehadiran",
+    "project": "Catat jam kerja proyek",
+    "both": "Keduanya",
+    "neither": "Tidak keduanya"
+   },
+   "LV-04": {
+    "day": "Sehari penuh",
+    "half": "Setengah hari",
+    "hours": "Per jam"
+   },
+   "AT-02": {
+    "absence": "Tandai tidak hadir",
+    "check": "Minta atasan memeriksa"
+   },
+   "AT-05": {
+    "approved": "Hanya minggu yang sudah disetujui",
+    "recorded": "Jam yang tercatat"
+   },
+   "PY-02": {
+    "last_working": "Hari kerja terakhir bulan ini",
+    "next_5": "Tanggal 5 bulan berikutnya",
+    "next_10": "Tanggal 10 bulan berikutnya"
+   },
+   "PY-05": {
+    "monthly": "Sebulan sekali",
+    "split": "Lebih dari sekali sebulan"
+   },
+   "NS-04": {
+    "badge": "Kartu kehadiran",
+    "pin": "Nomor pribadi",
+    "both": "Kartu dan nomor pribadi"
+   },
+   "NS-25": {
+    "leave": "Cantumkan cuti pada catatan jam kerja",
+    "exclude": "Jangan cantumkan cuti pada catatan jam kerja"
+   },
+   "default": {
+    "yes": "Ya",
+    "no": "Tidak"
+   }
+  },
+  "kind": {
+   "manager": "Atasan langsung",
+   "manager2": "Atasan dari atasan langsung",
+   "role": "Pemegang peran tertentu",
+   "person": "Orang tertentu",
+   "amount": "Hanya jika melebihi jumlah tertentu"
+  },
+  "outcome": {
+   "none": "Tidak ada potongan",
+   "minutes": "Menit keterlambatan tidak dibayar",
+   "half_hour": "30 menit tidak dibayar",
+   "hour": "1 jam tidak dibayar",
+   "four_hours": "4 jam tidak dibayar",
+   "bonus": "Bonus kehadiran hari itu tidak diberikan"
+  },
+  "labels": {
+   "name": "Nama",
+   "amount": "Jumlah uang",
+   "currency": "Mata uang",
+   "from": "Dari",
+   "to": "sampai",
+   "minutes": "menit terlambat",
+   "all": "Semua orang",
+   "worker": "Karyawan",
+   "manager": "Manajer / penyelia",
+   "other": "Jawaban lain"
+  },
+  "shifts": {
+   "name": "Nama sif",
+   "start": "Mulai",
+   "end": "Selesai",
+   "break": "Lama istirahat tanpa upah dalam menit"
+  },
+  "titles": {
+   "WS-01": "Alamat web pendek apa yang akan digunakan pegawai?",
+   "WS-02": "Apakah pegawai akan memakai alamat web yang sudah dimiliki perusahaan?",
+   "WS-03": "Siapa yang akan mengelola Payobook setelah mulai digunakan?",
+   "WS-04": "Bagian Payobook mana yang akan digunakan perusahaan?",
+   "WS-05": "Siapa yang akan menerima tagihan?",
+   "WS-06": "Kapan pegawai akan mulai menggunakan Payobook?",
+   "WS-07": "Sejak kapan catatan lama perlu dimasukkan ke Payobook?",
+   "WS-08": "Bagaimana orang akan masuk ke Payobook?",
+   "WS-09": "Wilayah Zoho dan domain surel kerja mana yang perlu digunakan?",
+   "WS-10": "Nama dan alamat pengirim apa yang perlu ditampilkan pada surel dari Payobook?",
+   "WS-11": "Apakah perusahaan akan memakai layanan surel sendiri?",
+   "WS-12": "Pesan apa yang perlu diterima seseorang untuk mengganti kata sandinya?",
+   "WS-13": "Bolehkah tim bantuan Payobook meminta akses untuk membantu tim Anda?",
+   "WS-14": "Apakah perlu data pegawai contoh untuk latihan?",
+   "WS-15": "Layanan kecerdasan buatan apa yang boleh dipakai perusahaan, dan untuk tugas apa?",
+   "WS-16": "Bolehkah PayAI mencari informasi, menyiapkan perubahan, atau mengambil keputusan untuk pegawai?",
+   "WS-17": "Bolehkah pegawai bertanya tentang kebijakan perusahaan? Berapa kali sehari?",
+   "WS-18": "Setelah Payobook mulai digunakan, menu apa yang perlu dilihat setiap peran dan dalam urutan apa?",
+   "WS-19": "Siapa yang memerlukan peran dan akses perusahaan tertentu? Siapa yang perlu menggantikan mereka saat tidak masuk?",
+   "WS-20": "Siapa yang mengelola setiap peran akses dan kapan perlu memeriksanya?",
+   "WS-21": "Pemasok dan agen mana yang bekerja dengan Anda?",
+   "WS-22": "Perjanjian apa yang berlaku untuk pemasok tersebut?",
+   "WS-23": "Perubahan apa yang perlu disimpan riwayatnya oleh perusahaan?",
+   "WS-24": "Kolom apa yang perlu dilihat semua orang saat pertama kali membuka setiap daftar?",
+   "WS-25": "Tombol pintasan apa yang perlu muncul pada halaman penggajian setiap negara?",
+   "CO-01": "Nama resmi, nomor pajak, dan nomor pendaftaran apa yang harus terlihat pada dokumen?",
+   "CO-02": "Apa alamat terdaftar setiap perusahaan?",
+   "CO-03": "Nomor telepon, surel, dan situs web mana yang ditampilkan di bawah nama perusahaan?",
+   "CO-04": "Logo mana yang perlu ditampilkan pada dokumen?",
+   "CO-05": "Nama, warna, situs web, dan logo apa yang perlu terlihat saat aplikasi dibuka?",
+   "CO-06": "Bahasa apa yang diperlukan pegawai di layar dan pada dokumen?",
+   "CO-07": "Perusahaan apa yang termasuk dalam grup Anda dan bagaimana totalnya perlu ditampilkan?",
+   "CO-08": "Kurs apa yang digunakan dan mulai tanggal berapa?",
+   "CO-09": "Siapa yang boleh melihat angka untuk setiap perusahaan, negara, atau divisi?",
+   "CO-10": "Apa nama setiap kelompok pegawai pada laporan?",
+   "WF-01": "Sif apa saja yang ada?",
+   "WF-02": "Dalam satu minggu, pegawai bekerja pada hari dan sif apa?",
+   "WF-03": "Jadwal sif apa yang berulang, dan di bagian mana setiap tim memulainya?",
+   "WF-04": "Siapa yang mengikuti setiap jadwal mingguan atau pola sif, dan mulai kapan?",
+   "WF-05": "Hari libur dan hari penutupan perusahaan apa yang perlu muncul di kalender?",
+   "WF-06": "Kapan jam kerja biasa berakhir dan kapan waktu istirahat pada setiap sif?",
+   "WF-07": "Apa yang terjadi jika seseorang datang terlambat?",
+   "WF-08": "Aturan keterlambatan mana yang berlaku untuk setiap orang?",
+   "WF-09": "Seberapa awal atau lambat catatan kehadiran masih boleh dihitung untuk suatu sif?",
+   "WF-10": "Jam berapa yang dihitung sebagai kerja malam dan berapa tambahan upahnya?",
+   "WF-11": "Berapa tarif lembur pada hari kerja, hari istirahat, dan hari libur resmi?",
+   "WF-12": "Berapa batas jam lembur untuk setiap periode?",
+   "WF-13": "Kapan lembur mulai dihitung untuk setiap kelompok?",
+   "WF-14": "Apakah ada waktu lembur minimum? Setelah batas tercapai, apakah seluruh waktunya dihitung?",
+   "WF-15": "Apakah lembur dihitung per menit atau hanya per blok waktu yang lengkap?",
+   "WF-16": "Pada jam selesai berapa pekerja mendapat jumlah jam lembur yang tetap?",
+   "WF-17": "Kapan pekerja beristirahat saat lembur atau mulai bekerja lebih awal?",
+   "WF-18": "Siapa yang memiliki hari kerja lebih pendek atau pengaturan khusus?",
+   "WF-19": "Bagaimana hari kerja penuh dan jam tambahan dihitung selama masa percobaan?",
+   "WF-20": "Apakah jam lembur dari mesin absensi juga perlu ditampilkan?",
+   "WF-21": "Mesin absensi mana yang ada di setiap lokasi dan zona waktu apa yang dipakai?",
+   "WF-22": "Bagaimana komputer kantor perlu mengirim catatan kehadiran?",
+   "WF-23": "Bagaimana menangani catatan kehadiran ganda atau jeda panjang antara dua catatan?",
+   "WF-24": "Bolehkah pegawai mencatat kehadiran atau jam proyek di halaman mereka sendiri?",
+   "WF-25": "Siapa yang boleh memperbaiki catatan kehadiran yang terlewat atau membuka kembali satu hari?",
+   "WF-26": "Berapa orang dan keterampilan apa yang diperlukan pada setiap sif?",
+   "WF-27": "Batas apa yang berlaku bagi pekerja muda?",
+   "WF-28": "Aturan istirahat atau batas hari kerja berturut-turut apa lagi yang harus diikuti jadwal?",
+   "WF-29": "Jadwal pertama yang diterbitkan perlu mencakup tanggal dan pegawai yang mana?",
+   "WF-30": "Apakah pegawai perlu melihat satu menu Tenaga Kerja?",
+   "LV-01": "Daftar cuti negara mana yang ingin digunakan sebagai awal?",
+   "LV-02": "Jenis cuti apa yang boleh diambil pegawai?",
+   "LV-03": "Siapa yang boleh meminta setiap jenis cuti? Jenis apa yang hanya boleh dicatat oleh SDM?",
+   "LV-04": "Apakah pegawai meminta cuti per hari penuh, setengah hari, atau per jam?",
+   "LV-05": "Berapa hari cuti yang diperoleh pegawai dan kapan ditambahkan?",
+   "LV-06": "Berapa lama setelah mulai bekerja seseorang mulai memperoleh cuti?",
+   "LV-07": "Apakah pegawai mendapat tambahan cuti setelah bekerja lebih lama?",
+   "LV-08": "Berapa banyak cuti yang boleh disimpan atau dipakai di muka?",
+   "LV-09": "Berapa hari cuti yang boleh dibawa ke tahun berikutnya dan kapan kedaluwarsa?",
+   "LV-10": "Bolehkah cuti dicatat setelah tanggalnya berlalu, dan siapa yang perlu diberi tahu?",
+   "LV-11": "Bukti apa yang diperlukan dan kapan harus diserahkan?",
+   "LV-12": "Hari apa saja yang mengurangi hak cuti?",
+   "LV-13": "Berapa bagian upah yang tetap dibayar selama cuti dan siapa yang membayarnya?",
+   "LV-14": "Urutan persetujuan cuti mana yang berlaku untuk setiap jenis dan divisi?",
+   "LV-15": "Ketidakhadiran mana yang memerlukan pemeriksaan tambahan?",
+   "LV-16": "Kapan setiap kebijakan cuti mulai atau berakhir?",
+   "LV-17": "Berapa saldo cuti awal untuk setiap pegawai?",
+   "LV-18": "Hari libur resmi mana yang digunakan untuk menghitung cuti?",
+   "AT-01": "Apakah catatan kehadiran mengikuti jadwal pegawai atau sif dengan jam mulai terdekat?",
+   "AT-02": "Jika seseorang tidak mencatat kehadiran sepanjang hari, apakah hari itu tidak dibayar atau perlu diperiksa?",
+   "AT-03": "Apakah keterlambatan atau ketidakhadiran memengaruhi tunjangan kehadiran?",
+   "AT-04": "Jika bekerja pada hari libur, apakah pegawai tetap menerima upah dasar hari libur?",
+   "AT-05": "Catatan jam mana yang digunakan untuk penggajian? Bolehkah penggajian dimulai jika sebagian belum disetujui?",
+   "AT-06": "Apa patokan hari dan jam kerja biasa untuk penggajian?",
+   "AT-07": "Kapan perlu menandai keterlambatan, pulang lebih awal, atau lupa mencatat jam pulang?",
+   "AT-08": "Berapa besar selisih dari jadwal harian atau mingguan sebelum perlu diperiksa?",
+   "PY-02": "Kapan pegawai menerima gaji?",
+   "PY-03": "Kapan batas perubahan gaji dan apa yang terjadi jika perubahan terlambat?",
+   "PY-04": "Tanggal penting, hari libur, dan pengingat apa yang berlaku untuk bulan gaji ini?",
+   "PY-05": "Apakah gaji dibayar sekali sebulan atau dalam beberapa kali pembayaran?",
+   "IN-16": "Adakah cara kerja Anda yang belum kami tanyakan?",
+   "AR-01": "Siapa yang boleh menyetujui setiap permintaan dan dalam urutan apa?",
+   "AR-02": "Langkah mana yang hanya berlaku di atas jumlah tertentu atau bagi kelompok tertentu?",
+   "AR-03": "Siapa yang memegang setiap peran persetujuan dan siapa penggantinya?",
+   "AR-04": "Siapa yang boleh menggantikan pemberi persetujuan, pada tanggal berapa, dan untuk keputusan apa?",
+   "AR-05": "Urutan persetujuan mana yang berlaku untuk setiap skema gaji, perusahaan, atau divisi?",
+   "AR-06": "Langkah mana yang boleh dilewati, memerlukan beberapa orang, atau perlu dialihkan kepada orang lain?",
+   "NS-01": "Bagaimana perusahaan mengetahui bahwa seseorang sedang bekerja?",
+   "NS-03": "Kalender jam kerja mana yang biasa digunakan perusahaan?",
+   "NS-04": "Bagaimana pegawai memperkenalkan diri pada mesin absensi bersama?",
+   "NS-05": "Bolehkah pegawai mencatat kehadiran dari bilah atas aplikasi dan apakah lokasinya perlu dicatat?",
+   "NS-06": "Apakah sistem perlu mencatat jam pulang otomatis setelah waktu selesai yang dijadwalkan?",
+   "NS-07": "Berapa menit lebih atau kurang yang boleh diabaikan dalam catatan kehadiran biasa?",
+   "NS-08": "Bagaimana pegawai mencatat waktu proyek dan siapa yang perlu mendapat pengingat?",
+   "NS-13": "Siapa yang boleh menerima undangan, mengganti kata sandi, atau masuk dengan kode verifikasi tambahan?",
+   "NS-14": "Akun dan domain surel apa yang dipakai untuk mengirim dan menerima pesan kerja?",
+   "NS-15": "Layanan masuk, nama aplikasi, dan tata letak dokumen apa yang perlu digunakan?",
+   "NS-19": "Mata uang, negara pembukuan, dan akun setempat apa yang diperlukan penggajian?",
+   "NS-22": "Bolehkah pegawai berbagi dokumen, mengobrol langsung, atau mengikuti panggilan melalui layanan lain?",
+   "NS-24": "Layanan alamat, lokasi, dan gambar apa yang boleh dipakai pegawai?",
+   "NS-25": "Bagaimana cuti perlu dicatat dalam catatan jam proyek?",
+   "NS-26": "Bolehkah pengguna luar menghubungkan alat mereka sendiri ke akun portal?",
+   "NS-27": "Bolehkah pegawai mengimpor catatan, mengirim SMS, atau memakai pengaya surel?",
+   "NS-30": "Jika satu perusahaan membayar gaji, apakah perlu membuat pencatatan untuk perusahaan lain dalam grup?",
+   "NS-31": "Apakah pegawai perlu melihat animasi setelah menyelesaikan tindakan?",
+   "OP-13": "Jadwal kerja dan batas biaya apa yang berlaku untuk setiap tim tiap minggu?",
+   "OP-14": "Apakah mesin absensi harus memakai sambungan terenkripsi?",
+   "OP-15": "Kode pada mesin absensi mana yang dimiliki setiap orang?",
+   "AP-01": "Siapa yang perlu menyetujui data yang diterima dari sistem lain?",
+   "AP-02": "Siapa yang perlu menyetujui permintaan peralatan?",
+   "AP-03": "Siapa yang perlu menyetujui pemberian penghargaan?",
+   "AP-04": "Siapa yang perlu menyetujui pembayaran kekurangan gaji bulan sebelumnya?",
+   "AP-05": "Siapa yang perlu menyetujui rentang gaji dan pedoman penggajian?",
+   "AP-06": "Siapa yang perlu menyetujui perubahan data rekening bank?",
+   "AP-07": "Siapa yang perlu menyetujui pembuatan berkas pembayaran bank?",
+   "AP-08": "Siapa yang perlu menyetujui perubahan gaji dan kontrak?",
+   "AP-09": "Siapa yang perlu menyetujui koreksi catatan kehadiran?",
+   "AP-10": "Siapa yang perlu menyetujui penggunaan data contoh di akun yang sedang digunakan?",
+   "AP-11": "Siapa yang perlu menyetujui permintaan penggantian biaya?",
+   "AP-12": "Siapa yang perlu menyetujui perpanjangan kontrak?",
+   "AP-13": "Siapa yang perlu menyetujui laporan yang diajukan ke pemerintah?",
+   "AP-14": "Siapa yang perlu menyetujui pembayaran terakhir untuk pegawai yang keluar?",
+   "AP-15": "Siapa yang perlu menyetujui pembayaran iuran dan pajak?",
+   "AP-16": "Siapa yang perlu menyetujui kurs dan anggaran?",
+   "AP-17": "Siapa yang perlu menyetujui permintaan yang belum memiliki urutan persetujuan sendiri?",
+   "AP-18": "Siapa yang perlu menyetujui perubahan sasaran kerja?",
+   "AP-19": "Siapa yang perlu menyetujui lembar sasaran kerja baru?",
+   "AP-20": "Siapa yang perlu menyetujui penunjukan pengganti petugas rekrutmen?",
+   "AP-21": "Siapa yang perlu menyetujui uraian pekerjaan?",
+   "AP-22": "Siapa yang perlu menyetujui surat penawaran kerja?",
+   "AP-23": "Siapa yang perlu menyetujui pembukaan lowongan baru?",
+   "AP-24": "Siapa yang perlu menyetujui pengumuman untuk pegawai?",
+   "AP-25": "Siapa yang perlu menyetujui perubahan pekerjaan pegawai?",
+   "AP-26": "Siapa yang perlu menyetujui pencatatan gaji dan penyediaan dana gaji?",
+   "AP-27": "Siapa yang perlu menyetujui permohonan cuti?",
+   "AP-28": "Siapa yang perlu menyetujui surat untuk pegawai?",
+   "AP-29": "Siapa yang perlu menyetujui pemasukan riwayat gaji ke Payobook?",
+   "AP-30": "Siapa yang perlu menyetujui pinjaman dan uang muka gaji?",
+   "AP-31": "Siapa yang perlu menyetujui perubahan cara sistem mencocokkan dan mengirim data?",
+   "AP-32": "Siapa yang perlu menyetujui perubahan data pegawai?",
+   "AP-33": "Siapa yang perlu menyetujui surat keterangan gaji?",
+   "AP-34": "Siapa yang perlu menyetujui perubahan data pribadi yang diajukan sendiri oleh pegawai?",
+   "AP-35": "Siapa yang perlu menyetujui penutupan atau pembukaan kembali periode gaji bulanan?",
+   "AP-36": "Siapa yang perlu menyetujui penerimaan pegawai baru dan kontrak pertamanya?",
+   "AP-37": "Siapa yang perlu menyetujui perubahan struktur organisasi?",
+   "AP-38": "Siapa yang perlu menyetujui lembur?",
+   "AP-39": "Siapa yang perlu menyetujui perubahan gaji seorang pegawai?",
+   "AP-40": "Siapa yang perlu menyetujui peninjauan gaji?",
+   "AP-41": "Siapa yang perlu menyetujui hasil perhitungan gaji satu periode?",
+   "AP-42": "Siapa yang perlu menyetujui pengiriman slip gaji kepada pegawai?",
+   "AP-43": "Siapa yang perlu menyetujui pemberian penghargaan kepada pegawai?",
+   "AP-44": "Siapa yang perlu menyetujui perubahan beberapa data pegawai sekaligus?",
+   "AP-45": "Siapa yang perlu menyetujui data bank yang diajukan lewat halaman pembaruan data?",
+   "AP-46": "Siapa yang perlu menyetujui pelaksanaan pembayaran?",
+   "AP-47": "Siapa yang perlu menyetujui pembukaan kembali periode gaji yang sudah disetujui?",
+   "AP-48": "Siapa yang perlu menyetujui pengunduran diri dan perpanjangan kontrak?",
+   "AP-49": "Siapa yang perlu menyetujui koreksi gaji periode lalu dan jumlah yang dibawa ke periode berikutnya?",
+   "AP-50": "Siapa yang perlu menyetujui pemberian atau pengalihan hak akses?",
+   "AP-51": "Siapa yang perlu menyetujui komponen gaji yang hanya berlaku satu periode?",
+   "AP-52": "Siapa yang perlu menyetujui kenaikan gaji berdasarkan skala gaji?",
+   "AP-53": "Siapa yang perlu menyetujui perubahan skema penggajian?",
+   "AP-54": "Siapa yang perlu menyetujui penetapan skema penggajian untuk pegawai?",
+   "AP-55": "Siapa yang perlu menyetujui tarif wajib dan tabel pajak?",
+   "AP-56": "Siapa yang perlu menyetujui akses bagi petugas bantuan?",
+   "AP-57": "Siapa yang perlu menyetujui penangguhan, penutupan, atau perubahan paket layanan Payobook?",
+   "AP-58": "Siapa yang perlu menyetujui catatan jam kerja mingguan?",
+   "AP-59": "Siapa yang perlu menyetujui permintaan penggantian biaya pelatihan?",
+   "AP-60": "Siapa yang perlu menyetujui permintaan tambahan waktu untuk menyelesaikan kursus?",
+   "AP-61": "Siapa yang perlu menyetujui permohonan mengikuti kursus?",
+   "AP-62": "Siapa yang perlu menyetujui perjalanan dinas?",
+   "AP-63": "Siapa yang perlu menyetujui penyelesaian uang muka perjalanan dinas?",
+   "AP-64": "Siapa yang perlu menyetujui pembukaan kembali catatan kehadiran satu hari?",
+   "AP-65": "Siapa yang perlu menyetujui hasil masa percobaan atau rencana pengembangan pegawai?",
+   "PE-01": "Di bagian mana saja karyawan bekerja?",
+   "PE-02": "Di mana karyawan bekerja setiap hari dalam seminggu?",
+   "PE-03": "Apa saja jabatan dan tingkatnya?",
+   "PE-04": "Pusat biaya mana yang membayar tiap tim?",
+   "PE-05": "Siapa melapor kepada siapa dan siapa yang mengurus personalia tiap tim?",
+   "PE-06": "Daftar karyawan mana yang kita pakai untuk memulai?",
+   "PE-07": "Data tambahan apa yang disimpan untuk tiap karyawan atau kontrak?",
+   "PE-08": "Data apa yang boleh dilihat atau diubah karyawan di halaman sendiri?",
+   "PE-09": "Data apa yang perlu tampil di daftar atau dipakai untuk menghitung gaji?",
+   "PE-10": "Dokumen apa yang disimpan dan kapan masa berlakunya habis?",
+   "PE-11": "Surat apa yang dikirim dan dalam bahasa apa?",
+   "PE-12": "Bagaimana tampilan tiap surat dan siapa yang menandatanganinya?",
+   "PE-13": "Apa yang perlu dilakukan saat seseorang bergabung, pindah tugas atau keluar?",
+   "PE-14": "Apakah ada proses masuk atau keluar yang masih berjalan?",
+   "PE-15": "Apa yang perlu dibawa karyawan baru dan ke mana mereka pergi pada hari pertama?",
+   "PE-16": "Peralatan apa yang diterima karyawan baru?",
+   "PE-17": "Apa saja jenis kontrak dan manfaat yang ditawarkan?",
+   "PE-18": "Apa batas untuk kontrak waktu tertentu?",
+   "PE-19": "Berapa lama masa percobaan dan siapa yang menilai?",
+   "PE-20": "Apa yang terjadi jika masa percobaan diperpanjang?",
+   "PE-21": "Berapa lama sebelumnya karyawan harus memberi tahu jika ingin keluar?",
+   "PE-22": "Program manfaat apa yang tersedia dan siapa yang otomatis ikut?",
+   "PE-23": "Bagaimana menangani perubahan data karyawan dari sistem lain?",
+   "PE-24": "Tim atau jabatan mana yang sementara berhenti merekrut dan mengapa?",
+   "PE-25": "Bagaimana tugas sementara di perusahaan lain memengaruhi gaji?",
+   "PE-26": "Perlukah daftar keterampilan dan apa yang diperlukan untuk tiap pekerjaan?",
+   "PY-01": "Kelompok mana yang perlu aturan gaji berbeda?",
+   "PY-06": "Apa saja bagian gaji seseorang?",
+   "PY-07": "Apa saja tunjangan dan syarat untuk mendapatkannya?",
+   "PY-08": "Apa saja potongan gaji dan bagaimana urutannya?",
+   "PY-09": "Apakah ada bonus atau tambahan satu bulan gaji?",
+   "PY-10": "Bagaimana menghitung gaji jika masuk atau keluar di tengah periode?",
+   "PY-11": "Bagaimana perubahan gaji periode lalu ditampilkan pada penggajian berikutnya?",
+   "PY-12": "Kapan perubahan gaji bersih perlu diperiksa?",
+   "PY-13": "Angka gaji apa yang berasal dari berkas, data karyawan atau sistem lain?",
+   "PY-14": "Data karyawan dan gaji apa yang perlu tampil di slip gaji?",
+   "PY-15": "Bagaimana tampilan slip gaji yang diinginkan?",
+   "PY-16": "Bank dan penanda rekening mana untuk tiap penggajian?",
+   "PY-17": "Berkas pembayaran seperti apa yang diterima bank?",
+   "PY-18": "Kolom apa yang diperlukan bank?",
+   "PY-19": "Dana dan tabel pajak apa untuk tiap negara dan skema gaji?",
+   "PY-20": "Tarif, batas atau pengecualian apa yang berbeda dari tabel umum negara?",
+   "PY-21": "Siapa penerima pembayaran tiap dana dan apa keterangannya?",
+   "PY-22": "Data pemberi kerja dan total gaji apa untuk tiap laporan pemerintah?",
+   "PY-23": "Ke akun mana gaji dibukukan?",
+   "PY-24": "Berapa rentang gaji untuk tiap tingkat jabatan?",
+   "PY-25": "Apakah ada golongan dan jenjang gaji?",
+   "PY-26": "Berapa kenaikan biasa menurut penilaian dan posisi dalam rentang gaji?",
+   "PY-27": "Apa batas peninjauan gaji dan kapan perlu bagian Keuangan?",
+   "PY-28": "Apa yang muncul di lembar gaji dan layar input karyawan?",
+   "PY-29": "Apa saja bagian gaji terakhir saat keluar?",
+   "PY-30": "Bagaimana pinjaman atau uang muka gaji dilunasi?",
+   "EX-01": "Biaya apa yang bisa diminta kembali?",
+   "EX-02": "Berapa batas tahunan tiap jenis biaya?",
+   "EX-03": "Bolehkah meminta penggantian melebihi batas?",
+   "EX-04": "Di atas jumlah berapa perlu kuitansi?",
+   "EX-05": "Biaya perjalanan apa yang dapat dipilih?",
+   "EX-06": "Berapa uang harian perjalanan dinas?",
+   "EX-07": "Bagaimana biaya yang disetujui diganti?",
+   "EX-08": "Siapa yang menyetujui perjalanan, uang muka, klaim dan penyelesaiannya?",
+   "HI-01": "Siapa yang merekrut dan menggantikannya di tiap negara?",
+   "HI-02": "Tahap apa saja yang biasanya dilalui pelamar?",
+   "HI-03": "Wawancara apa yang dibutuhkan tiap jabatan?",
+   "HI-04": "Apa yang dinilai dan seperti apa jawaban yang baik?",
+   "HI-05": "Data apa yang perlu diberikan pelamar?",
+   "HI-06": "Apa yang perlu dibaca pelamar tentang perusahaan dan pekerjaan?",
+   "HI-07": "Di mana lowongan dipasang dan siapa yang mengurus tiap saluran?",
+   "HI-08": "Data pelamar apa yang boleh dilihat tiap orang di setiap tahap?",
+   "HI-09": "Apa yang harus diperiksa sebelum memberi penawaran?",
+   "HI-10": "Dokumen apa yang harus dikirim karyawan baru?",
+   "HI-11": "Apa isi penawaran dan siapa yang menandatangani untuk perusahaan?",
+   "HI-12": "Bagaimana memperkirakan total biaya penawaran kerja?",
+   "HI-13": "Siapa yang diberi tahu jika tawaran atau permintaan melebihi anggaran?",
+   "HI-14": "Email atau pesan apa untuk pelamar dan pewawancara?",
+   "HI-15": "Tugas atau pengingat perekrutan apa yang perlu berjalan otomatis?",
+   "HI-16": "Apa yang dilakukan setelah tawaran diterima sampai mulai bekerja?",
+   "HI-17": "Berapa lama data pelamar disimpan di tiap negara?",
+   "HI-18": "Layanan kalender, wawancara, lowongan atau tanda tangan apa yang boleh digunakan perekrut?",
+   "HI-19": "Siapa yang boleh menyetujui permintaan posisi baru?",
+   "TA-01": "Kapan tahun sasaran berlangsung dan berapa lama untuk menulis sasaran?",
+   "TA-02": "Sasaran apa yang langsung ada pada lembar baru?",
+   "TA-03": "Rentang nilai mana untuk tiap peringkat?",
+   "TA-04": "Apa yang dijawab karyawan dan atasan saat penilaian?",
+   "TA-05": "Berapa bagian nilai dari sasaran, keterampilan dan pertanyaan?",
+   "TA-06": "Kapan karyawan boleh melihat penilaian atasannya?",
+   "TA-07": "Apa isi rencana perbaikan kinerja?",
+   "TA-08": "Pertanyaan apa dalam survei karyawan?",
+   "TA-09": "Nilai perusahaan apa yang dihargai dan kapan periodenya?",
+   "TA-10": "Apakah ulang tahun dan hari jadi kerja muncul di papan karyawan?",
+   "LE-01": "Paket kursus negara mana dan siapa yang perlu mengikuti tiap kursus?",
+   "LE-02": "Bagaimana memenuhi tiap syarat pelatihan?",
+   "LE-03": "Kapan tenggat kursus dan kapan harus diperbarui?",
+   "LE-04": "Apakah tiap lokasi perlu jumlah minimum petugas terlatih saat bertugas?",
+   "LE-05": "Kursus apa yang diberikan pada hari pertama?",
+   "LE-06": "Kursus apa yang satu rangkaian dan bagaimana urutannya?",
+   "LE-07": "Kursus mana yang berulang dan kapan kelompok berikutnya mulai?",
+   "LE-08": "Siapa yang boleh memberi kursus, mencatat kehadiran atau mengurus sertifikat?",
+   "LE-09": "Perlukah mengingatkan kursus yang belum selesai?",
+   "LE-10": "Kapan perlu memberi tahu bahwa sertifikat akan habis?",
+   "LE-11": "Berapa banyak kursus wajib yang dapat ditugaskan dalam satu pagi?",
+   "LE-12": "Perlukah meminta masukan peserta dan menanyai atasan kemudian?",
+   "LE-13": "Siapa yang menerima laporan pelatihan dan seberapa sering?",
+   "LE-14": "Berapa biaya pelatihan luar yang diperbolehkan per orang?",
+   "LE-15": "Tes dan pertanyaan apa untuk peserta?",
+   "LE-16": "Bantuan belajar apa yang perlu tersedia dalam Payobook?",
+   "CM-01": "Pengumuman apa yang perlu disiapkan?",
+   "CM-02": "Siapa yang menulis pengumuman tiap perusahaan?",
+   "CM-03": "Siapa yang menjawab pertanyaan karyawan?",
+   "CM-04": "Layanan kalender apa yang boleh dihubungkan karyawan?",
+   "CM-05": "Siapa yang perlu menghubungkan kalender sendiri?",
+   "CM-06": "Proses apa yang punya formulir dan langkah sendiri?",
+   "CM-07": "Siapa menangani tiap langkah dan bagaimana jika terlambat?",
+   "CM-08": "Tim mana menangani tiap tahap dan berapa lama?",
+   "CM-09": "Masalah perilaku dan surat apa yang digunakan atasan?",
+   "CM-10": "Dokumen kebijakan apa yang boleh dibaca karyawan?",
+   "IN-01": "Sistem mana yang mengirim data ke Payobook atau menerima data darinya?",
+   "IN-02": "Kapan tiap koneksi dijalankan?",
+   "IN-03": "Dari mana data diambil dalam tiap berkas atau sistem?",
+   "IN-04": "Bagaimana mencocokkan dan mengubah tiap nilai masuk?",
+   "IN-05": "Bagaimana jika dua sumber memberi angka untuk komponen gaji yang sama?",
+   "IN-06": "Kolom apa untuk lembar impor dan pembaruan?",
+   "IN-07": "Bolehkah perubahan rutin dari lembar karyawan langsung berlaku?",
+   "IN-08": "Laporan apa yang perlu siap dibuka?",
+   "IN-09": "Siapa menerima tiap laporan, seberapa sering dan dalam bentuk apa?",
+   "IN-10": "Perubahan gaji mana yang perlu peringatan dan siapa penerimanya?",
+   "IN-11": "Kebutuhan tenaga dan keterampilan apa yang direncanakan?",
+   "IN-12": "Apa perkiraan gaji, lembur, perekrutan dan karyawan keluar untuk rencana?",
+   "IN-13": "Batas apa yang diperiksa sebelum rencana disetujui?",
+   "IN-14": "Kenaikan gaji apa yang perlu disimulasikan?",
+   "IN-15": "Format ekspor akuntansi, gaji dan bank apa yang diperlukan?",
+   "NS-02": "Berapa hari sebelum kontrak atau izin kerja habis personalia perlu diberi tahu?",
+   "NS-09": "Bolehkah mengirim klaim lewat email atau memakai kartu perusahaan?",
+   "NS-10": "Jurnal dan metode pembayaran apa untuk klaim karyawan?",
+   "NS-11": "Apakah laman karier memasang lowongan, mengirim survei wawancara atau membaca riwayat hidup?",
+   "NS-12": "Apakah penggajian menerima lembar kerja dan membuat catatan akuntansi?",
+   "NS-16": "Situs publik mana menampilkan pekerjaan atau kursus dan dalam bahasa apa?",
+   "NS-17": "Pemberitahuan dan gambar apa yang dilihat pengunjung, dan bolehkah situs menganalisis kunjungan?",
+   "NS-18": "Fitur belajar apa yang dipakai di situs publik?",
+   "NS-20": "Aturan pajak, format pembayaran dan kontrol laporan apa yang memengaruhi gaji dan biaya?",
+   "NS-21": "Siapa menerima email ringkasan berkala dan angka apa yang ditampilkan?",
+   "NS-23": "Bagaimana formulir kerja atau kursus publik memastikan pengunjung manusia?",
+   "NS-28": "Bagaimana situs kerja atau kursus menampilkan gambar dan berkas besar?",
+   "NS-29": "Siapa menyiapkan pembayaran kursus berbayar?",
+   "OP-01": "Berapa lama menunggu sebelum menagih uraian kerja atau menanyakan lowongan?",
+   "OP-02": "Siapa boleh memindahkan pelamar, berbagi catatan atau mengakhiri wawancara sebelum nilai lengkap?",
+   "OP-03": "Kapan pengingat wawancara, masukan dan pemberitahuan mendesak dikirim?",
+   "OP-04": "Pesan apa untuk pelamar, pemberi rujukan, atasan dan agen?",
+   "OP-05": "Kapan meminta dokumen karyawan baru dan menyiapkan kontrak?",
+   "OP-06": "Kapan pertanyaan karyawan baru yang belum dijawab diteruskan?",
+   "OP-07": "Kapan agen boleh mengajukan kembali pelamar lama?",
+   "OP-08": "Bolehkah manajer menghentikan sementara perekrutan seluruh perusahaan?",
+   "OP-09": "Perlukah email saat selesai dan bagaimana jika gagal tes?",
+   "OP-10": "Berapa tenggat biasa kursus dan kapan atasan diberi tahu tentang sertifikat yang hampir habis?",
+   "OP-11": "Bolehkah meminta penggantian melebihi tunjangan pelatihan?",
+   "OP-12": "Apakah halaman kursus hanya untuk karyawan?",
+   "OP-16": "Bolehkah pembayaran masuk ke rekening atas nama orang lain?",
+   "OP-17": "Apa saja iuran asuransi, dasar gaji dan batasnya?",
+   "OP-18": "Kelompok mana yang bebas iuran tiap dana dan berapa lama?",
+   "OP-19": "Pengurang dan lapisan pajak apa yang dipakai tahun ini?",
+   "OP-20": "Bagaimana menghitung satu komponen gaji dari beberapa baris sumber?",
+   "OP-21": "Slip gaji uji mana untuk memastikan skema?",
+   "OP-22": "Perubahan apa yang perlu kontrak baru dan komponen gaji apa yang tercantum?",
+   "OP-23": "Bagaimana tampilan buku kerja saat dibuka tim gaji?",
+   "OP-24": "Bukti apa untuk memeriksa kehadiran, jadwal, gaji, cuti, klaim dan persetujuan?"
+  }
+ }
+}

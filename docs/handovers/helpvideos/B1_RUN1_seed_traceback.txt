@@ -1,0 +1,12 @@
+  File "<string>", line 1760, in <module>
+  File "<string>", line 1728, in seed
+  File "<string>", line 1675, in seed_b1
+  File "<string>", line 1601, in b1_inputs
+  File "pb_form_studio_reach/models/std_readers.py", line 41, in write
+  File "pb_blueprint/models/formula_rule_ext.py", line 70, in write
+  File "pb_hr_payroll_formula/models/application_payroll_source.py", line 929, in write
+  File "pb_hr_payroll_formula/models/treatment_classification.py", line 45, in write
+  File "pb_hr_payroll_formula/models/scheme_gate.py", line 238, in write
+  File "pb_hr_payroll_formula/models/scheme_gate.py", line 231, in _scheme_isolation_check
+    raise UserError(_(
+odoo.exceptions.UserError: “Sunrise monthly pay” is live, so what it pays cannot be changed here. Create a branch, make the change there, then propose it — the change goes live once it is approved.

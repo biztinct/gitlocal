@@ -1,0 +1,26 @@
+<templates xml:space="preserve">
+ <t t-name="pb_settings.WorkspaceSettings">
+  <!-- SETTINGSFLOW P2: the shared guided studio, one step per card (settings_studio.js).
+       No top bar: the menu around it already shows where you are. -->
+  <SettingsStudio t-if="steps.length" mode="'menu'" page="props.workspace" steps="steps" groups="groups" area="area" name="area"
+                  initialStep="firstStep" onStep.bind="remember" openCard.bind="open" top="false"
+                  rootClass="'pbsf-menu'"/>
+  <main t-else="" class="pbim pbst pbst-workspace"><div class="pbst-main"><p class="text-muted">No matching settings.</p></div></main>
+ </t>
+ <t t-name="pb_settings.WorkspaceAccess">
+  <main class="pbim pbst"><div class="pbst-main">
+   <t t-if="screen">
+    <h1 class="pbst-h"><t t-esc="screen.label"/> <span>access</span></h1>
+    <p t-if="screen.everyone">Everyone with an internal login can see this menu.</p>
+    <t t-else=""><h2 class="h5">Roles and permissions</h2>
+     <ul><li t-foreach="screen.gates" t-as="gate" t-key="gate.id" t-esc="gate.name"/>
+      <li t-foreach="screen.legacy.roles" t-as="name" t-key="name" t-esc="name"/></ul>
+     <p t-if="screen.legacy.loose"><t t-esc="screen.legacy.loose"/> additional permission groups grant access.</p>
+    </t>
+    <p t-if="screen.restricted" t-esc="screen.restriction_reason"/>
+    <button t-if="screen.can_manage" type="button" class="pbim-btn primary" t-on-click="manage">Manage menu access</button>
+   </t>
+   <p t-else="">This menu has no active access configuration.</p>
+  </div></main>
+ </t>
+</templates>

@@ -1,0 +1,2043 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-09-23 10:00+1000\n"
+"Last-Translator: Payobook Translation Automation\n"
+"Language-Team: Vietnamese\n"
+"Language: vi_VN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+# ===================================================================
+#  Quiet board (2026-09-23): numbers line, numbered steps, showing line.
+# ===================================================================
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "%s new joiners"
+msgstr "%s người mới"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "%s with steps overdue"
+msgstr "%s có bước quá hạn"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "1 new joiner"
+msgstr "1 người mới"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "1 with steps overdue"
+msgstr "1 có bước quá hạn"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Already started"
+msgstr "Đã bắt đầu làm việc"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Before their first day"
+msgstr "Trước ngày làm việc đầu tiên"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Checklist done"
+msgstr "Đã xong danh mục"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Everything on the checklist is settled"
+msgstr "Mọi việc trong danh mục đã xong"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Getting ready"
+msgstr "Đang chuẩn bị"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Joining this week"
+msgstr "Vào làm tuần này"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Said they are struggling"
+msgstr "Cho biết đang gặp khó khăn"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Settling in"
+msgstr "Đang hòa nhập"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Showing %s of %s new joiners"
+msgstr "Đang hiển thị %s trên %s người mới"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Showing %s of %s new joiners at %s"
+msgstr "Đang hiển thị %s trên %s người mới ở bước %s"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Showing all %s new joiners · press a step or a number to narrow it"
+msgstr ""
+"Đang hiển thị tất cả %s người mới · bấm một bước hoặc một con số để thu hẹp"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Showing all 1 new joiner · press a step or a number to narrow it"
+msgstr "Đang hiển thị 1 người mới · bấm một bước hoặc một con số để thu hẹp"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Showing no new joiners yet"
+msgstr "Chưa có người mới nào"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Started, checklist still open"
+msgstr "Đã vào làm, danh mục vẫn còn việc"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Step %s of %s"
+msgstr "Bước %s / %s"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Steps overdue"
+msgstr "Bước quá hạn"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Still without a buddy"
+msgstr "Chưa có người đồng hành"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Show all"
+msgstr "Hiện tất cả"
+
+# ===================================================================
+#  Quiet board (2026-09-23): numbers line, numbered steps, showing line.
+# ===================================================================
+# ===================================================================
+#  Quiet board (2026-09-23): numbers line, numbered steps, showing line.
+# ===================================================================
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_palette.js:0
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+#: model:ir.actions.client,name:pb_onboarding.action_pb_onboarding_board
+msgid "New joiners"
+msgstr "Nhân viên mới"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Run today's steps"
+msgstr "Chạy các bước hôm nay"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Choose one"
+msgstr "Chọn một người"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Still to do"
+msgstr "Còn phải làm"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Done"
+msgstr "Hoàn tất"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Conversations"
+msgstr "Trao đổi"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "HR contact"
+msgstr "Liên hệ nhân sự"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+#: model:ir.model.fields,field_description:pb_onboarding.field_hr_employee__buddy_id
+msgid "Buddy"
+msgstr "Người đồng hành"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Their record"
+msgstr "Hồ sơ của họ"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_palette.js:0
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+#: model:ir.actions.act_window,name:pb_onboarding.action_pb_orientation_batch
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.view_pb_orientation_batch_list
+msgid "Welcome sessions"
+msgstr "Buổi chào đón"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_palette.js:0
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+#: model:ir.actions.act_window,name:pb_onboarding.action_pb_hrbp_rule
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.view_pb_hrbp_rule_list
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.view_pb_hrbp_rule_search
+msgid "HR partner rules"
+msgstr "Quy tắc đối tác nhân sự"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_palette.js:0
+msgid "Joiners"
+msgstr "Người mới"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_palette.js:0
+#: model:ir.model.fields,field_description:pb_onboarding.field_pb_orientation_batch__attendee_count
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.view_pb_orientation_batch_list
+msgid "People"
+msgstr "Con người"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "All new joiners"
+msgstr "Tất cả nhân viên mới"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "Checklist used"
+msgstr "Danh sách công việc đã dùng"
+
+#. module: pb_onboarding
+#: model:ir.model.fields,field_description:pb_onboarding.field_pb_buddy_nomination__company_id
+#: model:ir.model.fields,field_description:pb_onboarding.field_pb_hrbp_rule__company_id
+#: model:ir.model.fields,field_description:pb_onboarding.field_pb_newhire_pulse__company_id
+#: model:ir.model.fields,field_description:pb_onboarding.field_pb_orientation_batch__company_id
+msgid "Company"
+msgstr "Công ty"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+#: model:ir.model.fields,field_description:pb_onboarding.field_pb_hrbp_rule__country_id
+msgid "Country"
+msgstr "Quốc gia"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+#: model:ir.model.fields,field_description:pb_onboarding.field_pb_hrbp_rule__department_id
+msgid "Department"
+msgstr "Phòng ban"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "Earliest first day first"
+msgstr "Ngày vào làm sớm nhất trước"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "First day"
+msgstr "Ngày đầu tiên"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.view_pb_hrbp_rule_search
+msgid "HR partner"
+msgstr "Đối tác nhân sự"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "How they say it is going"
+msgstr "Họ cho biết mọi việc thế nào"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "Latest first day first"
+msgstr "Ngày vào làm gần nhất trước"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "Least done first"
+msgstr "Ít hoàn thành nhất trước"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Loading the new joiners"
+msgstr "Đang tải danh sách nhân viên mới"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Loading…"
+msgstr "Đang tải…"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/controllers/portal.py:0
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "Manager"
+msgstr "Quản lý"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "New joiners are looked after by the HR team"
+msgstr "Nhân viên mới do bộ phận nhân sự phụ trách"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "New joiners are looked after by the HR team."
+msgstr "Nhân viên mới do bộ phận nhân sự phụ trách."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "No buddy yet"
+msgstr "Chưa có người đồng hành"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "No checklist"
+msgstr "Không có danh sách công việc"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "No department"
+msgstr "Chưa có phòng ban"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "No first day yet"
+msgstr "Chưa có ngày đầu tiên"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "No manager"
+msgstr "Chưa có quản lý"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "No new joiners match these filters"
+msgstr "Không có nhân viên mới nào khớp với các bộ lọc này"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "No warning sign"
+msgstr "Không có dấu hiệu cảnh báo"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Nobody yet"
+msgstr "Chưa có ai"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "Not recorded"
+msgstr "Chưa ghi nhận"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Nothing matches “"
+msgstr "Không có kết quả nào khớp với “"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "On time"
+msgstr "Đúng hạn"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "Person, A to Z"
+msgstr "Người, A đến Z"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Read the board again"
+msgstr "Đọc lại bảng"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Remove a filter above, or start again from everybody joining."
+msgstr ""
+"Bỏ bớt một bộ lọc phía trên, hoặc bắt đầu lại từ tất cả người mới vào."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Running late"
+msgstr "Đang trễ hạn"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Search by name, team, buddy or HR contact…"
+msgstr "Tìm theo tên, nhóm, người đồng hành hoặc liên hệ nhân sự…"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Show"
+msgstr "Hiện thêm"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Show all new joiners"
+msgstr "Hiện tất cả nhân viên mới"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "Started by"
+msgstr "Bắt đầu bởi"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "Started, checklist open"
+msgstr "Đã bắt đầu, danh sách còn mở"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+#: model:ir.model.fields,field_description:pb_onboarding.field_pb_buddy_nomination__state
+#: model:ir.model.fields,field_description:pb_onboarding.field_pb_newhire_pulse__state
+#: model:ir.model.fields,field_description:pb_onboarding.field_pb_orientation_batch__state
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.view_pb_newhire_pulse_search
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "The connection may have dropped. Your filters are kept."
+msgstr "Có thể kết nối đã bị gián đoạn. Bộ lọc của bạn vẫn được giữ nguyên."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "The new joiners could not load"
+msgstr "Không tải được danh sách nhân viên mới"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid ""
+"The new joiners could not load. Check your connection, then press Try again."
+msgstr ""
+"Không tải được danh sách nhân viên mới. Hãy kiểm tra kết nối rồi bấm Thử "
+"lại."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "Use \"Pick dates…\" for first days still to come."
+msgstr "Dùng \"Chọn ngày…\" cho những ngày vào làm sắp tới."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "Where they are"
+msgstr "Đang ở bước nào"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "new joiners"
+msgstr "nhân viên mới"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "of"
+msgstr "trên"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "”. Check the spelling, or search by team, buddy or HR contact."
+msgstr ""
+"”. Hãy kiểm tra chính tả, hoặc tìm theo nhóm, người đồng hành hoặc liên hệ "
+"nhân sự."
+
+#. module: pb_onboarding
+#: model:ir.model.fields.selection,name:pb_onboarding.selection__pb_buddy_nomination__state__cancelled
+#: model:ir.model.fields.selection,name:pb_onboarding.selection__pb_newhire_pulse__state__cancelled
+#: model:ir.model.fields.selection,name:pb_onboarding.selection__pb_orientation_batch__state__cancelled
+msgid "Cancelled"
+msgstr "Đã huỷ"
+
+#. module: pb_onboarding
+#: model:ir.model.fields,field_description:pb_onboarding.field_pb_newhire_pulse__red_flag
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.view_pb_newhire_pulse_list
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.view_pb_newhire_pulse_search
+msgid "Needs attention"
+msgstr "Cần chú ý"
+
+# ===================================================================
+#  NEWHIRE P6 (2026-11-25): shipped joining-checklist / equipment names.
+#  Written onto stored rows by migrations/<version>/post-migrate.py
+#  (pb_lifecycle.models.seed_translations) where the English is unchanged.
+# ===================================================================
+#. module: pb_onboarding
+#: model:pb.journey.template,name:pb_onboarding.journey_template_rize_onboarding
+msgid "New joiner — the full welcome"
+msgstr "Nhân viên mới — chào đón trọn vẹn"
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,name:pb_onboarding.step_rize_buddy
+msgid "Choose their buddy"
+msgstr "Chọn người đồng hành"
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,description:pb_onboarding.step_rize_buddy
+msgid "Pick the colleague who will show them the ropes. Payobook shows who is eligible and why, and puts the catch-ups in the diary."
+msgstr "Chọn đồng nghiệp sẽ hướng dẫn họ làm quen công việc. Hệ thống cho biết ai phù hợp và vì sao, rồi đưa các buổi gặp vào lịch."
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,name:pb_onboarding.step_rize_laptop
+msgid "Laptop and equipment"
+msgstr "Máy tính xách tay và thiết bị"
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,description:pb_onboarding.step_rize_laptop
+msgid "A request is raised automatically when this journey opens, and a spare is suggested before anything is bought. The machine should be on the desk and set up before they walk in."
+msgstr "Một yêu cầu được tạo tự động khi hành trình này bắt đầu, và máy dự phòng được gợi ý trước khi mua mới. Máy cần nằm trên bàn và được cài đặt xong trước khi họ đến."
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,name:pb_onboarding.step_rize_access
+msgid "Tool access"
+msgstr "Quyền truy cập công cụ"
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,description:pb_onboarding.step_rize_access
+msgid "Email, chat and the systems they will use on day one. Nothing to chase on their first morning."
+msgstr "Email, trò chuyện và các hệ thống họ sẽ dùng từ ngày đầu tiên. Không có việc gì phải chạy theo vào buổi sáng đầu tiên."
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,name:pb_onboarding.step_rize_intro_form
+msgid "Tell us about you"
+msgstr "Giới thiệu về bạn"
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,description:pb_onboarding.step_rize_intro_form
+msgid "A few lines from the joiner, which become the card their new team gets on day one. No login needed — the link is theirs."
+msgstr "Vài dòng từ nhân viên mới, sẽ thành tấm thiệp mà đội mới của họ nhận vào ngày đầu tiên. Không cần đăng nhập — đường dẫn là của riêng họ."
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,name:pb_onboarding.step_rize_poster
+msgid "Welcome card to the team"
+msgstr "Thiệp chào đón gửi đội"
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,description:pb_onboarding.step_rize_poster
+msgid "Sends itself on the joining day: a designed card built from their own answers, emailed to their team and nobody else."
+msgstr "Tự động gửi vào ngày vào làm: một tấm thiệp được thiết kế từ chính câu trả lời của họ, gửi qua email cho đội của họ và không ai khác."
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,name:pb_onboarding.step_rize_day1
+msgid "Day-one introduction"
+msgstr "Buổi giới thiệu ngày đầu"
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,description:pb_onboarding.step_rize_day1
+msgid "Sends itself on the joining day: an invitation to the manager and the joiner, with the meeting attached so it lands in both diaries."
+msgstr "Tự động gửi vào ngày vào làm: lời mời cho quản lý và nhân viên mới, kèm cuộc họp để cuộc họp có trong lịch của cả hai."
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,name:pb_onboarding.step_rize_credentials
+msgid "Send their sign-in details"
+msgstr "Gửi thông tin đăng nhập"
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,description:pb_onboarding.step_rize_credentials
+msgid "Their account was made the day their record arrived. This is the day it is handed over — not before, so a link cannot be sitting in an inbox for three weeks."
+msgstr "Tài khoản của họ được tạo vào ngày hồ sơ của họ đến. Đây là ngày bàn giao — không sớm hơn, để đường dẫn không nằm trong hộp thư suốt ba tuần."
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,name:pb_onboarding.step_rize_data
+msgid "Finish your own details"
+msgstr "Hoàn tất thông tin của bạn"
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,description:pb_onboarding.step_rize_data
+msgid "Bank account, emergency contact, address, documents — everything payroll needs before the first pay run. The joiner does this themselves from their own profile page."
+msgstr "Tài khoản ngân hàng, người liên hệ khẩn cấp, địa chỉ, giấy tờ — mọi thứ bộ phận lương cần trước đợt lương đầu tiên. Nhân viên mới tự làm việc này từ trang hồ sơ của mình."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#. odoo-python
+#: model:pb.journey.template.step,name:pb_onboarding.step_rize_orientation
+#: code:addons/pb_onboarding/models/orientation_batch.py:0
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Welcome session"
+msgstr "Buổi chào đón"
+
+#. module: pb_onboarding
+#: model:pb.journey.template.step,description:pb_onboarding.step_rize_orientation
+msgid "They are put into the next session automatically when this journey opens. This step is the reminder that it actually happened."
+msgstr "Họ được tự động xếp vào buổi gần nhất khi hành trình này bắt đầu. Bước này nhắc để xác nhận buổi đó đã thực sự diễn ra."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_breadcrumbs_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_home_onboarding
+msgid "My Journey"
+msgstr "Hành trình của tôi"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_breadcrumbs_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_home_onboarding
+msgid "My Buddy"
+msgstr "Người hướng dẫn của tôi"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_breadcrumbs_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_home_onboarding
+msgid "Organisation chart"
+msgstr "Sơ đồ tổ chức"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "% complete"
+msgstr "% hoàn thành"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "% done"
+msgstr "% hoàn thành"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "%(buddy)s is now the buddy for %(who)s. %(count)s connect(s) are in the diary."
+msgstr "%(buddy)s hiện là bạn đồng hành của %(who)s. (Các) kết nối %(count)s có trong nhật ký."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/journey_case_ext.py:0
+msgid "%(count)s check-in(s) planned with %(who)s."
+msgstr "(Các) lượt đăng ký %(count)s đã được lên kế hoạch với %(who)s."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/journey_case_ext.py:0
+msgid "%(count)s equipment request(s) raised for this joiner."
+msgstr "Đã tạo %(count)s yêu cầu thiết bị cho nhân viên mới này."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "%(steps)s step(s) ran, %(sent)s check(s) sent."
+msgstr "(Các) bước %(steps)s đã chạy, (các) bước kiểm tra %(sent)s đã được gửi."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/newhire_pulse.py:0
+msgid "%(who)s answered their %(mark)s check: %(word)s%(said)s."
+msgstr "%(who)s đã trả lời kiểm tra %(mark)s của họ: %(word)s%(said)s."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "%(who)s cannot be a buddy: %(why)s"
+msgstr "%(who)s không thể là bạn thân: %(why)s"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "%(who)s is covering — %(n)s catch-up(s) moved across."
+msgstr "%(who)s đang bao trùm - (các) phần bắt kịp %(n)s đã được di chuyển qua."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/journey_case_ext.py:0
+msgid "%(who)s is looking after this joiner."
+msgstr "%(who)s đang hỗ trợ nhân viên mới này."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "%(who)s is now the buddy — %(n)s catch-up(s) are in the diary."
+msgstr "%(who)s hiện là bạn thân - (các) thông tin cập nhật về %(n)s có trong nhật ký."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "%s cannot be a buddy — see the reason on their card."
+msgstr "%s không thể là bạn thân - hãy xem lý do trên thẻ của họ."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "%s days in"
+msgstr "%s ngày trong"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "%s matches. Select a person to reveal their reporting line."
+msgstr "Có %s kết quả. Chọn một người để xem cấp quản lý."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_onboarding/models/hr_employee.py:0
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "%s person(s) now have an HR partner."
+msgstr "(Những) người %s hiện có đối tác nhân sự."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "%s reports"
+msgstr "%s nhân viên"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "%s shown · %s people in company"
+msgstr "Đang hiện %s người · Công ty có %s người"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "%s · %s direct reports · %s people in team"
+msgstr "%s · %s nhân viên trực tiếp · Nhóm có %s người"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "%s, %s. Show details"
+msgstr "%s, %s. Xem chi tiết"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "'s buddy"
+msgstr "bạn của"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid ",\n                counting from"
+msgstr ", tính từ"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "1 day in"
+msgstr "1 ngày trong"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "<option value=\"\">Nobody — cancel the cover</option>"
+msgstr "<option value=\"\">Không có ai — hủy bỏ trang bìa</option>"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "<p>%(temp)s is covering as buddy for %(who)s%(window)s.</p><p>%(moved)s planned catch-up(s) moved across.</p>"
+msgstr "<p>%(temp)s đang hỗ trợ với tư cách là bạn của %(who)s%(window)s.</p><p>%(moved)s đã chuyển (các) hoạt động bắt kịp theo kế hoạch.</p>"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "<span>Click for details · Double-click to focus a team · Scroll to explore</span>"
+msgstr "<span>Nhấp để biết chi tiết · Nhấp đúp để tập trung nhóm · Cuộn để khám phá</span>"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "<span>Find a person</span>"
+msgstr "<span>Tìm một người</span>"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "<span>Levels from top</span><select data-control=\"levels\"><option value=\"custom\" disabled=\"disabled\">Custom view</option><option value=\"2\">2 levels</option><option value=\"3\">3 levels</option><option value=\"4\">4 levels</option><option value=\"all\">All levels</option></select>"
+msgstr "<span>Cấp độ từ trên xuống</span><select data-control=\"levels\"><option value=\"custom\" disabled=\"disabled\">Chế độ xem tùy chỉnh</option><option value=\"2\">2 cấp độ</option><option value=\"3\">3 mức</option><option value=\"4\">4 mức</option><option value=\"all\">Mọi cấp</option></select>"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_connect_form
+msgid "<span>Something here needs HR to look at it</span>"
+msgstr "<span>Có gì đó ở đây cần HR xem xét</span>"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "<span>Team / department</span><select data-control=\"department\"><option value=\"all\">All teams</option></select>"
+msgstr "<span>Đội/bộ phận</span><select data-control=\"department\"><option value=\"all\">Tất cả các đội</option></select>"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "A buddy is the colleague a new joiner can ask the small questions.\n               When you are given one — or asked to be one — they appear here with\n               your catch-ups."
+msgstr "Bạn thân là đồng nghiệp, nhân viên mới có thể hỏi những câu hỏi nhỏ. Khi bạn được trao một cái - hoặc được yêu cầu trở thành một cái - chúng sẽ xuất hiện ở đây cùng với thông tin cập nhật của bạn."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "A buddy is the colleague who shows them the ropes.\n             Everybody is listed; the note beside a name is why they may not be\n             the right one."
+msgstr "Một người bạn là đồng nghiệp chỉ cho họ những sợi dây. Mọi người đều được liệt kê; ghi chú bên cạnh tên là lý do tại sao chúng có thể không đúng."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/journey_ext.py:0
+msgid "A first walk through the team, the first week and what \"going well\" looks like at thirty days."
+msgstr "Chuyến đi đầu tiên của nhóm, tuần đầu tiên và \"diễn ra tốt đẹp\" sẽ như thế nào sau ba mươi ngày."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "A joiner is late when one of their open checklist steps is past its due date."
+msgstr "Nhân viên mới đến trễ khi một trong các bước trong danh sách kiểm tra mở của họ đã quá hạn."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_connect_form
+msgid "A line is plenty."
+msgstr "Một dòng là rất nhiều."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/journey_case_ext.py:0
+msgid "A machine for %s, who joins on %s."
+msgstr "Máy dành cho %s, người tham gia trên %s."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Active colleagues in your company. Connecting cards stay visible when you filter a team. Reporting lines reflect the employee directory."
+msgstr "Đồng nghiệp tích cực trong công ty của bạn. Các thẻ kết nối vẫn hiển thị khi bạn lọc một nhóm. Các dòng báo cáo phản ánh thư mục nhân viên."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.newhire_pulse_page
+msgid "Already answered"
+msgstr "Đã trả lời"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.newhire_pulse_page
+msgid "Anything you want to say? (optional)"
+msgstr "Bạn có muốn nói gì không? (tùy chọn)"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_people_block
+msgid "Ask them anything at all. Nothing is too small —\n         that is the entire point of having one."
+msgstr "Hãy hỏi họ bất cứ điều gì. Không có gì là quá nhỏ - đó là toàn bộ mục đích của việc có một cái."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "Buddy cover for %s"
+msgstr "Vỏ bọc bạn bè cho %s"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "Buddy for %(who)s%(chosen)s"
+msgstr "Bạn thân của %(who)s%(chosen)s"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "Buddy nomination"
+msgstr "đề cử bạn bè"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Cancel"
+msgstr "Huỷ"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Chart view"
+msgstr "Chế độ xem biểu đồ"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/newhire_pulse.py:0
+msgid "Check in with %s — they are struggling"
+msgstr "Đăng ký bằng %s - họ đang gặp khó khăn"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Choose a buddy for"
+msgstr "Chọn một người bạn cho"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/hr_employee.py:0
+#: code:addons/pb_onboarding/models/hrbp_rule.py:0
+msgid "Choose a listed HR business partner for this company."
+msgstr "Chọn một đối tác kinh doanh nhân sự được liệt kê cho công ty này."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Choose who is standing in first."
+msgstr "Chọn người đứng đầu tiên."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Collapse %s's reports"
+msgstr "Ẩn nhân viên của %s"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Collapse all"
+msgstr "Thu gọn tất cả"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Colleague"
+msgstr "Đồng nghiệp"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Cover"
+msgstr "Trực thay"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Cover for"
+msgstr "Bảo hiểm cho"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Direct reports"
+msgstr "Nhân viên trực tiếp"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Drag to move · Scroll to zoom · Double-click to focus a team"
+msgstr "Kéo để di chuyển · Cuộn để thu phóng · Nhấp đúp để xem một nhóm"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Due"
+msgstr "Hạn"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/journey_ext.py:0
+msgid "Email sent to %s"
+msgstr "Email gửi tới %s"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/newhire_pulse.py:0
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Enable JavaScript to explore the organisation chart."
+msgstr "Kích hoạt JavaScript để khám phá sơ đồ tổ chức."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Entire team"
+msgstr "Cả nhóm"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Everybody arriving, and everything that has to\n                 be ready before they walk in."
+msgstr "Mọi người đều đến và mọi thứ phải sẵn sàng trước khi họ bước vào."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Everybody the rules cover already has one."
+msgstr "Mọi người đều đã có một quy tắc."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/hrbp_rule.py:0
+msgid "Everyone else"
+msgstr "Những người còn lại"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Everything on the checklist is settled."
+msgstr "Mọi thứ trong danh sách kiểm tra đã được giải quyết."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Expand %s's reports"
+msgstr "Hiện nhân viên của %s"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Expand all"
+msgstr "Mở rộng tất cả"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_home_onboarding
+msgid "Find anyone and see how the teams fit together"
+msgstr "Tìm bất cứ ai và xem các đội phù hợp với nhau như thế nào"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Find me"
+msgstr "Tìm tôi"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Flagged"
+msgstr "Đã gắn cờ"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Focus team"
+msgstr "Xem nhóm"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "From"
+msgstr "Từ"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/controllers/portal.py:0
+#: model:ir.model.fields,field_description:pb_onboarding.field_hr_employee__hrbp_user_id
+msgid "HR business partner"
+msgstr "Đối tác nhân sự"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/hrbp_rule.py:0
+msgid "HR partner rule"
+msgstr "Quy tắc đối tác nhân sự"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/hr_employee.py:0
+msgid "HR partners filled in"
+msgstr "Đối tác nhân sự đã điền vào"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Hand this over while I am away"
+msgstr "Hãy giao cái này khi tôi đi vắng"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/newhire_pulse.py:0
+msgid "Hi %(name)s"
+msgstr "Xin chào %(name)s"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.newhire_pulse_page
+msgid "How is it going?"
+msgstr "Mọi chuyện thế nào rồi?"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "How it is going"
+msgstr "Tiến độ hiện tại"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "I have done this"
+msgstr "Tôi đã làm điều này"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_connect_form
+msgid "If so, what? (optional)"
+msgstr "Nếu vậy thì sao? (tùy chọn)"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "In the order they come up. The one in colour\n                 is what is happening now."
+msgstr "Theo thứ tự họ đi lên. Màu sắc là những gì đang xảy ra bây giờ."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/journey_ext.py:0
+msgid "Introduction invitation sent to %s"
+msgstr "Lời mời giới thiệu được gửi tới %s"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.newhire_pulse_page
+msgid "It may already have been answered, or it\n              may have been replaced. If you still want to tell us something,\n              reply to the email that brought you here."
+msgstr "Nó có thể đã được trả lời hoặc có thể đã được thay thế. Nếu bạn vẫn muốn cho chúng tôi biết điều gì đó, hãy trả lời email đã đưa bạn đến đây."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.newhire_pulse_page
+msgid "Leave this empty if there is nothing."
+msgstr "Để trống phần này nếu không có gì."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Level %s"
+msgstr "Cấp %s"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/hr_employee.py:0
+msgid "Link this employee to an active staff login for this company first."
+msgstr "Trước tiên, hãy liên kết nhân viên này với thông tin đăng nhập nhân viên đang hoạt động cho công ty này."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Loading the new joiners…"
+msgstr "Đang tải những nhân viên mới mới…"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_connect_form
+msgid "Mark this catch-up done"
+msgstr "Đánh dấu việc cập nhật này đã xong"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Meet the people. See how everyone connects."
+msgstr "Gặp gỡ mọi người. Xem cách mọi người kết nối."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "My team"
+msgstr "Nhóm của tôi"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Name, role or department…"
+msgstr "Tên, chức vụ hoặc bộ phận…"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/newhire_pulse.py:0
+msgid "New joiner check"
+msgstr "Kiểm tra nhân viên mới mới"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/journey_case_ext.py:0
+msgid "No HR partner rule covers this person yet, so nobody is named on their journey. Add a rule and the next joiner is handled automatically."
+msgstr "Chưa có quy tắc đối tác nhân sự nào áp dụng cho người này, vì vậy không ai có tên trong hành trình của họ. Thêm quy tắc và trình kết nối tiếp theo sẽ được xử lý tự động."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "No buddy, either way"
+msgstr "Dù thế nào đi nữa cũng không có bạn ơi"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "No catch-ups are\n                  planned yet. HR puts them in the diary when a buddy is named."
+msgstr "Chưa có kế hoạch bắt kịp nào. Nhân sự ghi chúng vào nhật ký khi một người bạn được nêu tên."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "No journey is running for you"
+msgstr "Không có cuộc hành trình nào dành cho bạn"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "No manager listed in this company"
+msgstr "Chưa có quản lý tại công ty này"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "No people in this view. Try All teams or Organisation."
+msgstr "Không có ai trong chế độ xem này. Hãy chọn Tất cả nhóm hoặc Tổ chức."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "No reports"
+msgstr "Không có cấp dưới"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "No team"
+msgstr "Chưa có nhóm"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "Nobody"
+msgstr "Chưa có ai"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "Nobody can be their own buddy."
+msgstr "Không ai có thể là bạn của chính mình."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "Nobody can stand in for themselves."
+msgstr "Không ai có thể đứng ra bảo vệ chính mình."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Nobody is joining just now"
+msgstr "Hiện chưa có ai tham gia"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Nobody matches that. Try part of a name."
+msgstr "Không ai phù hợp với điều đó. Hãy thử một phần của tên."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Not booked"
+msgstr "Chưa đặt"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Not chosen"
+msgstr "Không được chọn"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Nothing against it"
+msgstr "Không có gì chống lại nó"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "Nothing was sent. %s"
+msgstr "Không có gì được gửi đi. %s"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Now"
+msgstr "Hiện tại"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "Only %(months)s month(s) here — a buddy needs at least %(need)s."
+msgstr "Chỉ có %(months)s tháng ở đây - một người bạn cần ít nhất %(need)s."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/hr_employee.py:0
+msgid "Only an HR manager or administrator can change the HR partner list."
+msgstr "Chỉ người quản lý hoặc quản trị viên nhân sự mới có thể thay đổi danh sách đối tác nhân sự."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/onboarding_automation.py:0
+msgid "Only the HR team can run the joining steps by hand."
+msgstr "Chỉ đội ngũ nhân sự mới có thể thực hiện các bước tham gia bằng tay."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Open my profile"
+msgstr "Mở hồ sơ của tôi"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Open their journey"
+msgstr "Mở cuộc hành trình của họ"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Organisation"
+msgstr "Tổ chức"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.orgchart_home_shortcut
+msgid "Organisation chart <span aria-hidden=\"true\">↗</span>"
+msgstr "Sơ đồ tổ chức <span aria-hidden=\"true\">↗</span>"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid ""
+"Organisation chart. Drag to move, scroll to zoom, or use arrow keys to "
+"explore."
+msgstr ""
+"Sơ đồ tổ chức. Kéo để di chuyển, cuộn để thu phóng hoặc dùng phím mũi tên để"
+" xem."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Organisation chart. Scroll to explore reporting lines."
+msgstr "Sơ đồ tổ chức. Cuộn để khám phá các dòng báo cáo."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Organisation chart<span class=\"pborg-readonly\">View only</span>"
+msgstr "Sơ đồ tổ chức<span class=\"pborg-readonly\">Chỉ xem</span>"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_people_block
+msgid "Our catch-ups"
+msgstr "Thông tin bắt kịp của chúng tôi"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "People you are looking after"
+msgstr "Những người bạn đang chăm sóc"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Person details"
+msgstr "Chi tiết người"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "Pick a stand-in from the same company."
+msgstr "Chọn một người thay thế từ cùng một công ty."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "Pick the new joiner first."
+msgstr "Chọn nhân viên mới mới đầu tiên."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Planned"
+msgstr "Dự kiến"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/hr_employee.py:0
+msgid "Remove this employee from the HR partner list before changing their login or company."
+msgstr "Xóa nhân viên này khỏi danh sách đối tác nhân sự trước khi thay đổi thông tin đăng nhập hoặc công ty của họ."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Reporting line unavailable. This person is shown separately."
+msgstr "Chưa có thông tin cấp quản lý. Người này được hiển thị riêng."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Reporting path"
+msgstr "Đường dẫn báo cáo"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Reporting structure"
+msgstr "Cấu trúc báo cáo"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Reports to"
+msgstr "Quản lý trực tiếp"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Reset view"
+msgstr "Đặt lại chế độ xem"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Reset zoom"
+msgstr "Đặt lại thu phóng"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Role not listed"
+msgstr "Chưa có chức danh"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Same manager · %s"
+msgstr "Cùng quản lý · %s"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "Same team as the joiner."
+msgstr "Cùng một đội với nhân viên mới."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Save the cover"
+msgstr "Lưu bìa"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Search anyone by name…"
+msgstr "Tìm kiếm bất cứ ai theo tên…"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Search results"
+msgstr "Kết quả tìm kiếm"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "See all teammates"
+msgstr "Xem tất cả đồng đội"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_people_block
+msgid "See who's who"
+msgstr "Xem ai là ai"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.newhire_pulse_page
+msgid "Send it"
+msgstr "Gửi"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Send today's automatic steps and checks now"
+msgstr "Gửi các bước tự động và kiểm tra ngày hôm nay ngay bây giờ"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "Sent — and the step is ticked."
+msgstr "Đã gửi - và bước này được đánh dấu."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Show in organisation"
+msgstr "Xem trên sơ đồ"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Show more people (showing %s)"
+msgstr "Xem thêm (đang hiện %s người)"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Showing"
+msgstr "Đang hiện"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Showing the first 30. Refine your search to find someone else."
+msgstr "Đang hiển thị 30 kết quả đầu tiên. Nhập thêm để tìm người khác."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/journey_ext.py:0
+msgid "Sign-in details sent."
+msgstr "Đã gửi chi tiết đăng nhập."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Skipped"
+msgstr "Đã bỏ qua"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Still to fill in"
+msgstr "Vẫn còn phải điền vào"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.newhire_pulse_page
+msgid "Thank you"
+msgstr "Cảm ơn bạn"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/js/onboarding_board.js:0
+msgid "That did not work. Try again in a moment."
+msgstr "Thao tác chưa thành công. Vui lòng thử lại sau giây lát."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/controllers/portal.py:0
+msgid "That is noted — thank you."
+msgstr "Điều đó đã được ghi nhận - cảm ơn bạn."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.newhire_pulse_page
+msgid "That is with the HR team. If you said\n              something was not right, expect to hear from somebody — not a\n              form."
+msgstr "Đó là với đội ngũ nhân sự. Nếu bạn nói điều gì đó không đúng, hãy chờ đợi phản hồi từ ai đó - không phải từ một hình thức."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "That joining checklist is no longer there."
+msgstr "Danh sách kiểm tra tham gia đó không còn ở đó nữa."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "That person could not be found."
+msgstr "Không tìm thấy người này."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "That person is no longer here."
+msgstr "Người này không còn ở đây."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "That step is no longer there."
+msgstr "Bước đó không còn nữa."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "That's you"
+msgstr "Đây là bạn"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "The catch-ups inside these dates move to the\n             stand-in, and HR is told. Everything outside them stays put."
+msgstr "Nội dung cập nhật trong những ngày này sẽ chuyển sang vị trí dự bị và bộ phận nhân sự sẽ được thông báo. Mọi thứ bên ngoài chúng vẫn được giữ nguyên."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "The catch-ups inside those dates move\n                     across, and HR is told. Everything outside them stays\n                     with you."
+msgstr "Những thông tin cập nhật trong những ngày đó sẽ được chuyển giao và bộ phận nhân sự sẽ được thông báo. Mọi thứ bên ngoài chúng đều ở lại với bạn."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "The colleague showing you the ropes — and anyone\n            you are showing the ropes to."
+msgstr "Đồng nghiệp chỉ cho bạn những sợi dây - và bất kỳ ai mà bạn đang cho bạn xem những sợi dây."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_home_onboarding
+msgid "The colleague showing you the ropes — and anyone you look after"
+msgstr "Đồng nghiệp chỉ cho bạn những sợi dây - và bất cứ ai bạn chăm sóc"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "The last day cannot be before the first day."
+msgstr "Ngày cuối không được trước ngày đầu."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "The main buddy only: somebody standing in for a buddy who is away is not counted here."
+msgstr "Chỉ có bạn chính: có người thay bạn đi vắng ở đây không được tính."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_people_block
+msgid "The person in HR who looks after you. Anything about\n         pay, leave or your record starts here."
+msgstr "Người ở bộ phận nhân sự chăm sóc bạn. Mọi điều về lương, nghỉ phép hoặc hồ sơ của bạn đều bắt đầu từ đây."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/newhire_pulse.py:0
+msgid "Their %(mark)s answer was “%(word)s”%(said)s. A short call today is worth more than a form."
+msgstr "Câu trả lời %(mark)s của họ là “%(word)s”%(said)s. Một cuộc gọi ngắn hôm nay có giá trị hơn một hình thức."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "Their employment type could not be read."
+msgstr "Loại việc làm của họ không thể đọc được."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "Their employment type is not filled in, so this was not checked."
+msgstr "Loại công việc của họ không được điền vào, vì vậy điều này không được kiểm tra."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "Their probation period could not be checked."
+msgstr "Thời gian thử việc của họ không thể được kiểm tra."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "There may be nobody to write to, or the step may be switched off in the settings."
+msgstr "Có thể không có ai để viết thư hoặc bước này có thể bị tắt trong cài đặt."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "They are already a buddy to %s other people."
+msgstr "Họ đã là bạn của %s những người khác."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "They are in a different company."
+msgstr "Họ ở một công ty khác."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "They are not permanent staff (%s)."
+msgstr "Họ không phải là nhân viên cố định (%s)."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "They are still in their own probation period, until %s."
+msgstr "Họ vẫn đang trong thời gian thử việc, cho đến %s."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "They have left the company."
+msgstr "Họ đã rời khỏi công ty."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "They work at %(theirs)s, not %(ours)s."
+msgstr "Họ làm việc tại %(theirs)s, không phải %(ours)s."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.newhire_pulse_page
+msgid "This is not anonymous, on purpose. If something is not right we\n              would rather call you about it than read a number."
+msgstr "Đây không phải là ẩn danh, có mục đích. Nếu có điều gì đó không ổn, chúng tôi thà gọi cho bạn về vấn đề đó hơn là đọc một con số."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "This is where everybody arriving in the next few weeks is tracked —\n             their buddy, their HR contact, their welcome session and how the\n             first days are going. Ask your HR administrator to add you to the\n             lifecycle team and this screen fills in."
+msgstr "Đây là nơi mọi người đến trong vài tuần tới đều được theo dõi - bạn bè của họ, người liên hệ nhân sự của họ, buổi chào mừng của họ và những ngày đầu tiên diễn ra như thế nào. Hãy yêu cầu quản trị viên nhân sự thêm bạn vào nhóm vòng đời và màn hình này sẽ hiển thị."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.newhire_pulse_page
+msgid "This link has closed"
+msgstr "Đường dẫn này đã đóng"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "This page fills in when something is happening around you — joining,\n               a probation review, a change of role. Nothing here means nothing is\n               outstanding, which is good news."
+msgstr "Trang này sẽ thông báo khi có điều gì đó xảy ra xung quanh bạn - tham gia, đánh giá thử việc, thay đổi vai trò. Không có gì ở đây có nghĩa là không có gì nổi bật, đó là tin tốt."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "This step is for a person to do — there is nothing to run."
+msgstr "Bước này là do một người thực hiện - không có gì phải thực hiện."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Today is your first day"
+msgstr "Hôm nay là ngày đầu tiên của bạn"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Try again"
+msgstr "Thử lại"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Until"
+msgstr "Đến"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "We could not work out how long they have been here."
+msgstr "Chúng tôi không thể biết được họ đã ở đây được bao lâu."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/journey_ext.py:0
+msgid "Welcome card sent to %s colleague(s)."
+msgstr "Thiệp chào mừng được gửi tới (các) đồng nghiệp %s."
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/orientation_batch.py:0
+msgid "Welcome session — %s"
+msgstr "Buổi chào mừng — %s"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/journey_ext.py:0
+msgid "Welcome, %s — first-day introduction"
+msgstr "Chào mừng %s - ngày giới thiệu đầu tiên"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_connect_form
+msgid "What did you talk about?"
+msgstr "Bạn đã nói về điều gì?"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "When a joining checklist opens — because somebody started one, or\n               because the connected system announced a new arrival — the person\n               appears here with their first day, their buddy, their HR contact\n               and everything still to be ready."
+msgstr "Khi danh sách kiểm tra tham gia mở ra — vì ai đó đã bắt đầu danh sách này hoặc do hệ thống được kết nối thông báo có người mới đến — người đó sẽ xuất hiện ở đây cùng với ngày đầu tiên, bạn bè của họ, người liên hệ nhân sự của họ và mọi thứ vẫn chưa sẵn sàng."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Where your first weeks are tracked, step by step."
+msgstr "Nơi những tuần đầu tiên của bạn được theo dõi, từng bước một."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Who is covering"
+msgstr "Ai đang che đậy"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Who is standing in?"
+msgstr "Ai đang đứng trong?"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Work email"
+msgstr "Email công việc"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Write it down early"
+msgstr "Viết nó sớm"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "You are standing in"
+msgstr "Bạn đang trực thay"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "You can look at the new joiners, but changing one is for the HR team. Ask them to make the change."
+msgstr "Bạn có thể xem xét những nhân viên mới, nhưng việc thay đổi một người là dành cho nhóm nhân sự. Yêu cầu họ thực hiện thay đổi."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "You have been here"
+msgstr "Bạn đã ở đây"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "You have been here a day"
+msgstr "Bạn đã ở đây được một ngày"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.newhire_pulse_page
+msgid "You have told us about this one, so the\n              link has closed itself. Nothing is missing."
+msgstr "Bạn đã nói với chúng tôi về điều này nên liên kết đã tự đóng. Không có gì bị thiếu."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "You start in"
+msgstr "Bạn bắt đầu vào"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "You start tomorrow"
+msgstr "Bạn bắt đầu vào ngày mai"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "You · Level %s"
+msgstr "Bạn · Cấp %s"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_people_block
+msgid "Your HR contact"
+msgstr "Người liên hệ nhân sự của bạn"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_people_block
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "Your buddy"
+msgstr "Bạn của bạn"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Your details are"
+msgstr "Thông tin chi tiết của bạn là"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_home_onboarding
+msgid "Your first weeks, step by step"
+msgstr "Những tuần đầu của bạn, từng bước một"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Your journey"
+msgstr "Hành trình của bạn"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "Your steps"
+msgstr "Các bước của bạn"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.ob_people_block
+msgid "Your team"
+msgstr "Nhóm của bạn"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Zoom in"
+msgstr "Phóng to"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "Zoom out"
+msgstr "Thu nhỏ"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/buddy_nomination.py:0
+msgid "a new joiner"
+msgstr "một nhân viên mới mới"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "days"
+msgstr "ngày"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "for you to do"
+msgstr "để bạn làm"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "more"
+msgstr "nữa"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "needs attention"
+msgstr "cần chú ý"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "no answer yet"
+msgstr "chưa có câu trả lời"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/orientation_batch.py:0
+msgid "no date"
+msgstr "không có ngày"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "overdue"
+msgstr "quá hạn"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "standing in"
+msgstr "đứng ở"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "starts in %s days"
+msgstr "bắt đầu sau %s ngày"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "starts today"
+msgstr "bắt đầu từ hôm nay"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/pb_onboarding.py:0
+msgid "starts tomorrow"
+msgstr "bắt đầu vào ngày mai"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "steps done"
+msgstr "các bước đã xong"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "still to do"
+msgstr "vẫn phải làm"
+
+#. module: pb_onboarding
+#. odoo-python
+#: code:addons/pb_onboarding/models/journey_case_ext.py:0
+msgid "their first day"
+msgstr "ngày đầu tiên của họ"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_journey
+msgid "with"
+msgstr "với"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
+msgid "· joined"
+msgstr "· đã tham gia"
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.newhire_pulse_page
+msgid "— you have been with us a little while now.\n              One tap is the whole of what we are asking."
+msgstr "- bạn đã ở với chúng tôi được một thời gian rồi. Một lần nhấn là toàn bộ những gì chúng tôi đang yêu cầu."
+
+#. module: pb_onboarding
+#: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
+msgid "← My workspace"
+msgstr "← Không gian làm việc của tôi"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "PERSON DETAILS"
+msgstr "THÔNG TIN NHÂN VIÊN"
+
+#. module: pb_onboarding
+#: model:ir.model.fields,field_description:pb_onboarding.field_hr_employee__pb_hr_partner
+msgid "List this employee as an HR business partner"
+msgstr "Cho phép chọn nhân viên này làm đối tác nhân sự"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Where every new joiner is"
+msgstr "Tiến độ của từng nhân viên mới"

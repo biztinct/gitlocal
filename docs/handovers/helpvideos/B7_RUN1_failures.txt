@@ -1,0 +1,118 @@
+# Batch 7 practice run 1 (2 Jan 2027): 4 of 10 pass on en + vi screens
+
+Pass: build-your-own-report, answer-an-hr-question, check-an-expense-claim, see-who-changed-something.
+
+## office.approve-from-the-inbox
+FAIL Complete case at step 0: locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('.pbam-req.is-mine').filter({ hasText: 'Hue' }).locator('.pbam-reqt').filter({ hasText: 'Minh Tran' }) to be visible
+
+FAIL Every office caption has a checked target: Expected true, saw false
+FAIL Office duration and chapters: Expected true, saw false
+FAIL Build spoken tracks: No captions to narrate
+office.approve-from-the-inbox en: FAIL (20.599s) tools/help-video/out/office.approve-from-the-inbox/en
+FAIL Complete case at step 0: locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('.pbam-req.is-mine').filter({ hasText: 'Hue' }).locator('.pbam-reqt').filter({ hasText: 'Minh Tran' }) to be visible
+
+FAIL Every office caption has a checked target: Expected true, saw false
+FAIL Office duration and chapters: Expected true, saw false
+FAIL Build spoken tracks: No captions to narrate
+office.approve-from-the-inbox vi: FAIL (20.392s) tools/help-video/out/office.approve-from-the-inbox/vi
+
+## office.approve-several-from-the-inbox
+FAIL Complete case at step 0: locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('.pbam-req.is-mine').filter({ hasText: 'Hue' }).locator('.pbam-reqt').filter({ hasText: 'Minh Tran' }) to be visible
+
+FAIL Every office caption has a checked target: Expected true, saw false
+FAIL Office duration and chapters: Expected true, saw false
+FAIL Build spoken tracks: No captions to narrate
+office.approve-several-from-the-inbox en: FAIL (20.414s) tools/help-video/out/office.approve-several-from-the-inbox/en
+FAIL Complete case at step 0: locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('.pbam-req.is-mine').filter({ hasText: 'Hue' }).locator('.pbam-reqt').filter({ hasText: 'Minh Tran' }) to be visible
+
+FAIL Every office caption has a checked target: Expected true, saw false
+FAIL Office duration and chapters: Expected true, saw false
+FAIL Build spoken tracks: No captions to narrate
+office.approve-several-from-the-inbox vi: FAIL (20.534s) tools/help-video/out/office.approve-several-from-the-inbox/vi
+
+## office.prepare-a-government-report
+FAIL Complete case at step 5: step 6: Help, tour or release overlay at step 6: lrn-hmoment first
+FAIL Office duration and chapters: Expected true, saw false
+FAIL No help, tour or release overlays: Help, tour or release overlay at end: lrn-hmoment first
+office.prepare-a-government-report en: FAIL (34.341s) tools/help-video/out/office.prepare-a-government-report/en
+FAIL Complete case at step 5: step 6: Help, tour or release overlay at step 6: lrn-hmoment first
+FAIL Office duration and chapters: Expected true, saw false
+FAIL No help, tour or release overlays: Help, tour or release overlay at end: lrn-hmoment first
+office.prepare-a-government-report vi: FAIL (34.269s) tools/help-video/out/office.prepare-a-government-report/vi
+
+## office.download-the-payroll-report
+office.download-the-payroll-report en: expected a complete recording, saw locator.waitFor: Error: strict mode violation: locator('.pbp-card-name:has-text("Sunrise ·")') resolved to 2 elements:
+    1) <div class="pbp-card-name">Sunrise · January 2027</div> aka getByRole('button', { name: 'Draft Regular Sunrise · January 2027 1 Jan 2027 – 31 Jan 2027 3 Employees ₫50,' })
+    2) <div class="pbp-card-name">Sunrise · December 2026</div> aka getByRole('button', { name: 'Draft Regular Sunrise · December 2026 1 Dec 2026 – 31 Dec 2026 3 Employees ₫50,' })
+
+Call log:
+  - waiting for locator('.pbp-card-name:has-text("Sunrise ·")') to be visible
+
+office.download-the-payroll-report vi: expected a complete recording, saw locator.waitFor: Error: strict mode violation: locator('.pbp-card-name:has-text("Sunrise ·")') resolved to 2 elements:
+    1) <div class="pbp-card-name">Sunrise · Tháng 1 năm 2027</div> aka getByRole('button', { name: 'Draft Regular Sunrise · Tháng 1 năm 2027 1 tháng một 2027 – 31 tháng một 2027 3' })
+    2) <div class="pbp-card-name">Sunrise · Tháng 12 năm 2026</div> aka getByRole('button', { name: 'Draft Regular Sunrise · Tháng 12 năm 2026 1 Tháng mười hai 2026 – 31 Tháng mười' })
+
+Call log:
+  - waiting for locator('.pbp-card-name:has-text("Sunrise ·")') to be visible
+
+
+## office.ask-payai-for-a-report
+FAIL Complete case at step 7: locator.waitFor: Error: strict mode violation: locator('.par-controls button.payai-btn--ghost:not(.par-back)') resolved to 2 elements:
+    1) <button type="button" aria-expanded="false" class="payai-btn payai-btn--ghost">…</button> aka getByRole('button', { name: 'My reports' })
+    2) <button type="button" aria-label="Close details" class="payai-btn payai-btn--ghost">…</button> aka getByLabel('Close details')
+
+Call log:
+  - waiting for locator('.par-controls button.payai-btn--ghost:not(.par-back)') to be visible
+
+FAIL Office duration and chapters: Expected true, saw false
+office.ask-payai-for-a-report en: FAIL (47.285s) tools/help-video/out/office.ask-payai-for-a-report/en
+FAIL Complete case at step 7: locator.waitFor: Error: strict mode violation: locator('.par-controls button.payai-btn--ghost:not(.par-back)') resolved to 2 elements:
+    1) <button type="button" aria-expanded="false" class="payai-btn payai-btn--ghost">…</button> aka getByRole('button', { name: 'Báo cáo của tôi' })
+    2) <button type="button" aria-label="Đóng chi tiết" class="payai-btn payai-btn--ghost">…</button> aka getByLabel('Đóng chi tiết')
+
+Call log:
+  - waiting for locator('.par-controls button.payai-btn--ghost:not(.par-back)') to be visible
+
+FAIL Office duration and chapters: Expected true, saw false
+office.ask-payai-for-a-report vi: FAIL (47.636s) tools/help-video/out/office.ask-payai-for-a-report/vi
+
+## office.send-an-announcement
+FAIL Complete case at step 0: step 1: Help, tour or release overlay at step 1: lrn-hmoment first
+FAIL Every office caption has a checked target: Expected true, saw false
+FAIL Office duration and chapters: Expected true, saw false
+FAIL No help, tour or release overlays: Help, tour or release overlay at end: lrn-hmoment first
+FAIL Build spoken tracks: No captions to narrate
+office.send-an-announcement en: FAIL (0.662s) tools/help-video/out/office.send-an-announcement/en
+FAIL Complete case at step 0: step 1: Help, tour or release overlay at step 1: lrn-hmoment first
+FAIL Every office caption has a checked target: Expected true, saw false
+FAIL Office duration and chapters: Expected true, saw false
+FAIL No help, tour or release overlays: Help, tour or release overlay at end: lrn-hmoment first
+FAIL Build spoken tracks: No captions to narrate
+office.send-an-announcement vi: FAIL (1.058s) tools/help-video/out/office.send-an-announcement/vi
+
+# Orchestrator notes (what the running screen shows)
+- Both Inbox cases: the card exists and is `.pbam-req.is-mine`. Its title `.pbam-reqt` reads
+  "Trip · Hue · 11 Jan 2027 – 12 Jan 2027 / Awaiting your approval" with NO person's name. The name is on the
+  next line, `.pbam-reqs2`: "Business trips · DEMO Sunrise Trading · sent in by Minh Tran, Sat 2 Jan, 04:06".
+  Look for Minh there, and make the first two captions/outlines match (title = trip, second line = sender).
+  Four requests wait for Hoa: an expense claim, Hanoi and Hue trips, a sick leave of Lan. "Select all on this page
+  that I can approve (3)" is offered, so the bulk case must select only what its captions say. Check the later
+  steps of both cases against `pb_approval_config/static/src/xml/inbox.xml` too: they have never been reached.
+- prepare-a-government-report, send-an-announcement: the Learn first-visit card (`.lrn-hmoment`,
+  `pb_learn/static/src/coach/coach.js`, closed by its `.lrn-momentx` / `c-mlater`) appears on a screen the practice
+  user has not opened before, possibly late. Use the same mechanism the earlier batches use to mark screens as
+  already visited, for every screen any batch 7 case reaches. Do not weaken the overlay check.
+- download-the-payroll-report: `.pbp-card-name:has-text("Sunrise ·")` matches two pay run cards. Target the
+  intended month exactly.
+- ask-payai-for-a-report: `.par-controls button.payai-btn--ghost:not(.par-back)` matches "My reports" and
+  "Close details". Target "My reports" by something stable in both languages.
+- The cases stop at their first fault. Read the remaining steps of all six against the real templates for the same
+  kinds of mistake (loose selectors, text in another element) so the next run does not fail one step later.

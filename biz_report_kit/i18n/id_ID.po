@@ -1,0 +1,825 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* biz_report_kit
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 17:04+0000\n"
+"PO-Revision-Date: 2026-12-29 17:04+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Language: id_ID\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "%(date)s at %(time)s"
+msgstr "%(date)s pukul %(time)s"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "%(day)s %(month)s %(year)s"
+msgstr "%(day)s %(month)s %(year)s"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "%s chart could not be drawn."
+msgstr "%s grafik tidak bisa dibuat."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "%s charts could not be drawn."
+msgstr "%s grafik tidak bisa dibuat."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/pptx.py:0
+msgid "(continued)"
+msgstr "(lanjutan)"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "(pivot)"
+msgstr "(tabel pivot)"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "A combined chart needs two sets of numbers."
+msgstr "Grafik gabungan memerlukan dua kelompok angka."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "A value does not match its column. Check the table."
+msgstr "Ada nilai yang tidak cocok dengan kolomnya. Periksa tabel."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "About"
+msgstr "Tentang"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "April"
+msgstr "April"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "August"
+msgstr "Agustus"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/docx.py:0
+#: code:addons/biz_report_kit/kit/pptx.py:0
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Chart unavailable"
+msgstr "Grafik tidak tersedia"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check how the table totals are worked out."
+msgstr "Periksa cara total tabel dihitung."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the column format."
+msgstr "Periksa format kolom."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the currency code."
+msgstr "Periksa kode mata uang."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the heading level."
+msgstr "Periksa tingkat judul."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the number of cells in each row."
+msgstr "Periksa jumlah sel di setiap baris."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the number of decimal places."
+msgstr "Periksa jumlah angka desimal."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the order of the chart."
+msgstr "Periksa urutan grafik."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the report colours."
+msgstr "Periksa warna laporan."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the values in the report."
+msgstr "Periksa nilai di laporan."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a PNG or JPEG logo up to one megabyte."
+msgstr "Pilih logo PNG atau JPEG paling besar satu megabyte."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/charts/pie.py:0
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "Choose a bar chart to show negative values."
+msgstr "Pilih grafik batang untuk menampilkan nilai negatif."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a column for each table."
+msgstr "Pilih kolom untuk setiap tabel."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a column to show on the chart."
+msgstr "Pilih kolom untuk ditampilkan di grafik."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a column with numbers."
+msgstr "Pilih kolom yang berisi angka."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_kit.py:0
+msgid "Choose a file type that is available."
+msgstr "Pilih jenis file yang tersedia."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a number format for each figure."
+msgstr "Pilih format angka untuk setiap angka."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a report, summary or slide deck."
+msgstr "Pilih laporan, ringkasan, atau rangkaian slide."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/html.py:0
+msgid "Choose a screen or print layout."
+msgstr "Pilih tata letak layar atau cetak."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a small line chart for this figure."
+msgstr "Pilih grafik garis kecil untuk angka ini."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/charts/__init__.py:0
+msgid "Choose a supported chart size and layout."
+msgstr "Pilih ukuran dan tata letak grafik yang didukung."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/charts/__init__.py:0
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a supported chart."
+msgstr "Pilih grafik yang didukung."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a supported number or text format."
+msgstr "Pilih format angka atau teks yang didukung."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a supported report version."
+msgstr "Pilih versi laporan yang didukung."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose how many items to show."
+msgstr "Pilih jumlah item yang ditampilkan."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose how to add up the figures."
+msgstr "Pilih cara menjumlahkan angka."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose how to group the rows."
+msgstr "Pilih cara mengelompokkan baris."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose how to show the change."
+msgstr "Pilih cara menampilkan perubahan."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose how to show this text."
+msgstr "Pilih cara menampilkan teks ini."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/docx.py:0
+#: code:addons/biz_report_kit/kit/html.py:0
+#: code:addons/biz_report_kit/kit/pptx.py:0
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Commentary"
+msgstr "Komentar"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__company_id
+msgid "Company"
+msgstr "Perusahaan"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Confidentiality"
+msgstr "Kerahasiaan"
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__state__failed
+msgid "Could not finish"
+msgstr "Tidak bisa diselesaikan"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Data"
+msgstr "Data"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "December"
+msgstr "Desember"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/pptx.py:0
+msgid "Details"
+msgstr "Rincian"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__display_name
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_kit__display_name
+#: model:ir.model.fields,field_description:biz_report_kit.field_report_biz_report_kit_frame__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__fmt__xlsx
+msgid "Excel"
+msgstr "Excel"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_kit.py:0
+msgid "Excel files are not set up on this server yet."
+msgstr "File Excel belum disiapkan di server ini."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "February"
+msgstr "Februari"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Figure"
+msgstr "Angka"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Figures"
+msgstr "Angka"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__attachment_id
+msgid "File"
+msgstr "File"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__filename
+msgid "File name"
+msgstr "Nama file"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__fmt
+msgid "File type"
+msgstr "Jenis file"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__finished_at
+msgid "Finished At"
+msgstr ""
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Generated at"
+msgstr "Dibuat pada"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Generated for"
+msgstr "Dibuat untuk"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Give each column a different name."
+msgstr "Beri setiap kolom nama yang berbeda."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Give each source line a label and a value."
+msgstr "Beri label dan nilai pada setiap baris sumber."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Give this report a title."
+msgstr "Beri judul untuk laporan ini."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Group"
+msgstr "Kelompok"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__id
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_kit__id
+#: model:ir.model.fields,field_description:biz_report_kit.field_report_biz_report_kit_frame__id
+msgid "ID"
+msgstr ""
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "January"
+msgstr "Januari"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "July"
+msgstr "Juli"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "June"
+msgstr "Juni"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Keep each table to five thousand rows or fewer."
+msgstr "Batasi setiap tabel paling banyak lima ribu baris."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/pptx.py:0
+msgid "Key figures"
+msgstr "Angka utama"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "March"
+msgstr "Maret"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "May"
+msgstr "Mei"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__name
+msgid "Name"
+msgstr "Nama"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/pptx.py:0
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Notes"
+msgstr "Catatan"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/charts/base.py:0
+#: code:addons/biz_report_kit/kit/docx.py:0
+#: code:addons/biz_report_kit/kit/html.py:0
+#: code:addons/biz_report_kit/kit/office.py:0
+#: code:addons/biz_report_kit/kit/pptx.py:0
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Nothing to show for this period."
+msgstr "Tidak ada yang bisa ditampilkan untuk periode ini."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "November"
+msgstr "November"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Number of rows — %s"
+msgstr "Jumlah baris — %s"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "October"
+msgstr "Oktober"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_kit.py:0
+msgid "Open the report and choose Download."
+msgstr "Buka laporan lalu pilih Unduh."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/charts/base.py:0
+#: code:addons/biz_report_kit/kit/charts/pie.py:0
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Other"
+msgstr "Lainnya"
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__fmt__pdf
+msgid "PDF"
+msgstr "PDF"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/docx.py:0
+msgid "Page"
+msgstr "Halaman"
+
+#. module: biz_report_kit
+#: model_terms:ir.ui.view,arch_db:biz_report_kit.frame
+msgid "Page <span class=\"page\"/> of <span class=\"topage\"/>"
+msgstr "Halaman <span class=\"page\"/> dari <span class=\"topage\"/>"
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__fmt__pptx
+msgid "PowerPoint"
+msgstr "PowerPoint"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/pptx.py:0
+#: code:addons/biz_report_kit/models/report_kit.py:0
+msgid "PowerPoint files are not set up on this server yet."
+msgstr "File PowerPoint belum disiapkan di server ini."
+
+#. module: biz_report_kit
+#: model:ir.actions.server,name:biz_report_kit.cron_report_next_ir_actions_server
+msgid "Prepare the next report"
+msgstr "Siapkan laporan berikutnya"
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__state__running
+msgid "Preparing"
+msgstr "Sedang disiapkan"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_job.py:0
+msgid "Preparing your report."
+msgstr "Menyiapkan laporan Anda."
+
+#. module: biz_report_kit
+#: model:ir.actions.report,name:biz_report_kit.action_portrait
+msgid "Print report"
+msgstr "Cetak laporan"
+
+#. module: biz_report_kit
+#: model:ir.actions.report,name:biz_report_kit.action_landscape
+msgid "Print summary"
+msgstr "Cetak ringkasan"
+
+#. module: biz_report_kit
+#: model:ir.model,name:biz_report_kit.model_report_biz_report_kit_frame
+msgid "Printable report"
+msgstr "Laporan siap cetak"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__progress
+msgid "Progress"
+msgstr "Kemajuan"
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__state__done
+msgid "Ready"
+msgstr "Siap"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_job.py:0
+msgid "Ready to download."
+msgstr "Siap diunduh."
+
+#. module: biz_report_kit
+#: model:ir.actions.server,name:biz_report_kit.cron_report_clean_ir_actions_server
+msgid "Remove old report downloads"
+msgstr "Hapus unduhan laporan lama"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Remove the extra setting from this part of the report."
+msgstr "Hapus pengaturan tambahan dari bagian laporan ini."
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__doc_json
+msgid "Report details"
+msgstr "Rincian laporan"
+
+#. module: biz_report_kit
+#: model:ir.model,name:biz_report_kit.model_biz_report_job
+msgid "Report download"
+msgstr "Unduhan laporan"
+
+#. module: biz_report_kit
+#: model:ir.model,name:biz_report_kit.model_biz_report_kit
+msgid "Report maker"
+msgstr "Pembuat laporan"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "September"
+msgstr "September"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Shorten the source label or value."
+msgstr "Persingkat label atau nilai sumber."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Some report details are missing or incorrect. Check the report."
+msgstr "Ada rincian laporan yang kurang atau salah. Periksa laporan."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Source"
+msgstr "Sumber"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__started_at
+msgid "Started At"
+msgstr ""
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__state
+msgid "State"
+msgstr "Status"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__step
+msgid "Step"
+msgstr "Langkah"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Summary"
+msgstr "Ringkasan"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_job.py:0
+msgid "The file could not be made. Try again."
+msgstr "File tidak bisa dibuat. Coba lagi."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/docx.py:0
+#: code:addons/biz_report_kit/kit/pptx.py:0
+msgid "The full table is in the Excel file."
+msgstr "Tabel lengkap ada di file Excel."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_job.py:0
+msgid "This file took too long. Please ask for it again."
+msgstr "File ini terlalu lama diproses. Silakan minta lagi."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_job.py:0
+msgid "This file type is not set up yet."
+msgstr "Jenis file ini belum disiapkan."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This report has a number that is too large to show."
+msgstr "Laporan ini memiliki angka yang terlalu besar untuk ditampilkan."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid ""
+"This report has a number typed into its wording. Numbers must come from the "
+"figures."
+msgstr "Ada angka yang diketik di dalam teks laporan ini. Angka harus berasal dari data angka."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This report has a part we cannot show."
+msgstr "Laporan ini memiliki bagian yang tidak bisa ditampilkan."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This report has too many parts. Choose fewer parts."
+msgstr "Laporan ini memiliki terlalu banyak bagian. Pilih lebih sedikit bagian."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This report has too many tables. Choose fewer tables."
+msgstr "Laporan ini memiliki terlalu banyak tabel. Pilih lebih sedikit tabel."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_job.py:0
+msgid "This report is not available to you."
+msgstr "Laporan ini tidak tersedia untuk Anda."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This report points to a column that is not in it."
+msgstr "Laporan ini merujuk ke kolom yang tidak ada di dalamnya."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This report points to a figure that is not in it."
+msgstr "Laporan ini merujuk ke angka yang tidak ada di dalamnya."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This report points to a table that is not in it."
+msgstr "Laporan ini merujuk ke tabel yang tidak ada di dalamnya."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This summary has too many columns. Choose fewer groups."
+msgstr "Ringkasan ini memiliki terlalu banyak kolom. Pilih lebih sedikit kelompok."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid ""
+"This table recalculates when you change the data. For a drag-and-drop pivot,"
+" select the data table and choose Insert > PivotTable."
+msgstr "Tabel ini dihitung ulang saat Anda mengubah data. Untuk pivot seret dan lepas, pilih tabel data lalu pilih Insert > PivotTable."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/html.py:0
+#: code:addons/biz_report_kit/kit/office.py:0
+#: code:addons/biz_report_kit/kit/pivot.py:0
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Total"
+msgstr "Total"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "UTC"
+msgstr "UTC"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid ""
+"Use up to ten exceptions. Each needs a letter and at least four characters."
+msgstr "Gunakan paling banyak sepuluh pengecualian. Setiap pengecualian perlu huruf dan paling sedikit empat karakter."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Use up to twelve lines for the source."
+msgstr "Gunakan paling banyak dua belas baris untuk sumber."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Value"
+msgstr "Nilai"
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__state__queued
+msgid "Waiting"
+msgstr "Menunggu"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_job.py:0
+msgid "Waiting to start."
+msgstr "Menunggu untuk dimulai."
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__fmt__html
+msgid "Web page"
+msgstr "Halaman web"
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__fmt__docx
+msgid "Word"
+msgstr "Word"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/docx.py:0
+#: code:addons/biz_report_kit/models/report_kit.py:0
+msgid "Word files are not set up on this server yet."
+msgstr "File Word belum disiapkan di server ini."

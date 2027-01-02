@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- RFIT F3 Part B — "Draft the debrief": the button in the candidate's
+     interview block and in the finalists grid, the side sheet, and the
+     switch in Hiring set-up. Loop variables: `al`, `ch`. Handlers call
+     methods (RC32). The draft is shown as plain text (t-esc), never HTML. -->
+<templates xml:space="preserve">
+
+  <!-- the candidate drawer: one button per interview whose opinions are all in -->
+  <t t-inherit="pb_hiring.P5DrawerScorecards" t-inherit-mode="extension">
+    <xpath expr="//div[hasclass('pbhr-p5-sc-h')]" position="inside">
+      <button t-if="sc.ai" type="button" class="pbim-btn ghost pbhr-ai-btn" t-att-class="{ 'is-wait': !sc.ai.ready }" t-att-title="sc.ai.ready ? tr('A first draft of the debrief from the panel’s notes. You check it before it is saved.') : sc.ai.why" t-on-click="() =&gt; this.aiOpen({ applicant_id: cand.id, interview_id: sc.interview_id, name: cand.name })">
+        <t t-out="ic('sparkles',13)"/> Draft the debrief
+      </button>
+    </xpath>
+  </t>
+
+  <!-- the finalists grid: one button per person, every round -->
+  <t t-inherit="pb_hiring.P5Overlays" t-inherit-mode="extension">
+    <xpath expr="//div[hasclass('pbhr-p5-counts')]" position="after">
+      <button t-if="cd5.ai" type="button" class="pbim-btn ghost pbhr-ai-btn is-small" t-att-class="{ 'is-wait': !cd5.ai.ready }" t-att-title="cd5.ai.ready ? tr('A first draft of the debrief from every round’s notes. You check it before it is saved.') : cd5.ai.why" t-on-click.stop="() =&gt; this.aiOpen({ applicant_id: cd5.id, interview_id: false, name: cd5.name })">
+        <t t-out="ic('sparkles',12)"/> Draft the debrief
+      </button>
+    </xpath>
+    <xpath expr="." position="inside">
+      <t t-call="pb_hiring_ai.DebriefSheet"/>
+    </xpath>
+  </t>
+
+  <!-- ============ THE SHEET ============ -->
+  <t t-name="pb_hiring_ai.DebriefSheet">
+    <div t-if="state.aiSheet" class="pbhr-ai-scrim" t-on-click="aiClose">
+      <aside class="pbhr-ai-sheet" role="dialog" aria-modal="true" aria-label="Draft the debrief" t-on-click.stop="() =&gt; {}">
+        <header class="pbhr-ai-head">
+          <span class="pbhr-ai-mark" t-att-class="{ 'is-busy': state.aiSheet.busy }"><t t-out="ic('sparkles',18)"/></span>
+          <div class="pbhr-ai-title">
+            <h2>Draft the debrief</h2>
+            <small><t t-esc="state.aiSheet.name"/><t t-if="aiRounds"> · <t t-esc="aiRounds"/></t></small>
+          </div>
+          <button type="button" class="pbim-btn ghost" title="Close (Esc)" aria-label="Close" t-on-click="aiClose"><t t-out="ic('x',16)"/></button>
+        </header>
+
+        <div class="pbhr-ai-body" aria-live="polite">
+          <!-- loading -->
+          <div t-if="state.aiSheet.loading" class="pbhr-ai-skel"><span/><span/><span class="short"/></div>
+
+          <t t-else="">
+            <div t-if="state.aiSheet.error" class="pbhr-ai-note is-error" role="alert">
+              <t t-out="ic('alert',15)"/><span t-esc="state.aiSheet.error"/>
+            </div>
+
+            <t t-if="!state.aiSheet.draft">
+              <div t-if="aiCheck and !aiCheck.connected" class="pbhr-ai-note">
+                <t t-out="ic('plug',15)"/><span>No AI service is connected. Ask your administrator.</span>
+              </div>
+              <div t-elif="aiCheck and !aiCheck.ready" class="pbhr-ai-note">
+                <t t-out="ic('hourglass',15)"/><span t-esc="aiCheck.why"/>
+              </div>
+              <t t-elif="aiCheck">
+                <div class="pbhr-ai-send">
+                  <span class="pbhr-ai-send-ic"><t t-out="ic('shield',16)"/></span>
+                  <div>
+                    <b t-esc="aiCheck.summary"/>
+                    <small>Private notes, pay, the CV and contact details are never sent.</small>
+                  </div>
+                </div>
+                <div t-if="aiCheck.trim_note" class="pbhr-ai-note is-soft"><t t-out="ic('info',14)"/><span t-esc="aiCheck.trim_note"/></div>
+                <div t-if="state.aiSheet.busy === 'drafting'" class="pbhr-ai-drafting">
+                  <span class="pbhr-ai-wave"/><span class="pbhr-ai-wave"/><span class="pbhr-ai-wave short"/>
+                  <small>Reading the panel’s notes…</small>
+                </div>
+                <div t-else="" class="pbhr-ai-start">
+                  <p>It sorts what the panel wrote into what they saw, where they differ and what is still open. It never scores, ranks or recommends.</p>
+                  <button type="button" class="pbim-btn primary" t-att-disabled="state.aiSheet.busy" t-on-click="aiDraft"><t t-out="ic('sparkles',14)"/> Draft it</button>
+                </div>
+              </t>
+            </t>
+
+            <!-- the draft: every line editable, with where it came from -->
+            <t t-else="">
+              <div class="pbhr-ai-meta">
+                <span><t t-out="ic('sparkles',12)"/> Drafted with AI · check every line</span>
+                <span t-if="state.aiSheet.draft.trim_note" class="pbhr-ai-trim"><t t-out="ic('info',12)"/> <t t-esc="state.aiSheet.draft.trim_note"/></span>
+              </div>
+              <section t-foreach="aiSections" t-as="sec" t-key="sec.key" class="pbhr-ai-sec" t-att-class="'is-' + sec.key">
+                <h3><t t-out="ic(sec.icon,14)"/> <t t-esc="sec.label"/> <span class="pbhr-ai-n" t-esc="sec.lines.length"/></h3>
+                <div t-foreach="sec.lines" t-as="al" t-key="al.i" class="pbhr-ai-line">
+                  <small t-if="al.heading" class="pbhr-ai-heading" t-esc="al.heading"/>
+                  <textarea class="pbhr-in" rows="2" t-att-value="al.text" t-att-aria-label="sec.label" t-on-input="(ev) =&gt; this.aiEdit(al.i, ev.target.value)"/>
+                  <div t-if="al.from.length or al.round" class="pbhr-ai-chips">
+                    <span t-foreach="al.from" t-as="ch" t-key="ch_index" class="pbhr-ai-chip"><t t-out="ic('user',10)"/> <t t-esc="ch"/></span>
+                    <span t-if="al.round" class="pbhr-ai-chip is-round" t-esc="al.round"/>
+                  </div>
+                </div>
+              </section>
+            </t>
+          </t>
+        </div>
+
+        <footer t-if="state.aiSheet.draft and state.aiSheet.draft.state === 'draft'" class="pbhr-ai-foot">
+          <button type="button" class="pbim-btn ghost pbhr-no" t-att-disabled="state.aiSheet.busy" t-on-click="aiDiscard"><t t-out="ic('trash',13)"/> Discard</button>
+          <button type="button" class="pbim-btn ghost" t-att-disabled="state.aiSheet.busy" t-on-click="aiAgain"><t t-out="ic('rotate',13)"/> Draft again</button>
+          <span class="pbhr-foot-gap"/>
+          <button type="button" class="pbim-btn primary" t-att-disabled="state.aiSheet.busy" t-on-click="aiUse" title="Saves it as the debrief notes (Ctrl+Enter)"><t t-out="ic('check',14)"/> Use this</button>
+        </footer>
+      </aside>
+    </div>
+  </t>
+
+  <!-- ============ HIRING SET-UP → SWITCHES ============ -->
+  <t t-inherit="pb_hiring.PbHiringSetup" t-inherit-mode="extension">
+    <xpath expr="//section[hasclass('pbhr-su-switches')]" position="inside">
+      <label t-if="state.data.ai_debrief" class="pbhr-su-switch pbhr-ai-switch">
+        <input type="checkbox" t-att-checked="state.data.ai_debrief.on" t-att-disabled="!state.data.can_edit or (!state.data.ai_debrief.on and !state.data.ai_debrief.can_turn_on)" t-on-change="() =&gt; this.toggleSwitch('ai_debrief')"/>
+        <span>
+          <b><t t-out="ic('sparkles',13)"/> Draft the debrief with AI</b>
+          <small>Panel notes and scorecards are sent to your AI service. Turn on only when your company has agreed to that.</small>
+          <small t-if="!state.data.ai_debrief.on and !state.data.ai_debrief.can_turn_on" class="pbhr-ai-who">Only the Head of hiring can turn this on.</small>
+          <small t-if="state.data.ai_debrief.on and !state.data.ai_debrief.connected" class="pbhr-ai-who">No AI service is connected yet. Ask your administrator.</small>
+        </span>
+      </label>
+    </xpath>
+  </t>
+
+</templates>

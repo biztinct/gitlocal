@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="pb_timeoff.LeaveChange">
+    <dialog class="pbto-modal pbto-change" t-ref="dialog" aria-labelledby="pbto-change-title"
+            t-on-cancel.stop.prevent="close">
+      <div class="m-h" id="pbto-change-title">
+        <t t-if="cancel">Cancel leave</t><t t-else="">Change dates</t>
+      </div>
+      <div class="m-b">
+        <div><strong t-esc="props.request.name"/> · <t t-esc="props.request.kind"/>
+          <div t-esc="original.label"/>
+        </div>
+        <t t-if="!cancel">
+          <p>Keep part of this leave. For longer leave or different dates, make a new request.</p>
+          <div class="change-fields" t-if="original.unit === 'hour'">
+            <label>Start time<input type="time" t-att-value="state.from" t-att-min="original.hour_from"
+                t-att-max="original.hour_to" t-att-disabled="state.saving" t-on-input="(ev) => this.edit('from', ev)"/></label>
+            <label>End time<input type="time" t-att-value="state.to" t-att-min="original.hour_from"
+                t-att-max="original.hour_to" t-att-disabled="state.saving" t-on-input="(ev) => this.edit('to', ev)"/></label>
+          </div>
+          <div class="change-fields" t-else="">
+            <label>First day to keep<input type="date" t-att-value="state.first" t-att-min="original.date_from"
+                t-att-max="original.date_to" t-att-disabled="state.saving" t-on-input="(ev) => this.edit('first', ev)"/></label>
+            <label>Last day to keep<input type="date" t-att-value="state.last" t-att-min="original.date_from"
+                t-att-max="original.date_to" t-att-disabled="state.saving" t-on-input="(ev) => this.edit('last', ev)"/></label>
+            <t t-if="original.unit === 'half_day'">
+              <label t-if="single">Part to keep
+                <select t-att-disabled="state.saving" t-on-change="(ev) => this.edit('part', ev)">
+                  <option value="full" t-att-selected="state.start !== state.end">Full day</option>
+                  <option value="am" t-att-selected="state.start === 'am' and state.end === 'am'">Morning</option>
+                  <option value="pm" t-att-selected="state.start === 'pm' and state.end === 'pm'">Afternoon</option>
+                </select>
+              </label>
+              <t t-else="">
+                <label>First day
+                  <select t-att-disabled="state.saving" t-on-change="(ev) => this.edit('start', ev)">
+                    <option value="am" t-att-selected="state.start === 'am'">Full day</option>
+                    <option value="pm" t-att-selected="state.start === 'pm'">Afternoon</option>
+                  </select>
+                </label>
+                <label>Last day
+                  <select t-att-disabled="state.saving" t-on-change="(ev) => this.edit('end', ev)">
+                    <option value="pm" t-att-selected="state.end === 'pm'">Full day</option>
+                    <option value="am" t-att-selected="state.end === 'am'">Morning</option>
+                  </select>
+                </label>
+              </t>
+            </t>
+          </div>
+        </t>
+        <div aria-live="polite">
+          <p t-if="state.checking">Checking dates and balance…</p>
+          <div t-elif="state.error" class="change-error" role="alert">
+            <span t-esc="state.error"/>
+            <button class="pbto-btn tiny ghost" type="button" t-on-click="check">Check again</button>
+          </div>
+          <div t-elif="state.preview" class="change-preview">
+            <b><t t-esc="state.preview.before_label"/> → <t t-esc="state.preview.after_label"/></b>
+            <div t-if="state.preview.after" t-esc="state.preview.after.label"/>
+            <div t-esc="state.preview.effect"/>
+          </div>
+          <p t-else="">Choose the time to keep to see the change.</p>
+        </div>
+        <label>Reason for the employee
+          <textarea required="required" maxlength="250" rows="3" t-model="state.reason" t-att-disabled="state.saving"/>
+        </label>
+      </div>
+      <div class="m-f">
+        <button type="button" class="pbto-btn ghost" t-att-disabled="state.saving" t-on-click="close">Go back</button>
+        <button type="button" t-attf-class="pbto-btn {{ cancel ? 'bad' : 'primary' }}" t-att-disabled="!canSave" t-on-click="save">
+          <span t-out="ic(cancel ? 'calendarOff' : 'check', 16)"/>
+          <t t-if="state.saving">Saving…</t><t t-elif="cancel">Cancel leave</t><t t-else="">Save dates</t>
+        </button>
+      </div>
+    </dialog>
+  </t>
+</templates>

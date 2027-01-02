@@ -1,0 +1,123 @@
+// TIMEOFF2 P3 — the Month view of the Leave calendar. Self-contained: it is
+// drawn inside TIME OFF (.pbto) AND inside the Calendar area (pb_hiring), so
+// it carries the page's tokens itself (pb_timeoff.scss: green identity, the
+// page's indigo for holidays). No gradients except the "waiting" stripe the
+// whole page uses; Lucide icons only.
+
+.pbto-lm {
+    --lm-g: #2E7D4F;
+    --lm-gh: #246A42;
+    --lm-g-soft: #E3F2E9;
+    --lm-line: var(--pbim-line, #E2E8F0);
+    --lm-line2: #EEF0F6;
+    --lm-soft: #FAFAFD;
+    --lm-muted: var(--pbim-muted, #64748B);
+    --lm-ink: var(--pbim-ink, #1B1733);
+    --lm-hol: #4B3FA0;
+    --lm-hol-soft: #EDEAF8;
+    --lm-warn: #B45309;
+    --lm-warn-soft: #FDF1DD;
+    --lm-bad: #BE123C;
+
+    display: flex; flex-direction: column; gap: 10px; min-width: 0; color: var(--lm-ink);
+    font-size: 13px;
+    * { box-sizing: border-box; }
+    svg { display: inline-block; vertical-align: middle; }
+
+    // ------------------------------------------------- the Calendar door's head
+    &.is-public { padding: 4px 0 8px; }
+    .lm-head { display: flex; gap: 12px 18px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap;
+        h1 { font-size: 22px; font-weight: 800; margin: 0; color: var(--lm-ink); }
+        p { margin: 2px 0 0; color: var(--lm-muted); font-size: 13px; } }
+    .lm-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .lm-srch { display: flex; align-items: center; gap: 6px; border: 1px solid var(--lm-line); border-radius: 9px;
+        padding: 0 9px; background: #fff; color: var(--lm-muted); margin: 0;
+        &:focus-within { outline: 2px solid #8FCBA6; border-color: var(--lm-g); }
+        input { border: 0; outline: 0; padding: 6px 0; background: transparent; color: var(--lm-ink); width: 170px;
+            min-width: 0; font: inherit; font-size: 13px; } }
+    .lm-btn { border: 1px solid var(--lm-line); background: #fff; border-radius: 9px; padding: 6px 12px; font: inherit;
+        font-weight: 600; font-size: 12.5px; color: var(--lm-ink); cursor: pointer; display: inline-flex; gap: 6px;
+        align-items: center;
+        &:hover { background: var(--lm-soft); border-color: #8FCBA6; }
+        &:focus-visible { outline: 2px solid var(--lm-g); outline-offset: 2px; } }
+    .lm-month { display: inline-flex; align-items: center; gap: 4px;
+        b { min-width: 128px; text-align: center; font-weight: 700; font-size: 13.5px; } }
+    .lm-icb { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--lm-line); background: #fff; display: grid;
+        place-items: center; cursor: pointer; color: var(--lm-ink); padding: 0;
+        &:hover { background: var(--lm-line2); }
+        &:focus-visible { outline: 2px solid var(--lm-g); outline-offset: 2px; } }
+
+    // ------------------------------------------------- notes and failure
+    .lm-hint { display: flex; gap: 9px; align-items: flex-start; background: var(--lm-hol-soft); color: #241F52;
+        border-radius: 11px; padding: 9px 12px; font-size: 12.5px;
+        .i { color: #5A4BB0; display: inline-grid; margin-top: 1px; }
+        &.warn { background: var(--lm-warn-soft); color: #7A3A06; .i { color: var(--lm-warn); } } }
+    .lm-fail { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 36px 16px;
+        .i { color: var(--lm-bad); }
+        .t { font-weight: 700; font-size: 15px; }
+        .s { color: var(--lm-muted); font-size: 12.5px; max-width: 460px; } }
+
+    // ------------------------------------------------- "+N more"
+    .lm-more { border: 1px solid var(--lm-line); border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgba(16, 12, 40, .08);
+        animation: pbto-lm-in .16s ease-out;
+        .lm-more-h { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 9px 12px;
+            border-bottom: 1px solid var(--lm-line2); b { font-size: 13px; } }
+        .lm-more-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; padding: 10px 12px;
+            max-height: 300px; overflow-y: auto; overscroll-behavior: contain;
+            .ml { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 8px;
+                small { font-weight: 500; color: var(--lm-muted); font-size: 11px; } }
+            &.skel span { height: 34px; border-radius: 6px; background: rgba(148, 163, 184, .14);
+                animation: pbto-lm-pulse 1.2s ease-in-out infinite; } } }
+    @keyframes pbto-lm-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+    // ------------------------------------------------- the grid (mock-up .mg .mc .ml .mh)
+    .lm-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; transition: opacity .15s;
+        &.is-busy { opacity: .6; } }
+    .mg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--lm-line); border-radius: 12px;
+        overflow: hidden; min-width: 700px; background: #fff;
+        > b { padding: 7px 9px; font-size: 12px; font-weight: 600; color: var(--lm-muted); background: var(--lm-soft);
+            border-bottom: 1px solid var(--lm-line); } }
+    .mc { min-height: 98px; border-top: 1px solid var(--lm-line2); border-left: 1px solid var(--lm-line2); padding: 5px 6px;
+        display: flex; flex-direction: column; gap: 3px; min-width: 0;
+        &:nth-child(7n + 1) { border-left: 0; }
+        &.we, &.pad { background: var(--lm-soft); }
+        &.skel { background: rgba(148, 163, 184, .10); animation: pbto-lm-pulse 1.2s ease-in-out infinite; }
+        .dn { font-size: 11.5px; color: var(--lm-muted); font-weight: 600; align-self: flex-end; padding: 0 6px;
+            font-variant-numeric: tabular-nums; }
+        &.td .dn { background: var(--lm-g); color: #fff; border-radius: 99px; } }
+    .ml { border: 0; text-align: left; border-radius: 6px; padding: 2px 6px; font: inherit; font-size: 11.5px; font-weight: 600;
+        background: color-mix(in srgb, var(--c) 18%, #fff); border-left: 3px solid var(--c); overflow: hidden;
+        text-overflow: ellipsis; white-space: nowrap; color: var(--lm-ink); cursor: pointer; max-width: 100%; min-width: 0;
+        transition: filter .12s;
+        .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+        &.pd { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 22%, #fff) 0 4px, #fff 4px 8px); }
+        &:hover { filter: brightness(.96); }
+        &:focus-visible { outline: 2px solid var(--lm-g); outline-offset: 1px; }
+        &:disabled { cursor: default; } }
+    &.is-public .ml[tabindex="-1"] { cursor: default; }
+    .mh { font-size: 10.5px; font-weight: 700; color: var(--lm-hol); background: var(--lm-hol-soft); border-radius: 6px;
+        padding: 2px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lm-plus { border: 0; background: transparent; text-align: left; padding: 1px 6px; font: inherit; font-size: 11px;
+        font-weight: 600; color: var(--lm-gh); cursor: pointer; border-radius: 6px; align-self: flex-start;
+        &:hover { background: var(--lm-g-soft); }
+        &:focus-visible { outline: 2px solid var(--lm-g); outline-offset: 1px; } }
+    @keyframes pbto-lm-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+    // ------------------------------------------------- the key row
+    .lm-key { display: flex; gap: 8px 16px; flex-wrap: wrap; font-size: 12px; color: var(--lm-muted); align-items: center;
+        padding-top: 2px;
+        i { display: inline-block; width: 14px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+        .k-wait { background: repeating-linear-gradient(135deg, #94A0B4 0 3px, #E2E8F0 3px 6px); }
+        .k-hol { background: var(--lm-hol-soft); box-shadow: inset 0 0 0 1px #C9C2EE; } }
+
+    @media (prefers-reduced-motion: reduce) {
+        .lm-more, .mc.skel, .lm-more-list.skel span { animation: none; }
+        .lm-scroll, .ml { transition: none; }
+    }
+    @media (max-width: 760px) {
+        .lm-head { align-items: stretch; }
+        .lm-tools { width: 100%; }
+        .lm-srch { flex: 1 1 100%; input { width: 100%; } }
+        .mc { min-height: 84px; }
+    }
+}

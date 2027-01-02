@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+  <record id="india_ctc_template" model="hr.formula.config.template">
+    <field name="code">in_ctc_fbp</field>
+    <field name="name">India — Revised CTC and Flexible Benefit Plan</field>
+    <field name="country_code">IN</field>
+    <field name="version">2026.1</field>
+    <field name="effective_date">2026-12-01</field>
+    <field name="state">draft</field>
+    <field name="description">Annual fixed packages, employer and employee PF, approved monthly professional tax and TDS. Review PF ceilings, benefit payment policy and local payroll requirements before activating your scheme.</field>
+    <field name="components_json">[{"code":"INANNFIX","name":"Annual fixed CTC","type":"input","column_letter":"L"},{"code":"INPACKMETHOD","name":"Salary calculation method","type":"input"},{"code":"INANNCTC","name":"Annual target CTC","type":"formula","excel_formula":"=L2+M2","column_letter":"N"}]</field>
+  </record>
+</odoo>

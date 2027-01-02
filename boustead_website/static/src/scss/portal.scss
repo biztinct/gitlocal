@@ -1,0 +1,114 @@
+.bp-portal {
+    --bp-ink: #082544;
+    --bp-blue: #054d9e;
+    --bp-gold: #ffba32;
+    --bp-gutter: clamp(24px, 6vw, 128px);
+    color: var(--bp-ink);
+    background: white;
+    font: 400 16px/1.55 "Inter", sans-serif;
+    min-height: 100vh;
+    min-height: 100svh;
+    a { color: var(--bp-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    :is(a, button, input, select):focus-visible { outline: 3px solid #075bc0; outline-offset: 4px; }
+    h1, p, figure { margin: 0; }
+    h1 { font-family: inherit; font-weight: 700; color: inherit; line-height: 1.04; letter-spacing: -.048em; }
+    &.bp-home, .bp-panel { display: flex; flex-direction: column; }
+    .bp-bar, .bp-foot, nav { display: flex; align-items: center; justify-content: space-between; }
+    .bp-bar, .bp-foot { padding-inline: var(--bp-gutter); gap: 16px; }
+    .bp-bar { min-height: 100px; padding-block: 14px; font-size: 14px; font-weight: 600; }
+    .bp-logo img { display: block; width: 148px; height: auto; }
+    nav { gap: 40px; }
+    .bp-external, .bp-back { display: flex; gap: 8px; align-items: center; color: var(--bp-ink); }
+    .bp-button, .btn-primary {
+        display: inline-flex; justify-content: center; align-items: center; gap: 26px;
+        background: var(--bp-blue); border: 0; border-radius: 5px;
+        color: white; min-height: 46px; padding: 10px 22px; font-size: 15px; font-weight: 650;
+        &:hover, &:focus { background: #003973; color: white; text-decoration: none; }
+        span { font-size: 21px; line-height: 1; }
+    }
+    .bp-gold {
+        color: var(--bp-ink); background: var(--bp-gold); min-height: 56px; padding-inline: 24px;
+        &:hover, &:focus { background: #ffd373; color: var(--bp-ink); }
+        &:focus-visible { outline-color: white; }
+    }
+    .bp-hero { flex: 1; background: #062e60; color: white; position: relative; display: flex; align-items: center; }
+    .bp-scene {
+        position: relative; isolation: isolate; overflow: hidden; background: var(--bp-ink);
+        img, &::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; object-fit: cover; }
+        &::after { content: ""; background: linear-gradient(0deg, rgba(3, 23, 49, .96), rgba(3, 23, 49, .78) 55px, transparent 155px); }
+        figcaption {
+            position: absolute; right: var(--bp-gutter); bottom: 32px; display: flex;
+            gap: 10px; align-items: center; color: white; font-size: 13px; font-weight: 500;
+            i { font-size: 17px; color: var(--bp-gold); }
+        }
+    }
+    .bp-hero .bp-scene {
+        position: absolute; inset: 0 0 0 43%; clip-path: polygon(17% 0, 100% 0, 100% 100%, 0 100%);
+        img { object-position: 42% center; }
+    }
+    .bp-copy { position: relative; padding: clamp(66px, 9vh, 150px) 0; margin-left: var(--bp-gutter); max-width: 38%; }
+    .bp-kicker {
+        display: flex; align-items: center; gap: 13px; text-transform: uppercase;
+        font-weight: 700; font-size: 12px; letter-spacing: .17em;
+        &::before {
+            content: ""; display: block; width: 26px; height: 13px; margin-left: 3px;
+            background: linear-gradient(90deg, var(--bp-gold) 43%, transparent 43%, transparent 57%, var(--bp-gold) 57%);
+            transform: skewX(-27deg);
+        }
+    }
+    .bp-copy h1 { margin-block: 26px; font-size: clamp(48px, 5.55vw, 106px); span { color: var(--bp-gold); } }
+    .bp-intro { max-width: 405px; width: 91%; color: #e2edf9; font-size: clamp(16px, 1.28vw, 21px); line-height: 1.65; margin-bottom: 36px; }
+    .bp-foot { color: #455971; min-height: 72px; flex-wrap: wrap; padding-block: 20px; font-size: 13px; }
+    &.bp-account { display: grid; grid-template-columns: 48% 52%; }
+    .bp-panel { min-width: 0; }
+    .bp-panel .bp-bar, .bp-panel .bp-foot { padding-inline: 9%; }
+    .bp-form {
+        margin: auto; padding: 48px 0; width: 82%; max-width: 396px; color: var(--bp-ink);
+        .bp-kicker { color: var(--bp-blue); margin-bottom: 18px; }
+        h1 { font-size: clamp(32px, 3vw, 46px); }
+        .bp-guide, .bp-help { color: #455971; }
+        .bp-guide { font-size: 15px; margin: 13px 0 30px; }
+        .bp-help { font-size: 13px; margin-top: 30px; padding-top: 21px; border-top: 1px solid #d9e2ec; }
+        .oe_website_login_container { padding: 0 !important; }
+        .oe_login_form, .oe_reset_password_form, .oe_signup_form { margin: 0; max-width: none; padding: 0; }
+        .form-label { font-size: 14px; font-weight: 600; color: var(--bp-ink); }
+        .form-control, .form-select, .o_show_password {
+            color: var(--bp-ink); background: white; min-height: 50px; border: 1px solid #8294a8;
+            font-size: 16px; border-radius: 5px;
+            &::placeholder { color: #53677a; opacity: 1; }
+            &:focus { border-color: var(--bp-blue); box-shadow: 0 0 0 3px rgba(5,77,158,.15); }
+        }
+        .o_show_password { min-width: 48px; border-color: #8294a8 !important; }
+        .btn-primary { min-height: 50px; }
+        .btn-link { color: var(--bp-blue); font-size: 14px; }
+    }
+    @media (max-width: 960px) {
+        --bp-gutter: 32px;
+        .bp-copy { max-width: 44%; }
+        .bp-hero .bp-scene { left: 47%; }
+        &.bp-account { grid-template-columns: 55% 45%; }
+        .bp-panel .bp-bar, .bp-panel .bp-foot { padding-inline: 6%; }
+        .bp-form { width: 88%; }
+    }
+    @media (max-width: 760px) {
+        --bp-gutter: 22px;
+        .bp-bar { min-height: 78px; padding-block: 11px; }
+        .bp-logo img { width: 120px; }
+        .bp-external { display: none; }
+        nav .bp-button { gap: 14px; padding: 9px 15px; }
+        .bp-hero { flex-direction: column; align-items: stretch; }
+        .bp-hero .bp-scene { position: relative; inset: auto; height: clamp(210px, 55vw, 350px); clip-path: none; }
+        .bp-scene figcaption { bottom: 12px; font-size: 12px; }
+        .bp-copy { max-width: none; margin: auto 0; padding: 36px var(--bp-gutter) 42px; }
+        .bp-copy h1 { margin: 18px 0; font-size: clamp(39px, 11.7vw, 58px); }
+        .bp-copy h1 span br { display: none; }
+        .bp-intro { margin-bottom: 24px; width: 100%; }
+        .bp-gold { gap: 14px; padding-inline: 16px; }
+        .bp-foot { font-size: 12px; gap: 6px 18px; }
+        &.bp-account { display: flex; flex-direction: column; }
+        .bp-panel { flex: 1; }
+        .bp-account .bp-scene { height: 150px; }
+        .bp-form { padding-block: 32px; }
+    }
+}

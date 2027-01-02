@@ -1,0 +1,32 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Top actors"
+msgstr "Pengguna paling aktif"
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+msgid "%s available"
+msgstr "%s tersedia"
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+msgid "1 event"
+msgstr "1 peristiwa"
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+msgid "%s events"
+msgstr "%s peristiwa"

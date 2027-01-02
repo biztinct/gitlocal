@@ -1,0 +1,46 @@
+#pbme-signal, #pbme-clock-result, .pbme-queued-clock {
+    @include pbim-root-vars;
+    text-align: center;
+    font: 600 14px/1.5 Inter, sans-serif;
+    &[hidden] { display: none !important; }
+}
+#pbme-signal {
+    background: var(--pbim-ink);
+    color: var(--pbim-surface);
+    padding: 7px 16px;
+}
+#pbme-clock-result {
+    white-space: pre-line;
+    background: var(--pbim-soft);
+    color: var(--pbim-ink);
+    padding: 10px 16px;
+}
+.pbme-clock-replaced { display: none !important; }
+.pbme-queued-clock {
+    color: var(--pbim-ink);
+    margin: 12px auto;
+    max-width: 420px;
+    .pbme-waiting {
+        display: inline-block; padding: 6px 12px; border-radius: 24px;
+        color: var(--pbim-ink); background: var(--pbim-amber-soft, #FEF3C7);
+        margin: 0 0 14px;
+    }
+    button {
+        display: block; width: 100%; padding: 10px; min-height: 50px;
+        font: 700 16px/1.4 Inter, sans-serif; border: 0; border-radius: var(--pbim-r);
+        background: var(--pbim-ink); color: white;
+        &[data-action="in"] { background: var(--pbim-primary); }
+        &:hover { background: var(--pbim-primary-hover); }
+        &:focus-visible { outline: 3px solid var(--pbim-ink); outline-offset: 2px; }
+        &:disabled { color: var(--pbim-ink); background: var(--pbim-line); }
+    }
+}
+@media (max-width: 767.98px) {
+    .pbme-phone-clock .pbme-queued-clock button[data-action="in"]:enabled {
+        display: block; width: 148px; height: 148px; margin: 18px auto;
+        border-radius: 50%; box-shadow: 0 0 0 10px var(--pbim-ring); font-size: 18px;
+    }
+}
+.pbme-home .pbme-clock.pbme-queued > .pbme-clock-txt,
+.pbme-home .pbme-clock.pbme-queued > .pbme-clock-dot,
+.pbew-clock.pbme-queued > .pbew-clock__stage { display: none; }

@@ -2,8 +2,11 @@
 
 import base64
 import json
+import logging
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+
+_logger = logging.getLogger(__name__)
 
 from odoo.addons.pb_hr_payroll_formula.integrations.excel_connector import ExcelConnector
 
@@ -15,7 +18,7 @@ class HrFullFinalGenerateWizard(models.TransientModel):
     formula_config_id = fields.Many2one(
         'hr.formula.config',
         string='Salary Structure',
-        domain="[('active', '=', True)]",
+        domain="[('active', '=', True), ('state', '=', 'active')]",
         default=lambda self: self._default_formula_config(),
     )
     employee_ids = fields.Many2many(
@@ -32,8 +35,8 @@ class HrFullFinalGenerateWizard(models.TransientModel):
     @api.model
     def _default_formula_config(self):
         return self.env['hr.formula.config'].search(
-            [('active', '=', True)],
-            order='write_date desc',
+            [('active', '=', True), ('state', '=', 'active'), ('company_id', '=', self.env.company.id)],
+            order='write_date desc, id desc',
             limit=1,
         )
 
@@ -96,8 +99,8 @@ class HrFullFinalGenerateWizard(models.TransientModel):
     def action_generate(self):
         self.ensure_one()
         config = self.formula_config_id or self._default_formula_config()
-        if not config:
-            raise UserError(_("Please select a salary structure."))
+        if not config or not config.active or config.state != "active":
+            raise UserError(_("Choose an active pay scheme for the final settlement."))
 
         FullFinal = self.env['hr.full.final.settlement']
         raw_map = self._load_raw_data_map(config)
@@ -137,6 +140,18 @@ class HrFullFinalGenerateWizard(models.TransientModel):
                 'computed_values_json': json.dumps(computed_values),
                 'currency_id': config.currency_id.id or employee.company_id.currency_id.id,
             })
+
+        # Creating the settlement IS the act — the figure is what everybody in
+        # the route agrees to, and it cannot be known before it is worked out.
+        # So each one is made in draft and sent in (P7).
+        if 'biz.approval.engine' in self.env:
+            for settlement in created:
+                try:
+                    self.env['biz.approval.engine'].submit(settlement)
+                except Exception:       # noqa: BLE001 — one settlement, one grave
+                    _logger.exception(
+                        'pb_hr_fullandfinal: %s could not be sent for '
+                        'approval', settlement.name)
 
         action = self.env.ref('pb_hr_fullandfinal.action_full_and_final_employees').read()[0]
         if created:

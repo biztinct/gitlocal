@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="pb_remote_work.RemoteRequests">
+<section class="pbim pbgs pbrwq" aria-label="Remote work requests">
+  <header class="pbrwq-head">
+    <div>
+      <div class="pbrwq-eyebrow">Workforce</div>
+      <h1>Remote work</h1>
+      <p>Who is working away from the home city, and who is deciding.</p>
+    </div>
+    <div class="pbrwq-head-act">
+      <button type="button" class="pbgs-btn" t-on-click="() => this.openRules()"><t t-out="icon('settings', 15)"/>Rules</button>
+      <button type="button" class="pbgs-btn" t-att-disabled="state.exporting or !state.page or !state.page.total" t-on-click="() => this.exportFile()"><t t-out="icon(state.exporting ? 'loader' : 'download', 15)"/>Download Excel</button>
+    </div>
+  </header>
+
+  <div t-if="state.loading" class="pbrwq-card" role="status" aria-busy="true">
+    <div t-foreach="[1,2,3,4]" t-as="n" t-key="n" class="pbrwq-skel"/>
+    <span class="visually-hidden">Loading the requests</span>
+  </div>
+  <div t-elif="!state.head" class="pbrwq-card pbrwq-error" role="alert"><p t-esc="state.error"/><button type="button" class="pbgs-btn pbgs-btn--pri" t-on-click="() => this.start()">Try again</button></div>
+  <div t-elif="!state.head.has_rules" class="pbrwq-card pbrwq-empty">
+    <span class="pbrwq-empty-ic" t-out="icon('mapPin', 26)"/>
+    <h2>No remote work rules yet</h2>
+    <p>Set the rules for a country first. Staff see Remote work once the rules are in use.</p>
+    <button type="button" class="pbgs-btn pbgs-btn--pri" t-on-click="() => this.openRules()"><t t-out="icon('settings', 15)"/>Set up the rules</button>
+  </div>
+  <t t-else="">
+    <div class="pbrwq-filters" role="search">
+      <div class="pbrwq-chips" role="group" aria-label="Status">
+        <button t-foreach="statusChips" t-as="c" t-key="c.key" type="button"
+                t-att-class="'pbrwq-chip ' + (state.filters.status === c.key ? 'is-on' : '')"
+                t-att-aria-pressed="state.filters.status === c.key ? 'true' : 'false'"
+                t-on-click="() => this.setFilter('status', c.key)">
+          <span t-esc="c.label"/><b t-if="c.n !== null" t-esc="c.n"/>
+        </button>
+      </div>
+      <div class="pbrwq-selects">
+        <label>Year<select t-on-change="ev => this.setFilter('year', ev.target.value)">
+          <option value="" t-att-selected="!state.filters.year">All years</option>
+          <option t-foreach="yearOptions" t-as="y" t-key="y" t-att-value="y" t-att-selected="y === state.filters.year" t-esc="y"/>
+        </select></label>
+        <label t-if="state.head.countries.length > 1">Country of work<select t-on-change="ev => this.setFilter('country_id', ev.target.value)">
+          <option value="">All</option>
+          <option t-foreach="state.head.countries" t-as="c" t-key="c.id" t-att-value="idText(c.id)" t-att-selected="idText(c.id) === state.filters.country_id" t-esc="c.name"/>
+        </select></label>
+        <label>Where<select t-on-change="ev => this.setFilter('place', ev.target.value)">
+          <option t-foreach="placeOptions" t-as="o" t-key="o.value" t-att-value="o.value" t-att-selected="o.value === state.filters.place" t-esc="o.label"/>
+        </select></label>
+        <label class="pbrwq-search">Find<span><t t-out="icon('search', 14)"/><input type="search" t-att-value="state.filters.q" placeholder="Name or city" t-on-input="ev => this.setFilter('q', ev.target.value)"/></span></label>
+      </div>
+    </div>
+
+    <div t-if="state.error" class="pbrwq-alert" role="alert" t-esc="state.error"/>
+    <div t-att-class="'pbgs-rp-wrap ' + (state.openId ? 'is-open' : '')">
+    <section class="pbrwq-card pbrwq-table-card" t-att-aria-busy="state.busy ? 'true' : 'false'">
+      <div t-if="state.page and !state.page.rows.length" class="pbrwq-empty">
+        <span class="pbrwq-empty-ic" t-out="icon('inbox', 24)"/>
+        <h2 t-if="anyFilter">No requests match</h2>
+        <h2 t-else="">No remote work requests yet</h2>
+        <p t-if="anyFilter">Try another status, year or name.</p>
+        <p t-else="">Requests show here as soon as somebody sends one.</p>
+        <button t-if="anyFilter" type="button" class="pbgs-btn" t-on-click="() => this.clearFilters()">Clear the filters</button>
+      </div>
+      <table t-elif="state.page" class="pbrwq-table">
+        <thead><tr>
+          <th scope="col">Person</th><th scope="col">Where</th><th scope="col">Dates</th>
+          <th scope="col" class="is-num">Working days</th><th scope="col">Status</th><th scope="col">Deciding now</th><th scope="col">Days and requests used</th>
+        </tr></thead>
+        <tbody>
+          <tr t-foreach="state.page.rows" t-as="r" t-key="r.id" t-att-class="state.openId === r.id ? 'is-open' : ''">
+            <td data-label="Person"><button type="button" class="pbrwq-open" t-on-click="() => this.openRow(r)"><b t-esc="r.person"/><small t-if="r.job" t-esc="r.job"/></button></td>
+            <td data-label="Where"><span class="pbrwq-where"><t t-out="icon(r.abroad ? 'globe' : 'mapPin', 14)"/><span t-esc="r.where"/></span><small t-if="r.time_difference" t-esc="r.time_difference"/></td>
+            <td data-label="Dates" t-esc="r.dates"/>
+            <td data-label="Working days" class="is-num" t-esc="r.working_days"/>
+            <td data-label="Status"><span t-att-class="'pbrwq-pill is-' + r.status.tone" t-esc="r.status.label"/></td>
+            <td data-label="Deciding now" class="pbrwq-deciding" t-esc="r.deciding"/>
+            <td data-label="Days and requests used" class="pbrwq-used" t-esc="r.used"/>
+          </tr>
+        </tbody>
+      </table>
+      <div t-if="state.page and state.page.total > state.page.page" class="pbrwq-pager">
+        <span t-esc="rangeWords"/>
+        <button type="button" class="pbgs-btn" t-att-disabled="!state.page.offset or state.busy" t-on-click="() => this.load(state.page.offset - state.page.page)">Previous</button>
+        <button type="button" class="pbgs-btn" t-att-disabled="state.page.offset + state.page.page >= state.page.total or state.busy" t-on-click="() => this.load(state.page.offset + state.page.page)">Next</button>
+      </div>
+    </section>
+    <GsRowPanel t-if="state.openId" title="drawerTitle" eyebrow.translate="Remote work request" onClose="() => this.closeDrawer()" wide="true">
+      <div t-if="state.detailBusy and !state.detail" role="status" class="pbrwq-skel"/>
+      <div t-elif="state.detailError" class="pbrwq-alert" role="alert" t-esc="state.detailError"/>
+      <t t-elif="state.detail">
+        <t t-set="d" t-value="state.detail"/>
+        <div class="pbrwq-d-top"><span t-att-class="'pbrwq-pill is-' + d.status.tone" t-esc="d.status.label"/><small t-if="d.deciding" t-esc="d.deciding"/></div>
+        <dl class="pbrwq-dl">
+          <dt>Where</dt><dd><t t-esc="d.where"/><small t-esc="d.place_kind"/></dd>
+          <dt>Dates</dt><dd><t t-esc="d.dates"/><small t-if="d.original_to" t-esc="originalWords(d)"/></dd>
+          <dt>Working days</dt><dd><t t-esc="d.working_days"/><small t-foreach="d.split" t-as="sp" t-key="sp.year" t-esc="splitWords(sp)"/></dd>
+          <t t-if="d.abroad">
+            <dt>Time difference</dt><dd><t t-esc="d.time_difference"/><small t-if="d.tz" t-esc="d.tz"/></dd>
+            <dt>Phone while away</dt><dd t-esc="d.phone"/>
+            <dt>Address while away</dt><dd class="pbrwq-pre" t-esc="d.address"/>
+          </t>
+          <dt>Why</dt><dd class="pbrwq-pre" t-esc="d.purpose"/>
+          <t t-if="d.equipment.length"><dt>Equipment</dt><dd><ul class="pbrwq-list"><li t-foreach="d.equipment" t-as="e" t-key="e_index" t-esc="e"/></ul></dd></t>
+          <dt>Pays own costs</dt><dd><t t-if="d.cost_ack">Yes, ticked when sent</t><t t-else="">No</t></dd>
+          <dt>Sent on</dt><dd t-esc="d.sent"/>
+          <t t-if="d.abroad_ok"><dt>Abroad approved by</dt><dd t-esc="d.abroad_ok"/></t>
+          <t t-if="d.equipment_ok"><dt>Equipment approved by</dt><dd t-esc="d.equipment_ok"/></t>
+          <t t-if="d.return_note"><dt>Note from the approver</dt><dd class="pbrwq-pre" t-esc="d.return_note"/></t>
+          <t t-if="d.hr_note"><dt>Cancelled by HR</dt><dd><t t-esc="d.hr_stamp"/><small class="pbrwq-pre" t-esc="d.hr_note"/></dd></t>
+        </dl>
+
+        <h3 class="pbrwq-h3">Approval</h3>
+        <ol class="pbrwq-steps">
+          <li t-foreach="d.steps" t-as="s" t-key="s_index" t-att-class="'is-' + s.status">
+            <b t-esc="s.role"/><span t-esc="s.names or '—'"/><small t-esc="stepWords(s)"/>
+          </li>
+        </ol>
+        <ul t-if="d.decisions.length" class="pbrwq-trail">
+          <li t-foreach="d.decisions" t-as="x" t-key="x_index"><t t-esc="x.text"/><q t-if="x.reason" t-esc="x.reason"/></li>
+        </ul>
+
+        <section t-if="d.cancel" class="pbrwq-cancel">
+          <button t-if="!state.cancelOpen" type="button" class="pbgs-btn pbrwq-danger" t-on-click="() => { state.cancelOpen = true; }"><t t-out="icon('xCircle', 15)"/>Cancel this request</button>
+          <t t-else="">
+            <h3 class="pbrwq-h3">Cancel this request</h3>
+            <p t-esc="d.cancel.text"/>
+            <label class="pbrwq-reason">Why? The person reads this.<textarea rows="3" maxlength="500" t-att-value="state.reason" t-on-input="ev => { state.reason = ev.target.value; }"/></label>
+            <div t-if="state.cancelError" class="pbrwq-alert" role="alert" t-esc="state.cancelError"/>
+            <div class="pbrwq-cancel-act">
+              <button type="button" class="pbgs-btn" t-att-disabled="state.detailBusy" t-on-click="() => { state.cancelOpen = false; state.cancelError = ''; }">Keep it</button>
+              <button type="button" class="pbgs-btn pbrwq-danger-solid" t-att-disabled="state.detailBusy or state.reason.trim().length &lt; 6" t-on-click="() => this.cancelRequest()">Cancel the request</button>
+            </div>
+          </t>
+        </section>
+      </t>
+    </GsRowPanel>
+    </div>
+  </t>
+</section>
+</t>
+
+</templates>

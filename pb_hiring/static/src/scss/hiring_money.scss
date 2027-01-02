@@ -1,0 +1,53 @@
+// Keep the success colour legible against the soft green on both Hiring palettes.
+.pbhr-setup .pbhr-pill.pbhr-su-card-chip.is-ok, .pbhr-setup .pbhr-pill.pbhr-f2-chip.is-ok {
+    color: color-mix(in srgb, var(--pbim-green) 85%, var(--pbim-ink));
+}
+.pbhr-setup .pbhr-rates {
+    .pbhr-rate-actions, .pbhr-rate-line, .pbhr-rate-history, .pbhr-rate-switch {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+    }
+    h2 { display: inline-flex; align-items: center; gap: 8px; }
+    .pbhr-f2-chip.is-amber { color: var(--pbim-amber); background: var(--pbim-amber-soft); }
+    .pbhr-rate-settings label, .pbhr-rate-line label {
+        display: grid;
+        align-items: center;
+        grid-template-columns: 9rem minmax(0, 12rem);
+        gap: 10px;
+        max-width: 100%;
+        font-weight: 600;
+    }
+    .pbhr-rate-line label { grid-template-columns: 9rem minmax(0, 12rem) auto; }
+    .pbhr-in { width: 100%; min-width: 0; font-variant-numeric: tabular-nums; }
+    .pbhr-rate-settings { display: grid; gap: 10px; }
+    .pbhr-rate-select {
+        position: relative;
+        min-width: 0;
+        max-width: 100%;
+        select.pbhr-in { appearance: none; padding-inline-end: 34px; }
+        svg { position: absolute; inset-inline-end: 11px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+    }
+    .pbhr-rate-line input { text-align: right; }
+    .pbhr-rate-list { margin: 12px 0; }
+    .pbhr-rate-line, .pbhr-rate-history { border-top: 1px solid var(--pbim-line); padding: 10px 0; }
+    .pbhr-rate-switch { color: var(--pbim-amber); }
+    .pbhr-rate-actions { margin: 12px 0; }
+    .pbhr-rate-actions select { width: auto; max-width: 100%; }
+    summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+    :focus-visible { outline: 2px solid var(--pbim-primary); outline-offset: 3px; }
+    @media (max-width: 560px) {
+        .pbhr-rate-settings label { grid-template-columns: 1fr; gap: 4px; }
+        .pbhr-rate-line label { grid-template-columns: auto minmax(0, 1fr) auto; width: 100%; }
+    }
+}
+.pbhr-about {
+    display: block;
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 400;
+    color: var(--pbim-muted, inherit);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

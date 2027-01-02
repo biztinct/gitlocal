@@ -1,0 +1,35 @@
+Batch 5 practice run 1 (31 Dec 2026, Vietnam date 31 Dec; real recording follows on 1 Jan 2027).
+PASS en+vi: download-leave-records, add-public-holidays, add-a-kind-of-leave, set-leave-rules-for-a-group.
+NOT A SCRIPT RESULT (page.goto 45 s timeout while the laptop was busy; being re-run): check-a-leave-balance (vi), see-who-is-off (vi), add-leave-days (en, vi), refuse-a-leave-request (en, vi). check-a-leave-balance en and see-who-is-off en passed.
+SCRIPT FAILURES:
+== office.apply-leave-for-someone
+FAIL Complete case at step 3: step 4: Help, tour or release overlay at step 4: lrn-fieldcard in
+FAIL Office duration and chapters: Expected true, saw false
+FAIL No help, tour or release overlays: Help, tour or release overlay at end: lrn-fieldcard in
+office.apply-leave-for-someone en: FAIL (22.234s) <path>
+office.apply-leave-for-someone vi: FAIL (24.506s) <path>
+┌─────────┬──────────────────────────────────┬──────────┬────────┬─────────┐
+│ (index) │ case                             │ language │ result │ seconds │
+├─────────┼──────────────────────────────────┼──────────┼────────┼─────────┤
+│ 0       │ 'office.apply-leave-for-someone' │ 'en'     │ 'FAIL' │ 22.234  │
+│ 1       │ 'office.apply-leave-for-someone' │ 'vi'     │ 'FAIL' │ 24.506  │
+== office.change-who-approves-leave
+FAIL Complete case at step 3: locator.inputValue: Error: strict mode violation: locator('.pblk-row').filter({ hasText: 'Annual leave' }).locator('.pblk-pathsel:visible') resolved to 2 elements:
+    1) <select class="pblk-pathsel" aria-label="Who approves">…</select> aka getByRole('cell', { name: 'Manager only' }).getByLabel('Who approves')
+    2) <select class="pblk-pathsel" aria-label="Who approves">…</select> aka getByRole('cell', { name: 'No approval' }).getByLabel('Who approves')
+
+Call log:
+  - waiting for locator('.pblk-row').filter({ hasText: 'Annual leave' }).locator('.pblk-pathsel:visible')
+FAIL Office duration and chapters: Expected true, saw false
+office.change-who-approves-leave en: FAIL (20.522s) <path>
+FAIL Complete case at step 6: step 7: jsHandle.evaluate: Error: Target is clipped or covered
+    at Object.measure (eval at evaluate (:234:30), <anonymous>:27:66)
+    at eval (eval at evaluate (:234:30), <anonymous>:1:16)
+    at UtilityScript.evaluate (<anonymous>:236:17)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+office.change-who-approves-leave vi: FAIL (42.862s) <path>
+┌─────────┬────────────────────────────────────┬──────────┬────────┬─────────┐
+│ (index) │ case                               │ language │ result │ seconds │
+├─────────┼────────────────────────────────────┼──────────┼────────┼─────────┤
+│ 0       │ 'office.change-who-approves-leave' │ 'en'     │ 'FAIL' │ 20.522  │
+│ 1       │ 'office.change-who-approves-leave' │ 'vi'     │ 'FAIL' │ 42.862  │

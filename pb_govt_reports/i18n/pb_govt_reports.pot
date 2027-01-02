@@ -1,0 +1,536 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:336
+msgid "%s KB"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:210
+msgid "%s employees picked — the filing covers exactly these."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:326
+msgid "%s produced %s file(s) — download them below."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+msgid "Back"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+msgid "Change"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:52
+msgid "Choose the filing"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+#: code:addons/pb_govt_reports/models/filing_approval.py:0
+msgid "Country"
+msgstr ""
+
+#. module: pb_govt_reports
+#: model:ir.model.fields,field_description:pb_govt_reports.field_pb_filing_flow__display_name
+#: model:ir.model.fields,field_description:pb_govt_reports.field_pb_govt_reports__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+msgid "Filings for"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Filings for this country are not available on this database."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:54
+msgid "Generate"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+#: model:ir.actions.client,name:pb_govt_reports.action_pb_filing_flow
+msgid "Generate a filing"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+msgid "Generate another"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+msgid "Generated %s file(s). Nothing has been sent anywhere — download them and file them yourself."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:312
+msgid "Generating the filing…"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/govt_reports.js:0
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+#: model:ir.actions.client,name:pb_govt_reports.action_pb_govt_reports
+#: code:addons/pb_govt_reports/static/src/js/govt_reports.js:98
+msgid "Government Reports"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+msgid "Government reports for"
+msgstr ""
+
+#. module: pb_govt_reports
+#: model:ir.model.fields,field_description:pb_govt_reports.field_pb_filing_flow__id
+#: model:ir.model.fields,field_description:pb_govt_reports.field_pb_govt_reports__id
+msgid "ID"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+msgid "Leave empty to cover everyone in range, narrowed by the department and contract type above."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:148
+msgid "Loading filings…"
+msgstr ""
+
+#. module: pb_govt_reports
+#: model:ir.model,name:pb_govt_reports.model_pb_govt_reports
+msgid "Payobook Government Reports cockpit data"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+msgid "Payobook · Compliance"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+msgid ""
+"Pick what you are filing. The next step asks only for the\n"
+"                parameters that filing actually needs."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:165
+msgid "Preparing the filing…"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+msgid "Remove"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:294
+msgid "Saving…"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:53
+msgid "Scope"
+msgstr ""
+
+#. module: pb_govt_reports
+#: model:ir.model,name:pb_govt_reports.model_pb_filing_flow
+msgid "Statutory filing — stepped flow"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+msgid "Statutory filings for"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "The filing ran and produced no file."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "The filing's file could not be produced: %s"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "This country's filing wizard cannot generate a file on this database."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:327
+msgid "This filing"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "This filing could not be generated: %s"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "This filing has changed. Start it again."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "This filing has expired. Start it again."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:222
+msgid "This filing ran and produced no file."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "This filing's action is not a generate step."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:136
+msgid "This step could not be completed."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+msgid "Type two letters to search employees…"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+msgid "are coming soon."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+msgid ""
+"are not available on\n"
+"                this database."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+msgid "parameters"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:211
+msgid "Leave empty to cover everyone in range, narrowed by the"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:219
+msgid "Generated %s file(s). Nothing has been sent anywhere —"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+# ===================================================================
+#  Approval Matrix phase 7 — the doors whose press IS the change.
+# ===================================================================
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "%(filing)s · %(country)s · %(period)s"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_govt_reports/security/filing_approval_rules.xml:0
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Filing"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/filing_approval.py:0
+msgid "Payroll manager"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/filing_approval.py:0
+msgid "Period"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+msgid "Sent for approval"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+msgid "Sent for approval."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/filing_approval.py:0
+msgid "Statutory filing"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid ""
+"Statutory filings are produced by payroll. Ask somebody who looks after payroll to do this, or to "
+"give you the payroll officer permission."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/filing_approval.py:0
+msgid "Which filing"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "this period"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+# ===================================================================
+#  Approval Matrix phase 7 — what the browser walk found.
+# ===================================================================
+#: code:addons/pb_govt_reports/models/filing_approval.py:0
+msgid "From"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/filing_approval.py:0
+msgid "Team"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/filing_approval.py:0
+msgid "To"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/__manifest__.py:0
+msgid "What"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/filing_approval.py:0
+msgid "What happens"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+msgid "Form lines"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+msgid "Tax returns"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+msgid "Pay items to choose on Form lines"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+msgid "Check with your adviser before first filing"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+msgid "Accepted by the authority"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+msgid "Prepare"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+msgid "A certificate for each person"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+msgid "Year-end"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/govt_reports.xml:0
+msgid "Check with the fund before the first upload"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/xml/filing_flow.xml:0
+msgid "Reference"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/filing_approval.py:0
+msgid "The file is produced and kept, ready to send to the authority"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+msgid "We hid %s fields that only apply to other forms."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-javascript
+#: code:addons/pb_govt_reports/static/src/js/filing_flow.js:0
+msgid "Reference %s. The file will be ready once the request is approved."
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Payment frequency"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "What changed"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Registered hospital code"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Monthly"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Every three months"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Every six months"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Yearly"
+msgstr ""
+
+#. module: pb_govt_reports
+#. odoo-python
+#: code:addons/pb_govt_reports/models/pb_filing_flow.py:0
+msgid "Once"
+msgstr ""

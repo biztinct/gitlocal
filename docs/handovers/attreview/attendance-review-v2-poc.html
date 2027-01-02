@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attendance review · mock-up V2</title>
+<link rel="preconnect" href="https://rsms.me/">
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<style>
+:root{--p:#5a4bb0;--deep:#241f52;--ink:#1b1733;--muted:#576881;--line:#dfe5f0;--bg:#f5f6fa;--soft:#edeaf8;--green:#0f7166;--gsoft:#e3f3f0;--tint:#f6f5fd;
+--amber:#8f4a00;--asoft:#fff1d6;--aline:#f1b44c;--blue:#075985;--bsoft:#e0f2fe;--red:#a8281c;--rsoft:#fde7e4;--slate:#475569;--ssoft:#e9edf3;
+--sh:0 4px 14px #2521550d,0 1px 3px #25215508;--sh2:0 24px 60px #1b173333,0 4px 14px #1b17331a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:620;transition:background .15s,border-color .15s,box-shadow .15s,transform .1s}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #7563dc;outline-offset:2px;border-radius:8px}
+h1,h2,h3,p{margin:0}
+svg{flex:none}
+.mock{background:var(--deep);color:#fff;font-size:12.5px;padding:7px 20px;display:flex;gap:12px;align-items:center;justify-content:center}
+.mock button{color:#fff;text-decoration:underline;font-weight:600}
+.top{background:#fff;border-bottom:1px solid var(--line);height:64px;display:flex;align-items:center;padding:0 max(20px,calc(50% - 640px));gap:14px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--p);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.brand{font-weight:750;font-size:17px;letter-spacing:-.02em}
+.co{color:var(--muted);border-left:1px solid var(--line);padding-left:14px;font-weight:500}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px}
+.who b{display:block;font-weight:600}.who small{color:var(--muted)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.who .av{background:var(--deep);color:#fff}
+main{max-width:1280px;margin:0 auto;padding:22px 20px 120px}
+.crumbs{color:var(--muted);font-size:13px;display:flex;gap:8px;align-items:center;margin-bottom:8px}.crumbs b{color:var(--p);font-weight:600}
+.head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:30px;letter-spacing:-.035em;font-weight:780;line-height:1.15}
+.sub{color:var(--muted);margin-top:4px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
+/* filter bar */
+.fbar{padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:relative;z-index:5}
+.ctl{height:42px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 12px;display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.ctl:hover{border-color:#b9b1e6}
+select.ctl{appearance:none;padding-right:34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23576881' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center;cursor:pointer}
+.datebox{display:flex;align-items:center;border:1.5px solid var(--p);border-radius:12px;background:var(--tint);height:42px;overflow:hidden}
+.datebox .nav{width:38px;height:100%;color:var(--p)}.datebox .nav:hover:not(:disabled){background:var(--soft)}
+.datebox .lab{height:100%;padding:0 12px;gap:8px;color:var(--deep);font-weight:700;font-size:15px;min-width:190px;border-left:1px solid #d6d0f2;border-right:1px solid #d6d0f2}
+.datebox .lab:hover{background:var(--soft)}
+.todaytag{background:var(--p);color:#fff;font-size:11px;padding:2px 7px;border-radius:99px;font-weight:700}
+.seg{display:inline-flex;background:var(--ssoft);border-radius:12px;padding:3px;height:42px}
+.seg button{padding:0 13px;border-radius:9px;color:var(--muted);font-weight:600}
+.seg button.on{background:#fff;color:var(--deep);box-shadow:0 1px 3px #1b173322}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px 0 38px;background:#fff}
+.search svg{position:absolute;left:12px;top:12px;color:var(--muted)}
+.clear{color:var(--p);font-size:13px;padding:0 6px;height:42px}
+.pop{position:absolute;top:60px;left:12px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh2);padding:14px;z-index:30;width:330px}
+.pop .mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.pop .mh b{font-size:15px}
+.pop .mh button{width:32px;height:32px;border-radius:8px}.pop .mh button:hover:not(:disabled){background:var(--soft)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal span{font-size:11px;color:var(--muted);font-weight:600;padding:4px 0}
+.cal button{height:38px;border-radius:10px;flex-direction:column;gap:1px;font-weight:600;font-size:13px}
+.cal button:hover:not(:disabled){background:var(--soft)}
+.cal button.sel{background:var(--p);color:#fff}.cal button.inr{background:var(--soft)}.cal button.tod{box-shadow:inset 0 0 0 1.5px var(--p)}
+.cal i{width:5px;height:5px;border-radius:50%;background:var(--aline);display:block}.cal i.ok{background:#7cc4b8}.cal i.none{background:transparent}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.chip{height:30px;padding:0 11px;border-radius:99px;border:1px solid var(--line);font-size:12.5px;font-weight:600;background:#fff}
+.chip:hover{border-color:var(--p);color:var(--p)}.chip.on{background:var(--p);border-color:var(--p);color:#fff}
+.callegend{display:flex;gap:12px;font-size:11.5px;color:var(--muted);margin-top:10px}.callegend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+/* backlog */
+.backlog{margin-top:12px;background:var(--asoft);border:1px solid #f3cf8a;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;color:var(--amber);font-weight:560}
+.backlog button{white-space:nowrap;flex:none;margin-left:auto;background:#fff;border:1px solid #e9bd6c;border-radius:10px;height:34px;padding:0 12px;color:var(--amber)}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr) 1.15fr;gap:12px;margin:14px 0}
+.tile{padding:14px 16px;text-align:left;display:block;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:var(--sh);position:relative;width:100%}
+.tile:hover{transform:translateY(-1px);border-color:#c9c2ee}
+.tile.on{border-color:var(--p);box-shadow:0 0 0 3px #5a4bb026}
+.tile .k{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;font-weight:600}
+.tile .dot{width:26px;height:26px;border-radius:8px;display:grid;place-items:center}
+.tile .n{font-size:28px;font-weight:780;letter-spacing:-.03em;margin-top:6px;line-height:1}
+.tile .h{font-size:12px;color:var(--muted);margin-top:5px;font-weight:500}
+.prog{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.ring{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring b{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:13px;font-weight:750}
+/* table */
+.tbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tbar h2{font-size:15px;font-weight:700}.tbar .cnt{color:var(--muted);font-weight:500}
+.tbar .sp{margin-left:auto}
+.btn{height:38px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:#fff;font-size:13.5px}
+.btn:hover:not(:disabled){border-color:var(--p);color:var(--p)}
+.btn.primary{background:var(--p);border-color:var(--p);color:#fff}.btn.primary:hover:not(:disabled){background:#4a3c9c;color:#fff}
+.btn.ok{color:var(--green);border-color:#a9d8cf;background:#fff}.btn.ok:hover:not(:disabled){background:var(--green);border-color:var(--green);color:#fff}
+.btn.warn{color:var(--amber);border-color:#eec989;background:#fffaf0}.btn.warn:hover:not(:disabled){background:var(--amber);border-color:var(--amber);color:#fff}
+.btn.sm{height:34px;padding:0 11px;font-size:13px;border-radius:10px}
+.iconbtn{width:34px;height:34px;border-radius:9px;color:var(--muted)}.iconbtn:hover{background:var(--soft);color:var(--p)}
+.thead,.row{display:grid;grid-template-columns:36px minmax(200px,1.3fr) var(--dc,0px) minmax(210px,1.2fr) 62px 54px 62px 168px 150px;align-items:center;gap:10px;padding:0 16px}
+.multi{--dc:84px}
+.thead{height:40px;background:#fafbfd;border-bottom:1px solid var(--line);font-size:12px;font-weight:650;color:var(--muted)}
+.row{min-height:62px;border-bottom:1px solid #edf0f6;cursor:pointer;position:relative}
+.row:hover{background:#fafaff}
+.row.rv{background:#fffbf2}.row.rv:hover{background:#fff6e3}.row.rv::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--aline)}
+.row.picked{background:var(--tint)}
+.row.dim{color:#64748b}
+.emp{display:flex;align-items:center;gap:11px;min-width:0}.emp b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.emp small{color:var(--muted);font-size:12.5px}
+.dt b{display:block;font-weight:650}.dt small{color:var(--muted);font-size:12px}
+.num{font-weight:650;font-variant-numeric:tabular-nums}.num.n{color:var(--p)}.num.o{color:var(--green)}.num.z{color:#64748b;font-weight:500}
+.io{font-weight:650;font-variant-numeric:tabular-nums;font-size:13.5px;display:flex;gap:6px;align-items:center}.io .q{color:var(--amber)}.io small{color:var(--muted);font-weight:500}
+.tl{position:relative;height:8px;border-radius:99px;background:#eef1f6;margin-top:6px;overflow:hidden}
+.tl i{position:absolute;top:0;bottom:0;display:block}
+.tl .sh{border-left:1.5px dashed #a9a2d6;border-right:1.5px dashed #a9a2d6;background:#5a4bb012}
+.tl .w{background:var(--p);border-radius:99px}.tl .o{background:#14a08f;border-radius:0 99px 99px 0}
+.tl .b{background:repeating-linear-gradient(135deg,#fff 0 2px,#c9c2ee 2px 4px)}
+.tl .f{background:linear-gradient(90deg,var(--p),#5a4bb000);border-radius:99px 0 0 99px}
+.tl.big{height:16px;overflow:visible;margin:0}.tl.big i{border-radius:6px}.tl.big .sh{top:-7px;bottom:-7px;border-radius:0;background:#5a4bb00f}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:680;white-space:nowrap}
+.s-review{background:var(--asoft);color:var(--amber)}.s-ready{background:var(--soft);color:#4a3c9c}.s-confirmed{background:var(--gsoft);color:var(--green)}
+.s-waiting{background:var(--ssoft);color:var(--slate)}.s-leave{background:var(--bsoft);color:var(--blue)}.s-off,.s-future{background:#f1f3f7;color:#566175}
+.s-absent{background:var(--rsoft);color:var(--red)}.s-working{background:#e8f0ff;color:#1e40af}
+.pulse{width:7px;height:7px;border-radius:50%;background:#2563eb;animation:pu 1.6s infinite}@keyframes pu{50%{opacity:.3}}
+.acts{display:flex;justify-content:flex-end;gap:4px;align-items:center}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--p);cursor:pointer;margin:0}
+.daysep{padding:9px 16px;background:#fafbfd;border-bottom:1px solid var(--line);font-weight:700;font-size:13px;display:flex;gap:10px;align-items:center}.daysep small{color:var(--muted);font-weight:500}
+.more{padding:14px;text-align:center}
+.empty{padding:56px 20px;text-align:center;color:var(--muted)}.empty .ic{width:56px;height:56px;border-radius:18px;background:var(--gsoft);color:var(--green);display:grid;place-items:center;margin:0 auto 12px}.empty h2{color:var(--ink);font-size:18px;margin-bottom:4px}
+.menu{position:absolute;right:16px;top:50px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh2);padding:6px;z-index:20;min-width:190px}
+.menu button{width:100%;justify-content:flex-start;height:36px;padding:0 10px;border-radius:8px;font-weight:560}.menu button:hover{background:var(--soft)}
+/* grid view */
+.gridwrap{overflow-x:auto}
+.grid{border-collapse:collapse;width:100%}
+.grid th{font-size:11px;color:var(--muted);font-weight:650;padding:8px 2px;text-align:center;background:#fafbfd;border-bottom:1px solid var(--line)}
+.grid th button{flex-direction:column;gap:0;font-size:11px;color:var(--muted);padding:3px 4px;border-radius:7px;line-height:1.25}.grid th button b{font-size:13px;color:var(--ink)}
+.grid th button:hover{background:var(--soft)}.grid th.tod button{background:var(--p)}.grid th.tod button,.grid th.tod button b{color:#fff}
+.grid td{padding:4px 2px;border-bottom:1px solid #edf0f6;text-align:center}
+.grid td.nm,.grid th.nm{text-align:left;padding-left:16px;position:sticky;left:0;background:#fff;min-width:210px;z-index:1}.grid th.nm{background:#fafbfd}
+.cell{width:100%;min-width:24px;max-width:120px;height:30px;border-radius:8px;font-size:11.5px;font-weight:700;gap:3px}
+.cell:hover{box-shadow:0 0 0 2px var(--p)}
+.c-confirmed{background:#cdebe5;color:var(--green)}.c-ready{background:#dcd6f6;color:#4a3c9c}.c-review{background:#ffd98f;color:#6e3900}
+.c-waiting{background:#dbe2ec;color:var(--slate)}.c-leave{background:#bfe3fb;color:var(--blue)}.c-off,.c-future{background:#f4f5f8;color:#7c8799}.c-absent{background:#f9c9c3;color:var(--red)}.c-working{background:#d5e3ff;color:#1e40af}
+.legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 16px;font-size:12px;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:16px;height:16px;border-radius:5px;display:inline-block}
+/* batch + toast */
+.batch{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:16px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:18px;box-shadow:var(--sh2);z-index:40}
+.batch small{color:#c8c3ea;display:block;font-size:11.5px}.batch b{font-size:14px}.batch .btn{border:0}.batch .ghost{color:#fff;font-weight:560;font-size:13px}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh2);z-index:70;font-weight:560}
+.toast .tk{width:26px;height:26px;border-radius:50%;background:var(--gsoft);color:var(--green);display:grid;place-items:center}
+.toast button{color:var(--p);padding:6px 8px;border-radius:8px}.toast button:hover{background:var(--soft)}
+/* drawer */
+.scrim{position:fixed;inset:0;background:#1b173366;z-index:50;display:flex;justify-content:flex-end}
+.drawer{width:min(560px,100%);background:#fff;height:100%;display:flex;flex-direction:column;box-shadow:var(--sh2);animation:sl .22s ease-out}@keyframes sl{from{transform:translateX(30px);opacity:.4}}
+.dh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.dh .av{width:44px;height:44px;font-size:14px}.dh h2{font-size:17px;font-weight:720}.dh small{color:var(--muted)}
+.dh .nv{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;font-weight:600}
+.dh .nv button{width:34px;height:34px;border:1px solid var(--line);border-radius:9px}.dh .nv button:hover:not(:disabled){border-color:var(--p);color:var(--p)}
+.db{padding:18px 20px;overflow:auto;flex:1}
+.verdict{border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;font-weight:560}
+.verdict b{display:block;font-size:15px;font-weight:720}.verdict span{font-size:13px}
+.v-review{background:var(--asoft);color:var(--amber)}.v-ok{background:var(--gsoft);color:var(--green)}.v-info{background:var(--ssoft);color:var(--slate)}
+.step{margin-top:20px}.step>h3{font-size:13px;font-weight:700;margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.step>h3 i{width:20px;height:20px;border-radius:50%;background:var(--deep);color:#fff;font-size:11px;font-style:normal;display:grid;place-items:center}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.choice{border:1.5px solid var(--line);border-radius:14px;padding:12px 6px;flex-direction:column;gap:6px;font-size:13px;font-weight:650;text-align:center;line-height:1.2}
+.choice .ci{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--ssoft);color:var(--slate)}
+.choice small{font-weight:500;color:var(--muted);font-size:11.5px}
+.choice:hover{border-color:#b9b1e6}.choice.on{border-color:var(--p);background:var(--tint);box-shadow:0 0 0 3px #5a4bb01f}.choice.on .ci{background:var(--p);color:#fff}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fcfcfe}
+.times{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px;margin-bottom:22px}
+.fld label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;font-weight:650;font-size:15px}
+.fld select{font-size:13.5px}.fld textarea{height:64px;padding:9px 10px;font-weight:450;font-size:14px;resize:vertical}
+.fld input.miss{border-color:var(--aline);background:#fffaf0}
+.ticks{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:11px;font-variant-numeric:tabular-nums}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.sum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px}.sum small{display:block;color:var(--muted);font-size:11.5px;font-weight:600}.sum b{font-size:18px;font-weight:760;letter-spacing:-.02em}
+.otline{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--muted)}.otline button{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
+details{margin-top:12px;font-size:13px}summary{cursor:pointer;color:var(--p);font-weight:620;list-style:none;display:inline-flex;gap:6px;align-items:center}summary::-webkit-details-marker{display:none}
+details ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}details li{margin:3px 0}
+.ltypes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ltype{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;justify-content:space-between;background:#fff;font-weight:650;font-size:13.5px}
+.ltype small{color:var(--muted);font-weight:560;font-size:12px}.ltype.on{border-color:var(--p);background:var(--tint)}
+.note{font-size:13px;color:var(--muted);margin-top:10px;display:flex;gap:8px;align-items:flex-start}
+.rchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.strip{display:flex;gap:3px;flex-wrap:wrap;margin-top:8px}.strip button{width:15px;height:22px;border-radius:4px}.strip button.cur{box-shadow:0 0 0 2px var(--ink)}
+.patt{font-size:12.5px;color:var(--muted);margin-top:8px}
+.df{padding:14px 20px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;background:#fff}
+.df .hint{font-size:12.5px;color:var(--amber);margin-left:auto;text-align:right;font-weight:560}
+.df .btn{height:44px;padding:0 18px;font-size:14.5px}
+.kbd{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--muted);font-weight:600;background:#fff}
+.rtag{font-size:11px;font-weight:680;background:var(--rsoft);color:var(--red);padding:1px 7px;border-radius:99px;white-space:nowrap}
+.io{flex-wrap:wrap}
+.rules{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px}
+.rules h4{margin:0 0 9px;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:7px}.rules h4 button{margin-left:auto;color:var(--p);font-size:12.5px}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.ladder div{border-radius:9px;background:#f1f3f7;color:#566175;padding:7px 4px;text-align:center;font-size:11.5px;font-weight:600;line-height:1.3}
+.ladder div b{display:block;font-size:13px}
+.ladder .on{background:var(--rsoft);color:var(--red);box-shadow:inset 0 0 0 1.5px #e9a59d}.ladder .on.ok{background:var(--gsoft);color:var(--green);box-shadow:inset 0 0 0 1.5px #9ed3c9}
+.rline{display:flex;gap:9px;align-items:flex-start;font-size:13px;margin-top:10px;color:var(--ink)}.rline svg{margin-top:2px}
+.rline.bad svg{color:var(--red)}.rline.ok svg{color:var(--green)}.rline.warn svg{color:var(--amber)}
+.dots{display:inline-flex;gap:4px;margin-right:4px;vertical-align:-1px}.dots i{width:10px;height:10px;border-radius:50%;background:#e2e6ee;display:block}.dots i.f{background:var(--amber)}.dots i.x{background:var(--red)}
+.rtable{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 14px}.rtable td{padding:8px 6px;border-bottom:1px solid var(--line)}.rtable td:last-child{text-align:right;font-weight:680;white-space:nowrap}
+.notes h3{font-size:14px;margin:14px 0 2px}
+/* notes */
+.notes{position:fixed;inset:0;background:#1b173366;z-index:90;display:grid;place-items:center;padding:20px}
+.notes>div{background:#fff;border-radius:20px;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:24px}
+.notes h2{font-size:20px;margin-bottom:10px}.notes li{margin:7px 0}.notes ol{padding-left:20px}
+@media(max-width:980px){
+ .tiles{grid-template-columns:1fr 1fr}.tiles .prog{grid-column:1/-1}
+ .thead{display:none}
+ .row{grid-template-columns:30px 1fr auto;grid-template-areas:"c e s" "c t t" "c a a";padding:10px 12px;gap:6px 10px}
+ .row>:nth-child(1){grid-area:c}.row>:nth-child(2){grid-area:e}.row>:nth-child(3){display:none}.row>:nth-child(4){grid-area:t}
+ .row>:nth-child(5),.row>:nth-child(6),.row>:nth-child(7){display:none}.row>:nth-child(8){grid-area:s}.row>:nth-child(9){grid-area:a}
+ .choices{grid-template-columns:1fr 1fr}.times{grid-template-columns:1fr 1fr}.times .fld:last-child{grid-column:1/-1}
+ .co,.who div{display:none}.datebox .lab{min-width:0}.pop{width:calc(100% - 24px)}
+ h1{font-size:25px}
+ .backlog{flex-wrap:wrap}.backlog button{margin-left:0}
+ .df{flex-wrap:wrap}.df .hint{order:-1;flex-basis:100%;text-align:left;margin:0}.df .btn{white-space:nowrap}.df .btn.primary{margin-left:auto}
+}
+</style>
+</head>
+<body>
+<div class="mock">Mock-up for review · demo data only · nothing is saved <button onclick="S.notes=1;drawOver()">What is new on this screen?</button></div>
+<div class="top"><div class="logo">P</div><div class="brand">My Payobook</div><div class="co">Demo Panels Vietnam</div>
+<div class="who"><div class="av">AM</div><div><b>Demo Manager</b><small>Attendance manager</small></div></div></div>
+<main>
+ <div class="crumbs">Home <span>›</span> <b>Attendance review</b></div>
+ <div class="head"><div><h1>Attendance review</h1><p class="sub" id="sub"></p></div></div>
+ <div class="card fbar" id="fbar"></div>
+ <div id="body"></div>
+</main>
+<div id="over"></div>
+<script>
+/* ---------- helpers ---------- */
+const P={check:'<path d="M20 6 9 17l-5-5"/>',left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',
+cal:'<path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',alert:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
+more:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+leave:'<path d="M22 12a10.06 10.06 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/>',
+moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+work:'<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+absent:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/>',
+undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
+list:'<path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/>',
+grid:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'};
+const ico=(n,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const $=s=>document.querySelector(s);
+const TODAY='2026-12-18',NOW=10*60+6,MIN='2026-11-01',MAX='2026-12-31';
+const D=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
+const K=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const add=(k,n)=>{const d=D(k);d.setDate(d.getDate()+n);return K(d)};
+const dix=k=>Math.round((D(k)-D(MIN))/864e5);
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fd=(k,long)=>{const d=D(k);return `${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()].slice(0,3)}${long?' '+d.getFullYear():''}`};
+const hm=m=>m==null?'—':`${String(Math.floor(m%1440/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+const hmx=m=>hm(m)+(m>=1440?'<small>+1</small>':'');
+const dur=m=>{if(!m)return'0 h';const h=Math.floor(m/60),x=m%60;return (h?h+' h':'')+(x?(h?' ':'')+x+' min':'')};
+const ov=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+function rnd(a,b,s=0){let x=(a*73856093)^(b*19349663)^(s*83492791);x=Math.imul(x^(x>>>15),2246822519);x=Math.imul(x^(x>>>13),3266489917);x^=x>>>16;return(x>>>0)/4294967296}
+
+/* ---------- demo data ---------- */
+const SH={D:{name:'Day shift',s:450,e:990,b:[690,750]},A:{name:'Afternoon shift',s:840,e:1380,b:[1080,1140]},N:{name:'Night shift',s:1170,e:1710,b:[1410,1470]}};
+const shl=c=>`${SH[c].name} ${hm(SH[c].s)}–${hm(SH[c].e)}`;
+const TEAMS={Sanding:['#ffe4d6','#9a3c12'],Assembly:['#dcd6f6','#4a3c9c'],Packing:['#cdebe5','#0f7166'],Warehouse:['#d5e3ff','#1e40af']};
+const NAMES=['Nguyễn Văn An','Trần Thị Bình','Lê Minh Châu','Phạm Thị Dung','Hoàng Văn Em','Vũ Thị Giang','Đặng Văn Hải','Bùi Thị Hoa','Đỗ Minh Khang','Ngô Thị Lan','Dương Văn Long','Lý Thị Mai','Phan Văn Nam','Trịnh Thị Nga','Đinh Văn Phúc','Mai Thị Quyên','Tạ Văn Sơn','Cao Thị Tâm','Hà Văn Thành','Lương Thị Thu','Võ Văn Tuấn','Châu Thị Uyên','Kiều Văn Vinh','Tô Thị Xuân','Quách Văn Yên','Thái Thị Ánh','La Văn Bảo','Từ Thị Cúc','Mạc Văn Đạt','Âu Thị Hạnh','Lâm Văn Hùng','Giang Thị Kim'];
+const EMPS=NAMES.map((n,i)=>{const team=Object.keys(TEAMS)[i%4];const w=n.split(' ');return{id:i+1,name:n,code:String(501+i*3),team,shift:i%9===5?'N':i%7===3?'A':'D',ini:(w[0][0]+w[w.length-1][0]).toUpperCase(),bal:[4+i%9,6-i%4]}});
+const LT=[['Annual leave','days left',0],['Sick leave','days left',1],['Unpaid leave','no pay',null],['Other paid leave','needs HR',null]];
+const ISS={nopunch:'No clock records',noout:'No clock-out',long:'Very long day',late:'Late in',notin:'Not clocked in'};
+const cache={};
+function rec(e,k){return cache[e.id+'|'+k]||(cache[e.id+'|'+k]=gen(e,k))}
+function gen(e,k){
+ const i=dix(k),d=D(k),sh=SH[e.shift],r=rnd(e.id,i),r2=rnd(e.id,i,1),r3=rnd(e.id,i,2);
+ const o={id:e.id+'|'+k,emp:e,date:k,shift:e.shift,in:null,out:null,status:'',issue:'',leave:'',otReq:null};
+ if(d.getDay()===0){o.status='off';return o}
+ if(k>TODAY){o.status='future';return o}
+ const tin=sh.s-Math.floor(r2*9),otx=[0,0,0,0,120,180,180][Math.floor(r3*7)];
+ if(k===TODAY){
+  if(r<.06){o.status='leave';o.leave='Annual leave'}
+  else if(sh.s>NOW){o.status='future';o.issue='Starts '+hm(sh.s)}
+  else if(r<.16){o.status='review';o.issue='notin'}
+  else{o.status='working';o.in=r3>.85?sh.s+10+Math.floor(r2*16):tin}
+  return o}
+ if(r<.045){o.status='leave';o.leave=r2<.6?'Annual leave':'Sick leave'}
+ else if(r<.10){o.status='review';o.issue='nopunch'}
+ else if(r<.14){o.status='review';o.issue='noout';o.in=tin}
+ else if(r<.165){o.status='review';o.issue='long';o.in=tin;o.out=sh.e+270}
+ else if(r<.185){o.status='review';o.issue='late';o.in=sh.s+48+Math.floor(r2*20);o.out=sh.e+2}
+ else if(r<.215){o.status='waiting';o.in=tin;o.out=sh.e+60;o.wait='Correction sent · waiting for approval'}
+ else{o.in=r3>.86?sh.s+10+Math.floor(r2*16):r3<.06?sh.s+3+Math.floor(r2*6):tin;o.out=sh.e+otx+Math.floor(r2*4);o.status=(k<'2026-12-12'&&r3<.93)||(k<'2026-12-16'&&r3<.4)?'confirmed':'ready'}
+ if(o.status==='review'&&k<'2026-12-08'&&r3<.85){if(o.issue==='nopunch'){o.status='leave';o.leave='Annual leave'}else{o.status='confirmed';o.in=o.in??tin;o.out=o.out&&o.issue!=='long'?o.out:sh.e}o.issue=''}
+ return o}
+const BANDS=[[0,10,0,'0–9 min','No deduction'],[10,30,30,'10–29 min','−30 min'],[30,60,60,'30–59 min','−1 h'],[60,1e9,120,'60 min or more','−2 h']],LATEMAX=3;
+const lateOf=o=>o.in==null?0:Math.max(0,o.in-SH[o.shift].s);
+const lateCount=(e,k,skip)=>{let n=0;for(let x=k.slice(0,8)+'01';x<=k;x=add(x,1)){if(x===k&&skip)continue;const q=rec(e,x);if(!['leave','off','absent','future'].includes(q.status)&&lateOf(q)>=10)n++}return n};
+function calc(o){
+ const sh=SH[o.shift];if(o.in==null||o.out==null)return{n:0,b:0,o:0,late:lateOf(o),ded:0,bi:0};
+ let out=o.out<o.in?o.out+1440:o.out;
+ const b=ov(o.in,out,sh.b[0],sh.b[1]);let n=Math.min(480,Math.max(0,ov(o.in,out,sh.s,sh.e)-b));
+ const late=lateOf(o),bi=BANDS.findIndex(x=>late>=x[0]&&late<x[1]),ded=Math.min(n,BANDS[bi][2]);n-=ded;
+ let ot=Math.floor(Math.max(0,out-sh.e)/30)*30;if(o.otReq!=null)ot=Math.min(ot,o.otReq);
+ return{n,b,o:ot,raw:Math.floor(Math.max(0,out-sh.e)/30)*30,late,ded,bi}}
+const SM={review:['alert'],ready:['check','Ready'],confirmed:['check','Confirmed'],waiting:['clock','Waiting'],leave:['leave','On leave'],off:['moon','Day off'],future:['clock','Not yet'],absent:['absent','Absent'],working:['','At work']};
+const slabel=o=>o.status==='review'?ISS[o.issue]:o.status==='future'&&o.issue?o.issue:o.status==='leave'?(o.leave||'On leave')+(o.pending?' · waiting':''):SM[o.status][1];
+const pill=o=>`<span class="pill s-${o.status}">${o.status==='working'?'<i class="pulse"></i>':ico(SM[o.status][0],13)}${slabel(o)}</span>`;
+
+/* ---------- state ---------- */
+const S={mode:'day',anchor:TODAY,team:'all',shift:'all',status:'all',q:'',view:'auto',sel:new Set(),pop:0,menu:null,limit:40,dr:null,toast:null,notes:0,rules:0};
+function range(){
+ if(S.mode==='open')return[MIN,TODAY];
+ if(S.mode==='day')return[S.anchor,S.anchor];
+ const d=D(S.anchor);
+ if(S.mode==='week'){const m=add(S.anchor,-((d.getDay()+6)%7));return[m,add(m,6)]}
+ return[K(new Date(d.getFullYear(),d.getMonth(),1,12)),K(new Date(d.getFullYear(),d.getMonth()+1,0,12))]}
+function rlabel(){const[a,b]=range();
+ if(S.mode==='open')return'All open days';
+ if(S.mode==='day')return fd(a,1);
+ if(S.mode==='month')return MO[D(a).getMonth()]+' '+D(a).getFullYear();
+ return `${D(a).getDate()} ${MO[D(a).getMonth()].slice(0,3)} – ${D(b).getDate()} ${MO[D(b).getMonth()].slice(0,3)} ${D(b).getFullYear()}`}
+function step(n){const d=D(S.anchor);if(S.mode==='month'){d.setDate(1);d.setMonth(d.getMonth()+n)}else d.setDate(d.getDate()+n*(S.mode==='week'?7:1));
+ let k=K(d);if(k<MIN)k=MIN;if(k>MAX)k=MAX;S.anchor=k;go()}
+const canStep=n=>{if(S.mode==='open')return false;const[a,b]=range();return n<0?a>MIN:b<MAX};
+const emps=()=>{const q=S.q.trim().toLowerCase();return EMPS.filter(e=>(S.team==='all'||e.team===S.team)&&(S.shift==='all'||e.shift===S.shift)&&(!q||e.name.toLowerCase().includes(q)||e.code.includes(q)||e.team.toLowerCase().includes(q)))};
+function scope(){const[a,b]=range(),out=[];for(let k=a;k<=b;k=add(k,1))for(const e of emps())out.push(rec(e,k));return out}
+const match=o=>S.status==='all'?true:S.status==='away'?['leave','off','absent'].includes(o.status):o.status===S.status;
+const RANK={review:0,ready:1,waiting:2,working:3,confirmed:4,leave:5,absent:6,future:7,off:8};
+function rows(){return scope().filter(o=>match(o)&&(S.mode==='day'||!['off','future'].includes(o.status))).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:RANK[x.status]-RANK[y.status]||x.emp.id-y.emp.id)}
+const isGrid=()=>S.view==='grid'||(S.view==='auto'&&(S.mode==='week'||S.mode==='month'));
+function go(keep){S.pop=0;S.menu=null;S.limit=40;if(!keep)S.sel.clear();drawF();drawB()}
+function set(k,v){S[k]=v;go()}
+function setMode(m){S.mode=m;S.view='auto';if(S.status==='review'&&m!=='open')S.status='all';if(m==='open')S.status='review';go()}
+function pick(k){S.anchor=k;S.mode='day';S.view='auto';go()}
+function quick(i){const y=add(TODAY,-1);[()=>{S.anchor=TODAY;S.mode='day'},()=>{S.anchor=y;S.mode='day'},()=>{S.anchor=TODAY;S.mode='week'},()=>{S.anchor=TODAY;S.mode='month'},()=>{S.anchor='2026-11-15';S.mode='month'}][i]();S.view='auto';if(S.status==='review')S.status='all';go()}
+function reset(){Object.assign(S,{mode:'day',anchor:TODAY,team:'all',shift:'all',status:'all',q:'',view:'auto'});go()}
+
+/* ---------- filter bar ---------- */
+function drawF(){
+ const dirty=S.team!=='all'||S.shift!=='all'||S.status!=='all'||S.q||S.mode!=='day'||S.anchor!==TODAY;
+ const opt=(v,l,c)=>`<option value="${v}" ${c===v?'selected':''}>${l}</option>`;
+ $('#fbar').innerHTML=`
+ <div class="datebox" role="group" aria-label="Date">
+  <button class="nav" aria-label="Earlier" onclick="step(-1)" ${canStep(-1)?'':'disabled'}>${ico('left',18)}</button>
+  <button class="lab" id="datebtn" aria-haspopup="dialog" aria-expanded="${!!S.pop}" onclick="event.stopPropagation();S.pop=!S.pop;S.calm=S.anchor.slice(0,7);drawF()">${ico('cal',17)}${rlabel()}${S.mode==='day'&&S.anchor===TODAY?'<span class="todaytag">Today</span>':''}${ico('down',15)}</button>
+  <button class="nav" aria-label="Later" onclick="step(1)" ${canStep(1)?'':'disabled'}>${ico('right',18)}</button>
+ </div>
+ <div class="seg" role="tablist" aria-label="Show">${[['day','Day'],['week','Week'],['month','Month']].map(([m,l])=>`<button role="tab" aria-selected="${S.mode===m}" class="${S.mode===m?'on':''}" onclick="setMode('${m}')">${l}</button>`).join('')}</div>
+ <select class="ctl" aria-label="Team" onchange="set('team',this.value)">${opt('all','All teams',S.team)}${Object.keys(TEAMS).map(t=>opt(t,t,S.team)).join('')}</select>
+ <select class="ctl" aria-label="Shift" onchange="set('shift',this.value)">${opt('all','All shifts',S.shift)}${Object.keys(SH).map(c=>opt(c,SH[c].name,S.shift)).join('')}</select>
+ <div class="search">${ico('search',17)}<input id="q" placeholder="Search name, ID or team" value="${S.q.replace(/"/g,'&quot;')}" oninput="S.q=this.value;S.limit=40;drawB()" aria-label="Search"></div>
+ ${dirty?`<button class="clear" onclick="reset()">Back to today</button>`:''}
+ ${S.pop?calPop():''}`;
+ const n=emps().length;$('#sub').textContent=`${rlabel()} · ${S.team==='all'?'all teams':S.team} · ${n} ${n===1?'person':'people'}`}
+function calPop(){
+ const[y,m]=S.calm.split('-').map(Number),first=new Date(y,m-1,1,12),days=new Date(y,m,0).getDate(),[a,b]=range(),es=emps();
+ let h='';for(let i=0;i<(first.getDay()+6)%7;i++)h+='<span></span>';
+ for(let d=1;d<=days;d++){const k=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const rs=es.map(e=>rec(e,k)),open=rs.filter(o=>o.status==='review').length,rdy=rs.filter(o=>o.status==='ready').length;
+  h+=`<button class="${k===S.anchor&&S.mode==='day'?'sel':k>=a&&k<=b&&S.mode!=='open'?'inr':''} ${k===TODAY?'tod':''}" onclick="pick('${k}')" title="${open} to review, ${rdy} ready" ${k>MAX||k<MIN?'disabled':''}>${d}<i class="${open?'':rdy?'ok':'none'}"></i></button>`}
+ const pm=K(new Date(y,m-2,1,12)).slice(0,7),nm=K(new Date(y,m,1,12)).slice(0,7);
+ return `<div class="pop" role="dialog" aria-label="Choose a date" onclick="event.stopPropagation()">
+ <div class="mh"><button aria-label="Previous month" onclick="S.calm='${pm}';drawF()" ${pm<MIN.slice(0,7)?'disabled':''}>${ico('left')}</button><b>${MO[m-1]} ${y}</b><button aria-label="Next month" onclick="S.calm='${nm}';drawF()" ${nm>MAX.slice(0,7)?'disabled':''}>${ico('right')}</button></div>
+ <div class="cal">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>`<span>${x}</span>`).join('')}${h}</div>
+ <div class="callegend"><span><i style="background:var(--aline)"></i>Days to review</span><span><i style="background:#7cc4b8"></i>Ready to confirm</span></div>
+ <div class="quick">${['Today','Yesterday','This week','This month','Last month'].map((x,i)=>`<button class="chip" onclick="quick(${i})">${x}</button>`).join('')}</div></div>`}
+
+/* ---------- body ---------- */
+function drawB(){
+ const sc=scope(),cnt=s=>sc.filter(o=>o.status===s).length,work=sc.filter(o=>!['off','future'].includes(o.status)).length;
+ const done=sc.filter(o=>['confirmed','leave','absent'].includes(o.status)&&!o.pending).length,pc=work?Math.round(done/work*100):0;
+ const es=emps();let back=0,bdays=new Set();
+ if(S.mode!=='open')for(let k=MIN;k<=TODAY;k=add(k,1))for(const e of es){if(rec(e,k).status==='review'){back++;bdays.add(k)}}
+ const tile=(s,l,h,c,bg,ic)=>`<button class="tile ${S.status===s?'on':''}" aria-pressed="${S.status===s}" onclick="set('status',S.status==='${s}'?'all':'${s}')"><span class="k"><span class="dot" style="background:${bg};color:${c}">${ico(ic,15)}</span>${l}</span><div class="n">${cnt(s)}</div><div class="h">${h}</div></button>`;
+ const rs=rows(),ready=rs.filter(o=>o.status==='ready');
+ let h=back&&!(S.mode==='day'&&S.anchor<TODAY&&0)?`<div class="backlog">${ico('alert',18)}<span><b>${back} ${back===1?'day needs':'days need'} a review</b> across ${bdays.size} ${bdays.size===1?'date':'dates'}, up to today.</span><button onclick="setMode('open')">Show them all ${ico('right',15)}</button></div>`:'';
+ h+=`<div class="tiles">
+ ${tile('review','Needs review','Open and choose what happened','var(--amber)','var(--asoft)','alert')}
+ ${tile('ready','Ready to confirm','Clock records match the shift','#4a3c9c','var(--soft)','check')}
+ ${tile('waiting','Waiting','Sent for approval','var(--slate)','var(--ssoft)','clock')}
+ ${tile('confirmed','Confirmed','Done','var(--green)','var(--gsoft)','check')}
+ <div class="card prog"><div class="ring" style="background:conic-gradient(var(--green) ${pc*3.6}deg,#e6eaf1 0)"><b>${pc}%</b></div><div><b style="font-size:15px">${done} of ${work} days done</b><div class="h" style="color:var(--muted);font-size:12.5px">${S.mode==='day'&&S.anchor===TODAY?'Today is still in progress':rlabel()}</div></div></div></div>`;
+ const g=isGrid();
+ h+=`<div class="card" style="overflow:hidden"><div class="tbar"><h2>${S.status==='all'?'All days':({review:'Needs review',ready:'Ready to confirm',waiting:'Waiting',confirmed:'Confirmed',away:'Away'})[S.status]} <span class="cnt">· ${g?es.length+' people':rs.length+' rows'}</span></h2>
+ ${S.status!=='all'?`<button class="chip on" onclick="set('status','all')">${ico('x',13)} Clear</button>`:''}
+ <span class="sp"></span>
+ <button class="btn sm" onclick="S.rules=1;drawOver()">${ico('info',15)} Rules</button>
+ ${!g&&ready.length?`<button class="btn ok sm" onclick="selAll()">${ico('check',15)} Select all ready (${ready.length})</button>`:''}
+ ${S.mode!=='day'?`<div class="seg" style="height:36px"><button class="${g?'on':''}" onclick="S.view='grid';go()" aria-label="Calendar view">${ico('grid',15)} Calendar</button><button class="${g?'':'on'}" onclick="S.view='rows';go()" aria-label="List view">${ico('list',15)} List</button></div>`:''}
+ </div>${g?gridView(es):listView(rs)}</div>`;
+ $('#body').innerHTML=h;drawOver()}
+function tl(o,big){
+ const sh=SH[o.shift],w0=sh.s-90,w1=sh.e+330,p=m=>Math.max(0,Math.min(100,(m-w0)/(w1-w0)*100)),seg=(c,a,b)=>b>a?`<i class="${c}" style="left:${p(a)}%;width:${p(b)-p(a)}%"></i>`:'';
+ let h=seg('sh',sh.s,sh.e);
+ if(o.in!=null){let out=o.out;if(out!=null&&out<o.in)out+=1440;
+  if(out==null&&o.status==='working')h+=seg('w',o.in,NOW);
+  else if(out==null)h+=seg('f',o.in,o.in+200);
+  else{h+=seg('w',o.in,Math.min(out,sh.e));if(ov(o.in,out,sh.b[0],sh.b[1])>0)h+=seg('b',sh.b[0],sh.b[1]);const c=calc(o);if(c.o>0)h+=seg('o',sh.e,sh.e+c.o)}}
+ return `<div class="tl ${big?'big':''}" aria-hidden="true">${h}</div>`}
+function listView(rs){
+ if(!rs.length){const sun=S.mode==='day'&&D(S.anchor).getDay()===0;return `<div class="empty"><div class="ic">${ico('check',26)}</div><h2>${S.status==='review'?'Nothing to review here':'No days match'}</h2><p>${S.status==='review'?'Every day in this view has been checked.':'Try another date, team or name.'}</p><p style="margin-top:14px"><button class="btn" onclick="reset()">Back to today</button></p></div>`}
+ const multi=S.mode!=='day';let last='';
+ let h=`<div class="thead ${multi?'multi':''}"><span><input type="checkbox" aria-label="Select all ready" ${rs.some(o=>o.status==='ready')?'':'disabled'} ${S.sel.size&&rs.filter(o=>o.status==='ready').every(o=>S.sel.has(o.id))?'checked':''} onchange="selAll(this.checked)"></span><span>Employee</span><span>${multi?'Date':''}</span><span>Clock in → out</span><span>Normal</span><span>Break</span><span>Overtime</span><span>Status</span><span></span></div>`;
+ for(const o of rs.slice(0,S.limit)){
+  if(multi&&o.date!==last){last=o.date;const n=rs.filter(x=>x.date===o.date).length;h+=`<div class="daysep">${fd(o.date,1)} <small>${n} ${n===1?'row':'rows'}</small></div>`}
+  const e=o.emp,c=calc(o),tc=TEAMS[e.team],has=o.in!=null&&o.out!=null;
+  const io=o.in==null?(o.status==='review'?'<span class="q">— → —</span>':'<small>'+shl(o.shift)+'</small>'):`${hm(o.in)} → ${o.out==null?(o.status==='working'?'<small>now</small>':'<span class="q">?</span>'):hmx(o.out<o.in?o.out+1440:o.out)}`+(c.late>=10?`<span class="rtag" title="Late rule: ${BANDS[c.bi||BANDS.findIndex(x=>c.late>=x[0]&&c.late<x[1])][3]} late">${c.late} min late${c.ded?' · −'+dur(c.ded):''}</span>`:'');
+  const nm=(v,cl)=>has?`<span class="num ${v?cl:'z'}">${dur(v)}</span>`:'<span class="num z">—</span>';
+  const act=o.status==='ready'?`<button class="btn ok sm" onclick="event.stopPropagation();confirmOne('${o.id}')" aria-label="Confirm this day">${ico('check',15)} Confirm</button>`
+   :o.status==='review'?`<button class="btn warn sm" onclick="event.stopPropagation();openD('${o.id}')">Review ${ico('right',14)}</button>`
+   :o.status==='confirmed'?`<button class="btn sm" style="border-color:transparent;color:var(--muted)" onclick="event.stopPropagation();reopen('${o.id}')">${ico('undo',14)} Reopen</button>`:'';
+  h+=`<div class="row ${multi?'multi':''} ${o.status==='review'?'rv':''} ${S.sel.has(o.id)?'picked':''} ${['off','future'].includes(o.status)?'dim':''}" tabindex="0" role="button" aria-label="${e.name}, ${fd(o.date)}, ${slabel(o)}" onclick="openD('${o.id}')" onkeydown="if(event.key==='Enter')openD('${o.id}')">
+  <span onclick="event.stopPropagation()">${o.status==='ready'?`<input type="checkbox" aria-label="Select ${e.name}" ${S.sel.has(o.id)?'checked':''} onchange="tog('${o.id}',this.checked)">`:''}</span>
+  <div class="emp"><div class="av" style="background:${tc[0]};color:${tc[1]}">${e.ini}</div><div style="min-width:0"><b>${e.name}</b><small>${e.code} · ${e.team}</small></div></div>
+  <div class="dt">${multi?`<b>${D(o.date).getDate()} ${MO[D(o.date).getMonth()].slice(0,3)}</b><small>${WD[D(o.date).getDay()]}</small>`:''}</div>
+  <div><div class="io">${io}</div>${tl(o)}</div>
+  ${nm(c.n,'n')}${nm(c.b,'')}${nm(c.o,'o')}
+  <div>${pill(o)}</div>
+  <div class="acts">${act}<button class="iconbtn" aria-label="More actions" onclick="event.stopPropagation();S.menu=S.menu==='${o.id}'?null:'${o.id}';drawB()">${ico('more',17)}</button></div>
+  ${S.menu===o.id?`<div class="menu" onclick="event.stopPropagation()"><button onclick="openD('${o.id}')">${ico('clock')} Open the day</button>${['future','off'].includes(o.status)?'':`<button onclick="openD('${o.id}','leave')">${ico('leave')} Mark as leave</button><button onclick="openD('${o.id}','off')">${ico('moon')} Mark as day off</button>`}</div>`:''}
+  </div>`}
+ if(rs.length>S.limit)h+=`<div class="more"><button class="btn" onclick="S.limit+=40;drawB()">Show 40 more · ${rs.length-S.limit} left</button></div>`;
+ return h}
+const GL={confirmed:'✓',ready:'',review:'!',waiting:'…',leave:'L',off:'',future:'',absent:'A',working:'•'};
+function gridView(es){
+ const[a,b]=range(),ds=[];for(let k=a;k<=b;k=add(k,1))ds.push(k);const wide=ds.length<=7;
+ if(!es.length)return listView([]);
+ let h=`<div class="gridwrap"><table class="grid"><thead><tr><th class="nm">Employee</th>${ds.map(k=>`<th class="${k===TODAY?'tod':''}"><button onclick="pick('${k}')" title="Open ${fd(k)}">${WD[D(k).getDay()].slice(0,wide?3:1)}<b>${D(k).getDate()}</b></button></th>`).join('')}</tr></thead><tbody>`;
+ for(const e of es){const tc=TEAMS[e.team];
+  h+=`<tr><td class="nm"><div class="emp"><div class="av" style="width:30px;height:30px;font-size:11px;background:${tc[0]};color:${tc[1]}">${e.ini}</div><div style="min-width:0"><b>${e.name}</b><small>${e.code} · ${e.team}</small></div></div></td>`;
+  for(const k of ds){const o=rec(e,k),dimmed=!match(o)&&S.status!=='all',c=calc(o);
+   h+=`<td><button class="cell c-${o.status}" style="${dimmed?'opacity:.22':''}" onclick="openD('${o.id}')" aria-label="${e.name}, ${fd(k)}, ${slabel(o)}" title="${fd(k)} · ${slabel(o)}${o.in!=null?' · '+hm(o.in)+' → '+hm(o.out):''}">${wide&&o.in!=null&&o.out!=null?dur(c.n+c.o):GL[o.status]}</button></td>`}
+  h+='</tr>'}
+ h+=`</tbody></table></div><div class="legend">${[['confirmed','Confirmed ✓'],['ready','Ready to confirm'],['review','Needs review !'],['waiting','Waiting …'],['leave','On leave L'],['absent','Absent A'],['off','Day off / not yet']].map(([s,l])=>`<span><i class="c-${s}"></i>${l}</span>`).join('')}<span style="margin-left:auto">Click a square to open the day. Click a date to see that day as a list.</span></div>`;
+ return h}
+
+/* ---------- row actions ---------- */
+const find=id=>cache[id];
+function toast(msg,undo){S.toast={msg,undo};clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast=null;drawOver()},7000);drawOver()}
+function snap(ids){const s=ids.map(id=>[id,{...find(id)}]);return()=>{s.forEach(([id,v])=>Object.assign(find(id),v));S.toast=null;drawB()}}
+function confirmOne(id){const u=snap([id]),o=find(id);o.status='confirmed';S.sel.delete(id);drawB();toast(`${o.emp.name} · ${fd(o.date)} confirmed`,u)}
+function reopen(id){const u=snap([id]),o=find(id);o.status='ready';drawB();toast(`${o.emp.name} · ${fd(o.date)} reopened`,u)}
+function tog(id,on){on?S.sel.add(id):S.sel.delete(id);drawB()}
+function selAll(on=true){rows().filter(o=>o.status==='ready').forEach(o=>on?S.sel.add(o.id):S.sel.delete(o.id));drawB()}
+function confirmSel(){const ids=[...S.sel],u=snap(ids);ids.forEach(id=>find(id).status='confirmed');S.sel.clear();drawB();toast(`${ids.length} ${ids.length===1?'day':'days'} confirmed`,u)}
+
+/* ---------- drawer ---------- */
+function openD(id,choice){const o=find(id);if(!o||o.status==='future'&&!o.issue&&o.date>TODAY){toast('This day has not happened yet');return}
+ S.menu=null;const blank=o.in==null&&o.out==null;
+ S.dr={id,choice:choice||(o.status==='leave'?'leave':o.status==='off'?'off':o.status==='absent'?'absent':blank&&o.status==='review'?'':'work'),in:o.in,out:o.out==null?null:o.out%1440,shift:o.shift,otReq:o.otReq,lt:o.leave||'',part:'Full day',chip:'',text:'',recs:0};drawB()}
+function closeD(){S.dr=null;drawOver()}
+function queue(){const r=rows();return S.dr&&find(S.dr.id).status==='review'||S.status==='review'?r.filter(o=>o.status==='review'||o.id===S.dr.id):r}
+function nav(n){const q=queue(),i=q.findIndex(o=>o.id===S.dr.id),t=q[i+n];if(t)openD(t.id)}
+function dset(k,v){S.dr[k]=v;drawOver()}
+const tm=v=>{if(!v)return null;const[h,m]=v.split(':').map(Number);return h*60+m};
+function dtime(k,v){S.dr[k]=tm(v);S.dr.otReq=null;drawOver(k)}
+function draft(){const d=S.dr,o=find(d.id);return{...o,shift:d.shift,in:d.in,out:d.out==null?null:(d.in!=null&&d.out<d.in?d.out+1440:d.out),otReq:d.otReq}}
+function check(){const d=S.dr,o=find(d.id),reason=d.chip||d.text.trim();
+ if(!d.choice)return{ok:0,hint:'Choose what happened',label:'Save'};
+ if(d.choice==='work'){const changed=d.in!==o.in||(d.out==null?null:d.out)!==(o.out==null?null:o.out%1440)||d.shift!==o.shift||d.otReq!==o.otReq;
+  if(d.in==null||d.out==null)return{ok:0,hint:'Add the missing time',label:'Send correction'};
+  if(o.status==='working')return{ok:0,hint:'Still at work. Check again after clock-out.',label:'Confirm day'};
+  if(changed)return{ok:!!reason,hint:reason?'':'Add a reason for the change',label:'Send correction',to:'waiting',msg:'Correction sent for approval'};
+  if(o.status==='review')return{ok:!!reason,hint:reason?'':'Say why these times are right',label:'Confirm day',to:'confirmed',msg:'Day confirmed'};
+  if(o.status==='confirmed'||o.status==='waiting')return{ok:0,hint:o.status==='waiting'?'Already sent. Waiting for approval.':'Already confirmed',label:'Confirm day'};
+  return{ok:1,hint:'',label:'Confirm day',to:'confirmed',msg:'Day confirmed'}}
+ if(d.choice==='leave')return{ok:!!d.lt,hint:d.lt?'':'Choose the type of leave',label:'Save as leave',to:'leave',msg:'Leave request sent for approval'};
+ if(d.choice==='off')return{ok:1,hint:'',label:'Save as day off',to:'off',msg:'Saved as a day off'};
+ return{ok:!!reason,hint:reason?'':'Add a reason',label:'Save as absent',to:'absent',msg:'Saved as absent'}}
+function save(){const c=check();if(!c.ok)return;const d=S.dr,o=find(d.id),u=snap([d.id]),q=queue(),i=q.findIndex(x=>x.id===d.id),nx=q.slice(i+1).find(x=>x.status==='review')||q.slice(0,i).find(x=>x.status==='review');
+ if(d.choice==='work'){const f=draft();Object.assign(o,{in:f.in,out:f.out,shift:f.shift,otReq:f.otReq,wait:'Correction sent · waiting for approval'})}
+ else Object.assign(o,{in:null,out:null});
+ o.status=c.to;o.issue='';o.leave=d.choice==='leave'?d.lt+(d.part==='Full day'?'':' ('+d.part.toLowerCase()+')'):'';o.pending=d.choice==='leave';
+ S.dr=null;if(nx&&q.length>1&&q.some(x=>x.status==='review'))openD(nx.id);else drawB();
+ toast(`${o.emp.name} · ${c.msg}`,()=>{u();})}
+const CH=[['work','work','Worked','Check the times'],['leave','leave','On leave','Annual, sick, unpaid'],['off','moon','Day off','Not rostered'],['absent','absent','Absent','Did not come in']];
+const REASONS={work:['Forgot to clock','Clock machine was down','Worked at another site','Shift was swapped','Approved overtime'],absent:['No call, no show','Told the supervisor','Other']};
+function verdict(o){const sh=SH[o.shift];
+ if(o.status==='review'){const t={nopunch:['No clock records for this day','Did this person work, or were they away? Choose below.'],noout:[`Clocked in at ${hm(o.in)} but never clocked out`,'Add the time they left, or choose another option.'],long:[`Clocked out ${dur(o.out-sh.e)} after the shift ended`,'Check the leaving time before overtime is counted.'],late:[`Clocked in ${dur(o.in-sh.s)} after the shift started`,'Confirm if this is right, or fix the time.'],notin:[`No clock-in yet. The shift started at ${hm(sh.s)}`,'If they are away today, mark it now.']}[o.issue];return['review','alert',...t]}
+ if(o.status==='ready')return['ok','check','Clock records match the shift','Nothing looks wrong. You can confirm this day.'];
+ if(o.status==='confirmed')return['ok','check','This day is confirmed','Reopen it from the list if something needs to change.'];
+ if(o.status==='waiting')return['info','clock','Waiting for approval',o.wait||'A correction was sent.'];
+ if(o.status==='working')return['info','clock','At work now',`Clocked in at ${hm(o.in)}. Not clocked out yet.`];
+ if(o.status==='leave')return['info','leave',slabel(o),'This day is saved as leave.'];
+ if(o.status==='absent')return['info','absent','Saved as absent','No pay hours are counted for this day.'];
+ return['info','moon',o.issue||'Day off','No work is planned for this day.']}
+function drawer(){
+ const d=S.dr,o=find(d.id),e=o.emp,tc=TEAMS[e.team],q=queue(),i=q.findIndex(x=>x.id===d.id),v=verdict(o),c=check(),f=draft(),cc=calc(f),sh=SH[d.shift];
+ const ro=['confirmed','waiting'].includes(o.status);
+ let panel='';
+ if(d.choice==='work'){
+  const ticks=[];for(let m=Math.ceil((sh.s-90)/120)*120;m<=sh.e+330;m+=120)ticks.push(hm(m));
+  panel=`<div class="panel">
+  <div class="times"><div class="fld"><label for="tin">Clock-in</label><input id="tin" type="time" class="${d.in==null?'miss':''}" value="${d.in==null?'':hm(d.in)}" onchange="dtime('in',this.value)" ${ro?'disabled':''}></div>
+  <div class="fld"><label for="tout">Clock-out</label><input id="tout" type="time" class="${d.out==null?'miss':''}" value="${d.out==null?'':hm(d.out)}" onchange="dtime('out',this.value)" ${ro?'disabled':''}></div>
+  <div class="fld"><label for="tsh">Planned shift</label><select id="tsh" onchange="dset('shift',this.value)" ${ro?'disabled':''}>${Object.keys(SH).map(k=>`<option value="${k}" ${k===d.shift?'selected':''}>${shl(k)}</option>`).join('')}</select></div></div>
+  ${tl(f,1)}<div class="ticks">${ticks.map(t=>`<span>${t}</span>`).join('')}</div>
+  <div class="legend" style="padding:10px 0 0"><span><i style="background:var(--p)"></i>Normal time</span><span><i style="background:repeating-linear-gradient(135deg,#fff 0 2px,#c9c2ee 2px 4px);border:1px solid #c9c2ee"></i>Break</span><span><i style="background:#14a08f"></i>Overtime</span><span><i style="border:1.5px dashed #a9a2d6;background:#5a4bb012"></i>Planned shift</span></div>
+  <div class="sum"><div><small>Normal</small><b style="color:var(--p)">${dur(cc.n)}</b></div><div><small>Unpaid break</small><b>${dur(cc.b)}</b></div><div><small>Overtime to request</small><b style="color:var(--green)">${dur(cc.o)}</b></div></div>
+  ${(()=>{const lt=cc.late,bi=cc.bi,lc=lateCount(e,o.date,1)+(lt>=10?1:0),mon=MO[D(o.date).getMonth()];
+  return `<div class="rules"><h4>${ico('info',15)} What the rules do to this day<button onclick="S.rules=1;drawOver()">See all rules</button></h4>
+  <div class="ladder" role="img" aria-label="Late rule steps">${BANDS.map((b,x)=>`<div class="${x===bi?'on'+(x?'':' ok'):''}">${b[3]} late<b>${b[4]}</b></div>`).join('')}</div>
+  ${lt>=10?`<div class="rline bad">${ico('alert',15)}<span><b>${lt} min late.</b> Those ${lt} min are not paid, and the late rule takes off ${dur(cc.ded)} more. Paid normal time is <b>${dur(cc.n)}</b>.</span></div>`
+   :lt>0?`<div class="rline ok">${ico('check',15)}<span><b>${lt} min late.</b> Up to 9 min is allowed, so nothing is taken off.</span></div>`
+   :`<div class="rline ok">${ico('check',15)}<span><b>On time.</b> Nothing is taken off.</span></div>`}
+  <div class="rline ${lc>=LATEMAX?'bad':lc?'warn':'ok'}">${ico(lc?'alert':'check',15)}<span><span class="dots">${[0,1,2].map(x=>`<i class="${x<lc?(lc>=LATEMAX?'x':'f'):''}"></i>`).join('')}</span><b>${Math.min(lc,LATEMAX)} of ${LATEMAX} late days in ${mon}.</b> ${lc>=LATEMAX?`The ${mon} attendance allowance is not paid.`:lc===LATEMAX-1?`One more late day and the ${mon} attendance allowance is not paid.`:lc?`At ${LATEMAX}, the ${mon} attendance allowance is not paid.`:'The attendance allowance is safe.'}</span></div></div>`})()}
+  ${cc.raw>0&&!ro?`<div class="otline">Change overtime <button aria-label="30 minutes less" onclick="dset('otReq',Math.max(0,${cc.o}-30))">−</button><b style="color:var(--ink);min-width:70px;text-align:center">${dur(cc.o)}</b><button aria-label="30 minutes more" onclick="dset('otReq',Math.min(${cc.raw},${cc.o}+30))" ${cc.o>=cc.raw?'disabled':''}>+</button><span>of ${dur(cc.raw)} worked after the shift</span></div>`:''}
+  ${cc.raw>180||(f.out!=null&&f.out>=1440&&d.shift==='D')?`<div class="note" style="color:var(--amber);font-weight:560">${ico('alert',16)}<span>${f.out>=1440&&d.shift==='D'?'The clock-out is earlier than the clock-in, so it is read as the next day. ':''}That is ${dur(cc.raw)} after the shift ended. Please check this time.</span></div>`:''}
+  <details><summary>${ico('info',15)} How were these hours counted?</summary><ul><li>Normal time is the time inside the planned shift, up to 8 h.</li><li>Arriving 10 min or more late takes extra time off. See the steps above.</li><li>The 1 h break (${hm(sh.b[0])}–${hm(sh.b[1])}) is not paid.</li><li>Time after ${hm(sh.e)} counts as overtime, in blocks of 30 min.</li><li>Overtime is only paid after it is approved.</li></ul></details>
+  <details ${d.recs?'open':''}><summary>${ico('clock',15)} Clock records (${(o.in!=null)+(o.out!=null)})</summary><ul>${o.in!=null?`<li>${hm(o.in)} · In · Gate 1 clock</li>`:''}${o.out!=null?`<li>${hm(o.out)} · Out · Gate 1 clock</li>`:''}${o.in==null&&o.out==null?'<li>No records from any clock on this day.</li>':''}</ul></details></div>`}
+ else if(d.choice==='leave'){
+  panel=`<div class="panel"><div class="ltypes">${LT.map(([n,u,bi])=>`<button class="ltype ${d.lt===n?'on':''}" aria-pressed="${d.lt===n}" onclick="dset('lt','${n}')">${n}<small>${bi==null?u:e.bal[bi]+' '+u}</small></button>`).join('')}</div>
+  <div style="margin-top:12px" class="seg">${['Full day','Morning','Afternoon'].map(p=>`<button class="${d.part===p?'on':''}" onclick="dset('part','${p}')">${p}</button>`).join('')}</div>
+  <div class="note">${ico('info',16)}<span>${d.lt?`<b style="color:var(--ink)">${d.part==='Full day'?'1 day':'Half a day'} of ${d.lt.toLowerCase()}</b> on ${fd(o.date,1)}. `:''}This sends a leave request for ${e.name.split(' ').pop()} to the usual approver. No work hours are counted from the clock for this time.</span></div></div>`}
+ else if(d.choice==='off')panel=`<div class="panel"><div class="note" style="margin:0">${ico('moon',16)}<span>${fd(o.date,1)} is saved as a <b style="color:var(--ink)">day off</b> for ${e.name}. No hours, no leave taken, and it will not show as a problem again.</span></div></div>`;
+ else if(d.choice==='absent')panel=`<div class="panel"><div class="note" style="margin:0">${ico('absent',16)}<span>${fd(o.date,1)} is saved as <b style="color:var(--ink)">absent without leave</b>. No pay hours are counted for this day.</span></div></div>`;
+ const needR=!ro&&(d.choice==='absent'||(d.choice==='work'&&(c.label==='Send correction'||o.status==='review')));
+ const rs=REASONS[d.choice==='absent'?'absent':'work'];
+ // month strip
+ const mk=o.date.slice(0,8),days=new Date(D(o.date).getFullYear(),D(o.date).getMonth()+1,0).getDate();let strip='',probs=0;
+ for(let x=1;x<=days;x++){const k=mk+String(x).padStart(2,'0'),r=rec(e,k);if(r.status==='review')probs++;strip+=`<button class="c-${r.status} ${k===o.date?'cur':''}" title="${fd(k)} · ${slabel(r)}" aria-label="${fd(k)}, ${slabel(r)}" onclick="openD('${r.id}')"></button>`}
+ return `<div class="scrim" onclick="closeD()"><aside class="drawer" role="dialog" aria-modal="true" aria-label="Review ${e.name}" onclick="event.stopPropagation()">
+ <div class="dh"><div class="av" style="background:${tc[0]};color:${tc[1]}">${e.ini}</div><div><h2>${e.name}</h2><small>${e.code} · ${e.team} · <b style="color:var(--ink)">${fd(o.date,1)}</b></small></div>
+ <div class="nv">${i<0?'':`<span>${i+1} of ${q.length}</span>`}<button aria-label="Previous" onclick="nav(-1)" ${i>0?'':'disabled'}>${ico('left')}</button><button aria-label="Next" onclick="nav(1)" ${i<q.length-1?'':'disabled'}>${ico('right')}</button><button aria-label="Close" onclick="closeD()">${ico('x')}</button></div></div>
+ <div class="db">
+ <div class="verdict v-${v[0]}">${ico(v[1],22)}<div><b>${v[2]}</b><span>${v[3]}</span></div></div>
+ ${ro?'':`<div class="step"><h3><i>1</i>What happened on this day?</h3><div class="choices">${CH.map(([k,ic,l,s])=>`<button class="choice ${d.choice===k?'on':''}" aria-pressed="${d.choice===k}" onclick="dset('choice','${k}')"><span class="ci">${ico(ic,19)}</span>${l}<small>${s}</small></button>`).join('')}</div></div>`}
+ ${panel?`<div class="step"><h3>${ro?'':'<i>2</i>'}${({work:'Check the times',leave:'Which leave?',off:'Day off',absent:'Absent'})[d.choice]}</h3>${panel}</div>`:''}
+ ${needR?`<div class="step"><h3><i>3</i>Reason</h3><div class="rchips">${rs.map(r=>`<button class="chip ${d.chip===r?'on':''}" onclick="dset('chip',S.dr.chip==='${r}'?'':'${r}')">${r}</button>`).join('')}</div><div class="fld"><textarea id="rtext" placeholder="Add a note (optional if you picked a reason)" oninput="S.dr.text=this.value;foot()">${d.text.replace(/</g,'&lt;')}</textarea></div></div>`:''}
+ <div class="step"><h3>${e.name.split(' ').pop()}'s ${MO[D(o.date).getMonth()]}</h3><div class="strip">${strip}</div><div class="patt">${probs>1?`${probs} days in ${MO[D(o.date).getMonth()]} still need a review for this person.`:probs===1?'Only this day needs a review this month.':'No open problems this month.'} Click a day to open it.</div></div>
+ </div>
+ <div class="df" id="dfoot">${footH(c,ro)}</div></aside></div>`}
+function footH(c,ro){return `<button class="btn" style="border-color:transparent;color:var(--muted)" onclick="nav(1)||0" ${queue().findIndex(x=>x.id===S.dr.id)<queue().length-1?'':'disabled'}>Skip for now</button><span class="hint">${c.hint}</span>${ro?`<button class="btn" onclick="closeD()">Close</button>`:`<button class="btn primary" onclick="save()" ${c.ok?'':'disabled'}>${ico('check',17)} ${c.label}</button>`}`}
+function foot(){const o=find(S.dr.id);$('#dfoot').innerHTML=footH(check(),['confirmed','waiting'].includes(o.status))}
+
+/* ---------- overlays ---------- */
+function drawOver(focus){
+ const sel=[...S.sel].map(find),sn=sel.reduce((a,o)=>a+calc(o).n,0),so=sel.reduce((a,o)=>a+calc(o).o,0);
+ const sc=$('.db')?.scrollTop||0;
+ $('#over').innerHTML=(S.sel.size&&!S.dr?`<div class="batch" role="region" aria-label="Selected days"><div><b>${S.sel.size} selected</b><small>Normal ${dur(sn)} · Overtime ${dur(so)}</small></div><button class="ghost" onclick="S.sel.clear();drawB()">Clear</button><button class="btn primary" style="background:#fff;color:var(--deep)" onclick="confirmSel()">${ico('check',16)} Confirm ${S.sel.size} ${S.sel.size===1?'day':'days'}</button></div>`:'')
+ +(S.dr?drawer():'')
+ +(S.toast?`<div class="toast" role="status"><span class="tk">${ico('check',15)}</span>${S.toast.msg}${S.toast.undo?`<button onclick="S.toast.undo()">${ico('undo',14)} Undo</button>`:''}</div>`:'')
+ +(S.rules?`<div class="notes" onclick="S.rules=0;drawOver()"><div role="dialog" aria-label="Rules used on this screen" onclick="event.stopPropagation()"><h2>Rules used on this screen</h2><p style="color:var(--muted)">These come from your company's attendance settings. The screen applies them for you and shows the result on each day.</p>
+ <h3>Arriving late</h3><table class="rtable">${BANDS.map(b=>`<tr><td>${b[3]} late</td><td>${b[2]?'Late minutes not paid, and '+dur(b[2])+' more taken off':'Nothing taken off'}</td></tr>`).join('')}</table>
+ <h3>Attendance allowance</h3><table class="rtable"><tr><td>${LATEMAX} or more late days in a month (10 min or more counts as late)</td><td>Allowance not paid that month</td></tr></table>
+ <h3>Breaks and overtime</h3><table class="rtable"><tr><td>Break in each shift</td><td>1 h, not paid</td></tr><tr><td>Work after the shift ends</td><td>Overtime, in 30 min blocks</td></tr><tr><td>Overtime</td><td>Paid only after approval</td></tr></table>
+ <p><button class="btn primary" onclick="S.rules=0;drawOver()">Close</button></p></div></div>`:'')
+ +(S.notes?`<div class="notes" onclick="S.notes=0;drawOver()"><div onclick="event.stopPropagation()"><h2>What is new on this screen</h2><ol>
+ <li><b>Opens on today.</b> Only one day loads, so the screen is quick. Before, the whole month loaded.</li>
+ <li><b>The date sits first in the filter row</b> with arrows, a Day / Week / Month switch and a calendar that opens in one click. Dots on the calendar show which days still need work.</li>
+ <li><b>Earlier days are not forgotten.</b> A yellow line says how many older days still need a review, with one button to see them all.</li>
+ <li><b>Four big counters replace the two rows of tabs.</b> Click one to filter. Click again to clear.</li>
+ <li><b>One-click Confirm on each ready row</b>, with Undo. Tick boxes and "Select all ready" still confirm many at once.</li>
+ <li><b>Click anywhere on a row</b> to open the day. The three-dot menu has Mark as leave and Mark as day off.</li>
+ <li><b>The review panel asks one question first:</b> Worked, On leave, Day off or Absent. Then it shows only what that choice needs.</li>
+ <li><b>On leave</b> shows leave types with the days left, and full or half day.</li>
+ <li><b>Reasons are one tap</b> ("Forgot to clock", "Clock machine was down"), with a note box if needed.</li>
+ <li><b>Save moves straight to the next day that needs a review.</b> Arrow keys also move, Esc closes.</li>
+ <li><b>Calendar view for week and month:</b> one coloured square per person per day. Problems stand out at once.</li>
+ <li><b>The rules are shown, not hidden.</b> A late row carries a small red tag ("12 min late · −30 min"). The panel shows the late steps, what is taken off, and how close the person is to losing the attendance allowance. A Rules button lists every rule.</li>
+ <li><b>Each person's month strip</b> in the panel shows if the same problem keeps happening.</li></ol>
+ <p style="margin-top:14px"><button class="btn primary" onclick="S.notes=0;drawOver()">Close</button></p></div></div>`:'');
+ if($('.db'))$('.db').scrollTop=sc;
+ if(focus)$(focus==='in'?'#tin':'#tout')?.focus()}
+document.addEventListener('click',()=>{if(S.pop){S.pop=0;drawF()}if(S.menu){S.menu=null;drawB()}});
+document.addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+ if(e.key==='Escape'){if(S.notes||S.rules){S.notes=S.rules=0;drawOver()}else if(S.dr)closeD();else if(S.pop){S.pop=0;drawF();$('#datebtn').focus()}}
+ else if(S.dr&&!typing&&e.key==='ArrowRight')nav(1);else if(S.dr&&!typing&&e.key==='ArrowLeft')nav(-1)});
+drawF();drawB();
+</script>
+</body>
+</html>

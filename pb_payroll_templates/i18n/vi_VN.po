@@ -1,0 +1,2269 @@
+# Vietnamese translation for pb_payroll_templates.
+# Started 2026-11-05 (MANAGERCOL part 4) with the one sentence that changed;
+# the rest of this module's screens are not translated yet.
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: vi_VN\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "This month’s inputs. Saved records stay unchanged, except managers from the file."
+msgstr "Dữ liệu đầu vào tháng này. Hồ sơ đã lưu giữ nguyên, trừ người quản lý từ tệp."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Compute now. Choose what to keep afterwards."
+msgstr "Tính lương ngay. Chọn thông tin cần giữ lại sau."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Review input changes →"
+msgstr "Xem lại thay đổi từ tệp →"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "This payroll only"
+msgstr "Chỉ dùng cho đợt lương này"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Keep selected for future payrolls"
+msgstr "Giữ các mục đã chọn cho những đợt lương sau"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "%s now has a different contract. Review the change in Records Desk."
+msgstr "%s hiện có hợp đồng khác. Hãy kiểm tra thay đổi trong Bàn hồ sơ."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "%s row %s"
+msgstr "Hàng %s %s"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "%s selected values will be sent through your record-update approval route. Once approved, they become employee or contract records used by future payrolls. This payroll’s computed payslips stay as they are."
+msgstr "Các giá trị được chọn %s sẽ được gửi qua lộ trình phê duyệt cập nhật bản ghi của bạn. Sau khi được phê duyệt, chúng sẽ trở thành hồ sơ nhân viên hoặc hợp đồng được sử dụng trong bảng lương trong tương lai. Phiếu lương được tính toán của bảng lương này vẫn giữ nguyên như cũ."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "%s selected values will stay specific to this payroll. Employee and contract records stay as they are. This decision is visible to other payroll reviewers."
+msgstr "Các giá trị được chọn %s sẽ vẫn dành riêng cho bảng lương này. Hồ sơ nhân viên và hợp đồng vẫn giữ nguyên. Quyết định này được hiển thị cho những người đánh giá bảng lương khác."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "%s · %s changed after review. Review the file again; nothing was applied."
+msgstr "%s · %s đã thay đổi sau khi xem xét. Xem lại tập tin một lần nữa; không có gì được áp dụng."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "%s · %s changed on record after this review was captured. Nothing was saved. Review the current record in Records Desk."
+msgstr "%s · %s đã thay đổi trong hồ sơ sau lần kiểm tra này. Chưa lưu thay đổi nào. Hãy xem hồ sơ hiện tại trong Bàn hồ sơ."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "%s · %s changed since download. Download again to review the latest value."
+msgstr "%s · %s đã thay đổi kể từ khi tải xuống. Tải xuống lại để xem lại giá trị mới nhất."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "%s · %s: enter a value, not an Excel formula."
+msgstr "%s · %s: nhập giá trị, không phải công thức Excel."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "%s · %s: saved records refreshed; workbook context was ignored."
+msgstr "%s · %s: làm mới các bản ghi đã lưu; bối cảnh sổ làm việc đã bị bỏ qua."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "%s · %s: this month’s saved input changed since download. Your uploaded value is shown for review; confirming replaces only this month’s input."
+msgstr "%s · %s: dữ liệu đầu vào đã lưu của tháng này đã thay đổi kể từ khi tải xuống. Giá trị tải lên của bạn được hiển thị để xem xét; xác nhận chỉ thay thế đầu vào của tháng này."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "%s: %s is read-only context."
+msgstr "%s: %s là ngữ cảnh chỉ đọc."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "%s: %s needs a valid number."
+msgstr "%s: %s cần số hợp lệ."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "%s: Employee ID cannot be changed (file has %s)."
+msgstr "%s: Không thể thay đổi ID nhân viên (tệp có %s)."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "%s: columns for the same saved field contain conflicting values. Use the same value, or leave one blank."
+msgstr "%s: các cột cho cùng một trường đã lưu chứa các giá trị xung đột. Sử dụng cùng một giá trị hoặc để trống một giá trị."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "%s: duplicate Employee ID; keep one row."
+msgstr "%s: ID nhân viên trùng lặp; giữ một hàng."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "%s: email cannot be changed."
+msgstr "%s: không thể thay đổi email."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid ". Computed payslips are preserved."
+msgstr ". Các phiếu lương đã tính toán được bảo toàn."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid ". Monthly inputs are ready for"
+msgstr ". Đầu vào hàng tháng đã sẵn sàng cho"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid ". System records are refreshed when the run starts; confirmed edits apply to this month only."
+msgstr ". Bản ghi hệ thống được làm mới khi quá trình chạy bắt đầu; các chỉnh sửa đã được xác nhận chỉ áp dụng cho tháng này."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "1 · Monthly pay inputs"
+msgstr "1 · Đầu vào thanh toán hàng tháng"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "2 · Employee & contract records"
+msgstr "2 · Hồ sơ nhân viên và hợp đồng"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "A Payroll Manager can change workbook layouts."
+msgstr "Người quản lý tính lương có thể thay đổi bố cục sổ làm việc."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "A mapped record update was refused. Nothing was applied; review the values in Records Desk."
+msgstr "Yêu cầu cập nhật hồ sơ liên kết đã bị từ chối. Chưa áp dụng thay đổi nào. Hãy kiểm tra các giá trị trong Bàn hồ sơ."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "A mapping changed after this payroll. Review the field in Records Desk."
+msgstr "Một liên kết đã thay đổi sau kỳ lương này. Hãy kiểm tra trường dữ liệu trong Bàn hồ sơ."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "A selected cell has already been decided or cannot update a record. Refresh the review."
+msgstr "Ô được chọn đã được quyết định hoặc không thể cập nhật bản ghi. Làm mới đánh giá."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "A selected employee is no longer in this company."
+msgstr "Một nhân viên được chọn không còn ở công ty này nữa."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "A workbook that fits your payroll"
+msgstr "Một sổ làm việc phù hợp với bảng lương của bạn"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "A · Employee"
+msgstr "A · Nhân viên"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Activate this configuration and assign employees before starting a pay run. You can prepare its templates now."
+msgstr "Kích hoạt cấu hình này và phân công nhân viên trước khi bắt đầu tính lương. Bạn có thể chuẩn bị các mẫu của nó ngay bây giờ."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Activate this payroll configuration before using its monthly inputs in Pay Run."
+msgstr "Kích hoạt cấu hình bảng lương này trước khi sử dụng dữ liệu đầu vào hàng tháng của nó trong Tính lương."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "All inputs"
+msgstr "Tất cả đầu vào"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Also update mapped master records (approval rules apply)"
+msgstr "Đồng thời cập nhật các bản ghi chính được ánh xạ (áp dụng quy tắc phê duyệt)"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Always included · Values from mapped employee records"
+msgstr "Luôn được bao gồm · Giá trị từ hồ sơ nhân viên được ánh xạ"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "An edited field is unknown or duplicated."
+msgstr "Trường đã chỉnh sửa không xác định hoặc bị trùng lặp."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Application record · %s"
+msgstr "Hồ sơ ứng tuyển · %s"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Application source · %s"
+msgstr "Nguồn ứng dụng · %s"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Awaiting approval"
+msgstr "Đang chờ duyệt"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "B · Employee ID"
+msgstr "B · Mã nhân viên"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Bank account record"
+msgstr "Hồ sơ tài khoản ngân hàng"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Blank cells are ignored. Identity columns stay protected. Confirmed employee changes follow the existing approval route."
+msgstr "Các ô trống sẽ bị bỏ qua. Cột nhận dạng vẫn được bảo vệ. Những thay đổi về nhân viên đã được xác nhận tuân theo lộ trình phê duyệt hiện có."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Blank cells keep saved values"
+msgstr "Các ô trống giữ giá trị đã lưu"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Blank keeps saved value · 0 clears an amount · Tab to move · Paste from Excel"
+msgstr "Trống giữ giá trị đã lưu · 0 xóa số tiền · Tab để di chuyển · Dán từ Excel"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Blank means keep"
+msgstr "Trống có nghĩa là giữ"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Blank rows for %s are reference only because these employees are outside the current payroll population. No payroll inputs were taken from those rows."
+msgstr "Các hàng trống cho %s chỉ mang tính tham khảo vì những nhân viên này nằm ngoài nhóm trong bảng lương hiện tại. Không có đầu vào bảng lương nào được lấy từ các hàng đó."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Calculated fields · reference only"
+msgstr "Các trường được tính toán · chỉ mang tính tham khảo"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Cancel"
+msgstr "Huỷ"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Changed"
+msgstr "Có thay đổi"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Changed mapped field"
+msgstr "Trường ánh xạ đã thay đổi"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Changed mapped fields"
+msgstr "Các trường được ánh xạ đã thay đổi"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Changed since last month"
+msgstr "Đã thay đổi kể từ tháng trước"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Choose a confirmed monthly review."
+msgstr "Chọn một đánh giá hàng tháng được xác nhận."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Choose a payroll configuration in the current company."
+msgstr "Chọn cấu hình bảng lương ở công ty hiện tại."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Choose a valid .xlsx workbook under 10 MB."
+msgstr "Chọn sổ làm việc .xlsx hợp lệ có dung lượng dưới 10 MB."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Choose a valid pay month."
+msgstr "Chọn tháng lương hợp lệ."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Choose an employee or monthly workbook."
+msgstr "Chọn một nhân viên hoặc sổ làm việc hàng tháng."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "Choose what happens next"
+msgstr "Chọn điều gì xảy ra tiếp theo"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Clear selection"
+msgstr "Bỏ chọn"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Close"
+msgstr "Đóng"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Close review"
+msgstr "Đóng đánh giá"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Compare mapped fields with the saved records, see Excel-only inputs, and choose what to keep for future payrolls. This review stays available on the batch."
+msgstr "So sánh các trường được ánh xạ với các bản ghi đã lưu, xem thông tin đầu vào chỉ có trong Excel và chọn nội dung cần giữ lại cho bảng lương trong tương lai. Đánh giá này vẫn có sẵn trên lô."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Compared with"
+msgstr "So với"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Complete the required Time inputs before computing payroll:\n%s"
+msgstr "Hoàn thành các yêu cầu nhập Thời gian trước khi tính lương: %s"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Complete the required monthly inputs before computing payroll:\n%s"
+msgstr "Hoàn thành các dữ liệu đầu vào bắt buộc hàng tháng trước khi tính lương: %s"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "Compute with this file"
+msgstr "Tính toán với tập tin này"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Configure Templates"
+msgstr "Định cấu hình mẫu"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Configure a reusable layout, then return here to upload this month’s file."
+msgstr "Định cấu hình bố cục có thể sử dụng lại, sau đó quay lại đây để tải tệp của tháng này lên."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Configure columns →"
+msgstr "Cấu hình cột →"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Configure fields →"
+msgstr "Định cấu hình các trường →"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Confirm"
+msgstr "Xác nhận"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Confirmed workbook changes for this payroll configuration."
+msgstr "Đã xác nhận các thay đổi trong sổ làm việc cho cấu hình bảng lương này."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Connected records included"
+msgstr "Đã bao gồm các bản ghi được kết nối"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Connected values included · Employee records is locked"
+msgstr "Bao gồm các giá trị được kết nối · Hồ sơ nhân viên bị khóa"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Contract record"
+msgstr "Hồ sơ hợp đồng"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Create a payroll configuration to start using templates."
+msgstr "Tạo cấu hình bảng lương để bắt đầu sử dụng các mẫu."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Current value"
+msgstr "Giá trị hiện tại"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Decision history ·"
+msgstr "Lịch sử quyết định ·"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Default"
+msgstr "Mặc định"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Download Excel review"
+msgstr "Tải xuống bài đánh giá Excel"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Downloads"
+msgstr "Tải xuống"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Draft review roster: %s existing Employee records out of %s source people. Payroll assignments are unchanged."
+msgstr "Lịch làm việc đánh giá dự thảo: %s hồ sơ nhân viên hiện có trong số những người nguồn %s. Nhiệm vụ trả lương không thay đổi."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Drag fields between tabs, or use each field’s menu. Arrange them in the order your team works."
+msgstr "Kéo các trường giữa các tab hoặc sử dụng menu của từng trường. Sắp xếp chúng theo thứ tự nhóm của bạn làm việc."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Duplicate field column: %s"
+msgstr "Cột trường trùng lặp: %s"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Edit any input below. Corrections apply to"
+msgstr "Chỉnh sửa bất kỳ đầu vào nào bên dưới. Việc sửa chữa áp dụng cho"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Editable Time & Monthly adjustments"
+msgstr "Thời gian có thể chỉnh sửa và điều chỉnh hàng tháng"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Edited"
+msgstr "Đã chỉnh sửa"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Edited here"
+msgstr "Đã chỉnh sửa ở đây"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Edited in review · this month only"
+msgstr "Đã chỉnh sửa trong đánh giá · chỉ trong tháng này"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+#: code:addons/pb_payroll_templates/models/templates.py:0
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Employee ID"
+msgstr "Nhân viên ID"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Employee ID · Name"
+msgstr "ID nhân viên · Tên"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Employee change approvals and Undo → Records Desk history"
+msgstr "Phê duyệt thay đổi của nhân viên và Hoàn tác → Lịch sử Bàn ghi"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Employee details, contracted salary and fixed recurring allowances. Pre-filled with the latest saved records."
+msgstr "Thông tin chi tiết về nhân viên, mức lương theo hợp đồng và các khoản phụ cấp định kỳ cố định. Điền sẵn các bản ghi đã lưu mới nhất."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Employee name"
+msgstr "Tên nhân viên"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Employee record"
+msgstr "Hồ sơ nhân viên"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Employee records"
+msgstr "hồ sơ nhân viên"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Employee records accepts only saved employee, contract, contract component and bank fields. Saved records can also be placed in Monthly adjustments; Time accepts monthly inputs."
+msgstr "Hồ sơ nhân viên chỉ chấp nhận các trường nhân viên, hợp đồng, thành phần hợp đồng và ngân hàng đã lưu. Các bản ghi đã lưu cũng có thể được đặt trong mục Điều chỉnh hàng tháng; Thời gian chấp nhận đầu vào hàng tháng."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Employee, contract and monthly records"
+msgstr "Hồ sơ nhân viên, hợp đồng và hàng tháng"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Enter 0 to set an amount to zero."
+msgstr "Nhập 0 để đặt số tiền thành 0."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Enter Yes or No."
+msgstr "Nhập Có hoặc Không."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Enter a number greater than zero."
+msgstr "Nhập một số lớn hơn 0."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Enter a valid number."
+msgstr "Nhập một số hợp lệ."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Enter a valid value."
+msgstr "Nhập một giá trị hợp lệ."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Enter a value, not a formula."
+msgstr "Nhập một giá trị, không phải một công thức."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Enter a whole number."
+msgstr "Nhập một số nguyên."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Every adjustment employee must also appear on the Time tab."
+msgstr "Mọi nhân viên điều chỉnh cũng phải xuất hiện trên tab Thời gian."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Every employee needs a unique value for %s before downloading. Update missing or duplicate values in the mapped employee field."
+msgstr "Mỗi nhân viên cần có một giá trị duy nhất cho %s trước khi tải xuống. Cập nhật các giá trị bị thiếu hoặc trùng lặp trong trường nhân viên được ánh xạ."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Every employee needs a unique value for %s in the mapped employee field before preparing pay data."
+msgstr "Mỗi nhân viên cần một giá trị duy nhất cho %s trong trường nhân viên được ánh xạ trước khi chuẩn bị dữ liệu trả lương."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Every input. Every source. Every change."
+msgstr "Mọi đầu vào. Mỗi nguồn. Mọi thay đổi."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Excel only"
+msgstr "Chỉ Excel"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "Excel only · enter again next payroll"
+msgstr "Chỉ Excel · nhập lại bảng lương tiếp theo"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Excel-only values"
+msgstr "Giá trị chỉ có trong Excel"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "Exporting this review requires permission to export employee records."
+msgstr "Việc xuất đánh giá này cần có quyền xuất hồ sơ nhân viên."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Field"
+msgstr "Trường"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Finalized payroll is preferred; computed payroll or saved inputs are labelled per cell. Same-month reruns never become the comparison."
+msgstr "Ưu tiên bảng lương cuối cùng; bảng lương được tính toán hoặc đầu vào đã lưu được dán nhãn trên mỗi ô. Những lần phát lại cùng tháng không bao giờ có thể so sánh được."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Find a field"
+msgstr "Tìm trường"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Find a field…"
+msgstr "Tìm một trường…"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Find an input field…"
+msgstr "Tìm trường nhập…"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Find employee or ID"
+msgstr "Tìm nhân viên hoặc ID"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Find employee or ID…"
+msgstr "Tìm nhân viên hoặc ID…"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Find field"
+msgstr "Tìm trường"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "Fix upload to continue"
+msgstr "Sửa tải lên để tiếp tục"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Green fields are saved master data and can be placed in Employee records or Monthly adjustments. Their mappings and review permissions stay the same. Yellow fields are monthly inputs and can only be placed in Time or Monthly adjustments. Use Show calculated fields to inspect formula outputs. Defaults use component types, quantities and record mappings. Review ambiguous inputs before first use. Moving a field changes its worksheet and position; its payroll calculation stays the same."
+msgstr "Các trường màu xanh lá cây là dữ liệu chính đã được lưu và có thể được đặt trong hồ sơ Nhân viên hoặc Điều chỉnh hàng tháng. Quyền ánh xạ và đánh giá của họ vẫn giữ nguyên. Các trường màu vàng là thông tin nhập hàng tháng và chỉ có thể được đặt trong phần Điều chỉnh Thời gian hoặc Hàng tháng. Sử dụng Hiển thị các trường được tính toán để kiểm tra kết quả đầu ra của công thức. Mặc định sử dụng các loại thành phần, số lượng và ánh xạ bản ghi. Xem lại những thông tin đầu vào mơ hồ trước khi sử dụng lần đầu. Di chuyển một trường sẽ thay đổi trang tính và vị trí của nó; cách tính lương của nó vẫn giữ nguyên."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Historical payroll: “On record” means the value at first review. An original before-value was not captured."
+msgstr "Bảng lương lịch sử: “Trong hồ sơ” có nghĩa là giá trị ở lần xem xét đầu tiên. Giá trị ban đầu trước đó không được ghi lại."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Identity columns are read-only"
+msgstr "Các cột nhận dạng chỉ đọc"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Identity protected"
+msgstr "Bảo vệ danh tính"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Import history"
+msgstr "Lịch sử nhập khẩu"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Includes saved-record fields selected in Employee records or Monthly adjustments. Record changes require a separate reviewed import."
+msgstr "Bao gồm các trường bản ghi đã lưu được chọn trong bản ghi Nhân viên hoặc Điều chỉnh hàng tháng. Những thay đổi trong bản ghi yêu cầu phải có một lần nhập được đánh giá riêng."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Input changes"
+msgstr "Thay đổi đầu vào"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Input changes reviewed"
+msgstr "Các thay đổi đầu vào đã được xem xét"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Keep employee records current. Configure reusable monthly input templates."
+msgstr "Giữ hồ sơ nhân viên hiện tại. Định cấu hình các mẫu đầu vào hàng tháng có thể sử dụng lại."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "Keep for future payrolls"
+msgstr "Giữ cho bảng lương trong tương lai"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "Keep selected inputs for future payrolls"
+msgstr "Giữ các đầu vào đã chọn cho bảng lương trong tương lai"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "Keep these values for future payrolls?"
+msgstr "Giữ những giá trị này cho bảng lương trong tương lai?"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Keep your input decisions with this payroll."
+msgstr "Giữ các quyết định đầu vào của bạn với bảng lương này."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Latest saved records"
+msgstr "Bản ghi đã lưu mới nhất"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Leave cells blank to keep current values."
+msgstr "Để trống các ô để giữ giá trị hiện tại."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Live workbook preview"
+msgstr "Xem trước sổ làm việc trực tiếp"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Loading your saved input review…"
+msgstr "Đang tải bài đánh giá đầu vào đã lưu của bạn…"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Make a lasting change"
+msgstr "Thực hiện một sự thay đổi lâu dài"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Mapped changes to decide"
+msgstr "Các thay đổi được ánh xạ để quyết định"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Mapped employee code"
+msgstr "Mã nhân viên được ánh xạ"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Mapped employee name"
+msgstr "Tên nhân viên được ánh xạ"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Mapping needs review · %s"
+msgstr "Cần kiểm tra liên kết · %s"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "Matches the record"
+msgstr "Phù hợp với kỷ lục"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Missing worksheet: %s"
+msgstr "Thiếu bảng tính: %s"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Monthly adjustments"
+msgstr "Điều chỉnh hằng tháng"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Monthly input — review the suggested placement"
+msgstr "Đầu vào hàng tháng - xem xét vị trí được đề xuất"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Monthly layout"
+msgstr "Bố cục hàng tháng"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Monthly payroll input spreadsheet"
+msgstr "Bảng tính nhập lương hàng tháng"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "Monthly payroll workbooks keep employee, contract and bank records read-only. Use Employee & contract records for lasting changes."
+msgstr "Sổ làm việc tính lương hàng tháng giữ cho hồ sơ nhân viên, hợp đồng và ngân hàng ở chế độ chỉ đọc. Sử dụng hồ sơ nhân viên và hợp đồng để có những thay đổi lâu dài."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Monthly templates require a complete calendar month."
+msgstr "Mẫu hàng tháng yêu cầu một tháng dương lịch hoàn chỉnh."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Move earlier"
+msgstr "Chuyển lên trước"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Move later"
+msgstr "Chuyển xuống sau"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Move to Employee records"
+msgstr "Di chuyển đến hồ sơ nhân viên"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Move to Monthly adjustments"
+msgstr "Chuyển sang Điều chỉnh hàng tháng"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Move to Time"
+msgstr "Di chuyển theo thời gian"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Needs attention"
+msgstr "Cần chú ý"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Next"
+msgstr "Tiếp"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Next employees"
+msgstr "Nhân viên tiếp theo"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "No calculated fields match your search."
+msgstr "Không có trường được tính toán nào phù hợp với tìm kiếm của bạn."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "No contract to update."
+msgstr "Không có hợp đồng để cập nhật."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "No inputs match these filters. Choose “All inputs” or clear your search."
+msgstr "Không có đầu vào nào khớp với các bộ lọc này. Chọn “Tất cả đầu vào” hoặc xóa tìm kiếm của bạn."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "No inputs match this view"
+msgstr "Không có đầu vào nào phù hợp với chế độ xem này"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "No monthly amount supplied · zero for this month"
+msgstr "Không có số tiền hàng tháng được cung cấp · không cho tháng này"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "No prior value"
+msgstr "Không có giá trị trước"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "No spreadsheet input snapshot for this payroll."
+msgstr "Không có ảnh chụp nhanh đầu vào bảng tính cho bảng lương này."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "No workbook uploaded yet. Downloading a template does not import it."
+msgstr "Chưa có sổ làm việc nào được tải lên. Tải xuống một mẫu không nhập nó."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Note for other reviewers"
+msgstr "Lưu ý cho người đánh giá khác"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Nothing changes. All supplied values already match, or the editable cells are blank."
+msgstr "Không có gì thay đổi. Tất cả các giá trị được cung cấp đều khớp hoặc các ô có thể chỉnh sửa đều trống."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "On record:"
+msgstr "Trong hồ sơ:"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Open Records Desk"
+msgstr "Mở Bàn hồ sơ"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Open a monthly input review first."
+msgstr "Trước tiên hãy mở bản đánh giá đầu vào hàng tháng."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Optional note for other reviewers"
+msgstr "Ghi chú tùy chọn cho những người đánh giá khác"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "PAYROLL INPUT REVIEW"
+msgstr "XEM XÉT ĐẦU VÀO BẢNG LƯƠNG"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Pay month"
+msgstr "Tháng lương"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "Payroll %s: %s"
+msgstr "Bảng lương %s: %s"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Payroll calculates these fields. They cannot be added to the input template or moved between tabs."
+msgstr "Bảng lương tính toán các trường này. Không thể thêm chúng vào mẫu đầu vào hoặc di chuyển giữa các tab."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Payroll configuration"
+msgstr "Cấu hình bảng lương"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Payroll input comparison spreadsheet"
+msgstr "Bảng tính so sánh đầu vào tiền lương"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Payroll inputs changed after this snapshot. Inspect the current payslip before deciding in Records Desk."
+msgstr "Đầu vào bảng lương đã thay đổi sau ảnh chụp nhanh này. Kiểm tra phiếu lương hiện tại trước khi quyết định tại Bàn ghi hồ sơ."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Payroll scheme selected from Templates. No workbook has been uploaded. Choose the pay period, then upload and confirm your Excel workbook in the Pay data step."
+msgstr "Sơ đồ tính lương được chọn từ Mẫu. Không có sổ làm việc nào được tải lên. Chọn kỳ thanh toán, sau đó tải lên và xác nhận sổ làm việc Excel của bạn ở bước Dữ liệu thanh toán."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Payrolls computed from system records alone have no workbook changes to decide."
+msgstr "Bảng lương được tính chỉ từ bản ghi hệ thống không có quyết định thay đổi sổ làm việc nào."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Preparing your workbook…"
+msgstr "Đang chuẩn bị sổ làm việc của bạn…"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Previous"
+msgstr "Trước"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Previous employees"
+msgstr "Nhân viên trước đây"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Prior:"
+msgstr "Trước:"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "Reading workbook…"
+msgstr "Đọc sách bài tập…"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Ready for your pay month."
+msgstr "Sẵn sàng cho tháng lương của bạn."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Ready to confirm"
+msgstr "Sẵn sàng xác nhận"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "Record update awaiting approval"
+msgstr "Cập nhật bản ghi đang chờ phê duyệt"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Record updates in approval"
+msgstr "Ghi lại các cập nhật trong phê duyệt"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Recurring salary is missing for %s. Update the employee / contract records before recomputing payroll."
+msgstr "Thiếu lương định kỳ cho %s. Cập nhật hồ sơ nhân viên/hợp đồng trước khi tính lại bảng lương."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Recurring salary is missing. Update employee / contract records or provide the required salary input before computing payroll:\n%s"
+msgstr "Lương định kỳ bị thiếu. Cập nhật hồ sơ nhân viên/hợp đồng hoặc cung cấp đầu vào lương theo yêu cầu trước khi tính lương: %s"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Refresh"
+msgstr "Làm mới"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Refresh review"
+msgstr "Làm mới bài đánh giá"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Remove from workbook"
+msgstr "Xóa khỏi sổ làm việc"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Resolve all workbook issues before confirming changes."
+msgstr "Giải quyết tất cả các vấn đề về sổ làm việc trước khi xác nhận thay đổi."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Resolve the review issues before confirming:\n%s"
+msgstr "Giải quyết các vấn đề xem xét trước khi xác nhận: %s"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Resolve these issues and import again"
+msgstr "Giải quyết các vấn đề này và nhập lại"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Restored saved value"
+msgstr "Đã khôi phục giá trị đã lưu"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Review before applying"
+msgstr "Xem xét trước khi áp dụng"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "Review file to continue"
+msgstr "Xem lại tệp để tiếp tục"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Review inputs →"
+msgstr "Xem lại đầu vào →"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Review monthly inputs"
+msgstr "Xem lại đầu vào hàng tháng"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Review the populated values, fill any gaps and upload it for the same pay month. Pending approvals and unavailable values remain blank."
+msgstr "Xem lại các giá trị đã điền, điền vào bất kỳ khoảng trống nào và tải nó lên cho cùng một tháng lương. Các giá trị đang chờ phê duyệt và không có sẵn vẫn được để trống."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Review what changed and choose which mapped values to save for future payrolls. You can also return from the batch later."
+msgstr "Xem lại những gì đã thay đổi và chọn giá trị được ánh xạ để lưu cho bảng lương trong tương lai. Bạn cũng có thể quay lại từ đợt sau."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Reviewed payroll inputs for %s"
+msgstr "Đã xem xét đầu vào bảng lương cho %s"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Save layout"
+msgstr "Lưu mẫu"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Save the monthly layout before switching configurations."
+msgstr "Lưu bố cục hàng tháng trước khi chuyển đổi cấu hình."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Saved %s input for this month"
+msgstr "Đã lưu đầu vào %s cho tháng này"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Saved edit for this month only"
+msgstr "Chỉnh sửa đã lưu chỉ trong tháng này"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Saved employee / contract context"
+msgstr "Bối cảnh nhân viên/hợp đồng đã lưu"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Saved for future"
+msgstr "Lưu giữ cho tương lai"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Saved for future payrolls"
+msgstr "Được lưu cho bảng lương trong tương lai"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Saved monthly inputs"
+msgstr "Đầu vào hàng tháng được lưu"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Saved record"
+msgstr "Bản ghi đã lưu"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "Saved record · read-only"
+msgstr "Bản ghi đã lưu · chỉ đọc"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "Saved records are read-only in monthly payroll workbooks. Use Employee & contract records for lasting changes."
+msgstr "Các bản ghi đã lưu ở dạng chỉ đọc trong sổ làm việc trả lương hàng tháng. Sử dụng hồ sơ nhân viên và hợp đồng để có những thay đổi lâu dài."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Saving…"
+msgstr "Đang lưu…"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Search employees"
+msgstr "Tìm kiếm nhân viên"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Search input fields"
+msgstr "Tìm kiếm các trường đầu vào"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "See exactly what will change."
+msgstr "Xem chính xác những gì sẽ thay đổi."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "See workbook values, review decisions, and choose which mapped changes to keep for future payrolls."
+msgstr "Xem các giá trị sổ làm việc, xem xét các quyết định và chọn những thay đổi được ánh xạ để giữ lại cho các bảng lương trong tương lai."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Select a cell to inspect its source and previous-month value. Employee identity and calculated fields stay protected."
+msgstr "Chọn một ô để kiểm tra nguồn và giá trị tháng trước của nó. Danh tính nhân viên và các trường được tính toán luôn được bảo vệ."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Select all matching undecided cells"
+msgstr "Chọn tất cả các ô chưa quyết định phù hợp"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Select changes"
+msgstr "Chọn thay đổi"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "Select the changed mapped cells you want to decide."
+msgstr "Chọn các ô được ánh xạ đã thay đổi mà bạn muốn quyết định."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Select the changes you want to apply."
+msgstr "Chọn những thay đổi bạn muốn áp dụng."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Selected month only · Employee and contract records stay unchanged"
+msgstr "Chỉ tháng đã chọn · Hồ sơ nhân viên và hợp đồng không thay đổi"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Set to 0"
+msgstr "Đặt thành 0"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Show input changes"
+msgstr "Hiển thị các thay đổi đầu vào"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Some fields live only in Excel."
+msgstr "Một số trường chỉ tồn tại trong Excel."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Some mapped record changes cannot be applied. Review them in Records Desk before continuing."
+msgstr "Một số thay đổi trong hồ sơ liên kết chưa thể áp dụng. Hãy kiểm tra trong Bàn hồ sơ trước khi tiếp tục."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "Some selected values cannot be saved:\n%s"
+msgstr "Không thể lưu một số giá trị đã chọn: %s"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Some values could not be saved"
+msgstr "Không thể lưu một số giá trị"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "Someone else updated this review. Refresh it to see their decisions before continuing."
+msgstr "Một người khác đã cập nhật đánh giá này. Hãy làm mới nó để xem quyết định của họ trước khi tiếp tục."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Standard employee / contract record"
+msgstr "Hồ sơ nhân viên/hợp đồng tiêu chuẩn"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "Switch to this payroll’s company to review its input changes."
+msgstr "Chuyển sang công ty trả lương này để xem xét những thay đổi đầu vào của nó."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "System record"
+msgstr "Bản ghi hệ thống"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Template pay month"
+msgstr "Mẫu lương tháng"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Template settings changed since download. Your workbook values have been matched to the current input fields. Review all fields below before continuing."
+msgstr "Cài đặt mẫu đã thay đổi kể từ khi tải xuống. Giá trị sổ làm việc của bạn đã được khớp với các trường nhập hiện tại. Xem lại tất cả các trường bên dưới trước khi tiếp tục."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "The choice could not be saved. Refresh the review and try again."
+msgstr "Không thể lưu lựa chọn. Hãy làm mới bài đánh giá và thử lại."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "The columns in %s changed. Start with a fresh download."
+msgstr "Các cột trong %s đã thay đổi. Bắt đầu với một bản tải xuống mới."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "The download uses the selected month’s connected records and saved inputs. Previous months’ bonuses and deductions never carry forward. Missing or unapproved source values remain blank. To edit a mapped record for payroll, move it into Monthly adjustments; the Employee records worksheet stays locked."
+msgstr "Quá trình tải xuống sử dụng các bản ghi được kết nối và thông tin đầu vào đã lưu của tháng đã chọn. Tiền thưởng và các khoản khấu trừ của tháng trước không bao giờ được chuyển tiếp. Các giá trị nguồn bị thiếu hoặc không được phê duyệt vẫn để trống. Để chỉnh sửa bản ghi được ánh xạ cho bảng lương, hãy chuyển bản ghi đó vào phần Điều chỉnh hàng tháng; bảng tính hồ sơ nhân viên vẫn bị khóa."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "The edited input list is invalid."
+msgstr "Danh sách đầu vào đã chỉnh sửa không hợp lệ."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "The field list changed. Reload the layout and try again."
+msgstr "Danh sách trường đã thay đổi. Tải lại bố cục và thử lại."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "The generated pay data contains duplicate input bindings. Review the component sources."
+msgstr "Dữ liệu trả lương được tạo có chứa các ràng buộc đầu vào trùng lặp. Xem lại các nguồn thành phần."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "The layout changed. Review a fresh workbook."
+msgstr "Bố cục đã thay đổi. Xem lại một sổ làm việc mới."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "The migration branch is closed. Showing its main payroll configuration."
+msgstr "Nhánh di chuyển đã đóng cửa. Hiển thị cấu hình bảng lương chính của nó."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "The monthly layout changed after this download. Download a fresh workbook."
+msgstr "Bố cục hàng tháng đã thay đổi sau lần tải xuống này. Tải xuống một sổ làm việc mới."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "The monthly payroll records belong to a different company."
+msgstr "Hồ sơ trả lương hàng tháng thuộc về một công ty khác."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "The payroll population changed. Review this import again."
+msgstr "Dân số trong bảng lương đã thay đổi. Hãy xem lại lần nhập này."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "The record update could not be completed. No review decisions were saved."
+msgstr "Việc cập nhật bản ghi không thể hoàn thành. Không có quyết định xem xét nào được lưu."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "The review could not be downloaded."
+msgstr "Không thể tải xuống bài đánh giá."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "The review could not be loaded. Try refreshing."
+msgstr "Không thể tải bài đánh giá. Hãy thử làm mới."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "The scheme’s employee code stays first on all three tabs. Monthly templates include connected values for the chosen period."
+msgstr "Mã nhân viên của chương trình vẫn đứng đầu trên cả ba tab. Mẫu hàng tháng bao gồm các giá trị được kết nối trong khoảng thời gian đã chọn."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "The selected employees no longer exist. Refresh this review."
+msgstr "Các nhân viên được chọn không còn tồn tại. Làm mới đánh giá này."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "The worksheet exceeds the supported size."
+msgstr "Bảng tính vượt quá kích thước được hỗ trợ."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Their current records."
+msgstr "Kỷ lục hiện tại của họ."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "These workbook fields were removed or their saved-record source changed: %s. Download the current template and copy your entries into it."
+msgstr "Các trường sổ làm việc này đã bị xóa hoặc nguồn bản ghi đã lưu của chúng đã thay đổi: %s. Tải xuống mẫu hiện tại và sao chép các mục của bạn vào đó."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "They are retained with this payroll for review, but are not stored as reusable employee or contract fields. Enter them again for the next payroll, or ask your administrator to map them to a system field."
+msgstr "Chúng được giữ lại cùng với bảng lương này để xem xét nhưng không được lưu trữ dưới dạng các trường hợp đồng hoặc nhân viên có thể tái sử dụng. Nhập lại chúng cho bảng lương tiếp theo hoặc yêu cầu quản trị viên của bạn ánh xạ chúng tới trường hệ thống."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "This branch is closed. Open Templates from the main payroll configuration."
+msgstr "Chi nhánh này đã đóng cửa. Mở Mẫu từ cấu hình bảng lương chính."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "This configuration does not allow master-record updates from payroll inputs."
+msgstr "Cấu hình này không cho phép cập nhật bản ghi chính từ đầu vào bảng lương."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "This input has multiple record destinations. Review its mapping before updating records."
+msgstr "Đầu vào này có nhiều điểm đến bản ghi. Xem lại ánh xạ của nó trước khi cập nhật bản ghi."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "This input review does not belong to this payroll."
+msgstr "Việc xem xét đầu vào này không thuộc về bảng lương này."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "This mapped record field is read-only."
+msgstr "Trường bản ghi được ánh xạ này ở dạng chỉ đọc."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "This month only · record unchanged"
+msgstr "Chỉ trong tháng này · kỷ lục không thay đổi"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "This month’s changes. Next month’s starting point."
+msgstr "Những thay đổi của tháng này. Điểm bắt đầu của tháng tiếp theo."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "This payroll no longer exists."
+msgstr "Bảng lương này không còn tồn tại."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "This payroll was rejected. Its input review remains available for reference."
+msgstr "Bảng lương này đã bị từ chối. Đánh giá đầu vào của nó vẫn có sẵn để tham khảo."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "This payroll was rejected. You can inspect its changes and decisions here; record updates are disabled."
+msgstr "Bảng lương này đã bị từ chối. Bạn có thể kiểm tra các thay đổi và quyết định của nó tại đây; cập nhật bản ghi bị vô hiệu hóa."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "This record update was refused. Review it in Records Desk."
+msgstr "Yêu cầu cập nhật hồ sơ này đã bị từ chối. Hãy xem lại trong Bàn hồ sơ."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "This row has no computed payslip yet. Complete pay-data approval and computation before making a record decision."
+msgstr "Hàng này chưa có phiếu lương được tính toán. Hoàn thành phê duyệt và tính toán dữ liệu thanh toán trước khi đưa ra quyết định ghi lại."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "This workbook belongs to a different workflow or pay month."
+msgstr "Sổ làm việc này thuộc về một quy trình công việc hoặc tháng trả lương khác."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "This workbook belongs to a different workflow or pay month. Download the selected month and try again."
+msgstr "Sổ làm việc này thuộc về một quy trình công việc hoặc tháng trả lương khác. Tải xuống tháng đã chọn và thử lại."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "This workbook reference is unavailable. Download a fresh copy using your account."
+msgstr "Tài liệu tham khảo sổ làm việc này không có sẵn. Tải xuống một bản sao mới bằng tài khoản của bạn."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "This workbook supports up to 10,000 employees. Narrow the payroll population first."
+msgstr "Sổ làm việc này hỗ trợ tới 10.000 nhân viên. Thu hẹp dân số nhân sự đầu tiên."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Three tabs."
+msgstr "Ba tab."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Time"
+msgstr "Thời gian"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Time + Monthly adjustments +"
+msgstr "Thời gian + Điều chỉnh hàng tháng +"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Time and Monthly adjustments come filled from connected records for your chosen month and remain editable. Employee records is a locked reference sheet."
+msgstr "Các điều chỉnh về Thời gian và Hàng tháng được điền từ các bản ghi được kết nối cho tháng bạn đã chọn và vẫn có thể chỉnh sửa được. Hồ sơ nhân viên là một bảng tham chiếu bị khóa."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Time and monthly adjustments apply to this payroll only. Employee, contract and bank values are read-only context. Use Employee & contract records to make lasting changes."
+msgstr "Các điều chỉnh về thời gian và hàng tháng chỉ áp dụng cho bảng lương này. Giá trị nhân viên, hợp đồng và ngân hàng là bối cảnh chỉ đọc. Sử dụng hồ sơ nhân viên và hợp đồng để thực hiện những thay đổi lâu dài."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Time quantity"
+msgstr "Số lượng thời gian"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "To decide"
+msgstr "Cần quyết định"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Try another employee, field or filter."
+msgstr "Hãy thử một nhân viên, lĩnh vực hoặc bộ lọc khác."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Two inputs propose different values for the same master record."
+msgstr "Hai đầu vào đề xuất các giá trị khác nhau cho cùng một bản ghi chính."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "Two selected inputs update the same record field. Select only one."
+msgstr "Hai đầu vào được chọn sẽ cập nhật cùng một trường bản ghi. Chỉ chọn một."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Two workbook columns have the same component name. Give them distinct names in the payroll scheme before downloading."
+msgstr "Hai cột sổ làm việc có cùng tên thành phần. Đặt cho họ những tên riêng biệt trong sơ đồ trả lương trước khi tải xuống."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Two workbooks. One place."
+msgstr "Hai tệp Excel ở cùng một nơi."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Unchanged values stay neutral · each cell includes its status"
+msgstr "Các giá trị không thay đổi vẫn ở trạng thái trung tính · mỗi ô bao gồm trạng thái của nó"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Undo all edits"
+msgstr "Hoàn tác tất cả các chỉnh sửa"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Undo cell edit"
+msgstr "Hoàn tác chỉnh sửa ô"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Unsaved"
+msgstr "Chưa lưu"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "Upload a file to continue"
+msgstr "Tải tệp lên để tiếp tục"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Uploaded and confirmed:"
+msgstr "Đã tải lên và xác nhận:"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Use 2,000 characters or fewer."
+msgstr "Sử dụng 2.000 ký tự trở xuống."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Use a valid date in YYYY-MM-DD format."
+msgstr "Nhập ngày hợp lệ theo định dạng YYYY-MM-DD."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Use a workbook downloaded from Configure Templates."
+msgstr "Sử dụng sổ làm việc được tải xuống từ Định cấu hình mẫu."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "Use a workbook downloaded from Payroll templates. Other records files can be imported in Records Desk."
+msgstr "Dùng tệp Excel tải từ mục Mẫu bảng lương. Bạn có thể nhập các tệp hồ sơ khác trong Bàn hồ sơ."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Use current monthly inputs"
+msgstr "Sử dụng đầu vào hàng tháng hiện tại"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.js:0
+msgid "Use these values only in this payroll?"
+msgstr "Chỉ sử dụng các giá trị này trong bảng lương này?"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "What changed in your workbook?"
+msgstr "Điều gì đã thay đổi trong sổ làm việc của bạn?"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Will become"
+msgstr "Sẽ trở thành"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Workbook"
+msgstr "Sổ tính"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Workbook context · not used in the pay calculation."
+msgstr "Ngữ cảnh sổ làm việc · không được sử dụng trong tính toán lương."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "Workbook structure needs attention. Correct the file and upload again."
+msgstr "Cấu trúc bảng tính cần được chú ý. Sửa tập tin và tải lên lại."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Workbook:"
+msgstr "Sổ làm việc:"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+msgid "Working days for the selected period"
+msgstr "Ngày làm việc trong khoảng thời gian đã chọn"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "YOUR PAYROLL, BEFORE YOU RUN IT"
+msgstr "TIỀN LƯƠNG CỦA BẠN, TRƯỚC KHI BẠN CHẠY NÓ"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "You can review these changes. A payroll operator with record-edit permission can decide which values to save."
+msgstr "Bạn có thể xem lại những thay đổi này. Người điều hành bảng lương có quyền chỉnh sửa bản ghi có thể quyết định giá trị nào cần lưu."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "You need the Records export ability to download payroll workbooks."
+msgstr "Bạn cần có khả năng xuất Bản ghi để tải xuống sổ làm việc bảng lương."
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "You need the Records export ability to use shared payroll workbooks."
+msgstr "Bạn cần có khả năng xuất Bản ghi để sử dụng sổ làm việc bảng lương được chia sẻ."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Your confirmed imports will appear here."
+msgstr "Mục nhập đã được xác nhận của bạn sẽ xuất hiện ở đây."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Your file is used for this payroll. After computing, review mapped changes and decide what should carry into future payrolls. You can also decide later from the batch."
+msgstr "Tệp của bạn được dùng cho kỳ lương này. Sau khi tính lương, hãy xem lại các thay đổi đã liên kết và chọn những thay đổi cần áp dụng cho các kỳ sau. Bạn cũng có thể quyết định sau trong đợt tính lương này."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Your monthly input template"
+msgstr "Mẫu đầu vào hàng tháng của bạn"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Your people."
+msgstr "Người của bạn."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "Your review stays with this batch. You and other reviewers can return from"
+msgstr "Đánh giá của bạn vẫn còn với đợt này. Bạn và những người đánh giá khác có thể quay lại từ"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "Zero means update"
+msgstr "Không có nghĩa là cập nhật"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "and proposes a mapped master-record update"
+msgstr "và đề xuất cập nhật bản ghi chính được ánh xạ"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "archived in the system"
+msgstr "được lưu trữ trong hệ thống"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "belongs to another company"
+msgstr "thuộc về một công ty khác"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "blanks ignored"
+msgstr "khoảng trống bị bỏ qua"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "change"
+msgstr "thay đổi"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "changed since"
+msgstr "đã thay đổi kể từ đó"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "changes"
+msgstr "thay đổi"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "column"
+msgstr "cột"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "comparable cells"
+msgstr "tế bào so sánh"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "contract ended %s, before this pay month"
+msgstr "hợp đồng đã kết thúc %s, trước tháng lương này"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "contract from %s is %s, not Running"
+msgstr "hợp đồng từ %s là %s, không chạy"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "contract is archived"
+msgstr "hợp đồng được lưu trữ"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "contract starts %s, after this pay month"
+msgstr "hợp đồng bắt đầu %s, sau tháng trả lương này"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "employees"
+msgstr "nhân viên"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "employees affected"
+msgstr "nhân viên bị ảnh hưởng"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "employees ·"
+msgstr "nhân viên ·"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "employees · page"
+msgstr "nhân viên · trang"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "from system & defaults"
+msgstr "từ hệ thống & mặc định"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "from your Excel workbook"
+msgstr "từ sổ làm việc Excel của bạn"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "has no contract"
+msgstr "không có hợp đồng"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "input changes to decide"
+msgstr "thay đổi đầu vào để quyết định"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "inputs need attention"
+msgstr "đầu vào cần chú ý"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "issues"
+msgstr "vấn đề"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/input_review.py:0
+#: code:addons/pb_payroll_templates/models/run_input_review.py:0
+msgid "name"
+msgstr "tên"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "no contract covering this pay month"
+msgstr "không có hợp đồng bao gồm tháng trả lương này"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "no longer in the system"
+msgstr "không còn trong hệ thống"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "not covered by the %s pay scheme"
+msgstr "không nằm trong chương trình trả lương %s"
+
+#. module: pb_payroll_templates
+#. odoo-python
+#: code:addons/pb_payroll_templates/models/templates.py:0
+msgid "not in the downloaded file; download a fresh copy"
+msgstr "không có trong tệp đã tải xuống; tải về một bản sao mới"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "of"
+msgstr "trên"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "only."
+msgstr "chỉ."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "record updates in approval"
+msgstr "ghi lại các cập nhật trong phê duyệt"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "review notes"
+msgstr "xem xét ghi chú"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "selected"
+msgstr "đã chọn"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "unchanged values"
+msgstr "giá trị không đổi"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "values saved."
+msgstr "các giá trị đã được lưu."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "values ·"
+msgstr "giá trị ·"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "· Editing changes this month’s input"
+msgstr "· Chỉnh sửa các thay đổi đầu vào của tháng này"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "· Read-only"
+msgstr "· Chỉ đọc"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "· Required"
+msgstr "· Bắt buộc"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "· Review the values used and choose which mapped changes to keep for future payrolls."
+msgstr "· Xem lại các giá trị được sử dụng và chọn những thay đổi được ánh xạ để giữ lại cho bảng lương trong tương lai."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "· Saved record"
+msgstr "· Bản ghi đã lưu"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "· payroll used the value shown above."
+msgstr "· bảng lương sử dụng giá trị hiển thị ở trên."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/run_input_review.xml:0
+msgid "“On record” is the value captured before this file was computed."
+msgstr "“Đang ghi” là giá trị được ghi lại trước khi tệp này được tính toán."
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "← Payroll configurations"
+msgstr "← Cấu hình bảng lương"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "↑ Import changes"
+msgstr "↑ Nhập thay đổi"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "↓ Download records"
+msgstr "↓ Tải hồ sơ"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "↓ Download template"
+msgstr "↓ Tải mẫu xuống"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/templates.xml:0
+msgid "↓ Download this month’s template"
+msgstr "↓ Tải mẫu tháng này"
+
+#. module: pb_payroll_templates
+#. odoo-javascript
+#: code:addons/pb_payroll_templates/static/src/monthly_review.xml:0
+msgid "↗ changed"
+msgstr "↗ đã thay đổi"

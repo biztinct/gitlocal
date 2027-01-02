@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+  <!-- ===================================================== the Settings hub
+       Section comments use `=` rules: a doubled hyphen inside an XML comment is
+       a parse error that takes the WHOLE template file down, every t-name in it
+       with it (W22), and the same trap covers naming a CSS custom property,
+       whose prefix is two hyphens (W72).
+
+       SETTINGSFLOW P2: the page is the shared guided studio in index mode
+       (settings_studio.js). This template only chooses between loading, the
+       honest empty state and the studio, and fills the studio's top bar. -->
+  <t t-name="pb_settings.PbSettingsHub">
+
+    <!-- NOTHING may sit between these three branches, not even a comment:
+         `t-elif` / `t-else` bind to the immediately preceding sibling (W23).
+         Loading uses the shell's own skeleton; the empty state keeps today's
+         sentences, because a blank pane reads as a broken build. -->
+    <div t-if="!state.resolved" class="pbim pbgs pbsf" aria-busy="true">
+      <div class="pbgs-work"><div class="pbgs-skeleton"/><div class="pbgs-skeleton"/><div class="pbgs-skeleton"/></div>
+    </div>
+    <div t-elif="!categories.length" class="pbim pbgs pbsf">
+      <div class="pbgs-work pbgs-work--one">
+        <section class="pbgs-card pbgs-fail">
+          <span class="pbgs-fail-ic" t-out="ic('lock', 22)"/>
+          <h2 t-esc="emptyTitle"/>
+          <p t-esc="emptyNote"/>
+        </section>
+      </div>
+    </div>
+    <SettingsStudio t-else="" mode="'main'" page="'main'" steps="steps" groups="groupLabels" area.translate="Settings"
+                    name="companyName" initialStep="firstStepKey" onStep.bind="onStep"
+                    openCard.bind="openStepCard" cardLock.bind="cardLock" tiles="tiles"
+                    crumbs="[settingsWord]" registerStudio.bind="registerStudio">
+      <!-- The return door, when the caller passed one. -->
+      <t t-set-slot="back"><HubBackChip back="back" tone="'light'"/></t>
+      <t t-set-slot="top-extra">
+        <button type="button" class="pbsf-search" t-on-click="() => this.openPalette()"
+                aria-label="Search screens and actions">
+          <t t-out="ic('search', 14)"/>
+          <span>Search screens and actions…</span>
+          <!-- A keyboard glyph is NOT translated: it is what is printed on the key (W80). -->
+          <span class="pbsf-kbd" t-esc="paletteHint"/>
+        </button>
+      </t>
+      <!-- Platform administrators: the original application settings, as rows. -->
+      <t t-set-slot="step-extra" t-slot-scope="scope">
+        <t t-if="scope.step.key === 'native_apps'">
+          <section t-if="state.nativeMenus === null" class="pbgs-card pbsf-facts" aria-busy="true">
+            <div class="pbsf-fact"><span class="pbgs-skel pbsf-skel-l"/><span class="pbgs-skel pbsf-skel-v"/></div>
+          </section>
+          <section t-foreach="nativeGroups" t-as="group" t-key="group.app" class="pbgs-card pbsf-native">
+            <div class="pbgs-lab" t-esc="group.app"/>
+            <button t-foreach="group.rows" t-as="row" t-key="row.id" type="button" class="pbsf-native-row"
+                    t-on-click="() => this.actionService.doAction(row.action)">
+              <span t-esc="row.path"/><t t-out="ic('chevron', 14)"/>
+            </button>
+          </section>
+        </t>
+      </t>
+    </SettingsStudio>
+  </t>
+
+</templates>

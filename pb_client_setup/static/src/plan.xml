@@ -1,0 +1,259 @@
+<templates xml:space="preserve">
+  <t t-name="pb_client_setup.Journey"><nav class="cs-journey" aria-label="Set-up steps">
+          <a t-if="journey['previous']" class="cs-link" t-att-href="journey['previous']['url']">← Back</a>
+          <div>
+            <a t-foreach="journey['steps']" t-as="step" t-key="step.url" t-att-href="step['url']" t-att-aria-current="step.current ? 'step' : undefined">
+              <span t-out="step['number']"/><t t-out="step['label']"/>
+            </a>
+          </div>
+          <a t-if="journey['following']" class="cs-link" t-att-href="journey['following']['url']">Next →</a>
+        </nav></t>
+  <t t-name="pb_client_setup.QuestionSets">
+    <section t-if="state.plan.sets?.length" class="pbgs-card pbgs-pad pbgs-col cs-sets">
+      <div class="cs-controls">
+        <h2>Question set</h2>
+        <span class="cs-set-status" role="status" t-esc="setStatus"/>
+      </div>
+      <p t-if="state.setNotice" role="status" class="cs-set-notice" t-esc="state.setNotice"/>
+      <div class="cs-grid">
+        <div t-foreach="state.plan.sets" t-as="item" t-key="item.id" class="cs-set">
+          <t t-set="selected" t-value="item.id === state.plan.set_id and state.plan.set_matches"/>
+          <button class="cs-area" t-att-aria-pressed="selected ? 'true' : 'false'"
+                  t-att-disabled="!state.plan.can_edit_sets || state.busy" t-on-click="() => this.chooseSet(item)">
+            <span>
+              <b t-esc="item.name"/>
+              <small t-if="item.note" t-esc="item.note"/>
+              <small t-esc="setCount(item)"/>
+              <strong t-if="item.fits">Fits this client's plan</strong>
+            </span>
+            <span t-if="selected" class="cs-tick" aria-hidden="true" t-out="icon('check', 14)"/>
+          </button>
+          <div t-if="!item.builtin and state.plan.can_edit_sets" class="cs-controls">
+            <button class="cs-link" t-att-disabled="state.busy" t-att-aria-label="renameSetLabel(item)" t-on-click="() => this.editSet('rename_set', item)">Rename</button>
+            <button class="cs-link" t-att-disabled="state.busy" t-att-aria-label="deleteSetLabel(item)" t-on-click="() => this.editSet('delete_set', item)">Delete</button>
+          </div>
+        </div>
+      </div>
+      <t t-if="state.plan.can_edit_sets">
+        <form t-if="state.setEdit" class="cs-controls cs-assign" t-on-submit.prevent="() => this.saveSet(state.setEdit)"
+              t-on-keydown="ev => ev.key === 'Escape' and (state.setEdit = null)">
+          <label t-if="state.setEdit.naming"><span t-esc="setPrompt"/>
+            <input t-ref="setInput" t-model="state.setEdit.name" required="required" t-att-disabled="state.busy"
+                   t-att-aria-invalid="!!state.setEdit.error" t-att-aria-describedby="state.setEdit.error ? 'cs-set-error' : false"/>
+            <small t-if="state.setEdit.error" id="cs-set-error" role="alert" t-esc="state.setEdit.error"/>
+          </label>
+          <span t-else="" role="alert">
+            <t t-if="state.setEdit.action === 'apply_set'"><b t-esc="state.setEdit.name"/><br/></t>
+            <span t-esc="setPrompt"/>
+          </span>
+          <button type="submit" class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.busy">
+            <t t-if="state.setEdit.naming">Save</t>
+            <t t-elif="state.setEdit.action === 'apply_set'">Apply the set</t>
+            <t t-else="">Delete</t>
+          </button>
+          <button type="button" t-ref="setAction" class="pbgs-btn" t-att-disabled="state.busy"
+                  t-on-click="() => state.setEdit = null">Cancel</button>
+        </form>
+        <div t-else="">
+          <button class="pbgs-btn pbgs-btn--out" t-att-disabled="state.busy"
+                  t-on-click="() => this.editSet('save_set')">Save this mix as a set</button>
+        </div>
+      </t>
+    </section>
+  </t>
+  <t t-name="pb_client_setup.Plan">
+    <div class="pbim pbgs cs-plan">
+      <div class="pbgs-top">
+        <span class="pbgs-crumb"><t t-out="icon('building')"/><b t-if="state.plan" t-esc="state.plan.company"/> · <t t-if="state.preview">Getting set up</t><t t-else="">Set-up plan</t></span>
+        <div t-if="!state.plan?.readonly" class="cs-controls" role="group" aria-label="View">
+          <button class="pbgs-btn" t-att-aria-pressed="(!state.preview) ? 'true' : 'false'" t-on-click="() => state.preview = false">Administrator's plan</button>
+          <button class="pbgs-btn" t-att-aria-pressed="(state.preview) ? 'true' : 'false'" t-on-click="() => state.preview = true">Client's welcome page</button>
+        </div>
+      </div>
+      <t t-if="state.plan and !state.plan.readonly and !state.preview" t-call="pb_client_setup.Journey"><t t-set="journey" t-value="state.plan.journey"/></t>
+      <div t-if="state.error" class="pbgs-card pbgs-pad" role="alert"><span t-esc="state.error"/> <button class="pbgs-btn" t-on-click="() => this.load()">Try again</button></div>
+      <t t-if="!state.plan"><p t-if="state.busy" role="status" class="pbgs-pad">Opening your plan…</p></t>
+      <main t-elif="state.plan.readonly" class="pbgs-stage">
+        <t t-call="pb_client_setup.QuestionSets"/>
+        <section class="pbgs-card pbgs-pad pbgs-col">
+          <h1>Set-up topics</h1>
+          <p>You can view this plan. Ask a Client Set-up Manager to make changes.</p>
+          <p t-if="!state.plan.topics.length">No topics yet.</p>
+          <div t-foreach="state.plan.topics" t-as="topic" t-key="topic.id">
+            <b t-esc="topic.name"/> · <span t-esc="topic.owner || 'Unassigned'"/>
+          </div>
+        </section>
+      </main>
+      <iframe t-elif="state.preview" class="cs-preview" src="/client-setup/preview" title="Client's welcome page"/>
+      <div t-else="" class="pbgs-work cs-work">
+        <main class="pbgs-stage"><section t-if="state.plan.live" class="pbgs-card pbgs-pad pbgs-col">
+            <b>Live</b><span>Manage questions here. Change live settings on their own pages.</span>
+            <div class="cs-controls">
+              <button class="pbgs-btn pbgs-btn--sm" t-foreach="filters" t-as="filter" t-key="filter.key" t-att-aria-pressed="state.filter===filter.key ? 'true' : 'false'" t-on-click="() => this.filterBy(filter.key)">
+                <t t-esc="filter.name"/> · <t t-esc="filter.count"/>
+              </button>
+            </div>
+          </section>
+          <t t-call="pb_client_setup.QuestionSets"/>
+          <t t-if="state.plan.payai" t-call="pb_client_setup.PayaiPanel">
+            <t t-set="panel" t-value="state.plan.payai"/>
+          </t>
+          <section t-if="state.plan.apply_mode" class="pbgs-card pbgs-pad pbgs-col cs-permission">
+            <h2 id="cs-apply-mode">Who turns answers into settings?</h2>
+            <div class="cs-controls" role="group" aria-labelledby="cs-apply-mode">
+              <button t-foreach="applyModes" t-as="mode" t-key="mode.key" class="pbgs-btn"
+                      t-att-aria-pressed="state.mode === mode.key ? 'true' : 'false'"
+                      t-att-disabled="!state.plan.can_change_apply_mode || state.busy"
+                      t-on-click="() => state.mode = mode.key">
+                <t t-if="state.mode === mode.key" t-out="icon('check', 14)"/>
+                <t t-esc="mode.label"/>
+              </button>
+            </div>
+            <p t-if="state.mode === 'everyday'">Our team still checks pay, who approves what and who can see what.</p>
+            <p t-elif="state.mode === 'all'">Our team always checks access, roles and who can stand in for someone.</p>
+            <t t-if="state.plan.can_change_apply_mode">
+              <p t-if="!state.plan.apply_people.length" class="pbgs-hint">No one qualifies yet. Choose an active Client Set-up Manager in this company who has signed in and chosen their own password. Full administrators cannot be chosen.</p>
+              <label t-elif="state.mode !== 'team'" class="pbgs-col">Client’s administrator
+                <small>Managers must choose their own password before you can select them.</small>
+                <select t-model="state.person" t-att-disabled="state.busy">
+                  <option value="">Choose a person</option>
+                  <option t-foreach="state.plan.apply_people" t-as="person" t-key="person.id" t-att-value="'' + person.id" t-esc="person.name"/>
+                </select>
+              </label>
+              <button class="pbgs-btn pbgs-btn--pri" t-if="applicationChanged"
+                      t-att-disabled="state.busy || (state.mode !== 'team' and !state.person)" t-on-click="() => this.changeApplication()">Save choice</button>
+            </t>
+            <p t-if="state.plan.apply_notice" role="status" t-esc="state.plan.apply_notice"/>
+            <button t-if="state.plan.can_stop" class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.changeApplication(true)">Stop this</button>
+          </section>
+          <div class="pbgs-q"><h1 t-if="state.plan.live">Add modules</h1><h1 t-else="">What will they use?</h1><p>Tick what is needed now. More can be added later.</p></div>
+          <div class="cs-grid">
+            <button t-foreach="state.plan.topics" t-as="topic" t-key="topic.id" class="cs-area" t-att-disabled="topic.fixed || state.busy" t-att-aria-pressed="(topic.enabled) ? 'true' : 'false'" t-on-click="() => this.selectArea(topic)">
+              <t t-out="icon(topic.icon, 20)"/><span><b t-esc="topic.name"/><small t-if="topic.signed">Signed off</small><small t-if="topic.fixed and topic_index !== 0">Always needed</small><small t-else="" t-esc="topic.description"/></span>
+              <span class="cs-tick" aria-hidden="true"><t t-if="topic.enabled" t-out="icon('check', 14)"/></span>
+            </button>
+          </div>
+          <div class="pbgs-q"><h2>Questions in the plan</h2><p>Hide a question to leave it out of the form and review. Its answer is kept.</p></div>
+          <div class="cs-controls">
+            <button class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="state.filter === 'hidden' ? 'true' : 'false'" t-on-click="() => this.filterBy(state.filter === 'hidden' ? '' : 'hidden')">Hidden · <t t-esc="questions.filter(q => q.removed).length"/></button>
+            <span t-if="state.filter === 'hidden'">Showing hidden questions across selected topics.</span>
+          </div>
+          <fieldset class="cs-help"><legend>Show for all questions</legend>
+            <label><input type="checkbox" t-ref="examples" t-on-change="ev => this.setAll('example', ev)"/> Examples</label>
+            <label><input type="checkbox" t-ref="details" t-on-change="ev => this.setAll('detail', ev)"/> Details</label>
+            <button class="cs-link cs-view-all" t-on-click="() => this.showTopic(false)">View all questions</button>
+          </fieldset>
+          <div class="cs-controls" role="group" aria-label="Questions in the plan">
+            <button t-foreach="enabled" t-as="topic" t-key="topic.id" class="pbgs-btn pbgs-btn--sm" t-att-aria-pressed="(!state.allTopics and current.id === topic.id) ? 'true' : 'false'" t-on-click="() => this.showTopic(topic.id)"><t t-esc="topic.name"/> <t t-esc="topic.count"/></button>
+          </div>
+          <div t-if="current" class="pbgs-card pbgs-pad">
+            <button t-if="state.plan.live and !state.allTopics" class="cs-link" t-att-disabled="state.busy" t-on-click="() => this.change('review_area', current.id)">Request a review of this topic</button>
+            <p t-if="!listed.length">No questions to show here.</p>
+            <div t-foreach="pageQuestions" t-as="q" t-key="q.id" class="cs-row cs-question">
+              <div><span t-att-class="q.removed ? 'cs-removed' : ''" t-esc="q.name"/>
+                <span class="pbgs-chip cs-band-chip" t-esc="bandLabels[q.band]"/>
+                <div t-if="state.plan.live and !q.removed" class="cs-live-row">
+                  <small><b t-esc="q.label"/> <t t-if="q.current"> · <t t-esc="q.current"/></t></small>
+                  <div class="cs-controls"><a class="cs-link" t-att-href="'/client-setup/answers?question=' + q.id" target="_blank" rel="noopener">Review answer</a>
+                  <button t-if="q.link" class="cs-link" t-on-click="() => this.openSetting(q)">
+                    <t t-if="q.link.action === 'pb_blueprint.action_pb_blueprint'">Open Set up pay</t>
+                    <t t-else="">Open setting · <t t-esc="q.link.label"/></t>
+                  </button></div>
+                </div>
+                <div class="cs-controls">
+                  <button class="cs-link" t-att-aria-expanded="(!!state.example[q.id]) ? 'true' : 'false'" t-att-aria-controls="'example-' + q.id" t-on-click="() => this.toggle('example', q.id)">Example</button>
+                  <button class="cs-link" t-att-aria-expanded="(!!state.detail[q.id]) ? 'true' : 'false'" t-att-aria-controls="'detail-' + q.id" t-on-click="() => this.toggle('detail', q.id)">Details</button>
+                </div>
+                <p class="cs-copy" t-att-id="'example-' + q.id" t-att-hidden="!state.example[q.id]" t-esc="q.example"/>
+                <p class="cs-copy" t-att-id="'detail-' + q.id" t-att-hidden="!state.detail[q.id]" t-esc="q.detail"/>
+              </div>
+              <button t-att-disabled="state.busy" class="cs-link" t-if="q.removed" t-on-click="() => this.change('include_question', q.id, true)">Show question</button>
+              <button t-att-disabled="state.busy" class="pbgs-btn pbgs-btn--sm" t-else="" t-on-click="() => this.change('include_question', q.id, false)">Hide question</button>
+            </div>
+          </div>
+          <div t-if="pageCount > 1" class="pbgs-nav">
+            <button class="pbgs-btn" t-att-disabled="!state.page" t-on-click="() => state.page--">Previous questions</button>
+            <span><t t-esc="state.page + 1"/> / <t t-esc="pageCount"/></span>
+            <button class="pbgs-btn" t-att-disabled="state.page + 1 >= pageCount" t-on-click="() => state.page++">Next questions</button>
+          </div>
+          <div class="pbgs-nav"><button class="pbgs-btn pbgs-btn--pri" t-on-click="() => state.preview = true">See what the client gets <t t-out="icon('arrow')"/></button></div>
+        </main>
+        <aside class="pbgs-col">
+          <section class="pbgs-card pbgs-pad pbgs-col"><span class="pbgs-eyebrow">The plan</span><h2><t t-if="state.plan.total === 1">1 question</t><t t-else="">About <t t-esc="state.plan.total"/> questions</t><t t-if="state.plan.can_wait"> · <t t-esc="state.plan.can_wait"/> can wait</t></h2>
+            <span>Who fills it in?</span><div class="cs-controls" role="group" aria-label="Who fills it in?">
+              <button class="pbgs-btn pbgs-btn--sm" t-att-disabled="state.busy" t-att-aria-pressed="(state.plan.mode === 'client') ? 'true' : 'false'" t-on-click="() => this.change('mode', false, 'client')">The client</button>
+              <button class="pbgs-btn pbgs-btn--sm" t-att-disabled="state.busy" t-att-aria-pressed="(state.plan.mode === 'analyst') ? 'true' : 'false'" t-on-click="() => this.change('mode', false, 'analyst')">Our analyst</button>
+            </div>
+            <div><div t-foreach="counts" t-as="row" t-key="row.key" class="cs-row"><span t-esc="row.name"/><b t-esc="row.count"/></div>
+            <div class="cs-row"><span>Who approves what</span><b><t t-esc="paths"/> kinds</b></div></div>
+            <details><summary>People and topics</summary><div class="pbgs-col cs-assign">
+              <button class="cs-link" t-att-disabled="state.busy" t-on-click="() => state.adding = !state.adding" t-att-aria-expanded="(state.adding) ? 'true' : 'false'">Add a person</button>
+              <form t-if="state.adding" class="pbgs-col" t-on-submit.prevent="addContact">
+                <label>Name<input type="text" required="required" t-model="state.name"/></label>
+                <label>Work email<input type="email" required="required" t-model="state.email"/></label>
+                <button class="pbgs-btn" t-att-disabled="state.busy">Add</button>
+              </form>
+              <label t-if="state.plan.people.length">Main contact<select t-att-disabled="state.busy" t-on-change="ev => this.change('main', +ev.target.value)">
+                <option t-foreach="state.plan.people" t-as="p" t-key="p.id" t-att-selected="p.id === state.plan.main" t-att-value="p.id" t-esc="p.email ? p.name + ' · ' + p.email : p.name"/>
+              </select></label>
+              <form t-if="state.plan.mode === 'analyst'" class="pbgs-col" t-on-submit.prevent="() => this.change('analyst', false, state.login)">
+                <label>Analyst’s work login<input t-model="state.login" required="required"/></label><button class="pbgs-btn" t-att-disabled="state.busy">Assign analyst</button>
+              </form>
+              <t t-else=""><label t-foreach="enabled" t-as="topic" t-key="topic.id"><t t-esc="topic.name"/>
+                <select t-att-disabled="state.busy" t-on-change="ev => this.change('assign', topic.id, +ev.target.value)">
+                  <option value="">Choose a person</option>
+                  <option t-foreach="state.plan.people" t-as="p" t-key="p.id" t-att-selected="topic.owner_id === p.id" t-att-value="p.id" t-esc="p.name"/>
+                </select>
+              </label></t>
+            </div></details>
+            <button class="pbgs-btn pbgs-btn--out" t-att-disabled="state.busy" t-on-click="send"><t t-out="icon('send')"/> Send</button>
+            <button t-if="state.plan.live" class="pbgs-btn" t-att-disabled="state.busy" t-on-click="remind">Send reminder</button>
+            <div t-foreach="state.plan.people.filter(p => p.sent)" t-as="p" t-key="p.id" class="cs-sent">
+              <div><t t-esc="p.name"/> · Invitation sent</div>
+              <button t-if="state.plan.can_make_link" class="cs-link" t-att-disabled="state.busy" t-att-aria-label="linkLabel(p)" t-on-click="() => this.newLink(p)">New sign-in link</button>
+              <div t-if="state.plan.new_link?.id === p.id" class="cs-new-link pbgs-col" role="status">
+                <b>The new link is ready</b>
+                <span t-if="state.plan.new_link.emailed">We are emailing it to them too. You can also copy it and send it yourself.</span>
+                <span t-else="">This site does not send email. Copy the link and send it to them yourself.</span>
+                <input type="text" readonly="readonly" aria-label="New sign-in link" t-att-value="state.plan.new_link.url" t-on-focus="ev => ev.target.select()"/>
+                <button class="pbgs-btn pbgs-btn--sm" t-on-click="copyLink">Copy link</button>
+                <small>It works for <t t-esc="state.plan.new_link.hours"/> hours. Only send it to this person: anyone who has it can choose their password. Their old password works until they choose a new one.</small>
+              </div>
+            </div>
+          </section>
+          <section t-if="state.plan.pay_files?.length" class="pbgs-card pbgs-col pbgs-pad">
+            <h3>Pay from your files</h3>
+            <div t-foreach="state.plan.pay_files" t-as="file" t-key="file.id" class="pbgs-col">
+              <b t-esc="file.name"/><small t-esc="file.status"/>
+              <button class="pbgs-btn pbgs-btn--sm" t-on-click="() => this.openPay(file.id)">Pay from your files</button>
+            </div>
+          </section>
+          <a class="pbgs-btn pbgs-btn--out" href="/client-setup/requirements">Requirements</a>
+          <a class="pbgs-btn pbgs-btn--out" href="/bizapp/client-setup-review">Configure <t t-out="icon('arrowRight')"/></a>
+          <a class="pbgs-btn pbgs-btn--out" href="/client-setup/answers">Open questionnaire</a>
+          <section class="pbgs-card pbgs-pad pbgs-col"><span class="pbgs-eyebrow">Prefer a spreadsheet?</span><h3>Excel, out and back</h3>
+            <p>One sheet per area. The same questions, with an answer column and a notes column.</p>
+            <div class="cs-controls">
+              <button class="pbgs-btn pbgs-btn--sm" t-att-disabled="state.busy" t-on-click="() => this.sheet()"><t t-out="icon('file')"/> Download</button>
+              <input type="file" hidden="hidden" t-ref="file" accept=".xlsx" t-on-change="ev => ev.target.files[0] &amp;&amp; this.sheet(ev.target.files[0])"/>
+              <button class="pbgs-btn pbgs-btn--sm" t-att-disabled="state.busy || state.plan.live" t-on-click="() => this.file.el.click()"><t t-out="icon('upload')"/> Import filled sheet</button>
+            </div>
+            <div aria-live="polite" t-if="state.sheet" class="cs-sheet">
+              <small t-if="state.sheet.filename"><t t-esc="state.sheet.filename"/> · <t t-esc="state.sheet.questions"/> questions on <t t-esc="state.sheet.sheets"/> sheets</small>
+              <t t-else="">
+                <div><t t-out="icon('check')"/><span><t t-esc="state.sheet.read"/> answers read from the sheet</span></div>
+                <div><t t-out="icon('check')"/><span><t t-esc="state.sheet.matched"/> matched a question and are filled in</span></div>
+                <div><t t-out="icon('helpCircle')"/><span><t t-esc="state.sheet.unclear"/> unclear, turned into questions for the client</span></div>
+                <div><t t-out="icon('check')"/><span><t t-esc="state.sheet.remarks"/><t t-if="state.sheet.remarks === 1"> extra remark, added to Requirements</t><t t-else=""> extra remarks, added to Requirements</t></span></div>
+                <p t-foreach="state.sheet.messages || []" t-as="message" t-key="message" t-esc="message"/>
+                <details t-if="state.sheet.unclear"><summary>Questions to check</summary>
+                  <ul><li t-foreach="state.sheet.questions" t-as="name" t-key="name_index" t-esc="name"/></ul>
+                </details>
+              </t>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </t>
+</templates>

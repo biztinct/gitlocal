@@ -1,0 +1,40 @@
+<templates xml:space="preserve">
+  <t t-name="pb_huddle.VoicePlayer">
+    <div class="hud-audio">
+      <audio t-ref="audio" preload="none" t-att-src="'/huddle/file/'+props.message.sound" t-on-play="()=>s.playing=true" t-on-pause="()=>s.playing=false" t-on-ended="()=>{s.playing=false;s.position=0}" t-on-timeupdate="ev=>s.position=ev.target.currentTime"/>
+      <button t-att-aria-label="s.playing?_t('Pause voice note'):_t('Play voice note')" t-on-click="play"><t t-if="s.playing"><svg class="hud-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></svg></t><t t-else="" t-call="pb_huddle.Icon"><t t-set="icon" t-value="'play'"/></t></button>
+      <label class="hud-wave"><i t-foreach="bars" t-as="bar" t-key="bar_index" t-att-style="'height:'+bar+'px'" t-att-class="{played:bar_index/bars.length &lt; s.position/props.message.duration}"/><input type="range" min="0" step="0.1" t-att-max="props.message.duration" t-att-value="s.position" t-on-input="seek" t-att-aria-label="_t('Seek in voice note')"/></label>
+      <small t-if="s.failed" role="alert" t-esc="_t('Couldn’t play this recording. Try again.')"/>
+    </div>
+  </t>
+  <t t-name="pb_huddle.VoiceBubble">
+    <div class="hud-voice-note" t-on-click.stop="()=>{}">
+      <small><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'mic'"/></t><t t-esc="_t('Voice note · %s',voiceTime(m.duration))"/></small>
+      <p t-if="m.voice_state==='done'" t-esc="original(m)?m.spoken:m.english"/>
+      <button t-if="m.voice_state==='done' and m.lang_code and m.lang_code!=='en'" class="hud-lang" t-on-click="()=>this.toggleLanguage(m)">
+        <t t-esc="_t('Spoken in %s',m.lang_name)"/> · <u t-esc="original(m)?_t('Show English'):_t('Show original')"/>
+      </button>
+      <t t-if="voiceExpired(m)"><small t-esc="_t('Recording expired')"/></t>
+      <t t-elif="m.sound">
+        <VoicePlayer t-if="!s.offline" message="m"/>
+        <small t-if="s.offline" t-esc="_t('Needs a connection')"/>
+        <small t-if="['waiting','writing'].includes(m.voice_state) or s.voiceBusy[m.id]" class="hud-writing" t-esc="_t('Writing it up…')"/>
+        <small t-elif="m.voice_state==='skipped'" t-esc="m.off_record?_t('Off the record — not written up'):_t('AI reading is off — not written up')"/>
+        <t t-else="">
+          <small t-esc="m.voice_state==='empty'?_t('Nothing to write up'):_t('Couldn’t write this up.')"/>
+          <small t-if="m.expires_at" t-esc="_t('Recording expires %s',dateTime(m.expires_at,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))"/>
+          <button t-if="s.room.ai_on" class="hud-lang" t-on-click="()=>this.writeUp(m)" t-esc="_t('Try again')"/>
+        </t>
+      </t>
+    </div>
+  </t>
+  <t t-name="pb_huddle.Recorder">
+    <div class="hud-recorder" t-att-class="{late:s.voiceSeconds>=170}" role="group" t-att-aria-label="_t('Voice note')">
+      <button t-if="s.recording!=='sending'" t-on-click="()=>this.stopVoice(false)" t-esc="_t('Cancel')"/>
+      <t t-if="s.recording==='recording'"><i class="hud-rec-dot"/><div class="hud-levels" aria-hidden="true"><i t-foreach="s.voiceLevels" t-as="v" t-key="v_index" t-att-style="'height:'+v+'px'"/></div>
+        <b t-esc="voiceTime(s.voiceSeconds)"/><button class="hud-send" t-on-click="()=>this.stopVoice(true)" t-att-aria-label="_t('Send voice note')"><t t-call="pb_huddle.Icon"><t t-set="icon" t-value="'check'"/></t></button></t>
+      <t t-elif="s.recording==='retry'"><span t-esc="_t('Couldn’t send this voice note.')"/><button t-on-click="uploadVoice" t-esc="_t('Try again')"/></t>
+      <span t-elif="s.recording==='requesting'" t-esc="_t('Opening microphone…')"/><span t-else="" t-esc="_t('Sending…')"/>
+    </div>
+  </t>
+</templates>

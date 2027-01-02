@@ -1,0 +1,564 @@
+{
+ "_note": "EN only. tone B = \"simpler still\" (default until the owner picks), tone A = first proposal. Keys: screen -> field key.",
+ "fields": {
+  "payruns": {
+   "stage": {
+    "column": "Where it is",
+    "B": {
+     "plain": "A pay run is the job of paying one group of staff for one month. This label tells you where that job has got to.\n\nThink of it as three stops on a journey. At the first stop, Draft, you are still getting the pay ready. At the second stop, Waiting for approval, you have finished and passed it to the people who check payroll in your company, and you are waiting for them to say yes. At the last stop, Done, they have all said yes, and the staff can now be paid.",
+     "example": "You get the December pay ready on the 26th. The card says Draft. On the 27th you press Submit for approval, and the card now says Waiting for approval. On the 28th your finance manager says yes, and the card says Done.",
+     "choices": {
+      "Draft": "You are still working on it. You can still change people's pay.",
+      "Waiting for approval": "You have sent it to be checked. Nobody can change it while it is being checked.",
+      "Done": "Everyone who checks payroll has said yes. The staff can be paid.",
+      "Rejected": "The pay run was thrown away, with all the payslips in it. You will find it in a list below the board."
+     },
+     "note_kind": "know",
+     "note": "You cannot change this label yourself. It changes by itself when you press Submit for approval, or when the person checking says yes or no."
+    },
+    "A": {
+     "plain": "A pay run is one month's pay for one group of people. This tells you how far that pay run has got on its way to being paid.\n\nIt starts as a Draft while you are still preparing it. When you send it to the people who must check it, it becomes Waiting for approval. When the last of those people has said yes, it becomes Done, and only then can the money be paid.",
+     "example": "The December pay run for Payobook Logistics is worked out on the 26th, so its card sits under Draft. You press Submit for approval on the 27th and the card moves to Waiting for approval. The finance manager approves it on the 28th and it moves to Done.",
+     "choices": {
+      "Draft": "Still being prepared. The payslips in it can be changed.",
+      "Waiting for approval": "Sent for checking. The payslips are locked so nobody changes them by accident.",
+      "Done": "Every approver has said yes. The run can be paid.",
+      "Rejected": "The run was cancelled, together with every payslip in it. It is listed under the board."
+     },
+     "note_kind": "know",
+     "note": "You cannot change this by editing the run. It moves only when someone presses Submit for approval, when an approver decides, or when the run is rejected."
+    }
+   },
+   "net": {
+    "column": "Net pay",
+    "B": {
+     "plain": "This is the money your staff will really receive. Some money is always taken out of a person's pay before they get it, such as tax and insurance. What is left is called net pay, or take-home pay.\n\nThe number on the card is the take-home pay of everyone in this pay run, added together. It is the amount your company's bank will pay out. The system adds it up for you. You do not type it.",
+     "example": "Three people are in the pay run. They will receive 12,000,000 ₫, 10,000,000 ₫ and 15,000,000 ₫. Net pay on the card shows 37,000,000 ₫.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "You cannot fix this number here. If it looks wrong, one person's payslip is wrong. Correct that payslip, then compute the pay run again, and this number corrects itself."
+    },
+    "A": {
+     "plain": "The total amount that will actually be paid out to the people in this pay run, after tax, insurance and every other deduction has been taken off. It is the money that leaves the company's bank account for wages.\n\nYou never type it in. The system adds it up from every payslip in the run, and adds it up again whenever a payslip changes.",
+     "example": "A small run has three payslips. Their take-home pay is 12,400,000 ₫, 9,800,000 ₫ and 15,300,000 ₫. Net pay on the card shows 37,500,000 ₫.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Trying to correct the figure on the card. If it looks wrong, the cause is in a payslip or in the pay rules behind it. Fix that, then compute the run again and the total follows."
+    }
+   },
+   "gross": {
+    "column": "Gross",
+    "B": {
+     "plain": "This is the pay your staff have earned before anything is taken out. It is the wage plus any extras, such as a lunch allowance, overtime or a bonus. This is called gross pay.\n\nIt helps to remember it like this: gross pay is what a person earns, and net pay is what they receive after tax and insurance have been taken out. The number on the card is everyone's gross pay added together.",
+     "example": "An earns a wage of 15,000,000 ₫ and a lunch allowance of 1,000,000 ₫. An's gross pay is 16,000,000 ₫. If ten people each earn the same, Gross on the card shows 160,000,000 ₫.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "Nothing is counted twice. If a payslip lists three allowances and then a line with their total, the system counts only the total."
+    },
+    "A": {
+     "plain": "The total pay earned by everyone in this run before anything is taken off. It includes wages and everything paid on top of them, such as allowances, overtime and bonuses.\n\nGross is the starting point. Take the deductions away from it and you are left with net pay.",
+     "example": "An earns a wage of 15,000,000 ₫ and a lunch allowance of 730,000 ₫, so An's gross pay is 15,730,000 ₫. If ten people in the run each earn the same, Gross on the card shows 157,300,000 ₫.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "A subtotal is counted once. If a payslip shows three allowances and a line called \"Total allowances\", only the total is added, so nothing is counted twice."
+    }
+   },
+   "people": {
+    "column": "People",
+    "B": {
+     "plain": "The number of people who are being paid in this pay run. Each person has one payslip, which is the page that shows their pay. The system counts the payslips.",
+     "example": "You prepare December pay for 48 staff. One of them left the company in November, so you reject that payslip. People shows 47.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "This may not be everyone in your company. A pay run pays one group of staff. If your company has two groups, for example office staff and factory staff, each group has its own pay run and its own number."
+    },
+    "A": {
+     "plain": "The number of people being paid in this run. The system counts one for each payslip in the run that has not been rejected.",
+     "example": "You work out December for 48 employees. One payslip is rejected because that person left in November. People shows 47.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Expecting this to match everyone in the company. A run only holds the people who belong to its payroll scheme, so a company with two schemes has two runs, each with its own count."
+    }
+   },
+   "balance": {
+    "column": "Figures do not add up",
+    "B": {
+     "plain": "This is a warning. It tells you the three totals on this pay run do not agree with each other, so something has been set up wrongly.\n\nHere is the rule the system checks. Take what staff earned (gross pay). Take away what was taken out (tax, insurance and so on). What is left should be exactly what they receive (net pay). If the sum does not work, you see this warning.\n\nNobody's money is missing. It means one kind of payment has been put in the wrong group when the totals were added up.",
+     "example": "Staff earned 100,000,000 ₫. 12,000,000 ₫ was taken out. So they should receive 88,000,000 ₫. But the card says they receive 90,000,000 ₫. The numbers do not agree, so the warning shows. Often the reason is one extra payment, such as a phone allowance, that staff receive but that was not counted in what they earned.",
+     "choices": null,
+     "note_kind": "do",
+     "note": "Go to Mapping › Component treatment. Find the payment that is in the wrong group and move it to the right one. Then compute the pay run again. Do this before you send the pay run to be checked."
+    },
+    "A": {
+     "plain": "A warning that appears on a run when its three totals disagree with each other. Gross pay, less the deductions, should always equal net pay. When it does not, by more than a few đồng of rounding, a pay item has been counted under the wrong heading.\n\nThe warning is about how the totals are added up. It does not mean anybody's pay has been lost.",
+     "example": "A run shows gross 100,000,000 ₫, deductions 12,000,000 ₫ and net pay 90,000,000 ₫. 100 less 12 is 88, not 90, so the warning appears. The usual cause is one item, for example a phone allowance, that is being paid to people but is not counted as part of gross.",
+     "choices": null,
+     "note_kind": "do",
+     "note": "Open Mapping › Component treatment, find the item and put it under the right heading, then compute the run again. Do this before you send the run for approval, because the approver will see the same warning."
+    }
+   },
+   "unsourced": {
+    "column": "Payslips have no source data",
+    "B": {
+     "plain": "This is a warning with a number, for example \"3 payslips have no source data\".\n\nEvery month the system needs some facts about each person before it can work out their pay, such as how many days they worked or how many hours of overtime they did. These facts come from the spreadsheet you add, or from another system that is connected to Payobook.\n\nFor these people, the system found no facts at all. So it used a normal month instead. Their payslips were made, but they may be wrong.",
+     "example": "48 people are in the pay run. Your December spreadsheet has only 45 names. The card says \"3 payslips have no source data\". The 3 missing people were paid as if they worked a normal month with no overtime.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Do not ignore this because the payslips look fine. They look fine only because the system used normal values. Check that your spreadsheet was added and has everyone in it. If the facts come from a connected system, check Mapping › Connections. Then compute the pay run again."
+    },
+    "A": {
+     "plain": "A warning with a number in front of it, such as \"3 payslips have no source data\". Each month the system expects figures for every person, for example days worked or overtime hours, from your spreadsheet or from a connected system. For these people it found none of them.\n\nBecause it had nothing to work from, it worked their pay out from standard values instead. The payslips exist, but they may not reflect what really happened this month.",
+     "example": "Your December timesheet file has 45 rows, but 48 people are in the run. The card shows \"3 payslips have no source data\". Those three people were paid as if they had worked a standard month with no overtime.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Ignoring it because the three payslips look normal. They look normal because standard values were used. Check that the file was imported, or look at Mapping › Connections, then compute the run again."
+    }
+   },
+   "waiting_on_you": {
+    "column": "Waiting on you",
+    "B": {
+     "plain": "This means it is your turn. The pay run cannot go any further until you look at it and say yes or no.\n\nYou see it when your company has made you one of the people who check payroll, and the pay run has reached you. You also see it if you are covering for a colleague who is away.",
+     "example": "You are the finance manager, and you are the last person to check payroll. The HR lead says yes to the December pay run. Now its card shows Waiting on you. You open it, look at the totals, and say yes, or send it back with a note saying what to fix.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "You do not decide on this board. Open Approvals to say yes or no. After that the pay run moves on by itself."
+    },
+    "A": {
+     "plain": "This marks the pay runs that cannot move forward until you personally decide. It appears when a run has reached an approval step that names you, or names a colleague you are standing in for while they are away.",
+     "example": "You are the finance manager and the last person to approve payroll. As soon as the HR lead approves the December run, its card shows Waiting on you. You open the approval, check the totals, and approve it or send it back with a note.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "Nothing on this board clears it. You make the decision in Approvals, and the run then moves on by itself."
+    }
+   }
+  },
+  "runpayroll": {
+   "scheme": {
+    "column": "Payroll scheme",
+    "B": {
+     "plain": "First choose which group of staff you want to pay. In Payobook each group is called a payroll scheme.\n\nA scheme holds the rules for that group: who is in it, how their pay is worked out, and what money they are paid in (for example đồng or dollars). When you choose a scheme, the system makes payslips for the people in that group only. If your company has just one scheme, it is chosen for you.",
+     "example": "Your company has two schemes. \"Vietnam office staff\" are paid in đồng. \"Singapore sales\" are paid in Singapore dollars. To pay the Vietnam office for December, choose Vietnam office staff. Afterwards, do the same again for Singapore sales.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Check you chose the right group before you go on. After the pay has been worked out, you cannot change the scheme. You would have to start a new pay run."
+    },
+    "A": {
+     "plain": "A payroll scheme is the rulebook for one group of people. It says who belongs to the group, how their pay is worked out, and which currency they are paid in.\n\nChoosing a scheme here decides whose payslips this run will create. If your company has only one scheme, it is chosen for you.",
+     "example": "Your company has two schemes: \"Vietnam office staff\", paid in đồng, and \"Singapore sales\", paid in Singapore dollars. To pay the Vietnam office for December you choose Vietnam office staff. You then start a second run for Singapore sales.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Choosing the wrong scheme and hoping to switch it later. Once a run has been computed it keeps its scheme. To use a different one, start a new run."
+    }
+   },
+   "batch_name": {
+    "column": "Batch name",
+    "B": {
+     "plain": "This is the name of the pay run. People will see this name on the Pay runs board, and the person who checks payroll will see it too.\n\nThe system writes a name for you, using the group of staff and the month. You can change it if you want.",
+     "example": "The system writes \"Vietnam office staff · December 2026\". This month you are also paying a bonus separately. For that second pay run, change the name to \"Vietnam office staff · December 2026 bonus\", so nobody mixes the two up.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "The name is only a label. Changing it does not change anyone's pay."
+    },
+    "A": {
+     "plain": "The name people will see for this pay run on the Pay runs board and in approval requests. It is filled in for you from the scheme and the month, and you may change it before you compute.",
+     "example": "The system suggests \"Vietnam office staff · December 2026\". If you are doing a separate bonus run in the same month, change it to \"Vietnam office staff · December 2026 bonus\", so the approver can tell the two runs apart.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "The name is only a label. Changing it does not change any figure."
+    }
+   },
+   "date_from": {
+    "column": "From",
+    "B": {
+     "plain": "The first day you are paying staff for. Most companies pay for a whole calendar month, so this is the 1st of the month.\n\nSome companies count the month differently, for example from the 26th of one month to the 25th of the next. Then this is the 26th. The system fills it in for you.",
+     "example": "You are paying December. From is 1 December 2026. If your company counts from the 26th, From is 26 November 2026.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Check this date before the pay is worked out, because you cannot change it afterwards. If the date is wrong, staff are paid for the wrong days. For example, a person who started in the middle of the month could be paid for days before they joined."
+    },
+    "A": {
+     "plain": "The first day of the period this run pays for. It is normally the first day of the month. Some schemes have their own cycle, for example from the 26th of one month to the 25th of the next, and then it is the first day of that cycle.",
+     "example": "For a December run it is 1 December 2026. For a scheme that runs from the 26th to the 25th, the December run starts on 26 November 2026.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Leaving a wrong date and computing. The payslips then cover the wrong days, so someone who joined in the middle of the month may be paid for too many days or too few. Set the date before you compute, because a computed run keeps its dates."
+    }
+   },
+   "date_to": {
+    "column": "To",
+    "B": {
+     "plain": "The last day you are paying staff for. For a whole calendar month this is the last day of the month.\n\nThis date also tells the system which month the pay run belongs to. That is how it knows to show it under December and not November.",
+     "example": "You are paying December. To is 31 December 2026. If your company counts from the 26th to the 25th, To is 25 December 2026, and the pay run still counts as December.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Do not leave last month's date here. The pay run would then be shown under the wrong month, and people looking for December's pay would not find it."
+    },
+    "A": {
+     "plain": "The last day of the period this run pays for. It also decides which month the run is filed under on Home and on the Pay runs board.",
+     "example": "For a December run it is 31 December 2026. For a cycle from 26 November to 25 December, To is 25 December, and the run is counted as December.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Leaving last month's date here. The run then appears under the wrong month, and people looking for December's payroll will not find it."
+    }
+   },
+   "pay_data_mode": {
+    "column": "What should these values do?",
+    "B": {
+     "plain": "You have added a spreadsheet with pay figures for this month. The system now asks one question: should it remember these figures for next month too, or use them this month only?\n\nThis matters because some figures stay the same every month, such as a person's wage, and some happen once, such as a bonus.",
+     "example": "An's wage goes up from 15,000,000 ₫ to 16,000,000 ₫ in December, and it stays at 16,000,000 ₫ from now on. Choose Update Payobook. The system saves the new wage, and January uses it too. But if the spreadsheet only has a December bonus that will not be paid again, choose This run only.",
+     "choices": {
+      "Update Payobook": "Use the figures this month and remember them. They are saved on each person's record, so next month starts with them.",
+      "This run only": "Use the figures this month and then forget them. Nothing is saved on anyone's record."
+     },
+     "note_kind": "mistake",
+     "note": "Choosing This run only for a pay rise. Next month the system would go back to the old wage. If you chose wrongly, add the spreadsheet again and choose the other answer."
+    },
+    "A": {
+     "plain": "This is asked when you add a spreadsheet of the month's pay figures. The spreadsheet may hold figures that normally live on a person's record, such as a wage or an allowance. You are choosing whether those figures should be saved to the records for good, or used once for this run and then forgotten.",
+     "example": "The spreadsheet shows An's wage going up from 15,000,000 ₫ to 16,000,000 ₫ from December. Choose Update Payobook, so that January also uses 16,000,000 ₫. If the spreadsheet only holds a one-off December bonus, choose This run only.",
+     "choices": {
+      "Update Payobook": "The figures are used for this run and also saved to the employee and contract records. Next month starts from them.",
+      "This run only": "The figures are used to work out this run. Nothing else is saved."
+     },
+     "note_kind": "mistake",
+     "note": "Choosing This run only for a permanent pay rise. Next month the system goes back to the old wage. To change your answer, add the file again."
+    }
+   },
+   "coverage": {
+    "column": "Coverage",
+    "B": {
+     "plain": "This tells you whether your spreadsheet has everyone in it. It compares the people being paid in this pay run with the names in your spreadsheet.\n\nIf someone is being paid but is not in the spreadsheet, the system shows you their name, with a button to add them.",
+     "example": "48 people are being paid. Your spreadsheet has 45 names. Coverage shows 45 of 48, and lists the 3 people who are missing. You can add them to the spreadsheet. Or, if you left them out on purpose, you can go on.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "Stop and decide here. If you go on, the system has no figures for those people this month."
+    },
+    "A": {
+     "plain": "This shows how many of the people in this run were found in your spreadsheet. Anyone who is in the run but missing from the spreadsheet is named, with a button to add them.",
+     "example": "The run has 48 people and the spreadsheet has 45 rows. Coverage shows 45 of 48 and names the three who are missing. You can add them to the file, or carry on without their figures if that is what you intend.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "A gap here is a question for you to answer on purpose. If you carry on, those people's figures for the month are not in the run."
+    }
+   },
+   "need_review": {
+    "column": "Need review",
+    "B": {
+     "plain": "After the system works out everyone's pay, it checks for anything surprising, and shows you those payslips so you can look at them.\n\nIt finds a payslip surprising for one of two reasons. Either the person would receive nothing at all, or less than nothing. Or their pay is very different from last month: more than 30% higher or lower. (Your company can change the 30% in the payroll settings.)",
+     "example": "Bình received 10,000,000 ₫ in November and 15,000,000 ₫ in December. That is half as much again, so the system shows you Bình's payslip. You open it and see a year-end bonus. That explains it, so you go on.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "This is not an error message. Most of the time the payslip is correct. The system is only asking: do you know why this changed?"
+    },
+    "A": {
+     "plain": "After the payslips are worked out, the system points out any that look unusual, so that you can look at them before the run goes for approval.\n\nA payslip is pointed out when the take-home pay is zero or less, or when it has gone up or down by more than 30% compared with that person's previous payslip. Your company can set a different percentage in the payroll settings.",
+     "example": "Bình took home 11,000,000 ₫ in November and 16,500,000 ₫ in December. That is 50% more, so the payslip is flagged. You open it, see the year-end bonus, and carry on, because the reason is a good one.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "A flag is a question, not an error. Many flagged payslips are correct. The system is only asking you to be sure you know why the amount changed."
+    }
+   }
+  },
+  "employees": {
+   "not_ready": {
+    "column": "Not payroll-ready",
+    "B": {
+     "plain": "The number of staff you cannot pay yet, because something is missing.\n\nTwo things must be in place before a person can be paid. First, a contract that has started, because the contract holds their wage. Second, their bank details, because that is where the money is sent. If either one is missing, the person is counted here.\n\nPress the number to see who they are. Press it again to see everyone.",
+     "example": "The number is 4. You press it. You see Chi, who has no bank details, and Dũng, Giang and Hà, whose contracts have not started yet. You add Chi's bank account, and the number goes down to 3.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Do not run payroll before you have looked at this list. A person whose contract has not started will be left out, and will not be paid."
+    },
+    "A": {
+     "plain": "The number of employees who cannot be paid properly yet, because something essential is missing. Either they have no contract that is in force, so the system does not know their wage, or they have no bank details, so there is nowhere to send the money.\n\nPress the number to list only those people. Press it again to see everyone.",
+     "example": "The number shows 4. You press it and see Chi, who has no bank details, and Dũng, Giang and Hà, whose contracts have not started. You add Chi's bank account and the number drops to 3.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Running payroll before clearing this list. A person without a contract in force is left out of a new pay run."
+    }
+   },
+   "ready_share": {
+    "column": "Payroll-ready",
+    "B": {
+     "plain": "This shows how many of your staff have bank details saved, as a percentage. 100% means everyone has them.",
+     "example": "You have 50 staff. 46 of them have a bank account saved. 46 out of 50 is 92%, so Payroll-ready shows 92%.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "This number looks at bank details only. The tick beside each person's name checks two things: bank details and a contract that has started. So you may see 92% here but fewer ticks in the list."
+    },
+    "A": {
+     "plain": "The share of your people who have bank details on file, shown as a percentage. It goes up as bank details are added.",
+     "example": "You have 50 employees and 46 of them have a bank account recorded. Payroll-ready shows 92%.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "This percentage looks only at bank details. The tick on each person's row is stricter, because it also needs a contract in force. So the percentage can be higher than the number of ticks you see."
+    }
+   },
+   "headcount": {
+    "column": "Headcount",
+    "B": {
+     "plain": "The number of people who work for you now. It counts everyone in all your companies in Payobook.\n\nThe list under it shows only the first 240 people, to keep the page fast. The number still counts everybody.",
+     "example": "180 people work at head office and 95 at the warehouse. Headcount shows 275. The list shows 240 of them. Use the search box to find anyone else.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "The number goes up when you add a new employee. It goes down when you archive someone who has left."
+    },
+    "A": {
+     "plain": "The total number of people currently employed across all your companies in Payobook. It counts everyone who is active, including people who are not shown in the list underneath, because the list shows the first 240 only.",
+     "example": "Head office has 180 people and the warehouse has 95. Headcount shows 275, although the list shows 240 rows until you search or filter.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "The number goes up when you add an employee and down when you archive someone who has left."
+    }
+   },
+   "running": {
+    "column": "Running contracts",
+    "B": {
+     "plain": "A contract is the agreement between your company and one employee. It says when they start, when they finish, and what they are paid.\n\nA running contract is one that has started and has not finished. In other words, it is in use today. This number counts them. Press it to see the people.\n\nThis is important: when you run payroll, the system pays only the people who have a running contract.",
+     "example": "You have 275 staff. 268 have a contract in use today. 5 are new and their contracts start next month. 2 had contracts that finished last week. Running contracts shows 268.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Do not think everyone on the list will be paid. The other 7 people will not be paid until their contract starts or you renew it."
+    },
+    "A": {
+     "plain": "A running contract is a contract that has started and has not ended, so it is in force today. This is the number of them. Press it to list the people who have one.\n\nIt matters because only people with a running contract are included when you start a new pay run.",
+     "example": "The company has 275 employees. 268 have a contract in force. 5 are new joiners whose contracts start next month, and 2 had contracts that ended last week. Running contracts shows 268.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Assuming that everyone on the list will be paid. The 7 people without a running contract will not be in the next pay run until their contract starts or is renewed."
+    }
+   },
+   "expiring": {
+    "column": "Expiring within 30 days",
+    "B": {
+     "plain": "The number of contracts that will finish in the next 30 days. Each of these people also has a note on their row that says how many days are left.\n\nIt is a reminder, so you have time to renew a contract before it finishes.",
+     "example": "Today is 6 December. Lan's contract finishes on 20 December. That is 14 days from now, so Lan is counted. Minh's finishes on 2 January, 27 days from now, so Minh is counted too. A contract that finishes on 15 January is not counted yet.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Forgetting to renew. When a contract finishes, the person no longer has a running contract, so they are left out of the next pay run."
+    },
+    "A": {
+     "plain": "The number of contracts in force today that will end within the next 30 days. Each of those people's rows also shows how many days are left.",
+     "example": "Today is 6 December. Lan's contract ends on 20 December, 14 days away, and Minh's ends on 2 January, 27 days away. Both are counted. A contract ending on 15 January is not counted yet.",
+     "choices": null,
+     "note_kind": "mistake",
+     "note": "Letting a contract run out without noticing. Once it ends, the person has no running contract and is left out of the next pay run until you renew it."
+    }
+   },
+   "wage": {
+    "column": "Monthly wage",
+    "B": {
+     "plain": "The wages of all your staff with a running contract, added together. It gives you a quick idea of how much the company pays in wages each month.\n\nBig numbers are written short to fit. M means million and B means billion. So 55M is 55,000,000 and 1.2B is 1,200,000,000.",
+     "example": "Three people have wages of 15,000,000 ₫, 20,000,000 ₫ and 20,000,000 ₫. Added together that is 55,000,000 ₫. Monthly wage shows 55M.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "This is wages only. It does not include extras such as allowances and overtime, or the insurance the company pays for its staff. So the real cost of payroll is higher."
+    },
+    "A": {
+     "plain": "The wages on all running contracts added together. It tells you roughly what the company pays in basic wages each month.\n\nThe figure is shown in short form to save room: 1.2B means 1.2 billion and 850M means 850 million.",
+     "example": "Three people have running contracts with wages of 15,000,000 ₫, 22,000,000 ₫ and 18,000,000 ₫. Monthly wage shows 55M.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "This is not the full cost of payroll. It leaves out allowances, overtime and what the employer pays for insurance."
+    }
+   },
+   "contract_button": {
+    "column": "Contract",
+    "B": {
+     "plain": "A button beside a person's name. Press it to see that person's contract.\n\nThe contract opens at the side of the screen. The list stays where it is, so you do not lose your place. You see this button only if the person has a contract and you are allowed to look at contracts.",
+     "example": "You want to check An's wage before you run payroll. You press Contract beside An's name. The contract opens at the side and shows the wage, the start date and the payroll scheme. You close it, and you are back on the list.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "If you change something in the contract, press Save there. Nothing is saved until you do."
+    },
+    "A": {
+     "plain": "A button on a person's row that opens their contract in a panel at the side of the screen, so you can look at it without leaving the list. It appears only when the person has a contract and you are allowed to open contracts.",
+     "example": "Before running payroll you want to check An's wage. You press Contract on An's row. A panel slides in showing the wage, the start date and the payroll scheme. You close it and you are back on the list.",
+     "choices": null,
+     "note_kind": "know",
+     "note": "You can change things in the panel, but nothing is saved until you press Save there."
+    }
+   }
+  }
+ },
+ "lesson_L2": [
+  {
+   "step": "1 · This month, in one card",
+   "today": [
+    "The This month card: the month's five stages and one sentence about every run.",
+    "The sentence says how many runs are drafts, waiting, approved or paid this month.",
+    "Each phrase narrows the board to those runs. The button names the next thing to do."
+   ],
+   "A": {
+    "text": "Start at the card called This month, at the top of the board. It is a summary of this month's payroll, so you do not have to count cards yourself.\n\nIt shows the stages a month's payroll goes through, and under them one sentence that says how many pay runs are still drafts, how many are waiting for approval, how many are approved and how many are paid.\n\nEach part of that sentence can be pressed. Pressing it shows only those runs on the board. The button on the card always names the next thing that needs doing.",
+    "example": "The sentence reads \"2 drafts, 1 waiting for approval, 3 paid\". You press \"1 waiting for approval\" and the board shows only that one run, so you can see who it is with."
+   },
+   "B": {
+    "text": "Look at the box at the top called This month. It tells you, in one place, how this month's payroll is going. You do not need to count anything yourself.\n\nUnder it is one sentence. It says how many pay runs you are still working on, how many are being checked, and how many are paid.\n\nYou can press the words in that sentence. If you press \"1 waiting for approval\", the board shows only that pay run. The button in the box tells you what to do next.",
+    "example": "The sentence says \"2 drafts, 1 waiting for approval, 3 paid\". You want to know who is checking the one that is waiting. You press those words, and the board shows only that pay run."
+   }
+  },
+  {
+   "step": "2 · Three states, not three months",
+   "today": [
+    "The lane headers: 01 Draft, 02 Waiting for approval, 03 Done."
+   ],
+   "A": {
+    "text": "The board has three columns. They are not months. They are the three states a pay run can be in: Draft, Waiting for approval, and Done.\n\nA run always starts in the first column and moves to the right as work is finished. Looking at which column a card is in tells you at once how close that run is to being paid.\n\nPress a column heading to look at that column alone.",
+    "example": "November and December runs can sit side by side in the same column. If both have been approved, both are under Done, even though they are different months."
+   },
+   "B": {
+    "text": "The board has three columns. Many people think they are months. They are not.\n\nEach column is a stage. Draft means you are still working on it. Waiting for approval means it is being checked. Done means it has been checked and can be paid.\n\nA pay run starts on the left and moves to the right. The further right it is, the closer your staff are to being paid. Press the name of a column to see that column only.",
+    "example": "The November pay run and the December pay run have both been checked. Both cards are in the Done column, side by side, even though they are different months."
+   }
+  },
+  {
+   "step": "3 · A waiting run names its step and its person",
+   "today": [
+    "On a waiting card: the step it is at, and who it is with.",
+    "That line answers who to chase. It is read from the run's approval route.",
+    "Your company draws the route; the run's own page says the same in one sentence."
+   ],
+   "A": {
+    "text": "Look at a card in the Waiting for approval column. It shows the step the run has reached and the name of the person who has to decide at that step.\n\nThis is the line to read when a run seems to be taking too long. It tells you exactly whom to ask, so you do not have to guess or send a message to everyone.\n\nThe steps come from the approval route your company has set up, which is the list of people who must say yes, in order. If you open the run itself, one sentence there describes the whole route.",
+    "example": "A card reads \"HR lead review · With Đặng Thu Hà\". The payroll check is finished and the run is now with Ms Hà. She is the only person who can move it on."
+   },
+   "B": {
+    "text": "Look at any card in the Waiting for approval column. It shows a name. That is the person who must check the pay run now.\n\nThis is useful when a pay run seems slow. You do not have to guess who has it or message everyone. You read the name and ask that one person.\n\nYour company decides who checks payroll and in what order. Often it is three people, one after another. The card always shows which of them has it now.",
+    "example": "The card says \"HR lead review · With Đặng Thu Hà\". This means the first check is finished and Ms Hà has it now. She is the one to ask."
+   }
+  },
+  {
+   "step": "4 · A run that came back sits in Draft with its note",
+   "today": [
+    "A card marked Sent back, with the approver's note.",
+    "The run is a draft again, and its payslips can be edited.",
+    "Fix what the note says, compute again and submit. The route starts again from its first step."
+   ],
+   "A": {
+    "text": "Sometimes an approver finds something wrong and sends the run back to you instead of approving it. The card returns to the Draft column, marked Sent back, with the approver's note explaining why.\n\nNothing has been lost. The run is a draft again, which means its payslips are unlocked and can be corrected.\n\nFix what the note asks for, compute the run again and submit it again. It then goes through the approval steps again from the first one.",
+    "example": "The note says \"Overtime for the warehouse team is missing\". You add the overtime hours, compute the run again and press Submit for approval. The run starts again at the payroll check."
+   },
+   "B": {
+    "text": "Sometimes the person checking finds a problem. They do not say yes. They send the pay run back to you, with a note that says what is wrong.\n\nThe card goes back to the Draft column and is marked Sent back. Nothing is lost. You can change people's pay again.\n\nRead the note. Fix the problem. Compute the pay run again, then press Submit for approval again. It will be checked again from the first person.",
+    "example": "The note says \"Overtime for the warehouse team is missing\". You add the overtime hours, compute again, and press Submit for approval. The first checker sees it again."
+   }
+  },
+  {
+   "step": "5 · Net pay on a card",
+   "today": [
+    "Net pay on a run's card, in the run's own currency."
+   ],
+   "A": {
+    "text": "Every card shows Net pay. This is the total amount that will be paid out to the people in that run after tax, insurance and other deductions.\n\nIt is shown in the currency of that run. A run for staff in Vietnam is shown in đồng and a run for staff in Singapore is shown in Singapore dollars. The two are never added together, because adding different currencies would give a meaningless number.",
+    "example": "The December card for the Vietnam office shows 1,240,000,000 ₫. The card for Singapore sales shows S$86,400. Each is the amount the bank will be asked to pay for that run."
+   },
+   "B": {
+    "text": "Every card shows a number called Net pay. This is the money your staff will really receive, after tax and insurance have been taken out. It is everyone in that pay run added together.\n\nThe number is shown in the money those staff are paid in. Staff in Vietnam are shown in đồng. Staff in Singapore are shown in Singapore dollars.\n\nThe system never adds đồng and dollars together, because that would give a number that means nothing.",
+    "example": "The card for the Vietnam office shows 1,240,000,000 ₫. The card for Singapore sales shows S$86,400. Each one is what the bank will pay for that group."
+   }
+  },
+  {
+   "step": "6 · Draft, Waiting for approval, Done",
+   "today": [
+    "The road every run takes.",
+    "Submit for approval moves a run to Waiting and freezes its payslips. The last yes makes it Done.",
+    "Sent back returns it to Draft with a note. Turned down or rejected cancels it."
+   ],
+   "A": {
+    "text": "Every pay run travels the same road. It begins as a Draft. When you press Submit for approval it moves to Waiting for approval, and its payslips are locked so that nobody can change a figure while it is being checked.\n\nEach approver then says yes in turn. When the last one says yes, the run becomes Done and can be paid.\n\nThere are two ways off this road. An approver can send the run back, which returns it to Draft with a note so you can fix it. Or the run can be turned down or rejected, which cancels it.",
+    "example": "You submit on Monday. The payroll check says yes on Monday, the HR lead on Tuesday and finance on Wednesday. On Wednesday afternoon the run is Done."
+   },
+   "B": {
+    "text": "Every pay run goes the same way, in three steps.\n\nStep 1, Draft: you prepare the pay. Step 2, Waiting for approval: you press Submit for approval, and the people who check payroll look at it one after another. While they check, nobody can change the pay. Step 3, Done: the last person says yes, and the staff can be paid.\n\nTwo other things can happen. A checker can send it back to you to fix, and then it is a Draft again. Or it can be rejected, which means it is thrown away.",
+    "example": "You press Submit for approval on Monday. The first checker says yes on Monday, the HR lead on Tuesday and finance on Wednesday. On Wednesday afternoon the pay run is Done."
+   }
+  },
+  {
+   "step": "7 · Reject is final for that run",
+   "today": [
+    "Reject on a draft's card, and the folded Rejected pay runs list under the board.",
+    "Reject asks why, then cancels the run and every payslip in it.",
+    "A rejected run does not come back. The way on is a new run."
+   ],
+   "A": {
+    "text": "A draft card has a Reject button. Be careful with it. Reject asks you for a reason and then cancels the whole run, together with every payslip inside it.\n\nA rejected run cannot be brought back. It moves to the list called Rejected pay runs under the board, and the only way forward is to start a new run from the beginning.\n\nUse Reject only when the run should not exist at all. If the run is right in principle and only needs correcting, ask for it to be sent back instead, because a run that is sent back keeps its payslips.",
+    "example": "You started a December run on the wrong payroll scheme. That run should not exist, so Reject is right. But if the run only has the wrong overtime for three people, correct those payslips instead of rejecting 48 of them."
+   },
+   "B": {
+    "text": "Be careful with the Reject button. Reject does not mean \"send back to fix\". It means \"throw this pay run away\".\n\nWhen you press it, the system asks why. Then it cancels the pay run and every payslip in it. You cannot get it back. You would have to start again from the beginning.\n\nSo use Reject only when the whole pay run is a mistake. If only a few people's pay is wrong, fix those payslips. Do not throw everything away.",
+    "example": "You prepared December pay for the wrong group of staff. The whole pay run is a mistake, so Reject is right. But if only 3 people out of 48 have the wrong overtime, fix those 3 payslips and keep the pay run."
+   }
+  },
+  {
+   "step": "8 · The filter panel narrows the cards",
+   "today": [
+    "The Filters button and the view tabs above the lanes.",
+    "Tick a division (or a month, or where a run is) in the filter panel to see only those cards. A number beside every value says how many runs it holds.",
+    "The lane counts follow the filters, so a folded lane still says how many runs it holds. Money in another currency stays in its own currency."
+   ],
+   "A": {
+    "text": "When there are many runs, use the Filters button and the tabs above the columns to see only the ones you care about.\n\nIn the filter panel you can tick a division, a month, or a state. The number beside each choice tells you how many runs it holds, so you know what you will get before you tick it.\n\nThe count at the top of each column changes to match what you have chosen.",
+    "example": "You look after the Logistics division only. You press Filters and tick Logistics. The board now shows 4 cards and not 54, and the tab This month narrows it further to the one run you are working on."
+   },
+   "B": {
+    "text": "When the board has many cards, you can hide the ones you do not need.\n\nPress Filters. A list opens. Tick what you want to see, for example one division or one month. Beside each choice is a number that tells you how many pay runs you will see.\n\nThe tabs above the columns do the same job quickly. For example, This month shows only this month's pay runs.",
+    "example": "You look after the Logistics division only. You press Filters and tick Logistics. The board goes from 54 cards to 4. Then you press This month and see just the one you are working on."
+   }
+  },
+  {
+   "step": "9 · A card offers only what its state allows",
+   "today": [
+    "The buttons along a card's bottom.",
+    "Draft: Submit for approval and Reject. Your turn: Open the approval. Approved and unpaid: Pay & Deliver.",
+    "Pay & Deliver appears only when every step has said yes. After Done, a correction is a retro line."
+   ],
+   "A": {
+    "text": "The buttons at the bottom of a card change as the run moves along. A card only offers what makes sense for the state it is in, so you cannot do things in the wrong order.\n\nA draft offers Submit for approval and Reject. A run that is waiting for your decision offers Open the approval. A run that has been approved but not yet paid offers Pay & Deliver.\n\nPay & Deliver does not appear until every approver has said yes. After a run is Done it can no longer be edited. If a mistake is found later, it is put right by adding a correction to a later run.",
+    "example": "You look for Pay & Deliver on the December card and it is not there. The card says \"Finance approval · With Ms Lan\". The button will appear as soon as she approves."
+   },
+   "B": {
+    "text": "Each card has buttons at the bottom. The buttons change as the pay run moves along. A card shows only the buttons you can use now, so you cannot do things in the wrong order.\n\nA Draft card shows Submit for approval and Reject. When it is your turn to check, the card shows Open the approval. When everyone has said yes, the card shows Pay & Deliver, which is the button that pays the staff.\n\nIf you cannot see a button you expect, it is not the right time for it yet. After a pay run is Done, you cannot change it. If you find a mistake later, you correct it in a later pay run.",
+    "example": "You look for Pay & Deliver on the December card, but it is not there. The card says \"Finance approval · With Ms Lan\". She has not said yes yet. When she does, the button appears."
+   }
+  },
+  {
+   "step": "10 · Or ask PayAI, and read its plan first",
+   "today": [
+    "Any run card, and the PayAI button in the corner.",
+    "Type Send the June run for approval. PayAI answers with a plan card: the run, its people, its net, and who approves next.",
+    "Nothing happens until you press Do it. For 10 minutes, Withdraw brings it back to Draft."
+   ],
+   "A": {
+    "text": "You can also ask PayAI to do these steps for you. Press the PayAI button in the corner and type what you want in your own words.\n\nPayAI does not act straight away. It first shows a plan: which run it means, how many people are in it, the net pay, and who will approve it next. Read the plan and check it is the run you meant.\n\nNothing happens until you press Do it. If you change your mind afterwards, you have 10 minutes to press Withdraw, which brings the run back to Draft.",
+    "example": "You type \"Send the December run for approval\". The plan says \"Vietnam office staff · December 2026 · 48 people · net 1,240,000,000 ₫ · next: payroll check\". That is the right run, so you press Do it."
+   },
+   "B": {
+    "text": "You can also ask PayAI to do this work for you. Press the PayAI button in the corner and type what you want, in your own words.\n\nPayAI does not do it straight away. First it shows you a plan: which pay run, how many people, how much money, and who will check it. Read the plan. Make sure it is the pay run you meant.\n\nNothing happens until you press Do it. If you change your mind, you have 10 minutes to press Withdraw, and the pay run goes back to Draft.",
+    "example": "You type \"Send the December run for approval\". The plan says \"Vietnam office staff · December 2026 · 48 people · 1,240,000,000 ₫ · next: payroll check\". That is the right one, so you press Do it."
+   }
+  }
+ ],
+ "answers": {
+  "whoapproves": {
+   "A": {
+    "text": "A pay run is approved by the people your company has put on its approval route. An approval route is simply the list of people who must say yes, in order, before payroll can be paid.\n\nEvery company starts with a route of three steps: a payroll check, then a review by the HR lead, then approval by finance. Your company may have changed this, and the route is kept in Settings › Approvals › Approval Matrix.\n\nYou do not need to open the settings to find out who has a run now. The run's card on the Pay runs board names the current step and person. In Home › Inbox the request shows each step as a dot, and the run's own page describes the whole route in one sentence.",
+    "example": "The December run's card reads \"HR lead review · With Đặng Thu Hà\". The payroll check has already said yes, the run is with Ms Hà now, and finance will see it after her."
+   },
+   "B": {
+    "text": "Before staff can be paid, someone in your company must look at the pay run and say yes. Most companies ask more than one person. They check it one after another.\n\nPayobook starts every company with three checks. First a payroll check. Then the HR lead. Then finance. Your company may have changed who they are.\n\nTo see who has your pay run now, look at its card on the Pay runs board. The card shows the name. If you want to see or change the full list of people, it is in Settings › Approvals › Approval Matrix.",
+    "example": "The December card says \"HR lead review · With Đặng Thu Hà\". The payroll check has said yes. Ms Hà has it now. Finance will get it after her."
+   }
+  },
+  "stuckwaiting": {
+   "A": {
+    "text": "A run that says Waiting is not broken. It has been sent for approval, and the person at the current step has not made their decision yet. The run's card names that person, so the first thing to do is ask them.\n\nIf that person is away, the run does not have to wait for them to return. Whoever looks after approvals in your company can move the request to somebody else, and is asked to give a reason. If the run was sent too early and still needs work, the person who sent it can withdraw it, which returns it to Draft.\n\nThere is one different case. If the card says the run is \"stuck\", the system could not find anybody to ask at that step, for example because the post is empty. No amount of chasing will help. The approval route itself needs correcting in the Approval Matrix.",
+    "example": "Your December run shows \"Finance approval · With Ms Lan\", and Ms Lan is on leave until Thursday. Payday is Wednesday. You ask the person who looks after approvals to move the request to Ms Lan's deputy, who approves it the same day."
+   },
+   "B": {
+    "text": "Waiting does not mean something is broken. It means one person has not looked at the pay run yet. The card shows that person's name. Ask them first.\n\nIf that person is away, you do not have to wait for them. The person who looks after approvals in your company can pass the pay run to someone else. And if you sent it too early and it still needs work, you can take it back yourself, and it becomes a Draft again.\n\nOne case is different. If the card says \"stuck\", the system could not find anyone to ask, for example because nobody holds that job at the moment. Asking people will not help. Someone must put a name in that place in Settings › Approvals › Approval Matrix.",
+    "example": "The card says \"Finance approval · With Ms Lan\". Ms Lan is on holiday until Thursday, and payday is Wednesday. You ask the person who looks after approvals to pass it to Ms Lan's deputy. The deputy says yes the same day."
+   }
+  }
+ }
+}

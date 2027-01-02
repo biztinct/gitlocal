@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ==========================================
+             PAYAI PRIVILEGE (Odoo 19 Pattern)
+             ========================================== -->
+
+        <!-- Privilege — appears as dropdown label in user Access Rights -->
+        <record id="res_groups_privilege_payai" model="res.groups.privilege">
+            <field name="name">PayAI</field>
+            <field name="sequence">25</field>
+            <field name="category_id" ref="base.module_category_human_resources_payroll"/>
+        </record>
+
+        <!-- ==========================================
+             GROUP DEFINITIONS
+             ========================================== -->
+
+        <!-- PayAI User Group -->
+        <record id="group_payai_user" model="res.groups">
+            <field name="name">PayAI User</field>
+            <field name="privilege_id" ref="res_groups_privilege_payai"/>
+            <field name="comment">Can use PayAI chat and view dashboards</field>
+        </record>
+
+        <!-- PayAI Manager Group -->
+        <record id="group_payai_manager" model="res.groups">
+            <field name="name">PayAI Manager</field>
+            <field name="privilege_id" ref="res_groups_privilege_payai"/>
+            <field name="implied_ids" eval="[(4, ref('group_payai_user'))]"/>
+            <field name="comment">Can configure PayAI settings and manage dashboards</field>
+        </record>
+
+        <!-- PayAI Admin Group -->
+        <record id="group_payai_admin" model="res.groups">
+            <field name="name">PayAI Administrator</field>
+            <field name="privilege_id" ref="res_groups_privilege_payai"/>
+            <field name="implied_ids" eval="[(4, ref('group_payai_manager'))]"/>
+            <field name="comment">Full access to PayAI configuration and all data</field>
+            <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+
+        <!-- ==========================================
+             RECORD RULES
+             ========================================== -->
+
+        <!-- Conversations: users see only their own -->
+        <record id="rule_conversation_user" model="ir.rule">
+            <field name="name">PayAI: Own Conversations</field>
+            <field name="model_id" ref="model_payroll_ai_conversation"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_payai_user'))]"/>
+        </record>
+
+        <!-- Dashboard: users see own + shared -->
+        <record id="rule_dashboard_user" model="ir.rule">
+            <field name="name">PayAI: Own + Shared Dashboards</field>
+            <field name="model_id" ref="model_payroll_ai_dashboard"/>
+            <field name="domain_force">['|', ('user_id', '=', user.id), ('is_shared', '=', True)]</field>
+            <field name="groups" eval="[(4, ref('group_payai_user'))]"/>
+        </record>
+
+        <!-- LEARNOS Phase 6 — voice consent is the user's own row and nobody
+             else's business. Deliberately NOT extended to the PayAI manager
+             rule below: a manager who can read this table can assemble the
+             list of people who refused, and the same ruling was made for
+             `learn.consent` in pb_learn (whose authors get no read rule on it
+             either). Scoped to every internal user because the row is created
+             by the person it is about. -->
+        <record id="rule_payai_consent_own" model="ir.rule">
+            <field name="name">PayAI: own consent row only</field>
+            <field name="model_id" ref="model_payroll_ai_consent"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <!-- Managers see all -->
+        <record id="rule_conversation_manager" model="ir.rule">
+            <field name="name">PayAI: Manager sees all conversations</field>
+            <field name="model_id" ref="model_payroll_ai_conversation"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_payai_manager'))]"/>
+        </record>
+
+    </data>
+
+    <!-- WDGAP QF1 — a PayAI alert belongs to one company and is read only by
+         people of that company. Global (every reader).
+         PAYAIPRIVACY — an old alert written before alerts carried a company
+         is no longer readable: with no company on it, it was shown to the
+         payroll readers of EVERY company. Home never showed those rows. The
+         upgrade step in migrations/19.0.3.19.0 files them under the company
+         where a database has exactly one, and closes them where it has
+         several (nobody can say whose they were).
+         The rule also follows "Who sees what" (pb_group, when it is
+         installed: `pb_vis_kind` is a field it adds to the user). A person
+         held to some companies reads the alerts of those; a person held to a
+         division reads none, because an alert is a whole-company figure. -->
+    <data>
+        <record id="rule_payai_pulse_company" model="ir.rule">
+            <field name="name">PayAI alerts: own companies only</field>
+            <field name="model_id" ref="model_payroll_ai_pulse"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)] if ('pb_vis_kind' not in user or not user.pb_vis_kind) else ([('id', '=', False)] if user.pb_vis_kind == 'division' else [('company_id', 'in', company_ids), ('company_id', 'in', user.pb_vis_company_ids.ids)])</field>
+        </record>
+    </data>
+
+    <!-- PAYAIPRIVACY (29 Dec 2026) — what a person saves in PayAI is theirs.
+
+         GLOBAL rules (no group), in an updatable block, on purpose:
+         * a global rule is AND-ed with every group rule, so it also binds the
+           "PayAI Manager sees all conversations" rule above, which sits in a
+           noupdate block and cannot be changed on a live database by editing
+           it there;
+         * a new xml id in an updatable block is created by an ordinary
+           upgrade on every database.
+         Nothing here binds the superuser: the server's own code (the command
+         runner, the helper drawer, the nightly job) keeps working.
+
+         - a saved chat message: only the person the chat belongs to. Before
+           this there was NO rule on the model and every PayAI user could
+           read, change, delete and forge every message of every person;
+         - a chat: only its owner. A PayAI Manager no longer opens other
+           people's chats (they hold answers about pay);
+         - a pinned chart and its dashboard: only the owner. Nothing on screen
+           ever offered sharing, and the old "own or shared" rule also let a
+           person create a dashboard in somebody else's name;
+         - an AI connection (it holds the provider key): only for the
+           companies the reader is working in;
+         - a generated report (its figures, and the PDF attached to it): only
+           the person who generated it. The platform puts no such limit on a
+           temporary record by itself. -->
+    <data>
+        <record id="rule_payai_message_owner" model="ir.rule">
+            <field name="name">PayAI: a saved message belongs to the person whose chat it is</field>
+            <field name="model_id" ref="model_payroll_ai_message"/>
+            <field name="domain_force">[('conversation_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_payai_conversation_owner" model="ir.rule">
+            <field name="name">PayAI: a chat belongs to one person</field>
+            <field name="model_id" ref="model_payroll_ai_conversation"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_payai_dashboard_owner" model="ir.rule">
+            <field name="name">PayAI: a dashboard belongs to one person</field>
+            <field name="model_id" ref="model_payroll_ai_dashboard"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_payai_widget_owner" model="ir.rule">
+            <field name="name">PayAI: a pinned chart belongs to the owner of its dashboard</field>
+            <field name="model_id" ref="model_payroll_ai_dashboard_widget"/>
+            <field name="domain_force">[('dashboard_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="rule_payai_report_owner" model="ir.rule">
+            <field name="name">PayAI: a generated report belongs to the person who made it</field>
+            <field name="model_id" ref="model_payroll_ai_report_wizard"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        </record>
+        <record id="rule_payai_config_company" model="ir.rule">
+            <field name="name">PayAI: an AI connection is read in its own company only</field>
+            <field name="model_id" ref="model_payroll_ai_config"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+
+    <!-- Updatable: PayAI is a global copilot — every internal user (incl. demo/
+         trial users) can chat with it. Kept out of the noupdate block above so
+         the implication is (re)applied on upgrade. -->
+    <data>
+        <record id="base.group_user" model="res.groups">
+            <field name="implied_ids" eval="[(4, ref('group_payai_user'))]"/>
+        </record>
+    </data>
+</odoo>

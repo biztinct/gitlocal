@@ -1,0 +1,5 @@
+<odoo noupdate="1">
+  <record id="chat_zalo" model="pb.cs.channel"><field name="name">Zalo</field><field name="sequence">10</field></record>
+  <record id="chat_whatsapp" model="pb.cs.channel"><field name="name">WhatsApp</field><field name="sequence">20</field></record>
+  <record id="chat_email" model="pb.cs.channel"><field name="name">Email</field><field name="sequence">30</field></record>
+</odoo>

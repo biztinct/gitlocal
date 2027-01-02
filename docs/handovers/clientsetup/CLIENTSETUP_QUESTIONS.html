@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client set-up questions · Payobook</title>
+<style>
+:root{color-scheme:light;font:100%/1.5 Inter,system-ui,sans-serif;color:#201d37;background:#f7f7fb;--primary:#54429f;--line:#dad9e6}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{max-width:1160px;margin:auto;padding:20px clamp(16px,4vw,44px)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(1.65rem,3vw,2.6rem);line-height:1.18;letter-spacing:-.035em}
+.brand{color:var(--primary);font-weight:750;margin:0 0 6px}.intro{margin:8px 0;color:#514d65}
+fieldset{margin:14px 0 0;padding:0;border:0;display:flex;flex-wrap:wrap;gap:8px}
+legend{font-weight:600;margin-bottom:4px}fieldset label{display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:6px 12px;border:1px solid var(--line);border-radius:9px}
+input{accent-color:var(--primary);width:1rem;height:1rem;margin:0}
+.layout{display:grid;grid-template-columns:minmax(170px,245px) minmax(0,1fr);gap:clamp(16px,4vw,48px)}
+nav{align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}nav strong{display:block;margin-bottom:8px}
+nav a{display:block;color:#47405c;text-decoration:none;padding:5px 8px;border-radius:6px}nav a:hover,summary:hover{background:#edeaf8;color:#342570}
+h2{font-size:1.4rem;line-height:1.3;scroll-margin-top:14px}section+section{margin-top:34px}
+article{margin-top:12px;padding:16px 20px;background:#fff;border:1px solid var(--line);border-radius:12px}
+h3{font-size:1.04rem;font-weight:650;line-height:1.45}details{margin-top:5px}
+summary{width:fit-content;cursor:pointer;color:var(--primary);padding:3px 6px;border-radius:5px;font-weight:600;font-size:.94rem}
+details p{margin:4px 0 9px 6px;border-left:3px solid #cfc7ec;padding:4px 12px;max-width:72ch}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}.mobile-topics{display:none}
+@media(max-width:700px){.layout{display:block}nav{display:none}.mobile-topics{display:grid;gap:4px;margin-bottom:18px}select{font:inherit;max-width:100%;padding:7px;border:1px solid var(--line);border-radius:7px;background:white;color:inherit}article{padding:14px}}
+</style></head><body><header><div class="wrap"><p class="brand">Payobook</p><h1>Client set-up questions</h1>
+<p class="intro">An example shows a sample answer. Details explain what to include in yours.</p>
+<fieldset id="bulk" hidden><legend>Show for all questions</legend><label><input id="examples" type="checkbox">Examples</label><label><input id="details" type="checkbox">Details</label></fieldset>
+</div></header><main class="wrap layout"><nav aria-label="Topics"><strong>Topics</strong><a href="#topic-ws">Your workspace</a>
+<a href="#topic-co">Company, branding and groups</a>
+<a href="#topic-pe">People, jobs and employee records</a>
+<a href="#topic-wf">Workforce, clocks and rostering</a>
+<a href="#topic-lv">Time off</a>
+<a href="#topic-at">Attendance exceptions and pay inputs</a>
+<a href="#topic-py">Pay, pay day and deductions</a>
+<a href="#topic-ex">Claims, travel and expenses</a>
+<a href="#topic-hi">Hiring</a>
+<a href="#topic-ta">Talent, reviews and recognition</a>
+<a href="#topic-le">Learning</a>
+<a href="#topic-cm">Communications, calendar and workflows</a>
+<a href="#topic-in">Connected systems, reports and planning</a>
+<a href="#topic-ar">Approval rules shared by all areas</a>
+<a href="#topic-ns">Staff services and original application settings</a>
+<a href="#topic-op">More choices inside the setup screens</a>
+<a href="#topic-ap">One approval path per request kind</a></nav>
+<div><label class="mobile-topics">Go to a topic<select id="topics"><option value="">Choose a topic</option><option value="topic-ws">Your workspace</option>
+<option value="topic-co">Company, branding and groups</option>
+<option value="topic-pe">People, jobs and employee records</option>
+<option value="topic-wf">Workforce, clocks and rostering</option>
+<option value="topic-lv">Time off</option>
+<option value="topic-at">Attendance exceptions and pay inputs</option>
+<option value="topic-py">Pay, pay day and deductions</option>
+<option value="topic-ex">Claims, travel and expenses</option>
+<option value="topic-hi">Hiring</option>
+<option value="topic-ta">Talent, reviews and recognition</option>
+<option value="topic-le">Learning</option>
+<option value="topic-cm">Communications, calendar and workflows</option>
+<option value="topic-in">Connected systems, reports and planning</option>
+<option value="topic-ar">Approval rules shared by all areas</option>
+<option value="topic-ns">Staff services and original application settings</option>
+<option value="topic-op">More choices inside the setup screens</option>
+<option value="topic-ap">One approval path per request kind</option></select></label>
+<section><h2 id="topic-ws">Your workspace</h2>
+<article id="WS-01"><h3 id="q-WS-01">What short web address would you like your people to use?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-01">Example</summary><p>We would like the short name “orchid”. In an address like orchid.payobook.example, staff would type “orchid” first.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-01">Details</summary><p>Think of the short name someone would type into their browser to reach your workspace. Give a second choice if you have one.</p></details>
+</article>
+<article id="WS-02"><h3 id="q-WS-02">Do you want people to use an address your company already owns?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-02">Example</summary><p>Yes. We want staff to use people.orchid.example. Our IT lead looks after that address.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-02">Details</summary><p>Some companies already own a website address and want a familiar address for staff. Give the full address you want and tell us who manages it.</p></details>
+</article>
+<article id="WS-03"><h3 id="q-WS-03">Who will look after the workspace after launch?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-03">Example</summary><p>Mira Vale, our HR lead, will look after Payobook. Our payroll lead will cover when Mira is away.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-03">Details</summary><p>Name the person who will help colleagues and manage the workspace once it opens. Include their work email and a backup contact.</p></details>
+</article>
+<article id="WS-04"><h3 id="q-WS-04">Which parts of Payobook will your company use?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-04">Example</summary><p>We need Payroll and Time off for 80 staff in Vietnam. Hiring can wait until next year.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-04">Details</summary><p>List the parts your team plans to use first. Say where your staff work and roughly how many people each part will cover.</p></details>
+</article>
+<article id="WS-05"><h3 id="q-WS-05">Who should receive the bills?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-05">Example</summary><p>Send monthly bills in Australian dollars to accounts@orchid.example, addressed to Orchid Works.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-05">Details</summary><p>Tell us which company pays for Payobook, who checks its invoices and which currency they expect.</p></details>
+</article>
+<article id="WS-06"><h3 id="q-WS-06">When do you want people to start using Payobook?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-06">Example</summary><p>We want staff to start using Payobook on 1 March. Our HR lead will confirm the date after the first test pay run.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-06">Details</summary><p>Give the date you are aiming for and the person who can say the team is ready. A date here helps us plan the launch.</p></details>
+</article>
+<article id="WS-07"><h3 id="q-WS-07">How far back should we bring your records?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-07">Example</summary><p>Bring payslips back to January last year. For leave, start with the days each person has left on launch day.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-07">Details</summary><p>Think separately about pay, time off and clock records. For each, tell us the earliest date needed and who has those records.</p></details>
+</article>
+<article id="WS-08"><h3 id="q-WS-08">How will people sign in?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-08">Example</summary><p>Staff should use their existing work sign-in. Agency workers will use accounts we invite separately.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-08">Details</summary><p>Describe what people already type or select when they sign in to work apps. Mention anyone who needs a different way in.</p></details>
+</article>
+<article id="WS-09"><h3 id="q-WS-09">Which Zoho region and work email domains should we use?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-09">Example</summary><p>Our Zoho account uses the Australia region. Match existing staff with an @orchid.example address and open their staff page after sign-in.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-09">Details</summary><p>Ask the person who manages Zoho which region holds your account. A work email domain is the part after the @ sign. Say whether matching emails belong to the same person.</p></details>
+</article>
+<article id="WS-10"><h3 id="q-WS-10">What email address should staff see on emails from Payobook?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-10">Example</summary><p>Send payslip emails from our address payroll@example.com.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-10">Details</summary><p>Give only the address for the From line. Enter account details in Outgoing email.</p></details>
+</article>
+<article id="WS-11"><h3 id="q-WS-11">Will you use your own mail service?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-11">Example</summary><p>Yes. Use our company mail service. Our IT lead will set up the secure connection in mail settings.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-11">Details</summary><p>Tell us whether Payobook should send through a mail service your company already uses. Name the service and its owner. Enter passwords only in the protected connection screen.</p></details>
+</article>
+<article id="WS-12"><h3 id="q-WS-12">Which message should a person receive to reset their password?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-12">Example</summary><p>“Choose a new password using the link below. If you did not ask for this, contact the help desk.” Send it in English.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-12">Details</summary><p>Give the words and language a person should see when they forget their password. A blank copy of your usual message is enough.</p></details>
+</article>
+<article id="WS-13"><h3 id="q-WS-13">May Payobook support request access to help your team?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-13">Example</summary><p>Support may ask for access when we report a problem. Our IT lead must approve each visit.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-13">Details</summary><p>Say who can give support temporary permission, when they may do so and who should hear about the visit.</p></details>
+</article>
+<article id="WS-16"><h3 id="q-WS-16">May PayAI look things up or prepare changes for staff?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-16">Example</summary><p>PayAI may show figures and prepare a draft. A payroll lead must approve changes before they take effect.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-16">Details</summary><p>Choose whether PayAI can look up information or also prepare a change for someone to check.</p></details>
+</article>
+<article id="WS-17"><h3 id="q-WS-17">May staff ask questions about company policies, and how many each day?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-17">Example</summary><p>Yes. Staff can ask about our handbook, up to five questions each per day and 100 across the company.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-17">Details</summary><p>Say whether staff may ask the assistant about company rules. If you want limits, give both the limit for one person and the total for everyone.</p></details>
+</article>
+<article id="WS-19"><h3 id="q-WS-19">Which permanent roles do people need?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-19">Example</summary><p>Our payroll lead needs the payroll role for this company.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-19">Details</summary><p>This is a note only. Your access team gives roles in Settings › Roles. List approval cover separately.</p></details>
+</article>
+<article id="WS-21"><h3 id="q-WS-21">Which suppliers and agencies will work with you?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-21">Example</summary><p>Our hiring lead looks after a local recruitment agency.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-21">Details</summary><p>Give the supplier’s name, service, country, work contact and the person who looks after them.</p></details>
+</article>
+<article id="WS-22"><h3 id="q-WS-22">Which agreements cover those suppliers?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-22">Example</summary><p>Our agreement ends on 31 December. Renewal is due on 1 December.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-22">Details</summary><p>Give the supplier, what the agreement covers, its end date and the renewal date.</p></details>
+</article>
+<article id="WS-24"><h3 id="q-WS-24">Which columns should everyone see when they first open each list?</h3>
+<details data-kind="example"><summary aria-describedby="q-WS-24">Example</summary><p>On the shared staff list, show staff number, name, team and manager, in that order.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WS-24">Details</summary><p>Picture the list before anyone customises it. Name the columns everyone needs, their order and any that need extra space.</p></details>
+</article></section>
+<section><h2 id="topic-co">Company, branding and groups</h2>
+<article id="CO-01"><h3 id="q-CO-01">What legal name, tax number and registration number should appear on documents?</h3>
+<details data-kind="example"><summary aria-describedby="q-CO-01">Example</summary><p>Our made-up company is Orchid Works Ltd. On its letters, show registration number ORC104 and tax number TAX207.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CO-01">Details</summary><p>Use the registration papers for this company only. The currency stays the same.</p></details>
+</article>
+<article id="CO-02"><h3 id="q-CO-02">What is this company’s registered address?</h3>
+<details data-kind="example"><summary aria-describedby="q-CO-02">Example</summary><p>Our registered address is 12 Fern Lane, Example Town, Victoria 3000, Australia.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CO-02">Details</summary><p>Enter one official address. Choose the country before the state or province.</p></details>
+</article>
+<article id="CO-03"><h3 id="q-CO-03">Which phone, email and website should appear under the company name?</h3>
+<details data-kind="example"><summary aria-describedby="q-CO-03">Example</summary><p>Print our main office number, people@orchid.example and orchid.example on employee letters.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CO-03">Details</summary><p>Give one set of contact details for this company. The address you use to sign in stays the same.</p></details>
+</article>
+<article id="CO-04"><h3 id="q-CO-04">Should we keep the company logo on documents?</h3>
+<details data-kind="example"><summary aria-describedby="q-CO-04">Example</summary><p>Keep the current logo on company letters.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CO-04">Details</summary><p>Choose whether to keep or remove the logo. To add a picture, open Settings › Your company.</p></details>
+</article>
+<article id="CO-05"><h3 id="q-CO-05">What name and colour should people see when the app opens?</h3>
+<details data-kind="example"><summary aria-describedby="q-CO-05">Example</summary><p>Show “Staff portal” and use the colour #5A4BB0.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CO-05">Details</summary><p>Use a colour code that starts with #. Every company on this site shares this opening screen.</p></details>
+</article>
+<article id="CO-06"><h3 id="q-CO-06">Which languages do staff need on screen and in documents?</h3>
+<details data-kind="example"><summary aria-describedby="q-CO-06">Example</summary><p>Staff need Vietnamese on screen. Send offer letters in Vietnamese and English, and payslips in Vietnamese.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CO-06">Details</summary><p>List each language and where people need it. A person can choose a screen language, and document templates can have translations. A company-wide language rule goes on the follow-up list.</p></details>
+</article>
+<article id="CO-07"><h3 id="q-CO-07">Which companies belong to your group and how should their totals be shown?</h3>
+<details data-kind="example"><summary aria-describedby="q-CO-07">Example</summary><p>Orchid Works and Fern Yard belong to the same group. Finance wants a combined total in Australian dollars for July through June.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CO-07">Details</summary><p>List the companies to show together, the currency for the total, and the first month of the reporting year.</p></details>
+</article>
+<article id="CO-08"><h3 id="q-CO-08">Which dated exchange rates should we use?</h3>
+<details data-kind="example"><summary aria-describedby="q-CO-08">Example</summary><p>From 1 March, use 0.90 Singapore dollars for each Australian dollar.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CO-08">Details</summary><p>An exchange rate tells us how much one currency is worth in another. Give the two currencies, the rate, and when it should start.</p></details>
+</article>
+<article id="CO-09"><h3 id="q-CO-09">Who may see figures for each company, country or division?</h3>
+<details data-kind="example"><summary aria-describedby="q-CO-09">Example</summary><p>A finance manager can see figures for this company only.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CO-09">Details</summary><p>Enter a full name or work email. Everything asks for full access. Your Payobook team checks this request.</p></details>
+</article>
+<article id="CO-10"><h3 id="q-CO-10">What should each employee group be called in reports?</h3>
+<details data-kind="example"><summary aria-describedby="q-CO-10">Example</summary><p>Label our two groups “Workshop team” and “Office team” on headcount reports.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CO-10">Details</summary><p>Use the group names people already know. Say how to tell which staff belong to each one.</p></details>
+</article></section>
+<section><h2 id="topic-pe">People, jobs and employee records</h2>
+<article id="PE-01"><h3 id="q-PE-01">Which departments do people work in?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-01">Example</summary><p>Our departments are Packing, Maintenance and Finance. Packing has two teams, Day and Night.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-01">Details</summary><p>List the departments you use today and any teams within them. If a department is missing from Payobook, we’ll record it for follow-up.</p></details>
+</article>
+<article id="PE-02"><h3 id="q-PE-02">Which workplace should we use if a new employee has none listed?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-02">Example</summary><p>Use the main office for any empty weekdays.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-02">Details</summary><p>Choose one place for new staff from Monday to Friday. Existing staff keep their current places.</p></details>
+</article>
+<article id="PE-03"><h3 id="q-PE-03">Which jobs and levels exist?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-03">Example</summary><p>Packing has three jobs: packer, senior packer and shift lead. A senior packer is one level above a packer.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-03">Details</summary><p>List jobs with their levels, starting with the lowest level. Shared levels stay the same.</p></details>
+</article>
+<article id="PE-04"><h3 id="q-PE-04">Which cost centre pays for each team?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-04">Example</summary><p>Use code PK for Packing costs on new contracts for the Packing team.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-04">Details</summary><p>Give a code and name for each team’s cost centre. You cannot rename a cost centre here. New contracts use this choice. Existing contracts keep their wording.</p></details>
+</article>
+<article id="PE-05"><h3 id="q-PE-05">Who reports to whom and who handles HR for each team?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-05">Example</summary><p>Packers report to the shift lead. The shift lead reports to the site manager. Our site HR adviser handles staff questions.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-05">Details</summary><p>For each team, name the manager and the person in HR who helps it. Include anyone who reports to a different manager.</p></details>
+</article>
+<article id="PE-06"><h3 id="q-PE-06">Which employee list should we start from?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-06">Example</summary><p>Use the staff list from our February payroll. Match people by staff number, including people with the same name.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-06">Details</summary><p>Identify the most reliable current list, its owner and the date it was last checked. Say which detail uniquely identifies each person.</p></details>
+</article>
+<article id="PE-07"><h3 id="q-PE-07">Which extra details do you keep for each person or contract?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-07">Example</summary><p>For drivers, record licence class and expiry date. On contracts, record whether a work phone is included.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-07">Details</summary><p>Think of information your existing form asks for that a basic staff record might miss. Give each item a name and one made-up value.</p></details>
+</article>
+<article id="PE-08"><h3 id="q-PE-08">Which details may staff see or change on their own page?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-08">Example</summary><p>Staff may update their phone number. They can see their job title, but only HR can change it.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-08">Details</summary><p>For each detail, say who may read it and who may edit it. Mention changes someone must approve.</p></details>
+</article>
+<article id="PE-09"><h3 id="q-PE-09">Which details should appear in lists or be available for pay calculations?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-09">Example</summary><p>Show work site in the employee list. Payroll needs the person’s shift group to calculate the night allowance.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-09">Details</summary><p>Name the details people need on a list, then name any used to work out pay. Explain how payroll uses each one.</p></details>
+</article>
+<article id="PE-10"><h3 id="q-PE-10">Which documents do you keep and when do they expire?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-10">Example</summary><p>Keep each forklift licence and record when it expires.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-10">Details</summary><p>List the documents that need an expiry date. One reminder period applies to all document types on this site.</p></details>
+</article>
+<article id="PE-11"><h3 id="q-PE-11">What letters do you send, and in which language?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-11">Example</summary><p>We send offer letters in English and Vietnamese. We send a confirmation letter after probation.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-11">Details</summary><p>List each type of letter, when you send it and which language the recipient needs.</p></details>
+</article>
+<article id="PE-12"><h3 id="q-PE-12">What should each letter look like and who signs it?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-12">Example</summary><p>Our offer letter uses the company logo at the top, the job title in the first paragraph and the HR lead’s signature.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-12">Details</summary><p>Share a blank sample or describe it from top to bottom. Say which details change for each person and who is allowed to sign.</p></details>
+</article>
+<article id="PE-13"><h3 id="q-PE-13">What needs to happen when someone joins, changes jobs or leaves?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-13">Example</summary><p>For a new starter, HR prepares the contract, IT sets up email and the manager organises first-day training.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-13">Details</summary><p>Describe the tasks in order. For each, tell us who does it and when it is due. Give separate lists for joining, moving and leaving.</p></details>
+</article>
+<article id="PE-14"><h3 id="q-PE-14">Are any joining or leaving checklists already under way?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-14">Example</summary><p>Two people are halfway through joining. Their contracts are signed, and IT still needs to issue laptops.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-14">Details</summary><p>Tell us which checklists have already started, what is complete and what work is still due. This helps the team pick up where it left off.</p></details>
+</article>
+<article id="PE-15"><h3 id="q-PE-15">What should new joiners bring, and where should they go on day one?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-15">Example</summary><p>Go to the front desk and bring your signed forms.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-15">Details</summary><p>Write the place and what to bring. Everyone joining this company will read the same note.</p></details>
+</article>
+<article id="PE-16"><h3 id="q-PE-16">Which equipment should a new joiner get?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-16">Example</summary><p>Every new employee gets a laptop and a charger.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-16">Details</summary><p>List the items that every new employee gets. Leave out items for specific teams.</p></details>
+</article>
+<article id="PE-17"><h3 id="q-PE-17">Which contract types and benefits do you use?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-17">Example</summary><p>We use permanent full-time contracts and six-month project contracts. Only the permanent contract includes our transport benefit.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-17">Details</summary><p>Give the names of the agreements you offer and the benefits attached to each. A blank contract can help explain the differences.</p></details>
+</article>
+<article id="PE-18"><h3 id="q-PE-18">What limits apply to fixed-term contracts?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-18">Example</summary><p>Warn us after two contracts in a row.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-18">Details</summary><p>Give the limits for each country. Going over a limit asks for a reason and still allows the renewal.</p></details>
+</article>
+<article id="PE-19"><h3 id="q-PE-19">How long is probation and who reviews it?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-19">Example</summary><p>New office staff have a three-month probation period. Their manager reviews progress two weeks before it ends.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-19">Details</summary><p>Probation starts when a person joins. Give its length, who checks progress and when the decision is due.</p></details>
+</article>
+<article id="PE-20"><h3 id="q-PE-20">What happens if probation is extended?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-20">Example</summary><p>Allow three extra days once per review and extend probation by one month.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-20">Details</summary><p>Give the extra days allowed once per review and the length of the extension in months.</p></details>
+</article>
+<article id="PE-21"><h3 id="q-PE-21">How much notice must someone give when leaving?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-21">Example</summary><p>Our example policy gives 30 days of notice in this country.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-21">Details</summary><p>Give the usual number of days for each country. HR can change the suggested last day.</p></details>
+</article>
+<article id="PE-22"><h3 id="q-PE-22">Which benefit plans are offered and who is covered automatically?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-22">Example</summary><p>Permanent employees join our health plan after probation. Other staff can ask HR about joining.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-22">Details</summary><p>Name each benefit, who qualifies and when it starts. Say whether the person must ask to join.</p></details>
+</article>
+<article id="PE-23"><h3 id="q-PE-23">How should staff changes from another system be handled?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-23">Example</summary><p>A job title change from our staff system goes to HR for checking before the employee record changes.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-23">Details</summary><p>Tell us which system sends changes, which details it sends and whether a person must check them first.</p></details>
+</article>
+<article id="PE-24"><h3 id="q-PE-24">Which teams or jobs are paused for hiring and why?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-24">Example</summary><p>Hiring is paused for the packing team while the workshop is closed.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-24">Details</summary><p>List the teams or jobs and the reason. A pause starts as soon as a hiring manager saves it in Job structure.</p></details>
+</article>
+<article id="PE-25"><h3 id="q-PE-25">How should temporary work in another company affect pay?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-25">Example</summary><p>For a two-month transfer, the home company keeps paying base salary. The host company pays the site allowance.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-25">Details</summary><p>Describe who pays which part while someone works temporarily elsewhere. Include the start and end dates and what changes when they return.</p></details>
+</article>
+<article id="PE-26"><h3 id="q-PE-26">Should staff keep a list of their skills, and which skills matter for each job?</h3>
+<details data-kind="example"><summary aria-describedby="q-PE-26">Example</summary><p>Record forklift driving for warehouse jobs. Use three levels: learning, working alone and able to train others.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PE-26">Details</summary><p>Say whether you want a skills list. For each job, list the skills you look for and how people describe their level.</p></details>
+</article></section>
+<section><h2 id="topic-wf">Workforce, clocks and rostering</h2>
+<article id="WF-01"><h3 id="q-WF-01">Which shifts do you run?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-01">Example</summary><p>Day shift runs from 7 am to 3 pm with a 30-minute break. Night shift starts at 11 pm and ends at 7 am the next day.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-01">Details</summary><p>Give each shift a name, start time, finish time and break length. Point out any shift that ends the next day.</p></details>
+</article>
+<article id="WF-02"><h3 id="q-WF-02">Which days and shifts make up a working week?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-02">Example</summary><p>Office staff work Monday to Friday, 9 am to 5 pm. Saturday and Sunday are rest days.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-02">Details</summary><p>Give the week a name. Choose a shift or a day off for each day. The pattern can repeat every one to eight weeks.</p></details>
+</article>
+<article id="WF-03"><h3 id="q-WF-03">Which shifts repeat outside a whole week?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-03">Example</summary><p>Our packing team works four day shifts, then four days off. Team Blue starts the cycle on 4 January.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-03">Details</summary><p>Choose the first day and list the shifts and days off in order. Say where each team starts and whether people work on holidays.</p></details>
+</article>
+<article id="WF-04"><h3 id="q-WF-04">Who follows each working week, and from when?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-04">Example</summary><p>From 1 April the dispatch team follows the early week. The loading team switches to the late week on 8 April.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-04">Details</summary><p>Choose everyone, departments and their sub-departments, or named people. Pick a saved week and a start date from today onwards.</p></details>
+</article>
+<article id="WF-05"><h3 id="q-WF-05">Which holidays and company closure days should the calendar show?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-05">Example</summary><p>Everyone has 12 June off for a company holiday.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-05">Details</summary><p>Give the name, dates and type of each day off. It applies to the whole company in its own country.</p></details>
+</article>
+<article id="WF-06"><h3 id="q-WF-06">When does normal time end and when are breaks taken on each shift?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-06">Example</summary><p>On the day shift, lunch is 12 to 12:30. Normal time ends at 4 pm and extra time can start after that.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-06">Details</summary><p>Walk through a shift in time order. Mark the breaks and the point where ordinary work finishes.</p></details>
+</article>
+<article id="WF-07"><h3 id="q-WF-07">What happens when someone is late?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-07">Example</summary><p>We allow five minutes. From six minutes late, we take off the minutes missed.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-07">Details</summary><p>Explain what happens for a small delay and a larger one. Give the exact minute where the rule changes.</p></details>
+</article>
+<article id="WF-08"><h3 id="q-WF-08">Which late-arrival rules apply to each person?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-08">Example</summary><p>Packing staff use the worker rule. Their team leads use the manager rule.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-08">Details</summary><p>Choose everyone, departments and their sub-departments, or named people for the worker or manager rule. The change starts when your administrator saves it.</p></details>
+</article>
+<article id="WF-09"><h3 id="q-WF-09">How far before or after a shift may a clock reading count?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-09">Example</summary><p>We count readings up to one hour before each shift and two hours after it.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-09">Details</summary><p>Choose one time window for all shifts. Give the hours before the start and after the finish.</p></details>
+</article>
+<article id="WF-10"><h3 id="q-WF-10">Which hours count as night work and what extra pay applies?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-10">Example</summary><p>Everyone earns 20% extra for hours worked from 10 pm to 6 am.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-10">Details</summary><p>Give the start and end of night work and the extra percentage for the whole company.</p></details>
+</article>
+<article id="WF-11"><h3 id="q-WF-11">What rate applies to overtime on workdays, rest days and public holidays?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-11">Example</summary><p>We pay 150% on workdays, 200% on rest days and 300% on public holidays.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-11">Details</summary><p>Enter a percentage of normal pay for each kind of day. The same rates apply at night.</p></details>
+</article>
+<article id="WF-12"><h3 id="q-WF-12">How many overtime hours count towards each limit?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-12">Example</summary><p>With a weekly limit of eight hours, the ninth hour counts as a bonus hour.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-12">Details</summary><p>Hours above the limit are paid as bonus hours. They are not stopped. Enter zero for no limit.</p></details>
+</article>
+<article id="WF-13"><h3 id="q-WF-13">How does your company count overtime?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-13">Example</summary><p>Workshop staff earn full 30-minute blocks after their shift. Office staff count every minute after 40 hours in a week.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-13">Details</summary><p>Choose one start date for all groups. Set how overtime counts, when unpaid breaks start and what to do about missing clock readings.</p></details>
+</article>
+<article id="WF-18"><h3 id="q-WF-18">Which people have shorter working days or special arrangements?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-18">Example</summary><p>One person works six hours and receives eight hours of normal pay from May to July.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-18">Details</summary><p>Describe the special arrangement, its dates, who it covers and how many hours they must work to receive the agreed pay.</p></details>
+</article>
+<article id="WF-19"><h3 id="q-WF-19">How many days must each person work during probation?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-19">Example</summary><p>One new worker needs six full days of eight hours each during probation.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-19">Details</summary><p>Give each person’s name, probation dates, hours in a full day and number of days needed.</p></details>
+</article>
+<article id="WF-20"><h3 id="q-WF-20">Should attendance records use the built-in extra hours count?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-20">Example</summary><p>We turn off the extra hours count on attendance records. Payroll still uses our overtime rules.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-20">Details</summary><p>Turning this off removes the built-in rules that count extra hours. Turning it back on restores saved rules. Other companies can share these rules.</p></details>
+</article>
+<article id="WF-21"><h3 id="q-WF-21">Which clocks are at each site and what time zone do they use?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-21">Example</summary><p>The north entrance has clock A in Singapore time. The loading bay has clock B in the same time zone.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-21">Details</summary><p>List each clock, where it is and the local time it uses. Use a short name the site team recognises.</p></details>
+</article>
+<article id="WF-22"><h3 id="q-WF-22">How should the office computer send clock readings?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-22">Example</summary><p>The attendance program on our office computer sends readings every ten minutes.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-22">Details</summary><p>Give the time zone and how often the attendance program on your office computer should send readings. Choose 5 to 1,440 minutes.</p></details>
+</article>
+<article id="WF-23"><h3 id="q-WF-23">How should clocks send readings and count taps?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-23">Example</summary><p>Use encrypted connections. Count two taps within one minute as one. A working day can last up to 16 hours.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-23">Details</summary><p>Choose the longest day and how close two taps can be. Decide whether to use the clock’s in and out buttons, require encryption and send email alerts.</p></details>
+</article>
+<article id="WF-24"><h3 id="q-WF-24">May people clock in or record project time on their own page?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-24">Example</summary><p>Everyone can clock in on their own page. We leave project time off.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-24">Details</summary><p>Choose whether everyone can clock in and whether everyone can record time on projects.</p></details>
+</article>
+<article id="WF-26"><h3 id="q-WF-26">How many people do you need on each shift?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-26">Example</summary><p>The packing department needs three people on the night shift every Monday.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-26">Details</summary><p>Choose a department or the whole company. Give the number needed for a shift or a full day, on a weekday or a date.</p></details>
+</article>
+<article id="WF-27"><h3 id="q-WF-27">Which limits apply to young workers?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-27">Example</summary><p>Our rule allows up to four hours a day and no night work for this age group.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-27">Details</summary><p>Give the ages, daily and weekly hour limits and night hours. Say whether night work or overtime is allowed.</p></details>
+</article>
+<article id="WF-28"><h3 id="q-WF-28">What other rest or maximum consecutive-day rules must a roster follow?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-28">Example</summary><p>Leave at least 12 hours between duties and schedule a rest day after six consecutive shifts under our site policy.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-28">Details</summary><p>List each rule separately. Say how long people must rest, how many days they may work in a row and which team the rule covers.</p></details>
+</article>
+<article id="WF-29"><h3 id="q-WF-29">How many weeks should the first roster cover?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-29">Example</summary><p>Publish the next two weeks for everyone, starting today.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-29">Details</summary><p>Choose one to twelve weeks from today for the whole company. Your administrator publishes the shifts and sends notices.</p></details>
+</article>
+<article id="WF-30"><h3 id="q-WF-30">Should staff see Workforce as one area in the menu?</h3>
+<details data-kind="example"><summary aria-describedby="q-WF-30">Example</summary><p>Show one Workforce menu so staff can find rosters and clock records together.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-WF-30">Details</summary><p>Choose whether to group time and scheduling tasks in one Workforce menu for the company.</p></details>
+</article></section>
+<section><h2 id="topic-lv">Time off</h2>
+<article id="LV-01"><h3 id="q-LV-01">Which country leave lists would you like to start from?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-01">Example</summary><p>Start with the Singapore leave list for our Singapore office. HR will check which types we offer.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-01">Details</summary><p>Choose the countries where the employees in this plan work. A country list gives HR a starting point to review.</p></details>
+</article>
+<article id="LV-02"><h3 id="q-LV-02">What kinds of leave can people take?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-02">Example</summary><p>We offer annual leave, sick leave and unpaid leave. Staff call annual leave “holiday leave”.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-02">Details</summary><p>List the names people know and a short description of when each type is used.</p></details>
+</article>
+<article id="LV-03"><h3 id="q-LV-03">Who can request each kind, and which kinds can only HR enter?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-03">Example</summary><p>Staff request holiday leave themselves. HR enters special paid leave after a manager confirms it.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-03">Details</summary><p>For each type, say who can use it and who enters the request. Include any types reserved for certain groups.</p></details>
+</article>
+<article id="LV-04"><h3 id="q-LV-04">Do people request whole days, half days or hours?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-04">Example</summary><p>Staff may take holiday leave by the half day and medical appointments by the hour.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-04">Details</summary><p>Tell us the smallest amount someone can request for each type and whether the rule differs by team.</p></details>
+</article>
+<article id="LV-05"><h3 id="q-LV-05">How many days does a person get and when are they added?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-05">Example</summary><p>Our team earns one day of holiday leave at the end of each month worked.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-05">Details</summary><p>Give the amount and when it appears in the balance. Say if staff get it all at once or earn it a little at a time.</p></details>
+</article>
+<article id="LV-06"><h3 id="q-LV-06">How soon after joining can someone start earning leave?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-06">Example</summary><p>Leave starts building on the first day of work, but staff may first request it after one month.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-06">Details</summary><p>Earning leave and being allowed to use it can start on different dates. Tell us about both.</p></details>
+</article>
+<article id="LV-07"><h3 id="q-LV-07">Does someone earn more leave after working here longer?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-07">Example</summary><p>After three completed years, our office team earns two extra days each year.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-07">Details</summary><p>Give each length-of-service milestone and what changes when a person reaches it.</p></details>
+</article>
+<article id="LV-08"><h3 id="q-LV-08">What is the most leave someone can hold or take in advance?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-08">Example</summary><p>A person may hold up to 25 days and may borrow up to two days from future leave with approval.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-08">Details</summary><p>Give the highest balance you allow and whether someone can use days before earning them.</p></details>
+</article>
+<article id="LV-09"><h3 id="q-LV-09">How many days can someone carry forward, and when do they expire?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-09">Example</summary><p>Carry up to five unused days into January. Any of those days still unused after 31 March expire.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-09">Details</summary><p>Describe what happens to unused days when a new leave year starts. Include any limit and the last date they can be used.</p></details>
+</article>
+<article id="LV-10"><h3 id="q-LV-10">Can someone enter leave after the date, and who needs to be told?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-10">Example</summary><p>Staff may enter sick leave up to seven days after returning. Their manager receives a notice.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-10">Details</summary><p>Say how far back someone may enter a request and who needs to hear about a late entry.</p></details>
+</article>
+<article id="LV-11"><h3 id="q-LV-11">What proof is needed and when must someone supply it?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-11">Example</summary><p>For our company’s study leave, attach course confirmation before the manager approves the request.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-11">Details</summary><p>List the proof your policy requires, when it is due and whether the amount of leave changes the requirement.</p></details>
+</article>
+<article id="LV-12"><h3 id="q-LV-12">Which days count toward a leave limit?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-12">Example</summary><p>For annual leave, count only scheduled workdays. A Friday-to-Monday request uses two days for our office team.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-12">Details</summary><p>Say whether weekends, rest days and holidays use up leave. Use an example that crosses a weekend if that helps.</p></details>
+</article>
+<article id="LV-13"><h3 id="q-LV-13">How much pay continues during leave and who pays it?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-13">Example</summary><p>Our company pays full ordinary pay for its two days of study leave. Extra study leave is unpaid.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-13">Details</summary><p>For each type of leave, say what share of normal pay continues and who pays it.</p></details>
+</article>
+<article id="LV-14"><h3 id="q-LV-14">Which leave path applies to each kind and division?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-14">Example</summary><p>Office leave goes to the line manager. At the workshop, the shift lead checks cover before the manager approves.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-14">Details</summary><p>Describe the route a request follows for each leave type or part of the company. List people in the order they decide.</p></details>
+</article>
+<article id="LV-15"><h3 id="q-LV-15">Which absences need an extra check?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-15">Example</summary><p>A request for more than ten workdays goes to HR after the manager checks staffing cover.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-15">Details</summary><p>Give the condition that needs another check and who performs it. Mention any exceptions.</p></details>
+</article>
+<article id="LV-16"><h3 id="q-LV-16">When does each leave policy begin or end?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-16">Example</summary><p>The new carry-over rule starts on 1 January. Leave taken in December still follows the previous rule.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-16">Details</summary><p>Give the first and last dates for each version of your rules and which staff it covers.</p></details>
+</article>
+<article id="LV-17"><h3 id="q-LV-17">What leave balances should people start with?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-17">Example</summary><p>At the end of February one example worker has 6.5 holiday days left. HR will use the checked balance list from that date.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-17">Details</summary><p>An opening balance is what a person has left when the new system starts. Give the date of the balances and who can supply the approved list.</p></details>
+</article>
+<article id="LV-18"><h3 id="q-LV-18">Which public holidays do your leave calculations use?</h3>
+<details data-kind="example"><summary aria-describedby="q-LV-18">Example</summary><p>The workshop follows the local site holiday calendar. An office holiday does not reduce a workshop worker’s leave unless their site also closes.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LV-18">Details</summary><p>Tell us which holiday calendar applies to each group. Mention holidays that vary by site or region.</p></details>
+</article></section>
+<section><h2 id="topic-at">Attendance exceptions and pay inputs</h2>
+<article id="AT-05"><h3 id="q-AT-05">Which hours should payroll read and may a pay run start with missing approvals?</h3>
+<details data-kind="example"><summary aria-describedby="q-AT-05">Example</summary><p>Payroll uses approved weekly timesheets. If one is still waiting, the payroll lead must resolve it before starting pay.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AT-05">Details</summary><p>Say which record supplies payable hours and what should happen if a manager has not checked it in time.</p></details>
+</article>
+<article id="AT-07"><h3 id="q-AT-07">When should a late arrival, early departure or missing clock-out be flagged?</h3>
+<details data-kind="example"><summary aria-describedby="q-AT-07">Example</summary><p>Flag arrivals more than five minutes late, departures more than ten minutes early and shifts left open for 14 hours.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AT-07">Details</summary><p>Give a separate cut-off for each situation. This tells the supervisor what to check when reviewing clock records.</p></details>
+</article>
+<article id="AT-08"><h3 id="q-AT-08">How far may a day or a week differ from the roster before someone checks it?</h3>
+<details data-kind="example"><summary aria-describedby="q-AT-08">Example</summary><p>Check a day if a tap is over 15 minutes away from the roster. Also check a week if the total differs by over one hour.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AT-08">Details</summary><p>Give the limit in minutes for each clock reading and in hours for the whole week.</p></details>
+</article></section>
+<section><h2 id="topic-py">Pay, pay day and deductions</h2>
+<article id="PY-01"><h3 id="q-PY-01">Which groups need a different pay scheme?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-01">Example</summary><p>Our salaried office staff and hourly workshop staff need separate pay rules.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-01">Details</summary><p>A pay scheme is a set of rules for working out pay. List groups whose pay dates, calculations or benefits differ.</p></details>
+</article>
+<article id="PY-02"><h3 id="q-PY-02">When do people get paid?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-02">Example</summary><p>Pay monthly on the 25th. If the 25th is a weekend, pay on the preceding workday.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-02">Details</summary><p>Give the usual pay date and what happens when it falls on a weekend or holiday.</p></details>
+</article>
+<article id="PY-03"><h3 id="q-PY-03">When do payroll changes close and what happens to a late change?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-03">Example</summary><p>We close changes three working days before payday. Late changes go into the next pay run.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-03">Details</summary><p>Choose a closing day and tell us how to handle late changes. This is a date for your team. It does not lock payroll.</p></details>
+</article>
+<article id="PY-04"><h3 id="q-PY-04">What are the closing date, payday and reminder days for each month?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-04">Example</summary><p>In March we close changes on the 19th and pay on the 25th. Remind the pay team two days before closing.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-04">Details</summary><p>Give both dates for each month. If reminders are on, the pay team gets them before the closing date.</p></details>
+</article>
+<article id="PY-05"><h3 id="q-PY-05">Do you pay once a month or split the month’s pay in two?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-05">Example</summary><p>We pay an advance in the middle of the month and the rest at the end.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-05">Details</summary><p>A split payment needs two linked pay schemes. The second payment covers the balance for that month.</p></details>
+</article>
+<article id="AT-06"><h3 id="q-AT-06">How many working days should payroll use each month?</h3>
+<details data-kind="example"><summary aria-describedby="q-AT-06">Example</summary><p>Use the working days on each person’s calendar.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AT-06">Details</summary><p>For each pay scheme, use each person’s work calendar or give a fixed number of days per month.</p></details>
+</article>
+<article id="PY-06"><h3 id="q-PY-06">What makes up a person&#x27;s pay?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-06">Example</summary><p>Our packers receive hourly pay, shift allowance and overtime. Their payslips also show deductions.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-06">Details</summary><p>List the amounts that add to or come out of pay. Use the names staff see on their payslips.</p></details>
+</article>
+<article id="PY-07"><h3 id="q-PY-07">Which allowances do people get and what earns each one?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-07">Example</summary><p>We pay a meal allowance for each shift worked on site.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-07">Details</summary><p>List allowances, not overtime. For each one, say who gets it, how much they get and when.</p></details>
+</article>
+<article id="PY-08"><h3 id="q-PY-08">What deductions should payroll take and in what order?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-08">Example</summary><p>Take the agreed loan repayment after tax. If too little pay remains, send the case to payroll for checking.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-08">Details</summary><p>List each amount taken from pay, its order and what to do if a person’s pay does not cover them all.</p></details>
+</article>
+<article id="PY-09"><h3 id="q-PY-09">Do you pay a bonus or an extra month&#x27;s salary?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-09">Example</summary><p>In December we pay eligible staff an extra month of base salary, reduced for anyone who joined during the year.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-09">Details</summary><p>Give the payment month, who qualifies and how the amount is worked out for a partial year.</p></details>
+</article>
+<article id="PY-10"><h3 id="q-PY-10">How should your team work out pay for part of a month?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-10">Example</summary><p>For half a month of work, our team checks the days worked against the work calendar.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-10">Details</summary><p>Describe the calculation for your payroll team to test. This answer does not turn on any pay rule.</p></details>
+</article>
+<article id="PY-11"><h3 id="q-PY-11">How should earlier pay changes appear in a later pay run?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-11">Example</summary><p>Show a March increase agreed in April as its own “March pay adjustment” line on April’s payslip.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-11">Details</summary><p>Tell us how payroll should pay or recover a difference from an earlier period and how staff should see it.</p></details>
+</article>
+<article id="PY-12"><h3 id="q-PY-12">When should a change in take-home pay be flagged for review?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-12">Example</summary><p>Flag a change of more than 15% from the last payslip in the same pay scheme.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-12">Details</summary><p>Compare take-home pay after deductions. One percentage applies to all companies here. An alert does not stop pay.</p></details>
+</article>
+<article id="PY-13"><h3 id="q-PY-13">Which pay values come from a file, staff records or another system?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-13">Example</summary><p>Read base salary from the contract, overtime from approved hours and commission from the monthly sales sheet.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-13">Details</summary><p>For each pay item, name the record or file it comes from. Say how to match a row to a person and what a blank value means.</p></details>
+</article>
+<article id="PY-14"><h3 id="q-PY-14">Which employee or pay details should appear on payslips?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-14">Example</summary><p>Show staff number, pay period, base pay, overtime, deductions and the final amount. Hide a bonus line when it is zero.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-14">Details</summary><p>List the information employees need to check their pay. Mention the order, labels, languages and lines that appear only sometimes.</p></details>
+</article>
+<article id="PY-15"><h3 id="q-PY-15">What should the payslip look like?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-15">Example</summary><p>Put the logo at the top, earnings above deductions and the final amount in a box at the bottom.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-15">Details</summary><p>Share a blank payslip or describe the layout. Point out headings, totals and any words that must stay the same.</p></details>
+</article>
+<article id="PY-16"><h3 id="q-PY-16">What nickname do you use for the account that pays wages?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-16">Example</summary><p>We call it our main salary account.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-16">Details</summary><p>Use a nickname only. Leave out bank numbers. Finance enters them when preparing the payment file.</p></details>
+</article>
+<article id="PY-17"><h3 id="q-PY-17">What payment file does the bank accept?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-17">Example</summary><p>The bank accepts a comma-separated file with one payment per row. Treasury has a blank template from the bank.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-17">Details</summary><p>Give the bank’s headings and one made-up payment row. List any other payroll or accounting layouts separately. Leave out real bank details.</p></details>
+</article>
+<article id="PY-18"><h3 id="q-PY-18">Which columns does the bank need?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-18">Example</summary><p>Our file starts with staff reference, account number, amount and payment date. The amount needs two decimal places.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-18">Details</summary><p>List the columns in order, what goes in each one and any rule about length, dates or decimals. Use invented values in examples.</p></details>
+</article>
+<article id="PY-19"><h3 id="q-PY-19">Which month does your tax year start?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-19">Example</summary><p>If your tax year runs from April to March, choose April.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-19">Details</summary><p>Choose a month for each pay scheme. Your payroll specialist sets up tax tables and funds separately in Statutory.</p></details>
+</article>
+<article id="PY-20"><h3 id="q-PY-20">What rates, thresholds, exemptions or limits differ from the standard country tables?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-20">Example</summary><p>From July, our company pays 4% of base pay into an extra staff fund.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-20">Details</summary><p>List tax and fund rules, not overtime. Give each rate, limit, share, start date and the pay it applies to.</p></details>
+</article>
+<article id="PY-21"><h3 id="q-PY-21">Who receives each fund payment and what should the payment say?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-21">Example</summary><p>Send the retirement fund payment to our approved fund provider. Use the pay month and employer reference in the payment description.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-21">Details</summary><p>For each payment, give the recipient, due date, currency and reference. Name the person who can confirm the bank details securely.</p></details>
+</article>
+<article id="PY-22"><h3 id="q-PY-22">Which employer details and pay totals go on each government return?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-22">Example</summary><p>The monthly return needs our employer registration number, staff count, taxable wages and total tax withheld.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-22">Details</summary><p>Use a blank copy of the return. Point out which company detail or payroll total belongs on each line.</p></details>
+</article>
+<article id="PY-24"><h3 id="q-PY-24">Which pay ranges do you use for each job level?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-24">Example</summary><p>For office jobs at level two, the monthly range is 3,000 to 4,200 SGD.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-24">Details</summary><p>For each job level, give the lowest and highest usual salary, currency and pay period. Include a middle amount if you use one.</p></details>
+</article>
+<article id="PY-25"><h3 id="q-PY-25">Do you use grades and pay steps?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-25">Example</summary><p>Grade B has three steps. Each has its own monthly salary.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-25">Details</summary><p>List the jobs and pay at each step. People do not move up a step automatically.</p></details>
+</article>
+<article id="PY-26"><h3 id="q-PY-26">What rises are usual for each performance rating and position in the pay band?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-26">Example</summary><p>For a strong rating, someone below the middle of the pay range is normally considered for a 4% rise.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-26">Details</summary><p>Show how the usual rise depends on both the review rating and the person’s current pay within the range.</p></details>
+</article>
+<article id="PY-27"><h3 id="q-PY-27">What pay review limits should your team know about?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-27">Example</summary><p>Our team checks proposed increases against the agreed budget.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-27">Details</summary><p>This is a note for your team. It does not set a limit. Choose who checks pay changes in Approvals.</p></details>
+</article>
+<article id="PY-28"><h3 id="q-PY-28">Which components should appear in payroll workbooks and on staff input screens?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-28">Example</summary><p>The input sheet starts with staff number and name. Payroll can enter overtime hours, but the calculated overtime amount is locked.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-28">Details</summary><p>Describe what the payroll team types, what the sheet works out for them and the order they expect to see.</p></details>
+</article>
+<article id="PY-29"><h3 id="q-PY-29">Which items make up final pay when someone leaves?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-29">Example</summary><p>Final pay includes salary through the last workday, approved unused leave and any outstanding advance repayment.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-29">Details</summary><p>List the items that can add to or reduce someone’s last payment. Say who checks the final figures.</p></details>
+</article>
+<article id="PY-30"><h3 id="q-PY-30">How is each loan or pay advance repaid?</h3>
+<details data-kind="example"><summary aria-describedby="q-PY-30">Example</summary><p>Take six equal monthly payments for an advance. Check the balance if the person leaves early.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-PY-30">Details</summary><p>Give the starting amount, repayment size or schedule, and what happens if a payment is missed or the person leaves.</p></details>
+</article></section>
+<section><h2 id="topic-ex">Claims, travel and expenses</h2>
+<article id="EX-01"><h3 id="q-EX-01">Which expenses can staff claim?</h3>
+<details data-kind="example"><summary aria-describedby="q-EX-01">Example</summary><p>Staff can claim meals, travel and office supplies.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-EX-01">Details</summary><p>Everyone sees the same list. Your administrator will check your suggestions.</p></details>
+</article>
+<article id="EX-02"><h3 id="q-EX-02">What is the yearly limit for each kind of expense?</h3>
+<details data-kind="example"><summary aria-describedby="q-EX-02">Example</summary><p>In 2027 each person can claim up to SGD 1200 for books.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-EX-02">Details</summary><p>Choose one year. Receipt dates count from 1 January to 31 December. Enter new limits each year. Individual limits take priority. Trip costs do not count.</p></details>
+</article>
+<article id="EX-03"><h3 id="q-EX-03">Can staff send claims above their yearly limit?</h3>
+<details data-kind="example"><summary aria-describedby="q-EX-03">Example</summary><p>Yes. The approver checks the extra amount.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-EX-03">Details</summary><p>This applies only to expenses with a yearly limit. Choose the approvers in the question “Who should sign off on expense claims?”</p></details>
+</article>
+<article id="EX-04"><h3 id="q-EX-04">Do you need any extra receipt checks?</h3>
+<details data-kind="example"><summary aria-describedby="q-EX-04">Example</summary><p>Finance checks the date on every receipt.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-EX-04">Details</summary><p>Payobook always asks for a receipt, even for small claims. Tell us about any extra checks for your team to do.</p></details>
+</article>
+<article id="EX-05"><h3 id="q-EX-05">Which trip costs would you like to add?</h3>
+<details data-kind="example"><summary aria-describedby="q-EX-05">Example</summary><p>For example, add train fares and parking.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-EX-05">Details</summary><p>Check the list first. Add one name at a time. New costs appear at the end. Leave the answer blank to keep the list as it is.</p></details>
+</article>
+<article id="EX-06"><h3 id="q-EX-06">How much do you pay for each day of travel?</h3>
+<details data-kind="example"><summary aria-describedby="q-EX-06">Example</summary><p>For a trip to a major city in Singapore, pay SGD 40 a day.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-EX-06">Details</summary><p>Payobook counts whole days, including the first and last day. Give the destination, daily amount, currency and how to pay. Your administrator will check this note.</p></details>
+</article>
+<article id="EX-07"><h3 id="q-EX-07">How are approved claims paid back?</h3>
+<details data-kind="example"><summary aria-describedby="q-EX-07">Example</summary><p>Finance pays all approved claims separately from salary.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-EX-07">Details</summary><p>Choose one way to pay staff back. Claims already approved keep their payment method.</p></details>
+</article></section>
+<section><h2 id="topic-hi">Hiring</h2>
+<article id="HI-01"><h3 id="q-HI-01">Who recruits in each country, and who stands in when the talent lead is away?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-01">Example</summary><p>In Singapore, our talent lead is away from 1 to 10 April. The head of HR stands in.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-01">Details</summary><p>Name the recruiter and the talent lead for each country. If the talent lead will be away, give their first and last days away and name their stand-in.</p></details>
+</article>
+<article id="HI-02"><h3 id="q-HI-02">What steps does a candidate usually go through?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-02">Example</summary><p>Our usual steps are screening, an interview and an offer.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-02">Details</summary><p>List the steps to use for new jobs from the standard list.</p></details>
+</article>
+<article id="HI-03"><h3 id="q-HI-03">Which interviews does each role normally need?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-03">Example</summary><p>Packers have a practical skills interview. Shift leads also meet the site manager for a leadership interview.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-03">Details</summary><p>List the interviews for each job, who joins them and what each interview should check.</p></details>
+</article>
+<article id="HI-04"><h3 id="q-HI-04">What should an interviewer score and what does a good answer look like?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-04">Example</summary><p>For a safety question, score 1 to 5. A score of 5 means the candidate identifies the hazard and explains how to make it safe.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-04">Details</summary><p>List each topic and describe a good answer. There is no minimum score to move on.</p></details>
+</article>
+<article id="HI-05"><h3 id="q-HI-05">What do applicants need to tell you?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-05">Example</summary><p>Ask for contact details, the role applied for and preferred work location. Applicants can attach a résumé.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-05">Details</summary><p>List what someone must fill in and what they may leave blank. Mention any questions that change by role or country.</p></details>
+</article>
+<article id="HI-06"><h3 id="q-HI-06">What words should applicants see about your company and your jobs?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-06">Example</summary><p>Start our adverts with “Join our workshop team”. Show the shift times, work location and how to apply.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-06">Details</summary><p>Provide the approved company description and any wording that should appear on every job advert.</p></details>
+</article>
+<article id="HI-07"><h3 id="q-HI-07">Where should people hear about new jobs?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-07">Example</summary><p>Use our careers page and a local job board.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-07">Details</summary><p>List each place and the countries it covers. Choose where to post each job separately.</p></details>
+</article>
+<article id="HI-08"><h3 id="q-HI-08">Which candidate details may each person see at each stage?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-08">Example</summary><p>Interviewers see the résumé and their own interview notes. Only the hiring lead sees the proposed salary.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-08">Details</summary><p>For each stage, say which roles need to see contact details, scores, notes or pay information.</p></details>
+</article>
+<article id="HI-09"><h3 id="q-HI-09">Which checks must finish before someone receives an offer?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-09">Example</summary><p>Check references before preparing an offer for any job.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-09">Details</summary><p>One list covers all jobs and companies here. Say which checks are required before drafting an offer.</p></details>
+</article>
+<article id="HI-10"><h3 id="q-HI-10">Which documents must a new joiner send?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-10">Example</summary><p>New joiners upload proof of their right to work and send signed forms before their first day.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-10">Details</summary><p>List the documents your approved process asks for, which roles need each one and when they are due.</p></details>
+</article>
+<article id="HI-11"><h3 id="q-HI-11">What should the offer say and who signs for the company?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-11">Example</summary><p>Our offer states the job title, starting pay, start date and work site. The HR director signs.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-11">Details</summary><p>Describe the wording or share a blank offer. Name the signing role and any details that change by country.</p></details>
+</article>
+<article id="HI-13"><h3 id="q-HI-13">Who else should hear when a hiring request goes over budget?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-13">Example</summary><p>Tell the finance lead about the extra cost.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-13">Details</summary><p>Name the people to tell. The request does not wait for their reply.</p></details>
+</article>
+<article id="HI-14"><h3 id="q-HI-14">Which hiring messages should people receive?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-14">Example</summary><p>Send a confirmation when an application arrives. Send interviewers the date, role and questions the day before the meeting.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-14">Details</summary><p>Give the sender, recipients and wording for applicants, managers, agencies and people who refer candidates. Choose automatic reminders in the next question.</p></details>
+</article>
+<article id="HI-15"><h3 id="q-HI-15">Which hiring tasks or reminders should happen automatically?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-15">Example</summary><p>Remind interviewers when they still owe feedback.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-15">Details</summary><p>Choose which standard messages to send automatically. Payobook sets the times.</p></details>
+</article>
+<article id="HI-16"><h3 id="q-HI-16">Which steps should happen between accepting an offer and starting work?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-16">Example</summary><p>Once the offer is accepted, HR collects documents, IT prepares equipment and the manager sends first-day instructions.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-16">Details</summary><p>List the tasks between accepting and arriving. Give the owner and due date of each task.</p></details>
+</article>
+<article id="HI-17"><h3 id="q-HI-17">How long should applicant details be kept in each country?</h3>
+<details data-kind="example"><summary aria-describedby="q-HI-17">Example</summary><p>Keep personal details for 12 months from the day the applicant agreed.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-HI-17">Details</summary><p>Count from consent or, if missing, the application date. Shorter periods can permanently remove personal details. This answer changes nothing.</p></details>
+</article></section>
+<section><h2 id="topic-ta">Talent, reviews and recognition</h2>
+<article id="TA-01"><h3 id="q-TA-01">When does each goal year run and how long do people have to write their goals?</h3>
+<details data-kind="example"><summary aria-describedby="q-TA-01">Example</summary><p>Our goal year runs from April to March. Staff have 14 days to write goals.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-TA-01">Details</summary><p>Give the start and end dates and the number of days to write goals.</p></details>
+</article>
+<article id="TA-02"><h3 id="q-TA-02">Which example goals can people copy?</h3>
+<details data-kind="example"><summary aria-describedby="q-TA-02">Example</summary><p>Shift leaders can copy a safety goal and adjust it.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-TA-02">Details</summary><p>List useful examples. People choose which ones to add to their goal sheets.</p></details>
+</article>
+<article id="TA-03"><h3 id="q-TA-03">Which score ranges mean each rating?</h3>
+<details data-kind="example"><summary aria-describedby="q-TA-03">Example</summary><p>On our five-point scale, an overall score from 3.0 up to 4.0 means “Meets expectations”. A score of 4.0 starts the next rating.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-TA-03">Details</summary><p>Give the scoring scale, the words for each rating and exactly where one rating changes to the next.</p></details>
+</article>
+<article id="TA-04"><h3 id="q-TA-04">What should people and managers answer at review time?</h3>
+<details data-kind="example"><summary aria-describedby="q-TA-04">Example</summary><p>Staff describe one achievement and one area to improve. Managers add comments and an overall rating.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-TA-04">Details</summary><p>Give the questions each person sees, who answers first and which answers are required.</p></details>
+</article>
+<article id="TA-05"><h3 id="q-TA-05">How much of the review score comes from goals, skills and questions?</h3>
+<details data-kind="example"><summary aria-describedby="q-TA-05">Example</summary><p>Our score is 60% goals, 30% skills and values, and 10% rated questions.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-TA-05">Details</summary><p>Use whole percentages that add up to 100. Pay reviews use this score.</p></details>
+</article>
+<article id="TA-06"><h3 id="q-TA-06">When may a person see their manager&#x27;s review?</h3>
+<details data-kind="example"><summary aria-describedby="q-TA-06">Example</summary><p>Staff see their review as soon as the manager finishes.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-TA-06">Details</summary><p>Choose immediate sharing or give the date HR wants staff to see the review.</p></details>
+</article>
+<article id="TA-07"><h3 id="q-TA-07">What should a performance improvement plan contain?</h3>
+<details data-kind="example"><summary aria-describedby="q-TA-07">Example</summary><p>Our improvement plan records the agreed goal, weekly check-ins, support offered and a review after six weeks.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-TA-07">Details</summary><p>Describe what a manager and employee need to agree on, how progress is recorded and when someone reviews the result.</p></details>
+</article>
+<article id="TA-08"><h3 id="q-TA-08">Which questions should appear in staff surveys?</h3>
+<details data-kind="example"><summary aria-describedby="q-TA-08">Example</summary><p>Ask “Do you have the tools you need?” on a five-point scale, then offer a space for comments.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-TA-08">Details</summary><p>Give the wording, answer choices and which teams should receive the survey. Mention whether names are collected.</p></details>
+</article>
+<article id="TA-09"><h3 id="q-TA-09">Which company values should people recognise each quarter?</h3>
+<details data-kind="example"><summary aria-describedby="q-TA-09">Example</summary><p>Each quarter we recognise teamwork and customer care.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-TA-09">Details</summary><p>List the values and explain each one. Recognition runs in quarters.</p></details>
+</article>
+<article id="TA-10"><h3 id="q-TA-10">Should birthdays and work anniversaries appear on the staff wall?</h3>
+<details data-kind="example"><summary aria-describedby="q-TA-10">Example</summary><p>Show work anniversaries only for people who agree.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-TA-10">Details</summary><p>Each person must agree before colleagues see either event. Birth years stay private.</p></details>
+</article></section>
+<section><h2 id="topic-le">Learning</h2>
+<article id="LE-01"><h3 id="q-LE-01">Which countries’ training rules should we include?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-01">Example</summary><p>Include the safety training rules for Vietnam.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-01">Details</summary><p>Each country has a set of rules. Adding them gives nobody a course until you assign it.</p></details>
+</article>
+<article id="LE-02"><h3 id="q-LE-02">How can someone meet each training requirement?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-02">Example</summary><p>Staff can finish safety training in class or show a valid certificate from an approved provider.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-02">Details</summary><p>Describe what counts as completing each requirement and who checks proof of completion.</p></details>
+</article>
+<article id="LE-03"><h3 id="q-LE-03">How soon is a course due, and when must people renew it?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-03">Example</summary><p>Complete induction within ten days of starting. Renew the forklift certificate every two years.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-03">Details</summary><p>Give the first deadline and any later renewal period. Say which date starts the clock.</p></details>
+</article>
+<article id="LE-04"><h3 id="q-LE-04">How many trained people does each site need?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-04">Example</summary><p>Our workshop needs two people trained in first aid.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-04">Details</summary><p>Payobook reports a shortage at a site. It does not check each shift.</p></details>
+</article>
+<article id="LE-05"><h3 id="q-LE-05">Which courses should new joiners receive on day one?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-05">Example</summary><p>Assign the welcome course to everyone on day one. Assign machine safety only to workshop starters.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-05">Details</summary><p>List the courses a new person should receive automatically and which jobs or sites each course covers.</p></details>
+</article>
+<article id="LE-06"><h3 id="q-LE-06">Which courses belong together and in what order?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-06">Example</summary><p>Complete “Safe lifting” before “Moving stock”. Both belong to our warehouse induction.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-06">Details</summary><p>Group the courses into a learning path. Tell us whether one must be finished before the next starts.</p></details>
+</article>
+<article id="LE-07"><h3 id="q-LE-07">Which courses repeat and when should the next group start?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-07">Example</summary><p>Run the supervisor course every three months. Start the next group on 5 April.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-07">Details</summary><p>Give the course, repeat interval, next start date and who should be included each time.</p></details>
+</article>
+<article id="LE-08"><h3 id="q-LE-08">Who may assign courses and manage attendance or certificates?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-08">Example</summary><p>Team leads may assign courses to their teams. Trainers mark attendance and HR checks certificates.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-08">Details</summary><p>Name who may give a person a course, record who attended and confirm that someone passed.</p></details>
+</article>
+<article id="LE-09"><h3 id="q-LE-09">Should people be reminded about unfinished courses?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-09">Example</summary><p>Remind learners and tell their manager after five overdue days.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-09">Details</summary><p>Learners get reminders three days before, one day before, on the due date and every three days after. Choose when to tell managers and HR.</p></details>
+</article>
+<article id="LE-10"><h3 id="q-LE-10">Should we remind people to renew certificates?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-10">Example</summary><p>Turn on reminders and allow 30 days to renew.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-10">Details</summary><p>With reminders on, staff hear 60, 30 and 7 days before expiry and on the day. Managers hear from 14 days before. Courses usually allow 14 days to finish.</p></details>
+</article>
+<article id="LE-11"><h3 id="q-LE-11">How many required courses can be assigned in one morning?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-11">Example</summary><p>Assign up to 50 required courses each morning and leave the rest for the following day.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-11">Details</summary><p>If many people become due for training at once, give the most assignments the team can handle in a day.</p></details>
+</article>
+<article id="LE-12"><h3 id="q-LE-12">Should learners give feedback, and should their manager be asked later?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-12">Example</summary><p>Ask learners about the course the next day. Ask their manager a month later whether they used the skill.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-12">Details</summary><p>Say who should provide feedback, the questions you want answered and how long to wait before asking.</p></details>
+</article>
+<article id="LE-13"><h3 id="q-LE-13">Who should receive the training report and how often?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-13">Example</summary><p>Send a monthly training report to the HR lead with overdue courses and certificates about to expire.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-13">Details</summary><p>Name the recipients, the figures they need and how often to send the report.</p></details>
+</article>
+<article id="LE-14"><h3 id="q-LE-14">How much may someone spend on outside training?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-14">Example</summary><p>Each person can spend up to 500 dollars a year on outside courses.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-14">Details</summary><p>Give the year, amount and currency. Payobook refuses claims above the allowance.</p></details>
+</article>
+<article id="LE-15"><h3 id="q-LE-15">Which tests and questions should learners see?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-15">Example</summary><p>End the safety course with five questions. Learners need four correct and can try again the following day.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-15">Details</summary><p>Give the questions, correct answers, pass mark and what happens if a learner needs another try.</p></details>
+</article>
+<article id="LE-16"><h3 id="q-LE-16">Should everyone see the guide and help in Payobook?</h3>
+<details data-kind="example"><summary aria-describedby="q-LE-16">Example</summary><p>Show the guide to everyone on this site.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-LE-16">Details</summary><p>One choice covers all staff in every company here.</p></details>
+</article></section>
+<section><h2 id="topic-cm">Communications, calendar and workflows</h2>
+<article id="CM-01"><h3 id="q-CM-01">Which announcements should be ready to send?</h3>
+<details data-kind="example"><summary aria-describedby="q-CM-01">Example</summary><p>Keep a welcome announcement and a planned office-closure notice ready for HR to fill in.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CM-01">Details</summary><p>List messages you send regularly. Give their usual wording, who receives them and what information changes each time.</p></details>
+</article>
+<article id="CM-02"><h3 id="q-CM-02">Who usually writes announcements for this company?</h3>
+<details data-kind="example"><summary aria-describedby="q-CM-02">Example</summary><p>Our local HR lead writes company announcements.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CM-02">Details</summary><p>Name one person for this company. Leave it blank to use the HR lead.</p></details>
+</article>
+<article id="CM-03"><h3 id="q-CM-03">Who should answer questions from staff?</h3>
+<details data-kind="example"><summary aria-describedby="q-CM-03">Example</summary><p>Send new questions to our HR lead.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CM-03">Details</summary><p>Choose one person or the HR team’s shared list. Older questions stay where they are.</p></details>
+</article>
+<article id="CM-04"><h3 id="q-CM-04">Which calendar does your company use?</h3>
+<details data-kind="example"><summary aria-describedby="q-CM-04">Example</summary><p>Our staff use their work calendars in Microsoft.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CM-04">Details</summary><p>Name the calendar service. Each person connects their own calendar.</p></details>
+</article>
+<article id="CM-05"><h3 id="q-CM-05">Who needs to connect their own calendar?</h3>
+<details data-kind="example"><summary aria-describedby="q-CM-05">Example</summary><p>Each recruiter connects their own work calendar before scheduling interviews.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CM-05">Details</summary><p>Identify the people who need calendar access and tell us which calendar each person will use. Each person gives permission for their own calendar.</p></details>
+</article>
+<article id="CM-06"><h3 id="q-CM-06">Which processes have their own forms and steps?</h3>
+<details data-kind="example"><summary aria-describedby="q-CM-06">Example</summary><p>Our equipment request asks for the item, reason and cost, then goes through a manager check and an IT check.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CM-06">Details</summary><p>For each form, list the steps, who handles each one, how long it takes and who follows up if it is late.</p></details>
+</article>
+<article id="CM-09"><h3 id="q-CM-09">Which conduct issues and letters should managers use?</h3>
+<details data-kind="example"><summary aria-describedby="q-CM-09">Example</summary><p>Managers choose “Repeated lateness” or “Workplace conduct”. HR supplies the approved meeting and outcome letters.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CM-09">Details</summary><p>Give blank letters and a made-up example. Leave out real people and cases.</p></details>
+</article>
+<article id="CM-10"><h3 id="q-CM-10">Which policy documents may staff read?</h3>
+<details data-kind="example"><summary aria-describedby="q-CM-10">Example</summary><p>All staff can read the handbook. Only the HR department can read the hiring guide.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-CM-10">Details</summary><p>Name each policy and the departments that may read it. Use a sample with no personal details.</p></details>
+</article></section>
+<section><h2 id="topic-in">Connected systems, reports and planning</h2>
+<article id="IN-01"><h3 id="q-IN-01">Which systems should Payobook get information from?</h3>
+<details data-kind="example"><summary aria-describedby="q-IN-01">Example</summary><p>Payobook gets attendance records from our time clock.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-IN-01">Details</summary><p>List what Payobook should collect. These connections cannot send pay totals to another system.</p></details>
+</article>
+<article id="IN-02"><h3 id="q-IN-02">When should each connection run?</h3>
+<details data-kind="example"><summary aria-describedby="q-IN-02">Example</summary><p>Collect clock readings every night at 10 pm local time.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-IN-02">Details</summary><p>Give the days and local time when Payobook should collect each set of records.</p></details>
+</article>
+<article id="IN-03"><h3 id="q-IN-03">Where in each file or system do the records come from?</h3>
+<details data-kind="example"><summary aria-describedby="q-IN-03">Example</summary><p>Read approved hours from the “Weekly totals” sheet. The first row has headings and staff numbers are in the first column.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-IN-03">Details</summary><p>Show the headings and one made-up row. Leave out real staff details.</p></details>
+</article>
+<article id="IN-04"><h3 id="q-IN-04">How should we match and convert each incoming value?</h3>
+<details data-kind="example"><summary aria-describedby="q-IN-04">Example</summary><p>Match “Worker No.” to staff number. Read dates as day, month, year, and turn 90 minutes into 1.5 hours.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-IN-04">Details</summary><p>Show the headings and one made-up row. Explain how to match people and convert dates or amounts.</p></details>
+</article>
+<article id="IN-06"><h3 id="q-IN-06">Which columns should import and update sheets use?</h3>
+<details data-kind="example"><summary aria-describedby="q-IN-06">Example</summary><p>Our staff update sheet needs staff number, change date and new team. The note column can stay blank.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-IN-06">Details</summary><p>List the sheet names, required headings and optional columns. Give an example of one row with made-up details.</p></details>
+</article>
+<article id="IN-07"><h3 id="q-IN-07">May routine changes from the staff details sheet take effect straight away?</h3>
+<details data-kind="example"><summary aria-describedby="q-IN-07">Example</summary><p>Apply a new work phone number straight away.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-IN-07">Details</summary><p>Choose whether routine details need approval. Pay and bank details keep their own rules.</p></details>
+</article>
+<article id="IN-08"><h3 id="q-IN-08">Which reports should be ready to open?</h3>
+<details data-kind="example"><summary aria-describedby="q-IN-08">Example</summary><p>We need a monthly headcount report by site with team, job and number of active staff.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-IN-08">Details</summary><p>Describe what the report should help someone find. List the columns, filters and people who may open it.</p></details>
+</article>
+<article id="IN-09"><h3 id="q-IN-09">Who should receive each report, how often, and in what format?</h3>
+<details data-kind="example"><summary aria-describedby="q-IN-09">Example</summary><p>Send all site managers the same staff count report on day 1 of each month.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-IN-09">Details</summary><p>Everyone gets the same report. For monthly reports choose a day from 1 to 28.</p></details>
+</article>
+<article id="IN-11"><h3 id="q-IN-11">Which staffing needs and skills should planning track?</h3>
+<details data-kind="example"><summary aria-describedby="q-IN-11">Example</summary><p>Track how many forklift drivers and packers each shift needs at each site.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-IN-11">Details</summary><p>List the jobs or skills planners must cover, how many people are needed and the dates or shifts involved.</p></details>
+</article>
+<article id="IN-12"><h3 id="q-IN-12">What should planners assume for pay, overtime, hiring and turnover?</h3>
+<details data-kind="example"><summary aria-describedby="q-IN-12">Example</summary><p>For our April plan, assume two new packers start and overtime averages three hours per person each week.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-IN-12">Details</summary><p>A planning assumption is a number used to estimate future needs. Give the value, time period and team for each estimate.</p></details>
+</article>
+<article id="IN-16"><h3 id="q-IN-16">Is there anything about how you work that we did not ask?</h3>
+<details data-kind="example"><summary aria-describedby="q-IN-16">Example</summary><p>At our coastal site, the closing shift changes when the last ferry timetable changes. Our site lead can explain the dates.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-IN-16">Details</summary><p>Think of an exception a new colleague would probably get wrong. Describe what happens, who it affects and one occasion when it matters.</p></details>
+</article></section>
+<section><h2 id="topic-ar">Approval rules shared by all areas</h2>
+<article id="AR-03"><h3 id="q-AR-03">Who holds each approval role and who is their backup?</h3>
+<details data-kind="example"><summary aria-describedby="q-AR-03">Example</summary><p>The finance manager approves payments. The deputy is the backup. Either of the two HR leads can approve HR requests.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AR-03">Details</summary><p>Enter the holder first, then the backup if there is one. Separate names with commas. For a group, list everyone who can approve. Groups have no backup.</p></details>
+</article>
+<article id="AR-04"><h3 id="q-AR-04">Who may stand in, and for which dates and decisions?</h3>
+<details data-kind="example"><summary aria-describedby="q-AR-04">Example</summary><p>The finance manager is on leave from 5 to 12 May. The deputy will approve payments during those dates.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AR-04">Details</summary><p>Say who is away, who will cover, which decisions they can make, the dates and the reason. Cover cannot be passed on.</p></details>
+</article>
+<article id="AR-05"><h3 id="q-AR-05">Which route applies to each pay scheme, company or division?</h3>
+<details data-kind="example"><summary aria-describedby="q-AR-05">Example</summary><p>Workshop payroll goes to the site finance lead. Office payroll goes to the group finance lead.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AR-05">Details</summary><p>Give each company, division or pay group and the approval path it should follow.</p></details>
+</article>
+<article id="AR-06"><h3 id="q-AR-06">Which steps may be skipped, need several people, or must go to somebody else?</h3>
+<details data-kind="example"><summary aria-describedby="q-AR-06">Example</summary><p>For a large equipment purchase, both IT and Finance must agree. If the requester is the usual approver, send it to their manager.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AR-06">Details</summary><p>Tell us where one person can decide, where everyone must agree and when a different person must take over.</p></details>
+</article></section>
+<section><h2 id="topic-ns">Staff services and original application settings</h2>
+<article id="NS-02"><h3 id="q-NS-02">How early should HR hear that a contract or work permit will expire?</h3>
+<details data-kind="example"><summary aria-describedby="q-NS-02">Example</summary><p>Tell HR 60 days before a work permit ends and 30 days before a contract ends.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-NS-02">Details</summary><p>Give a separate notice period for each document so the person responsible has time to act.</p></details>
+</article>
+<article id="NS-03"><h3 id="q-NS-03">Which working-hours calendar is the usual one for the company?</h3>
+<details data-kind="example"><summary aria-describedby="q-NS-03">Example</summary><p>Our usual hours are Monday to Friday, 9 am to 5 pm, Singapore time.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-NS-03">Details</summary><p>Give the usual days, hours and time zone for this company. We ask about holidays separately.</p></details>
+</article></section>
+<section><h2 id="topic-op">More choices inside the setup screens</h2>
+<article id="OP-01"><h3 id="q-OP-01">How long should a recruiter wait before chasing a job description or an open role?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-01">Example</summary><p>Chase a missing job description after three workdays. Ask the recruiter about a role that has not moved for two weeks.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-01">Details</summary><p>Give one deadline for a missing document and another for a role waiting too long. Say who should get each reminder.</p></details>
+</article>
+<article id="OP-02"><h3 id="q-OP-02">May managers move applicants, share notes or continue without an interview result?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-02">Example</summary><p>Managers can move applicants for their own jobs. Record attendance before moving forward.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-02">Details</summary><p>Say whether to require an attendance result. Scores are separate and a rejection can always go ahead.</p></details>
+</article>
+<article id="OP-03"><h3 id="q-OP-03">When do interview reminders, feedback chasers and urgent notices go out?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-03">Example</summary><p>Remind an interviewer one day before the interview. If feedback is still missing two days later, remind them once more and tell the hiring lead.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-03">Details</summary><p>List each message, when it should go out, whether to repeat it and when to stop.</p></details>
+</article>
+<article id="OP-05"><h3 id="q-OP-05">When should joiners be asked for documents and when should a contract be prepared?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-05">Example</summary><p>Ask for joining documents after the checks are complete. Give the new hire five days to send them, then prepare the contract for review.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-05">Details</summary><p>Say what starts each task, how long the person has to respond, when to remind them and who prepares the contract.</p></details>
+</article>
+<article id="OP-06"><h3 id="q-OP-06">How do you follow up unanswered questions from new starters?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-06">Example</summary><p>Our HR team checks for unanswered questions each morning.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-06">Details</summary><p>Payobook does not do this yet. Describe how your team follows up by hand.</p></details>
+</article>
+<article id="OP-07"><h3 id="q-OP-07">When may an agency submit someone who applied before?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-07">Example</summary><p>An agency may put someone forward again six months after their last application, if the hiring lead checks the earlier record.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-07">Details</summary><p>Describe how long the agency must wait, how you recognise the same applicant and who decides which agency gets credit.</p></details>
+</article>
+<article id="OP-08"><h3 id="q-OP-08">When would your team pause hiring?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-08">Example</summary><p>The HR manager pauses hiring for one team during a budget review.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-08">Details</summary><p>Describe your usual process. Only the hiring lead, HR manager or administrator can pause hiring.</p></details>
+</article>
+<article id="OP-09"><h3 id="q-OP-09">Should someone receive a completion email, and what happens after a failed course test?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-09">Example</summary><p>Email learners when they finish. If someone fails the final test, keep their course open so they can try again.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-09">Details</summary><p>Describe what a learner should see after passing or failing, and whether their course access should continue.</p></details>
+</article>
+<article id="OP-11"><h3 id="q-OP-11">May someone claim more than their training allowance?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-11">Example</summary><p>For a course over the training allowance, staff must get the training lead’s approval before booking.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-11">Details</summary><p>Say whether someone can ask for more than the usual amount and who decides if the extra cost is allowed.</p></details>
+</article>
+<article id="OP-12"><h3 id="q-OP-12">Should course pages be available only to staff?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-12">Example</summary><p>Only signed-in staff may view our internal induction courses. Our public course catalogue can be read by visitors.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-12">Details</summary><p>Tell us who may open the course pages and whether the rule changes for courses intended for the public.</p></details>
+</article>
+<article id="OP-13"><h3 id="q-OP-13">What is the staff budget for each week?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-13">Example</summary><p>The packing department has a budget of 2,000 for the week starting Monday 5 January.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-13">Details</summary><p>Choose a department or the whole company. Enter the Monday and the amount in the company’s currency. Each week needs its own row.</p></details>
+</article>
+<article id="OP-15"><h3 id="q-OP-15">Which clock number belongs to each person?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-15">Example</summary><p>Clock number 0417 belongs to the person with staff number 017.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-15">Details</summary><p>Give one clock number and the matching staff number for each person.</p></details>
+</article>
+<article id="OP-16"><h3 id="q-OP-16">Should bank files made from payment lists include accounts in another person’s name?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-16">Example</summary><p>Leave these accounts out of new bank files. The payment list still flags them.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-16">Details</summary><p>This applies only to files made from payment lists. The Vietnam bank file, the general list and files already prepared stay the same.</p></details>
+</article>
+<article id="OP-18"><h3 id="q-OP-18">Which workers are exempt from each fund, and for how long?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-18">Example</summary><p>Staff covered by our approved temporary waiver are excluded from the named fund from April through June. Payroll checks the waiver before applying it.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-18">Details</summary><p>An exemption means a fund rule does not apply to a person for a time. Give the fund, the people covered, dates and required proof.</p></details>
+</article>
+<article id="OP-20"><h3 id="q-OP-20">How should a mapped pay amount be calculated from several source rows?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-20">Example</summary><p>If a worker has three commission rows for the month, add them together and bring one commission total into pay.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-20">Details</summary><p>When the same person appears more than once, say whether to add, select or ignore rows. Give a small example the team can check.</p></details>
+</article>
+<article id="OP-21"><h3 id="q-OP-21">Which trial payslips should be used to confirm a scheme?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-21">Example</summary><p>Try one new starter, one person with overtime and one person leaving. Compare each trial payslip with Finance’s checked example.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-21">Details</summary><p>Choose representative cases and include an unusual one. Tell us who has checked the expected result and which items should match.</p></details>
+</article>
+<article id="OP-22"><h3 id="q-OP-22">Which changes need a new contract, and which pay items appear on the contract?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-22">Example</summary><p>A permanent change to base salary needs a new contract letter. A one-off travel repayment stays off the contract.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-22">Details</summary><p>List the events that need a new agreement and which pay items the agreement must show.</p></details>
+</article>
+<article id="OP-24"><h3 id="q-OP-24">What evidence will you use to check attendance, rosters, payroll, time off, claims and approvals?</h3>
+<details data-kind="example"><summary aria-describedby="q-OP-24">Example</summary><p>Use last month’s checked overtime totals for attendance and payroll. Use made-up cases for leave and claims because those records are not ready.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-OP-24">Details</summary><p>For each of the six areas, say whether you have checked past records or want to test with examples. Give the period and who will confirm the result.</p></details>
+</article></section>
+<section><h2 id="topic-ap">One approval path per request kind</h2>
+<article id="AP-01"><h3 id="q-AP-01">Who should sign off on records received from another system?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-01">Example</summary><p>HR checks staff numbers in the incoming file. The records lead approves the matched rows before import.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-01">Details</summary><p>When another system sends records, say who checks that they belong to the right people and who accepts the transfer.</p></details>
+</article>
+<article id="AP-02"><h3 id="q-AP-02">Who should sign off on requests for equipment?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-02">Example</summary><p>A worker asks for a laptop. Their manager checks the need and the equipment team approves the request.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-02">Details</summary><p>Start with someone asking for an item. List the people who check the need, the cost and the decision to issue it.</p></details>
+</article>
+<article id="AP-03"><h3 id="q-AP-03">Who should sign off on awards and recognition?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-03">Example</summary><p>A manager nominates a colleague for a service award. The award panel approves the winner and HR confirms the reward.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-03">Details</summary><p>Say who can put a person forward for an award and who must agree before the award is given.</p></details>
+</article>
+<article id="AP-04"><h3 id="q-AP-04">Who should sign off on back pay for past months?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-04">Example</summary><p>Payroll calculates the amount missed in March. The payroll manager checks it and Finance approves paying it in April.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-04">Details</summary><p>Back pay is money owed for an earlier period. Say who verifies the earlier dates and figures and who approves paying the difference.</p></details>
+</article>
+<article id="AP-05"><h3 id="q-AP-05">Who should sign off on pay bands and guidance?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-05">Example</summary><p>The pay lead proposes new salary ranges. Finance checks the budget and the HR director approves the ranges for use.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-05">Details</summary><p>Pay bands give jobs a usual range of pay. List who checks changes to those ranges or the guidance managers use with them.</p></details>
+</article>
+<article id="AP-07"><h3 id="q-AP-07">Who should sign off on creating a bank payment file?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-07">Example</summary><p>The payroll manager checks the total. The finance approver then agrees to create the bank file.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-07">Details</summary><p>This approval covers preparing the file. Name the checker and final approver before anyone sends a payment instruction.</p></details>
+</article>
+<article id="AP-08"><h3 id="q-AP-08">Who should sign off on salary and contract changes?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-08">Example</summary><p>HR prepares a revised contract. The manager checks the salary and the authorised company signer approves the change.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-08">Details</summary><p>Say who checks the employment terms and who signs when a contract and salary change together.</p></details>
+</article>
+<article id="AP-09"><h3 id="q-AP-09">Who should sign off on attendance corrections?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-09">Example</summary><p>A worker reports a missed clock-out. The shift lead confirms when they left and the attendance lead approves the correction.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-09">Details</summary><p>List who can request a correction, who can confirm the hours and who may accept the changed record.</p></details>
+</article>
+<article id="AP-11"><h3 id="q-AP-11">Who should sign off on expense claims?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-11">Example</summary><p>The employee’s manager checks the business reason for a taxi claim. Accounts checks the receipt and gives final approval.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-11">Details</summary><p>Say who confirms the purchase was for work and who checks the evidence and amount before repayment.</p></details>
+</article>
+<article id="AP-12"><h3 id="q-AP-12">Who should sign off on extending a contract?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-12">Example</summary><p>The manager asks to extend a contract by three months. HR reviews the new end date and the authorised signer approves it.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-12">Details</summary><p>List who requests the extension, who checks its terms and who agrees the new end date.</p></details>
+</article>
+<article id="AP-13"><h3 id="q-AP-13">Who should sign off on government filings?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-13">Example</summary><p>Our reporting officer prepares the monthly return. The finance lead checks it before the authorised filer submits it.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-13">Details</summary><p>A filing is a report sent to an authority. Name the people who check the figures and who may give the final approval to submit.</p></details>
+</article>
+<article id="AP-14"><h3 id="q-AP-14">Who should sign off on someone&#x27;s final pay?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-14">Example</summary><p>The HR lead checks the last working day. The finance approver checks the final pay.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-14">Details</summary><p>Say who checks the final working day, unused leave, deductions and the amount the person will receive.</p></details>
+</article>
+<article id="AP-15"><h3 id="q-AP-15">Who should sign off on fund and tax payments?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-15">Example</summary><p>The payroll manager checks the tax due. The finance approver agrees to pay it.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-15">Details</summary><p>Say who checks the amount owed to each fund or authority and who authorises sending the actual money.</p></details>
+</article>
+<article id="AP-16"><h3 id="q-AP-16">Who should sign off on exchange rates and budgets?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-16">Example</summary><p>Finance proposes the monthly currency rate. The finance director reviews its source and approves the figures used in the group budget.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-16">Details</summary><p>Give the route for accepting rates or budgets used in reports. Mention if a budget change needs another decision.</p></details>
+</article>
+<article id="AP-17"><h3 id="q-AP-17">Who should sign off on a request that has no route of its own?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-17">Example</summary><p>If a request has no named route, send it to the operations lead. The lead identifies the right owner before anyone acts.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-17">Details</summary><p>Tell us who handles an unfamiliar request and who can decide or send it to a more suitable approver.</p></details>
+</article>
+<article id="AP-18"><h3 id="q-AP-18">Who should sign off on changing a goal?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-18">Example</summary><p>An employee asks to change a target from 50 orders to 60. Their manager approves the new target and date.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-18">Details</summary><p>This is a change to a goal that already exists. Say who must agree to a different target, wording or due date.</p></details>
+</article>
+<article id="AP-19"><h3 id="q-AP-19">Who should sign off on a new goal sheet?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-19">Example</summary><p>The employee drafts the year’s goal sheet. Their manager reviews all goals together and approves the sheet.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-19">Details</summary><p>Think about the first time the whole list of goals is agreed. Name who reviews the list and who signs it off.</p></details>
+</article>
+<article id="AP-22"><h3 id="q-AP-22">Who should sign off on a job offer?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-22">Example</summary><p>The recruiter drafts the offer. Finance checks the pay and the hiring director approves sending it to the candidate.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-22">Details</summary><p>Say who checks the proposed terms and who gives permission to offer the job. Include any extra check above budget.</p></details>
+</article>
+<article id="AP-23"><h3 id="q-AP-23">Who should sign off on opening a new role?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-23">Example</summary><p>The site manager requests another shift lead. Finance confirms funding and the division head approves starting the search.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-23">Details</summary><p>This decision opens a vacancy. Give the people who check the need and budget before candidates are invited.</p></details>
+</article>
+<article id="AP-24"><h3 id="q-AP-24">Who should sign off on a staff announcement?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-24">Example</summary><p>Communications drafts the office closure notice. The site manager checks the dates and HR approves sending it.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-24">Details</summary><p>Say who checks the wording, who confirms the audience and who authorises publication.</p></details>
+</article>
+<article id="AP-25"><h3 id="q-AP-25">Who should sign off on job changes?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-25">Example</summary><p>A manager proposes moving a packer into a team lead job. HR checks the new level and the division head approves the move.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-25">Details</summary><p>List who agrees to a transfer, promotion or change of job. Mention whether a change in pay adds another approval.</p></details>
+</article>
+<article id="AP-27"><h3 id="q-AP-27">Who should sign off on leave?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-27">Example</summary><p>A staff member requests leave. Their manager checks cover. HR also checks requests longer than ten workdays.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-27">Details</summary><p>List the decisions a leave request needs and say if a type of leave, length of absence or team changes the route.</p></details>
+</article>
+<article id="AP-28"><h3 id="q-AP-28">Who should sign off on letters to people?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-28">Example</summary><p>HR prepares the employment confirmation letter. The employee’s manager checks the job title and HR’s authorised signer approves it.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-28">Details</summary><p>Say who checks the contents of a staff letter and who can approve sending it under the company name.</p></details>
+</article>
+<article id="AP-29"><h3 id="q-AP-29">Who should sign off on bringing past pay records into Payobook?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-29">Example</summary><p>Payroll compares the old pay totals with its signed records. The payroll lead approves bringing the history into Payobook.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-29">Details</summary><p>Say who checks the historical data and who confirms it is ready to import, including how they check the totals.</p></details>
+</article>
+<article id="AP-30"><h3 id="q-AP-30">Who should sign off on loans and salary advances?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-30">Example</summary><p>A worker requests a salary advance. The manager checks the reason and Finance approves the amount and repayment dates.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-30">Details</summary><p>Name who can agree to lend the money and who verifies the repayment plan before payment.</p></details>
+</article>
+<article id="AP-31"><h3 id="q-AP-31">Who should sign off on changes to how connected systems match and send data?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-31">Example</summary><p>IT proposes matching a new time-clock column to paid hours. Payroll checks a sample and the integration owner approves the change.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-31">Details</summary><p>Say who checks that the right information will travel to the right place when the connection rules change.</p></details>
+</article>
+<article id="AP-32"><h3 id="q-AP-32">Who should sign off on employee record changes?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-32">Example</summary><p>HR proposes correcting a job title in the staff record. The employee’s manager confirms the role and the HR lead approves it.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-32">Details</summary><p>List who checks a change entered by a member of the records team and who may accept it.</p></details>
+</article>
+<article id="AP-33"><h3 id="q-AP-33">Who should sign off on salary certificates?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-33">Example</summary><p>Payroll checks the salary shown on the requested certificate. The HR lead approves issuing it to the employee.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-33">Details</summary><p>A salary certificate is a letter confirming earnings. Tell us who verifies the amount and who authorises releasing the letter.</p></details>
+</article>
+<article id="AP-34"><h3 id="q-AP-34">Who should sign off on a change someone makes to their own details?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-34">Example</summary><p>An employee updates their home address on their own page. HR checks the request before it replaces the old address.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-34">Details</summary><p>Choose a detail a person may change themselves. Say who, if anyone, checks it before the record is updated.</p></details>
+</article>
+<article id="AP-35"><h3 id="q-AP-35">Who can approve reopening a closed pay month?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-35">Example</summary><p>Payroll finds a mistake in March. The payroll manager approves reopening March to fix it.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-35">Details</summary><p>A closed month cannot be edited. Say who checks a request to open it again.</p></details>
+</article>
+<article id="AP-36"><h3 id="q-AP-36">Who should sign off on a new hire and their first contract?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-36">Example</summary><p>The hiring lead confirms the accepted offer. HR checks the start date and the authorised signer approves the first contract.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-36">Details</summary><p>List who confirms that a new hire may be added and who checks the first employment agreement.</p></details>
+</article>
+<article id="AP-37"><h3 id="q-AP-37">Who should sign off on org chart changes?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-37">Example</summary><p>The HR lead checks a change to who manages a team. The country director approves it.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-37">Details</summary><p>An organisation chart shows who reports to whom. Say who must agree before a team or reporting line changes.</p></details>
+</article>
+<article id="AP-38"><h3 id="q-AP-38">Who should sign off on overtime?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-38">Example</summary><p>The shift lead confirms two extra hours were worked. The site manager approves those hours before payroll uses them.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-38">Details</summary><p>Give the people who check the time worked and who decides whether the extra hours can be paid.</p></details>
+</article>
+<article id="AP-39"><h3 id="q-AP-39">Who should sign off on a change to someone&#x27;s pay?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-39">Example</summary><p>A manager proposes an individual pay increase. HR checks the pay range and Finance approves the new amount and start date.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-39">Details</summary><p>Think about changing one person’s pay. Say who checks the reason, the amount and the date it starts.</p></details>
+</article>
+<article id="AP-40"><h3 id="q-AP-40">Who should sign off on a pay review?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-40">Example</summary><p>Team managers submit their annual pay reviews. The division head checks the recommendations and Finance approves the overall cost.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-40">Details</summary><p>This is the review of a group of proposed changes. Name who checks consistency across staff and who authorises the review result.</p></details>
+</article>
+<article id="AP-41"><h3 id="q-AP-41">Who should sign off on a pay run?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-41">Example</summary><p>The payroll manager checks the totals. The finance approver checks the pay run before anyone is paid.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-41">Details</summary><p>A pay run calculates pay for a group and period. Say who checks the complete result before the team treats it as final.</p></details>
+</article>
+<article id="AP-42"><h3 id="q-AP-42">Who should sign off on sending payslips to staff?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-42">Example</summary><p>Payroll checks two sample payslips and the employee count. The payroll lead approves releasing payslips to staff.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-42">Details</summary><p>Say who verifies that the payslips are correct and ready for employees to see and who gives the final go-ahead.</p></details>
+</article>
+<article id="AP-43"><h3 id="q-AP-43">Who should sign off on recognition?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-43">Example</summary><p>A colleague submits a thank-you for helping a new starter. The team lead approves posting it on the staff wall.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-43">Details</summary><p>Think about everyday recognition such as praise or a thank-you. Say who checks the message before it is shared.</p></details>
+</article>
+<article id="AP-44"><h3 id="q-AP-44">Who should sign off on changing several staff records together?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-44">Example</summary><p>HR prepares a file moving 20 people to a new site. The records lead checks the list and approves all changes together.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-44">Details</summary><p>When a single action affects several people, say who checks the full list and who authorises applying it.</p></details>
+</article>
+<article id="AP-45"><h3 id="q-AP-45">Who should approve changes to bank details?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-45">Example</summary><p>The HR lead checks a request to change bank details. The finance approver gives the final approval.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-45">Details</summary><p>The same steps apply when someone changes their own bank details or HR sends several changes together.</p></details>
+</article>
+<article id="AP-46"><h3 id="q-AP-46">Who should sign off on releasing payments?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-46">Example</summary><p>The finance approver checks the payment list. The bank signatory then approves sending the money.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-46">Details</summary><p>Say who checks the payment first and who approves it next. If a larger payment needs another check, give the amount and the next person.</p></details>
+</article>
+<article id="AP-48"><h3 id="q-AP-48">Who should sign off on resignations?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-48">Example</summary><p>An employee resigns. Their manager checks the last day and the HR lead approves the resignation.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-48">Details</summary><p>Say who checks the notice and agrees to the last working day.</p></details>
+</article>
+<article id="AP-50"><h3 id="q-AP-50">Who should sign off on giving someone access or handing access over?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-50">Example</summary><p>A manager requests access for a new colleague. The access team approves the request.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-50">Details</summary><p>Say who can approve new access or a handover to another person.</p></details>
+</article>
+<article id="AP-51"><h3 id="q-AP-51">Who should sign off on pay entries for one run only?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-51">Example</summary><p>A manager submits a one-off uniform allowance. Payroll checks the amount and Finance approves it for the April run only.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-51">Details</summary><p>This is a payment or deduction that happens once. Say who must approve it and confirm it should not repeat next period.</p></details>
+</article>
+<article id="AP-52"><h3 id="q-AP-52">Who should sign off on pay scale rises?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-52">Example</summary><p>HR proposes higher amounts for each grade step from July. Finance checks the cost and the director approves the revised scale.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-52">Details</summary><p>A pay scale is the table of amounts for grades and steps. Name who approves changing that table and when it takes effect.</p></details>
+</article>
+<article id="AP-53"><h3 id="q-AP-53">Who should sign off on a change to a pay scheme?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-53">Example</summary><p>The payroll lead proposes a new shift allowance formula. Finance checks trial payslips before the HR director approves the scheme change.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-53">Details</summary><p>This changes how pay is calculated for a group. Say who reviews the new rule and who may put it into use.</p></details>
+</article>
+<article id="AP-54"><h3 id="q-AP-54">Who should sign off on assigning people to pay schemes?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-54">Example</summary><p>HR moves a new group of hourly workers onto the weekly scheme. Payroll verifies the staff list and approves the start date.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-54">Details</summary><p>This decision chooses which existing pay rules a person follows. Say who checks the people, the scheme and the date of the move.</p></details>
+</article>
+<article id="AP-55"><h3 id="q-AP-55">Who should sign off on statutory rates and tax tables?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-55">Example</summary><p>The payroll specialist enters a new rate from an official notice. The compliance lead checks the source and Finance approves the effective date.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-55">Details</summary><p>Statutory rates are figures required by law. Name who verifies the official source and who approves updating payroll’s tables.</p></details>
+</article>
+<article id="AP-56"><h3 id="q-AP-56">Who should sign off on support access?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-56">Example</summary><p>A support person asks to look into a problem. The access team checks the reason and approves the visit.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-56">Details</summary><p>Say who checks a request from support to enter your workspace.</p></details>
+</article>
+<article id="AP-58"><h3 id="q-AP-58">Who should sign off on a weekly timesheet?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-58">Example</summary><p>Staff submit their weekly hours on Friday. The project lead checks the entries and their line manager approves the week.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-58">Details</summary><p>Tell us who verifies hours against the work done and who marks the week ready for payroll or billing.</p></details>
+</article>
+<article id="AP-59"><h3 id="q-AP-59">Who should sign off on a claim for training costs?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-59">Example</summary><p>A learner submits a course fee receipt. The training lead checks eligibility and Finance approves repayment.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-59">Details</summary><p>Say who checks that the course and cost qualify and who approves paying the person back.</p></details>
+</article>
+<article id="AP-60"><h3 id="q-AP-60">Who should sign off on more time on a course?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-60">Example</summary><p>A learner asks for seven extra days. Their manager checks shift cover and the training lead approves the new deadline.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-60">Details</summary><p>Describe who may agree to move a course deadline and whether the length of the extension changes the route.</p></details>
+</article>
+<article id="AP-61"><h3 id="q-AP-61">Who should sign off on a course request?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-61">Example</summary><p>A worker asks to take a driving course. Their manager confirms the need and the training lead approves the place.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-61">Details</summary><p>This is permission to attend a course. List who checks job relevance, availability and any cost before booking.</p></details>
+</article>
+<article id="AP-62"><h3 id="q-AP-62">Who should sign off on business trips?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-62">Example</summary><p>A staff member requests a two-day site visit. The manager checks the purpose and Finance approves the estimated travel cost.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-62">Details</summary><p>Tell us who authorises travel before booking. Mention extra checks for overseas trips or higher costs if they apply.</p></details>
+</article>
+<article id="AP-63"><h3 id="q-AP-63">Who should sign off on trip cash advance settlements?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-63">Example</summary><p>A traveller received 300 and spent 260. Accounts checks the receipts and Finance approves the settlement after the remaining 40 is returned.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-63">Details</summary><p>Settlement means comparing the advance with what the person actually spent. Say who checks receipts and who approves the final balance.</p></details>
+</article>
+<article id="AP-64"><h3 id="q-AP-64">Who should sign off on unlocking a day of attendance?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-64">Example</summary><p>A manager requests reopening Monday’s approved hours. The timekeeping lead approves unlocking the day so the missed tap can be corrected.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-64">Details</summary><p>Say who can allow changes to a day that has already been checked and closed and who reviews it again afterwards.</p></details>
+</article>
+<article id="AP-65"><h3 id="q-AP-65">Who should sign off on the outcome of probation or a growth plan?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-65">Example</summary><p>A manager asks to extend probation. The HR lead checks the reasons and approves the extension.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-65">Details</summary><p>Give one set of steps for extending probation or a growth plan, or ending it without a pass. A pass needs no approval.</p></details>
+</article>
+<article id="AP-66"><h3 id="q-AP-66">Who should approve a request to work remotely?</h3>
+<details data-kind="example"><summary aria-describedby="q-AP-66">Example</summary><p>An employee asks to work from home on Friday. Their manager checks team cover and approves the request.</p></details>
+<details data-kind="detail"><summary aria-describedby="q-AP-66">Details</summary><p>Say who checks the dates and place when someone asks to work away from the office.</p></details>
+</article></section></div></main>
+<script>
+const bulk = document.querySelector("#bulk");
+for (const [id, kind] of [["examples", "example"], ["details", "detail"]]) {
+    const control = document.getElementById(id);
+    const panels = Array.from(document.querySelectorAll('details[data-kind="' + kind + '"]'));
+    function sync() {
+        const count = panels.reduce((sum, panel) => sum + Number(panel.open), 0);
+        control.checked = count === panels.length;
+        control.indeterminate = count > 0 && count < panels.length;
+    }
+    // Native disclosure changes (including keyboard actions) are batched into one count.
+    const changes = new MutationObserver(sync);
+    for (const panel of panels) changes.observe(panel, { attributes: true, attributeFilter: ["open"] });
+    control.addEventListener("change", () => {
+        for (const panel of panels) panel.open = control.checked;
+        sync();
+    });
+    sync();
+}
+bulk.hidden = false;
+document.querySelector("#topics").addEventListener("change", event => {
+    if (event.target.value) location.hash = event.target.value;
+});
+</script></body></html>

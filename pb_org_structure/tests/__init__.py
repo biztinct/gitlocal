@@ -1,0 +1,4 @@
+# -*- coding: utf-8 -*-
+from . import test_org_structure
+from . import test_settings_jobs
+from . import test_selection_languages

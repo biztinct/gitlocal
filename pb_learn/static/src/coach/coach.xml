@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<!-- The launcher and the drawer.
+
+     Note what is NOT here: no backdrop, no o_dialog, no focus trap. The screen
+     behind the drawer stays readable and clickable, because the whole reason
+     someone opens this is that they are stuck on that screen.
+
+     The button uses a top bar slot, or a separate row in full screen. -->
+<t t-name="pb_learn.HelperSlot">
+    <div class="lrn-helper-slot"/>
+</t>
+<t t-name="pb_learn.HelperButton">
+        <button class="lrn-fab" t-on-click="toggle" data-coach="helper-orb"
+                t-att-class="{ open: state.open }"
+                t-att-aria-expanded="state.open"
+                aria-haspopup="dialog"
+                t-att-title="state.open ? '' : launcherTitle"
+                t-att-aria-label="state.open ? closeLabel : launcherLabel">
+            <span class="lrn-fabcore" aria-hidden="true">
+                <svg class="lrn-ic"><use t-attf-href="#lrn-i-#{state.open ? 'x' : 'sparkles'}"/></svg>
+            </span>
+            <span class="lrn-fablabel" t-if="!state.open" t-esc="launcherLabel"/>
+            <kbd class="lrn-fabkey" t-if="!state.open" aria-hidden="true">?</kbd>
+        </button>
+</t>
+
+<t t-name="pb_learn.CoachHost">
+    <!-- `data-place` is the subscription to tab changes (LEARN REFRESH
+         step 1): reading `placeKey` here is what re-renders the helper when
+         the hub on screen switches tab, drawer open or not. -->
+    <!-- PAYAI CALM P1 — `onGuideInput` is delegated from the root: the
+         Fields card's find box now sits in a card in the chat (it acts only
+         on that box; every other input passes through untouched). -->
+    <div class="lrn-coachhost" t-on-click="onClick" t-on-input="onGuideInput" t-att-data-place="placeKey">
+
+        <!-- The Coach is on EVERY screen, so it cannot borrow the Journey's
+             sprite: off the Journey the launcher rendered as a blank circle
+             with no icon at all. Same symbols, injected wherever it mounts. -->
+        <t t-call="pb_learn.IconSprite"/>
+
+        <t t-if="launcherPlace.inBar">
+            <t t-portal="'.lrn-helper-slot'"><t t-call="pb_learn.HelperButton"/></t>
+        </t>
+        <t t-else=""><t t-call="pb_learn.HelperButton"/></t>
+
+        <!-- LEARN v3 — one moment card above the button: a milestone, the
+             month-end nudge, or "first time on this screen". -->
+        <div class="lrn-momenthost" t-if="state.moment and !state.open" t-out="momentHTML"/>
+
+        <div class="lrn-window-backdrop" t-if="state.open and state.big" aria-hidden="true"
+             data-act="c-resize" data-backdrop="yes"/>
+        <aside class="lrn-drawer" t-if="state.open" t-ref="drawer" role="dialog" tabindex="-1"
+               t-att-aria-modal="state.big ? 'true' : undefined"
+               t-att-class="{ 'lrn-big': state.big, 'lrn-still': isStill, 'lrn-has-chat': !!chat, 'lrn-has-guide': guideShown, 'lrn-dockable': !state.big and guideOn and state.dock === 'dock', 'lrn-lp-on': lpFront, 'lrn-lp-paused': lpPaused }"
+               t-att-aria-label="coachName">
+            <header class="lrn-dhead">
+                <span class="lrn-dtitle">
+                    <span class="lrn-dmark" aria-hidden="true">
+                        <svg class="lrn-ic"><use href="#lrn-i-sparkles"/></svg>
+                    </span>
+                    <span class="lrn-dname"><b t-esc="coachName"/></span>
+                </span>
+                <span class="lrn-dsp"/>
+
+                <button t-if="lpFront" type="button" class="lrn-btn sm lrn-lpask" data-act="c-lpask">
+                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-message-circle"/></svg>
+                    <span t-esc="askQuestionLabel"/>
+                </button>
+                <button t-if="chat ? state.chatChrome.hasTurns : state.turns.length" type="button"
+                        class="lrn-btn sm ghost lrn-hbtn" data-act="c-clear" t-att-disabled="chatBusy or state.past.busy"
+                        t-att-aria-label="_word('windowClear')" t-att-title="_word('windowClear')">
+                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-eraser"/></svg>
+                </button>
+                <button t-if="chat" type="button" class="lrn-btn sm ghost lrn-hbtn" data-act="c-panel"
+                        data-panel-open="past" t-att-disabled="!state.chatChrome.attached"
+                        t-att-aria-expanded="state.panel === 'past' ? 'true' : 'false'" aria-controls="lrn-window-panel-past"
+                        t-att-aria-label="_word('pastChats')" t-att-title="_word('pastChats')">
+                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-history"/></svg>
+                </button>
+                <span class="lrn-menuhost" t-on-keydown="onMenuKey">
+                    <button class="lrn-btn sm ghost lrn-hbtn" data-act="c-more"
+                            aria-haspopup="menu" t-att-aria-expanded="menu.open ? 'true' : 'false'"
+                            t-att-aria-label="moreLabel" t-att-title="moreLabel">
+                        <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-ellipsis"/></svg>
+                    </button>
+                    <t t-out="menuHTML"/>
+                </span>
+                <button type="button" class="lrn-btn sm ghost lrn-hbtn lrn-size" data-act="c-resize"
+                        t-att-aria-label="_word(state.big ? 'windowCollapse' : 'windowExpand')"
+                        t-att-title="_word(state.big ? 'windowCollapse' : 'windowExpand')">
+                    <svg class="lrn-ic" aria-hidden="true"><use t-att-href="state.big ? '#lrn-i-minimize-2' : '#lrn-i-maximize-2'"/></svg>
+                </button>
+                <button class="lrn-btn sm ghost lrn-hbtn" data-act="c-close"
+                        t-att-aria-label="closeLabel" t-att-title="closeLabel">
+                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-x"/></svg>
+                </button>
+            </header>
+
+            <!-- The status strip, only when there is a status: a lesson paused
+                 behind the chat ("Lesson paused · Step n of N", Continue), or a
+                 walkthrough playing beside the drawer ("Playing", Stop). -->
+            <div t-if="stripShown" class="lrn-dstrip" t-out="stripHTML"/>
+
+            <div t-if="lpFront" class="lrn-guide lrn-lpane" t-out="lpPaneHTML"/>
+            <t t-if="chat">
+                <t t-component="chat.Component" helper="helper" lang="state.lang"
+                   screen="state.screen || ''" close="closeHelper" panelOpen="!!state.panel" helperWait="state.guideAsking" big="state.big">
+                    <t t-set-slot="panel"><t t-call="pb_learn.WindowPanel"/></t>
+                    <t t-set-slot="tools"><t t-out="windowTools"/></t>
+                </t>
+            </t>
+            <t t-else="">
+                <div class="lrn-window-view" t-if="!lpFront">
+                    <div class="lrn-dbody lrn-stream" aria-live="polite" t-att-inert="state.panel ? true : undefined">
+                        <t t-if="!state.turns.length" t-out="localGreeting"/>
+                        <t t-foreach="state.turns" t-as="turn" t-key="turn.id" t-out="turnMarkup(turn)"/>
+                    </div>
+                    <p t-if="localChatNote" class="lrn-window-note" role="status" t-esc="localChatNote"/>
+                    <t t-call="pb_learn.WindowPanel"/>
+                </div>
+                <t t-out="windowTools"/>
+                <form class="lrn-dask lrn-composer" t-on-submit="onSubmit">
+                    <textarea t-ref="input" rows="1" data-coach="helper-composer"
+                              t-att-value="state.question" t-on-input="onInput"
+                              t-on-keydown="onComposerKey" t-att-disabled="state.busy"
+                              t-att-placeholder="askPlaceholder" t-att-aria-label="askPlaceholder"/>
+                    <button class="lrn-btn sm pri lrn-send" type="submit"
+                            t-att-disabled="state.busy or !state.question.trim()"
+                            t-att-aria-label="sendLabel" t-att-title="sendLabel">
+                        <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-send"/></svg>
+                    </button>
+                </form>
+            </t>
+        </aside>
+    </div>
+</t>
+
+<t t-name="pb_learn.WindowPanel">
+    <section t-if="state.panel and !lpFront and !state.chatChrome.recording"
+             t-attf-id="lrn-window-panel-#{state.panel}" class="lrn-window-panel"
+             t-att-class="{ full: state.panel === 'past' }" tabindex="-1" aria-labelledby="lrn-window-panel-title">
+        <header>
+            <h2 id="lrn-window-panel-title" t-esc="windowPanelTitle"/>
+            <button type="button" class="lrn-btn sm ghost lrn-hbtn" data-act="c-panel-close"
+                    t-att-aria-label="closeLabel" t-att-title="closeLabel">
+                <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-x"/></svg>
+            </button>
+        </header>
+        <div class="lrn-window-scroll" t-key="state.panel">
+            <t t-if="state.panel === 'past'">
+                <label class="lrn-window-search">
+                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-search"/></svg>
+                    <input type="search" data-past-search="" t-on-input="_searchPast" t-att-value="state.past.query"
+                           t-att-placeholder="_word('pastSearch')" t-att-aria-label="_word('pastSearch')"/>
+                </label>
+                <p t-if="state.past.loading" role="status" class="lrn-window-empty" t-esc="_word('pastLoading')"/>
+                <t t-else="">
+                    <div t-if="state.past.error" class="lrn-window-empty" role="status">
+                        <p t-esc="_word(state.past.error)"/>
+                        <button t-if="state.past.error === 'pastLoadFailed'" type="button" class="lrn-btn sm"
+                                data-act="c-past-retry" t-esc="_word('tryAgain')"/>
+                    </div>
+                    <p t-if="!state.past.rows.length and !state.past.error" class="lrn-window-empty"
+                       t-esc="_word(state.past.query.trim() ? 'pastNoMatch' : 'pastEmpty')"/>
+                    <t t-foreach="pastGroups" t-as="group" t-key="group.key">
+                        <h3 class="lrn-past-group" t-esc="group.label"/>
+                        <t t-foreach="group.rows" t-as="row" t-key="row.id">
+                            <div class="lrn-past-row">
+                                <button type="button" class="lrn-window-row" data-act="c-past-open"
+                                        t-att-data-id="row.id" t-att-disabled="row.pending or chatBusy or state.past.busy" t-att-title="row.title">
+                                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-message-circle"/></svg>
+                                    <span><b t-esc="row.title"/><small t-esc="row.pending ? _word('pastAnswerPending') : row.time"/></span>
+                                </button>
+                                <button type="button" class="lrn-btn sm ghost lrn-hbtn lrn-past-delete"
+                                        data-act="c-past-delete" t-att-data-id="row.id"
+                                        t-att-disabled="row.pending or chatBusy or state.past.busy"
+                                        t-att-aria-label="_word('pastDelete')" t-att-title="_word('pastDelete')">
+                                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-trash-2"/></svg>
+                                </button>
+                            </div>
+                            <div t-if="state.past.confirm === row.id" class="lrn-past-confirm">
+                                <span t-esc="_word('pastDeleteConfirm')"/>
+                                <button type="button" class="lrn-btn sm lrn-bad" data-act="c-past-confirm"
+                                        t-att-data-id="row.id" t-att-disabled="row.pending or chatBusy or state.past.busy" t-esc="_word('pastDelete')"/>
+                                <button type="button" class="lrn-btn sm ghost" data-act="c-past-keep"
+                                        t-att-data-id="row.id" t-att-disabled="state.past.busy" t-esc="_word('pastKeep')"/>
+                            </div>
+                        </t>
+                    </t>
+                    <p t-if="state.past.more" class="lrn-window-empty" t-esc="_word('pastLimit')"/>
+                </t>
+            </t>
+            <t t-else="" t-out="windowPanelBody"/>
+        </div>
+    </section>
+</t>
+
+</templates>

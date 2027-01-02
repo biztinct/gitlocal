@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PayAI Desk and a calmer Screen guide (mock-up)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Mock-up only. Nothing here is connected to the product. The dark strip at the top is the mock-up's own menu. */
+:root{
+  --ink:#1E1B2E; --muted:#5B6678; --line:#E2E8F0; --line2:#EEF0F6;
+  --canvas:#F4F5FB; --soft:#FAFAFD;
+  --p:#5A4BB0; --p-h:#4A3D96; --p-soft:#EDEAF8; --p-light:#CBC2EE; --p-dark:#241F52;
+  --ok:#256B43; --ok-soft:#E4F3EA; --warn:#A3470A; --warn-soft:#FDF1DD; --err:#C01F5B; --err-soft:#FCE7EF;
+  --display:'Manrope','Inter',system-ui,sans-serif; --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --shadow:0 1px 2px rgba(30,27,46,.05),0 12px 32px rgba(30,27,46,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:6px}
+h1,h2,h3,h4{font-family:var(--display);margin:0;letter-spacing:-.02em}
+p{margin:0}
+[hidden]{display:none!important}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.s{width:15px;height:15px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+.muted{color:var(--muted)}
+
+/* mock-up menu */
+.proto{position:sticky;top:0;z-index:60;background:var(--p-dark);color:#D8D3F2;font-size:12.5px}
+.proto .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-block:9px}
+.proto b{color:#fff;font-weight:600;margin-right:4px}
+.proto a,.proto button{border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:99px;padding:4px 12px;font-weight:600;text-decoration:none;font-size:12.5px}
+.proto a:hover{background:rgba(255,255,255,.12)}
+.proto .sp{margin-left:auto;display:flex;gap:6px;align-items:center}
+.proto button.on{background:#fff;color:var(--p-dark);border-color:#fff}
+
+section{padding:34px 0 10px}
+.eyebrow{font:700 11.5px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--p)}
+section>.wrap>h2{font-size:26px;margin-top:2px}
+.lead{color:var(--muted);max-width:780px;margin-top:6px;font-size:15px}
+.try{display:inline-flex;gap:8px;align-items:center;margin-top:12px;background:var(--p-soft);color:var(--p-dark);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:500}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;border:1px solid var(--p-light);background:#fff;color:var(--p);padding:7px 13px;font-weight:600;font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--p-soft)}
+.btn.primary{background:var(--p);border-color:var(--p);color:#fff}
+.btn.primary:hover{background:var(--p-h)}
+.btn.ghost{border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink);background:var(--line2)}
+.btn[disabled]{background:#EEF0F6;border-color:#E2E8F0;color:#5B6678;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:5px;font:600 11.5px var(--body);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.pill.wait{background:var(--p-soft);color:var(--p-h)}
+.pill.stuck{background:var(--err-soft);color:var(--err)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+
+/* ---------- 1 Screen guide ---------- */
+.sg{display:grid;grid-template-columns:400px 400px 1fr;gap:22px;margin-top:20px;align-items:start}
+.colhead{font:700 13px var(--display);margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.drawer{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.dhead{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.dhead .logo{width:30px;height:30px;border-radius:9px;background:var(--p);color:#fff;display:grid;place-items:center}
+.dhead b{font:700 15px var(--display)}
+.chip{display:inline-flex;gap:5px;align-items:center;border-radius:99px;background:var(--line2);padding:3px 10px;font-size:12px;font-weight:600;color:var(--ink)}
+.chip.p{background:var(--p-soft);color:var(--p-dark)}
+.dhead .x{margin-left:auto;color:var(--muted);display:flex;gap:10px}
+.dbody{padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.dfoot{border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px}
+.dfoot input{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+/* today */
+.old{position:relative;font-size:13px}
+.old .acc{border-bottom:1px solid var(--line2);padding:7px 0;display:flex;gap:8px}
+.old .acc b{display:block;font-size:13px}.old .acc span{color:var(--muted);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
+.old .trail{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.old .trail span{border:1px solid var(--line);border-radius:7px;padding:2px 7px;font-size:11.5px;font-weight:600}
+.old h5{margin:8px 0 2px;font:700 10.5px var(--body);letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
+.mark{position:absolute;left:-9px;width:20px;height:20px;border-radius:50%;background:var(--err);color:#fff;font:700 11px var(--body);display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
+.rel{position:relative}
+.probs{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.probs li{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13px}
+.probs i{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--err);color:#fff;font:700 11px var(--body);display:grid;place-items:center;flex:none;margin-top:1px}
+.rules li i{background:var(--ok)}
+/* new guide */
+.g-title{display:flex;align-items:center;gap:8px}
+.g-title h4{font-size:15px}
+.g-one{font-size:14px;margin-top:6px}
+.g-now{display:flex;gap:10px;align-items:center;background:var(--warn-soft);border-radius:11px;padding:9px 11px;margin-top:10px;color:#5a2c05;font-weight:600;font-size:13px}
+.g-now .btn{margin-left:auto}
+.g-h{font:700 10.5px var(--body);letter-spacing:.07em;color:var(--muted);text-transform:uppercase;margin:14px 0 4px}
+.task{width:100%;display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:8px;border-radius:10px;border:1px solid transparent}
+.task:hover{background:var(--soft);border-color:var(--line)}
+.task .n{width:24px;height:24px;border-radius:8px;background:var(--p-soft);color:var(--p-dark);font:700 12px var(--body);display:grid;place-items:center}
+.task b{font-weight:600;font-size:13.5px}
+.task small{color:var(--muted);font-size:12px}
+.task.open{background:var(--soft);border-color:var(--line)}
+.taskmore{padding:2px 8px 10px 42px;font-size:13px;color:var(--muted)}
+.taskmore .btn{margin-top:8px;margin-right:6px}
+.g-more{display:flex;gap:6px;margin-top:12px;border-top:1px solid var(--line2);padding-top:10px}
+.g-more button{flex:1;border-radius:9px;padding:6px 2px;font-size:12px;white-space:nowrap;font-weight:600;color:var(--muted);display:flex;gap:5px;justify-content:center;align-items:center}
+.g-more button:hover,.g-more button.on{background:var(--p-soft);color:var(--p-dark)}
+.fold{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13px;animation:rise .25s}
+.fold dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}.fold dt{font-weight:600}.fold dd{margin:0;color:var(--muted)}
+.steps3{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.steps3 span{border-radius:8px;padding:3px 9px;border:1px solid var(--line);font-weight:600;font-size:12px;background:#fff}
+.steps3 span.here{background:var(--p);color:#fff;border-color:var(--p)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- 2 Desk stage ---------- */
+.stage{position:relative;height:760px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--canvas);box-shadow:var(--shadow);margin-top:18px}
+.app{display:flex;height:100%}
+.rail{width:70px;background:var(--p-dark);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;flex:none}
+.rail .logo{width:34px;height:34px;border-radius:10px;background:#fff;color:var(--p);display:grid;place-items:center;font:800 15px var(--display);margin-bottom:10px}
+.rail span{width:58px;border-radius:10px;padding:8px 0;color:#C9C3EA;font-size:10.5px;font-weight:600;display:grid;justify-items:center;gap:3px}
+.rail span.on{background:var(--p);color:#fff}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;transition:margin .3s}
+.stage.open .main{margin-right:410px}
+.topbar{height:54px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 18px;font-size:13px;flex:none;color:var(--muted)}
+.topbar b{color:var(--ink)}
+.topbar .r{margin-left:auto;display:flex;gap:10px;align-items:center}
+.who{display:flex;gap:7px;align-items:center;font-weight:600;color:var(--ink)}
+.av{width:28px;height:28px;border-radius:50%;background:var(--p-soft);color:var(--p-dark);display:grid;place-items:center;font:700 11px var(--body);flex:none}
+/* the Desk switch */
+.desksw{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:4px 6px 4px 12px;font-weight:600;color:var(--ink);background:#fff;transition:.2s}
+.desksw .tr{width:34px;height:20px;border-radius:99px;background:#7E889B;position:relative;transition:.2s}
+.desksw .tr::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.desksw[aria-checked=true]{border-color:var(--p);background:var(--p-soft);color:var(--p-dark)}
+.desksw[aria-checked=true] .tr{background:var(--p)}
+.desksw[aria-checked=true] .tr::after{left:16px}
+.desksw.nudge{animation:nudge 1.6s 3}
+@keyframes nudge{50%{box-shadow:0 0 0 6px rgba(90,75,176,.22)}}
+.scr{padding:18px;overflow:auto;flex:1}
+.scr h3{font-size:20px;display:flex;gap:10px;align-items:center}
+.banner{display:flex;gap:10px;align-items:center;background:var(--p-soft);color:var(--p-dark);border-radius:12px;padding:9px 12px;margin:12px 0 0;font-size:13px;font-weight:500;animation:rise .3s}
+.tbl{background:#fff;border:1px solid var(--line);border-radius:14px;margin-top:12px}
+.tr0{border-radius:14px 14px 0 0}
+.tr0,.row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.2fr) minmax(0,1.35fr) minmax(0,.95fr) 128px;gap:10px;align-items:center;padding:10px 14px}
+.tr0{font:700 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft);border-bottom:1px solid var(--line)}
+.row{border-bottom:1px solid var(--line2);position:relative;font-size:13.5px;transition:background .15s, box-shadow .15s}
+.row:last-child{border-bottom:0}
+.row .p1{display:flex;gap:9px;align-items:center;font-weight:600;min-width:0}
+.row .pill{white-space:normal}
+.row small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.row .acts{display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.desk-on .tr0,.desk-on .row{grid-template-columns:minmax(0,1.25fr) minmax(0,1.2fr) minmax(0,1.35fr) minmax(0,.95fr) 150px}
+.dot{display:none;width:8px;height:8px;border-radius:50%;background:#D97706;box-shadow:0 0 0 3px #FDF1DD;flex:none}
+.desk-on .row.spot .dot{display:inline-block}
+.askchip{display:none;position:relative;width:32px;height:32px;border-radius:50%;background:var(--p-dark);color:#fff;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 12px rgba(36,31,82,.3)}
+.askchip:hover,.askchip:focus-visible{background:var(--p)}
+.askchip span{display:none;position:absolute;right:0;bottom:calc(100% + 7px);background:var(--p-dark);color:#fff;border-radius:8px;padding:4px 10px;font-weight:600;font-size:12px;white-space:nowrap;z-index:5}
+.desk-on .askchip{display:inline-flex;animation:rise .2s}
+.desk-on .row:hover,.desk-on .row:focus-within{background:#F7F5FD;box-shadow:inset 3px 0 0 var(--p)}
+.desk-on .row:hover .askchip span,.askchip:focus-visible span{display:block}
+.row.picked{background:#F2EFFC!important;box-shadow:inset 3px 0 0 var(--p),0 0 0 2px var(--p-light)!important}
+.row .flash{animation:flash 2.4s}
+@keyframes flash{0%,60%{background:#DDF3E5;box-shadow:0 0 0 4px #DDF3E5;border-radius:6px}100%{background:transparent;box-shadow:none}}
+/* employee screen */
+.erec{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.egrid>*{min-width:0}
+.egrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
+.f label{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.f .v{border:1px solid var(--line);border-radius:9px;padding:7px 10px;margin-top:3px;background:var(--soft);min-height:36px;display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;overflow-wrap:anywhere}
+.f.spotlight{position:relative;z-index:4}
+.f.spotlight .v{border-color:var(--p);box-shadow:0 0 0 4px rgba(90,75,176,.2),0 0 0 2000px rgba(30,27,46,.28);background:#fff}
+.tip{position:absolute;left:0;top:calc(100% + 12px);background:var(--p-dark);color:#fff;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;white-space:nowrap;animation:rise .3s}
+.tip::before{content:"";position:absolute;left:22px;top:-5px;width:10px;height:10px;background:var(--p-dark);transform:rotate(45deg)}
+.back{display:inline-flex;gap:6px;align-items:center;color:var(--p);font-weight:600;font-size:13px}
+/* desk drawer */
+.side{position:absolute;top:0;right:0;bottom:0;width:410px;background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s;z-index:10}
+.stage.open .side{transform:none}
+.side .dbody{flex:1}
+.empty{margin:auto;text-align:center;color:var(--muted);padding:24px;max-width:300px}
+.empty .big{width:54px;height:54px;border-radius:16px;background:var(--p-soft);color:var(--p);display:grid;place-items:center;margin:0 auto 10px}
+.empty b{color:var(--ink);display:block;font:700 15px var(--display)}
+.look{border:1px solid var(--p-light);background:#FBFAFF;border-radius:14px;padding:10px;animation:rise .3s}
+.look .cap{font:700 10.5px var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--p-h);display:flex;gap:6px;align-items:center;margin-bottom:7px}
+.look .facts{font-size:13px;margin-top:8px}
+.thumb{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:#fff;flex:none}
+.thumb>.in{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.thumb .askchip,.thumb .tip{display:none!important}
+.thumb .row{grid-template-columns:minmax(0,1.25fr) minmax(0,1.2fr) minmax(0,1.35fr) minmax(0,.95fr) 128px}
+.thumb .bk{position:absolute;background:#111;border-radius:2px;z-index:2}
+.editor{position:fixed;inset:0;z-index:90;background:rgba(24,29,53,.72);display:grid;place-items:center;padding:20px;animation:fade .2s}
+.editor .pane{background:#fff;border-radius:18px;padding:16px 18px;max-width:100%;max-height:94vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.editor h3{font-size:17px;display:flex;gap:8px;align-items:center}
+.editor .thumb{cursor:crosshair;margin:12px 0;touch-action:none;user-select:none}
+.editor .bar{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.qs{display:grid;gap:6px}
+.q{border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-weight:600;font-size:13px;display:flex;gap:8px;align-items:center;color:var(--ink)}
+.q:hover{border-color:var(--p);background:var(--p-soft);color:var(--p-dark)}
+.q .ic{color:var(--p)}
+.me{align-self:flex-end;background:var(--p);color:#fff;border-radius:14px 14px 4px 14px;padding:8px 12px;max-width:88%;animation:rise .25s;font-size:13.5px}
+.bot{align-self:stretch;animation:rise .3s;font-size:13.5px}
+.bot.note{background:var(--soft);border-radius:12px;padding:9px 12px}
+.checks{display:grid;gap:5px;font-size:13px}
+.checks div{display:flex;gap:8px;align-items:center;color:var(--muted)}
+.checks div.done{color:var(--ink)}
+.checks .ring{width:15px;height:15px;border-radius:50%;border:2px solid var(--p-light);border-top-color:var(--p);animation:spin .7s linear infinite;flex:none}
+.checks .done .ring{display:none}.checks .tick{display:none;color:var(--ok)}.checks .done .tick{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ans{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ans .sec{padding:11px 12px;border-bottom:1px solid var(--line2)}
+.ans .sec:last-child{border-bottom:0}
+.ans .lab{font:700 10.5px var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:flex;gap:6px;align-items:center;margin-bottom:4px}
+.ans .why{font:600 14.5px/1.45 var(--display);letter-spacing:-.01em}
+.ans ol{margin:0;padding-left:18px}.ans ol li{margin:2px 0}
+.ans details summary{cursor:pointer;font-weight:600;color:var(--p);font-size:13px;list-style:none;display:flex;gap:6px;align-items:center}
+.ans details summary::-webkit-details-marker{display:none}
+.proof{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px}
+.proof dt{color:var(--muted)}.proof dd{margin:0;font-weight:600}
+.go{display:flex;gap:8px;flex-wrap:wrap}
+.lock{display:flex;gap:9px;background:var(--warn-soft);color:#5a2c05;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:9px}
+.plan{border:1px solid #F0D9A8;background:#FFFBF1;border-radius:14px;padding:12px}
+.plan b{font:700 14px var(--display)}
+.solved{border:1px solid #BFE3CC;background:var(--ok-soft);border-radius:14px;padding:14px;text-align:center}
+.solved .big{width:44px;height:44px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;margin:0 auto 8px}
+.solved b{font:700 16px var(--display);display:block}
+.still{display:flex;justify-content:center;font-size:12.5px;color:var(--muted);gap:6px;align-items:center}
+.still button{color:var(--p);font-weight:600;text-decoration:underline}
+
+/* ---------- ticket pop-up ---------- */
+.veil{position:fixed;inset:0;background:rgba(24,29,53,.5);z-index:80;display:grid;place-items:center;padding:20px;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.dialog{background:#fff;border-radius:18px;width:min(880px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:rise .25s}
+.dialog header{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dialog header h3{font-size:18px}
+.dialog header button{margin-left:auto;color:var(--muted)}
+.dialog .body{padding:18px 20px;overflow:auto;display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.dialog footer{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.dialog label.l{display:block;font-weight:600;font-size:13px;margin:0 0 5px}
+.dialog textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:74px;resize:vertical}
+.filled{font-size:11px;font-weight:600;color:var(--p-h);background:var(--p-soft);border-radius:99px;padding:1px 8px;margin-left:6px}
+.found{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-top:14px;font-size:13px}
+.found dl{margin:0;display:grid;gap:7px}.found dt{font:700 10.5px var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.found dd{margin:0}
+.shots{display:grid;gap:10px}
+.shot{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px}
+.shot b{font-size:13px;display:block}.shot small{color:var(--muted);font-size:12px;display:block}
+.shot .mini{display:flex;gap:10px;margin-top:4px}
+.shot .mini button{font-size:12px;font-weight:600;color:var(--p)}
+.shot.off{opacity:.45}
+.tog{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;margin:10px 0}
+.ctx{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:12.5px}
+.ctx dt{color:var(--muted)}.ctx dd{margin:0;font-weight:600}
+.sent{padding:26px 24px;display:block!important}
+.support{border:1px solid var(--line);border-radius:14px;margin-top:16px;overflow:hidden}
+.support .bar{background:var(--p-dark);color:#fff;padding:9px 14px;font-weight:600;font-size:13px;display:flex;gap:8px;align-items:center}
+.support .in2{padding:14px;display:grid;grid-template-columns:1fr auto;gap:16px;font-size:13px}
+
+/* ---------- 3 answers / ideas ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h3{font-size:17px;display:flex;gap:9px;align-items:center}
+.panel ul{margin:10px 0 0;padding-left:18px}.panel li{margin:5px 0}
+.verdict{display:flex;gap:10px;align-items:flex-start;background:var(--ok-soft);border-radius:12px;padding:11px 13px;margin-top:12px;font-weight:600;color:#17462b}
+.calc label{display:grid;grid-template-columns:1fr 70px;gap:4px 10px;align-items:center;margin-top:12px;font-weight:600;font-size:13px}
+.calc input[type=range]{grid-column:1/3;width:100%;accent-color:var(--p)}
+.calc output{text-align:right;font-weight:700}
+.money{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.money div{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.money b{font:800 22px var(--display);display:block;color:var(--p-dark)}
+.money span{font-size:12px;color:var(--muted)}
+.ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.idea{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.idea .bd{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--p-soft);color:var(--p);margin-bottom:8px}
+.idea h4{font-size:14.5px}
+.idea p{color:var(--muted);font-size:13px;margin-top:3px}
+.tag{font:700 10px var(--body);letter-spacing:.05em;text-transform:uppercase;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px;background:var(--ok-soft);color:var(--ok)}
+.tag.i{background:var(--line2);color:var(--muted)}
+footer.end{padding:30px 0 50px;color:var(--muted);font-size:12.5px}
+@media (max-width:1180px){.sg{grid-template-columns:1fr 1fr}.sg>:last-child{grid-column:1/3}.ideas{grid-template-columns:1fr 1fr}}
+@media (max-width:820px){.sg,.grid2,.ideas,.dialog .body{grid-template-columns:1fr}.sg>:last-child{grid-column:auto}.stage.open .main{margin-right:0}.side{width:100%}.tr0{display:none}.row,.desk-on .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#crumb,.who>span:last-child{display:none}.phone-note{display:flex!important}.egrid{grid-template-columns:1fr}.money{grid-template-columns:1fr}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15v4M17 17h4"/></symbol>
+<symbol id="i-desk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M14 5v14" stroke-dasharray="2 3"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.8 3 2 3 .8 3 2-1.3 2-3 2c-1.400 0-2.500-.5-3-1.5M12 6v2M12 16v2"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/></symbol>
+<symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M4 4l7 17 2.500-7 7-2.500z"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.7.700 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</defs></svg>
+
+<div class="proto"><div class="wrap">
+  <b>Mock-up</b>
+  <a href="#guide">1 · Calmer Screen guide</a>
+  <a href="#desk">2 · PayAI Desk</a>
+  <a href="#answers">3 · Luna and cost</a>
+  <a href="#ideas">4 · More ideas</a>
+  <span class="sp">See the Desk as:
+    <button id="roleCan" class="on" type="button">HR manager (may fix)</button>
+    <button id="roleNo" type="button">HR officer (may not)</button>
+  </span>
+</div></div>
+
+<!-- ================= 1 ================= -->
+<section id="guide"><div class="wrap">
+  <div class="eyebrow">Part 1</div>
+  <h2>A calmer Screen guide</h2>
+  <p class="lead">Today the guide shows nine things at once and two purple buttons. The new one answers one question: <b>what can I do here, right now?</b> Everything else is still there, one press away.</p>
+
+  <div class="sg">
+    <div>
+      <div class="colhead"><span class="pill stuck">Today</span> Nine things compete</div>
+      <div class="drawer">
+        <div class="dhead"><span class="logo"><svg class="ic"><use href="#i-spark"/></svg></span><b>PayAI</b><span class="chip"><svg class="ic s"><use href="#i-map"/></svg>Time</span><span class="chip p"><svg class="ic s"><use href="#i-book"/></svg>Screen guide</span><span class="x"><svg class="ic"><use href="#i-x"/></svg></span></div>
+        <div class="dbody old">
+          <div class="card rel"><span class="mark" style="top:10px">1</span>
+            <div class="acc"><div><b>Import</b><span>The Import tab brings hours in from a file, so nobody has…</span></div></div>
+            <div class="acc"><div><b>Time clocks</b><span>The Time clocks tab is where the attendance machines c…</span></div></div>
+            <div class="acc" style="border:0"><div><b>Time-clock punches</b><span>On the Import tab you first choose the kind of file.</span></div></div>
+          </div>
+          <div class="card">
+            <b>Time, time off and overtime</b>
+            <div class="rel"><span class="mark" style="top:4px;left:-21px">2</span>
+            <p style="margin-top:6px">Choose a week, fortnight or month to review attendance. Timeline groups the hours by date. Hours grid lets you follow one person across the period. Open Exceptions to check why a day needs attention. The line of five steps at the top shows how far the period is from payroll, for the same people as the tab below it; press a step to go where it is done. A step you cannot open says Managers only.</p></div>
+            <div class="rel"><span class="mark" style="top:8px;left:-21px">3</span>
+            <h5>You are here</h5>
+            <div class="trail"><span>Before this · A day in Workforce</span><span>Workforce</span><span style="background:var(--p);color:#fff">Time</span><span>Next · Close the week</span></div></div>
+            <div class="rel"><span class="mark" style="top:8px;left:-21px">4</span>
+            <h5>Show me how</h5>
+            <b>Time, leave and overtime</b><br><span class="btn primary" style="margin:6px 0"><svg class="ic s"><use href="#i-play"/></svg>Watch</span></div>
+            <div class="rel" style="display:flex;gap:8px;align-items:center;margin-top:6px"><span class="mark" style="top:8px;left:-21px">5</span>
+              <div style="flex:1"><b>Time, time off and overtime</b><br><span class="muted">7 min</span></div><span class="btn primary"><svg class="ic s"><use href="#i-play"/></svg>Start the lesson</span></div>
+            <div style="margin:8px 0;font-weight:600"><svg class="ic s" style="vertical-align:-2px"><use href="#i-book"/></svg> Open the lesson</div>
+            <div class="rel" style="border-top:1px solid var(--line2);padding-top:8px;color:var(--p);font-weight:600"><span class="mark" style="top:8px;left:-21px">6</span>More about this screen<br><span style="display:inline-block;margin-top:8px">Fields (6)</span></div>
+          </div>
+        </div>
+        <div class="dfoot"><input placeholder="Ask about this screen…" disabled><span class="btn" aria-hidden="true"><svg class="ic s"><use href="#i-send"/></svg></span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="colhead"><span class="pill ok">Proposed</span> One question, three answers <span class="muted" style="font-weight:500">· press things</span></div>
+      <div class="drawer">
+        <div class="dhead"><span class="logo"><svg class="ic"><use href="#i-spark"/></svg></span><b>PayAI</b><span class="chip"><svg class="ic s"><use href="#i-map"/></svg>Time · Timeline</span><span class="chip p"><svg class="ic s"><use href="#i-book"/></svg>Screen guide</span><span class="x"><svg class="ic"><use href="#i-x"/></svg></span></div>
+        <div class="dbody">
+          <div class="card">
+            <div class="g-title"><h4>Time · Timeline</h4></div>
+            <p class="g-one">Check everyone's hours before payroll.</p>
+            <div class="g-now"><svg class="ic s"><use href="#i-clock"/></svg>4 days need fixing this week<button class="btn primary" type="button" data-say="PayAI opens Exceptions and points at the first of the 4 days.">Show me</button></div>
+            <div class="g-h">What you can do here</div>
+            <div id="tasks"></div>
+            <div class="g-more" role="tablist">
+              <button type="button" data-fold="lesson"><svg class="ic s"><use href="#i-cap"/></svg>Lesson · 7 min</button>
+              <button type="button" data-fold="fields"><svg class="ic s"><use href="#i-list"/></svg>Fields (6)</button>
+              <button type="button" data-fold="fits"><svg class="ic s"><use href="#i-map"/></svg>Where this fits</button>
+            </div>
+            <div id="foldbox"></div>
+          </div>
+          <div class="bot note" id="guideSay" hidden></div>
+        </div>
+        <div class="dfoot"><input placeholder="Ask about this screen…" aria-label="Ask about this screen"><span class="btn" aria-hidden="true"><svg class="ic s"><use href="#i-send"/></svg></span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="colhead">What is wrong today</div>
+      <ul class="probs">
+        <li><i>1</i><span>Help for <b>other tabs</b> (Import, Time clocks) sits on top while I am on Timeline.</span></li>
+        <li><i>2</i><span>A <b>seven-sentence paragraph</b>. Nobody reads it.</span></li>
+        <li><i>3</i><span>A map of lessons before I know what this screen does.</span></li>
+        <li><i>4</i><span>"Watch" and "Start the lesson" are <b>both purple</b>. Which first?</span></li>
+        <li><i>5</i><span>"Start the lesson" and "Open the lesson" go to the <b>same lesson</b>.</span></li>
+        <li><i>6</i><span>Two more links with no hint of what is inside.</span></li>
+      </ul>
+      <div class="colhead" style="margin-top:18px">The new rules</div>
+      <ul class="probs rules">
+        <li><i><svg class="ic s"><use href="#i-check"/></svg></i><span><b>One sentence</b> says what the screen is for.</span></li>
+        <li><i><svg class="ic s"><use href="#i-check"/></svg></i><span><b>What needs me now</b> comes first, with a number.</span></li>
+        <li><i><svg class="ic s"><use href="#i-check"/></svg></i><span><b>Three tasks at most</b>, only for the tab I am on, only what I am allowed to do.</span></li>
+        <li><i><svg class="ic s"><use href="#i-check"/></svg></i><span><b>One purple button</b> on show at a time.</span></li>
+        <li><i><svg class="ic s"><use href="#i-check"/></svg></i><span>Lesson, fields and the map are kept, <b>folded</b> in one quiet row.</span></li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= 2 ================= -->
+<section id="desk"><div class="wrap">
+  <div class="eyebrow">Part 2</div>
+  <h2>PayAI Desk: point at the problem, get the reason and the fix</h2>
+  <p class="lead">Switch the Desk on, press the Desk button on the record that looks wrong, ask. PayAI reads that record, shows what it checked, gives the reason, and takes you to the fix if you are allowed there. Still stuck? One press makes a Helpdesk ticket with everything already filled in.</p>
+  <div class="try"><svg class="ic s"><use href="#i-hand"/></svg><span><b>Try it:</b> turn on <b>PayAI Desk</b> in the top bar, then press the <b>round Desk button</b> on the <b>Nguyen Van An</b> row. Then use the dark strip to see it as an HR officer who may not fix it.</span></div>
+
+  <div class="try phone-note" style="display:none;background:var(--warn-soft);color:#5a2c05">The Desk is for back-office staff on a computer. This part is best seen on a wide screen.</div>
+  <div class="stage" id="stage">
+    <div class="app">
+      <div class="rail"><div class="logo">P</div><span><svg class="ic"><use href="#i-user"/></svg>People</span><span><svg class="ic"><use href="#i-clock"/></svg>Time</span><span class="on"><svg class="ic"><use href="#i-check"/></svg>Approvals</span><span><svg class="ic"><use href="#i-coin"/></svg>Payroll</span></div>
+      <div class="main">
+        <div class="topbar">
+          <span id="crumb">Workforce <svg class="ic s" style="vertical-align:-3px"><use href="#i-chev"/></svg> <b>Approvals</b></span>
+          <div class="r">
+            <button class="desksw nudge" id="deskSw" role="switch" aria-checked="false" type="button" title="Point at a record and ask why"><svg class="ic s"><use href="#i-desk"/></svg>PayAI Desk<span class="tr"></span></button>
+            <button class="btn" type="button" id="payaiBtn"><svg class="ic s"><use href="#i-spark"/></svg>PayAI</button>
+            <span class="who"><span class="av" id="whoAv">HL</span><span><span id="whoName">Hoa Le</span><small class="muted" style="display:block;font-weight:500;font-size:11px" id="whoRole">HR manager</small></span></span>
+          </div>
+        </div>
+
+        <div class="scr" id="scrApprovals">
+          <h3>Approvals <span class="pill wait">2 waiting</span> <span class="pill stuck">1 stuck</span></h3>
+          <div class="banner" id="deskBanner" hidden><svg class="ic s"><use href="#i-desk"/></svg><span><b>Desk is on.</b> Press the round Desk button on any row. <span class="dot" style="display:inline-block;margin:0 4px 0 8px"></span>marks 2 rows where PayAI already spotted something.</span></div>
+          <div class="tbl">
+            <div class="tr0"><span>Person</span><span>Request</span><span>Waiting for</span><span>Status</span><span></span></div>
+            <div class="row spot" data-row="an" tabindex="0">
+              <span class="p1"><span class="dot" title="PayAI spotted something"></span><span class="av">NA</span><span>Nguyen Van An<small>Sales · Office staff</small></span></span>
+              <span>Annual leave · 3 days<small>Tue 5 Jan to Thu 7 Jan</small></span>
+              <span id="anAppr"><b>HR</b> · Le Thi Hoa<small>Their manager is not shown</small></span>
+              <span><span class="pill wait">Waiting</span></span>
+              <span class="acts"><span class="btn">Open</span></span>
+              <button class="askchip" type="button" aria-label="Ask PayAI Desk about this row"><svg class="ic s"><use href="#i-desk"/></svg><span>Ask PayAI Desk</span></button>
+            </div>
+            <div class="row" data-row="duc" tabindex="0">
+              <span class="p1"><span class="dot"></span><span class="av">PD</span><span>Pham Minh Duc<small>Workshop · Shift staff</small></span></span>
+              <span>Overtime · 4 hours<small>Sat 19 Dec</small></span>
+              <span><b>Their manager</b> · Vo Quang Huy</span>
+              <span><span class="pill wait">Waiting</span></span>
+              <span class="acts"><span class="btn" aria-disabled="true" style="opacity:.55">Approve</span></span>
+              <button class="askchip" type="button" aria-label="Ask PayAI Desk about this row"><svg class="ic s"><use href="#i-desk"/></svg><span>Ask PayAI Desk</span></button>
+            </div>
+            <div class="row spot" data-row="trang" tabindex="0">
+              <span class="p1"><span class="dot" title="PayAI spotted something"></span><span class="av">DT</span><span>Do Thu Trang<small>Finance · Office staff</small></span></span>
+              <span>Sick leave · 1 day<small>Mon 21 Dec</small></span>
+              <span class="muted">Nobody yet</span>
+              <span><span class="pill stuck">Stuck · needs setting up</span></span>
+              <span class="acts"><span class="btn">Open</span></span>
+              <button class="askchip" type="button" aria-label="Ask PayAI Desk about this row"><svg class="ic s"><use href="#i-desk"/></svg><span>Ask PayAI Desk</span></button>
+            </div>
+            <div class="row" data-row="bao" tabindex="0">
+              <span class="p1"><span class="dot"></span><span class="av">BB</span><span>Bui Gia Bao<small>Sales · Office staff</small></span></span>
+              <span>Remote work · 2 days<small>Mon 28 Dec to Tue 29 Dec</small></span>
+              <span>Vo Quang Huy</span>
+              <span><span class="pill ok">Approved</span></span>
+              <span class="acts"><span class="btn">Open</span></span>
+              <button class="askchip" type="button" aria-label="Ask PayAI Desk about this row"><svg class="ic s"><use href="#i-desk"/></svg><span>Ask PayAI Desk</span></button>
+            </div>
+          </div>
+          <p class="muted" style="margin-top:12px;font-size:12.500px">Sample people and a sample company. With the Desk off, the screen is exactly as today: no Desk buttons, nothing pops up.</p>
+        </div>
+
+        <div class="scr" id="scrEmployee" hidden>
+          <button class="back" id="backBtn" type="button"><svg class="ic s"><use href="#i-left"/></svg>Back to Approvals</button>
+          <div class="erec">
+            <div style="display:flex;gap:12px;align-items:center"><span class="av" style="width:44px;height:44px;font-size:15px">TM</span><div><h3 style="font-size:19px">Tran Thi Mai</h3><span class="muted">Sales team lead · Sample Workshop</span></div><span class="pill ok" style="margin-left:auto">Active</span></div>
+            <div class="egrid">
+              <div class="f"><label>Department</label><div class="v">Sales</div></div>
+              <div class="f"><label>Manager</label><div class="v">Vo Quang Huy</div></div>
+              <div class="f"><label>Manages</label><div class="v">6 people, including Nguyen Van An</div></div>
+              <div class="f"><label>Work email</label><div class="v">mai.tran@sampleworkshop.example</div></div>
+              <div class="f spotlight" id="loginF"><label>Login</label><div class="v" id="loginV"><span class="muted">No login</span><button class="btn primary" id="mkLogin" type="button" style="margin-left:auto;padding:4px 10px">Create login</button></div><div class="tip" id="loginTip">Press Create login. Mai gets an invitation email.</div></div>
+              <div class="f"><label>Employee number</label><div class="v">EMP-0142</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side" id="side" aria-label="PayAI Desk">
+      <div class="dhead"><span class="logo"><svg class="ic"><use href="#i-desk"/></svg></span><b>PayAI Desk</b><span class="chip" id="sideChip">Approvals</span><span class="x"><button type="button" id="sideX" aria-label="Close the Desk"><svg class="ic"><use href="#i-x"/></svg></button></span></div>
+      <div class="dbody" id="chat"></div>
+      <div class="dfoot"><input id="ask" placeholder="Ask about this record…" aria-label="Ask about this record"><button class="btn" id="askGo" type="button" aria-label="Send"><svg class="ic s"><use href="#i-send"/></svg></button></div>
+      <div class="muted" style="font-size:11.5px;padding:0 12px 8px;text-align:center">12 of 100 Desk questions used this month</div>
+    </aside>
+  </div>
+</div></section>
+
+<!-- ================= 3 ================= -->
+<section id="answers"><div class="wrap">
+  <div class="eyebrow">Part 3</div>
+  <h2>Is Luna enough, and what will it cost?</h2>
+  <div class="grid2">
+    <div class="panel">
+      <h3><svg class="ic" style="color:var(--p)"><use href="#i-bulb"/></svg>Is Luna enough?</h3>
+      <div class="verdict"><svg class="ic"><use href="#i-check"/></svg><span>Yes for about 8 questions in 10, if Payobook does the looking-up and Luna does the choosing and the wording.</span></div>
+      <ul>
+        <li><b>Luna is the smallest, cheapest model.</b> It is good at picking the right check and writing a clear answer. It is weaker at long detective work across many records.</li>
+        <li><b>So the Desk gives it ready-made checks</b>, such as "who approves this request and why". Payobook runs the check and hands Luna the facts. Every reason must come with the record value that proves it, so you can check it.</li>
+        <li><b>Hard cases step up by themselves.</b> If Luna is not sure after its checks, the same question goes once to the stronger model (Sol). Settings would get two new lines for the Desk: everyday model and hard-case model.</li>
+        <li><b>Still not sure? It says so</b> and offers the ticket. A wrong confident answer costs more than a ticket.</li>
+      </ul>
+      <h3 style="margin-top:18px"><svg class="ic" style="color:var(--p)"><use href="#i-shield"/></svg>What must be built first</h3>
+      <ul>
+        <li>Today PayAI knows which <b>screen</b> you are on, not which <b>record</b>. The Desk needs the record.</li>
+        <li>Today nothing counts AI use. The Desk needs a <b>counter and a monthly limit</b> per person, so the cost can never surprise you.</li>
+        <li>Good news: PayAI already reads data <b>as the signed-in person</b>, never with extra rights. The Desk keeps that rule.</li>
+      </ul>
+    </div>
+    <div class="panel calc">
+      <h3><svg class="ic" style="color:var(--p)"><use href="#i-coin"/></svg>Cost guess: move the sliders</h3>
+      <p class="muted" style="margin-top:4px">For back-office staff only. One question = PayAI reads about 5 things and writes one answer.</p>
+      <label>Questions per person per month <output id="oQ">30</output><input type="range" id="rQ" min="5" max="150" step="5" value="30"></label>
+      <label>Hard questions that need the stronger model <output id="oH">20%</output><input type="range" id="rH" min="0" max="100" step="5" value="20"></label>
+      <label>Back-office people using the Desk <output id="oU">10</output><input type="range" id="rU" min="1" max="100" step="1" value="10"></label>
+      <div class="money">
+        <div><b id="mUser">$0.33</b><span>per person per month</span></div>
+        <div><b id="mAll">$3.30</b><span>whole company per month</span></div>
+        <div><b id="mQ">1.1¢</b><span>average per question</span></div>
+      </div>
+      <ul>
+        <li>Luna question: about <b>0.3 US cents</b>. Stronger-model question: about <b>4 US cents</b>.</li>
+        <li>My guess for a normal back-office person: <b>10 to 35 US cents a month</b>. A very heavy user: about 1 US dollar.</li>
+        <li>Most of the cost is the hard cases. Keeping them rare keeps the bill tiny.</li>
+        <li>Suggested safety limit: <b>100 questions a person a month</b>, changeable in Settings.</li>
+        <li>For comparison, one support ticket costs far more in a person's time than a year of Desk questions.</li>
+      </ul>
+      <p class="muted" style="margin-top:10px;font-size:12px">Based on public list prices seen on 22 Dec 2026 on price-comparison sites (Luna $0.10 in / $0.50 out, Sol $2 in / $10 out, per million tokens (pieces of words)). Not yet checked against the provider's own price page.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= 4 ================= -->
+<section id="ideas"><div class="wrap">
+  <div class="eyebrow">Part 4</div>
+  <h2>What I added to your idea</h2>
+  <p class="lead">Your idea: a switch, hover, ask, fix, or ticket. These make it calmer, safer and more useful to the support person.</p>
+  <div class="ideas">
+    <div class="idea"><div class="bd"><svg class="ic"><use href="#i-eye"/></svg></div><h4>It spots problems first<span class="tag">in mock-up</span></h4><p>An amber dot marks rows where a free, no-AI check already sees something odd. The user does not have to notice it.</p></div>
+    <div class="idea"><div class="bd"><svg class="ic"><use href="#i-search"/></svg></div><h4>It shows its working<span class="tag">in mock-up</span></h4><p>Each thing it read is listed, and "What I found" shows the real values. People trust an answer they can check.</p></div>
+    <div class="idea"><div class="bd"><svg class="ic"><use href="#i-arrow"/></svg></div><h4>Take me there, with a spotlight<span class="tag">in mock-up</span></h4><p>It does not just name the screen. It opens it and lights up the exact field to change.</p></div>
+    <div class="idea"><div class="bd"><svg class="ic"><use href="#i-lock"/></svg></div><h4>No access? Send it to who has<span class="tag">in mock-up</span></h4><p>If you may not change it, there is no dead button. One press sends the finding to an administrator, with no ticket needed.</p></div>
+    <div class="idea"><div class="bd"><svg class="ic"><use href="#i-spark"/></svg></div><h4>PayAI does the safe part<span class="tag">in mock-up</span></h4><p>For small, safe fixes it offers to do it, and always asks for your yes first. Same safety rules PayAI has today.</p></div>
+    <div class="idea"><div class="bd"><svg class="ic"><use href="#i-refresh"/></svg></div><h4>It checks again<span class="tag">in mock-up</span></h4><p>After the fix it re-reads the record and says "now waiting for Mai". The problem is closed, not just explained.</p></div>
+    <div class="idea"><div class="bd"><svg class="ic"><use href="#i-cam"/></svg></div><h4>Pictures taken along the way<span class="tag">in mock-up</span></h4><p>The record, the whole screen and each settings screen visited. They are sent as you saw them, so support can debug faster. You can black out any area first. Today's ticket allows one picture.</p></div>
+    <div class="idea"><div class="bd"><svg class="ic"><use href="#i-ticket"/></svg></div><h4>A ticket support can solve in one read<span class="tag">in mock-up</span></h4><p>Question, what PayAI found, what was tried, why it did not help. No "can you send a screenshot?" emails.</p></div>
+    <div class="idea"><div class="bd"><svg class="ic"><use href="#i-hand"/></svg></div><h4>Point at more than rows<span class="tag i">idea</span></h4><p>A grey button ("why can't I press this?"), an empty box, a number that looks wrong. Also by right-click, for people who dislike hover.</p></div>
+    <div class="idea"><div class="bd"><svg class="ic"><use href="#i-book"/></svg></div><h4>Solved tickets teach the Desk<span class="tag i">idea</span></h4><p>When support closes a ticket, they can press "Teach the Desk". Next time the Desk answers it without a ticket.</p></div>
+    <div class="idea"><div class="bd"><svg class="ic"><use href="#i-chart"/></svg></div><h4>A Desk report for you<span class="tag i">idea</span></h4><p>Top questions this month, how many were solved without a ticket, and the cost. The top questions tell us which screens to make simpler.</p></div>
+    <div class="idea"><div class="bd"><svg class="ic"><use href="#i-shield"/></svg></div><h4>It never shows what you may not see<span class="tag i">idea</span></h4><p>If the reason sits in a record you cannot open, it says "the reason is in a setting you cannot see" and offers to send it on.</p></div>
+  </div>
+</div></section>
+
+<footer class="end"><div class="wrap">Mock-up for review · 22 December 2026 · nothing here is built or released.</div></footer>
+
+<div id="modal"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ic=(n,c='ic s')=>`<svg class="${c}"><use href="#i-${n}"/></svg>`;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- Part 1: guide ---------- */
+const TASKS=[
+ {t:'Review a week of hours',s:'Watch · 1 min',d:'Pick the week, read the Timeline by date, open a person to see their clock times.',b:['Show me','Let me practise']},
+ {t:'Fix a day that needs attention',s:'4 waiting',d:'Open Exceptions, read why the day is flagged, then choose leave, day off or absent.',b:['Show me']},
+ {t:'Close the week for payroll',s:'Last step',d:'When nothing is left to fix, press the last step at the top to send the hours to payroll.',b:['Show me']}
+];
+let openTask=-1;
+function drawTasks(){
+  $('#tasks').innerHTML=TASKS.map((k,i)=>`<button class="task ${i===openTask?'open':''}" type="button" data-task="${i}" aria-expanded="${i===openTask}"><span class="n">${i+1}</span><span><b>${k.t}</b></span><small>${k.s}</small></button>${i===openTask?`<div class="taskmore">${k.d}<br>${k.b.map((b,j)=>`<button class="btn" type="button" data-say="PayAI plays “${k.t}” on the real screen, step by step.">${j?'':ic('play')}${b}</button>`).join('')}</div>`:''}`).join('');
+}
+drawTasks();
+const FOLDS={
+ lesson:`<b>Time, time off and overtime</b> · 7 min<br><span class="muted">The full lesson, for when you have time.</span><br><button class="btn" type="button" style="margin-top:8px" data-say="The lesson opens. One button, not two.">${ic('cap')}Open the lesson</button>`,
+ fields:`<dl><dt>Period</dt><dd>Week, fortnight or month you are checking.</dd><dt>Timeline</dt><dd>Hours grouped by date.</dd><dt>Hours grid</dt><dd>One person across the period.</dd><dt>Exceptions</dt><dd>Days that need a decision.</dd><dt>Steps line</dt><dd>How far the period is from payroll.</dd><dt>To fix</dt><dd>How many days still need you.</dd></dl>`,
+ fits:`<div class="steps3"><span>A day in Workforce</span>${ic('chev')}<span class="here">Time</span>${ic('chev')}<span>Close the week</span></div><p class="muted" style="margin-top:6px">You are in the middle step.</p>`
+};
+let openFold='';
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-task]'); if(t){openTask=openTask==+t.dataset.task?-1:+t.dataset.task;drawTasks();return}
+  const f=e.target.closest('[data-fold]'); if(f){openFold=openFold===f.dataset.fold?'':f.dataset.fold;$$('[data-fold]').forEach(b=>b.classList.toggle('on',b.dataset.fold===openFold));$('#foldbox').innerHTML=openFold?`<div class="fold">${FOLDS[openFold]}</div>`:'';return}
+  const s=e.target.closest('[data-say]'); if(s){const g=$('#guideSay');g.hidden=false;g.innerHTML=`${ic('spark')} <b>In the product:</b> ${s.dataset.say}`;}
+});
+
+/* ---------- Part 2: Desk ---------- */
+const stage=$('#stage'), chat=$('#chat'), sw=$('#deskSw');
+let role='can', caseRow=null, shots=[], tried=[], asked='', answered=false, t0=0, visited=false, ticketDone=false, fixGiven=false, log=[];
+function add(html,cls='bot'){const d=document.createElement('div');d.className=cls;d.innerHTML=html;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+function grab(el,label,note){const r=el.getBoundingClientRect();const n=el.cloneNode(true);n.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));n.removeAttribute('id');n.classList.remove('picked');shots.push({n,w:r.width,h:r.height,label,note,on:true})}
+function thumb(s,tw,cap=110){const k=tw/s.w;const h=Math.min(Math.round(s.h*k),cap);return `<div class="thumb" style="width:${tw}px;height:${h}px" data-shot="${shots.indexOf(s)}" data-k="${k}" data-w="${s.w}"></div>`}
+function fillThumbs(root){root.querySelectorAll('.thumb[data-shot]').forEach(t=>{if(t.firstChild)return;const s=shots[+t.dataset.shot];const w=document.createElement('div');w.className='in';w.style.width=s.w+'px';w.style.transform=`scale(${t.dataset.k})`;w.style.background=s.n.classList.contains('scr')?'var(--canvas)':'#fff';w.appendChild(s.n.cloneNode(true));t.appendChild(w);drawBoxes(t)})}
+function drawBoxes(t){const s=shots[+t.dataset.shot],k=+t.dataset.k;t.querySelectorAll('.bk').forEach(b=>b.remove());(s.boxes||[]).forEach(b=>{const d=document.createElement('div');d.className='bk';d.style.cssText=`left:${b.x*k}px;top:${b.y*k}px;width:${b.w*k}px;height:${b.h*k}px`;t.appendChild(d)})}
+function redrawAll(){$$('.thumb[data-shot]').forEach(drawBoxes)}
+function emptyState(){chat.innerHTML=`<div class="empty"><div class="big">${ic('desk','ic')}</div><b>Point at what looks wrong</b>Press the round Desk button on a row. I will read that record and tell you why.</div>`}
+function setDesk(on){sw.setAttribute('aria-checked',on);sw.classList.remove('nudge');stage.classList.toggle('desk-on',on);$('#deskBanner').hidden=!on;stage.classList.toggle('open',on||!!caseRow);if(on&&!caseRow)emptyState()}
+sw.onclick=()=>setDesk(sw.getAttribute('aria-checked')!=='true');
+$('#sideX').onclick=()=>{stage.classList.remove('open')};
+$('#payaiBtn').onclick=()=>{const o=stage.classList.toggle('open');if(o&&!chat.children.length){if(sw.getAttribute('aria-checked')==='true')emptyState();else chat.innerHTML=`<div class="empty"><div class="big">${ic('desk','ic')}</div><b>The Desk is off</b>Turn on PayAI Desk in the top bar to ask about a record.</div>`}};
+
+function setRole(r){role=r;$('#roleCan').classList.toggle('on',r==='can');$('#roleNo').classList.toggle('on',r==='no');
+  $('#whoName').textContent=r==='can'?'Hoa Le':'Linh Pham';$('#whoAv').textContent=r==='can'?'HL':'LP';$('#whoRole').textContent=r==='can'?'HR manager':'HR officer';resetAll()}
+$('#roleCan').onclick=()=>setRole('can');$('#roleNo').onclick=()=>setRole('no');
+
+function restoreSample(){
+  $('#anAppr').innerHTML='<b>HR</b> · Le Thi Hoa<small>Their manager is not shown</small>';
+  $('#loginV').innerHTML='<span class="muted">No login</span><button class="btn primary" id="mkLogin" type="button" style="margin-left:auto;padding:4px 10px">Create login</button>';
+  $('#loginF').classList.add('spotlight');$('#loginTip').hidden=false;showScr('a')}
+function resetAll(){caseRow=null;resetCaseOnly();asked='';restoreSample();
+  if(sw.getAttribute('aria-checked')==='true')emptyState();else{chat.innerHTML='';stage.classList.remove('open')}}
+function showScr(w){$('#scrApprovals').hidden=w!=='a';$('#scrEmployee').hidden=w!=='e';$('#crumb').innerHTML=w==='a'?`Workforce ${ic('chev')} <b>Approvals</b>`:`People ${ic('chev')} Employees ${ic('chev')} <b>Tran Thi Mai</b>`;$('#sideChip').textContent=w==='a'?'Approvals':'Employee record'}
+$('#backBtn').onclick=()=>showScr('a');
+
+const CASES={
+ an:{title:'Leave request · Nguyen Van An',facts:'Annual leave, 3 days, Tue 5 Jan to Thu 7 Jan. Waiting for HR.',
+     qs:['Why is the manager not showing as approver?','Why is this still waiting?','Who can approve this?']},
+ trang:{title:'Leave request · Do Thu Trang',facts:'Sick leave, 1 day, Mon 21 Dec. Stuck · needs setting up.',
+     qs:['Why is this stuck?','Who should approve this?']},
+ duc:{title:'Overtime request · Pham Minh Duc',facts:'Overtime, 4 hours, Sat 19 Dec. Waiting for their manager.',qs:['Why can I not press Approve?','Why is this still waiting?']},
+ bao:{title:'Remote work request · Bui Gia Bao',facts:'Remote work, 2 days. Approved.',qs:['Who approved this, and when?']}
+};
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.row .askchip'); if(!c)return;
+  const row=c.closest('.row'); resetCaseOnly(); restoreSample(); caseRow=row.dataset.row; row.classList.add('picked');
+  stage.classList.add('open'); t0=Date.now();
+  grab(row,'The record','The row you pointed at'); grab($('#scrApprovals'),'The whole screen','Approvals, as you saw it');
+  const k=CASES[caseRow];
+  chat.innerHTML='';
+  const L=add(`<div class="cap">${ic('cam')}Looking at · picture taken</div>${thumb(shots[0],366)}<div class="facts"><b>${k.title}</b><br><span class="muted">${k.facts}</span></div>`,'look');fillThumbs(L);
+  add(`<div class="qs">${k.qs.map(q=>`<button class="q" type="button" data-q="${q}">${ic('help')}${q}</button>`).join('')}</div><p class="muted" style="font-size:12.5px;margin-top:8px">Or type your own question below.</p>`);
+});
+function resetCaseOnly(){shots=[];tried=[];log=[];answered=false;visited=false;ticketDone=false;fixGiven=false;$('#modal').innerHTML='';$$('.row').forEach(r=>r.classList.remove('picked'))}
+document.addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q)ask(q.dataset.q)});
+$('#askGo').onclick=()=>{const v=$('#ask').value.trim();if(v){$('#ask').value='';ask(v)}};
+$('#ask').addEventListener('keydown',e=>{if(e.key==='Enter')$('#askGo').click()});
+
+async function runChecks(list){
+  const box=add(`<div class="checks">${list.map(c=>`<div><span class="ring"></span>${ic('check','ic s tick')}<span>${c}</span></div>`).join('')}</div>`,'bot note');
+  for(const d of box.querySelectorAll('.checks>div')){await wait(520);d.classList.add('done')}
+  await wait(250);
+}
+function stillRow(){if(!ticketDone)add(`<div class="still">Not what you needed? <button type="button" data-ticket>Add a ticket</button></div>`)}
+
+async function ask(q){
+  if(!caseRow){add('Point at a row first, then ask.','bot note');return}
+  asked=q; log.push('You: '+q); chat.querySelectorAll('.qs').forEach(x=>x.parentElement.remove()); chat.querySelectorAll('.still').forEach(x=>x.parentElement.remove()); add(q,'me');
+  const known=CASES[caseRow].qs.includes(q);
+  if(known&&caseRow==='an') return caseAn();
+  if(known&&caseRow==='trang') return caseTrang();
+  if(known&&caseRow==='duc') return caseDuc();
+  if(known&&caseRow==='bao'){await runChecks(['Read this request','Read its approval history']);
+    add(`<div class="ans"><div class="sec"><div class="lab">${ic('bulb')}The answer</div><div class="why">Vo Quang Huy approved it on Fri 18 Dec at 02:40 PM. Nothing is wrong.</div></div></div>`);log.push('PayAI Desk: Approved by Vo Quang Huy on Fri 18 Dec. Nothing is wrong.');answered=true;stillRow();return}
+  /* a question the everyday model cannot settle: step up, then be honest */
+  await runChecks(['Read this request','Read the approval path it used','Checked what you are allowed to see']);
+  add(`${ic('spark')} <b>Taking a closer look.</b> This one needs the stronger model.`,'bot note');
+  await runChecks(['Read the last 5 changes to this request','Compared it with similar requests']);
+  add(`<div class="ans"><div class="sec"><div class="lab">${ic('help')}I am not sure</div><div class="why">I could not find a clear reason in the records I am allowed to read.</div><p class="muted" style="margin-top:4px">I would rather say so than guess.</p></div><div class="sec"><div class="go"><button class="btn primary" type="button" data-ticket>${ic('ticket')}Add a ticket with what I checked</button></div></div></div>`);
+  log.push('PayAI Desk: Not sure. No clear reason found after a closer look.');answered=true;
+}
+async function caseDuc(){
+  await runChecks(['Read this overtime request','Read who it is waiting for','Checked what you are allowed to do']);
+  add(`<div class="ans"><div class="sec"><div class="lab">${ic('bulb')}The reason</div><div class="why">This request is waiting for Vo Quang Huy. Only the person it is waiting for can approve it.</div></div>
+    <div class="sec"><div class="lab">${ic('list')}What you can do</div><ol><li>Wait for Huy to decide.</li><li>If Huy is away, an approvals administrator can move it to someone else.</li></ol></div></div>`);
+  log.push('PayAI Desk: Waiting for Vo Quang Huy. Only he can approve it.');answered=true;stillRow();
+}
+
+async function caseAn(){
+  await runChecks(['Read this leave request','Read the approval path it used: Leave · Office staff','Read Nguyen Van An’s employee record','Read his manager’s record: Tran Thi Mai','Checked what you are allowed to change']);
+  const can=role==='can';
+  add(`<div class="ans">
+    <div class="sec"><div class="lab">${ic('bulb')}The reason</div><div class="why">An’s manager, Tran Thi Mai, has no login. Someone without a login cannot approve, so the request went to HR instead.</div></div>
+    <div class="sec"><details><summary>${ic('search')}What I found (4 facts)</summary><dl class="proof"><dt>Manager on An’s record</dt><dd>Tran Thi Mai</dd><dt>Mai’s login</dt><dd>None</dd><dt>Step 1 of the path</dt><dd>Their manager → not possible</dd><dt>So it asked</dt><dd>HR · Le Thi Hoa, Sat 19 Dec, 09:12 AM</dd></dl></details></div>
+    <div class="sec"><div class="lab">${ic('list')}The fix</div><ol><li>Give Mai a login.</li><li>Send this request to Mai. New requests go to her by themselves.</li></ol></div>
+    <div class="sec">${can
+      ?`<div class="go"><button class="btn primary" type="button" data-go>${ic('arrow')}Take me to Mai’s record</button><button class="btn ghost" type="button" data-ok>Leave it with HR</button></div>`
+      :`<div class="lock">${ic('lock')}<span>Only an administrator can create a login. You can read this, but not change it.</span></div><div class="go"><button class="btn primary" type="button" data-fwd>${ic('send')}Send this to an administrator</button><button class="btn ghost" type="button" data-ok>Leave it with HR</button></div>`}
+    </div></div>`);
+  log.push('PayAI Desk: Manager Tran Thi Mai has no login, so the request went to HR. Fix: give Mai a login, then send the request to Mai.');answered=true;fixGiven=true; stillRow();
+}
+async function caseTrang(){
+  await runChecks(['Read this leave request','Read why it is stuck','Read Do Thu Trang’s employee record','Checked what you are allowed to change']);
+  const can=role==='can';
+  add(`<div class="ans">
+    <div class="sec"><div class="lab">${ic('bulb')}The reason</div><div class="why">No manager is recorded for Trang, so nobody can be asked.</div></div>
+    <div class="sec"><details><summary>${ic('search')}What I found (2 facts)</summary><dl class="proof"><dt>Manager on Trang’s record</dt><dd>Empty</dd><dt>Step 1 of the path</dt><dd>Their manager</dd></dl></details></div>
+    <div class="sec"><div class="lab">${ic('list')}The fix</div><ol><li>Choose a manager on Trang’s employee record.</li><li>Come back and press “Try again now it is set up”.</li></ol></div>
+    <div class="sec">${can?`<div class="go"><button class="btn primary" type="button" data-say2>${ic('arrow')}Open the employee record</button></div>`:`<div class="lock">${ic('lock')}<span>You may not change employee records.</span></div><div class="go"><button class="btn primary" type="button" data-fwd>${ic('send')}Send this to an administrator</button></div>`}</div></div>`);
+  log.push('PayAI Desk: No manager is recorded for Do Thu Trang. Fix: choose a manager, then press Try again now it is set up.');answered=true;fixGiven=true; stillRow();
+}
+
+document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-say2]')){add('In the product this opens Trang’s record with the Manager box lit up, just like the Nguyen Van An story.','bot note');return}
+  if(e.target.closest('[data-ok]')){e.target.closest('.go').remove();solved('Good. Nothing to change.');return}
+  if(e.target.closest('[data-fwd]')){e.target.closest('.go').remove();tried.push('Sent to an administrator');
+    add(`<div class="solved"><div class="big">${ic('send','ic')}</div><b>Sent to Kim Anh Tran, administrator</b><span>She gets the reason, the facts, the pictures and a button straight to the fix. You will be told when it is done.</span></div>`);stillRow();return}
+  if(e.target.closest('[data-go]')){e.target.closest('.go').remove();tried.push('Opened Tran Thi Mai’s employee record');visited=true;showScr('e');if(matchMedia('(max-width:820px)').matches)stage.classList.remove('open');
+    add(`${ic('arrow')} <b>You are on Mai’s record.</b> I lit up the Login box. Press <b>Create login</b>.`,'bot note');return}
+  if(e.target.closest('#mkLogin')){
+    $('#loginV').innerHTML=`<span>mai.tran@sampleworkshop.example</span><span class="pill ok" style="margin-left:auto">Invitation sent</span>`;$('#loginTip').hidden=true;
+    await wait(350);$('#loginF').classList.remove('spotlight');
+    if(caseRow==='an'){tried.push('Created a login for Tran Thi Mai');grab($('#scrEmployee'),'The settings screen','Mai’s record after the login was made');
+      add(`${ic('check')} <b>Login created.</b> Picture taken. New requests from An now go to Mai.`,'bot note');
+      await wait(500);
+      add(`<div class="plan"><b>Send An’s waiting request to Mai?</b><p style="margin:4px 0 10px">I will move it from HR (Le Thi Hoa) to Tran Thi Mai. Nothing else changes.</p><div class="go"><button class="btn primary" type="button" data-move>Yes, send it to Mai</button><button class="btn" type="button" data-keep>Leave it with HR</button></div></div>`);}
+    return}
+  if(e.target.closest('[data-keep]')){e.target.closest('.plan').remove();showScr('a');solved('Left with HR. New requests go to Mai.');return}
+  if(e.target.closest('[data-move]')){e.target.closest('.plan').remove();tried.push('Sent the waiting request to Tran Thi Mai');showScr('a');
+    await runChecks(['Moved the request to Tran Thi Mai','Checked the request again']);
+    $('#anAppr').innerHTML='<span class="flash"><b>Their manager</b> · Tran Thi Mai</span><small>Changed just now</small>';
+    add(`${ic('refresh')} <b>Checked again:</b> the request is now waiting for <b>Tran Thi Mai</b>.`,'bot note');
+    add(`<div class="plan" style="background:#fff;border-color:var(--line)"><b>Did this solve it?</b><div class="go" style="margin-top:8px"><button class="btn primary" type="button" data-yes>${ic('check')}Yes, solved</button><button class="btn" type="button" data-ticket>No, still wrong</button></div></div>`);return}
+  if(e.target.closest('[data-yes]')){e.target.closest('.plan').remove();solved('The manager now shows as approver.');return}
+  if(e.target.closest('[data-ticket]')){if(!ticketDone)openTicket();return}
+});
+function solved(line){const s=Math.max(1,Math.round((Date.now()-t0)/1000));
+  add(`<div class="solved"><div class="big">${ic('check','ic')}</div><b>Solved without a ticket</b><span>${line} Took ${s<60?s+' seconds':Math.floor(s/60)+' min '+(s%60)+' s'}.</span></div>`);
+  chat.querySelectorAll('.still').forEach(x=>x.parentElement.remove());
+  add(`<div class="still"><button type="button" id="again">Start again</button></div>`);$('#again').onclick=()=>{resetAll()}}
+
+/* ---------- ticket ---------- */
+function openTicket(){
+  if(!shots.length){grab($('#scrApprovals'),'The whole screen','Approvals')}
+  const k=CASES[caseRow]||{title:'Approvals'};
+  const found=!answered?'Not asked yet.':log.filter(l=>l.startsWith('PayAI Desk: ')).pop().slice(12);
+  shots.forEach(x=>x.on=true);
+  const now=new Date().toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  $('#modal').innerHTML=`<div class="veil" role="dialog" aria-modal="true" aria-label="Add Ticket"><div class="dialog">
+   <header>${ic('ticket','ic')}<h3>Add Ticket</h3><span class="filled">Filled in by PayAI Desk</span><button type="button" data-close aria-label="Close">${ic('x','ic')}</button></header>
+   <div class="body" id="tBody">
+    <div>
+      <label class="l" for="tWhat">What went wrong?</label>
+      <textarea id="tWhat">${asked||'Something looks wrong on this record.'}\n${fixGiven?'PayAI Desk suggested a fix but it is still not right.':answered?'PayAI Desk could not solve this.':''}</textarea>
+      <div class="found"><dl>
+        <div><dt>Record</dt><dd>${k.title}</dd></div>
+        <div><dt>What PayAI Desk found</dt><dd>${found}</dd></div>
+        <div><dt>Already tried</dt><dd>${tried.length?tried.map((t,i)=>`${i+1}. ${t}`).join('<br>'):'Nothing yet.'}</dd></div>
+      </dl>${log.length?`<details style="margin-top:9px"><summary style="cursor:pointer;font-weight:600;color:var(--p)">The whole conversation (${log.length} messages)</summary><div style="margin-top:6px;display:grid;gap:4px">${log.map(l=>`<span>${l}</span>`).join('')}</div></details>`:''}</div>
+      <dl class="ctx"><dt>Module</dt><dd>Workforce</dd><dt>Screen</dt><dd>Approvals</dd><dt>Navigation</dt><dd>Workforce › Approvals${visited?' › Employees › Tran Thi Mai › Approvals':''}</dd><dt>Company</dt><dd>Sample Workshop</dd><dt>Reported by</dt><dd>${$('#whoName').textContent}</dd><dt>Date and time</dt><dd>${now}</dd></dl>
+    </div>
+    <div>
+      <label class="l">Pictures <span class="filled">${shots.length} taken for you</span></label>
+      <div class="shots" id="tShots">${shots.map((s,i)=>`<div class="shot">${thumb(s,150)}<div><b>${s.label}</b><small>${s.note}</small><div class="mini"><button type="button" data-black="${i}">Black out an area</button><button type="button" data-rm="${i}">Remove</button></div></div></div>`).join('')}</div>
+      <p class="muted" style="font-size:12.5px;margin:10px 0">Pictures are sent as you saw them, so support can find the cause faster. Black out anything you do not want to share.</p>
+      <div class="go"><span class="btn">${ic('cam')}Take screenshot</span><span class="btn">Upload image</span></div>
+    </div>
+   </div>
+   <footer><span class="muted" style="margin-right:auto;font-size:12.5px">You can change anything before sending.</span><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="tSend">Create ticket</button></footer>
+  </div></div>`;
+  fillThumbs($('#modal'));
+  $('#tSend').onclick=sendTicket; $('#tWhat').focus();
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-close]')||e.target.classList.contains('veil')){$('#modal').innerHTML='';return}
+  const r=e.target.closest('[data-rm]');if(r){const s=shots[+r.dataset.rm];s.on=!s.on;r.closest('.shot').classList.toggle('off',!s.on);r.textContent=s.on?'Remove':'Put back';return}
+  const bk=e.target.closest('[data-black]');if(bk){openEditor(+bk.dataset.black);return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const ed=$('.editor');if(ed)ed.remove();else $('#modal').innerHTML=''}});
+function openEditor(i){
+  const s=shots[i];s.boxes=s.boxes||[];const tw=Math.min(820,innerWidth-80,Math.round(s.w));
+  const ed=document.createElement('div');ed.className='editor';ed.setAttribute('role','dialog');ed.setAttribute('aria-label','Black out an area');
+  ed.innerHTML=`<div class="pane"><h3>${ic('cam','ic')}Black out an area</h3><p class="muted" style="margin-top:2px">Drag over anything you do not want to share. ${s.label}.</p>${thumb(s,tw,600)}<div class="bar"><span class="muted" style="margin-right:auto;font-size:12.5px" id="edCount"></span><button class="btn" type="button" id="edUndo">Undo</button><button class="btn" type="button" id="edClear">Clear all</button><button class="btn primary" type="button" id="edDone">Done</button></div></div>`;
+  document.body.appendChild(ed);fillThumbs(ed);
+  const t=ed.querySelector('.thumb'),k=+t.dataset.k;let st=null,live=null;
+  const cnt=()=>{$('#edCount').textContent=s.boxes.length?s.boxes.length+' area'+(s.boxes.length>1?'s':'')+' blacked out':'Nothing blacked out yet';$('#edUndo').disabled=$('#edClear').disabled=!s.boxes.length};cnt();
+  const pos=e=>{const r=t.getBoundingClientRect();return{x:Math.max(0,Math.min(r.width,e.clientX-r.left)),y:Math.max(0,Math.min(r.height,e.clientY-r.top))}};
+  t.addEventListener('pointerdown',e=>{st=pos(e);live=document.createElement('div');live.className='bk';live.style.opacity=.75;t.appendChild(live);t.setPointerCapture(e.pointerId)});
+  t.addEventListener('pointermove',e=>{if(!st)return;const p=pos(e);live.style.cssText+=`;left:${Math.min(st.x,p.x)}px;top:${Math.min(st.y,p.y)}px;width:${Math.abs(p.x-st.x)}px;height:${Math.abs(p.y-st.y)}px`});
+  t.addEventListener('pointerup',e=>{if(!st)return;const p=pos(e),w=Math.abs(p.x-st.x),h=Math.abs(p.y-st.y);if(w>4&&h>4)s.boxes.push({x:Math.min(st.x,p.x)/k,y:Math.min(st.y,p.y)/k,w:w/k,h:h/k});st=null;live=null;redrawAll();cnt()});
+  $('#edUndo').onclick=()=>{s.boxes.pop();redrawAll();cnt()};$('#edClear').onclick=()=>{s.boxes=[];redrawAll();cnt()};$('#edDone').onclick=()=>ed.remove();
+}
+function sendTicket(){
+  const kept=shots.filter(s=>s.on), what=$('#tWhat').value.split('\n')[0];
+  const fd=[...$$('#tBody .found dd')].map(d=>d.innerHTML);const hint={an:'Whether Mai accepted the invitation, and whether the approval path changed after the request was sent.',trang:'Whether a manager was saved on Trang’s record, and whether Try again was pressed.',duc:'Whether Vo Quang Huy is away and the request should move to someone else.',bao:'The approval history of this request.'}[caseRow];
+  $('#tBody').className='body sent';
+  $('#tBody').innerHTML=`<div class="solved"><div class="big">${ic('check','ic')}</div><b>Ticket HD-1042 created</b><span>Support has your question, what PayAI found, what you tried and ${kept.length} picture${kept.length==1?'':'s'}.</span></div>
+   <div class="support"><div class="bar">${ic('eye')}What the support person sees</div><div class="in2"><div>
+     <b style="font:700 15px var(--display)">${what}</b><div class="muted" style="margin:2px 0 10px">New · ${$('#whoName').textContent} · Sample Workshop · ${fd[0]}</div>
+     <div class="found" style="margin:0"><dl><div><dt>PayAI Desk found</dt><dd>${fd[1]}</dd></div><div><dt>Already tried by the user</dt><dd>${fd[2]}</dd></div><div><dt>PayAI Desk suggests looking at</dt><dd>${hint}</dd></div></dl></div>
+     </div><div style="display:grid;gap:8px;align-content:start">${kept.map(s=>thumb(s,170)).join('')||'<span class="muted">No pictures</span>'}</div></div></div>`;
+  fillThumbs($('#tBody'));
+  document.querySelector('.dialog footer').innerHTML='<button class="btn primary" type="button" data-close>Done</button>';
+  ticketDone=true;chat.querySelectorAll('.still,[data-ticket]').forEach(x=>(x.closest('.plan')||x.closest('.still')?.parentElement||x).remove());
+  add(`${ic('ticket')} <b>Ticket HD-1042 created.</b> You will see the reply in Helpdesk.`,'bot note');
+  add(`<div class="still"><button type="button" id="again">Start again</button></div>`);$('#again').onclick=()=>resetAll();
+}
+
+/* ---------- Part 3: cost ---------- */
+const LUNA=.003, SOL=.04;
+function calc(){const q=+$('#rQ').value,h=+$('#rH').value/100,u=+$('#rU').value;const per=LUNA+h*SOL,user=q*per;
+  $('#oQ').textContent=q;$('#oH').textContent=Math.round(h*100)+'%';$('#oU').textContent=u;
+  $('#mUser').textContent='$'+user.toFixed(2);$('#mAll').textContent='$'+(user*u).toFixed(2);$('#mQ').textContent=(per*100).toFixed(1)+'¢'}
+['rQ','rH','rU'].forEach(i=>$('#'+i).oninput=calc);calc();
+</script>
+</html>

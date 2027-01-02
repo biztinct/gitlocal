@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Careers page editor · mock-up</title>
+<style>
+:root{--p:#40338c;--p2:#5a4bb0;--tint:#f1effa;--ink:#1c1a2e;--mut:#5d5a72;--line:#e4e2ee;--bg:#f7f8fc;--ok:#1f7a4d;--warn:#a85b00}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;font-weight:600}
+.btn:hover{border-color:var(--p2)}.btn:focus-visible,.tab:focus-visible,.blk:focus-visible{outline:3px solid #9f93e6;outline-offset:2px}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff}.btn.pri:hover{background:#33287a}
+.btn.sm{padding:4px 8px;font-size:12.5px}.btn.link{border:0;background:none;color:var(--p);padding:0}
+.chip{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;background:var(--tint);color:var(--p)}
+.chip.new{background:#e3f4ea;color:#17613d}.chip.live{background:#e3f4ea;color:#17613d}.chip.warn{background:#fdf0dc;color:#7d4400}
+.poc{background:#1c1a2e;color:#fff;padding:9px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.poc b{font-size:13px}.poc span{color:#c9c5e6;font-size:13px}
+.tab{border:1px solid #4a4670;background:none;color:#e6e3f7;border-radius:99px;padding:5px 13px;font-weight:600}
+.tab[aria-selected=true]{background:#fff;color:var(--ink);border-color:#fff}
+/* view 1 */
+.find{max-width:1180px;margin:0 auto;padding:26px 18px 60px}
+.find>h1{font-size:25px;letter-spacing:-.4px}.find>p{color:var(--mut);margin:6px 0 20px;max-width:760px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.say{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.say h3{font-size:15px;margin-bottom:4px;display:flex;gap:8px;align-items:center}.say p{color:var(--mut)}
+.ways{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.way{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.way header{padding:14px 16px 10px}.way header small{color:var(--p);font-weight:700;letter-spacing:.6px;font-size:11.5px}
+.way header h3{font-size:16px;margin:2px 0}.way header p{color:var(--mut);font-size:13.5px}
+.shot{margin:0 16px 16px;border:1px solid var(--line);border-radius:11px;background:var(--bg);padding:12px;flex:1}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.row+.row{margin-top:8px}.row .ic{width:30px;height:30px;border-radius:8px;background:var(--tint);color:var(--p);display:grid;place-items:center}
+.row div{flex:1;min-width:0}.row b{display:block}.row small{color:var(--mut)}
+.hl{box-shadow:0 0 0 3px #ffd66b;border-radius:9px}
+.sw{width:36px;height:20px;border-radius:99px;background:var(--p);position:relative;flex:none}.sw:after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.mini{border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.mini .hero{height:74px;background:linear-gradient(120deg,#40338c,#7a6bd6);color:#fff;padding:12px 14px;font-weight:700}
+.mini .ln{height:9px;border-radius:5px;background:#e9e7f3;margin:9px 14px}
+.editbar{display:flex;align-items:center;gap:10px;background:#1c1a2e;color:#fff;border-radius:9px;padding:7px 10px;margin-bottom:8px;font-size:13px}
+.editbar span{flex:1}
+/* editor */
+.ed{display:none;height:calc(100vh - 44px);min-height:640px;flex-direction:column}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar h1{font-size:17px}.bar small{color:var(--mut);display:block;font-size:12.5px}.bar .sp{flex:1}
+.work{flex:1;display:grid;grid-template-columns:372px 1fr;min-height:0}
+.side{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.seg{display:flex;gap:4px;margin:12px 14px 6px;background:var(--bg);border-radius:10px;padding:4px}
+.seg button{flex:1;border:0;background:none;border-radius:7px;padding:7px;font-weight:600;color:var(--mut)}
+.seg button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #1c1a2e22}
+.scroll{overflow:auto;padding:6px 14px 20px;flex:1}
+.hint{color:var(--mut);font-size:12.5px;margin:4px 0 10px}
+.blk{border:1px solid var(--line);border-radius:11px;margin-bottom:7px;background:#fff}
+.blk.sel{border-color:var(--p2);box-shadow:0 0 0 3px #e7e3fb}
+.blk.off .nm{color:#6a6780}
+.bh{display:flex;align-items:center;gap:8px;padding:8px 9px}
+.bh .nm{flex:1;border:0;background:none;text-align:left;font-weight:600;padding:2px 0;display:flex;gap:7px;align-items:center;min-width:0}
+.bh .ib{border:0;background:none;padding:4px;border-radius:6px;color:var(--mut);display:grid;place-items:center}
+.bh .ib:hover{background:var(--tint);color:var(--p)}.bh .ib[disabled]{opacity:.3;cursor:default}
+.bs{border-top:1px solid var(--line);padding:11px 11px 12px;display:grid;gap:10px}
+.f{display:grid;gap:4px}.f>span{font-size:12.5px;font-weight:600;color:var(--mut)}
+.f input[type=text],.f textarea,.f select{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;width:100%}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:13px}
+.opts button[aria-pressed=true]{border-color:var(--p);background:var(--tint);color:var(--p);font-weight:600}
+.tick{display:inline-flex;gap:6px;align-items:center;margin-right:10px;font-size:13px}
+.sets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.set{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px;font-size:12px;display:grid;gap:5px;justify-items:start}
+.set[aria-pressed=true]{border-color:var(--p);box-shadow:0 0 0 2px #e7e3fb}
+.set i{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid #0002;margin-right:-5px}
+.grp{border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:9px;display:grid;gap:10px}
+.grp h3{font-size:14px;display:flex;gap:8px;align-items:center}
+.col{display:flex;align-items:center;gap:8px;font-size:13px}.col input{width:34px;height:28px;border:1px solid var(--line);border-radius:6px;padding:1px;background:#fff}
+.stage{background:#ecebf3;overflow:auto;padding:14px;display:flex;flex-direction:column;align-items:center;min-height:0}
+.tools{display:flex;gap:8px;align-items:center;margin-bottom:10px;width:100%;max-width:1000px}
+.tools p{flex:1;color:var(--mut);font-size:12.5px}
+.page{width:100%;max-width:1000px;background:var(--pc-bg);color:var(--pc-ink);border-radius:12px;box-shadow:0 8px 30px #1c1a2e22;overflow:hidden;font-family:var(--pc-font)}
+.page.phone{max-width:390px}
+/* public page parts */
+.pc{position:relative;cursor:pointer;padding:var(--pc-gap) 34px}
+.pc:hover{outline:2px dashed #9f93e6;outline-offset:-2px}.pc.sel{outline:3px solid #6b5ad0;outline-offset:-3px}
+.pc.alt{background:color-mix(in srgb,var(--pc-main) 6%,var(--pc-bg))}
+.pc h2{font-size:calc(22px*var(--pc-h));color:var(--pc-main);margin-bottom:10px;letter-spacing:-.3px}
+.pc p{max-width:660px}
+.pbtn{display:inline-block;background:var(--pc-button);color:var(--pc-onb);border-radius:var(--pc-br);padding:10px 18px;font-weight:700;border:0}
+.nt{padding:8px 34px;background:var(--pc-main);color:var(--pc-onm);font-size:13px;text-align:center}
+.top{display:flex;align-items:center;gap:14px;padding:12px 34px;background:var(--pc-bg)}
+.logo{font-weight:800;color:var(--pc-main);font-size:17px}.top span{flex:1}.top a{font-size:13px;color:var(--pc-ink);opacity:.8}
+.bn{color:#fff;background:linear-gradient(115deg,var(--pc-main),color-mix(in srgb,var(--pc-main) 55%,#000))}
+.bn.photo{background:linear-gradient(#0009,#0009),linear-gradient(135deg,#7c8aa5,#3b4a63 45%,#a08b6c)}
+.bn.split{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
+.bn.split .ph{height:170px}
+.bn h1{font-size:calc(34px*var(--pc-h));letter-spacing:-.8px;line-height:1.1;margin-bottom:10px}.bn p{opacity:.92;margin-bottom:18px}
+.bn.c{text-align:center}.bn.c p{margin-left:auto;margin-right:auto}
+.ph{border-radius:var(--pc-r);background:linear-gradient(135deg,#c9d3e6,#8ea1c4 50%,#e2cfae);min-height:90px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.st b{display:block;font-size:28px;color:var(--pc-main)}.st{font-size:13px}
+.card{background:color-mix(in srgb,var(--pc-bg) 60%,#fff);border:1px solid color-mix(in srgb,var(--pc-ink) 14%,transparent);border-radius:var(--pc-r);padding:14px}
+.card b{display:block;margin-bottom:3px}.card small{opacity:.8}
+.dot{width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--pc-main) 14%,transparent);color:var(--pc-main);display:grid;place-items:center;margin-bottom:8px;font-weight:700}
+.ab{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center}.ab.l .ph{order:-1}.ab .ph{height:160px}
+.gal{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}.gal .ph{height:92px}.gal .ph:first-child{grid-row:span 2;height:auto}
+.gal.strip{grid-template-columns:repeat(4,1fr)}.gal.strip .ph:first-child{grid-row:auto;height:92px}
+.vid{height:210px;display:grid;place-items:center;background:linear-gradient(#0007,#0007),linear-gradient(135deg,#7c8aa5,#3b4a63);border-radius:var(--pc-r);color:#fff}
+.vid i{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#1c1a2e;font-style:normal;font-size:20px}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.flt span{border:1px solid color-mix(in srgb,var(--pc-ink) 22%,transparent);border-radius:var(--pc-br);padding:6px 12px;font-size:13px;background:color-mix(in srgb,var(--pc-bg) 50%,#fff)}
+.flt span:first-child{flex:1;min-width:150px}
+.job{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid color-mix(in srgb,var(--pc-ink) 14%,transparent);border-radius:var(--pc-r);background:color-mix(in srgb,var(--pc-bg) 50%,#fff);margin-bottom:8px}
+.job div{flex:1}.job b{display:block}.job small{opacity:.8}
+.job em{font-style:normal;font-size:11.5px;font-weight:700;background:#ffdc78;color:#3d2c00;border-radius:99px;padding:1px 8px;margin-left:6px}
+.jobs.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.jobs.cards .job{flex-direction:column;align-items:flex-start;margin:0}
+.tm{font-weight:700;margin:12px 0 6px;color:var(--pc-main)}
+.qa{border-bottom:1px solid color-mix(in srgb,var(--pc-ink) 14%,transparent);padding:10px 0;display:flex;justify-content:space-between;font-weight:600}
+.pc.ctr{text-align:center}.pc.ctr p{margin-left:auto;margin-right:auto}.pc.ctr .dot{margin-left:auto;margin-right:auto}.pc.ctr .flt,.pc.ctr .job{text-align:left}
+.pc.flash{animation:fl 1.1s}@keyframes fl{0%,60%{box-shadow:inset 0 0 0 5px #ffd66b}100%{box-shadow:none}}
+.blk.flash{animation:fl2 1.1s}@keyframes fl2{0%,60%{background:#fff3cc}100%{background:#fff}}
+.blk.over{border-color:var(--p);box-shadow:0 0 0 3px #cfc7f5}
+.grip{cursor:grab;color:#8885a0;display:grid;place-items:center;padding:4px 0}.grip:active{cursor:grabbing}
+.sub{display:flex;gap:4px;background:var(--bg);border-radius:8px;padding:3px}.sub button{flex:1;border:0;background:none;border-radius:6px;padding:5px;font-weight:600;color:var(--mut);font-size:13px}
+.sub button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #1c1a2e22}
+.lbl{font-size:11.5px;font-weight:700;letter-spacing:.6px;color:var(--mut);margin:14px 0 6px;text-transform:uppercase}
+.chip.own{background:#fdf0dc;color:#7d4400}
+.ft{background:#152033;color:#fff;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13px}.ft span{flex:1}
+.soc{width:28px;height:28px;border-radius:50%;background:#ffffff22;display:grid;place-items:center;font-size:11px;font-weight:700}
+.page.phone .pc{padding-left:18px;padding-right:18px}
+.page.phone .g4,.page.phone .g3,.page.phone .jobs.cards{grid-template-columns:1fr 1fr}
+.page.phone .ab,.page.phone .bn.split{grid-template-columns:1fr}.page.phone .bn h1{font-size:26px}
+.page.phone .top a{display:none}.page.phone .gal,.page.phone .gal.strip{grid-template-columns:1fr 1fr}
+/* library */
+.ov{position:fixed;inset:0;background:#1c1a2e88;display:none;place-items:center;padding:20px;z-index:9}
+.lib{background:#fff;border-radius:16px;max-width:860px;width:100%;max-height:86vh;overflow:auto;padding:20px}
+.lib header{display:flex;align-items:center;gap:10px;margin-bottom:4px}.lib header h2{flex:1;font-size:19px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;background:#fff;display:grid;gap:4px}
+.tile:hover{border-color:var(--p2);background:var(--tint)}.tile b{display:flex;gap:7px;align-items:center}.tile small{color:var(--mut)}
+.tile[disabled]{opacity:.55;cursor:default}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1c1a2e;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:10}
+@media(max-width:900px){.work{grid-template-columns:1fr}.ed{height:auto}.side{max-height:none}.two,.ways{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="poc">
+  <b>Mock-up · careers page</b>
+  <button class="tab" id="t1" aria-selected="true" onclick="view(1)">1 · How you get to it</button>
+  <button class="tab" id="t2" aria-selected="false" onclick="view(2)">2 · The new editor</button>
+  <span>Nothing here is saved. Example company and example roles.</span>
+</div>
+
+<section class="find" id="v1">
+  <h1>Four easy ways to open the careers page editor</h1>
+  <p>Today the editor is only under Hiring set-up, so it is easy to miss. In this proposal a link to it appears wherever you think about the careers page, before and after a role is opened.</p>
+  <div class="two">
+    <div class="say"><h3><svg><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>The careers page</h3><p>The look of the whole page: colours, photos, sections and how the list of roles appears. One design for all your roles. You change it in the editor on tab 2.</p></div>
+    <div class="say"><h3><svg><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>One role's advert</h3><p>The words for a single role: title, description, place, pay. You change it on the role itself with <b>Edit the advert</b>, at any time after the role is open.</p></div>
+  </div>
+  <div class="ways">
+    <article class="way"><header><small>1 · WHILE OPENING A ROLE</small><h3>Step 8, "Where should this role be seen?"</h3><p>The Careers page row gets a small picture of your page and a <b>Design the page</b> button.</p></header>
+      <div class="shot"><div class="row"><span class="ic"><svg><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><div><b>Careers page</b><small>Goes on your careers page when you open the role</small></div><button class="btn sm hl" onclick="view(2)">Design the page</button><span class="sw"></span></div>
+      <div class="row"><span class="ic"><svg><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><div><b>Employee referrals</b><small>Staff can refer people once the advert is in use</small></div><span class="sw"></span></div></div></article>
+    <article class="way"><header><small>2 · AFTER THE ROLE IS OPEN</small><h3>On the role's own page</h3><p>A "Where it is shown" card says the advert is live, and gives all three actions in one place.</p></header>
+      <div class="shot"><div class="row" style="align-items:flex-start"><span class="ic"><svg><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/></svg></span><div><b>Careers page <span class="chip live">Live</span></b><small>Seen by visitors since 18 Dec</small>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px"><button class="btn sm">See the advert</button><button class="btn sm hl">Edit the advert</button><button class="btn sm hl" onclick="view(2)">Design the careers page</button></div></div></div></div></article>
+    <article class="way"><header><small>3 · FROM HIRING</small><h3>A "Careers page" button on the Hiring home</h3><p>Next to "Open a role", so it is one click from the first Hiring screen. It stays under Hiring set-up as well.</p></header>
+      <div class="shot"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1;font-size:16px">Hiring</b><button class="btn hl" onclick="view(2)"><svg><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 1 0 0 20 2.5 2.5 0 0 0 2-4 2.5 2.5 0 0 1 2-4h2a4 4 0 0 0 4-4c0-4.4-4.5-8-10-8Z"/></svg>Careers page</button><button class="btn pri">Open a role</button></div>
+      <div class="row" style="margin-top:10px"><div><b>12 open roles</b><small>3 waiting for sign-off</small></div></div></div></article>
+    <article class="way"><header><small>4 · ON THE PAGE ITSELF</small><h3>An "Edit this page" bar on the public page</h3><p>Only the hiring team sees this bar when signed in. Visitors never see it.</p></header>
+      <div class="shot"><div class="editbar"><span>You are signed in as the hiring team</span><button class="btn sm hl" onclick="view(2)">Edit this page</button></div>
+      <div class="mini"><div class="hero">Grow with us</div><div class="ln" style="width:70%"></div><div class="ln" style="width:45%"></div></div></div></article>
+  </div>
+</section>
+
+<section class="ed" id="v2">
+  <div class="bar">
+    <button class="btn" onclick="view(1)"><svg><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Hiring</button>
+    <div><h1>Careers page</h1><small>DEMO Company · same design for all roles</small></div>
+    <span class="sp"></span>
+    <span class="chip warn" id="state">Draft, not live</span>
+    <button class="btn" onclick="toast('Last change undone')">Undo</button>
+    <button class="btn" onclick="toast('Draft saved. Visitors still see the live page.')">Save draft</button>
+    <button class="btn" onclick="toast('Opens the full page in a new tab')">See it as a visitor</button>
+    <button class="btn pri" onclick="toast('The page is live. You can go back to the earlier version at any time.')">Put it live</button>
+  </div>
+  <div class="work">
+    <aside class="side">
+      <div class="seg"><button id="s1" aria-selected="true" onclick="tab('sec')">Sections</button><button id="s2" aria-selected="false" onclick="tab('sty')">Style</button><button id="s3" aria-selected="false" onclick="tab('his')">History</button></div>
+      <div class="scroll" id="panel"></div>
+    </aside>
+    <div class="stage">
+      <div class="tools"><p>Click any part of the page to change it.</p>
+        <select id="lang" aria-label="Preview language"><option>English</option><option>Tiếng Việt</option><option>Bahasa Indonesia</option></select>
+        <button class="btn sm" id="d1" aria-pressed="true" onclick="phone(false)">Desktop</button><button class="btn sm" id="d2" aria-pressed="false" onclick="phone(true)">Phone</button></div>
+      <div class="page" id="page"></div>
+    </div>
+  </div>
+</section>
+
+<div class="ov" id="ov" onclick="if(event.target===this)lib(false)"><div class="lib" role="dialog" aria-label="Add a section">
+  <header><h2>Add a section</h2><button class="btn sm" onclick="lib(false)">Close</button></header>
+  <p style="color:var(--mut)">Pick a section to add it to the page. You can move it, change it or hide it afterwards.</p>
+  <div class="tiles" id="tiles"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const I={eye:'<svg><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+off:'<svg><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 22 12a17 17 0 0 1-2.2 3M6.6 6.6A16 16 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1"/></svg>',
+up:'<svg><path d="M18 15l-6-6-6 6"/></svg>',dn:'<svg><path d="M6 9l6 6 6-6"/></svg>',plus:'<svg><path d="M12 5v14M5 12h14"/></svg>'};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ROLES=[['Senior Agronomist','Hanoi','Agronomy','Full time','2 days ago',1],['Payroll Specialist','Jakarta','People','Full time','5 days ago',0],['Field Sales Lead','Anywhere','Sales','Full time','1 week ago',0],['Data Analyst','Singapore','Technology','Contract','2 weeks ago',0]];
+const FACT={place:'Place',team:'Team',type:'Job type',date:'Date posted'};
+// f: [key,label,type,options]
+const B=[
+{id:'notice',n:'Announcement bar',d:'One short line at the very top, for news or an event.',nw:1,on:0,s:{text:'We are hiring across four countries this quarter.'},f:[['text','Words','text']],
+ r:s=>`<div class="nt">${esc(s.text)}</div>`,raw:1},
+{id:'banner',n:'Banner',d:'The big heading visitors see first.',on:1,s:{h:'Grow with us',l:'Join a team that helps farmers across Asia do more with less.',look:'Colour',pos:'Left',size:'Medium',btn:'See open roles'},
+ f:[['h','Heading','text'],['l','Line under the heading','area'],['look','Background','opt',['Colour','Photo','Photo on the right']],['pos','Words sit','opt',['Left','Centre']],['size','Height','opt',['Short','Medium','Tall']],['btn','Button words','text']],
+ r:s=>{const pad={Short:28,Medium:54,Tall:92}[s.size];const sp=s.look==='Photo on the right';return `<div class="bn ${s.look==='Photo'?'photo':''} ${sp?'split':''} ${s.pos==='Centre'&&!sp?'c':''}" style="padding-top:${pad}px;padding-bottom:${pad}px"><div><h1>${esc(s.h)}</h1><p>${esc(s.l)}</p>${s.btn?`<span class="pbtn">${esc(s.btn)}</span>`:''}</div>${sp?'<div class="ph"></div>':''}</div>`},cls:1},
+{id:'stats',n:'Numbers',d:'Three or four big numbers about your company.',nw:1,on:1,s:{a:'1,200|people',b:'5|countries',c:'38|nationalities',d:'4.6|staff rating'},f:[['a','First (number | words)','text'],['b','Second','text'],['c','Third','text'],['d','Fourth (leave empty to hide)','text']],
+ r:s=>`<div class="g4">${['a','b','c','d'].filter(k=>s[k]).map(k=>{const[x,y='']=s[k].split('|');return `<div class="st"><b>${esc(x)}</b>${esc(y)}</div>`}).join('')}</div>`},
+{id:'about',n:'About us',d:'A short text about the company with a photo.',on:1,s:{t:'About us',x:'We build tools that help growers plan, plant and sell. Our teams work close to the field and close to each other.',side:'Right'},f:[['t','Title','text'],['x','Text','area'],['side','Photo sits','opt',['Left','Right','No photo']]],
+ r:s=>`<div class="${s.side==='No photo'?'':'ab'} ${s.side==='Left'?'l':''}"><div><h2>${esc(s.t)}</h2><p>${esc(s.x)}</p></div>${s.side==='No photo'?'':'<div class="ph"></div>'}</div>`},
+{id:'benefits',n:'Why join us',d:'Tiles for benefits such as health cover, learning and flexible work.',nw:1,on:1,s:{t:'Why join us',n:'6',items:'Health cover|For you and your family\nLearning budget|Courses and books every year\nFlexible work|Home and office mix\nExtra leave|Birthday and volunteer days\nGrowth plan|Clear steps for every role\nTeam trips|Twice a year'},f:[['t','Title','text'],['n','How many tiles','opt',['3','6']],['items','Tiles (one per line: title | words)','area']],
+ r:s=>`<h2>${esc(s.t)}</h2><div class="g3">${s.items.split('\n').slice(0,+s.n).map(l=>{const[a,b='']=l.split('|');return `<div class="card"><span class="dot">✓</span><b>${esc(a)}</b><small>${esc(b)}</small></div>`}).join('')}</div>`},
+{id:'gallery',n:'Photos of life here',d:'A group of photos of your offices, teams and events.',nw:1,on:0,s:{t:'Life here',look:'Mosaic'},f:[['t','Title','text'],['look','Layout','opt',['Mosaic','One row']]],
+ r:s=>`<h2>${esc(s.t)}</h2><div class="gal ${s.look==='One row'?'strip':''}">${'<div class="ph"></div>'.repeat(s.look==='One row'?4:5)}</div>`},
+{id:'quotes',n:'What our people say',d:'Short quotes from staff with their name and job.',nw:1,on:0,s:{t:'What our people say',q:'I joined as an intern and now lead a team of eight.|Linh, Product\nThe learning budget paid for my certificate.|Arif, Finance\nI work from two countries a year.|Priya, Sales'},f:[['t','Title','text'],['q','Quotes (one per line: quote | name, team)','area']],
+ r:s=>`<h2>${esc(s.t)}</h2><div class="g3">${s.q.split('\n').slice(0,3).map(l=>{const[a,b='']=l.split('|');return `<div class="card"><b>“${esc(a)}”</b><small>${esc(b)}</small></div>`}).join('')}</div>`},
+{id:'video',n:'Video',d:'A video from YouTube or Vimeo. It only loads when the visitor presses play.',nw:1,on:0,s:{t:'A day with our team',u:'https://'},f:[['t','Title','text'],['u','Video link','text']],
+ r:s=>`<h2>${esc(s.t)}</h2><div class="vid"><i>▶</i></div>`},
+{id:'steps',n:'How we hire',d:'The steps a candidate goes through, so they know what to expect.',nw:1,on:1,s:{t:'How we hire',x:'Apply|Takes about 5 minutes\nFirst call|30 minutes with our recruiter\nInterviews|Meet the team\nOffer|Usually within 2 weeks'},f:[['t','Title','text'],['x','Steps (one per line: step | words)','area']],
+ r:s=>`<h2>${esc(s.t)}</h2><div class="g4">${s.x.split('\n').slice(0,5).map((l,i)=>{const[a,b='']=l.split('|');return `<div><span class="dot">${i+1}</span><b>${esc(a)}</b><br><small>${esc(b)}</small></div>`}).join('')}</div>`},
+{id:'roles',n:'Open roles',d:'The list of roles. It is always on the page.',on:1,fixed:1,s:{t:'Open roles',lay:'Rows',facts:['place','team','type','date'],filters:['search','place','team'],sort:'Newest first',hot:'Yes',n:'10',empty:'No open roles right now. Leave your CV and we will write to you.'},
+ f:[['t','Title','text'],['lay','List layout','opt',['Rows','Cards','Group by team']],['facts','Show on each role','chk',FACT],['filters','Filters','chk',{search:'Search box',...FACT}],['sort','Order','opt',['Newest first','By team','By place'],1],['hot','Mark new roles','opt',['Yes','No'],1],['n','Roles on one page','opt',['10','20','All'],1],['empty','Words when there are no roles','area',0,1]],
+ r:s=>{const job=r=>`<div class="job"><div><b>${r[0]}${s.hot==='Yes'&&r[5]?'<em>New</em>':''}</b><small>${[['place',r[1]],['team',r[2]],['type',r[3]],['date',r[4]]].filter(x=>s.facts.includes(x[0])).map(x=>x[1]).join(' · ')}</small></div><span class="pbtn" style="padding:6px 12px;font-size:13px">Apply</span></div>`;
+  let rows=[...ROLES];if(s.sort==='By team')rows.sort((a,b)=>a[2].localeCompare(b[2]));if(s.sort==='By place')rows.sort((a,b)=>a[1].localeCompare(b[1]));
+  const list=s.lay==='Group by team'?[...new Set(rows.map(r=>r[2]))].map(t=>`<div class="tm">${t}</div>`+rows.filter(r=>r[2]===t).map(job).join('')).join(''):rows.map(job).join('');
+  return `<h2>${esc(s.t)}</h2><div class="flt">${s.filters.map(k=>`<span>${k==='search'?'Search roles…':FACT[k]+' ▾'}</span>`).join('')}</div><div class="jobs ${s.lay==='Cards'?'cards':''}">${list}</div>`}},
+{id:'places',n:'Where we work',d:'Your offices or countries, each with a short line.',nw:1,on:0,s:{t:'Where we work',x:'Hanoi|Head office\nJakarta|Sales and support\nSingapore|Technology\nBengaluru|Operations'},f:[['t','Title','text'],['x','Places (one per line: place | words)','area']],
+ r:s=>`<h2>${esc(s.t)}</h2><div class="g4">${s.x.split('\n').slice(0,4).map(l=>{const[a,b='']=l.split('|');return `<div class="card"><b>${esc(a)}</b><small>${esc(b)}</small></div>`}).join('')}</div>`},
+{id:'faq',n:'Questions and answers',d:'Common questions from candidates. Each one opens when pressed.',nw:1,on:0,s:{t:'Questions and answers',x:'Can I apply for more than one role?\nDo you sponsor work visas?\nHow long does hiring take?'},f:[['t','Title','text'],['x','Questions (one per line)','area']],
+ r:s=>`<h2>${esc(s.t)}</h2>${s.x.split('\n').map(q=>`<div class="qa"><span>${esc(q)}</span><span>+</span></div>`).join('')}`},
+{id:'pool',n:'No role for you yet?',d:'Lets a visitor leave their CV when no open role fits.',nw:1,on:1,s:{t:'No role for you yet?',x:'Leave your CV. We will write to you when something fits.',b:'Send my CV'},f:[['t','Title','text'],['x','Text','area'],['b','Button words','text']],
+ r:s=>`<h2>${esc(s.t)}</h2><p style="margin-bottom:14px">${esc(s.x)}</p><span class="pbtn">${esc(s.b)}</span>`,st:{bg:'Main colour',align:'Centre'}},
+{id:'footer',n:'Footer',d:'Links and social pages at the bottom.',on:1,fixed:1,s:{links:'Our website\nPrivacy',soc:['LinkedIn','Facebook']},f:[['links','Links (one per line)','area'],['soc','Social pages','chk',{LinkedIn:'LinkedIn',Facebook:'Facebook',Instagram:'Instagram',YouTube:'YouTube',TikTok:'TikTok'},1]],
+ r:s=>`<span>© DEMO Company</span>${s.links.split('\n').filter(Boolean).map(l=>`<u>${esc(l)}</u>`).join('')}${s.soc.map(x=>`<i class="soc" style="font-style:normal" title="${x}">${x.slice(0,2)}</i>`).join('')}`,ft:1},
+];
+const SETS=[['Purple','#40338c','#5a4bb0','#f7f8fc'],['Teal','#164e63','#03687d','#f0f9ff'],['Forest','#192d06','#8a6800','#f6efdf'],['Berry','#792c49','#a31e51','#fff5f7'],['Clay','#733412','#a84811','#fff7ed'],['Night','#bae6fd','#67e8f9','#152033']];
+const S={main:'#40338c',button:'#5a4bb0',bg:'#f7f8fc',font:'Inter',corners:'Soft',buttons:'Same as corners',head:'Normal',gap:'Comfortable',bands:'Yes',menu:'Yes'};
+let sel='banner',mode='sec',sub='c',dragId=null,flashId=null;
+const NOSTYLE=['notice','banner','footer'],GAPS={Tight:'20px',Comfortable:'36px',Airy:'58px'};
+B.forEach(b=>{b.st={bg:'Page style',col:'#fde9c8',align:'Left',gap:'Page style',head:'Page style',...(b.st||{})};b.def={...b.st}});
+const own=b=>['bg','align','gap','head'].some(k=>b.st[k]!==b.def[k])||b.st.bg==='Own colour'&&b.st.col!==b.def.col;
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*t+parseInt(b.slice(i,i+2),16)*(1-t)).toString(16).padStart(2,'0')).join('');
+const $=id=>document.getElementById(id);
+const lum=c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const ink=c=>lum(c)>.4?'#1c1a2e':'#ffffff';
+const ratio=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
+
+function draw(){
+  const p=$('page'),r={Square:'0px',Soft:'12px',Rounded:'26px'}[S.corners];
+  const st={'--pc-main':S.main,'--pc-button':S.button,'--pc-bg':S.bg,'--pc-ink':ink(S.bg),'--pc-onb':ink(S.button),'--pc-onm':ink(S.main),'--pc-r':r,'--pc-br':S.buttons==='Pill'?'99px':r,'--pc-h':S.head==='Large'?1.25:1,'--pc-gap':{Tight:'20px',Comfortable:'36px',Airy:'58px'}[S.gap],'--pc-font':S.font+',Inter,-apple-system,"Segoe UI",sans-serif'};
+  for(const k in st)p.style.setProperty(k,st[k]);
+  let band=0;
+  p.innerHTML=B.filter(b=>b.on).map(b=>{
+    const inner=b.r(b.s),pick=`data-b="${b.id}"`,s=sel===b.id?' sel':'';
+    let out;
+    if(b.raw)out=`<div class="pc${s}" style="padding:0" ${pick}>${inner}</div>`;
+    else if(b.cls)out=`<div class="pc${s}" style="padding:0" ${pick}>${inner.replace('class="bn','class="bn pc-pad')}</div>`;
+    else if(b.ft)out=`<div class="pc ft${s}" style="padding-top:18px;padding-bottom:18px" ${pick}>${inner}</div>`;
+    else{const t=b.st,bg={White:'#ffffff','Light tint':mix(S.main,S.bg,.1),'Main colour':S.main,Dark:'#152033','Own colour':t.col}[t.bg];let css='';
+      if(bg){const k=ink(bg),m=ratio(S.main,bg)>=4.5?S.main:k,bt=ratio(S.button,bg)>=3?S.button:k;css+=`background:${bg};color:${k};--pc-bg:${bg};--pc-ink:${k};--pc-main:${m};--pc-button:${bt};--pc-onb:${ink(bt)};`}
+      if(t.gap!=='Page style')css+=`--pc-gap:${GAPS[t.gap]};`;if(t.head!=='Page style')css+=`--pc-h:${t.head==='Large'?1.25:1};`;
+      out=`<div class="pc${!bg&&S.bands==='Yes'&&(band++%2)?' alt':''}${t.align==='Centre'?' ctr':''}${s}" style="${css}" ${pick}>${inner}</div>`}
+    if(b.id==='banner'&&S.menu==='Yes')out=`<div class="top"><b class="logo">DEMO Company</b><span></span><a>About</a><a>Roles</a><a>Contact</a></div>`+out;
+    return out}).join('');
+  if(flashId){const e=p.querySelector(`[data-b="${flashId}"]`);if(e){e.classList.add('flash');e.scrollIntoView({behavior:'smooth',block:'center'})}}
+  p.querySelectorAll('.pc-pad').forEach(e=>{e.style.paddingLeft=e.style.paddingRight=p.classList.contains('phone')?'18px':'34px'});
+}
+function field(b,[k,l,t,o,nw]){
+  const v=b.s[k],tag=nw?' <span class="chip new">New</span>':'';
+  if(t==='text')return `<label class="f"><span>${l}${tag}</span><input type="text" value="${esc(v)}" oninput="put('${b.id}','${k}',this.value)"></label>`;
+  if(t==='area')return `<label class="f"><span>${l}${tag}</span><textarea rows="${Math.min(6,String(v).split('\n').length+1)}" oninput="put('${b.id}','${k}',this.value)">${esc(v)}</textarea></label>`;
+  if(t==='opt')return `<div class="f"><span>${l}${tag}</span><div class="opts">${o.map(x=>`<button aria-pressed="${v===x}" onclick="put('${b.id}','${k}','${x}',1)">${x}</button>`).join('')}</div></div>`;
+  return `<div class="f"><span>${l}${tag}</span><div>${Object.keys(o).map(x=>`<label class="tick"><input type="checkbox" ${v.includes(x)?'checked':''} onchange="tog('${b.id}','${k}','${x}')">${o[x]}</label>`).join('')}</div></div>`;
+}
+function panel(){
+  let h='';
+  if(mode==='sec'){
+    const vis=B.filter(b=>b.on),hid=B.filter(b=>!b.on),pin=b=>b.id==='notice'||b.id==='footer';
+    const so=(b,k,l,o)=>`<div class="f"><span>${l}</span><div class="opts">${o.map(x=>`<button aria-pressed="${b.st[k]===x}" onclick="sst('${b.id}','${k}','${x}')">${x}</button>`).join('')}</div></div>`;
+    const style=b=>NOSTYLE.includes(b.id)?`<p class="hint" style="margin:0">This section takes its colours from the page style${b.id==='banner'?' and from Background, Words sit and Height on the Content tab':''}.</p>`:
+      so(b,'bg','Background',['Page style','White','Light tint','Main colour','Dark','Own colour'])+(b.st.bg==='Own colour'?`<label class="col"><input type="color" value="${b.st.col}" oninput="get('${b.id}').st.col=this.value;draw()">Pick the colour. The words turn dark or light by themselves so they stay easy to read.</label>`:'')+
+      so(b,'align','Words sit',['Left','Centre'])+so(b,'gap','Space above and below',['Page style','Tight','Comfortable','Airy'])+so(b,'head','Heading size',['Page style','Normal','Large'])+
+      `<button class="btn sm" style="justify-self:start" ${own(b)?'':'disabled'} onclick="rst('${b.id}')">Use the page style again</button>`;
+    h='<p class="hint">Top to bottom is the order on the page. Drag a section by its handle, or use the arrows. Open a section to change its words or give it its own style.</p><p class="lbl" style="margin-top:0">On the page</p>'+vis.map((b,i)=>`<div class="blk ${sel===b.id?'sel':''} ${flashId===b.id?'flash':''}" data-id="${b.id}" ${pin(b)?'':`ondragover="over(event,this)" ondragleave="this.classList.remove('over')" ondrop="drop(event,'${b.id}')"`}><div class="bh">
+      ${pin(b)?'<span style="width:16px"></span>':`<span class="grip" draggable="true" title="Drag to move" ondragstart="dragId='${b.id}';event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain','${b.id}')" ondragend="dragId=null"><svg><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg></span>`}
+      <button class="ib" title="Move up" aria-label="Move ${b.n} up" ${pin(b)||i===0||pin(vis[i-1])?'disabled':''} onclick="move('${b.id}',-1)">${I.up}</button>
+      <button class="ib" title="Move down" aria-label="Move ${b.n} down" ${pin(b)||i===vis.length-1||pin(vis[i+1])?'disabled':''} onclick="move('${b.id}',1)">${I.dn}</button>
+      <button class="nm" onclick="pick('${b.id}')" aria-expanded="${sel===b.id}">${b.n}${b.nw?'<span class="chip new">New</span>':''}${own(b)?'<span class="chip own">Own style</span>':''}</button>
+      <button class="ib" ${b.fixed?'disabled title="Always on the page"':'title="Hide"'} aria-label="Hide ${b.n}" onclick="show('${b.id}')">${I.eye}</button></div>
+      ${sel===b.id?`<div class="bs"><div class="sub"><button aria-selected="${sub==='c'}" onclick="sub='c';panel()">Content</button><button aria-selected="${sub==='s'}" onclick="sub='s';panel()">Style of this section</button></div>${sub==='c'?b.f.map(f=>field(b,f)).join(''):style(b)}</div>`:''}</div>`).join('')+
+      `<button class="btn" style="width:100%;justify-content:center;margin-top:6px" onclick="lib(true)">${I.plus} Add a section</button>`+
+      (hid.length?'<p class="lbl">Not on the page</p>'+hid.map(b=>`<div class="blk off"><div class="bh"><span class="nm" style="padding-left:6px">${b.n}${b.nw?'<span class="chip new">New</span>':''}</span><button class="btn sm" onclick="show('${b.id}')">Add</button></div></div>`).join(''):'');
+  }else if(mode==='sty'){
+    const weak=ratio(S.main,S.bg)<4.5;
+    const opt=(k,l,o,nw)=>`<div class="f"><span>${l}${nw?' <span class="chip new">New</span>':''}</span><div class="opts">${o.map(x=>`<button aria-pressed="${S[k]===x}" onclick="sty('${k}','${x}')">${x}</button>`).join('')}</div></div>`;
+    const o=B.filter(own);
+    h=`<p class="hint">These choices apply to the whole page. A section with its own style keeps it.${o.length?' Own style now: <b>'+o.map(b=>b.n).join(', ')+'</b>. <button class="btn link" onclick="B.forEach(b=>b.st={...b.def});panel();draw()">Use the page style everywhere</button>':''}</p><div class="grp"><h3>Colours</h3><div class="sets">${SETS.map(s=>`<button class="set" aria-pressed="${S.main===s[1]&&S.bg===s[3]}" onclick="S.main='${s[1]}';S.button='${s[2]}';S.bg='${s[3]}';panel();draw()"><span>${s.slice(1).map(c=>`<i style="background:${c}"></i>`).join('')}</span>${s[0]}</button>`).join('')}</div>
+      ${[['main','Headings'],['button','Buttons'],['bg','Background']].map(c=>`<label class="col"><input type="color" value="${S[c[0]]}" oninput="S.${c[0]}=this.value;draw()" onchange="panel()">${c[1]}</label>`).join('')}
+      ${weak?'<p class="chip warn" style="border-radius:8px;padding:7px 9px">This text will be hard to read. Pick a darker heading colour.</p>':''}</div>
+    <div class="grp"><h3>Words and shapes</h3>${opt('font','Font',['Inter','Georgia','Verdana','Trebuchet MS'])}${opt('head','Heading size',['Normal','Large'],1)}${opt('corners','Corners',['Square','Soft','Rounded'])}${opt('buttons','Buttons',['Same as corners','Pill'],1)}</div>
+    <div class="grp"><h3>Page</h3>${opt('gap','Space between sections',['Tight','Comfortable','Airy'],1)}${opt('bands','Tint every second section',['Yes','No'],1)}${opt('menu','Top bar with logo and menu',['Yes','No'],1)}
+      <div class="f"><span>Logo</span><button class="btn sm" style="justify-self:start" onclick="toast('Choose a PNG, JPG or WebP picture up to 5 MB')">Choose a picture</button></div></div>`;
+  }else h=`<p class="hint">Every time the page goes live, the earlier one is kept. You can go back with one click.</p>
+    <div class="row"><div><b>DEMO Administrator</b><small>18 Dec 2026, 9:12 am</small></div><span class="chip live">Live</span></div>
+    <div class="row"><div><b>DEMO Recruiter</b><small>11 Dec 2026, 4:40 pm</small></div><button class="btn sm" onclick="toast('The earlier version is live again')">Go back to this</button></div>
+    <div class="row"><div><b>Original page</b><small>Before any change</small></div><button class="btn sm" onclick="toast('The original page is live again')">Use this</button></div>`;
+  $('panel').innerHTML=h;
+}
+const get=id=>B.find(b=>b.id===id);
+function put(id,k,v,re){get(id).s[k]=v;draw();if(re)panel()}
+function tog(id,k,x){const a=get(id).s[k],i=a.indexOf(x);i<0?a.push(x):a.splice(i,1);draw()}
+function sty(k,v){S[k]=v;panel();draw()}
+function sst(id,k,v){get(id).st[k]=v;panel();draw();const e=document.querySelector(`#page [data-b="${id}"]`);e&&e.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function rst(id){const b=get(id);b.st={...b.def};panel();draw()}
+function pick(id){flashId=null;sel=sel===id&&mode==='sec'?null:id;mode='sec';tabs();panel();draw();const e=document.querySelector('.blk.sel');e&&e.scrollIntoView({block:'nearest'})}
+function show(id){const b=get(id);b.on=!b.on;flashId=b.on?id:null;if(b.on){sel=id;sub='c';if(id!=='notice'){B.splice(B.indexOf(b),1);B.splice(B.findIndex(x=>x.id==='footer'),0,b)}}else if(sel===id)sel=null;panel();draw();after()}
+function after(){const e=document.querySelector('.blk.flash');e&&e.scrollIntoView({block:'nearest'});setTimeout(()=>{flashId=null},1200)}
+function place(id,toId,afterIt){const b=get(id);B.splice(B.indexOf(b),1);B.splice(B.indexOf(get(toId))+(afterIt?1:0),0,b);flashId=id;panel();draw();after()}
+function over(e,el){if(dragId&&dragId!==el.dataset.id){e.preventDefault();el.classList.add('over')}}
+function drop(e,toId){e.preventDefault();if(!dragId||dragId===toId)return;const v=B.filter(b=>b.on).map(b=>b.id);place(dragId,toId,v.indexOf(dragId)<v.indexOf(toId));dragId=null}
+function move(id,d){const v=B.filter(b=>b.on),n=v[v.findIndex(b=>b.id===id)+d];if(!n||n.id==='notice'||n.id==='footer')return;place(id,n.id,d>0)}
+function tabs(){[['s1','sec'],['s2','sty'],['s3','his']].forEach(([i,m])=>$(i).setAttribute('aria-selected',mode===m))}
+function tab(m){mode=m;tabs();panel()}
+function phone(on){$('page').classList.toggle('phone',on);$('d1').setAttribute('aria-pressed',!on);$('d2').setAttribute('aria-pressed',on);draw()}
+function lib(on){$('ov').style.display=on?'grid':'none';if(on)$('tiles').innerHTML=B.filter(b=>!b.fixed).map(b=>`<button class="tile" ${b.on?'disabled':''} onclick="add('${b.id}')"><b>${b.n}${b.nw?'<span class="chip new">New</span>':''}</b><small>${b.d}</small><small>${b.on?'Already on the page':'Add to the page'}</small></button>`).join('')}
+function add(id){lib(false);show(id)}
+function view(n){$('v1').style.display=n===1?'block':'none';$('v2').style.display=n===2?'flex':'none';$('t1').setAttribute('aria-selected',n===1);$('t2').setAttribute('aria-selected',n===2);scrollTo(0,0)}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600)}
+$('page').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){sel=null;pick(b.dataset.b)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lib(false)});
+panel();draw();
+</script>
+</body>
+</html>

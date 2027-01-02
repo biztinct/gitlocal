@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+  <!-- ====================================================================
+       The Payroll calendar lens.
+
+       Section comments are ruled with `=` and never a doubled hyphen: a
+       doubled hyphen inside an XML comment is a parse error that takes every
+       t-name in the file with it (R35/W22).
+
+       Loop variables are never named lt / gt / lte / gte / and / or / not /
+       in — OWL reserves those as operators (R1). The month loop is `mo`, the
+       year loop is `yr`, the log loop is `ln`.
+
+       `t-att-class` with a DICT is correct HERE and only here: this is OWL,
+       where the dict merges with the static class. In a server-side template
+       the same thing writes the Python repr into the attribute (R42).
+       ==================================================================== -->
+  <t t-name="pb_comp_ben.PbPaycalBoard">
+    <div class="pbim pbim-page pcal"
+         t-att-class="{ 'pcal--embedded': props.embedded }">
+
+      <div t-if="!state.loaded" class="pbim-busy">
+        <div class="pbim-spin"/><span>Reading the calendar…</span>
+      </div>
+
+      <div t-else="" class="pbim-wrap">
+
+        <!-- ============ the reader is not in the group ============ -->
+        <div t-if="!state.allowed" class="pbim-panel pcal-locked">
+          <div class="pcal-locked-ic"><t t-out="ic('lock',30)"/></div>
+          <h2>This one is deliberately locked</h2>
+          <p t-esc="state.why"/>
+        </div>
+
+        <t t-else="">
+
+          <!-- ===================== header ===================== -->
+          <div class="pcal-head">
+            <div class="pcal-head-id" t-if="!props.embedded">
+              <h1 class="pbim-h1">Payroll calendar</h1>
+              <p class="pbim-sub">When changes stop being accepted, and when
+                 people are paid.</p>
+            </div>
+            <div class="pcal-head-actions">
+              <div class="pbim-seg pcal-years">
+                <button t-foreach="calendarYears" t-as="yr" t-key="yr"
+                        class="pbim-segbtn"
+                        t-att-class="{ 'on': yr === state.year }"
+                        t-att-aria-pressed="yr === state.year ? 'true' : 'false'"
+                        t-on-click="() => this.pickYear(yr)">
+                  <t t-esc="yr"/>
+                </button>
+              </div>
+              <button class="pbim-btn ghost" t-on-click="refresh"
+                      title="Read the calendar again">
+                <t t-out="ic('refresh',15)"/>
+              </button>
+              <button t-if="state.canWrite" class="pbim-btn ghost"
+                      t-on-click="openAll">
+                <t t-out="ic('list',15)"/> All months
+              </button>
+              <button t-if="state.canWrite" class="pbim-btn primary"
+                      t-on-click="openBuild">
+                <t t-out="ic('calendar',15)"/> Plan the year
+              </button>
+            </div>
+          </div>
+
+          <!-- ================= the countdown hero ================= -->
+          <div t-if="hasMonths or state.next" class="pcal-hero" data-coach="pc-hero" t-att-class="{ 'is-idle': !state.next }">
+            <div class="pcal-hero-ic"><t t-out="ic('clock',26)"/></div>
+            <div class="pcal-hero-tx">
+              <div class="pcal-hero-n" t-if="state.next">
+                <t t-esc="state.next.days_left"/>
+                <span class="pcal-hero-u">
+                  <t t-esc="state.next.days_left === 1 ? 'day' : 'days'"/>
+                </span>
+              </div>
+              <div class="pcal-hero-l" t-esc="countdown"/>
+              <div class="pcal-hero-s" t-if="state.next">
+                Changes close <t t-esc="state.next.cutoff_label"/> ·
+                people are paid <t t-esc="state.next.pay_label"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================= the reminder banner ================= -->
+          <div class="pcal-switch"
+               t-att-class="{ 'is-on': state.remindersOn }">
+            <span class="pcal-switch-message">
+              <span class="pcal-switch-ic">
+                <t t-out="ic(state.remindersOn ? 'mail' : 'eyeOff',16)"/>
+              </span>
+              <span class="pcal-switch-tx">
+                <t t-if="state.remindersOn">
+                  Reminders are on — the pay team is emailed before each closing date.
+                </t>
+                <t t-else="">
+                  Reminders are off. The nightly job still counts what it would have sent, so nothing is a surprise when you switch it on.
+                </t>
+              </span>
+            </span>
+            <span class="pcal-switch-btns" t-if="state.canWrite">
+              <button class="pbim-btn pbim-btn-sm ghost" t-on-click="runReminders"
+                      t-att-disabled="state.busy">Run it now</button>
+              <button class="pbim-btn pbim-btn-sm outline" t-on-click="toggleReminders"
+                      t-att-disabled="state.busy">
+                <t t-esc="state.remindersOn ? L.switchOff : L.switchOn"/>
+              </button>
+            </span>
+          </div>
+
+          <div t-if="state.setting" class="pcal-policy-summary">
+            <t t-out="ic('calendar', 16)"/>
+            <span><b t-esc="state.setting.company"/> · <t t-esc="state.setting.label"/> — <t t-esc="savedChoice"/></span>
+            <button t-if="state.canWrite" class="pbim-btn pbim-btn-sm ghost" t-on-click="openBuild">Change</button>
+          </div>
+
+          <!-- ======================= the numbers =======================
+               One quiet line (a calendar is not a workflow, so no steps). -->
+          <t t-call="pb_import_kit.QuietGlance">
+            <t t-set="qGlance" t-value="glance"/>
+            <t t-set="qGlanceOn" t-value="''"/>
+          </t>
+
+          <!-- ======================= the year strip ==================== -->
+          <button t-if="!hasMonths and state.next" class="pbim-btn outline" data-coach="pc-months"
+                  t-on-click="() => this.pickYear(this.nextYear)" t-esc="showNextYearLabel"/>
+          <div t-elif="!hasMonths" class="pbim-empty pcal-empty" data-coach="pc-months">
+            <div class="pcal-empty-ic"><t t-out="ic('calendar',30)"/></div>
+            <h3>The year is not planned yet</h3>
+            <p>Say which day of the month changes stop being accepted and which day
+               people are paid, and Payobook builds the next twelve months for you.</p>
+            <button t-if="state.canWrite" class="pbim-btn primary" t-on-click="openBuild">
+              Plan the year
+            </button>
+          </div>
+
+          <div t-else="" class="pcal-strip" data-coach="pc-months">
+            <t t-foreach="state.months" t-as="mo" t-key="mo.id">
+              <div class="pcal-card"
+                   t-att-class="{
+                       'is-past': mo.is_past,
+                       'is-closed': mo.state === 'closed',
+                       'is-next': !!(state.next &amp;&amp; state.next.id === mo.id),
+                       'is-open': isOpen(mo) }"
+                   t-on-click="() => this.toggleMonth(mo)">
+                <div class="pcal-card-m" t-esc="mo.short"/>
+                <div class="pcal-card-rows">
+                  <div class="pcal-card-row">
+                    <span class="pcal-card-k">Closes</span>
+                    <span class="pcal-card-v" t-esc="mo.cutoff_label"/>
+                  </div>
+                  <div class="pcal-card-row">
+                    <span class="pcal-card-k">Paid</span>
+                    <span class="pcal-card-v" t-esc="mo.pay_label"/>
+                  </div>
+                </div>
+                <div class="pcal-card-foot">
+                  <span class="pbim-badge"
+                        t-att-class="{ 'ok': mo.state === 'upcoming',
+                                       'muted': mo.state === 'closed' }">
+                    <t t-esc="mo.state === 'closed' ? L.closed : L.open"/>
+                  </span>
+                  <span class="pcal-card-rem" t-if="mo.reminders">
+                    <t t-out="ic('send',12)"/><t t-esc="mo.reminders"/>
+                  </span>
+                </div>
+              </div>
+            </t>
+          </div>
+
+          <!-- ================== the open month's panel ================== -->
+          <div t-if="state.open" class="pbim-panel pcal-detail">
+            <div class="pbim-panel-h">
+              <h3 t-esc="state.open.label"/>
+              <div class="pcal-detail-btns" t-if="state.canWrite">
+                <button class="pbim-btn pbim-btn-sm ghost"
+                        t-if="state.open.state === 'upcoming'"
+                        t-on-click="() => this.setState(state.open, 'closed')">
+                  Close this month
+                </button>
+                <!-- REOPENING NEEDS A REASON, AND SO THE SCREEN ASKS FOR
+                     ONE. A button that can only ever be refused is a dead
+                     end; the box beside it is what makes the refusal
+                     impossible to meet. -->
+                <t t-if="state.open.state === 'closed'">
+                  <input type="text" class="pbim-input pcal-reason"
+                         placeholder="Why is it being reopened?"
+                         t-model="state.reopenReason"/>
+                  <button class="pbim-btn pbim-btn-sm ghost"
+                          t-att-disabled="!(state.reopenReason or '').trim()"
+                          t-on-click="() => this.setState(state.open, 'upcoming')">
+                    Open it again
+                  </button>
+                </t>
+              </div>
+            </div>
+            <div class="pcal-detail-grid">
+              <div>
+                <span class="pbim-eyebrow">Changes close</span>
+                <p t-esc="state.open.cutoff_label"/>
+              </div>
+              <div>
+                <span class="pbim-eyebrow">People are paid</span>
+                <p t-esc="state.open.pay_label"/>
+              </div>
+              <div>
+                <span class="pbim-eyebrow">Reminded before</span>
+                <p>
+                  <t t-esc="state.open.offsets.length
+                            ? state.open.offsets.join(', ') + ' days'
+                            : 'not set'"/>
+                </p>
+              </div>
+            </div>
+            <div class="pcal-log" t-if="state.open.log.length">
+              <span class="pbim-eyebrow">Reminders already sent</span>
+              <ul>
+                <li t-foreach="state.open.log" t-as="ln" t-key="ln" t-esc="ln"/>
+              </ul>
+            </div>
+            <p class="pbim-note" t-if="state.open.notes" t-esc="state.open.notes"/>
+          </div>
+
+          <!-- =================== plan the year dialog =================== -->
+          <div t-if="state.building" class="pbim-modal-scrim"
+               t-on-click="closeBuild">
+            <div class="pbim-modal pcal-modal" role="dialog" aria-modal="true" aria-labelledby="pcal-build-title"
+                 t-ref="builder" t-on-click.stop="() => {}" t-on-keydown="onBuildKey">
+              <div class="pcal-modal-head">
+                <div><h3 id="pcal-build-title">Plan the year</h3><span class="pbim-sub" t-esc="state.setting.company"/></div>
+                <button class="pbim-modal__x" t-on-click="closeBuild" t-att-disabled="state.busy" aria-label="Close">
+                  <t t-out="ic('x',14)"/>
+                </button>
+              </div>
+              <div class="pcal-modal-body">
+                <p class="pbim-sub">
+                  Give the two days that repeat every month. Anything already
+                  planned is left exactly as it is.
+                </p>
+                <label>
+                  <span>Changes close on day</span>
+                  <input type="number" min="1" max="28" class="pcal-in"
+                         t-att-disabled="state.busy" t-att-aria-invalid="state.invalid === 'cutoff' ? 'true' : undefined"
+                         t-att-value="state.build.cutoff"
+                         t-on-input="(ev) => this.onBuildField('cutoff', ev)"/>
+                </label>
+                <label>
+                  <span>People are paid on day</span>
+                  <input type="number" min="1" max="28" class="pcal-in"
+                         t-att-disabled="state.busy" t-att-aria-invalid="state.invalid === 'pay' ? 'true' : undefined"
+                         t-att-value="state.build.pay"
+                         t-on-input="(ev) => this.onBuildField('pay', ev)"/>
+                </label>
+                <p class="pbim-note">Enter a closing day and payday from 1 to 28.</p>
+                <p class="pbim-note">
+                  If payday is on or before the closing day, pay is due the next month. If payday falls on a weekend, public holiday or company day off, it moves to the working day before.
+                </p>
+                <fieldset class="pcal-policy" t-att-aria-busy="state.previewLoading ? 'true' : 'false'" t-att-disabled="state.busy"
+                          t-att-aria-invalid="state.invalid === 'policy' ? 'true' : undefined" tabindex="-1">
+                  <legend t-esc="state.setting.label"/>
+                  <p>If you move the closing date too, it goes to the working day before the new payday.</p>
+                  <div class="pcal-example" aria-live="polite">
+                    <t t-if="invalidDay()">Enter a closing day and payday from 1 to 28.</t>
+                    <t t-elif="state.previewError">The example could not be loaded.</t>
+                    <t t-elif="state.preview" t-esc="state.preview.example"/>
+                    <t t-else="">Checking the dates…</t>
+                  </div>
+                  <label t-foreach="state.setting.choices" t-as="choice" t-key="choice[0]"
+                         t-att-class="{'is-selected': state.build.policy === choice[0]}">
+                    <input type="radio" name="payday-conflict" t-att-value="choice[0]"
+                           t-att-checked="state.build.policy === choice[0]"
+                           t-on-change="(ev) => this.onBuildField('policy', ev)"/>
+                    <span><t t-esc="choice[1]"/>
+                      <small><t t-if="state.preview and !invalidDay() and !state.previewError" t-esc="state.preview.results[choice[0]]"/></small>
+                    </span>
+                  </label>
+                </fieldset>
+                <label>
+                  <span>How many months</span>
+                  <input type="number" min="1" max="24" class="pcal-in"
+                         t-att-disabled="state.busy" t-att-aria-invalid="state.invalid === 'months' ? 'true' : undefined"
+                         t-att-value="state.build.months"
+                         t-on-input="(ev) => this.onBuildField('months', ev)"/>
+                </label>
+                <label>
+                  <span>Remind this many days before</span>
+                  <input type="text" class="pcal-in"
+                         t-att-disabled="state.busy"
+                         t-att-value="state.build.offsets"
+                         t-on-input="(ev) => this.onBuildField('offsets', ev)"/>
+                </label>
+              </div>
+              <p t-if="state.error" role="alert" tabindex="-1" class="pcal-build-error" t-esc="state.error"/>
+              <p t-if="!state.canBuild" class="pbim-note pcal-access">Ask the head of the pay team to build payroll months.</p>
+              <div class="pcal-modal-foot">
+                <button class="pbim-btn ghost" t-on-click="closeBuild" t-att-disabled="state.busy">Cancel</button>
+                <button class="pbim-btn ghost" t-on-click="saveSetting"
+                        t-att-disabled="state.busy || !policyChanged">Save setting</button>
+                <button t-if="state.canBuild" class="pbim-btn primary" t-on-click="confirmBuild" t-att-disabled="state.busy">
+                  <t t-if="policyChanged">Save and build</t><t t-else="">Build it</t>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </t>
+      </div>
+    </div>
+  </t>
+
+</templates>

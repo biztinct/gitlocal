@@ -1,0 +1,173 @@
+/* Chart Renderer — Container, Toolbar & Drill-down Hint */
+
+.payai-chart-container {
+    position: relative;
+    flex: 1;
+    min-height: 0;           /* allow shrinking in flex layout */
+    display: flex;
+    flex-direction: column;
+}
+
+.payai-chart-wrapper {
+    position: relative;
+    flex: 1;
+    min-height: 0;           /* allow shrinking in flex layout */
+    width: 100%;
+    padding: 4px;
+
+    canvas {
+        width: 100% !important;
+        height: 100% !important;
+    }
+}
+
+/* --- Chart Type Toolbar --- */
+
+.payai-chart-toolbar {
+    display: flex;
+    gap: 4px;
+    padding: 6px 8px;
+    justify-content: flex-end;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.payai-chart-type-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: all 0.2s;
+
+    &:hover {
+        background: #f1f5f9;
+        color: #6366f1;
+        border-color: #e2e8f0;
+    }
+
+    &.active {
+        background: #eef2ff;
+        color: #6366f1;
+        border-color: #c7d2fe;
+        box-shadow: 0 1px 3px rgba(99, 102, 241, 0.15);
+    }
+}
+
+/* --- Drill-down Hint --- */
+
+.payai-drilldown-hint {
+    text-align: center;
+    font-size: 11px;
+    color: #475569;
+    padding: 4px 0 2px;
+
+    i {
+        font-size: 10px;
+        margin-right: 3px;
+    }
+}
+
+.payai-expand-chart, .payai-detail-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 36px; padding: 6px 13px; border-radius: 9px; border: 1px solid #cbc2ee;
+    font: 600 14px/1.4 Inter, system-ui, sans-serif; background: #fff; color: #4a3d96;
+    &:hover { background: #edeaf8; }
+    &:focus-visible { outline: 2px solid #5a4bb0; outline-offset: 2px; }
+}
+.payai-detail-primary {
+    background: #5a4bb0; border-color: #5a4bb0; color: white;
+    &:hover { background: #4a3d96; }
+    &:disabled { background: #edeaf8; color: #4a3d96; border-color: #cbc2ee; }
+}
+.payai-chart-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.payai-pin-status { color: #374151; }
+
+.payai-chart-large {
+    min-width: 0;
+    .payai-detail-scroll { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px; }
+    .payai-detail-scroll:focus-visible { outline: 2px solid #5a4bb0; outline-offset: 2px; }
+    .payai-chart-live .payai-detail-plot { height: clamp(300px, 48vh, 530px); }
+    .payai-chart-toolbar { justify-content: flex-start; flex-wrap: wrap; }
+    .payai-chart-type-btn { color: #475569; }
+    .payai-chart-type-btn.active, .payai-chart-type-btn:hover { color: #4a3d96; background: #edeaf8; }
+}
+
+.payai-chart-live {
+    min-width: 0;
+    color: #1e1b2e;
+    font-family: Inter, system-ui, sans-serif;
+
+    .payai-chart-heading {
+        padding: 4px 6px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .payai-chart-note { color: #475569; font-size: 12px; }
+    .payai-chart-wrapper { flex: 0 0 auto; height: 280px; border-radius: 8px; }
+    :is(.payai-chart-wrapper, button):focus-visible {
+        outline: 2px solid #5a4bb0;
+        outline-offset: -2px;
+    }
+}
+
+@media (max-width: 640px) {
+    .payai-chart-type-btn, .payai-expand-chart, .payai-detail-primary {
+        min-block-size: 40px;
+        min-inline-size: 40px;
+    }
+    .payai-chart-heading strong { display: block; text-wrap: balance; }
+}
+
+.payai-chart-selection:has(.payai-chart-close) {
+    position: relative;
+    box-sizing: border-box;
+    padding: 9px 42px 9px 12px;
+    margin: 4px 0;
+    border-radius: 10px;
+    background: #f1effb;
+    color: #1e1b2e;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.payai-chart-people, .payai-chart-close {
+    color: #4a3d96;
+    background: transparent;
+    border: 0;
+    &:hover { color: #302562; }
+}
+
+.payai-chart-people {
+    min-height: 32px;
+    padding: 2px 0;
+    text-align: start;
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+.payai-chart-close {
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-end: 4px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #5a4bb0;
+    border-radius: 8px;
+    font-size: 19px;
+    line-height: 1;
+    &:hover { background: #e4dff6; }
+}

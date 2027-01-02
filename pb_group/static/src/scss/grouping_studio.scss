@@ -1,0 +1,114 @@
+// =====================================================================
+//  GROUPINGS P1 · the Add a grouping studio — .grp-st-*
+//
+//  The page itself is the shared guided shell (`pb_guided_studio`, root
+//  class `pbim pbgs grp-st`). This file styles ONLY this screen's own parts
+//  and never restyles a `pbgs-` class (standard §9). Colours are the
+//  shell's variables, which are mapped on the kit tokens.
+// =====================================================================
+
+.pbim.pbgs.grp-st {
+
+    // ------------------------------------------------- step 1 · the tiles
+    .grp-st-tiles {
+        display: grid; gap: 12px;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    }
+    .grp-st-tile { flex-direction: row; gap: 12px; align-items: flex-start; }
+    .grp-st-tile-ic {
+        width: 34px; height: 34px; flex: none; border-radius: 10px;
+        display: grid; place-items: center;
+        background: var(--pbgs-p-soft); color: var(--pbgs-p);
+    }
+    .grp-st-tile-tx { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .grp-st-tile-tx > b { font-size: 14px; color: var(--pbgs-ink); }
+    .grp-st-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+
+    // ------------------------------------------- step 1 · another field (P5)
+    .grp-st-other { margin-top: 14px; }
+    .grp-st-olist {
+        display: flex; flex-direction: column; gap: 4px; padding: 10px 12px;
+        max-height: 340px; overflow-y: auto; overscroll-behavior: contain;
+    }
+    .grp-st-orow {
+        display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+        border: 1px solid transparent; border-radius: 9px; padding: 7px 10px;
+        background: transparent; color: var(--pbgs-ink); cursor: pointer;
+        svg { color: var(--pbgs-p); flex: none; margin-left: auto; }
+    }
+    .grp-st-orow:hover:not(:disabled) { background: var(--pbgs-soft); }
+    .grp-st-orow:focus-visible { outline: 2px solid var(--pbgs-p); outline-offset: 1px; }
+    .grp-st-orow:disabled { cursor: default; opacity: .6; }
+    .grp-st-orow.is-on { border-color: var(--pbgs-p); background: var(--pbgs-p-soft); }
+    .grp-st-orow-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+    .grp-st-orow-tx > b { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+    .grp-st-orow-tx > small { font-size: 12px; color: var(--pbgs-muted); }
+    .grp-st-peek {
+        display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 14px;
+        border-top: 1px solid var(--pbgs-line);
+        > b { font-size: 14px; color: var(--pbgs-ink); }
+        .grp-st-meta { margin-top: 0; }
+    }
+    .grp-st-sample { font-size: 12.5px; color: var(--pbgs-muted); overflow-wrap: anywhere; }
+
+    // ------------------------------------------------- step 2 · the units
+    .grp-st-search { max-width: 220px; margin-left: auto; }
+    .grp-st-rows { display: flex; flex-direction: column; gap: 7px; padding: 14px 16px; }
+    .grp-st-rows--many { max-height: 520px; overflow-y: auto; overscroll-behavior: contain; }
+    .grp-st-row {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        border: 1px solid var(--pbgs-line); border-radius: 10px; padding: 7px 12px;
+        background: var(--pbgs-card);
+    }
+    .grp-st-row.is-on { border-color: var(--pbgs-p); background: var(--pbgs-p-soft); }
+    .grp-st-row--blank { border-style: dashed; background: var(--pbgs-soft); }
+    .grp-st-tick { width: 16px; height: 16px; flex: none; accent-color: var(--pbgs-p); cursor: pointer; }
+    .grp-st-name {
+        flex: 1 1 160px; min-width: 0; border: 1px solid transparent; border-radius: 7px;
+        padding: 5px 8px; font-weight: 700; color: var(--pbgs-ink); background: transparent;
+    }
+    .grp-st-name:hover, .grp-st-name:focus {
+        border-color: var(--pbgs-line); background: var(--pbgs-card); outline: none;
+    }
+    .grp-st-name:focus-visible { border-color: var(--pbgs-p); }
+    .grp-st-vals { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .grp-st-count {
+        margin-left: auto; white-space: nowrap; font-size: 12.5px;
+        color: var(--pbgs-muted); font-variant-numeric: tabular-nums;
+    }
+    .grp-st-blank-tx { flex: 1 1 200px; font-size: 12.5px; color: var(--pbgs-muted); }
+    .grp-st-none { margin: 0; color: var(--pbgs-muted); font-size: 13px; }
+    .grp-st-note {
+        display: flex; gap: 6px; align-items: center; margin: 0;
+        font-size: 12.5px; color: var(--pbgs-muted);
+        svg { color: var(--pbgs-p); flex: none; }
+    }
+
+    // ------------------------------------------------- step 3 · check
+    .grp-st-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .grp-st-n { font-weight: 600; opacity: .8; font-variant-numeric: tabular-nums; }
+    .grp-st-go { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+    .grp-st-go-tx { flex: 1 1 260px; min-width: 0; }
+    .grp-st-go-tx ol { margin: 6px 0 0; padding-left: 18px; color: var(--pbgs-muted); font-size: 13px; }
+    .grp-st-self { align-self: flex-start; }
+
+    // ------------------------------------------------- the Try it card
+    .grp-st-try-line { margin: 2px 0 10px; font-size: 12.5px; }
+    .grp-st-people { display: flex; flex-direction: column; gap: 4px; }
+    .grp-st-person {
+        display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+        border: 1px solid transparent; border-radius: 9px; padding: 6px 9px;
+        background: transparent; color: inherit; width: 100%;
+        b { font-size: 13px; font-weight: 600; }
+        small { font-size: 11.5px; }
+    }
+    .grp-st-person:hover { background: rgba(255, 255, 255, .08); }
+    .grp-st-person.is-on { border-color: var(--pbgs-p-light); background: rgba(255, 255, 255, .12); }
+    .grp-st-person:focus-visible { outline: 2px solid var(--pbgs-p-light); outline-offset: 1px; }
+
+    @media (max-width: 759px) {
+        .grp-st-tiles { grid-template-columns: minmax(0, 1fr); }
+        .grp-st-search { max-width: none; width: 100%; margin-left: 0; }
+        .grp-st-count { margin-left: 0; }
+    }
+}

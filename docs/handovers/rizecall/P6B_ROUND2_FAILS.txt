@@ -1,0 +1,27 @@
+37969:2026-12-21 01:29:49,198 32616 ERROR rc6_plain odoo.addons.pb_learn.tests.test_learnrev_p4: FAIL: TestLearnrevP4.test_c1_practice_copies_say_what_the_screens_say
+37970-Traceback (most recent call last):
+37971-  File "/Users/adity/Documents/GitHub/gitlocal-worktrees/rizecall/pb_learn/tests/test_learnrev_p4.py", line 232, in test_c1_practice_copies_say_what_the_screens_say
+37972-    self.assertFalse(errors, '\n'.join(errors))
+37973-AssertionError: ['replica hiring_request: column "Design the page" is on the screen but not in the practice copy', 'replica hiringrole: column "Design the careers page" is on the screen but not in the practice copy', 'replica hiringsetup: column "Sections" is on the screen but not in the practice copy', 'replica hiringsetup: column "Style" is on the screen but not in the practice copy', 'rep
+37974-replica hiringrole: column "Design the careers page" is on the screen but not in the practice copy
+37975-replica hiringsetup: column "Sections" is on the screen but not in the practice copy
+37976-replica hiringsetup: column "Style" is on the screen but not in the practice copy
+37977-replica hiringsetup: column "History" is on the screen but not in the practice copy
+replica hiring_request: column "Design the page" is on the screen but not in the practice copy
+replica hiringrole: column "Design the careers page" is on the screen but not in the practice copy
+replica hiringsetup: column "Sections" is on the screen but not in the practice copy
+replica hiringsetup: column "Style" is on the screen but not in the practice copy
+replica hiringsetup: column "History" is on the screen but not in the practice copy
+replica hiringsetup: column "Announcement bar" is on the screen but not in the practice copy
+replica hiringsetup: column "Numbers" is on the screen but not in the practice copy
+replica hiringsetup: column "About us" is on the screen but not in the practice copy
+replica hiringsetup: column "Why join us" is on the screen but not in the practice copy
+replica hiringsetup: column "Photos of life here" is on the screen but not in the practice copy
+replica hiringsetup: column "What our people say" is on the screen but not in the practice copy
+replica hiringsetup: column "Video" is on the screen but not in the practice copy
+replica hiringsetup: column "How we hire" is on the screen but not in the practice copy
+replica hiringsetup: column "Open roles" is on the screen but not in the practice copy
+replica hiringsetup: column "Where we work" is on the screen but not in the practice copy
+replica hiringsetup: column "Questions and answers" is on the screen but not in the practice copy
+replica hiringsetup: column "No role for you yet?" is on the screen but not in the practice copy
+replica hiringsetup: column "Footer" is on the screen but not in the practice copy

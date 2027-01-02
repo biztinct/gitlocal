@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <record id="policy_operation_form_studio_link" model="ir.ui.view">
+        <field name="name">pb.leave.policy.operation.studio.link.policy_operation_form</field>
+        <field name="model">pb.leave.policy.operation</field>
+        <field name="inherit_id" ref="pb_timeoff.policy_operation_form"/>
+        <field name="arch" type="xml">
+            <field name="edition_id" position="attributes">
+                <attribute name="widget">pblp_policy_link</attribute>
+            </field>
+        </field>
+    </record>
+    <record id="policy_year_opening_list_studio_link" model="ir.ui.view">
+        <field name="name">pb.leave.policy.year.opening.studio.link.policy_year_opening_list</field>
+        <field name="model">pb.leave.policy.year.opening</field>
+        <field name="inherit_id" ref="pb_timeoff.policy_year_opening_list"/>
+        <field name="arch" type="xml">
+            <field name="edition_id" position="attributes">
+                <attribute name="widget">pblp_policy_link</attribute>
+            </field>
+        </field>
+    </record>
+    <record id="policy_year_opening_form_studio_link" model="ir.ui.view">
+        <field name="name">pb.leave.policy.year.opening.studio.link.policy_year_opening_form</field>
+        <field name="model">pb.leave.policy.year.opening</field>
+        <field name="inherit_id" ref="pb_timeoff.policy_year_opening_form"/>
+        <field name="arch" type="xml">
+            <field name="edition_id" position="attributes">
+                <attribute name="widget">pblp_policy_link</attribute>
+            </field>
+        </field>
+    </record>
+    <record id="policy_posting_form_studio_link" model="ir.ui.view">
+        <field name="name">pb.leave.policy.posting.studio.link.policy_posting_form</field>
+        <field name="model">pb.leave.policy.posting</field>
+        <field name="inherit_id" ref="pb_timeoff.policy_posting_form"/>
+        <field name="arch" type="xml">
+            <field name="edition_id" position="attributes">
+                <attribute name="widget">pblp_policy_link</attribute>
+            </field>
+        </field>
+    </record>
+    <record id="policy_settlement_form_studio_link" model="ir.ui.view">
+        <field name="name">pb.leave.policy.settlement.studio.link.policy_settlement_form</field>
+        <field name="model">pb.leave.policy.settlement</field>
+        <field name="inherit_id" ref="pb_timeoff.policy_settlement_form"/>
+        <field name="arch" type="xml">
+            <field name="edition_id" position="attributes">
+                <attribute name="widget">pblp_policy_link</attribute>
+            </field>
+        </field>
+    </record>
+    <record id="policy_employee_form_studio_link" model="ir.ui.view">
+        <field name="name">hr.employee.studio.link.policy_employee_form</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="pb_timeoff.policy_employee_form"/>
+        <field name="arch" type="xml">
+            <field name="pb_leave_policy_id" position="attributes">
+                <attribute name="widget">pblp_policy_link</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>

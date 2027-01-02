@@ -1,0 +1,966 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-11-12 22:00+1100\n"
+"Last-Translator: Payobook Translation Automation\n"
+"Language-Team: Indonesian\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+# ===================================================================
+#  WORKFLOW-2 P5b — Indonesian
+# ===================================================================
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "workflow task for you"
+msgstr "tugas untuk Anda"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "workflow tasks for you"
+msgstr "tugas untuk Anda"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "All clear"
+msgstr "Semua selesai"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Nothing is waiting on you right now."
+msgstr "Saat ini tidak ada yang perlu Anda tangani."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "%(n)s approved, then stopped: %(why)s"
+msgstr "%(n)s disetujui. Proses terhenti karena %(why)s"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "%s clean overtime requests approved"
+msgstr "%s pengajuan lembur yang sesuai aturan disetujui"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "%s days locked"
+msgstr "%s hari sudah dikunci"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "%s days reopened"
+msgstr "%s hari dibuka kembali"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "%s days still open"
+msgstr "%s hari belum dikunci"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "%s flagged remain"
+msgstr "%s hal perlu diperiksa"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "%s flags reviewed"
+msgstr "%s masalah sudah diperiksa"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "%s open exceptions"
+msgstr "%s masalah belum ditangani"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "%s tasks for you. Open Approvals."
+msgstr "%s tugas untuk Anda. Buka Persetujuan."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "%s · locked"
+msgstr "%s · terkunci"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "%s · open"
+msgstr "%s · belum dikunci"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "%sd"
+msgstr "%s hari"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "1 clean overtime approved"
+msgstr "1 pengajuan lembur yang sesuai aturan disetujui"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "1 day locked"
+msgstr "1 hari sudah dikunci"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "1 day reopened"
+msgstr "1 hari dibuka kembali"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "1 day still open"
+msgstr "1 hari belum dikunci"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "1 flag reviewed"
+msgstr "1 masalah sudah diperiksa"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "1 flagged remains"
+msgstr "1 hal perlu diperiksa"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "1 open exception"
+msgstr "1 masalah belum ditangani"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "1 task for you. Open Approvals."
+msgstr "1 tugas untuk Anda. Buka Persetujuan."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Apply time off on behalf"
+msgstr "Ajukan cuti untuk karyawan"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Approvals"
+msgstr "Persetujuan"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Approvals arrive here when someone reports to you."
+msgstr "Pengajuan akan muncul di sini saat Anda memiliki bawahan langsung."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Approvals waiting for you"
+msgstr "Menunggu persetujuan Anda"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Approve %s overtime requests"
+msgstr "Setujui %s pengajuan lembur"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Approve 1 overtime request"
+msgstr "Setujui 1 pengajuan lembur"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Approve as-is"
+msgstr "Setujui apa adanya"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Approve · %s"
+msgstr "Setujui · %s"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Approved"
+msgstr "Disetujui"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Approving…"
+msgstr "Menyetujui…"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Attendance"
+msgstr "Absensi"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Auto-approved · within %s-min tolerance"
+msgstr "Disetujui otomatis · selisih maksimal %s menit"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Bonus hours"
+msgstr "Jam bonus"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Bonus hours review"
+msgstr "Periksa jam bonus"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Cancel"
+msgstr "Batal"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Check the payroll handoff before locking the week."
+msgstr "Periksa data untuk penggajian sebelum mengunci minggu ini."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Clear"
+msgstr "Hapus filter"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Clear filters"
+msgstr "Hapus filter"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Clear or review every flag first."
+msgstr "Selesaikan atau periksa semua masalah terlebih dahulu."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_mission.xml:0
+msgid "Clear person"
+msgstr "Hapus pilihan karyawan"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Close"
+msgstr "Tutup"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Close week %s"
+msgstr "Tutup minggu %s"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Collapse"
+msgstr "Ciutkan"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Collapse the approvals dock"
+msgstr "Ciutkan panel persetujuan"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Copy week forward"
+msgstr "Salin ke minggu berikutnya"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Corrections all decided"
+msgstr "Semua koreksi absensi sudah diproses"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Could not load that person."
+msgstr "Data karyawan tidak dapat dimuat."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Days locked"
+msgstr "Hari terkunci"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Dismiss"
+msgstr "Tutup"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Est. gross"
+msgstr "Perkiraan gaji bruto"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Every day locked"
+msgstr "Semua hari sudah dikunci"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Expand the approvals dock"
+msgstr "Buka panel persetujuan"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "File a correction"
+msgstr "Ajukan koreksi absensi"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Fix"
+msgstr "Perbaiki"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Flagged for review"
+msgstr "Perlu diperiksa"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Import punches"
+msgstr "Impor catatan absensi"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Insights"
+msgstr "Analisis"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Loading the week…"
+msgstr "Memuat data minggu ini…"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Loading…"
+msgstr "Memuat…"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Lock the week"
+msgstr "Kunci minggu ini"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Lock week & send to payroll"
+msgstr "Kunci minggu dan kirim ke bagian penggajian"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Locking a week is an attendance or payroll manager's decision."
+msgstr "Hanya manajer absensi atau penggajian yang dapat mengunci minggu."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Missing punch"
+msgstr "Catatan absensi belum lengkap"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Missing punch-out"
+msgstr "Jam pulang belum tercatat"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Missing punches"
+msgstr "Absensi belum lengkap"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "My team"
+msgstr "Tim saya"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Needs you"
+msgstr "Perlu Anda tangani"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Needs you · %s"
+msgstr "Perlu Anda tangani · %s"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "New shift"
+msgstr "Sif baru"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Next page"
+msgstr "Halaman berikutnya"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "No exceptions open"
+msgstr "Tidak ada masalah yang belum ditangani"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "No flags match this selection."
+msgstr "Tidak ada masalah yang sesuai dengan pilihan ini."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "No reports"
+msgstr "Tidak ada bawahan langsung"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Not allowed"
+msgstr "Tidak diizinkan"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Not applied"
+msgstr "Tidak diterapkan"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Note (optional) — it is kept with the review"
+msgstr "Catatan (opsional). Disimpan bersama hasil pemeriksaan."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Note (optional) — the same note is kept with every one of them"
+msgstr "Catatan (opsional). Catatan ini disimpan untuk setiap data."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Nothing left to review"
+msgstr "Tidak ada lagi yang perlu diperiksa"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Only the first %s rows are available. Choose a department or narrow your search."
+msgstr "Hanya %s baris pertama yang tersedia. Pilih departemen atau persempit pencarian."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Open"
+msgstr "Belum selesai"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Open %s"
+msgstr "Buka %s"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Open full queue"
+msgstr "Buka seluruh antrean"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Open person"
+msgstr "Buka profil"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Open the field map"
+msgstr "Buka peta lapangan"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Organisation"
+msgstr "Organisasi"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Other requests"
+msgstr "Pengajuan lain"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Outside tolerance"
+msgstr "Di luar batas yang diizinkan"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Overtime"
+msgstr "Lembur"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Overtime all decided"
+msgstr "Semua pengajuan lembur sudah diproses"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Overtime matches the recorded hours, meets the limits and falls on an open day."
+msgstr "Jam lembur sesuai catatan, memenuhi batas dan jatuh pada hari yang belum dikunci."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Overtime undecided"
+msgstr "Lembur menunggu keputusan"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Partly done"
+msgstr "Sebagian selesai"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Payroll handoff"
+msgstr "Data untuk penggajian"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "People left out of the estimate because their pay rate is missing: %s"
+msgstr "Jumlah orang yang belum dihitung karena tarif upah belum ada: %s"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Person · day"
+msgstr "Karyawan · hari"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Previous page"
+msgstr "Halaman sebelumnya"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Reason (optional) — this request type does not store it"
+msgstr "Alasan (opsional). Alasan tidak disimpan untuk jenis pengajuan ini."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Refuse"
+msgstr "Tolak"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Refuse · %s"
+msgstr "Tolak · %s"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Refused"
+msgstr "Ditolak"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Refused by a server guard · %s"
+msgstr "Ditolak oleh aturan sistem · %s"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Regular hours"
+msgstr "Jam kerja biasa"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Reopen"
+msgstr "Buka kembali"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Reopen…"
+msgstr "Buka kembali…"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Review all"
+msgstr "Periksa semua"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Reviewed"
+msgstr "Sudah diperiksa"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Reviewed · %s"
+msgstr "Sudah diperiksa · %s"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Schedule"
+msgstr "Jadwal"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Scheduled vs actual"
+msgstr "Jadwal dan realisasi"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_mission.xml:0
+msgid "Search people, lenses and actions"
+msgstr "Cari karyawan, menu, dan tindakan"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_mission.xml:0
+msgid "Search people, lenses, actions…"
+msgstr "Cari karyawan, menu, tindakan…"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Sent to payroll. Clock times, corrections and overtime for these days can no longer be changed."
+msgstr "Sudah dikirim ke bagian penggajian. Jam masuk dan pulang, koreksi, serta lembur untuk hari-hari ini tidak dapat diubah lagi."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Set labour budget"
+msgstr "Tetapkan anggaran tenaga kerja"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Show only the flags somebody has already waived"
+msgstr "Hanya tampilkan masalah yang sudah diterima tanpa perubahan"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Show only the flags still blocking the close"
+msgstr "Hanya tampilkan masalah yang masih menghalangi penutupan minggu"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Show the whole organisation"
+msgstr "Tampilkan seluruh organisasi"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Showing %(from)s–%(to)s of %(total)s"
+msgstr "Menampilkan %(from)s–%(to)s dari %(total)s"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Something went wrong."
+msgstr "Terjadi kesalahan."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "That employee is not available in this company."
+msgstr "Karyawan tersebut tidak tersedia di perusahaan ini."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "The Close board could not be loaded."
+msgstr "Halaman tutup minggu tidak dapat dimuat."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "The queue could not load. It will retry in a minute."
+msgstr "Antrean tidak dapat dimuat. Sistem akan mencoba lagi dalam satu menit."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "The request could not be processed."
+msgstr "Pengajuan tidak dapat diproses."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "This week is clean."
+msgstr "Tidak ada masalah minggu ini."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Time"
+msgstr "Waktu"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Time Off"
+msgstr "Cuti"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Time off"
+msgstr "Cuti"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Today"
+msgstr "Hari ini"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Trips"
+msgstr "Perjalanan dinas"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Unscheduled day"
+msgstr "Hari di luar jadwal"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Week closed and handed to payroll"
+msgstr "Minggu sudah ditutup dan dikirim ke bagian penggajian"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Week locked"
+msgstr "Minggu sudah dikunci"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Week outside tolerance"
+msgstr "Selisih jam minggu ini melebihi batas"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Why flagged"
+msgstr "Alasan pemeriksaan"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Why is this being reopened? (required)"
+msgstr "Mengapa dibuka kembali? (wajib)"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Why is this refused? (required)"
+msgstr "Mengapa pengajuan ini ditolak? (wajib)"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+#: code:addons/pb_mission/static/src/xml/pb_mission.xml:0
+#: model:ir.actions.client,name:pb_mission.action_pb_workforce
+#: model:pb.sidebar.item,name:pb_mission.item_workforce
+msgid "Workforce"
+msgstr "Tenaga kerja"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_mission.xml:0
+msgid "Workforce lenses"
+msgstr "Menu tenaga kerja"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "You accept all these items for this department and week. They stay on the list with your note and no longer block closing."
+msgstr "Anda menerima semua data ini untuk departemen dan minggu yang dipilih. Data tetap ada di daftar beserta catatan Anda dan tidak lagi menghalangi penutupan minggu."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "You accept this item. It stays on the list and no longer blocks closing."
+msgstr "Anda menerima data ini apa adanya. Data tetap ada di daftar dan tidak lagi menghalangi penutupan minggu."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "You cannot approve your own attendance. You will see a list of any items skipped."
+msgstr "Anda tidak dapat menyetujui absensi sendiri. Semua data yang dilewati akan ditampilkan."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Your reason will be saved so the payroll team can see why you reopened these days."
+msgstr "Alasan Anda akan disimpan agar tim penggajian tahu mengapa Anda membuka kembali hari-hari ini."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "could not be reviewed."
+msgstr "tidak dapat diperiksa."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "flags reviewed."
+msgstr "masalah sudah diperiksa."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "more"
+msgstr "lainnya"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "of"
+msgstr "dari"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "reviewed"
+msgstr "sudah diperiksa"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "still open"
+msgstr "belum selesai"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "the whole week"
+msgstr "seluruh minggu"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "today"
+msgstr "hari ini"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Δ"
+msgstr "Δ"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "No flags in this department"
+msgstr "Tidak ada masalah di departemen ini"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Sent on"
+msgstr "Dikirim pada"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Patterns"
+msgstr "Pola"

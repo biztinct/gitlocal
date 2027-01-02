@@ -1,0 +1,14 @@
+.pbim.pbgs.pbsf .pbme-alert-switch {
+    .pbgs-sw-b {
+        width: 44px; height: 44px; background: transparent;
+        &::before {
+            content: ""; position: absolute; inset: 11px 2px 10px; border-radius: inherit;
+            background: var(--pbim-muted);
+        }
+        &[aria-checked="true"]::before { background: var(--pbim-primary); }
+        &::after { top: 14px; left: 5px; }
+        &:focus-visible { outline: 2px solid var(--pbim-ink); outline-offset: 2px; }
+    }
+    .pbgs-sw-t small { color: var(--pbim-ink); }
+    [role="alert"] { color: var(--pbim-primary-hover); }
+}

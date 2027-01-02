@@ -1,0 +1,160 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-11-12 22:00+1100\n"
+"Last-Translator: Payobook Translation Automation\n"
+"Language-Team: Indonesian\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+# ===================================================================
+#  WORKFLOW-2 P5b — Indonesian
+# ===================================================================
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/workflow_timetable.py:0
+msgid "Probation periods"
+msgstr "Masa percobaan"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/workflow_timetable.py:0
+msgid ""
+"%s days before a probation period ends, a review opens and the manager is asked to choose who gives feedback."
+msgstr ""
+"%s hari sebelum masa percobaan berakhir, sebuah tinjauan dibuka dan atasan diminta memilih siapa yang memberi masukan."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/workflow_timetable.py:0
+msgid ""
+"%s days before a probation period ends, a review can open for the manager (opening these by itself is switched off here)."
+msgstr ""
+"%s hari sebelum masa percobaan berakhir, sebuah tinjauan dapat dibuka untuk atasan (pembukaan otomatis nonaktif di sini)."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/workflow_timetable.py:0
+msgid ""
+"While a probation review is open, HR (or else the manager) gets a to-do %(far)s days and again %(near)s days before the probation period ends."
+msgstr ""
+"Selama tinjauan masa percobaan terbuka, HR (atau atasan jika tidak ada) menerima tugas %(far)s hari dan sekali lagi %(near)s hari sebelum masa percobaan berakhir."
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "If anything is unclear, ask your manager or your HR contact — that is\n          what the conversation is for, and it is better had early."
+msgstr "Jika ada yang kurang jelas, tanyakan kepada manajer Anda atau kontak SDM Anda — untuk itulah percakapan ini dilakukan, dan sebaiknya dilakukan lebih awal."
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "Review under way"
+msgstr "Tinjauan sedang berlangsung"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "Your probation period"
+msgstr "Masa percobaan Anda"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "days"
+msgstr "hari"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "days ago"
+msgstr "beberapa hari yang lalu"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "ended"
+msgstr "berakhir"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "ends in"
+msgstr "berakhir di"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "ends today"
+msgstr "berakhir hari ini"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "ends tomorrow"
+msgstr "berakhir besok"
+
+#. module: pb_probation
+#: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
+msgid "no date set"
+msgstr "tidak ada tanggal yang ditetapkan"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/hr_employee.py:0
+msgid "In probation"
+msgstr "Dalam masa percobaan"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/hr_employee.py:0
+msgid "Passed"
+msgstr "Lulus masa percobaan"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/hr_employee.py:0
+msgid "Extended"
+msgstr "Masa percobaan diperpanjang"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/hr_employee.py:0
+msgid "Not passed"
+msgstr "Tidak lulus masa percobaan"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/hr_employee.py:0
+msgid "Not applicable"
+msgstr "Tidak berlaku"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/controllers/portal.py:0
+msgid ""
+"Near the end, your manager will ask a few colleagues how it has gone, and "
+"then sit down with you. Nothing is decided before that conversation."
+msgstr ""
+"Menjelang akhir masa percobaan, atasan akan meminta masukan beberapa rekan "
+"lalu berdiskusi dengan Anda sebelum mengambil keputusan."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/controllers/portal.py:0
+msgid ""
+"Your probation period was extended so that you have a fair run at the things"
+" your manager talked to you about. There will be another review before the "
+"new date."
+msgstr ""
+"Masa percobaan Anda diperpanjang agar Anda punya waktu untuk memperbaiki hal"
+" yang dibahas dengan atasan. Ada penilaian lagi sebelum tanggal akhir yang "
+"baru."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/controllers/portal.py:0
+msgid "Nothing more to do — your employment is confirmed."
+msgstr "Anda telah resmi diterima. Tidak ada lagi yang perlu Anda lakukan."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/controllers/portal.py:0
+msgid "Your HR contact will go through what happens next with you."
+msgstr "Tim HR akan menjelaskan langkah selanjutnya kepada Anda."

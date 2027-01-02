@@ -1,0 +1,648 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "% change"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "%(field)s on %(rec)s"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "%(model)s #%(rid)s"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "%(n)s records"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "(deleted contract)"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "(no email)"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+#: code:addons/pb_audit/static/src/js/pb_audit.js:302
+msgid "Action failed."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Actor"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Adjustments per month"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+#: code:addons/pb_audit/static/src/js/pb_audit.js:18
+msgid "All"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Apply"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+#: code:addons/pb_audit/static/src/js/pb_audit.js:20
+msgid "Approvals"
+msgstr ""
+
+#. module: pb_audit
+#: model:pb.sidebar.item,name:pb_audit.item_audit_console
+msgid "Audit"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+#: model:ir.actions.client,name:pb_audit.action_pb_audit
+msgid "Audit & Compliance"
+msgstr ""
+
+#. module: pb_audit
+#: model:ir.model,name:pb_audit.model_pb_audit_console
+msgid "Audit & Compliance Console"
+msgstr ""
+
+#. module: pb_audit
+#: model:ir.model,name:pb_audit.model_pb_audit_export
+msgid "Audit Console Export"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+#: code:addons/pb_audit/static/src/js/pb_audit.js:21
+msgid "Bank"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Bank account · %(src)s"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Bank file · %(period)s"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "By me"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Cancel"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Change"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Clear"
+msgstr ""
+
+#. module: pb_audit
+#: model:ir.model.fields,field_description:pb_audit.field_pb_audit_export__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pb_audit
+#: model:ir.model.fields,field_description:pb_audit.field_pb_audit_export__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pb_audit
+#: model:ir.model.fields,field_description:pb_audit.field_pb_audit_console__display_name
+#: model:ir.model.fields,field_description:pb_audit.field_pb_audit_export__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Each source governs its own retention."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Employee"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Events today"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Every change, approval, delivery and login — one read-only trail."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Export"
+msgstr ""
+
+#. module: pb_audit
+#: model:ir.model.fields,field_description:pb_audit.field_pb_audit_export__export_file
+msgid "Export File"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+#: code:addons/pb_audit/static/src/js/pb_audit.js:239
+msgid "Exported %s rows — capped at %s (refine filters for the rest)."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+#: code:addons/pb_audit/static/src/js/pb_audit.js:237
+msgid "Exported %s rows."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+#: code:addons/pb_audit/static/src/js/pb_audit.js:22
+msgid "Exports"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+#: code:addons/pb_audit/static/src/js/pb_audit.js:19
+msgid "Fields"
+msgstr ""
+
+#. module: pb_audit
+#: model:ir.model.fields,field_description:pb_audit.field_pb_audit_export__export_filename
+msgid "Filename"
+msgstr ""
+
+#. module: pb_audit
+#: model:ir.model.fields,field_description:pb_audit.field_pb_audit_console__id
+#: model:ir.model.fields,field_description:pb_audit.field_pb_audit_export__id
+msgid "ID"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Last 7 days"
+msgstr ""
+
+#. module: pb_audit
+#: model:ir.model.fields,field_description:pb_audit.field_pb_audit_export__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pb_audit
+#: model:ir.model.fields,field_description:pb_audit.field_pb_audit_export__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Last:"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Load older events"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Loading the compliance ledger…"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Loading…"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Login lens"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Login sessions appear here as users sign in."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+#: code:addons/pb_audit/static/src/js/pb_audit.js:24
+msgid "Logins"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "New"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "No events match these filters"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "No recorded activity yet."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "No salary adjustments in range"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "No sessions in range"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Old"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Oldest entry:"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Open source record"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Payslip → %(email)s"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+#: code:addons/pb_audit/static/src/js/pb_audit.js:23
+msgid "Payslips"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Retention"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Retention must be a positive number of days."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+#: code:addons/pb_audit/static/src/js/pb_audit.js:216
+msgid "Retention updated."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Salary lens"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Salary only"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Save"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Search actor, employee, value…"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Session started"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid ""
+"Sessions are recorded at login only — logouts are not logged, so no session-duration data is "
+"shown."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid ""
+"Showing the most recent matches only — narrow the date range or filters to reach older events."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Showing the most recent wage changes only — narrow the date range for older ones."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Sources"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Stream"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "System"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "The Audit & Compliance console is restricted to Payroll Managers and administrators."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/wizards/audit_export.py:0
+msgid "The xlsxwriter library is required for Excel export (pip install xlsxwriter)."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "This week"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Thresholds"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+#: code:addons/pb_audit/static/src/js/pb_audit.js:267
+msgid "Today"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Top actors"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Try widening the date range, clearing filters, or a different source."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+#: code:addons/pb_audit/static/src/js/pb_audit.js:264
+msgid "Undated"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Values hidden for your role."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "Wage changes on contracts appear here as they happen."
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "When"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+#: code:addons/pb_audit/static/src/js/pb_audit.js:268
+msgid "Yesterday"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "days"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "not installed"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "sessions"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "unavailable"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/xml/pb_audit.xml:0
+msgid "· 30 days"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Asked PayAI: %(what)s — %(state)s"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+msgid "PayAI"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Field change"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Approval"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Approval workflow"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Bank master"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Bank export"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Payslip sent"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Login"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "PayAI request"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Workflow published"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Scheduled"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Sent"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+msgid "%s available"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+msgid "1 event"
+msgstr ""
+
+#. module: pb_audit
+#. odoo-javascript
+#: code:addons/pb_audit/static/src/js/pb_audit.js:0
+msgid "%s events"
+msgstr ""

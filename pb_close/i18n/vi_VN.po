@@ -1,0 +1,715 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-08-27 06:55+0000\n"
+"PO-Revision-Date: 2026-08-27 21:11+1000\n"
+"Last-Translator: Payobook Translation Automation\n"
+"Language-Team: Vietnamese\n"
+"Language: vi_VN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+msgid " Reason: %s"
+msgstr " Lý do: %s"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+msgid " and %s more"
+msgstr " và %s khác"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/payrun_wizard.py:0
+msgid ""
+"%(n)s week(s) in this period have not been closed and locked. The run still computes —"
+" this is a note, not a block."
+msgstr "Còn %(n)s tuần chưa chốt và khóa trong kỳ này. Bạn vẫn có thể tính lương."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+msgid ""
+"%(what)s is not possible: the week is closed for %(days)s. Ask an attendance or "
+"payroll manager to reopen the day first."
+msgstr "Không thể thực hiện thao tác “%(what)s” vì đã chốt ngày %(days)s. Hãy nhờ quản lý chấm công hoặc tiền lương mở lại ngày này trước."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "%s day(s) unlocked"
+msgstr "%s ngày chưa khóa"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "%s exception(s) open"
+msgstr "Còn %s vấn đề cần xử lý"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/attendance_weekentry.py:0
+msgid "%s is closed for payroll — ask a manager to reopen the day."
+msgstr "Đã chốt ngày %s để tính lương. Hãy nhờ quản lý mở lại ngày này."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close_review.py:0
+msgid "A review's day must fall inside its week."
+msgstr "Ngày đánh giá phải nằm trong tuần đó."
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_needaction
+msgid "Action Needed"
+msgstr "Cần xử lý"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/hr_attendance.py:0
+msgid "Adding a punch"
+msgstr "Thêm giờ chấm công"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/attendance_correction.py:0
+msgid "Applying this correction"
+msgstr "Áp dụng yêu cầu sửa giờ chấm công này"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/overtime_request.py:0
+msgid "Approving this overtime"
+msgstr "Duyệt yêu cầu làm thêm giờ này"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_attachment_count
+msgid "Attachment Count"
+msgstr "Số tệp đính kèm"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_hr_attendance
+msgid "Attendance"
+msgstr "Chấm công"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_pb_attendance_import_wizard
+msgid "Attendance Bulk Import"
+msgstr "Nhập hàng loạt dữ liệu chấm công"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_hr_attendance_correction
+msgid "Attendance Correction Request"
+msgstr "Yêu cầu sửa giờ chấm công"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_pb_close_review
+msgid "Close Review (flag waived as-is)"
+msgstr "Rà soát khi chốt tuần (chấp nhận nguyên trạng)"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__company_id
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__company_id
+msgid "Company"
+msgstr "Công ty"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Corrections all decided"
+msgstr "Đã xử lý tất cả yêu cầu sửa giờ chấm công"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__create_uid
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__create_uid
+msgid "Created by"
+msgstr "Tạo bởi"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__create_date
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__create_date
+msgid "Created on"
+msgstr "Tạo vào"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__date
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__date
+msgid "Day"
+msgstr "Ngày"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+msgid "Day %(d)s REOPENED by %(who)s. Reason: %(why)s"
+msgstr "%(who)s đã mở lại ngày %(d)s. Lý do: %(why)s"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+msgid "Day %(d)s locked by %(who)s.%(why)s"
+msgstr "%(who)s đã khóa ngày %(d)s.%(why)s"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/hr_attendance.py:0
+msgid "Deleting this punch"
+msgstr "Xóa giờ chấm công này"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_hr_attendance__display_name
+#: model:ir.model.fields,field_description:pb_close.field_hr_attendance_correction__display_name
+#: model:ir.model.fields,field_description:pb_close.field_hr_attendance_weekentry__display_name
+#: model:ir.model.fields,field_description:pb_close.field_hr_overtime_request__display_name
+#: model:ir.model.fields,field_description:pb_close.field_pb_attendance_import_wizard__display_name
+#: model:ir.model.fields,field_description:pb_close.field_pb_close__display_name
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__display_name
+#: model:ir.model.fields,field_description:pb_close.field_pb_payrun_wizard__display_name
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/hr_attendance.py:0
+msgid "Editing this punch"
+msgstr "Sửa giờ chấm công này"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__employee_id
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Every day locked"
+msgstr "Đã khóa tất cả các ngày"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__kind
+msgid "Flag"
+msgstr "Vấn đề"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_follower_ids
+msgid "Followers"
+msgstr "Người theo dõi"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Người theo dõi (liên hệ)"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__has_message
+msgid "Has Message"
+msgstr "Có tin nhắn"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_hr_attendance__id
+#: model:ir.model.fields,field_description:pb_close.field_hr_attendance_correction__id
+#: model:ir.model.fields,field_description:pb_close.field_hr_attendance_weekentry__id
+#: model:ir.model.fields,field_description:pb_close.field_hr_overtime_request__id
+#: model:ir.model.fields,field_description:pb_close.field_pb_attendance_import_wizard__id
+#: model:ir.model.fields,field_description:pb_close.field_pb_close__id
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__id
+#: model:ir.model.fields,field_description:pb_close.field_pb_payrun_wizard__id
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pb_close
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Nếu đã chọn, có tin nhắn mới cần bạn xử lý."
+
+#. module: pb_close
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__message_has_error
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Nếu đã chọn, một số tin nhắn không gửi được."
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_is_follower
+msgid "Is Follower"
+msgstr "Đang theo dõi"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__write_uid
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__write_uid
+msgid "Last Updated by"
+msgstr "Cập nhật lần cuối bởi"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__write_date
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__write_date
+msgid "Last Updated on"
+msgstr "Cập nhật lần cuối vào"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__reason
+msgid "Last reason"
+msgstr "Lý do cuối cùng"
+
+#. module: pb_close
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_wf_lock__state__locked
+#: model_terms:ir.ui.view,arch_db:pb_close.view_pb_wf_lock_search
+msgid "Locked"
+msgstr "Đã khoá"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__locked_by_id
+msgid "Locked by"
+msgstr "Người khóa"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__locked_on
+msgid "Locked on"
+msgstr "Ngày khóa"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+msgid ""
+"Locking or reopening a workforce day is restricted to attendance managers and payroll "
+"managers."
+msgstr "Chỉ quản lý chấm công hoặc tiền lương mới được khóa hoặc mở lại ngày làm việc."
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_has_error
+msgid "Message Delivery error"
+msgstr "Lỗi gửi tin nhắn"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_ids
+msgid "Messages"
+msgstr "Tin nhắn"
+
+#. module: pb_close
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_close_review__kind__missing_checkout
+msgid "Missing checkout"
+msgstr "Thiếu giờ ra"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_close_review__kind__missing_punch
+msgid "Missing punch"
+msgstr "Thiếu giờ chấm công"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Missing punch-out"
+msgstr "Thiếu giờ ra"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "No exceptions open"
+msgstr "Không còn vấn đề cần xử lý"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__note
+msgid "Note"
+msgstr "Ghi chú"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Số việc cần làm"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_has_error_counter
+msgid "Number of errors"
+msgstr "Số lỗi"
+
+#. module: pb_close
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Số tin nhắn cần xử lý"
+
+#. module: pb_close
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Số tin nhắn không gửi được"
+
+#. module: pb_close
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_close_review__kind__ot_pending
+msgid "Ot pending"
+msgstr "Làm thêm giờ chờ duyệt"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Outside tolerance"
+msgstr "Vượt mức cho phép"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_hr_overtime_request
+msgid "Overtime Request"
+msgstr "Yêu cầu làm thêm giờ"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Overtime all decided"
+msgstr "Đã xử lý tất cả yêu cầu làm thêm giờ"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Overtime undecided"
+msgstr "Làm thêm giờ chờ duyệt"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_pb_payrun_wizard
+msgid "Payobook Run Payroll wizard orchestration"
+msgstr "Quy trình tính lương Payobook"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__rating_ids
+msgid "Ratings"
+msgstr "Đánh giá"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/overtime_request.py:0
+msgid "Refusing this overtime"
+msgstr "Từ chối yêu cầu làm thêm giờ này"
+
+#. module: pb_close
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_wf_lock__state__open
+#: model_terms:ir.ui.view,arch_db:pb_close.view_pb_wf_lock_search
+msgid "Reopened"
+msgstr "Đã mở lại"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__reviewer_id
+msgid "Reviewed by"
+msgstr "Người rà soát"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__reviewed_at
+msgid "Reviewed on"
+msgstr "Ngày rà soát"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Lỗi gửi SMS"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__state
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/attendance_correction.py:0
+msgid "Submitting this correction"
+msgstr "Gửi yêu cầu sửa giờ chấm công này"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/overtime_request.py:0
+msgid "Submitting this overtime"
+msgstr "Gửi yêu cầu làm thêm giờ này"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+msgid "That company is not in your active companies."
+msgstr "Công ty này không nằm trong danh sách công ty bạn đang chọn."
+
+#. module: pb_close
+#: model:ir.model.constraint,message:pb_close.constraint_pb_wf_lock_company_day_uniq
+msgid "That day already has a workforce lock row."
+msgstr "Ngày này đã có thông tin khóa."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/attendance_import.py:0
+msgid "That day is closed for payroll (%s) — reopen it first"
+msgstr "Ngày này đã chốt để tính lương (%s). Hãy mở lại trước."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "That employee is not available in this company."
+msgstr "Không tìm thấy nhân viên đó trong công ty này."
+
+#. module: pb_close
+#: model:ir.model.constraint,message:pb_close.constraint_pb_close_review_flag_uniq
+msgid "That flag has already been reviewed."
+msgstr "Vấn đề này đã được rà soát."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid ""
+"That is %(n)s flags. A single review note can cover at most %(cap)s — narrow the "
+"department or the search first, so the decision you are recording is one somebody "
+"could defend."
+msgstr "Bạn đã chọn %(n)s vấn đề. Mỗi ghi chú rà soát chỉ áp dụng cho tối đa %(cap)s vấn đề. Hãy chọn phòng ban hoặc thu hẹp tìm kiếm để nêu rõ lý do cho từng quyết định."
+
+#. module: pb_close
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__date
+msgid "The calendar day this lock closes, in the employee-local sense."
+msgstr "Ngày bị khóa theo giờ địa phương của nhân viên."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid ""
+"The weekly Close board is restricted to attendance officers and payroll managers."
+msgstr "Chỉ nhân viên phụ trách chấm công và quản lý tiền lương mới được xem màn hình Chốt tuần."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Unexpected error."
+msgstr "Lỗi không mong muốn."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Unknown flag type."
+msgstr "Không nhận ra loại vấn đề này."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_close_review__kind__unscheduled_day
+msgid "Unscheduled day"
+msgstr "Ngày không có lịch làm"
+
+#. module: pb_close
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_close_review__kind__variance_over
+msgid "Variance over"
+msgstr "Chênh lệch vượt mức cho phép"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close_review.py:0
+msgid ""
+"Waiving a Close flag is restricted to attendance managers and payroll managers — it is"
+" what lets the week reach payroll."
+msgstr "Chỉ quản lý chấm công hoặc tiền lương mới được chấp nhận vấn đề mà không sửa để chuyển tuần này sang bước tính lương."
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__website_message_ids
+msgid "Website Messages"
+msgstr "Trang web Thông báo"
+
+#. module: pb_close
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__website_message_ids
+msgid "Website communication history"
+msgstr "Trang web giao tiếp history"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__week_start
+msgid "Week"
+msgstr "Tuần"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/payrun_wizard.py:0
+msgid "Week of %(w)s is not closed — %(f)s flag(s) open, %(l)s of %(t)s day(s) locked."
+msgstr "Tuần bắt đầu ngày %(w)s chưa chốt. Còn %(f)s vấn đề cần xử lý, đã khóa %(l)s trong số %(t)s ngày."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/payrun_wizard.py:0
+msgid ""
+"Week of %(w)s is not closed — %(l)s of %(t)s day(s) locked, %(ot)s overtime and %(c)s "
+"correction(s) still undecided."
+msgstr "Tuần bắt đầu ngày %(w)s chưa chốt. Đã khóa %(l)s trong số %(t)s ngày. Còn %(ot)s yêu cầu làm thêm giờ và %(c)s yêu cầu sửa giờ chấm công chờ duyệt."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Week outside tolerance"
+msgstr "Chênh lệch giờ trong tuần vượt mức cho phép"
+
+#. module: pb_close
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_close_review__kind__week_variance
+msgid "Week variance"
+msgstr "Chênh lệch giờ trong tuần"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_pb_close
+msgid "Weekly Close Cockpit"
+msgstr "Chốt tuần"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_hr_attendance_weekentry
+msgid "Weekly Entry Grid API"
+msgstr "Dịch vụ nhập giờ theo tuần"
+
+#. module: pb_close
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__reason
+msgid "Why the day was last locked or reopened. Required to reopen."
+msgstr "Lý do khóa hoặc mở lại ngày này gần nhất. Phải nhập lý do khi mở lại."
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_pb_wf_lock
+#: model_terms:ir.ui.view,arch_db:pb_close.view_pb_wf_lock_form
+msgid "Workforce Day Lock"
+msgstr "Khóa ngày làm việc"
+
+#. module: pb_close
+#: model:ir.actions.act_window,name:pb_close.action_pb_wf_lock
+#: model_terms:ir.ui.view,arch_db:pb_close.view_pb_wf_lock_list
+#: model_terms:ir.ui.view,arch_db:pb_close.view_pb_wf_lock_search
+msgid "Workforce Day Locks"
+msgstr "Khóa ngày làm việc"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/payrun_wizard.py:0
+msgid "Workforce close"
+msgstr "Chốt tuần"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close_review.py:0
+msgid ""
+"You cannot waive a flag on your own attendance — that is signing off on your own "
+"payslip inputs."
+msgstr "Bạn không thể tự duyệt vấn đề chấm công của mình vì dữ liệu này được dùng để tính lương cho bạn."
+
+# ===================================================================
+#  Approval Matrix phase 7 — the doors whose press IS the change.
+# ===================================================================
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Payroll manager"
+msgstr "Trưởng bộ phận tiền lương"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Reopen %s closed day(s)"
+msgstr "Mở lại %s ngày đã chốt"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Reopening a closed day needs a reason — it is the only account anyone reviewing this payroll will have of why the week was taken back."
+msgstr "Hãy ghi lý do mở lại ngày đã chốt để người rà soát bảng lương biết vì sao phải mở lại tuần này."
+
+# ===================================================================
+#  Approval Matrix phase 7 — what the browser walk found.
+# ===================================================================
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "%s in all"
+msgstr "tổng cộng %s"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "A finished pay run already covers these"
+msgstr "Một kỳ lương đã hoàn tất có bao gồm các ngày này"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "And more"
+msgstr "Và thêm nữa"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Days to reopen"
+msgstr "Các ngày cần mở lại"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Reason"
+msgstr "Lý do"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Still closed right now"
+msgstr "Hiện vẫn đang chốt"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/tests/test_clean_batch.py:0
+msgid "Team"
+msgstr "Nhóm"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/tests/test_locks.py:0
+msgid "What"
+msgstr "Nội dung"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Reopen closed days"
+msgstr "Mở lại các ngày đã chốt"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Marked as absent"
+msgstr "Đã đánh dấu là vắng mặt"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Marked as absent: %s"
+msgstr "Đã đánh dấu là vắng mặt: %s"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "1 overtime request awaiting a decision"
+msgstr "1 yêu cầu làm thêm giờ chờ duyệt"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "%s overtime requests awaiting a decision"
+msgstr "%s yêu cầu làm thêm giờ chờ duyệt"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "1 correction awaiting approval"
+msgstr "1 yêu cầu sửa giờ chấm công chờ duyệt"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "%s corrections awaiting approval"
+msgstr "%s yêu cầu sửa giờ chấm công chờ duyệt"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "None of those days is closed any more, so there was nothing to reopen."
+msgstr "Tất cả các ngày này đều đã mở. Không còn ngày nào cần mở lại."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Yes — reopening them changes hours somebody has already been paid for"
+msgstr "Có. Mở lại các ngày này sẽ thay đổi số giờ đã được trả lương."

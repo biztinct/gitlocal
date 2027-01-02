@@ -1,0 +1,24 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pb_attendance_rule_officer,pb.attendance.rule officer,model_pb_attendance_rule,hr_attendance.group_hr_attendance_officer,1,0,0,0
+access_pb_attendance_rule_payroll,pb.attendance.rule payroll mgr,model_pb_attendance_rule,om_hr_payroll.group_hr_payroll_manager,1,1,1,1
+access_pb_attendance_rule_hr,pb.attendance.rule hr mgr,model_pb_attendance_rule,hr.group_hr_manager,1,1,1,1
+access_pb_attendance_rule_system,pb.attendance.rule system,model_pb_attendance_rule,base.group_system,1,1,1,1
+access_hr_attendance_correction_user,hr.attendance.correction user,model_hr_attendance_correction,base.group_user,1,1,1,0
+access_hr_attendance_correction_officer,hr.attendance.correction officer,model_hr_attendance_correction,hr_attendance.group_hr_attendance_officer,1,1,1,0
+access_hr_attendance_correction_att_mgr,hr.attendance.correction att mgr,model_hr_attendance_correction,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_hr_attendance_correction_payroll,hr.attendance.correction payroll mgr,model_hr_attendance_correction,om_hr_payroll.group_hr_payroll_manager,1,1,1,0
+access_hr_attendance_correction_hr,hr.attendance.correction hr mgr,model_hr_attendance_correction,hr.group_hr_manager,1,1,1,1
+access_hr_attendance_correction_system,hr.attendance.correction system,model_hr_attendance_correction,base.group_system,1,1,1,1
+access_pb_attendance_import_wizard_user,pb.attendance.import.wizard user,model_pb_attendance_import_wizard,base.group_user,1,1,1,1
+access_pb_attendance_day_mark_officer,pb.attendance.day.mark officer,model_pb_attendance_day_mark,hr_attendance.group_hr_attendance_officer,1,0,0,0
+access_pb_attendance_day_mark_payroll,pb.attendance.day.mark payroll mgr,model_pb_attendance_day_mark,om_hr_payroll.group_hr_payroll_manager,1,0,0,0
+access_pb_attendance_day_mark_hr,pb.attendance.day.mark hr mgr,model_pb_attendance_day_mark,hr.group_hr_manager,1,0,0,0
+access_pb_attendance_day_mark_system,pb.attendance.day.mark system,model_pb_attendance_day_mark,base.group_system,1,0,0,0
+access_pb_attendance_import_batch_officer,pb.attendance.import.batch officer,model_pb_attendance_import_batch,hr_attendance.group_hr_attendance_officer,1,0,0,0
+access_pb_attendance_import_batch_payroll,pb.attendance.import.batch payroll mgr,model_pb_attendance_import_batch,om_hr_payroll.group_hr_payroll_manager,1,0,0,0
+access_pb_attendance_import_batch_hr,pb.attendance.import.batch hr mgr,model_pb_attendance_import_batch,hr.group_hr_manager,1,0,0,0
+access_pb_attendance_import_batch_system,pb.attendance.import.batch system,model_pb_attendance_import_batch,base.group_system,1,0,0,0
+access_pb_attendance_import_line_officer,pb.attendance.import.line officer,model_pb_attendance_import_line,hr_attendance.group_hr_attendance_officer,1,0,0,0
+access_pb_attendance_import_line_payroll,pb.attendance.import.line payroll mgr,model_pb_attendance_import_line,om_hr_payroll.group_hr_payroll_manager,1,0,0,0
+access_pb_attendance_import_line_hr,pb.attendance.import.line hr mgr,model_pb_attendance_import_line,hr.group_hr_manager,1,0,0,0
+access_pb_attendance_import_line_system,pb.attendance.import.line system,model_pb_attendance_import_line,base.group_system,1,0,0,0

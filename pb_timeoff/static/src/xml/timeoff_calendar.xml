@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TIMEOFF2 P3: TIME OFF › Leave calendar — By person (first, P7), Month, By department.
+     Layout and words follow docs/design/time-off-poc.html (function
+     `calendar`; CSS .wall .mg .mc .ml .mh). -->
+<templates xml:space="preserve">
+
+  <!-- ===================================================== the tab -->
+  <t t-name="pb_timeoff.Calendar">
+    <section class="pbto-panel pbto-cal">
+      <div class="panel-h">
+        <div class="ttl"><span t-out="ic('grid', 18)"/> <t t-esc="title"/></div>
+        <span class="sp"/>
+        <div class="seg" role="group" aria-label="How to show the calendar">
+          <button t-foreach="views" t-as="v" t-key="v.key" type="button"
+                  t-attf-class="{{ state.view === v.key ? 'on' : '' }}"
+                  t-att-aria-pressed="state.view === v.key ? 'true' : 'false'"
+                  t-on-click="() => this.setView(v.key)" t-esc="v.label"/>
+        </div>
+        <button type="button" class="pbto-btn ghost tiny" t-att-disabled="isThisMonth" t-on-click="() => props.onMonth(0)">Today</button>
+        <div class="cal-month">
+          <button type="button" class="icb" aria-label="Previous month" title="Previous month" t-on-click="() => props.onMonth(-1)"><span t-out="ic('chevronL', 16)"/></button>
+          <b t-esc="monthText"/>
+          <button type="button" class="icb" aria-label="Next month" title="Next month" t-on-click="() => props.onMonth(1)"><span t-out="ic('chevronR', 16)"/></button>
+        </div>
+      </div>
+
+      <div class="pad">
+        <LeaveMonth t-if="state.view === 'month'" mode="'officer'" month="props.month" scope="props.scope"
+                    refreshKey="props.refreshKey" onPerson="props.onPerson"/>
+        <PbtoWall t-elif="state.view === 'person'" month="props.month" scope="props.scope"
+                  refreshKey="props.refreshKey" onPerson="props.onPerson" onApply="props.onApply"
+                  onClearScope="props.onClearScope"/>
+        <t t-else="">
+          <!-- By department: the heatmap that used to sit on Overview -->
+          <div t-if="state.heatError" class="pbto-empty">
+            <span class="i bad" t-out="ic('alert', 30)"/>
+            <div class="t">The leave calendar could not be loaded</div>
+            <div class="s" t-esc="state.heatError"/>
+            <button type="button" class="pbto-btn ghost" t-on-click="() => this.loadHeat()"><span t-out="ic('refresh', 14)"/> Try again</button>
+          </div>
+          <div t-elif="state.heatLoading and !state.heat" class="bal-skel" aria-busy="true" aria-label="Loading">
+            <span/><span/><span/><span/>
+          </div>
+          <div t-elif="!heatmap.rows.length" class="pbto-empty small">
+            <span class="i" t-out="ic('sun', 26)"/>
+            <div class="t">No absences</div>
+            <div class="s">Nobody is scheduled off this month.</div>
+          </div>
+          <t t-else="">
+            <div t-if="heatmap.truncated" class="hintline warn"><span class="i" t-out="ic('alert', 15)"/><span>Partial: the month has more requests than one read takes. Narrow the filters to see every one.</span></div>
+            <div t-attf-class="heatwrap {{ state.heatLoading ? 'is-busy' : '' }}">
+              <table class="heatgrid">
+                <thead>
+                  <tr>
+                    <th class="corner"/>
+                    <th t-foreach="heatmap.days" t-as="day" t-key="day.iso"
+                        t-attf-class="dh {{ day.is_weekend ? 'we' : '' }} {{ day.is_today ? 'td' : '' }}"
+                        t-esc="day.day"/>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr t-foreach="heatmap.rows" t-as="row" t-key="row_index">
+                    <th class="deph" t-esc="row.department"/>
+                    <td t-foreach="heatmap.days" t-as="day" t-key="day.iso"
+                        t-attf-class="hc lv{{ cellTone(row.counts[day_index]) }} {{ day.is_weekend ? 'we' : '' }} {{ day.is_today ? 'td' : '' }}"
+                        t-attf-title="{{ row.department }} · {{ day.iso }}: {{ row.counts[day_index] }}"
+                        t-on-click="() => this.openDayInLeaves(day.iso)">
+                      <t t-if="row.counts[day_index]" t-esc="row.counts[day_index]"/>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </t>
+          <div class="cal-key"><span>Darker = more people off. Counts approved and waiting requests. Press a day to list them.</span></div>
+        </t>
+      </div>
+    </section>
+  </t>
+
+  <!-- ===================================================== By person -->
+  <t t-name="pb_timeoff.Wall">
+    <div class="pbto-wall">
+      <div class="wall-bar">
+        <div class="vt" role="group" aria-label="Who to list">
+          <button type="button" t-attf-class="{{ !state.onlyOff ? 'on' : '' }}" t-att-aria-pressed="!state.onlyOff ? 'true' : 'false'"
+                  t-on-click="() => this.setOnlyOff(false)"><t t-esc="everyoneLabel"/><span class="n" t-esc="d.people or 0"/></button>
+          <button type="button" t-attf-class="{{ state.onlyOff ? 'on' : '' }}" t-att-aria-pressed="state.onlyOff ? 'true' : 'false'"
+                  t-on-click="() => this.setOnlyOff(true)"><t t-esc="offLabel"/><span class="n" t-esc="d.people_off or 0"/></button>
+        </div>
+      </div>
+
+      <div t-if="state.error" class="pbto-empty">
+        <span class="i bad" t-out="ic('alert', 30)"/>
+        <div class="t">The leave calendar could not be loaded</div>
+        <div class="s" t-esc="state.error"/>
+        <button type="button" class="pbto-btn ghost" t-on-click="() => this.load()"><span t-out="ic('refresh', 14)"/> Try again</button>
+      </div>
+      <div t-elif="state.loading and !state.data" class="bal-skel" aria-busy="true" aria-label="Loading">
+        <span/><span/><span/><span/><span/>
+      </div>
+      <div t-elif="!rows.length" class="pbto-empty">
+        <span class="i" t-out="ic('search', 30)"/>
+        <t t-if="state.onlyOff">
+          <div class="t">Nobody is off this month</div>
+          <div class="s">No approved or waiting leave falls in this month for these people.</div>
+        </t>
+        <t t-else="">
+          <div class="t">Nobody matches</div>
+          <div class="s">Change the filters above to see more people.</div>
+        </t>
+        <button t-if="hasFilters" type="button" class="pbto-btn ghost" t-on-click="clearFilters">Clear the filters</button>
+      </div>
+      <t t-else="">
+        <div t-if="d.truncated" class="hintline warn"><span class="i" t-out="ic('alert', 15)"/><span t-esc="truncatedNote"/></div>
+        <div t-attf-class="wall-scroll {{ state.loading ? 'is-busy' : '' }}">
+          <table class="wall" role="grid" aria-label="Who is off" t-on-keydown="onKey">
+            <thead>
+              <tr>
+                <th class="n" scope="col"><span class="vh">Employee</span></th>
+                <th t-foreach="days" t-as="day" t-key="day.date" scope="col"
+                    t-attf-class="d {{ day.weekend ? 'we' : '' }} {{ day.date === todayIso ? 'td' : '' }}"
+                    t-att-aria-label="dayText(day)"><t t-esc="day.letter"/><br/><t t-esc="day.day"/></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="cnt">
+                <th class="n sub" scope="row">People off</th>
+                <td t-foreach="days" t-as="day" t-key="day.date"
+                    t-attf-class="c {{ hot(day) ? 'hot' : '' }}" t-att-title="countTitle(day)"
+                    t-att-aria-label="countTitle(day)">
+                  <t t-if="count(day)" t-esc="count(day)"/><b t-if="hot(day)" class="hot-mark" aria-hidden="true">!</b>
+                </td>
+              </tr>
+              <tr t-foreach="rows" t-as="row" t-key="row.employee.id">
+                <th class="n" scope="row" role="rowheader">
+                  <button type="button" class="who" t-att-data-r="row_index" data-c="-1"
+                          t-att-tabindex="tabIndex(row_index, -1)" t-on-focus="() => this.onFocus(row_index, -1)"
+                          t-on-click="(ev) => this.openRow(row, ev)">
+                    <img class="av" t-att-src="row.employee.avatar_url" alt="" loading="lazy"/>
+                    <span><b t-esc="row.employee.name"/><small t-esc="rowSub(row)"/></span>
+                  </button>
+                </th>
+                <td t-foreach="days" t-as="day" t-key="day.date" role="gridcell"
+                    t-att-class="cellClass(row, day)" t-att-style="cellStyle(row, day)"
+                    t-att-data-r="row_index" t-att-data-c="day_index"
+                    t-att-tabindex="tabIndex(row_index, day_index)"
+                    t-att-title="cellLabel(row, day)" t-att-aria-label="cellLabel(row, day)"
+                    t-on-focus="() => this.onFocus(row_index, day_index)"
+                    t-on-click="(ev) => this.act(row, day, ev)">
+                  <t t-if="cell(row, day).holiday">H</t>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="wall-foot">
+          <span t-esc="footLabel"/>
+          <span class="sp"/>
+          <button type="button" class="pbto-btn ghost tiny" t-att-disabled="!canPrev or state.loading" t-on-click="() => this.page(-1)"
+                  aria-label="Previous page"><span t-out="ic('chevronL', 14)"/> Prev</button>
+          <button type="button" class="pbto-btn ghost tiny" t-att-disabled="!canNext or state.loading" t-on-click="() => this.page(1)"
+                  aria-label="Next page">Next <span t-out="ic('chevronR', 14)"/></button>
+        </div>
+      </t>
+
+      <div class="cal-key">
+        <span t-foreach="kinds" t-as="k" t-key="k.name"><i t-attf-style="background: {{ k.color }}"/><t t-esc="k.name"/></span>
+        <span><i class="k-wait"/>Striped = waiting for approval</span>
+        <span><i class="k-hol" aria-hidden="true">H</i>H = holiday in that person's country</span>
+        <span><i class="k-off"/>Grey = not a working day</span>
+        <span>Press an empty day to apply for that person</span>
+      </div>
+    </div>
+  </t>
+</templates>

@@ -1,0 +1,152 @@
+"""Correct only the old Vietnamese labels on the listed Weekly Close records."""
+
+# Model, field, external ID, English source, previous translation, correction.
+TERMS = (
+    ('ir.model.fields', 'field_description', 'pb_close.field_pb_wf_lock__message_needaction',
+     'Action Needed',
+     'Hành động Cần', 'Cần xử lý'),
+    ('ir.model.fields', 'field_description', 'pb_close.field_pb_wf_lock__message_attachment_count',
+     'Attachment Count',
+     'Tệp đính kèm Số lượng', 'Số tệp đính kèm'),
+    ('ir.model', 'name', 'pb_close.model_pb_attendance_import_wizard',
+     'Attendance Bulk Import',
+     'Nhập số lượng lớn chấm công', 'Nhập hàng loạt dữ liệu chấm công'),
+    ('ir.model', 'name', 'pb_close.model_hr_attendance_correction',
+     'Attendance Correction Request',
+     'Yêu cầu sửa điểm danh', 'Yêu cầu sửa giờ chấm công'),
+    ('ir.model', 'name', 'pb_close.model_pb_close_review',
+     'Close Review (flag waived as-is)',
+     'Đóng đánh giá (cờ được miễn nguyên trạng)', 'Rà soát khi chốt tuần (chấp nhận nguyên trạng)'),
+    ('ir.model.fields', 'field_description', 'pb_close.field_pb_close_review__kind',
+     'Flag',
+     'Cờ', 'Vấn đề'),
+    ('ir.model.fields', 'field_description', 'pb_close.field_pb_wf_lock__message_partner_ids',
+     'Followers (Partners)',
+     'Người theo dõi (Partners)', 'Người theo dõi (liên hệ)'),
+    ('ir.model.fields', 'field_description', 'pb_close.field_pb_wf_lock__has_message',
+     'Has Message',
+     'Có Thông báo', 'Có tin nhắn'),
+    ('ir.model.fields', 'help', 'pb_close.field_pb_wf_lock__message_needaction',
+     'If checked, new messages require your attention.',
+     'Nếu đã chọn, mới thông báo yêu cầu của bạn chú ý.', 'Nếu đã chọn, có tin nhắn mới cần bạn xử lý.'),
+    ('ir.model.fields', 'help', 'pb_close.field_pb_wf_lock__message_has_error',
+     'If checked, some messages have a delivery error.',
+     'Nếu đã chọn, một số thông báo có giao lỗi.', 'Nếu đã chọn, một số tin nhắn không gửi được.'),
+    ('ir.model.fields', 'help', 'pb_close.field_pb_wf_lock__message_has_sms_error',
+     'If checked, some messages have a delivery error.',
+     'Nếu đã chọn, một số thông báo có giao lỗi.', 'Nếu đã chọn, một số tin nhắn không gửi được.'),
+    ('ir.model.fields', 'field_description', 'pb_close.field_pb_wf_lock__message_is_follower',
+     'Is Follower',
+     'Là Follower', 'Đang theo dõi'),
+    ('ir.model.fields', 'field_description', 'pb_close.field_pb_wf_lock__locked_by_id',
+     'Locked by',
+     'Bị khóa bởi', 'Người khóa'),
+    ('ir.model.fields', 'field_description', 'pb_close.field_pb_wf_lock__locked_on',
+     'Locked on',
+     'Đã khóa', 'Ngày khóa'),
+    ('ir.model.fields', 'field_description', 'pb_close.field_pb_wf_lock__message_has_error',
+     'Message Delivery error',
+     'Thông báo Giao lỗi', 'Lỗi gửi tin nhắn'),
+    ('ir.model.fields', 'field_description', 'pb_close.field_pb_wf_lock__message_ids',
+     'Messages',
+     'Thông báo', 'Tin nhắn'),
+    ('ir.model.fields.selection', 'name', 'pb_close.selection__pb_close_review__kind__missing_checkout',
+     'Missing checkout',
+     'Thiếu thanh toán', 'Thiếu giờ ra'),
+    ('ir.model.fields.selection', 'name', 'pb_close.selection__pb_close_review__kind__missing_punch',
+     'Missing punch',
+     'Cú đấm thiếu', 'Thiếu giờ chấm công'),
+    ('ir.model.fields', 'field_description', 'pb_close.field_pb_wf_lock__message_needaction_counter',
+     'Number of Actions',
+     'Số của Hành động', 'Số việc cần làm'),
+    ('ir.model.fields', 'field_description', 'pb_close.field_pb_wf_lock__message_has_error_counter',
+     'Number of errors',
+     'Số của lỗi', 'Số lỗi'),
+    ('ir.model.fields', 'help', 'pb_close.field_pb_wf_lock__message_needaction_counter',
+     'Number of messages requiring action',
+     'Số của thông báo yêu cầu hành động', 'Số tin nhắn cần xử lý'),
+    ('ir.model.fields', 'help', 'pb_close.field_pb_wf_lock__message_has_error_counter',
+     'Number of messages with delivery error',
+     'Số của thông báo với giao lỗi', 'Số tin nhắn không gửi được'),
+    ('ir.model.fields.selection', 'name', 'pb_close.selection__pb_close_review__kind__ot_pending',
+     'Ot pending',
+     'Đang chờ xử lý', 'Làm thêm giờ chờ duyệt'),
+    ('ir.model', 'name', 'pb_close.model_pb_payrun_wizard',
+     'Payobook Run Payroll wizard orchestration',
+     'Payobook Run Payroll Wizard điều phối', 'Quy trình tính lương Payobook'),
+    ('ir.model.fields', 'field_description', 'pb_close.field_pb_close_review__reviewer_id',
+     'Reviewed by',
+     'Xem xét bởi', 'Người rà soát'),
+    ('ir.model.fields', 'field_description', 'pb_close.field_pb_close_review__reviewed_at',
+     'Reviewed on',
+     'Đã đánh giá vào', 'Ngày rà soát'),
+    ('ir.model.fields', 'field_description', 'pb_close.field_pb_wf_lock__message_has_sms_error',
+     'SMS Delivery error',
+     'SMS Giao lỗi', 'Lỗi gửi SMS'),
+    ('ir.model.constraint', 'message', 'pb_close.constraint_pb_wf_lock_company_day_uniq',
+     'That day already has a workforce lock row.',
+     'Ngày đó đã có hàng khóa lao động rồi.', 'Ngày này đã có thông tin khóa.'),
+    ('ir.model.constraint', 'message', 'pb_close.constraint_pb_close_review_flag_uniq',
+     'That flag has already been reviewed.',
+     'Lá cờ đó đã được xem xét.', 'Vấn đề này đã được rà soát.'),
+    ('ir.model.fields', 'help', 'pb_close.field_pb_wf_lock__date',
+     'The calendar day this lock closes, in the employee-local sense.',
+     'Ngày dương lịch mà khóa này đóng lại, theo nghĩa nhân viên-địa phương.', 'Ngày bị khóa theo giờ địa phương của nhân viên.'),
+    ('ir.model.fields.selection', 'name', 'pb_close.selection__pb_close_review__kind__unscheduled_day',
+     'Unscheduled day',
+     'Ngày không hẹn trước', 'Ngày không có lịch làm'),
+    ('ir.model.fields.selection', 'name', 'pb_close.selection__pb_close_review__kind__variance_over',
+     'Variance over',
+     'Phương sai trên', 'Chênh lệch vượt mức cho phép'),
+    ('ir.model.fields.selection', 'name', 'pb_close.selection__pb_close_review__kind__week_variance',
+     'Week variance',
+     'phương sai tuần', 'Chênh lệch giờ trong tuần'),
+    ('ir.model', 'name', 'pb_close.model_pb_close',
+     'Weekly Close Cockpit',
+     'Đóng buồng lái hàng tuần', 'Chốt tuần'),
+    ('ir.model', 'name', 'pb_close.model_hr_attendance_weekentry',
+     'Weekly Entry Grid API',
+     'API lưới mục nhập hàng tuần', 'Dịch vụ nhập giờ theo tuần'),
+    ('ir.model.fields', 'help', 'pb_close.field_pb_wf_lock__reason',
+     'Why the day was last locked or reopened. Required to reopen.',
+     'Tại sao ngày cuối cùng bị khóa hoặc mở lại. Bắt buộc phải mở lại.', 'Lý do khóa hoặc mở lại ngày này gần nhất. Phải nhập lý do khi mở lại.'),
+    ('ir.model', 'name', 'pb_close.model_pb_wf_lock',
+     'Workforce Day Lock',
+     'Khóa ngày lực lượng lao động', 'Khóa ngày làm việc'),
+    ('ir.ui.view', 'arch_db', 'pb_close.view_pb_wf_lock_form',
+     'Workforce Day Lock',
+     'Khóa ngày lực lượng lao động', 'Khóa ngày làm việc'),
+    ('ir.actions.act_window', 'name', 'pb_close.action_pb_wf_lock',
+     'Workforce Day Locks',
+     'Khóa ngày lao động', 'Khóa ngày làm việc'),
+    ('ir.ui.view', 'arch_db', 'pb_close.view_pb_wf_lock_list',
+     'Workforce Day Locks',
+     'Khóa ngày lao động', 'Khóa ngày làm việc'),
+    ('ir.ui.view', 'arch_db', 'pb_close.view_pb_wf_lock_search',
+     'Workforce Day Locks',
+     'Khóa ngày lao động', 'Khóa ngày làm việc'),
+)
+
+
+def _apply(env):
+    if not env['res.lang'].search_count([('code', '=', 'vi_VN'), ('active', '=', True)]):
+        return
+    for model, field, xmlid, source, old, new in TERMS:
+        record = env.ref(xmlid, raise_if_not_found=False)
+        if not record or record._name != model:
+            continue
+        english = record.with_context(lang='en_US')[field]
+        current = record.with_context(lang='vi_VN')[field]
+        if field == 'arch_db':
+            # Match a complete translated title, never part of an edited title.
+            words = record._fields[field].get_translation_dictionary(english, {'vi_VN': current})
+            if words.get(source, {}).get('vi_VN') == old:
+                record.update_field_translations(field, {'vi_VN': {source: new}})
+        elif english == source and current == old:
+            record.update_field_translations(field, {'vi_VN': new})
+
+
+def migrate(cr, version):
+    if version:
+        from odoo import SUPERUSER_ID, api
+        _apply(api.Environment(cr, SUPERUSER_ID, {}))

@@ -1,0 +1,32 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Open results"
+msgstr "Buka hasil"
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Employee"
+msgstr "Karyawan"
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Employees"
+msgstr "Karyawan"
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:0
+msgid "Results exported to Excel"
+msgstr "Hasil telah diekspor ke Excel"

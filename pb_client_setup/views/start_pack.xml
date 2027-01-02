@@ -1,0 +1,246 @@
+<odoo>
+  <template id="start_upload">
+    <form class="cs-controls cs-start-upload" action="/client-setup/start/upload" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+      <input type="hidden" name="kind" t-att-value="kind"/>
+      <input name="file" type="file" required="required" t-att-accept="accept" t-att-aria-labelledby="'label-' + kind"/>
+      <button class="pbgs-btn pbgs-btn--pri" type="submit">Upload a file</button>
+    </form>
+  </template>
+  <template id="start_checks">
+    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+    <input type="hidden" name="item" t-att-value="upload.id"/>
+    <input type="hidden" name="revision" t-att-value="upload.revision"/>
+  </template>
+  <template id="start_problems">
+    <div t-if="upload.problems" class="pbgs-hint pbgs-hint--err cs-start-problems" role="alert">
+      <b>Check these rows before you continue.</b>
+      <ul><li t-foreach="upload.problems" t-as="issue">
+        Row <t t-out="issue['row']"/> · <t t-if="issue['column']"><t t-out="issue['column']"/> · </t><t t-out="issue['message']"/>
+      </li></ul>
+    </div>
+  </template>
+  <template id="start_filename">
+    <div class="cs-controls">
+      <a t-if="upload._can_download_start()" class="cs-link" t-attf-href="/client-setup/start/file?item={{ upload.id }}" t-out="upload.name"/>
+      <b t-else="" t-out="upload.name"/>
+      <span class="pbgs-chip" t-out="upload._start_status()"/>
+    </div>
+    <small t-if="upload.kind in replaced">
+      <t t-out="replaced[upload.kind].name"/> · <t t-out="replaced[upload.kind]._start_status()"/>
+    </small>
+  </template>
+  <template id="start_people">
+    <t t-set="summary" t-value="people.summary"/>
+    <t t-call="pb_client_setup.start_filename"><t t-set="upload" t-value="people"/></t>
+    <p t-if="summary.get('without_badge')">People whose badge number will be blank · <t t-out="summary['without_badge']"/></p>
+    <p t-if="'long' in summary.get('fill_notices', [])">Too long to show as an answer. It stays in your People file.</p>
+    <p t-if="'centre' in summary.get('fill_notices', [])">We saved your people. Ask your administrator to check the cost centres before adding this answer.</p>
+    <p t-if="'job' in summary.get('fill_notices', [])">We saved your people. Ask your administrator to check the job levels before adding this answer.</p>
+    <dl class="cs-start-totals">
+      <div t-foreach="totals.items()" t-as="pair">
+        <dt t-out="pair[1]"/><dd t-out="summary[pair[0]]"/>
+      </div>
+    </dl>
+    <p t-if="people.confirmed_by" class="pbgs-hint" role="status">Confirmed by <t t-out="people.confirmed_by.name"/>. Your people are ready.</p>
+    <t t-else="">
+      <t t-set="upload" t-value="people"/>
+      <t t-call="pb_client_setup.start_problems"/>
+      <form action="/client-setup/start/check" method="post" class="pbgs-col">
+        <t t-call="pb_client_setup.start_checks"/>
+        <details t-att-open="bool(people.problems or summary['offers'])">
+          <summary>Check the column matches</summary>
+          <p>Your heading → our detail</p>
+          <label t-foreach="people._ordered_columns()" t-as="heading" class="cs-start-match">
+            <span t-out="heading + (' *' if people.columns[heading] in required and not heading.endswith('*') else '')"/>
+            <select t-attf-name="column_{{ heading_index }}">
+              <option value="">Not used</option>
+              <option t-foreach="columns.items()" t-as="choice" t-att-value="choice[0]"
+                      t-att-selected="people.columns[heading] == choice[0]" t-out="required.get(choice[0], choice[1])"/>
+            </select>
+          </label>
+          <p>* must be filled</p>
+          <t t-if="summary['offers']">
+            <h3>Merge these?</h3>
+            <label class="cs-start-option" t-foreach="summary['offers']" t-as="offer">
+              <input type="checkbox" name="merge" t-att-value="offer_index"/>
+              <span><t t-out="columns[offer['key']]"/> · <t t-out="offer['old']"/> → <t t-out="offer['new']"/></span>
+            </label>
+          </t>
+          <button name="action" value="match" class="pbgs-btn">Save matches and check again</button>
+        </details>
+        <div t-if="not people.problems" class="pbgs-col">
+          <p t-if="not person">You are setting up: <b t-out="plan.company_id.name"/></p>
+          <input t-if="can_confirm" type="hidden" name="removals" value="1"/>
+          <h3>What we will create</h3>
+          <p t-if="not any(summary['additions'].values())">There are no new records to create.</p>
+          <t t-foreach="kinds.items()" t-as="kind">
+            <details t-if="summary['additions'][kind[0]]">
+              <summary><t t-out="kind[1]"/> · <t t-out="len(summary['additions'][kind[0]])"/></summary>
+              <ul><li t-foreach="summary['additions'][kind[0]]" t-as="title" t-out="title"/></ul>
+            </details>
+          </t>
+          <t t-if="summary.get('changes')">
+            <h3>Will change</h3>
+            <div t-foreach="summary['changes'].items()" t-as="change">
+              <b t-out="change_labels[change[0]]"/> · <t t-out="change[1]['count']"/>
+              <ul><li t-foreach="change[1]['names']" t-as="name" t-out="name"/></ul>
+            </div>
+          </t>
+          <t t-set="empty" t-value="[d for d in summary['extra'] if d.get('removable') and d['id'] not in kept_parents]"/>
+          <t t-if="missing or summary['extra']">
+            <h3>Already here and not in your file</h3>
+            <p><t t-if="can_confirm">People · <t t-out="missing_total"/> · </t>Departments · <t t-out="len(summary['extra'])"/></p>
+            <ul t-if="missing">
+              <li t-foreach="missing" t-as="name" t-out="name"/>
+              <li t-if="more_names" t-out="more_names"/>
+            </ul>
+            <t t-if="empty">
+              <h4>Empty departments you may no longer use</h4>
+              <p>Tick a department only if you no longer use it. It is hidden, not deleted.</p>
+              <label t-foreach="empty" t-as="team" class="cs-start-option">
+                <input type="checkbox" name="remove" t-att-value="team['id']"
+                       t-att-checked="people.removals_saved and team['id'] in (people.remove_ids or [])"
+                       t-att-disabled="not can_confirm"/>
+                <span t-out="team['name']"/>
+              </label>
+            </t>
+          </t>
+          <p>We update only the details you filled in. Nobody is removed or invited.</p>
+          <button t-if="can_confirm" class="pbgs-btn pbgs-btn--pri" name="action" value="confirm">Confirm and save people</button>
+          <p t-else="">Ask the main contact or administrator to confirm this file.</p>
+        </div>
+      </form>
+    </t>
+  </template>
+  <template id="start_pack">
+    <html t-att-lang="lang.replace('_', '-')">
+      <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title t-out="page_title"/>
+        <script defer="defer" src="/pb_client_setup/static/src/start_pay.js"></script>
+        <t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
+      </head>
+      <body class="pbim pbgs cs-welcome cs-start">
+        <t t-set="csrf" t-value="request.csrf_token()"/>
+        <header class="pbgs-top">
+          <b t-out="plan.company_id.name"/><div class="pbgs-sp"/>
+          <form class="cs-controls" action="/client-setup/language" method="post">
+            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+            <input type="hidden" name="stage" value="start"/>
+            <label>Language <select name="lang"><option t-foreach="languages" t-as="language" t-att-value="language.code" t-att-selected="language.code == lang" t-out="language.name"/></select></label>
+            <button class="pbgs-btn pbgs-btn--sm">Apply</button>
+          </form>
+          <a class="cs-link" t-att-href="'/client-setup/logout' if person else '/web/session/logout'">Sign out</a>
+        </header>
+        <t t-call="pb_client_setup.journey"/>
+        <main class="cs-start-grid">
+          <div class="pbgs-col">
+            <h1>Start pack</h1>
+            <p t-if="not person">You are setting up: <b t-out="plan.company_id.name"/></p>
+            <p>Choose what you have ready. You can come back later.</p>
+            <nav class="pbgs-steps" aria-label="Start pack">
+              <a class="pbgs-step" href="#basics">Company basics</a>
+              <a class="pbgs-step" href="#people">People file</a>
+              <a class="pbgs-step" href="#calendar">Calendar and shifts</a>
+              <a class="pbgs-step" href="#pay">Past pay months</a>
+              <a class="pbgs-step" href="#handbook">Handbook and policies</a>
+            </nav>
+            <small>Use files up to 10 MB each. Leave out passwords and keys.</small>
+          </div>
+          <div class="pbgs-col">
+            <p t-if="error" role="alert" class="pbgs-hint pbgs-hint--err" t-out="error"/>
+            <section id="basics" class="pbgs-card pbgs-pad pbgs-col">
+              <h2><img width="22" height="22" alt="" src="/biz_theme/static/src/img/lucide/building.svg"/>Company basics</h2>
+              <p><t t-out="done"/> of <t t-out="basics"/> answered</p>
+              <a t-if="first" class="pbgs-btn pbgs-btn--pri" t-attf-href="/client-setup/answers?question={{ first }}">Answer the next question</a>
+            </section>
+            <section id="people" class="pbgs-card pbgs-pad pbgs-col">
+              <h2 id="label-people"><img width="22" height="22" alt="" src="/biz_theme/static/src/img/lucide/users.svg"/>People file</h2>
+              <p>Use our template or your own Excel list. Include staff numbers, names and departments. Leave out pay, bank details, identity numbers and dates of birth.</p>
+              <a href="/client-setup/start/template?kind=people" class="cs-link">Get the template</a>
+              <t t-call="pb_client_setup.start_upload"><t t-set="kind" t-value="'people'"/><t t-set="accept" t-value="'.xlsx'"/></t>
+              <p t-if="earlier" t-out="earlier"/>
+              <t t-if="people" t-call="pb_client_setup.start_people"/>
+            </section>
+            <section id="calendar" class="pbgs-card pbgs-pad pbgs-col">
+              <h2 id="label-calendar"><img width="22" height="22" alt="" src="/biz_theme/static/src/img/lucide/calendar.svg"/>Calendar and shifts</h2>
+              <p>Public holidays are filled in for your country. Add your closure days and your shifts.</p>
+              <a href="/client-setup/start/template?kind=calendar" class="cs-link">Get the template</a>
+              <t t-call="pb_client_setup.start_upload"><t t-set="kind" t-value="'calendar'"/><t t-set="accept" t-value="'.xlsx'"/></t>
+              <t t-if="calendar">
+                <t t-call="pb_client_setup.start_filename"><t t-set="upload" t-value="calendar"/></t>
+                <p t-if="calendar.rows['days']">Check the public holidays. Add company closures and shift times.</p>
+                <p t-if="not calendar.columns['days']">No Days off sheet. We left your days off as they are.</p>
+                <p t-if="not calendar.columns['shifts']">No Shifts sheet. We left your shifts as they are.</p>
+                <p>Days off · <t t-out="calendar.summary['days']"/> · Shifts · <t t-out="calendar.summary['shifts']"/></p>
+                <p t-if="calendar.summary.get('incomplete')">We left incomplete shifts in the file. Add both times and the unpaid break, then upload again. Enter 0 for no break.</p>
+                <t t-call="pb_client_setup.start_problems"><t t-set="upload" t-value="calendar"/></t>
+              </t>
+            </section>
+            <section id="pay" class="pbgs-card pbgs-pad pbgs-col">
+              <h2 id="label-pay"><img width="22" height="22" alt="" src="/biz_theme/static/src/img/lucide/credit-card.svg"/>Past pay months</h2>
+              <p>Keep up to six Excel, CSV or PDF files. We keep PDFs but cannot read them.</p>
+              <p>We read Excel and CSV files here. A Payobook administrator can check what will be sent before asking PayAI for help. This may include numbers used to work out pay for up to 20 people, without their names.</p>
+              <p t-if="pay_removed" role="status" class="pbgs-hint">
+                <t t-if="pay_removed == 'draft'">We removed the file and the draft pay scheme built from it.</t>
+                <t t-else="">We removed the pay file.</t>
+              </p>
+              <p class="cs-pay-error pbgs-hint pbgs-hint--err" role="alert" hidden="hidden"></p>
+              <template class="cs-pay-message">We could not save your change. Check the file and try again.</template>
+              <p class="cs-pay-busy" role="status" hidden="hidden">Checking your file…</p>
+              <form class="pbgs-col cs-pay-month" t-foreach="pay" t-as="upload" action="/client-setup/start/check" method="post">
+                <t t-call="pb_client_setup.start_checks"/>
+                <t t-call="pb_client_setup.start_filename"/>
+                <div class="cs-controls">
+                  <label>Which month is this file for?
+                    <input type="month" name="month" required="required" placeholder="2027-01"
+                           t-att-value="upload.pay_month.isoformat()[:7] if upload.pay_month else ''"/>
+                  </label>
+                  <details t-if="upload._month_has_choices()">
+                    <summary>Change month</summary>
+                    <p>Changing the month clears the person choices and the check for this file. Change month?</p>
+                    <button class="pbgs-btn pbgs-btn--sm" name="action" value="pay_month">Save month</button>
+                  </details>
+                  <button t-else="" class="pbgs-btn pbgs-btn--sm" name="action" value="pay_month">Save month</button>
+                  <details>
+                    <summary>Remove</summary>
+                    <t t-set="affected" t-value="upload._in_pay_draft()"/>
+                    <input type="hidden" name="remove_check" t-att-value="'draft' if affected else 'file'"/>
+                    <t t-set="lost_notes" t-value="upload._pay_note_count() if affected else 0"/>
+                    <input t-if="affected" type="hidden" name="remove_notes" t-att-value="str(lost_notes)"/>
+                    <p t-if="affected">Remove this file? This also removes the draft, its check results and its notes.
+                      <span>Notes to remove · <t t-out="lost_notes"/></span>
+                      <span>A pay scheme already signed off will stay.</span></p>
+                    <p t-else="">Remove this pay file?</p>
+                    <button class="pbgs-btn pbgs-btn--sm" name="action" value="remove_pay" formnovalidate="formnovalidate">Yes, remove this file</button>
+                  </details>
+                </div>
+              </form>
+              <a t-if="pay and plan._can_review_pay()" class="cs-link" href="/bizapp/client-setup-pay">Pay from your files</a>
+              <t t-if="len(pay) &lt; 6" t-call="pb_client_setup.start_upload"><t t-set="kind" t-value="'pay'"/><t t-set="accept" t-value="'.xlsx,.xls,.csv,.pdf'"/></t>
+            </section>
+            <section id="handbook" class="pbgs-card pbgs-pad pbgs-col">
+              <h2 id="label-handbook"><img width="22" height="22" alt="" src="/biz_theme/static/src/img/lucide/book-open.svg"/>Handbook and policies</h2>
+              <p>Optional. Add your handbook or policies to your shared files.</p>
+              <a class="cs-link" href="/client-setup/requirements">Files · <t t-out="handbooks"/></a>
+              <t t-call="pb_client_setup.start_upload"><t t-set="kind" t-value="'handbook'"/><t t-set="accept" t-value="'.doc,.docx,.pdf,.xlsx,.xls,.jpg,.jpeg,.webp,.png'"/></t>
+            </section>
+            <a href="/client-setup/answers" class="pbgs-btn pbgs-btn--pri">Go to your answers</a>
+          </div>
+          <aside class="pbgs-col">
+            <section class="pbgs-card pbgs-pad pbgs-col">
+              <h2>Your set-up so far</h2>
+              <p>Filled from your files · <t t-out="filled"/> of <t t-out="fillable"/></p>
+              <p>Need your answer · <t t-out="needed"/></p>
+              <p>Can wait · <t t-out="optional"/></p>
+            </section>
+            <section class="pbgs-card pbgs-pad pbgs-col cs-start-why">
+              <h2>Why files first</h2>
+              <p>When you confirm your people, your own teams and jobs appear in the questions that follow.</p>
+            </section>
+          </aside>
+        </main>
+      </body>
+    </html>
+  </template>
+</odoo>

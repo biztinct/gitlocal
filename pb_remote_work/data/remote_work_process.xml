@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- The catalogue row for remote work (shipped here, not in the
+         configuration module). Not `bulk_ok`: every request is decided on
+         its own, because a request abroad needs its own ticks. -->
+    <record id="process_remote_work" model="biz.approval.process">
+        <field name="key">remote_work</field>
+        <field name="name">Remote work</field>
+        <field name="area">time</field>
+        <field name="model_name">pb.remote.work</field>
+        <field name="description">Working from another city or another country for a few days.</field>
+        <field name="sequence">256</field>
+        <field name="bulk_ok" eval="False"/>
+    </record>
+</odoo>

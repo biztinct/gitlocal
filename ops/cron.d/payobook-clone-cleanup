@@ -1,0 +1,4 @@
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# 09:35 AEDT / 08:35 AEST. Both release and maintenance locks must be available.
+35 22 * * * root /usr/bin/ionice -c3 /usr/bin/nice -n 19 /usr/bin/python3 -B /odoo/ops/clone_cleanup.py daily 2>&1 | /usr/bin/logger -t payobook-clones

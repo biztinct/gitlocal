@@ -1,0 +1,25 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_hr_fullandfinal
+#. odoo-python
+#: code:addons/pb_hr_fullandfinal/models/full_and_final.py:0
+#: code:addons/pb_hr_fullandfinal/wizards/full_and_final_wizard.py:0
+msgid "Choose an active pay scheme for the final settlement."
+msgstr "Pilih skema gaji aktif untuk menghitung pembayaran akhir."
+
+#. module: pb_hr_fullandfinal
+#. odoo-python
+#: code:addons/pb_hr_fullandfinal/models/payroll_import_batch.py:0
+msgid ""
+"This person's pay scheme is not in use. Choose a pay scheme that is in use, "
+"then work it out again."
+msgstr ""
+"Skema gaji orang ini tidak digunakan. Pilih skema gaji yang sedang "
+"digunakan, lalu hitung lagi."

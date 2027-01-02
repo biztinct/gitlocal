@@ -1,0 +1,496 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "All departments"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Browse all pay runs"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Browse payruns"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Card view"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Choose a payrun"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Clear"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Clear filters"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Company"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Cycle"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-python
+#: code:addons/pb_payrun_results/models/payrun_results.py:0
+msgid "Dept"
+msgstr ""
+
+#. module: pb_payrun_results
+#: model:ir.model.fields,field_description:pb_payrun_results.field_pb_payrun_results__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Division"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+#: code:addons/pb_payrun_results/models/payrun_results.py:0
+msgid "Employee"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Employees"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Every employee's computed components ·"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Export to Excel"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "From date"
+msgstr ""
+
+#. module: pb_payrun_results
+#: model:ir.model.fields,field_description:pb_payrun_results.field_pb_payrun_results__id
+msgid "ID"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "List view"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Net"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:180
+msgid "Net pay"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Newest"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Next ›"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-python
+#: code:addons/pb_payrun_results/models/payrun_results.py:0
+msgid "No pay runs found."
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "No payruns for"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "No payruns match these filters."
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-python
+#: code:addons/pb_payrun_results/models/payrun_results.py:0
+msgid "Nothing to export for this run."
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Oldest"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Open results"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+#: model:ir.actions.client,name:pb_payrun_results.action_pb_payrun_results
+msgid "Pay Run Results"
+msgstr ""
+
+#. module: pb_payrun_results
+#: model:ir.model,name:pb_payrun_results.model_pb_payrun_results
+msgid "Pay Run Results Grid"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Pay run"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Payruns"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Period"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Pick a pay run to see every employee's computed results."
+msgstr ""
+
+#. module: pb_payrun_results
+#: model:pb.sidebar.item,name:pb_payrun_results.item_payrun_results
+msgid "Results Grid"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-python
+#: code:addons/pb_payrun_results/models/payrun_results.py:0
+msgid "Run #%s"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Search employee…"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Search payruns…"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Showing"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Sort"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Status"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payrun_results/models/payrun_results.py:0
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "TOTAL"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-python
+#: code:addons/pb_payrun_results/models/payrun_results.py:0
+msgid "This run has no formula-calculated payslips."
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "To date"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Year"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-python
+#: code:addons/pb_payrun_results/models/payrun_results.py:0
+msgid "You do not have access to payroll results."
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "approved"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "employees"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "net pay"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "of"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-python
+#: code:addons/pb_payrun_results/models/payrun_results.py:0
+msgid "openpyxl is not available on the server."
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "payrun"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "payruns"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-python
+#: code:addons/pb_payrun_results/models/payrun_results.py:0
+msgid "previous slip of the same config, per employee"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "s"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "Compare payslips"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "yet — switch company to view its runs."
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
+msgid "‹ Prev"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:46
+msgid "Could not load pay runs"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:110
+msgid "This month"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:110
+msgid "Last month"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:111
+msgid "This quarter"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:111
+msgid "This year"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:112
+msgid "Last year"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:181
+msgid "Gross"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:188
+msgid "Jan"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:188
+msgid "Feb"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:188
+msgid "Mar"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:188
+msgid "Apr"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:188
+msgid "May"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:188
+msgid "Jun"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:189
+msgid "Jul"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:189
+msgid "Aug"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:189
+msgid "Sep"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:189
+msgid "Oct"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:189
+msgid "Nov"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:189
+msgid "Dec"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:282
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:292
+msgid "Export failed"
+msgstr ""
+
+#. module: pb_payrun_results
+#. odoo-javascript
+#: code:addons/pb_payrun_results/static/src/js/payrun_results.js:0
+msgid "Results exported to Excel"
+msgstr ""

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="pb_payroll_ai_insights.ChatChart" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('payai-chart-actions')]" position="after">
+            <div class="par-chart-explanation" t-att-data-par-chart-id="canExplainChart ? props.message.id : false">
+                <button t-if="canExplainChart" type="button" class="par-chart-explain"
+                        t-att-disabled="!!props.message.explaining"
+                        t-att-aria-busy="props.message.explaining ? 'true' : 'false'"
+                        t-on-click="explainChatChart">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9.9 3.1 11 7l3.9 1.1L11 9.2 9.9 13 8.8 9.2 5 8.1 8.8 7zM17 11l1.2 4.8L23 17l-4.8 1.2L17 23l-1.2-4.8L11 17l4.8-1.2z"/>
+                    </svg>
+                    <t t-esc="chartExplainLabel"/>
+                </button>
+                <div class="par-chart-explain-note" role="status" t-esc="props.message.explainNote"/>
+                <t t-set="groups" t-value="chartInsightGroups"/>
+                <section t-if="groups.length" class="par-insights" t-att-aria-label="chartExplanationLabels.title">
+                    <header>
+                        <h2 t-esc="chartExplanationLabels.title"/>
+                        <span class="par-insights-badge" t-esc="chartExplanationLabels.ai"/>
+                    </header>
+                    <div t-foreach="groups" t-as="group" t-key="group.kind"
+                         class="par-insights-group" t-att-data-kind="group.kind">
+                        <h3 t-esc="group.title"/>
+                        <ul>
+                            <li t-foreach="group.items" t-as="item" t-key="item_index" t-esc="item.text"/>
+                        </ul>
+                    </div>
+                    <footer t-esc="chartExplanationLabels.source"/>
+                </section>
+            </div>
+        </xpath>
+    </t>
+</templates>

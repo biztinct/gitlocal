@@ -1,0 +1,52 @@
+<templates xml:space="preserve">
+ <t t-name="pb_huddle.ChatTools">
+  <t t-if="s.sheet==='moreChat'">
+    <h2 t-esc="_t('Chat tools')"/>
+    <button class="hud-line" t-on-click="()=>this.searchMessages()" t-esc="_t('Search chat')"/>
+    <button class="hud-line" t-on-click="()=>this.searchMessages('star')" t-esc="_t('Starred messages')"/>
+    <button class="hud-line" t-on-click="()=>{this.open('poll');s.form={question:'',options:'',hours:'24'}}" t-esc="_t('Start a poll')"/>
+    <button class="hud-line" t-on-click="()=>this.schedule()" t-esc="_t('Scheduled messages')"/>
+    <button class="hud-line" t-on-click="()=>this.agenda()" t-esc="_t('Meeting agenda')"/>
+  </t>
+  <t t-elif="s.sheet==='poll'">
+    <h2 t-esc="_t('Start a poll')"/>
+    <form t-on-submit.prevent="postPoll">
+      <label><span t-esc="_t('Question')"/><input required="required" maxlength="180" t-model="s.form.question"/></label>
+      <label><span t-esc="_t('Answers · one per line')"/><textarea rows="4" required="required" maxlength="485" t-model="s.form.options" t-att-placeholder="_t('Add 2 to 6 choices')"/></label>
+      <label><span t-esc="_t('Close after')"/><select t-model="s.form.hours"><option value="1" t-esc="_t('1 hour')"/><option value="24" t-esc="_t('1 day')"/><option value="48" t-esc="_t('2 days')"/><option value="168" t-esc="_t('1 week')"/></select></label>
+      <p t-esc="_t('The room sees the totals. You can change your answer until the poll closes.')"/>
+      <button class="hud-primary" t-att-disabled="s.form.saving" t-esc="_t('Post poll')"/>
+    </form>
+  </t>
+  <t t-elif="s.sheet==='quiet'">
+    <h2 t-esc="_t('Quiet hours')"/>
+    <p t-esc="_t('During these hours, alerts stay in Notifications. Times follow your device.')"/>
+    <form t-on-submit.prevent="()=>this.quiet()">
+      <label><span t-esc="_t('From')"/><input type="time" required="required" t-model="s.form.start"/></label>
+      <label><span t-esc="_t('Until')"/><input type="time" required="required" t-model="s.form.end"/></label>
+      <button class="hud-primary" t-esc="_t('Save')"/>
+      <button type="button" class="hud-line" t-on-click="()=>this.quiet(true)" t-esc="_t('Turn off quiet hours')"/>
+    </form>
+  </t>
+  <t t-elif="s.sheet==='receipts'">
+    <h2 t-esc="_t('Seen by')"/>
+    <p t-esc="_t('These people opened the chat at or after this message.')"/>
+    <p t-foreach="s.form.seen || []" t-as="id" t-key="id" t-esc="who(id)"/>
+    <p t-if="s.form.seen and !s.form.seen.length" t-esc="_t('Nobody yet')"/>
+  </t>
+  <t t-elif="s.sheet==='schedule'">
+    <h2 t-esc="_t('Scheduled messages')"/>
+    <form t-on-submit.prevent="()=>this.schedule('save')">
+      <label><span t-esc="_t('Message')"/><textarea required="required" rows="3" maxlength="4000" t-model="s.form.body"/></label>
+      <label><span t-esc="_t('Send at · your local time')"/><input type="datetime-local" required="required" t-model="s.form.date"/></label>
+      <label><span t-esc="_t('Off the record')"/><input type="checkbox" t-model="s.form.private"/></label>
+      <p t-esc="_t('Text only. Scheduled messages can take up to two minutes to appear. Names do not send mention alerts here.')"/>
+      <button class="hud-primary" t-att-disabled="s.form.saving" t-esc="_t('Schedule')"/>
+    </form>
+    <div class="hud-follow" t-foreach="s.form.list" t-as="row" t-key="row.id">
+      <p t-esc="row.body"/><small t-esc="localSchedule(row.send_at)"/>
+      <button class="hud-line" t-on-click="()=>this.schedule('cancel',row.id)" t-esc="_t('Cancel message')"/>
+    </div>
+  </t>
+ </t>
+</templates>

@@ -1,0 +1,16 @@
+.pbew-late {
+    display: inline-block;
+    margin-inline-start: .25rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--pbim-amber-soft, #FEF3C7);
+    color: var(--pbim-ink, #1B1733);
+    font: 600 12px/1.5 Inter, sans-serif;
+    white-space: nowrap;
+}
+
+.pbdy-punch:has(.pbew-late),
+.punch-list .punch:has(.pbew-late),
+.punch-list .punch .src:has(.pbew-late) {
+    flex-wrap: wrap;
+}
