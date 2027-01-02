@@ -172,7 +172,7 @@ Built locally on `selfserve-s4j`. Only full administrators in the selected compa
 | Columns | Screened headings, kinds, formulas, fixed labels, counts, target columns and choices | Original files, names, private columns, notes, fixed values and staff numbers |
 | Difference | Same file information, cause, draft calculation where available and offered fix choices | Individual gaps, replies and exception notes |
 
-Both include instructions in the reader’s language. Only **Private details hidden** adds a shuffled sample of up to 20 matched people, with numbers and month-level dates. Unusual labels or numbers can be misclassified. Check the preview. Older readings may need **Read again** for dates.
+Both include instructions in the reader’s language. **Include pay figures** allows a shuffled sample of up to 20 matched people. No sample goes out for groups below five. Dates stay here. Check the preview before sending.
 
 ### Checks
 
@@ -185,6 +185,19 @@ Both include instructions in the reader’s language. Only **Private details hid
 - `static/src/{pay_review.js,pay_review.xml,review.xml,setup.scss}`, `views/start_pack.xml`
 - `i18n/{vi_VN,id_ID}.po`
 - `tests/{pay_package_cases,test_pay_read,test_payai_reader}.py`
+
+### Task 3 follow-up
+
+The preview now checks how the file or draft calculates pay before including figures. It counts columns with no figures in the final sample. Both settings use stricter checks for names and numbers in formulas. PayAI can return JSON in a code block. Replies still have to pass the local checks. The wording is updated in all three languages.
+
+Some genuine amounts can resemble codes. A name that is also an ordinary word can block a useful suggestion. The small-file preview test now expects empty rows in the optional setting.
+
+The question tests now check that a retired editor stays blocked when its heading matches a given name. Table tests use a separate row of evidence because punctuation and negative wording in the field labels changed the meaning of the old sample. The evidence checks are unchanged.
+
+The daily message limit now counts completed sends for each sign-in and plan using the company day recorded at sending. The old check compared event timestamps with a separately calculated midnight. The exact cause of the earlier database result remains unconfirmed.
+
+All 215 plain tests passed across pay help, question reading, pay files and draft rules. Separate local checks covered six question formats and the message limit with simulated records. Python, XML, both translations and whitespace checks passed. No database, browser or provider checks ran. The database cases still need a rerun. No commit, push or deployment.
+
 ## Send-back 5
 
 PayAI keeps more of the wording and numbers in leave tables. Fill can still offer the leave types it can read safely. It checks that a draft uses an option it offered and that the quoted rule supports the answer.

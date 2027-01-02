@@ -7,6 +7,7 @@ import hmac
 import json
 import math
 import re
+import unicodedata
 
 from openpyxl.formula import Tokenizer
 from openpyxl.formula.tokenizer import TokenizerError
@@ -22,6 +23,15 @@ _NUMERIC = ('typed', 'same', 'formula', 'mixed')
 _HIDDEN = '[hidden word]'
 # Some ordinary policy words and listed acronyms are also bank names.
 _BANK = re.compile(r'\b(?:bank|ngan hang|rekening|iban|dbs|bca|mandiri|chase)\b')
+_PERSONAL = re.compile(
+    r'\b(?:birth(?:day|date)?|born|d\s*o\s*b|b\s*day|ttl|ns|sinh|lahir|kelahiran|'
+    r'dates?|months?|years?|yyyy|yy|tanggal|tgl|tahun|bulan|nam|thang|'
+    r'age|tuoi|umur|usia|sex|gender|gioi tinh|jenis kelamin|marital|'
+    r'child(?:ren)?|depend[ae]nts?|con|phu thuoc|anak|tanggungan|'
+    r'sick(?:ness)?|maternity|paternity|thai san|om|sakit|melahirkan|'
+    r'address|post\s*(?:code|al)|zip(?:code)?|dia chi|buu chinh|alamat|kode pos|'
+    r'pin|card|kartu|nik|passport|id|phone|mobile|account|transfer|ref(?:erence)?|tai khoan)\b')
+_ADDRESS = re.compile(r'\b(?:anh|chị|cô|ông|bà|cho)\b(?=\W+\w)', re.I)
 _FUNCTIONS = frozenset('SUM MIN MAX AVERAGE IF IFS AND OR NOT IFERROR ABS ROUND ROUNDUP ROUNDDOWN '
                        'INT FLOOR CEILING VLOOKUP SUMIF SUMIFS COUNT COUNTIF'.split())
 _COMMON = {
@@ -59,6 +69,16 @@ def _small(number):
                 and float(number.rstrip('%')) <= 366 and reader._rule(number, '', ''))
 
 
+def _normalized(value):
+    return ''.join(c for c in unicodedata.normalize('NFKC', value)
+                   if unicodedata.category(c) != 'Cf')
+
+
+def _software(value):
+    letters = ''.join(c for c in reader._fold(_normalized(value)) if c.isalpha())
+    return 'odoo' in letters.translate(str.maketrans('οоօøԁ', 'ooood'))
+
+
 def _words(value, masker):
     if not isinstance(value, str) or len(value) > 300:
         return _HIDDEN
@@ -66,7 +86,7 @@ def _words(value, masker):
     safe, _ = masker.prepare(value, sheet=True)
     # Question text allows calendar dates, grades and punctuation. Here even
     # short numbers can be staff codes. Admit only explicit rule quantities.
-    if (re.search('odoo', value, re.I) or _BANK.search(pay_reader._words(value))
+    if (_software(value) or _ADDRESS.search(_normalized(value)) or _BANK.search(pay_reader._words(value))
             or pay_reader._sensitive(value) or re.search(r'[^\w\s.,%()/+\-\[\]]', safe)):
         return _HIDDEN
     safe = reader._MASK.sub(_HIDDEN, safe)
@@ -78,20 +98,36 @@ def _words(value, masker):
     return safe
 
 
-def _formula(value, columns, fixed, masker):
-    """Rebuild from syntax and local aliases. Strings and unknown names are never operands."""
+def _tokens(value):
     if not isinstance(value, str) or not value.startswith('=') or len(value) > 2048:
-        return _HIDDEN
+        return []
     try:
-        tokens = Tokenizer(value).items
+        return Tokenizer(value).items
     except (TokenizerError, ValueError, IndexError):
+        return []
+
+
+def _inputs(tokens, aliases, key):
+    inputs = set()
+    for token in tokens:
+        if token.subtype == 'RANGE':
+            for ref in token.value.split(':'):
+                name = re.sub(r'\[[+-][0-9]{1,3}\]$', '', ref.replace("'", ''))
+                if name != key and name in aliases:
+                    inputs.add(name)
+    return inputs
+
+
+def _formula(tokens, columns, fixed, masker, *, shared=False):
+    """Rebuild from syntax and local aliases. Strings and unknown names are never operands."""
+    if not tokens:
         return _HIDDEN
     output = ['=']
     for index, token in enumerate(tokens):
         raw = token.value
         if token.subtype == 'NUMBER':
             percent = index + 1 < len(tokens) and tokens[index+1].value == '%'
-            output.append(raw if _small(raw + ('%' if percent else '')) else '[number]')
+            output.append(raw if shared and _small(raw + ('%' if percent else '')) else '[number]')
         elif token.subtype == 'RANGE':
             refs = []
             for ref in raw.split(':'):
@@ -120,28 +156,51 @@ def _formula(value, columns, fixed, masker):
     return ''.join(output)
 
 
-def _private(column, view, values, money):
+def _private(column, view):
     labels = (column.get('label', ''), view.get('original_label', ''))
     if (column.get('hidden') or view.get('hidden') or view.get('use') != 'pay'
             or column.get('identity') or view.get('identity')):
         return True
-    if any(type(v) not in (int, float) or not math.isfinite(v) for v in values):
-        return True
     for label in filter(None, labels):
         if (pay_reader._role([label]) in pay_reader._PRIVATE | pay_reader._KEYS | pay_reader._DETAILS
-                or pay_reader._identifier(label, values) or pay_reader._sensitive(label)
+                or pay_reader._sensitive(label) or re.search(r'\bthẻ\b', label, re.I)
                 or _BANK.search(pay_reader._words(label))
-                or re.search(r'\b(?:birth|dob|sinh|lahir|nik|passport|id|phone|mobile)\b',
-                             pay_reader._words(label))):
+                or _PERSONAL.search(re.sub(r'[\W_]+', ' ', pay_reader._words(_normalized(label))))):
             return True
+    return False
+
+
+def _amounts(column, view, rows):
+    if column.get('mixed_text'):
+        return False
+    key = column['column']
+    values, compared, same = [], 0, 0
+    for person in rows:
+        if key not in person['values']:
+            continue
+        value = person['values'][key]
+        if type(value) not in (int, float) or not math.isfinite(value):
+            return False
+        values.append(value)
+        digits = re.sub(r'\D', '', str(person.get('details', {}).get('staff', '')))
+        if digits:
+            if len(digits) > 100:
+                return False
+            compared += 1
+            same += value == int(digits)
+    if not values or same * 2 > compared or all(int(v) == v and 1900 <= v <= 2100 for v in values):
+        return False
+    if any(pay_reader._identifier(label, values) for label in
+           (column.get('label'), view.get('original_label')) if label):
+        return False
     # Check the full column before sampling. Empty cells and a few repeated
     # codes must not make an identifier look like an ordinary amount.
     large = [v for v in values if abs(v) >= 100000 and int(v) == v]
-    return not money and bool(large) and len(set(large)) * 5 >= len(large) * 4
+    return not large or len(set(large)) * 5 < len(large) * 4
 
 
 def _sample(rows, seed):
-    if len(rows) < 2:
+    if len(rows) < 5:
         return []
 
     def order(row):
@@ -159,8 +218,8 @@ def column_alias(column, index):
     return key if re.fullmatch('[A-Z]{1,3}', key) else None
 
 
-def build_package(reading, mode, language, masker, seed, *, targets=(), money=(), cause=None):
-    """Build from a saved stage-3 reading and server choices, never browser text."""
+def build_package(reading, mode, language, masker, seed, *, targets=(), fitted=(), cause=None, money=()):
+    """Build from a saved reading. Ignore older callers' role-based money hints."""
     if mode not in ('formulas', 'hidden') or language not in ('English', 'Vietnamese', 'Indonesian'):
         raise ValueError('Unsupported pay reading')
     rows = reading['rows']
@@ -171,53 +230,56 @@ def build_package(reading, mode, language, masker, seed, *, targets=(), money=()
     hidden.update(int(m[1]) for w in review.get('warnings', ())
                   if (m := re.fullmatch(r'We included hidden pay row (\d+)\.', w)))
     matches = reading.get('matches')
-    people = [p for p in rows if p['row'] not in hidden and
-              (matches is None or str(p['row']) in matches)]
-    staff_numbers = {int(code) for p in rows if re.fullmatch(
-        r'[0-9]{6,24}', code := p.get('details', {}).get('staff', ''))}
-    aliases, numeric, dates, columns = {}, {}, {}, []
+    people = {}
+    for person in rows:
+        row = person['row']
+        identity = matches.get(str(row)) if matches is not None else person.get('key') or row
+        if row not in hidden and identity:
+            people.setdefault(identity, person)
+    eligible = {p['row'] for p in people.values()}
+    aliases, columns = {}, []
     for index, c in enumerate(reading['columns'], 1):
         key = c['column']
-        view = views.get(key, {})
-        kind = c['kind']
-        if kind not in _NUMERIC and not (kind == 'text' and c.get('months')):
-            continue
-        values = [p['values'][key] for p in rows if key in p['values']] if mode == 'hidden' else []
-        if _private(c, view, values, key in money):
-            continue
-        if mode == 'hidden' and (c.get('mixed_text') or not staff_numbers.isdisjoint(values)):
+        if c['kind'] not in _NUMERIC or _private(c, views.get(key, {})):
             continue
         alias = column_alias(c, index)
-        if not alias:
-            continue
-        aliases[key] = alias
-        columns.append(c)
-        if kind == 'text':
-            dates[key] = c['months']
-        elif values:
-            numeric[key] = alias
+        if alias:
+            aliases[key] = alias
+            columns.append(c)
     body = dict(file='File 1', sheet='Sheet 1', people=_count(len(people)),
                 column_count=len(views), columns=[])
+    calculated = set(fitted)
+    shared_formulas = {}
     for c in columns:
-        record = dict(column=aliases[c['column']], heading=_words(c['label'], masker),
-                      kind='month' if c['kind'] == 'text' else c['kind'])
-        if c.get('relative'):
+        key = c['column']
+        record = dict(column=aliases[key], heading=_words(c['label'], masker), kind=c['kind'])
+        if c['kind'] in ('formula', 'mixed') and c.get('relative'):
+            tokens = _tokens(c['relative'])
+            inputs = _inputs(tokens, aliases, key)
+            shared = bool(inputs) and len(eligible.intersection(c.get('formula_rows', ()))) >= 5
             fixed = {ref: 'Fixed %s' % n for n, ref in enumerate(sorted(c.get('fixed', {})), 1)}
-            record['formula'] = _formula(c['relative'], aliases, fixed, masker)
+            record['formula'] = _formula(tokens, aliases, fixed, masker, shared=shared)
+            if shared:
+                calculated.update(inputs)
+                calculated.add(key)
+                shared_formulas[key] = record['formula']
             if fixed:
                 record['fixed'] = {alias: _words(c['fixed'][ref].get('label'), masker)
                                    for ref, alias in fixed.items() if ref in c['relative']}
         body['columns'].append(record)
     if mode == 'hidden':
-        body['dropped_columns'] = len(views) - len(numeric) - len(dates)
         body['rows'] = []
-        for n, person in enumerate(_sample(people, seed), 1):
-            cells = {alias: person['values'][key] for key, alias in numeric.items() if key in person['values']}
-            for key, months in dates.items():
-                month = months.get(str(person['row']))
-                if isinstance(month, str) and re.fullmatch(r'(?:19|20)[0-9]{2}-(?:0[1-9]|1[0-2])', month):
-                    cells[aliases[key]] = month
-            body['rows'].append(dict(person='Person %s' % n, values=cells))
+        if len(people) < 5:
+            body['rows_omitted'] = 'fewer than 5'
+        else:
+            numeric = {c['column']: aliases[c['column']] for c in columns
+                       if c['column'] in calculated and _amounts(c, views[c['column']], rows)}
+            for person in _sample(people.values(), seed):
+                cells = {alias: person['values'][key] for key, alias in numeric.items() if key in person['values']}
+                if cells:
+                    body['rows'].append(dict(person='Person %s' % (len(body['rows']) + 1), values=cells))
+        sent = {alias for row in body['rows'] for alias in row['values']}
+        body['values_not_sent'] = len(views) - len(sent)
     if cause is None:
         body.update(targets=[aliases[k] for k in targets if k in aliases], roles=ROLES,
                     items={**ITEMS, 'unknown': None})
@@ -231,17 +293,29 @@ def build_package(reading, mode, language, masker, seed, *, targets=(), money=()
                     reasons=list(dict.fromkeys([reason, 'unknown'])), fixes=offered)
         if cause.get('draft'):
             letters = {k: aliases[v] for k, v in cause['letters'].items() if v in aliases}
-            body['difference']['draft'] = _formula(cause['draft'], letters, {}, masker)
+            tokens = _tokens(cause['draft'])
+            draft = _formula(tokens, letters, {}, masker, shared=True)
+            if draft != shared_formulas.get(cause.get('source')):
+                draft = _formula(tokens, letters, {}, masker)
+            body['difference']['draft'] = draft
         instructions = _DIFFERENCE[language] + '\n{"reason":"…","fix":null}'
     return _COMMON[language] + '\n' + instructions, body
 
 
-def checked_reply(reply, body):
+def _has_name(text, masker):
+    clean = _normalized(text)
+    words = list(reader._WORD.finditer(clean))
+    return any(masker.people(clean, words)) or any(
+        reader._fold(w[0]) in masker.parts for w in words)
+
+
+def checked_reply(reply, body, masker):
     """No executable text. Only local sentences can name a comparison fix."""
     if not isinstance(reply, str) or len(reply) > 64000:
         return None
+    fence = re.fullmatch(r'\s*`{3}(?:json)?\s*(.*?)\s*`{3}\s*', reply, re.I | re.S)
     try:
-        data = json.loads(reply)
+        data = json.loads(fence[1] if fence else reply)
     except (ValueError, RecursionError):
         return None
     if not isinstance(data, dict):
@@ -261,7 +335,8 @@ def checked_reply(reply, body):
         if (not all(isinstance(x, str) for x in (col, role, item, text))
                 or col not in body['targets'] or col in checked or role not in ROLES
                 or not 1 <= len(text) <= 180 or len(text.split()) > 30 or any(c.isdigit() for c in text)
-                or re.search(r'odoo|[<>{}\[\]`*_@\\]|https?:|[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\ud800-\udfff]', text, re.I)
+                or _software(text) or _has_name(text, masker)
+                or re.search(r'[<>{}\[\]`*_@\\]|https?:|[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\ud800-\udfff]', text, re.I)
                 or not re.fullmatch(r'[^.!?]+[.!?]?', text.strip()) or not any(c.isalpha() for c in text)):
             continue
         checked[col] = dict(role=role, item=item if ITEMS.get(item) == role else 'unknown', sentence=text.strip())

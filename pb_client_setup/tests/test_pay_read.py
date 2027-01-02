@@ -1786,7 +1786,8 @@ class TestPayRead(HttpCase):
             self.admin.save_payai_settings(dict(self.plan._payai_settings(), mode='hidden', setup=2))
             next_preview = self.admin.pay_file_help(*args, approval=first['approval'])['preview']
             self.assertTrue(next_preview['changed'])
-            self.assertIn('700001', next_preview['text'])
+            self.assertNotIn('700001', next_preview['text'])
+            self.assertIn('"rows": []', next_preview['text'])
             provider.assert_not_called()
             result = self.admin.pay_file_help(*args, approval=next_preview['approval'])
             self.assertEqual(result['suggestions'][key]['role'], 'earning')

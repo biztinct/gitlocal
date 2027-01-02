@@ -525,9 +525,11 @@ class Plan(models.Model):
         last = plan._team_events(question, person)[-1:]
         if (last.id or 0) != item or action == 'close' and last.action != 'team_reply':
             raise UserError(self.env._('This question changed. Open it again.'))
-        if action == 'ask' and plan.env['pb.cs.document.event'].sudo().search_count([
-                ('plan_id', '=', plan.id), ('contact_id', '=', person.id), ('action', '=', 'team_ask'),
-                ('create_date', '>=', plan._payai_day(midnight=True))], limit=10) >= 10:
+        # Each contact has a unique sign-in. Count completed sends on the
+        # same company day used by the log, across all questions.
+        if action == 'ask' and plan.env['pb.cs.read'].sudo().search_count([
+                ('plan_id', '=', plan.id), ('requested_by', '=', self.env.uid),
+                ('action', '=', 'ask'), ('outcome', '=', 'done'), ('day', '=', plan._payai_day())]) >= 10:
             plan._payai_log(question, action, 'blocked')
             return dict(error=self.env._('You have sent 10 messages today. You can send more tomorrow.'))
         plan._team_append(question, person, 'team_' + action, text if action == 'ask' else '')

@@ -28205,8 +28205,8 @@ msgstr "Có trong Payobook nhưng không có trong tệp này ·"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
-msgid "We read Excel and CSV files here. A Payobook administrator can ask PayAI for help after checking what will be sent. This may include amounts for up to 20 people, without their names."
-msgstr "Chúng tôi đọc tệp Excel và CSV tại đây. Quản trị viên Payobook có thể nhờ PayAI trợ giúp sau khi kiểm tra nội dung sẽ gửi. Nội dung có thể gồm số tiền của tối đa 20 người, không kèm tên."
+msgid "We read Excel and CSV files here. A Payobook administrator can check what will be sent before asking PayAI for help. This may include numbers used to work out pay for up to 20 people, without their names."
+msgstr "Chúng tôi đọc tệp Excel và CSV tại đây. Quản trị viên Payobook có thể xem trước nội dung sẽ gửi khi nhờ PayAI trợ giúp. Nội dung này có thể gồm số liệu dùng để tính lương của tối đa 20 người, không kèm tên."
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
@@ -30611,14 +30611,14 @@ msgstr "PayAI nhận tiêu đề, công thức và số lượng. Số tiền l�
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
-msgid "The whole workbook, with names, ID numbers, e-mails, bank accounts and other private details hidden"
-msgstr "Toàn bộ sổ tính, đã ẩn tên, số giấy tờ tùy thân, email, tài khoản ngân hàng và thông tin riêng tư khác"
+msgid "Include pay figures"
+msgstr "Gửi thêm số liệu tính lương"
 
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
-msgid "PayAI can also receive amounts and months for up to 20 people, without names or free text."
-msgstr "PayAI cũng có thể nhận số tiền và tháng của tối đa 20 người, không kèm tên hay nội dung nhập tự do."
+msgid "PayAI also gets pay figures for up to 20 people, without their names. These figures come only from columns used to work out pay."
+msgstr "PayAI cũng nhận số liệu của tối đa 20 người, không kèm tên. Chỉ gửi số liệu từ các cột dùng để tính lương."
 
 #. module: pb_client_setup
 #. odoo-javascript

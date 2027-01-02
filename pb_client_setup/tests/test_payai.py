@@ -356,11 +356,19 @@ class TestPayai(HelpFixture, TransactionCase):
                 shape = self.plan._card_format(question)
                 if not shape:
                     continue
-                offered.add(question.bank_key)
                 request = shape.request('English', {}, masker)
+                if question.bank_key == 'WF-16':
+                    # This retired editor has a column label that is a given name.
+                    self.assertTrue(question.retired_into)
+                    self.assertIsNone(request)
+                    continue
                 self.assertTrue(request)
+                offered.add(question.bank_key)
                 raw = example(request['format'])
-                quote = 'We use this rule ' + json.dumps(raw, ensure_ascii=False)
+                if 'rows' in raw:
+                    quote = 'We use this rule\n' + ' | '.join(raw['rows'][0].values())
+                else:
+                    quote = 'We use this rule ' + json.dumps(raw, ensure_ascii=False)
                 text, mapping = masker.prepare(quote)
                 request['sources']['document_1'] = text
                 reply = dict(source='document_1', quote=text, statement='Check this rule.',
@@ -400,7 +408,7 @@ class TestPayai(HelpFixture, TransactionCase):
         with patch.object(type(self.plan), '_team_notify') as notify:
             last = 0
             for i in range(10):
-                self.ask('ask', 'Please explain day %s.' % i, last)
+                self.assertTrue(self.ask('ask', 'Please explain day %s.' % i, last)['ok'])
                 last = self.plan._team_events(self.question, self.main)[-1].id
             notify.assert_called_once()
             q = self.env.ref('pb_client_setup.q_ws_01')

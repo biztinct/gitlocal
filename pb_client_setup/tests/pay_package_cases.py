@@ -25,7 +25,7 @@ class PayPackageCases(unittest.TestCase):
         self.names = ['Lê Mây Quỳnh', 'Sari Wulandari', 'Zafri bin Ruzlan', 'Fern Brookfield']
         self.plants = self.names + ['Mistral Bank', 'PX-784953', '881779923', '771284317',
             '663378892', '910246', '49972118', 'orchid@example.invalid', '+62 812 3456 7551',
-            '85891234', '5258319', '6857432', '7812459']
+            '85891234', '5258319', '6857432', '89276']
         book = Workbook()
         sheet = book.active
         sheet.title = self.names[2]
@@ -39,7 +39,7 @@ class PayPackageCases(unittest.TestCase):
         for index in range(25):
             n = index + 4
             sheet.append(['PX-%d' % (784953 + index), self.names[index % 4],
-                          7812459 if index == 0 else 403001 + index,
+                          89276 if index == 0 else 4301 + index,
                           '=C%d*10%%+$B$2+6857432+IF(C%d>0,0,"%s")' % (n, n, self.names[1]),
                           881779923 + index, 771284317 + index, 663378892 + index, 910246 + index,
                           ' '.join(self.plants), 15, date(2026, 11, 27), 49972118, 11, 85891234,
@@ -60,7 +60,7 @@ class PayPackageCases(unittest.TestCase):
 
     def request(self, mode='formulas', cause=None, lang='English'):
         request = reader.ReadingRequest.for_pay(self.source, mode, lang, self.masker, b'example key',
-                                               targets=['D', 'Z'], money=['C'], cause=cause)
+                                               targets=['D', 'Z'], cause=cause)
         self.assertIs(type(request), reader.ReadingRequest)
         messages = request.messages()
         self.assertIn({'English': 'simple English', 'Vietnamese': 'tiếng Việt', 'Indonesian': 'bahasa Indonesia'}[lang],
@@ -83,19 +83,20 @@ class PayPackageCases(unittest.TestCase):
                     self.assertEqual(cols['C']['heading'], 'Basic pay')
                     if cause:
                         self.assertEqual(body['difference']['people'], 'fewer than 5')
-                        self.assertEqual(body['difference']['draft'], '=C*10%+[number]')
+                        self.assertEqual(body['difference']['draft'], '=C*[number]%+[number]')
                     else:
                         self.assertEqual(body['targets'], ['D'])
                     if mode == 'formulas':
                         self.assertNotIn('rows', body)
-                        self.assertNotIn('40300', json.dumps(body))
+                        self.assertNotIn('4302', json.dumps(body))
                         self.assertNotIn('2026-11', json.dumps(body))
                     else:
-                        self.assertGreaterEqual(body['dropped_columns'], 10)
+                        self.assertGreaterEqual(body['values_not_sent'], 10)
                         self.assertEqual(len(body['rows']), 20)
                         self.assertEqual(body['rows'][0]['person'], 'Person 1')
                         cells = [p['values'] for p in body['rows']]
-                        self.assertTrue(all(p['K'] == '2026-11' for p in cells))
+                        self.assertTrue(all(set(p) == {'C'} for p in cells))
+                        self.assertNotIn('2026-11', json.dumps(body))
                         amounts = [p['C'] for p in cells]
                         self.assertNotEqual(amounts, sorted(amounts))
                         self.assertEqual(body, self.request(mode, cause))
@@ -104,11 +105,11 @@ class PayPackageCases(unittest.TestCase):
         for lang in ('English', 'Vietnamese', 'Indonesian'):
             self.request(lang=lang)
         for raw in ('=C+123456%', '=C+123456', '=C+1.234567', '=C+2026'):
-            self.assertIn('[number]', pay._formula(raw, {'C':'C'}, {}, self.masker))
+            self.assertIn('[number]', pay._formula(pay._tokens(raw), {'C':'C'}, {}, self.masker))
         for text in ('=D+\'Zafri bin Ruzlan\'!A', '=D+"Mistral Bank"', '=Wulandari(C)',
                      '=SUM(C,OtherWorkbook!B)', '=D+FIXED_H998872'):
-            self.assertIn('[hidden word]', pay._formula(text, {'C':'C', 'D':'D'}, {}, self.masker))
-        self.assertEqual(pay._formula('=D[-1]+ROUND(C/26,0)', {'D':'D','C':'C'}, {}, self.masker),
+            self.assertIn('[hidden word]', pay._formula(pay._tokens(text), {'C':'C', 'D':'D'}, {}, self.masker))
+        self.assertEqual(pay._formula(pay._tokens('=D[-1]+ROUND(C/26,0)'), {'D':'D','C':'C'}, {}, self.masker, shared=True),
                          '=D[-1]+ROUND(C/26,0)')
 
     def test_unknown_names_without_a_directory_and_numeric_codes(self):
@@ -136,7 +137,7 @@ class PayPackageCases(unittest.TestCase):
                     body = self.request(mode, self.cause)
                     self.assertNotIn(value, json.dumps(body, ensure_ascii=False))
                     if mode == 'hidden':
-                        self.assertEqual({r['values']['C'] for r in body['rows']}, {403002, 403003})
+                        self.assertEqual(body['rows'], [])
                         self.assertEqual(body['people'], 'fewer than 5')
 
     def test_short_and_long_identifiers_and_mixed_text(self):
@@ -146,10 +147,112 @@ class PayPackageCases(unittest.TestCase):
             b'712541,665202,712541,832149,59247,88\n', 'Test.csv')
         self.source = data
         body = self.request('hidden')
-        self.assertTrue(body['rows'])
-        for row in body['rows']:
-            self.assertEqual(set(row['values']), {'F'})
-        self.assertEqual(body['dropped_columns'], 5)
+        self.assertEqual(body['rows'], [])
+        self.assertEqual(body['values_not_sent'], 6)
+
+    def test_saved_formula_groups(self):
+        book, output = Workbook(), BytesIO()
+        sheet = book.active
+        sheet.append(['Staff number', 'Basic pay', 'Extra pay', 'Lunch', 'Travel pay',
+                      'Bonus', 'Fuel', 'Other pay', 'Total'])
+        for r in range(2, 12):
+            sheet.append([f'J{r}', 3760 + r, f'=B{r}*7%+81' if r <= 6 else 12,
+                          f'={r+35}+{r+57}', f'=B{r}+63' if r <= 5 else 46,
+                          '=11+13', f'=H{r}+5', 21 + r, 350])
+        book.save(output)
+        book.close()
+        self.source = pay_reader.read_pay_file(output.getvalue(), 'Wages.xlsx')
+        for mode in ('formulas', 'hidden'):
+            cause = dict(self.cause, source='C', draft='=A*7%+81', letters={'A': 'B'})
+            body = self.request(mode, cause)
+            columns = {c['column']: c for c in body['columns']}
+            self.assertEqual(columns['C']['formula'], '=B*7%+81')
+            self.assertEqual(body['difference']['draft'], '=B*7%+81')
+            self.assertEqual(columns['D']['kind'], 'typed')
+            self.assertNotIn('formula', columns['D'])
+            self.assertEqual(columns['E']['formula'], '=B+[number]')
+            self.assertEqual(columns['F']['formula'], '=[number]+[number]')
+        self.assertEqual({k for r in body['rows'] for k in r['values']}, {'B', 'C', 'H'})
+        self.assertEqual(body['values_not_sent'], 6)
+        self.source['review']['hidden_rows'] = [3]
+        body = self.request('hidden', cause)
+        self.assertEqual(body['difference']['draft'], '=B*[number]%+[number]')
+        self.assertEqual({k for r in body['rows'] for k in r['values']}, {'H'})
+
+    def test_only_calculation_inputs_and_results(self):
+        # Use the saved reading format so each field can be checked independently.
+        labels = dict(B='Base pay', C='Lunch', D='Extra pay', E='Tax amount', F='Hours',
+                      G='Annual pay', H='Overtime', I='Basic pay', J='Other pay', K='Bonus')
+        cols = [dict(column=k, label=v, kind='typed') for k, v in labels.items()]
+        cols[-1].update(kind='formula', relative='=SUM(B,C,D,E,F,G,H,I)', formula_rows=list(range(7, 17)))
+        views = [dict(column=c['column'], use='pay') for c in cols]
+        rows = [dict(row=n, details=dict(staff=f'Q-{n:04d}-8'),
+                     values=dict(B=3200+n, C=n*10+8, D=501700+n, E=4738200+n, F=37,
+                                 G=1960+n, H=12, I=13, J=870, K=57+n)) for n in range(7, 17)]
+        self.source = dict(rows=rows, columns=cols, review=dict(columns=views))
+        cols[6]['mixed_text'] = True
+        views[7]['original_label'] = 'Kode pos'
+        body = self.request('hidden')
+        self.assertEqual(len(body['rows']), 10)
+        self.assertTrue(all(set(r['values']) == {'B', 'F', 'K'} for r in body['rows']))
+        self.assertEqual(body['values_not_sent'], len(cols) - 3)
+        for label in ('Số con', 'Tahun lahir', 'Jumlah tanggungan', 'Ngày sinh', 'Sex',
+                      'Sickness', 'Kartu', 'Postal code', 'Age in years', 'Số thẻ', 'Usia'):
+            with self.subTest(label=label):
+                cols[4]['label'] = label
+                self.assertTrue(all('F' not in r['values'] for r in self.request('hidden')['rows']))
+        for row in rows[:5]:
+            row['values']['C'] = 4
+        self.assertTrue(all('C' in r['values'] for r in self.request('hidden')['rows']))
+        rows[0]['values']['C'] = 78
+        self.assertTrue(all('C' not in r['values'] for r in self.request('hidden')['rows']))
+
+    def test_sample_counts_match_the_preview(self):
+        for size in range(1, 6):
+            self.source['matches'] = {str(i + 5): i + 1 for i in range(size)}
+            result = self.request('hidden')
+            self.assertEqual(len(result['rows']), size if size == 5 else 0)
+            self.assertEqual(result['values_not_sent'], result['column_count'] - (size == 5))
+            if size < 5:
+                self.assertEqual(result['rows_omitted'], 'fewer than 5')
+        self.source['matches']['9'] = 1
+        self.assertFalse(self.request('hidden')['rows'])
+        self.source.pop('matches')
+        selected = pay._sample(self.source['rows'][1:], b'example key')
+        for person in selected:
+            person['values'].pop('C')
+        result = self.request('hidden')
+        self.assertFalse(result['rows'])
+        self.assertEqual(result['values_not_sent'], result['column_count'])
+
+    def test_fitted_inputs_still_need_numeric_checks(self):
+        source = pay_reader.read_pay_file(
+            ('Staff number,Basic pay,Transport,Fees,Tax,Net pay\n' +
+             ''.join(f'K{n},3790,31,{n},{830000+n},3800\n' for n in range(71, 79))).encode(), 'Pay.csv')
+
+        def sample(fitted):
+            return pay.build_package(source, 'hidden', 'English', self.masker, b'test',
+                                     money='BCDEF', fitted=fitted)[1]
+
+        self.assertFalse(sample([])['rows'])
+        result = sample(['B', 'C', 'D', 'E'])
+        self.assertEqual(len(result['rows']), 8)
+        self.assertTrue(all(set(row['values']) == {'B', 'C'} for row in result['rows']))
+        self.assertEqual(result['values_not_sent'], 4)
+
+    def test_vietnamese_labels_and_reply_screening(self):
+        for word in ('anh', 'chị', 'cô', 'ông', 'bà', 'cho'):
+            self.assertNotIn('minh', pay._words('tiền xe ' + word + ' minh an', self.masker))
+        body = self.request()
+
+        def answer(sentence):
+            raw = dict(column='D', role='earning', item='bonus', sentence=sentence)
+            reply = '```json\n' + json.dumps(dict(columns=[raw])) + '\n```'
+            return pay.checked_reply(reply, body, self.masker)
+
+        self.assertTrue(answer('A regular bonus.'))
+        for name in [*self.names, 'fern', 'WULA\u2060NDARI', 'ＯＤＯＯ', 'o-d\u00ado o']:
+            self.assertIsNone(answer('A bonus for ' + name + '.'))
 
     def test_untrusted_column_choices(self):
         body = self.request()
@@ -158,24 +261,24 @@ class PayPackageCases(unittest.TestCase):
                     dict(sentence='<img src=x>'), dict(sentence='First. Second.'),
                     dict(sentence='a'*181), dict(sentence='Visit https://example.invalid'),
                     dict(sentence='[name-1]'), dict(column=None)]:
-            self.assertIsNone(pay.checked_reply(json.dumps(dict(columns=[dict(good, **bad)])), body))
+            self.assertIsNone(pay.checked_reply(json.dumps(dict(columns=[dict(good, **bad)])), body, self.masker))
         reply = json.dumps(dict(columns=[good, dict(good, role='info')]))
-        self.assertEqual(pay.checked_reply(reply, body)['D']['role'], 'earning')
+        self.assertEqual(pay.checked_reply(reply, body, self.masker)['D']['role'], 'earning')
         for item in ('tax', '<script>', 'new'):
-            result = pay.checked_reply(json.dumps(dict(columns=[dict(good, item=item)])), body)
+            result = pay.checked_reply(json.dumps(dict(columns=[dict(good, item=item)])), body, self.masker)
             self.assertEqual(result['D']['item'], 'unknown')
         for bad in (None, '', '{}', '[]', '[', 'x'*64001):
-            self.assertIsNone(pay.checked_reply(bad, body))
+            self.assertIsNone(pay.checked_reply(bad, body, self.masker))
 
     def test_unoffered_fix_is_not_a_sentence_or_an_action(self):
         body = self.request(cause=self.cause)
         for fix in ('limit', '<b>round</b>', 'use_fix', {}, None):
-            result = pay.checked_reply(json.dumps(dict(reason='round', fix=fix, text='<script>')), body)
+            result = pay.checked_reply(json.dumps(dict(reason='round', fix=fix, text='<script>')), body, self.masker)
             self.assertEqual(result, dict(reason='round', fix=None))
-        self.assertIsNone(pay.checked_reply('{"reason":"limit","fix":"limit"}', body))
-        self.assertEqual(pay.checked_reply('{"reason":"round","fix":"round"}', body)['fix'], 'round')
+        self.assertIsNone(pay.checked_reply('{"reason":"limit","fix":"limit"}', body, self.masker))
+        self.assertEqual(pay.checked_reply('{"reason":"round","fix":"round"}', body, self.masker)['fix'], 'round')
         body = self.request(cause=dict(self.cause, fix=False))
-        self.assertIsNone(pay.checked_reply('{"reason":"round","fix":"round"}', body)['fix'])
+        self.assertIsNone(pay.checked_reply('{"reason":"round","fix":"round"}', body, self.masker)['fix'])
 
     def test_approval_bound_to_actor_company_file_revisions_setting_body_and_last_send(self):
         def sign(value):
@@ -209,8 +312,23 @@ class ServiceCases(unittest.TestCase):
             'plain_pay.reader': reader,
         }
         with patch.dict(sys.modules, imports):
-            from plain_pay.pay_help import PayHelp
+            from plain_pay.pay_help import PayHelp, _fitted_inputs
+        cls.fitted_inputs = staticmethod(_fitted_inputs)
         cls.model = PayHelp
+
+    def test_fitted_total_uses_source_columns(self):
+        rule = dict(kind='sum', columns=['12', '14'], signs=[1, -1], matched_people=18)
+        items = {col: dict(key=str(n), state='converted', role='earning')
+                 for n, col in enumerate('LMNO', 12)}
+        items['O'].update(state='waiting', suggestion=rule, total='net')
+        self.assertEqual(self.fitted_inputs(items), {'L', 'N'})
+        items['O']['state'] = 'accepted'
+        self.assertEqual(self.fitted_inputs(items), {'L', 'N'})
+        for change in [dict(matched_people=3), dict(kind='equal'), dict(columns=['12', '21'])]:
+            items['O']['suggestion'] = dict(rule, **change)
+            self.assertFalse(self.fitted_inputs(items))
+        items['O'].update(suggestion=rule, total=None)
+        self.assertFalse(self.fitted_inputs(items))
 
     def test_direct_access_denied_before_file_or_transaction(self):
         for share, group in [(True, 'client'), (True, 'client_admin'), (False, 'analyst'),
@@ -260,7 +378,7 @@ class ServiceCases(unittest.TestCase):
         upload = SimpleNamespace(id=1, revision=3, name='Test.csv')
         reading = SimpleNamespace(upload_id=upload, columns=data['columns'], review=data['review'],
                                   matches={'2': 8, '3': 9}, _rows=lambda: data['rows'])
-        service._pay_help_scope = lambda *args: (reading, {'C':'17'}, {'B'}, None)
+        service._pay_help_scope = lambda *args: (reading, {'C':'17'}, set(), None)
         sent = []
 
         def send(question, action, config, messages, **audit):
@@ -278,7 +396,8 @@ class ServiceCases(unittest.TestCase):
         self.assertNotIn('700001', first['text'])
         settings.update(mode='hidden', version=2)
         second = ask(first['approval'])['preview']
-        self.assertIn('700001', second['text'])
+        self.assertNotIn('700001', second['text'])
+        self.assertIn('"rows": []', second['text'])
         for field in ('user', 'company'):
             if field == 'user':
                 service.env.uid += 1

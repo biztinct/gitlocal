@@ -28205,8 +28205,8 @@ msgstr "Ada di Payobook tetapi tidak di file ini ·"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
-msgid "We read Excel and CSV files here. A Payobook administrator can ask PayAI for help after checking what will be sent. This may include amounts for up to 20 people, without their names."
-msgstr "Kami membaca berkas Excel dan CSV di sini. Admin Payobook dapat meminta bantuan PayAI setelah memeriksa apa yang akan dikirim. Data ini dapat mencakup jumlah gaji hingga 20 orang tanpa nama mereka."
+msgid "We read Excel and CSV files here. A Payobook administrator can check what will be sent before asking PayAI for help. This may include numbers used to work out pay for up to 20 people, without their names."
+msgstr "Kami membaca berkas Excel dan CSV di sini. Admin Payobook dapat memeriksa apa yang akan dikirim sebelum meminta bantuan PayAI. Data ini dapat mencakup angka untuk menghitung gaji paling banyak 20 orang, tanpa nama mereka."
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.start_pack
@@ -30611,14 +30611,14 @@ msgstr "PayAI menerima judul kolom, rumus, dan jumlah data. Nilai gaji dan data 
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
-msgid "The whole workbook, with names, ID numbers, e-mails, bank accounts and other private details hidden"
-msgstr "Seluruh buku kerja, dengan nama, nomor identitas, email, rekening bank, dan data pribadi lainnya disembunyikan"
+msgid "Include pay figures"
+msgstr "Sertakan angka gaji"
 
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
-msgid "PayAI can also receive amounts and months for up to 20 people, without names or free text."
-msgstr "PayAI juga dapat menerima jumlah dan bulan untuk hingga 20 orang, tanpa nama atau teks bebas."
+msgid "PayAI also gets pay figures for up to 20 people, without their names. These figures come only from columns used to work out pay."
+msgstr "PayAI juga menerima angka untuk paling banyak 20 orang, tanpa nama mereka. Angka hanya diambil dari kolom yang digunakan untuk menghitung gaji."
 
 #. module: pb_client_setup
 #. odoo-javascript
