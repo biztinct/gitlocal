@@ -98,6 +98,33 @@ class HrFormulaConfig(models.Model):
 
         return self.sudo().browse(ordered).exists()
 
+    @api.private
+    @api.model
+    def schemes_for_employees(self, employees):
+        """`{employee_id: scheme(s)}`: :meth:`schemes_for_employee` for many.
+
+        One read of the two stored answers for everybody, where asking one by
+        one loaded a full employee record per person (4,500 people: two
+        minutes). Only a person with no stored answer, or an out-of-date one,
+        is asked about singly."""
+        names = [name for name in ('pb_paid_by_id', 'pb_paid_by_advance_id', 'pb_paid_by_stale')
+                 if name in employees._fields]
+        if 'pb_paid_by_id' not in names:
+            return {}
+        people = employees.sudo()
+        people.fetch(names)
+        out = {}
+        for person in people:
+            ordered = list(dict.fromkeys(
+                person[name].id for name in names if name != 'pb_paid_by_stale' and person[name]))
+            if not ordered or ('pb_paid_by_stale' in names and person.pb_paid_by_stale):
+                found = self.schemes_for_employee(employees.browse(person.id))
+            else:
+                found = self.sudo().browse(ordered)
+            if found:
+                out[person.id] = found
+        return out
+
     @api.model
     def _sc_resolve(self, person):
         """Ask the map itself. Never raises, never writes, never guesses."""

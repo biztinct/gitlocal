@@ -1,6 +1,8 @@
 from odoo.tests import TransactionCase, tagged
 
-from ..headcount import is_location_headcount_request
+from unittest.mock import patch
+
+from ..headcount import headcount_grouping, is_headcount_question
 
 
 @tagged('post_install', '-at_install')
@@ -32,7 +34,48 @@ class TestLocationHeadcount(TransactionCase):
         self.assertEqual(data['datasets'][0]['data'], [2, 1])
 
     def test_local_chart_preserves_qualifiers_for_the_normal_question_path(self):
-        self.assertTrue(is_location_headcount_request(self.prompt))
+        self.assertEqual(headcount_grouping(self.prompt), 'location')
         for prompt in [self.prompt + ' last year', self.prompt + ' for Sales',
-                       'create employees by work location', 'salary by work location']:
-            self.assertFalse(is_location_headcount_request(prompt))
+                       'create employees by work location', 'employees by department last year',
+                       'pie chart of employees by department', 'salary by work location']:
+            self.assertFalse(headcount_grouping(prompt))
+
+    def test_department_count_needs_no_ai_and_no_pay(self):
+        """The owner's own words, which took two minutes: they fell through to
+        the department summary, which reads every salary first."""
+        for prompt in ('create a chart of count of employees by department',
+                       'Show me a bar chart of the number of employees by department.',
+                       'headcount per department'):
+            self.assertEqual(headcount_grouping(prompt), 'department', prompt)
+        for prompt in ('count of employees by department last year', 'pie chart of staff count by department'):
+            self.assertTrue(is_headcount_question(prompt))
+        company = self.env.company
+        parts = self.env['hr.department'].create([
+            {'name': 'Count test A', 'company_id': company.id}, {'name': 'Count test B', 'company_id': company.id}])
+        self.env['hr.employee'].create([
+            {'name': 'Count %s' % n, 'company_id': company.id, 'department_id': parts[n == 0].id} for n in range(3)])
+        Engine, Query = self.registry['payroll.ai.engine'], self.registry['payroll.data.query']
+        with patch.object(Engine, '_get_provider', side_effect=AssertionError('AI asked')), \
+                patch.object(Query, '_query_salary_data', side_effect=AssertionError('pay read')):
+            reply = self.env['payroll.ai.engine'].process_message(
+                'create a chart of count of employees by department')
+            with self.assertRaises(AssertionError):      # the guard itself works
+                self.env['payroll.data.query']._query_salary_data('', {})
+            counted = self.env['payroll.data.query'].query_for_message(
+                'pie chart of count of employees by department', {})
+        data = reply['chart']['data']
+        shown = dict(zip(data['labels'], data['datasets'][0]['data']))
+        self.assertEqual((shown['Count test A'], shown['Count test B']), (2, 1))
+        self.assertEqual(reply['drilldown_kind'], 'department')
+        self.assertEqual(reply['drilldown_keys']['Count test A'], parts[0].id)
+        self.assertEqual(counted['query_type'], 'headcount_by_department')
+
+    def test_pay_schemes_for_many_match_one_by_one(self):
+        Config = self.env.get('hr.formula.config')
+        if Config is None:
+            self.skipTest('no formula engine here')
+        people = self.env['hr.employee'].search([], limit=300)
+        many = Config.schemes_for_employees(people)
+        for person in people:
+            self.assertEqual(many.get(person.id, Config.browse()).ids,
+                             Config.schemes_for_employee(person).ids)

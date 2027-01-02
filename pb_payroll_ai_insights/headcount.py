@@ -2,16 +2,27 @@ import re
 
 # Match the entire request so a time period, second metric, or other filter
 # cannot silently turn into a chart of today's whole workforce.
-_LOCATION_HEADCOUNT = re.compile(
+_HEADCOUNT = re.compile(
     r'(?:(?:can|could|would) you )?(?:please )?'
     r'(?:(?:(?:create|make|draw|plot|show|give|generate)(?: me)? (?:a |the )?)?'
-    r'bar (?:chart|graph)(?: for me)? (?:of |showing |for )?|show(?: me)? )?'
-    r'(?:the )?(?:number of (?:active )?employees|(?:active )?employees|'
-    r'employee count|headcount|staff count) '
-    r'(?:by|per|at each|grouped by) work[- ]locations?[.!?]?'
+    r'(?:bar )?(?:chart|graph)(?: for me)? (?:of |showing |for |with )?|show(?: me)? )?'
+    r'(?:the )?(?:(?:number|count) of (?:active )?(?:employees|staff|people)|(?:active )?employees|'
+    r'(?:employee|staff|people) count|headcount) '
+    r'(?:by|per|at each|in each|grouped by) (?:(?P<location>work[- ]locations?)|departments?)[.!?]?'
 )
+# A question about how many people there are, in any other words: it is never
+# answered from the pay table.
+_COUNT = re.compile(
+    r'headcount|(?:employee|staff|people) count|how many (?:active )?(?:employee|staff|people)|'
+    r'(?:number|count) of (?:active )?(?:employee|staff|people)')
 
 
-def is_location_headcount_request(message):
-    return isinstance(message, str) and bool(
-        _LOCATION_HEADCOUNT.fullmatch(' '.join(message.lower().split())))
+def headcount_grouping(message):
+    """'location' or 'department' when the whole request is only "how many
+    people per ...", which needs no outside AI; else None."""
+    found = isinstance(message, str) and _HEADCOUNT.fullmatch(' '.join(message.lower().split()))
+    return ('location' if found['location'] else 'department') if found else None
+
+
+def is_headcount_question(text):
+    return bool(_COUNT.search(text))

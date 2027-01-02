@@ -2474,3 +2474,21 @@ msgstr "Chưa dọn được cửa sổ. Hãy thử lại."
 #: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js:0
 msgid "Could not start a new chat. Try again."
 msgstr "Chưa mở được cuộc trò chuyện mới. Hãy thử lại."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_engine.py:0
+msgid "Employees by department"
+msgstr "Nhân viên theo phòng ban"
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_engine.py:0
+msgid "Active employees by department. Total: %(count)s. Largest: %(name)s, with %(most)s."
+msgstr "Nhân viên đang hoạt động theo phòng ban. Tổng số: %(count)s. Đông nhất: %(name)s, với %(most)s."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_data_query.py:0
+msgid "Unassigned"
+msgstr "Chưa phân công"
