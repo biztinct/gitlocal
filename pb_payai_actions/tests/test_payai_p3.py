@@ -103,7 +103,7 @@ class _P3Case(TransactionCase):
             return sorted(ours)
         for p in (patch.object(Wizard, '_eligible_employees', eligible),
                   patch.object(Wizard, '_scheme_population',
-                               lambda self_, config_id, base: (list(base), [])),
+                               lambda self_, config_id, base, **kw: (list(base), [])),
                   patch.object(self.registry['payroll.ai.config'], 'get_active_config',
                                lambda self_, *a, **k: self_.browse())):
             p.start()
