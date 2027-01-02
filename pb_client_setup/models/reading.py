@@ -679,7 +679,7 @@ class ReadService(models.Model):
                     if '[amount]' in json.dumps(raw, ensure_ascii=False).lower():
                         warnings.append(self.env._('PayAI hid an amount. Please enter it yourself.'))
                         continue
-                    payload = fresh_shape.decode(raw, proposal['quote'])
+                    payload = fresh_shape.decode(raw, proposal['quote'], offered=body['format'])
                     if payload:
                         checked.append(dict(proposal, source=aliases[proposal['source']], target=current.bank_key,
                                             checked=payload, statement=proposal['quote'], suggestion=''))

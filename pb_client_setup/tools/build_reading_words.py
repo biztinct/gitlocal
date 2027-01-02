@@ -13,7 +13,7 @@ EXTRA = {
 saturdays sundays mile jury volunteering encashed clubbed availed gazetted citizens reservist outlet outpatient
 bank film boss max grant bill times club volunteer outlets gazette inpatient
 fabric assembly linen cutter timetable headcount guide payslip
-entry employed action workweek workshop carryover
+entry employed action workweek workshop carryover cashier chef teacher resign crew mc mothers fathers petrol ramadan
 a i aged handbook handbooks policy policies regulation regulations clause clauses appendix appendices section sections
 contract contracts employee employees employer employers employment workplace payroll personnel staff workforce worker
 workers contractor contractors regular permanent temporary probation probationary trainee trainees intern interns
@@ -59,7 +59,7 @@ please ask choose allow extra tell explain question why how what when where whic
 arrive lose daybreak rotating rotation flexible flexitime timesheet sign signed signature handbook guidelines
 """,
     'vi': """
-nhọc lần sáng học định thông kỳ quyền tám
+nhọc lần sáng học định thông kỳ quyền tám chị bà ông
 sổ tay cẩm nang nội quy định quy chế chính sách chương điều khoản mục phụ lục hướng dẫn nguyên tắc phạm vi đối tượng
 áp dụng công ty doanh nghiệp tổ chức cơ sở chi nhánh văn phòng nhà máy xưởng sản xuất kho cửa hàng trụ địa điểm làm
 việc ban giám đốc trưởng quản lý nhóm nhân viên người lao động sử dụng hợp đồng thời hạn xác không chính thức thử
@@ -86,7 +86,7 @@ dưỡng dưỡng sức rủi ro hỗ trợ trẻ nhỏ thời gian tiền mặt
 thời gian bắt đầu hưởng phép sau khi hoàn thành thử việc quy đổi phép chưa sử dụng chi trả thôi việc quy định chung
 """,
     'id': """
-khitanan baptis mertua lebaran melampirkan bekerja
+khitanan baptis mertua lebaran melampirkan bekerja kalau ramadan
 buku pedoman panduan pegangan aturan peraturan kebijakan ketentuan pasal ayat bab bagian lampiran tata tertib kerja
 perusahaan kantor pusat cabang pabrik tempat lokasi unit departemen tim divisi sumber daya manusia karyawan pegawai
 pekerja tenaga pemberi kerja atasan penyelia supervisor manajer kepala direktur pimpinan pemimpin koordinator staf

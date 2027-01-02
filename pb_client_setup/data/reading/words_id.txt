@@ -1021,6 +1021,7 @@ kadaluwarsa
 kaitan
 kaki
 kaku
+kalau
 kalender
 kalendernya
 kali
@@ -2414,6 +2415,7 @@ quiz
 rabu
 ragu
 rahasia
+ramadan
 ramah
 rancangan
 rangkaian

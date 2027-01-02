@@ -185,3 +185,14 @@ Both include instructions in the reader’s language. Only **Private details hid
 - `static/src/{pay_review.js,pay_review.xml,review.xml,setup.scss}`, `views/start_pack.xml`
 - `i18n/{vi_VN,id_ID}.po`
 - `tests/{pay_package_cases,test_pay_read,test_payai_reader}.py`
+## Send-back 5
+
+PayAI keeps more of the wording and numbers in leave tables. Fill can still offer the leave types it can read safely. It checks that a draft uses an option it offered and that the quoted rule supports the answer.
+
+All 58 plain tests passed in 3.316 seconds. The diff check passed. These tests used sample data and stand-ins for the leave questions. No real provider was called. Database, HTTP and browser tests were not run. The version is unchanged. No commit, push or deployment was made.
+
+## Send-back 6
+
+PayAI now checks dates even when table headings are missing. This can also hide dates in older policy documents. It checks more names and keeps age limits and leave counts where the rule is clear. Fill can read leave totals in tables with notes. It skips a draft when the quoted text does not support the annual amount.
+
+All 64 plain tests passed. The tests used sample Excel and Word files, simulated PDF text and sample leave questions. The diff check passed. No real provider was called. Database, HTTP and browser tests were not run. The version is unchanged. No commit, push or deployment was made.

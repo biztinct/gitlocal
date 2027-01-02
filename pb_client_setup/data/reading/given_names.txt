@@ -133,6 +133,7 @@ bách
 bình
 bích
 bùi
+bạch
 bảo
 bắc
 bằng
@@ -213,6 +214,7 @@ cúc
 cương
 cường
 cảnh
+cầm
 cẩm
 daisy
 dana
@@ -419,6 +421,7 @@ hằng
 học
 hồ
 hồng
+hứa
 hữu
 ibrahim
 ice
@@ -488,6 +491,7 @@ khoa
 khoi
 khánh
 khôi
+khúc
 khải
 kian
 kien
@@ -563,15 +567,19 @@ luu
 luân
 luật
 ly
+lành
 lâm
 lê
 lý
 lĩnh
 lưu
 lương
+lại
+lập
 lễ
 lộc
 lợi
+lục
 lực
 made
 mae
@@ -635,6 +643,8 @@ mun
 murni
 musa
 my
+mạc
+mạch
 mạnh
 mẫn
 mến
@@ -657,6 +667,7 @@ ng
 nga
 ngan
 nghi
+nghiêm
 nghĩa
 ngo
 ngoc
@@ -699,6 +710,7 @@ note
 nuch
 nur
 nurul
+nông
 oak
 oil
 om
@@ -782,6 +794,7 @@ quyết
 quyền
 quân
 quý
+quản
 quảng
 quế
 quốc
@@ -994,6 +1007,7 @@ tim
 tin
 ting
 tiên
+tiêu
 tiến
 to
 toan
@@ -1047,6 +1061,7 @@ tô
 tôn
 tùng
 tú
+tăng
 tươi
 tường
 tạ
@@ -1167,6 +1182,7 @@ zulkifli
 đại
 đạo
 đạt
+đậu
 đặng
 định
 đỗ
