@@ -1,4 +1,13 @@
 <odoo>
+  <template id="replace_answer">
+    <div data-replace-answer="" hidden="hidden">
+      <p>You already have an answer. Replace it with this?</p>
+      <div class="cs-controls">
+        <button type="button" class="pbgs-btn pbgs-btn--pri" data-replace="">Replace my answer</button>
+        <button type="button" class="pbgs-btn" data-keep-answer="">Keep my answer</button>
+      </div>
+    </div>
+  </template>
   <template id="journey"><nav class="cs-journey" aria-label="Set-up steps">
           <a t-if="journey['previous']" class="cs-link" data-question-link="" t-att-href="journey['previous']['url']">← Back</a>
           <div>
@@ -49,9 +58,9 @@
 
   <template id="read_summary" name="Reading results">
     <section t-if="has_read or read_failed" class="pbgs-card pbgs-pad cs-read-summary" id="cs-read-summary" role="status">
-      <p t-if="read_failed" class="cs-read-warning">Your last read did not finish. Your answers are safe. Try again or ask your administrator to check the model.</p>
+      <p t-if="read_failed" class="cs-read-warning">Your last read did not finish. Your answers are safe. Try again in a few minutes, or ask the Payobook team for help.</p>
       <t t-if="has_read">
-        <small>Last completed read · <t t-out="read_time"/><t t-if="last_read.model_used"> · <t t-out="last_read.model_used"/></t></small>
+        <small>Last completed read · <t t-out="read_time"/><t t-if="not person and last_read.model_used"> · <t t-out="last_read.model_used"/></t></small>
         <strong>
           <t t-if="last_read.accepted == 1">1 requirement matched</t>
           <t t-else=""><t t-out="last_read.accepted"/> requirements matched</t>
@@ -85,6 +94,7 @@
         <input type="file" multiple="multiple" hidden="hidden" id="cs-files" accept=".pdf,.xlsx,.xls,.docx,.doc,.png,.jpg,.jpeg,.webp"/>
         <t t-if="kind == 'files'">
           <p>PDF, Excel, Word, photos and scans.</p>
+          <p t-if="person" t-out="upload_hint"/>
           <section class="pbgs-card pbgs-pad">
             <p t-if="not entries and not topic_files">No files yet.</p>
             <div t-foreach="topic_files" t-as="entry" class="cs-row">
@@ -163,7 +173,7 @@
       <aside class="pbgs-side">
         <section class="pbgs-card pbgs-pad pbgs-col">
           <span class="pbgs-eyebrow">Ready to read</span><small t-out="summary"/>
-          <small t-if="next_model">Model for this read · <t t-out="next_model"/></small>
+          <small t-if="not person and next_model">Model for this read · <t t-out="next_model"/></small>
           <button class="pbgs-btn pbgs-btn--pri" data-read="" t-att-disabled="live or bool(read_reason)" t-out="read_label"/>
           <small t-if="read_reason" t-out="read_reason"/>
           <div data-reading="" hidden="hidden" role="status"><progress/> Reading everything…</div>
@@ -245,7 +255,10 @@
                 <span t-if="not line.get('already_answered')" t-out="line['note']"/>
                 <t t-if="line.get('proposal') and not live">
                   <p t-out="line['preview']"/>
-                  <button class="pbgs-btn pbgs-btn--sm" data-action="accept">Right</button>
+                  <p t-if="line.get('warning')" class="cs-read-warning" t-out="line['warning']"/>
+                  <button class="pbgs-btn pbgs-btn--sm" data-action="accept"
+                          t-att-data-revision="line.get('replace_revision')">Right</button>
+                  <t t-if="line.get('replace_revision')" t-call="pb_client_setup.replace_answer"/>
                 </t>
                 <p t-foreach="line['comments']" t-as="comment"><b t-out="comment[0]"/> · <t t-out="comment[1]"/></p>
               </div>

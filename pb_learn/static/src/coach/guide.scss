@@ -1,7 +1,6 @@
 /* =============================================================================
    LEARNREV P2 → PAYAI CALM P1 — the Guide as cards in the one chat, the
-   helper's header (Screen guide pill, place chip), the status strip, the
-   opening card, the dock, the (i) beside a column and the field card it opens.
+   window header, the status strip, the dock, and field help.
 
    PAYAI CALM P1 (owner decision D1): ONE scroll. Nothing sits between the
    header and the chat; the Guide's parts arrive IN the chat as cards (white,
@@ -22,30 +21,9 @@
 .lrn-drawer.lrn-has-guide .payai-embed-body,
 .lrn-drawer.lrn-has-guide .lrn-stream { gap: 12px; }
 
-// -- the header (S1): mark · PayAI · place chip · (space) · pill · More · Close
-// 6 px apart: at the docked 420 px a short place ("On: Runs") still fits
-// beside the worded pill (8 px squeezed it to "On: R…" in the B1 walk).
+// Header spacing
 .lrn-drawer .lrn-dhead { gap: 6px; }
 .lrn-dhead .lrn-dsp { flex: 1 1 auto; min-width: 0; }
-.lrn-dplace {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: 46%;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: #F4F5FB;
-    font-size: 12px;
-    color: #64607E;
-    white-space: nowrap;
-    animation: lrn-xfade 180ms ease-out both;
-
-    .lrn-ic { width: 13px; height: 13px; flex: 0 0 auto; color: #8A86A3; }
-    .lrn-dplacetx { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-    b { font-weight: 650; color: #241F52; }
-}
 // Read by a screen reader, not drawn.
 .lrn-sr {
     position: absolute;
@@ -55,41 +33,13 @@
     clip: rect(0 0 0 0);
     white-space: nowrap;
 }
-.lrn-gpill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    flex: 0 0 auto;
-    height: 30px;
-    padding: 0 10px;
-    border: 1px solid #CBC2EE;
-    border-radius: 999px;
-    background: #EDEAF8;
-    font: inherit;
-    font-size: 12.5px;
-    font-weight: 650;
-    color: #5A4BB0;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background .16s, color .16s, border-color .16s;
-
-    .lrn-ic { width: 14px; height: 14px; }
-    &:hover { background: #5A4BB0; border-color: #5A4BB0; color: #fff; }
-    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; }
-}
 .lrn-dhead .lrn-lpask {
     flex: 0 0 auto;
     gap: 6px;
     white-space: nowrap;
     .lrn-ic { width: 14px; height: 14px; }
 }
-// A very narrow drawer: the pill keeps its icon (and its name as the
-// tooltip and the accessible label).
-@media (max-width: 359px) {
-    .lrn-gpill { width: 32px; padding: 0; justify-content: center; }
-    .lrn-gpilltx { display: none; }
-    .lrn-dplace { max-width: 38%; }
-}
+
 
 // -- the More menu's language row (S1)
 .lrn-menulang {
@@ -104,11 +54,12 @@
 }
 .lrn-langbtn {
     display: inline-flex;
-    flex: 1 1 0;
+    flex: 1 0 auto;
     align-items: center;
     justify-content: center;
     gap: 4px;
     min-width: 0;
+    white-space: nowrap;
     height: 30px;
     padding: 0 8px;
     border: 1px solid #E4E1F2;
@@ -120,7 +71,7 @@
     color: #241F52;
     cursor: pointer;
 
-    .lrn-ic { width: 13px; height: 13px; }
+    .lrn-ic { width: 13px; height: 13px; flex: 0 0 auto; }
     &:hover, &:focus-visible { background: #EDEAF8; outline: none; }
     &.on { background: #5A4BB0; border-color: #5A4BB0; color: #fff; }
 }
@@ -166,11 +117,7 @@
 
     p { margin: 0; }
     &.busy .lrn-gchic { opacity: .55; }
-    // Pressed again while already at the foot of the chat: glow once.
-    &.lrn-gpulse {
-        border-color: #5A4BB0;
-        box-shadow: 0 0 0 4px rgba(90, 75, 176, .16);
-    }
+
 }
 .lrn-gch {
     display: flex;
@@ -328,29 +275,6 @@
     span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
-// ------------------------------------------------------- the opening card (S4)
-.lrn-ctx.lrn-open-ctx { min-width: 0; padding: 2px 0; border: 0; background: transparent; }
-// minmax(0, 1fr): the strip's one-line row text must ellipsize, not widen
-// the card past the drawer (seen in the B1 walk).
-.lrn-open {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-
-    > * { min-width: 0; }
-}
-.lrn-hello {
-    display: grid;
-    gap: 2px;
-    margin: 0;
-    font-size: 17px;
-    font-weight: 750;
-    line-height: 1.3;
-    letter-spacing: -.01em;
-    color: #241F52;
-
-    em { font-style: normal; color: #5A4BB0; }
-}
 .lrn-nowstrip {
     display: flex;
     align-items: center;
@@ -372,84 +296,7 @@
     p span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .lrn-btn { flex: 0 0 auto; white-space: nowrap; }
 }
-.lrn-bigs { display: grid; gap: 8px; }
-.lrn-big {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    width: 100%;
-    padding: 11px 12px;
-    border: 1px solid #E4E1F2;
-    border-radius: 14px;
-    background: var(--vuf-surface, #fff);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition: border-color .16s, background .16s, transform .16s;
 
-    &:hover { border-color: #5A4BB0; background: #F6F4FD; transform: translateY(-1px); }
-    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; }
-}
-.lrn-bigic {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    flex: 0 0 auto;
-    border-radius: 10px;
-    background: #EDEAF8;
-    color: #5A4BB0;
-
-    .lrn-ic { width: 17px; height: 17px; }
-}
-.lrn-bigtx {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-width: 0;
-
-    b { font-size: 13.5px; font-weight: 700; color: #241F52; }
-    small { font-size: 12px; color: #6B6787; }
-}
-.lrn-biggo { display: grid; place-items: center; color: #B5B1CC; flex: 0 0 auto; }
-.lrn-biggo .lrn-ic { width: 16px; height: 16px; }
-.lrn-oask { display: grid; gap: 6px; }
-.lrn-olabel { font-size: 11.5px; font-weight: 650; color: #8A86A3; }
-.lrn-ochips { display: flex; flex-wrap: wrap; gap: 6px; }
-.lrn-ochip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    max-width: 100%;
-    padding: 5px 11px;
-    border: 1px solid #E4E1F2;
-    border-radius: 999px;
-    background: var(--vuf-surface, #fff);
-    font: inherit;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: #241F52;
-    text-align: left;
-    cursor: pointer;
-    transition: border-color .16s, background .16s, color .16s;
-
-    .lrn-ic { width: 13px; height: 13px; flex: 0 0 auto; color: #8A86A3; }
-    &:hover { border-color: #5A4BB0; background: #EDEAF8; color: #5A4BB0; }
-    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; }
-}
-// The promise, one small grey line under the opening card.
-.lrn-dpromise {
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
-    margin: 0;
-    padding: 0 2px;
-    font-size: 11.5px;
-    line-height: 1.45;
-    color: #8A86A3;
-
-    .lrn-ic { width: 13px; height: 13px; margin-top: 2px; flex: 0 0 auto; }
-}
 
 .lrn-glabel {
     margin: 10px 0 6px;
@@ -621,6 +468,7 @@
     color: #8A86A3;
 
     .lrn-ic { width: 14px; height: 14px; flex: 0 0 auto; }
+    input::placeholder { color: var(--vuf-muted, #6B7280); opacity: 1; }
     input {
         flex: 1 1 auto;
         min-width: 0;
@@ -1222,16 +1070,16 @@ body.lrn-help-all label.lrn-fhl, body.lrn-help-all h4.lrn-fhl { width: fit-conte
 .lrn-lp-ratel { font-size: 11.5px; color: #6B6787; margin-right: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-    .lrn-gcard, .lrn-gtmore.in, .lrn-gfoldb.in, .lrn-gfcard, .lrn-fieldcard.in, .lrn-gskel i, .lrn-dstrip, .lrn-dplace { animation: none; }
+    .lrn-gcard, .lrn-gtmore.in, .lrn-gfoldb.in, .lrn-gfcard, .lrn-fieldcard.in, .lrn-gskel i, .lrn-dstrip { animation: none; }
     .lrn-egline, .lrn-fh-toast, .lrn-fh-hint, .lrn-fhl.lrn-fhl-pulse, .lrn-fieldcard.lrn-fc-docked.in { animation: none; }
     .lrn-fhl { transition: none; }
-    .lrn-gchev, .lrn-i, .lrn-gcard, .lrn-gpill, .lrn-big, .lrn-ochip, .lrn-gtrow, .lrn-gfold { transition: none; }
+    .lrn-gchev, .lrn-i, .lrn-gcard, .lrn-gtrow, .lrn-gfold { transition: none; }
     .lrn-big:hover { transform: none; }
     body.lrn-docked .lrn-drawer { animation: none; }
 }
 .lrn-still {
-    .lrn-gcard, .lrn-gtmore.in, .lrn-gfoldb.in, .lrn-gfcard, .lrn-dstrip, .lrn-dplace { animation: none; }
-    .lrn-gcard, .lrn-big, .lrn-ochip, .lrn-gpill { transition: none; }
+    .lrn-gcard, .lrn-gtmore.in, .lrn-gfoldb.in, .lrn-gfcard, .lrn-dstrip { animation: none; }
+    .lrn-gcard { transition: none; }
     .lrn-big:hover { transform: none; }
 }
 
@@ -1396,151 +1244,11 @@ body.lrn-on-library.lrn-guide-on .lrn-fab { display: none; }
     transition: top .2s, left .2s, width .2s, height .2s;
 }
 // A floating Guide that would sit on the control moves to the other side.
-body.lrn-pspot-flip .lrn-drawer:not(.lrn-dockable),
-body.lrn-pspot-flip:not(.lrn-docked) .lrn-drawer { right: auto; left: 22px; }
+body.lrn-pspot-flip .lrn-drawer:not(.lrn-dockable, .lrn-big),
+body.lrn-pspot-flip:not(.lrn-docked) .lrn-drawer:not(.lrn-big) { right: auto; left: 22px; }
 
 @media (prefers-reduced-motion: reduce) {
     .lrn-lp { animation: none; }
     .lrn-pspot-hole, .lrn-lp-meter i { transition: none; }
 }
 .lrn-still .lrn-lp { animation: none; }
-
-// ============================================================ PAYAI CALM P2
-// The calm details. Same family as the P1 cards: white, 1 px #E4E1F2, quiet
-// grey words, indigo #5A4BB0 on hover only. No gradients, no shadows stacked.
-
-// -- S1 "Earlier · N answers": one centred quiet pill; open, the rows under it
-.lrn-efold {
-    display: grid;
-    justify-items: center;
-    gap: 6px;
-    min-width: 0;
-    animation: lrn-g-in .16s ease-out;
-}
-.lrn-earlier {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 12px;
-    border: 0;
-    border-radius: 999px;
-    background: #F4F5FB;
-    font: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    color: #6B6787;
-    cursor: pointer;
-    transition: color .16s, background .16s;
-
-    .lrn-ic { width: 13px; height: 13px; flex: 0 0 auto; }
-    &:hover { color: #5A4BB0; background: #EDEAF8; }
-    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; }
-}
-.lrn-eold {
-    display: grid;
-    gap: 2px;
-    width: 100%;
-    min-width: 0;
-}
-.lrn-erow { min-width: 0; }
-.lrn-erow.open {
-    padding: 0 0 10px;
-    border: 1px solid #E4E1F2;
-    border-radius: 12px;
-    background: var(--vuf-surface, #fff);
-
-    .lrn-tmore { margin: 0 12px; }
-}
-.lrn-ebtn {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    min-width: 0;
-    padding: 6px 10px;
-    border: 0;
-    border-radius: 9px;
-    background: transparent;
-    font: inherit;
-    font-size: 12.5px;
-    color: #6B6787;
-    text-align: left;
-    cursor: pointer;
-    transition: background .16s, color .16s;
-
-    .lrn-ic { width: 14px; height: 14px; flex: 0 0 auto; color: #8A86A3; }
-    > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    i { flex: 0 0 auto; margin-left: auto; font-style: normal; font-size: 11.5px; color: #A29FB8; }
-    &:hover { background: #F4F5FB; color: #241F52; }
-    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: -2px; }
-    &.off { cursor: default; }
-    &.off:hover { background: transparent; color: #6B6787; }
-}
-.lrn-erow.open .lrn-ebtn { color: #241F52; }
-
-// -- S2 the suggestion row: one line, scrolls sideways, fades at the right
-// edge only where there is more to see (the end spacer sits under the fade).
-.lrn-srow {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 6px;
-    flex: 0 0 auto;
-    min-width: 0;
-    padding: 8px 12px 0;
-    border-top: 1px solid #E4E1F2;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-    background: var(--vuf-surface, #fff);
-    animation: lrn-g-in .16s ease-out;
-
-    &::-webkit-scrollbar { display: none; }
-    &::after { content: ""; flex: 0 0 22px; }
-}
-.lrn-schip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    flex: 0 0 auto;
-    padding: 5px 11px;
-    border: 1px solid #E4E1F2;
-    border-radius: 999px;
-    background: var(--vuf-surface, #fff);
-    font: inherit;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: #241F52;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: border-color .16s, background .16s, color .16s;
-
-    .lrn-ic { width: 13px; height: 13px; flex: 0 0 auto; color: #8A86A3; }
-    &:hover { border-color: #5A4BB0; background: #EDEAF8; color: #5A4BB0; }
-    &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: -2px; }
-}
-// The composer under the row loses its own top line: the row and the box read
-// as one footer.
-.lrn-srow + .payai-embed-input,
-.lrn-srow + .lrn-composer { border-top: 0; }
-.payai-embed:has(.lrn-srow) .payai-jump { bottom: 122px; }
-
-// -- S3 after a screen change: "You moved to …", then a compact block
-.lrn-moved {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-    min-width: 0;
-
-    > * { min-width: 0; }
-}
-.lrn-mhead span { white-space: normal; text-align: center; }
-.lrn-mchips .lrn-ochip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-@media (prefers-reduced-motion: reduce) {
-    .lrn-efold, .lrn-srow { animation: none; }
-    .lrn-earlier, .lrn-ebtn, .lrn-schip { transition: none; }
-}
-.lrn-still .lrn-efold, .lrn-still .lrn-srow { animation: none; }

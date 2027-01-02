@@ -456,7 +456,7 @@ const talk = async (replies, { open = true, words = "Why is this stuck?", answer
     const log = [];
     pb.services.payai_desk = one.desk;
     Object.assign(target, {
-        setup() {}, _makeApi: () => ({}), speak: (text) => log.push(`speak:${text}`),
+        setup() {}, _makeApi: () => ({}), _ensureSession: async () => true, _chatIsCurrent: () => true, _runAnswer: (run) => run({ visible: () => true, screen: "approvals" }), speak: (text) => log.push(`speak:${text}`),
         async submitComposer() {
             if (this._bypassRouter()) { return this.sendMessage({}); }
             const text = this.state.inputText;
@@ -483,15 +483,18 @@ const talk = async (replies, { open = true, words = "Why is this stuck?", answer
              html: last.kind === "desk" ? one.html(one.desk.card(last.card)) : "" };
 };
 let t = await talk({}, { open: false });
-check(t.log.join() === "route:Why is this stuck?" && !t.one.calls.length && t.chat.placeholder === "normal box" && t.chat.suggestRow === "row", "no case: PayAI as before");
+check(t.log.join() === "route:Why is this stuck?" && !t.one.calls.length && t.chat.placeholder === "normal box", "no case: PayAI as before");
 await t.chat.sendMessage({ text: "x" });
 await t.chat._marker("guide", "changeroute");
 t.chat._pushHelper(lesson("changeroute"));
 check(t.log.slice(1).join() === "payai:x,marker:guide:changeroute" && t.chat.state.messages.at(-1).answer.blocks.length === lesson("changeroute").answer.blocks.length
       && t.chat._extraSendKwargs({ spoken: true }).voice, "… its answers, its saved lines and its spoken words untouched", t.log.join());
 t = await talk();
-check(t.kinds() === "user,desk" && t.log.join() === "marker:note:deskAsked" && t.chat.placeholder === say("placeholder", "en") && t.chat.suggestRow === null,
+check(t.kinds() === "user,desk" && t.log.join() === "marker:note:deskAsked" && t.chat.placeholder === say("placeholder", "en"),
       "a case is open: the Desk answers, PayAI is not asked", t.log.join());
+t.chat.state.isLoading = true;
+t.chat._discarded = true;
+check(!t.one.desk.chatBusy(), "C2 A: closed chats no longer keep the Desk waiting");
 t = await talk({}, { answering: true });
 check(t.log.join().startsWith("payai:"), "an answer to PayAI's own card is not taken by the Desk");
 
@@ -651,7 +654,7 @@ const drawer = async (replies, words = "How?") => {
         _onKey() { this.state.open = false; },
     });
     const self = Object.assign(Object.create(coach.obj), { state: { turns: [], open: true, question: words, screen: "approvals" }, env: {}, desk: one.desk, _api: null,
-        inputRef: {}, _findTurn: () => null, _turnId: () => "p", _collapseLocal() {}, _markScreen() {}, _scrollFallback() {}, _answerFor: async (key) => lesson("approve", { key }).answer });
+        inputRef: {}, _findTurn: () => null, _turnId: () => "p", _closePanel() {}, _sameChat: () => true, _markScreen() {}, _scrollFallback() {}, _answerFor: async (key) => lesson("approve", { key }).answer });
     await self.ask(self.state.question);
     return { self, one, log, kinds: () => self.state.turns.map((x) => x.kind).join() };
 };

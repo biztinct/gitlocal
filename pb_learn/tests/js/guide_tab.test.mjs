@@ -92,17 +92,17 @@ host.bundle = { screens: CONTENT.screens, global_suggest: [], chrome: CONTENT.ch
 Object.assign(host.state, { ready: true, open: true, screen: "wftime", guide });
 publish("time");
 placeMod.setPlaceSub("pb_workforce", "time", "timeline");
-check(host.screenLabel.endsWith("Time · Timeline"), "the place chip: … Time · Timeline", host.screenLabel);
+check(host.screenLabel.endsWith("Time · Timeline"), "the screen label includes Time · Timeline", host.screenLabel);
 await host._loadGuide();
-const turn = host._pushCard("gcard");
-const card = () => String(host._turnHTML(turn, {}));
+host._guideCard("gcard");
+const card = () => String(host.windowPanelBody);
 host.state.gCard = Object.assign({}, host.state.gCard, { fold: "fields" });
 let html = card();
-check(html.includes(">Time · Timeline</b>"), "the card's head: Time · Timeline");
+check(host.windowPanelTitle.includes("Time · Timeline"), "the card's head: Time · Timeline");
 check(html.includes("Field a") && html.includes("Field c") && !html.includes("Field b"), "Timeline's field and the untagged one, not Exceptions'");
 placeMod.setPlaceSub("pb_workforce", "time", "exceptions");
 html = card();
-check(html.includes(">Time · Exceptions</b>") && html.includes("Field b") && !html.includes("Field a"), "another tab: its own name and fields");
+check(host.windowPanelTitle.includes("Time · Exceptions") && html.includes("Field b") && !html.includes("Field a"), "another tab: its own name and fields");
 
 console.log("T3 only what this person can open");
 const reach = (map) => { places.learnReach.stations = map; };
@@ -124,8 +124,8 @@ let calls = [];
 let give = null;                    // resolves the slow call
 host.orm = { call: (m, meth) => { calls.push(meth);
     return meth === "rpc_right_now" ? new Promise((ok, no) => { give = { ok, no }; }) : Promise.resolve(lazyGuide()); } };
-const fresh = () => { calls = []; host._guideCache.clear(); host._gLive = {}; host.state.turns = []; host.state.gKey = ""; };
-const opening = () => String(host._openingHTML({}));
+const fresh = () => { calls = []; host._guideCache.clear(); host.state.panel = ""; host.state.turns = []; host.state.gKey = ""; };
+const opening = () => String(host.localGreeting);
 await tick();                       // the reads begun above are done
 fresh();
 host.state.open = false;
@@ -133,34 +133,36 @@ await host._loadGuide();
 check(calls.join() === "rpc_guide", "drawer closed: the Guide only, no count", calls.join());
 host.state.open = true;
 await host._loadGuide({ refresh: true });
-check(!calls.includes("rpc_right_now") && !opening().includes("lrn-nowstrip"), "drawer open, no card: still no count, no strip");
-const slow = host._pushCard("gcard");
-const slowCard = () => String(host._turnHTML(slow, {}));
+check(calls.filter((c) => c === "rpc_right_now").length === 1 && !host.windowTools.includes("<b aria-hidden"),
+      "5: opening fetches the slow To do count without showing a badge yet");
+host._guideCard("gcard");
+const slowCard = () => String(host.windowPanelBody);
 check(calls.filter((c) => c === "rpc_right_now").length === 1, "the Screen guide card asks for it, once", calls.join());
 html = slowCard();
 check(html.includes("lrn-gpurpose") && html.includes("lrn-gfolds") && !/lrn-nowstrip|lrn-gskel|c-gnow/.test(html),
       "until it is here: the whole card, no strip, no waiting sign");
-const tickBefore = host.chatPlace;
+const tickBefore = host.state.gTick;
 give.ok(nine);
 await tick();
-check(slowCard().includes("9 entries need fixing this week") && host.chatPlace !== tickBefore, "then the strip appears, and the chat hears of it");
-check(slowCard().includes("lrn-gcard gcard still"), "… and nothing slides in again");
+check(slowCard().includes("9 entries need fixing this week") && host.state.gTick !== tickBefore, "then the strip appears, and the chat hears of it");
+check(host.windowTools.includes(">1</b>"), "5: the badge appears only when the slow list returns");
+check(slowCard() === slowCard(), "the panel body stays stable between updates");
 await host._loadGuide({ refresh: true });
 check(slowCard().includes("9 entries need fixing"), "read again: the last answer stays until the new one");
 give.no(new Error("slow"));
 await tick();
 check(!/lrn-nowstrip|c-gnow/.test(slowCard()) && slowCard().includes("lrn-gfolds"), "a failure: simply no strip");
-const nowTurn = host._pushCard("gnow");
-check(String(host._turnHTML(nowTurn, {})).includes("lrn-gskel"), "the Right now card, asked for: waiting, never \"nothing to do\"");
+host._guideCard("gnow");
+check(String(host.windowPanelBody).includes("lrn-gskel"), "the Right now card, asked for: waiting, never \"nothing to do\"");
 give.no(new Error("no"));
 await tick();
-check(String(host._turnHTML(nowTurn, {})).includes(runtime.esc(runtime.T("gReadFailed"))), "… and it says when it could not be read");
+check(String(host.windowPanelBody).includes(runtime.esc(runtime.T("gReadFailed"))), "… and it says when it could not be read");
 // Another screen's list still comes with its Guide, opening card included.
 fresh();
 host.orm = { call: async (m, meth) => { calls.push(meth); return Object.assign({}, guide, { right_now: nine.right_now }); } };
 await host._loadGuide();
-check(opening().includes("lrn-nowstrip"), "a list that is not slow: on the opening card, as before");
-host._pushCard("gcard");
+check(!opening().includes("lrn-nowstrip") && host.windowTools.includes(">1</b>"), "ready items appear as a badge, outside the greeting");
+host._guideCard("gcard");
 await tick();
 check(!calls.includes("rpc_right_now"), "… and never asked for apart");
 
@@ -169,8 +171,8 @@ fresh();
 host.orm = { call: (m, meth) => { calls.push(meth);
     return meth === "rpc_right_now" ? new Promise((ok, no) => { give = { ok, no }; }) : Promise.resolve(lazyGuide()); } };
 await host._loadGuide();
-const back = host._pushCard("gcard");
-const backCard = () => String(host._turnHTML(back, {}));
+host._guideCard("gcard");
+const backCard = () => String(host.windowPanelBody);
 const counts = () => calls.filter((c) => c === "rpc_right_now").length;
 give.ok(nine);
 await tick();
@@ -188,9 +190,23 @@ host.state.open = false;
 await host._loadGuide({ entered: true });
 check(counts() === 2, "drawer closed: never");
 host.state.open = true;
-host._gLive = {};
+host.state.panel = "";
 await host._loadGuide({ entered: true });
-check(counts() === 2, "drawer open, no card: never");
+check(counts() === 3, "5: an open window reads the count even with every panel closed");
+give.ok(two);
+await tick();
+
+// Each panel asks for current numbers, even when the screen stayed the same.
+host._guideCard("gcard");
+check(counts() === 4 && String(host.windowPanelBody).includes("2 entries need fixing"),
+      "Fix 2: Guide refreshes the same screen and keeps the old list on show");
+give.ok(nine);
+await tick();
+host._guideCard("gnow");
+check(counts() === 5 && String(host.windowPanelBody).includes("9 entries need fixing"),
+      "Fix 2: To do also refreshes the same screen");
+give.ok(nine);
+await tick();
 
 console.log("T5 one press of Show is one arrival");
 const store = {};

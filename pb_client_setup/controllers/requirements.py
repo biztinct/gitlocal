@@ -167,10 +167,12 @@ class Requirements(http.Controller):
             ('Cache-Control', 'no-store')])
 
     @http.route('/client-setup/document', type='http', auth='user', methods=['POST'], sitemap=False)
-    def change(self, action, token, number='', statement='', area=0, source='', kind='manual'):
+    def change(self, action, token, number='', statement='', area=0, source='', kind='manual',
+               replace='', answer_revision=''):
         try:
             with request.env.cr.savepoint():
-                self._start()._change_document(action, token, number, statement, self._integer(area), source, kind)
+                self._start()._change_document(action, token, number, statement, self._integer(area), source, kind,
+                                               replace=replace == '1', answer_revision=self._integer(answer_revision))
             return self._response({'ok': True})
         except AccessError:
             raise Forbidden() from None
@@ -193,8 +195,8 @@ class Requirements(http.Controller):
     @http.route('/client-setup/read', type='http', auth='user', methods=['POST'], sitemap=False)
     def read_sources(self, question=0, revision=0):
         try:
-            with request.env.cr.savepoint():
-                values = self._start()._read_collection(self._integer(question), self._integer(revision))
+            values = self._start()._payai_transaction(
+                lambda service: service._read_collection(self._integer(question), self._integer(revision)))
             return self._response(values, 409 if values.get('error') else 200)
         except AccessError:
             raise Forbidden() from None
@@ -202,10 +204,11 @@ class Requirements(http.Controller):
             return self._response({'error': str(error)}, 409)
 
     @http.route('/client-setup/proposal', type='http', auth='user', methods=['POST'], sitemap=False)
-    def decide(self, item, revision, action, statement=''):
+    def decide(self, item, revision, action, statement='', replace='', answer_revision=''):
         try:
             with request.env.cr.savepoint():
-                self._start()._decide_proposal(self._integer(item), self._integer(revision), action, statement)
+                self._start()._decide_proposal(self._integer(item), self._integer(revision), action, statement,
+                                               replace=replace == '1', answer_revision=self._integer(answer_revision))
             return self._response({'ok': True})
         except AccessError:
             raise Forbidden() from None

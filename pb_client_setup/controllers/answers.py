@@ -1,11 +1,12 @@
 import json
 
 from odoo import http
-from odoo.exceptions import AccessError, ConcurrencyError, UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 from odoo.modules.module import Manifest
 from werkzeug.exceptions import BadRequest, Forbidden
 
+from ..models.payai import _BUSY
 from ..models.money import money_digits, money_labels
 from ..models.approval_page import routes
 from ..models.question_editor import APPROVERS, LATE
@@ -459,8 +460,10 @@ class ClientAnswers(http.Controller):
         languages = plan.env['res.lang'].search([('code', 'in', ['en_US', 'vi_VN', 'id_ID'])])
         own_words = questions.filtered(lambda q: q.bank_key == 'IN-16')
         data = {'route_table': table, 'table_title': table_title,
-                'card': {} if table else plan._application_card(answer, person),
-                'route_cards': plan._route_application_cards(paths, by_question, person) if table else [],
+                'review_note': '' if table else plan._review_note(answer, person),
+                'route_notes': [(q.name, note) for q in paths
+                                if (note := plan._review_note(by_question.get(q.id), person))]
+                               if table and plan._client_apply_on() else [],
                 'own_title': request.env._('Your answers'), 'editing_answer': False,
                 'usual': usuals.get(current.id) if not table and not editing else None,
                 'restore_usual': seed or (plan._draft_usual(current, answer, person, usual_cache) if current and not table else None),
@@ -490,8 +493,29 @@ class ClientAnswers(http.Controller):
             pack._usual_cache = usual_cache
         data['example_label'] = request.env._('Example')
         data['secret_hint'] = request.env._('Never type a password or a key here.')
+        if current:
+            if current.band != 'usual' and not data['locked'] and not table:
+                extra = current._optional_read(lambda: plan._usual_choice(current, answer, person, usual_cache))
+                if editing:
+                    seed = extra
+                else:
+                    data['card_choice'] = extra
+            data.setdefault('card_choice', data['usual'])
+            data['payai'] = plan._payai_card(current, person, answer, data['card_choice'], usual_cache)
+            data['ai_labels'] = dict(
+                simple=request.env._('In simple words'),
+                busy=request.env._('PayAI is reading…'),
+                draft=request.env._('PayAI draft · not checked yet'),
+                use=request.env._('Use this'),
+                fill=request.env._('Fill it from my files'),
+                files=request.env._('PayAI reads the shared files you can open and files on this question. This uses one read.'))
+            data['payai_drafts_json'] = json.dumps(data['payai']['drafts'], ensure_ascii=False)
+            data['ai_pending'] = bool(answer and answer.state == 'open' and answer.value and
+                                      plan.env['pb.cs.line'].sudo().search_count([
+                                          ('accepted_id', '=', answer.id), ('accepted_revision', '=', answer.revision),
+                                          ('card_draft', '=', True)], limit=1))
         if current and not data['live']:
-            data.update(plan._read_status(person, scope=questions))
+            data['read_reason'] = data['payai']['reason']
             # Only the plain fieldset renders a gap and sheet choices. Running
             # next_step here would build the entire guided editor a second time
             # on a separate pack, outside the shared page reads.
@@ -506,12 +530,15 @@ class ClientAnswers(http.Controller):
                 data['destination'] = destination.label if destination else plan._manual_link(current)['label']
             data['found'] = []
             written = plan._written(person, scope=questions)
+            proof_items = plan._inventory(person, lookup=True, scope=questions) if written.filtered('evidence') else {}
             for line in written.filtered(lambda r: not r.confirmed and (
                     r.from_question_id == current or (not r.from_question_id and r.target_id == current))):
                 adapter = adapter_for(plan.env, line.target_id) if line.target_id else None
-                data['found'].append({'row': line, 'same_answer': answer._matches_plain_suggestion(line),
+                data['found'].append({'row': line, 'proof': plan._proof(line, proof_items, plan._document_types()),
+                                      'warning': plan._number_warning(line) if adapter else '',
+                                      'same_answer': answer._matches_plain_suggestion(line),
                                       'existing': bool(line.target_id == current and
-                                      (answer.value or answer.file_ids)), 'preview': adapter.preview(line.proposal) if adapter else '', 'label': request.env._('Fits: %(topic)s', topic=line.target_id.name)
+                                      (plan._read_has_answer(answer) or answer.file_ids)), 'preview': adapter.preview(line.proposal) if adapter else '', 'label': request.env._('Fits: %(topic)s', topic=line.target_id.name)
                     if line.target_id else {'todo': request.env._("We can't do this yet: on the to-do list"),
                     'ask': request.env._('Question for the client'),
                     'manual': request.env._('We can do this: draft ready for checking')}[line.kind]})
@@ -625,53 +652,33 @@ class ClientAnswers(http.Controller):
         words = answer._answer_text(cache=cache)
         return words if words and len(words) <= 48 else request.env._('Answered')
 
-    def _application_html(self, answer, person):
-        card = answer.plan_id._application_card(answer, person)
-        return str(request.env['ir.ui.view']._render_template('pb_client_setup.client_application', {'card': card})) if card else ''
-
-    @http.route('/client-setup/answers/apply', type='http', auth='user', methods=['POST'], csrf=True, sitemap=False)
-    def apply_answer(self, answer, revision, ticks, question=None, token=None, password=None, **extra):
-        if not request.env['pb.cs.plan']._client_apply_on():
-            return self._response({'error': request.env._('This is not available on this site yet.')}, 403)
-        if extra or len(ticks) > 100000:
-            raise BadRequest()
+    @http.route('/client-setup/payai', type='http', auth='user', methods=['POST'], sitemap=False)
+    def payai(self, question, revision, action, text='', item=0, replace=''):
         try:
-            codes = json.loads(ticks)
-        except ValueError:
-            raise BadRequest() from None
-        service = self._start()
-        key = self._integer(answer)
-
-        def page_question(row):
-            q = row.question_id
-            if question and q.adapter_key == 'approval_path':
-                visible = routes(row.plan_id._question_scope(row.plan_id.main_contact_id))
-                anchor = self._integer(question)
-                if anchor in visible.ids:
-                    return anchor
-            return q.id
-
-        try:
-            row = service._client_apply(key, self._integer(revision), codes, token, password=password)
-        except ConcurrencyError:
-            raise
-        except AccessError as error:
-            return self._response({'error': str(error)}, 403)
+            service = self._start()
+            args = (self._integer(question), self._integer(revision), action, text, self._integer(item))
+            if action in ('explain', 'follow', 'fill'):
+                result = service._payai_transaction(lambda reader: reader._payai_request(*args))
+            else:
+                for attempt in range(2):
+                    try:
+                        with request.env.cr.savepoint():
+                            request.env.cr.execute("SET LOCAL lock_timeout = '3s'")
+                            result = service._payai_action(*args, replace=replace == '1')
+                            if action in ('ask', 'close', 'use') and 'draft' not in result and 'error' not in result:
+                                return self._updated_answers(question, result)
+                        break
+                    except _BUSY:
+                        if attempt:
+                            raise service._payai_busy() from None
+            return self._response(result, 409 if result.get('error') else 200)
+        except AccessError:
+            raise Forbidden() from None
         except UserError as error:
-            # A changed answer, permission or warning needs a fresh panel.
-            # Never use a failed lookup as permission to render another plan.
-            plan, person = service._answer_actor()
-            row = plan.env['pb.cs.answer'].search([
-                ('plan_id', '=', plan.id), ('id', '=', key)], limit=1) if key <= 2147483647 else None
-            if row and row.question_id in plan._question_scope(person):
-                return self._updated_answers(page_question(row), dict(error=str(error)), status=409)
             return self._response({'error': str(error)}, 409)
-        message = (request.env._('Done. This is now on your site.') if row._current_requirement().applied_by_client
-                   else request.env._('This is already set on your site.'))
-        return self._updated_answers(page_question(row), dict(message=message))
 
     @http.route('/client-setup/answers/save', type='http', auth='user', methods=['POST'], sitemap=False)
-    def save(self, question, revision, action, value='{}', column_signature=''):
+    def save(self, question, revision, action, value='{}', column_signature='', has_drafts=''):
         service = self._start()
         try:
             if len(value) > 1000000:
@@ -680,6 +687,11 @@ class ClientAnswers(http.Controller):
                 value = json.loads(value)
             except ValueError:
                 raise BadRequest() from None
+            if action == 'pack_read':
+                def read(reader):
+                    row = reader._change_pack_answer(self._integer(question), self._integer(revision), action, value)
+                    return self._saved_answer(reader, row, action)
+                return service._payai_transaction(read)
             with request.env.cr.savepoint():
                 if action in ('usual_keep', 'usual_edit', 'usual_restore'):
                     if not isinstance(value, dict):
@@ -704,24 +716,7 @@ class ClientAnswers(http.Controller):
                        if action.startswith('pack_') else
                        service._save_answer(self._integer(question), self._integer(revision), action, value,
                                             column_signature=column_signature))
-                plan, person, questions, q, current = service._answer_for(row.question_id.id)
-                visible = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
-                application = self._application_html(row, person)
-                restore = plan._draft_usual(q, row, person)
-                restore_token = restore['token'] if restore else False
-                if action.startswith('pack_') or (action == 'start_empty' and q._pack()):
-                    view = plan._pack_client_view(q, row)
-                    view['question_ids'] = questions.ids
-                    view['suggestions'] = plan._pack_document_suggestions(q, person)
-                    return self._response({'application': application, 'revision': row.revision, 'usual_kept': row.usual_kept and not view['editing'],
-                                           'restore_usual': restore_token, 'status': self._status(q, row),
-                                           'state': row.state, 'pack_view': view, 'start_unchecked': row._start_unchecked(), 'start_warning': row.fill_warning,
-                                           'summary': row._answer_text() if row.state == 'answered' else '',
-                                           'summary_item': self._answer_summary(row, plan, person)})
-                return self._response({'application': application, 'revision': row.revision, 'usual_kept': row.usual_kept, 'restore_usual': restore_token, 'gap': {} if row.released_current else q._next_detail(row.value or {}), 'status': self._status(q, row), 'state': row.state,
-                                       'start_unchecked': row._start_unchecked(), 'start_warning': row.fill_warning,
-                                       'summary': (row._answer_text() or q.name) if row.state in ('answered', 'talk') else '',
-                                       'summary_item': self._answer_summary(row, plan, person), 'worked': plan._worked_example(q, {r.question_id.id: r for r in visible})})
+                return self._saved_answer(service, row, action, has_drafts=has_drafts == '1')
         except AccessError:
             raise Forbidden() from None
         except UserError as error:
@@ -730,6 +725,30 @@ class ClientAnswers(http.Controller):
             if hasattr(error, 'approval_box'):
                 return self._response({'error': str(error), 'box': error.approval_box}, 409)
             return self._response({'error': str(error)}, 409)
+
+    def _saved_answer(self, service, row, action, *, has_drafts=False):
+        plan, person, questions, q, current = service._answer_for(row.question_id.id)
+        visible = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
+        review_note = plan._review_note(row, person)
+        restore = plan._draft_usual(q, row, person)
+        restore_token = restore['token'] if restore else False
+        card = {}
+        if has_drafts:
+            lines, _ = plan._payai_lines(q, person, current)
+            card = dict(ids=lines.ids, replace=plan._read_has_answer(current))
+        if action.startswith('pack_') or (action == 'start_empty' and q._pack()):
+            view = plan._pack_client_view(q, row)
+            view['question_ids'] = questions.ids
+            view['suggestions'] = plan._pack_document_suggestions(q, person)
+            return self._response({'card': card, 'review_note': review_note, 'revision': row.revision, 'usual_kept': row.usual_kept and not view['editing'],
+                                   'restore_usual': restore_token, 'status': self._status(q, row),
+                                   'state': row.state, 'pack_view': view, 'start_unchecked': row._start_unchecked(), 'start_warning': row.fill_warning,
+                                   'summary': row._answer_text() if row.state == 'answered' else '',
+                                   'summary_item': self._answer_summary(row, plan, person)})
+        return self._response({'card': card, 'review_note': review_note, 'revision': row.revision, 'usual_kept': row.usual_kept, 'restore_usual': restore_token, 'gap': {} if row.released_current else q._next_detail(row.value or {}), 'status': self._status(q, row), 'state': row.state,
+                               'start_unchecked': row._start_unchecked(), 'start_warning': row.fill_warning,
+                               'summary': (row._answer_text() or q.name) if row.state in ('answered', 'talk') else '',
+                               'summary_item': self._answer_summary(row, plan, person), 'worked': plan._worked_example(q, {r.question_id.id: r for r in visible})})
 
     @http.route('/client-setup/answers/departments', type='http', auth='user', methods=['POST'], sitemap=False)
     def departments(self, question, revision, source):
@@ -762,8 +781,8 @@ class ClientAnswers(http.Controller):
             with request.env.cr.savepoint():
                 answer = service._attach_answer_file(self._integer(question), self._integer(revision),
                                                       file.filename, file.read(10 * 1024 * 1024 + 1))
-                _, person = service._answer_actor()
-                return self._response({'application': self._application_html(answer, person),
+                plan, person = service._answer_actor()
+                return self._response({'review_note': plan._review_note(answer, person),
                                        'revision': answer.revision, 'name': answer.file_ids[-1].name,
                                        'status': self._status(answer.question_id, answer)})
         except AccessError:

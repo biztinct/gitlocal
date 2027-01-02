@@ -1730,3 +1730,116 @@ class TestPayRead(HttpCase):
             question = next(q for q in card['questions'] if 'yes' in q['choices'])
             self.assertNotIn('Is that on purpose?', question['text'])
             self.assertNotIn('4321',json.dumps(card))
+
+    def test_pay_help_rejects_other_roles_before_opening_a_transaction(self):
+        self.plan.analyst_id = self.ordinary.env.user
+        model = type(self.plan)
+        with patch.object(model, '_payai_transaction', side_effect=AssertionError('Unexpected read')):
+            for service in (self.client, self.helper, self.ordinary, self.setup_manager, self.manager):
+                for cause in (None, 1):
+                    with self.assertRaises(AccessError):
+                        service.pay_file_help(1, 1, 'test', cause=cause, run=1)
+            with self.assertRaises(AccessError):
+                self.admin.with_context(allowed_company_ids=self.env.company.ids).pay_file_help(1, 1, 'test')
+            self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', '1')
+            with self.assertRaises(AccessError):
+                self.admin.pay_file_help(1, 1, 'test')
+
+    def test_pay_help_off_only_checks_for_history(self):
+        u, _ = self._save()
+        self.admin.save_payai_settings(dict(self.plan._payai_settings(), enabled=False))
+        self.assertTrue(self.plan.payai_off)
+        self.admin.pay_review(u.id)
+
+        def count():
+            self.env.flush_all()
+            self.env.invalidate_all()
+            before = self.env.cr.sql_log_count
+            self.assertFalse(self.admin.pay_review(u.id)['payai'])
+            return self.env.cr.sql_log_count - before
+
+        with patch.object(type(self.plan), '_pay_help_panel', return_value=None):
+            baseline = count()
+        with patch.object(type(self.plan), '_connection', side_effect=AssertionError('Unexpected connection')):
+            self.assertEqual(count(), baseline + 1)
+
+    def test_pay_help_preview_setting_reservation_and_explicit_role(self):
+        for n in range(3):
+            self._employee('Example %s' % n, 'X%s' % n)
+        u, _ = self._save(b'Staff number,Basic pay,Fuel\nX0,700001,21\nX1,700002,23\nX2,700003,25\n')
+        self._act(u, 'confirm')
+        draft = self._draft(u, 'build')
+        key = self._item('Fuel')['key']
+        self.assertTrue(self._item('Fuel')['review_role'])
+        args = (u.id, u.revision, draft['token'])
+        reply = json.dumps(dict(columns=[dict(column='C', sentence='This may cover travel.',
+                                              role='earning', item='allowance')]))
+        model = type(self.plan)
+        # Keep these fixtures on the test cursor. The separate reservation
+        # and unlocked provider are exercised by the shared concurrency suite.
+        with (patch.object(model, '_payai_transaction', lambda service, fn: fn(service)),
+              patch.object(model, '_connection', return_value=True),
+              patch.object(model, '_request_reading', return_value=reply) as provider):
+            self.assertFalse(self.manager.pay_review(u.id)['payai'])
+            first = self.admin.pay_file_help(*args)['preview']
+            self.assertNotIn('700001', first['text'])
+            self.admin.save_payai_settings(dict(self.plan._payai_settings(), mode='hidden', setup=2))
+            next_preview = self.admin.pay_file_help(*args, approval=first['approval'])['preview']
+            self.assertTrue(next_preview['changed'])
+            self.assertNotIn('700001', next_preview['text'])
+            self.assertIn('"rows": []', next_preview['text'])
+            provider.assert_not_called()
+            result = self.admin.pay_file_help(*args, approval=next_preview['approval'])
+            self.assertEqual(result['suggestions'][key]['role'], 'earning')
+            self.assertTrue(self._item('Fuel')['review_role'])
+            self.assertEqual(result['left'], 1)
+            messages = provider.call_args.args[-1].messages()
+            self.assertEqual(next_preview['text'], '\n'.join(m['content'] for m in messages))
+            audit = self.env['pb.cs.read'].sudo().browse(result['history'][0]['id'])
+            self.assertEqual((audit.pay_file, audit.pay_mode, audit.pay_bytes, audit.requested_by),
+                             (u.id, 'hidden', next_preview['size'], self.admin.env.user))
+            self.assertTrue(audit.pay_digest and not audit.explanation)
+            self.assertTrue(result['history'][0]['ok'])
+            new = self.admin.pay_file_help(*args, approval=next_preview['approval'])['preview']
+            provider.assert_called_once()
+            provider.return_value = None
+            failed = self.admin.pay_file_help(*args, approval=new['approval'])
+            self.assertTrue(failed['error'])
+            self.assertEqual(failed['left'], 1)
+            self.assertFalse(failed['history'][0]['ok'])
+            self.assertTrue(failed['history'][0]['unreachable'])
+            provider.return_value = 'No valid columns here.'
+            preview = self.admin.pay_file_help(*args)['preview']
+            rejected = self.admin.pay_file_help(*args, approval=preview['approval'])
+            self.assertIn('used one read', rejected['error'])
+            self.assertEqual(rejected['left'], 0)
+            self.assertFalse(rejected['history'][0]['ok'])
+            self.assertFalse(rejected['history'][0]['unreachable'])
+            self.admin.save_payai_settings(dict(self.plan._payai_settings(), enabled=False))
+            self.assertEqual(self.admin.pay_review(u.id)['payai'], dict(left=0, history=rejected['history']))
+            self.assertFalse(self.manager.pay_review(u.id)['payai'])
+            self.admin.pay_review(u.id, u.revision, 'role', key=key, role='earning', token=draft['token'])
+            self.assertFalse(self._item('Fuel')['review_role'])
+            self.assertEqual(self._item('Fuel')['role'], 'earning')
+
+    def test_pay_help_difference_is_text_only_and_uses_the_shared_limit(self):
+        u = self._pay_book('round')
+        draft = self._draft(u, 'build')
+        summary = self._finish(u)
+        cause, = summary['causes']
+        args = dict(item=u.id, revision=u.revision, token=draft['token'], run=summary['id'], cause=cause['id'])
+        before = self.plan.pay_draft_id.fingerprint
+        model = type(self.plan)
+        self.admin.save_payai_settings(dict(self.plan._payai_settings(), setup=1))
+        with (patch.object(model, '_payai_transaction', lambda service, fn: fn(service)),
+              patch.object(model, '_connection', return_value=True),
+              patch.object(model, '_request_reading', return_value='{"reason":"round","fix":"limit"}') as provider):
+            preview = self.admin.pay_file_help(**args)['preview']
+            provider.assert_not_called()
+            result = self.admin.pay_file_help(**args, approval=preview['approval'])
+            self.assertIn('round', result['text'])
+            self.assertNotIn('limit', result['text'])
+            self.assertEqual(self.plan.pay_draft_id.fingerprint, before)
+            self.assertEqual(result['left'], 0)
+            self.assertTrue(self.admin.pay_file_help(**args)['error'])
+            provider.assert_called_once()

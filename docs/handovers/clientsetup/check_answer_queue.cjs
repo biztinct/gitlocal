@@ -300,42 +300,15 @@ test("Keep all previews only this topic and cancel makes no request", async t =>
     assert.deepEqual(requests[0].value, {area: "7", choices: [{id: 2, token: "two"}, {id: 3, token: "three"}]});
 });
 
-test("Only the offered ticks and one answer are sent and the result replaces the button", async t => {
-    const {w, find, requests} = page(t, null, `<p hidden data-usual-result></p>
-        <div data-client-application><section data-application="24" data-revision="7">
-        <button data-show-apply>Apply to my site</button>
-        <div data-apply-panel hidden><input type="checkbox" value="first"><input type="checkbox" value="second">
-        <button data-apply-now disabled>Apply now</button></div></section></div>`);
-    find("[data-show-apply]").click();
-    assert.equal(find("[data-apply-panel]").hidden, false);
-    find("input[value=first]").click();
-    assert.equal(find("[data-apply-now]").disabled, true);
-    find("input[value=second]").click();
-    assert.equal(find("[data-apply-now]").disabled, false);
-    const next = w.document.body.cloneNode(true);
-    next.querySelector("[data-client-application]").textContent = "On your site · 1 Jan · Ari";
-    find("[data-apply-now]").click();
-    find("[data-apply-now]").click();
-    await tick();
-    assert.equal(requests.length, 1);
-    const {url, body, reply} = requests[0];
-    assert.equal(url, "/client-setup/answers/apply");
-    assert.deepEqual([...body.keys()].sort(), ["answer", "csrf_token", "revision", "ticks"]);
-    assert.equal(body.get("answer"), "24");
-    assert.equal(body.get("revision"), "7");
-    assert.deepEqual(JSON.parse(body.get("ticks")), ["first", "second"]);
-    reply({page: next.outerHTML, message: "Done. This is now on your site."});
-    await tick();
-    assert.equal(find("[data-apply-now]"), null);
-    assert.match(find("[data-client-application]").textContent, /On your site/);
-    assert.equal(find("[data-usual-result]").textContent, "Done. This is now on your site.");
+test("A contact sees only the review note after saving", async t => {
+    const {w, find, requests} = page(t, null, '<div data-review-note></div>');
     find("[data-add-row]").click();
     find("[data-key]").value = "Edited";
     find("[data-key]").dispatchEvent(new w.Event("input", {bubbles: true}));
     await new Promise(resolve => setTimeout(resolve, 420));
-    requests[1].reply({revision: 8, application: '<section data-application="24" data-revision="8">Changed since it was applied.<button data-show-apply>Apply to my site</button></section>'});
+    assert.equal(requests.length, 1);
+    requests[0].reply({revision: 2, review_note: "Your administrator will check this"});
     await tick();
-    assert.equal(find("[data-application]").dataset.revision, "8");
-    assert.match(find("[data-client-application]").textContent, /Changed since/);
-    assert.ok(find("[data-show-apply]"));
+    assert.equal(find("[data-review-note]").textContent, "Your administrator will check this");
+    assert.equal(find("[data-review-note] button, input[type=password]"), null);
 });

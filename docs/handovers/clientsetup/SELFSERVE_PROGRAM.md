@@ -69,6 +69,7 @@ start pack ship in en / vi / id; sites already live are out of scope for this ro
 | S2 Question sets and controls | Usual choices ("Keep the usual choice") for the second band; question sets per plan and custom sets; plan rename; the SS-R2 control wired into review and apply. | Letting a client apply settings: every pack's ticks and refusals must still hold. |
 | S3 Payroll replay | Past pay files → pay scheme draft (existing workbook import, layout detection, number fitting) → replay of past months → difference clusters with fixes → sign-off. | Correctness of pay. Exact-match mode; exceptions per person. |
 | S4 PayAI beside every question | Explain, fill from files, usual choice, hand-over; pay-file reading under SS-R3; read limits. | Privacy of pay data; AI never writes settings. |
+| S5 Client's administrator applies answers | The signed-in client administrator, chosen by our team, checks and applies answers; the contact-person path is removed. Switch `pb_client_setup.client_apply`, off everywhere. | A client login changes settings: one narrow elevation, re-checked at every press. |
 
 Each stage is built on its own branch line, checked (independent code review + browser walk +
 local tests), parked on `parked/selfserve-s<n>`, then released under the project's release rules.
@@ -225,3 +226,110 @@ smallest amount when the opened question is only just out of sight.
 - Stage 3 continues on branch `selfserve-s3b` (worktree `selfserve-s2`), which starts from the
   released stage 2 code plus the stand-alone pay-file reader (`ac11ec642`).
 
+## 9. Stage 3 — built, checked, RELEASED (2 January 2027, 11:09–11:12 am Sydney)
+
+Built by Codex (gpt-6.3-astra, high; one session, eleven send-backs), checked by independent
+Claude reviews after each round and by five browser walks; the last faults were fixed by the
+orchestrator (see "Checker's fixes after send-back 11" in `SELFSERVE_S3_REPORT.md`).
+`pb_client_setup` 19.0.21.0.0, `pb_hr_fullandfinal` 19.0.1.4.3 (files only: code and code translations, no upgrade).
+
+**Pay from your files.** The client uploads past pay months. The site reads them, our
+administrator confirms which column is what, pay rules are proposed in plain words, and every
+person in every month is calculated again and compared with the client's own number. Differences
+are fixed or noted as exceptions; sign-off saves one new pay scheme in DRAFT. The client sees a
+card with counts and the questions meant for them.
+
+Design rule: until sign-off nothing about the draft exists in any pay-engine table. Nothing on
+this page switches a pay scheme on. No file, name or amount goes to the AI service; the setting
+"what PayAI may read" is stored but nothing acts on it yet (stage 4, task 3).
+
+**New owner decision, 2 January 2027 (replaces the switched-off design of section 8):** answers
+are applied by the client's own administrator, signed in to the site, not by the contact. Brief:
+`SELFSERVE_S5_HANDOVER.md`. `pb_client_setup.client_apply` stays off everywhere until that build
+has its own security review and the owner's yes.
+
+### Open items
+
+1. Three old test failures, all in the switched-off path and present in stage 2 as released:
+   `TestClientApply.test_agency_invite_cannot_send_contact_link`,
+   `TestClientApply.test_manager_cannot_strip_or_restore_group_or_switch_account_type`,
+   `TestGuidedClient.test_forced_password_page_reachable_for_client`. Stage 5 removes that path.
+2. The faults found in walk 5 were fixed and tested, but the page was not walked again after.
+3. "Open the pay scheme" after sign-off was not followed in a browser.
+4. Removing an exception and adding it again brings back the earlier sign-off.
+5. No signed-in walk on a live site.
+
+### 9.x Release record
+
+- Server clone (from p0clone), same code: upgrade zero errors; 907 wider tests, 4 failures: the
+  three of open item 1, and `TestClientApply.test_confirmation_private_once_no_message_no_password_reuse`,
+  a test-tool difference (the server's framework names level 25 "INFO", so `assertLogs(level='INFO')`
+  misses level 20). 86 pay tests and 19 usual-choice tests pass on the local copy. Clone removed by
+  hand, deploy note written.
+- Upgrading `pb_hr_fullandfinal` re-checks about 100 dependants (114 s a database on the clone, 12 to
+  24 minutes in all). Its change needs no upgrade, so its version stayed 19.0.1.4.3, its files were
+  copied and only `pb_client_setup` was upgraded (24 s a database).
+- Released 11:09–11:12 am Sydney, risky tier, `pbrel-20270102-000915-19037` at `82a8f0e51`, RESULT
+  OK on six databases, 154 s down, 169 s total. Owner approved on the question card about 10:15 am.
+- After: `pb_client_setup.client_apply` is set on no database, scheduled-job counts unchanged, sign-in
+  pages 200, the pay page sends a visitor to sign-in, no errors in the log since the start.
+
+## 10. Stages 4 and 5 — built and checked together, `pb_client_setup` 19.0.22.0.0
+
+Briefs: `SELFSERVE_S4_HANDOVER.md`, `SELFSERVE_S4_TASK3.md`, `SELFSERVE_S4_SENDBACK_1.md`,
+`SELFSERVE_S5_HANDOVER.md`. Reports: `SELFSERVE_S4_REPORT.md`, `SELFSERVE_S5_REPORT.md`.
+Built by Codex (gpt-6.3-astra, high; three sessions, joined on one branch), checked by three
+independent Claude reviewers and two browser walkers; last faults fixed by the orchestrator.
+
+**Stage 4, "Ask PayAI".** On a question, the client can ask for an explanation or a suggestion
+from their own files. A suggestion only fills the form; the client still saves it and our team
+still checks it. Names, IDs, emails and bank details are hidden before anything is sent. On the
+pay pages, administrators only, PayAI reads headings and formulas by default ("What PayAI may
+read"). Reads are limited to 200 a day during set-up and 20 after go-live.
+
+**Stage 5, the client's administrator applies answers.** Our team chooses who turns answers into
+settings and names one person. That person checks each answer and presses "Use this on our
+site". The permission ends by itself when the person, role, company or plan changes. The
+contact-person path of stage 2 is gone. The switch is OFF on every site.
+
+**Also fixed:** a contact with a temporary password can reach the choose-password page (a live
+fault before this release), cannot keep the temporary password, and can sign out from it; the
+plan page's "Review application" marks; every page counts the same questions.
+
+### Checks
+
+- Server clone: upgrade 34 s, no errors, switch not set, no active jobs.
+- Page tests: 134 of 134. Before this, 21 of 131 failed on the released version, all from
+  matchers the framework lacks, old selectors or presses faster than a person's; none was a
+  product fault.
+- Server clone, whole module minus browser tests: 1,007 tests, 2 failures, both fixed after it:
+  two performance-review questions counted on the plan but not on the client's page, and a test
+  written in a form the server's framework refuses. Re-run on the final version
+  (the eight classes the fixes touch): 219 tests, 0 failures. Clone removed by hand.
+- 16 browser tests pass on the local copy. Two timed out on a loaded computer and passed alone.
+- The eight `check_*.py` scripts pass.
+- Browser walk of the administrator path with the switch off (no trace, direct calls refused) and
+  on (all earlier faults fixed, 148 questions on the plan, the review and the welcome page).
+
+### Open items
+
+1. **Before the switch is turned on anywhere** (needs the owner's yes): a real sign-in test and a
+   simultaneous-press test; and the approval log and change log name our team member where the
+   client's administrator pressed. Correct that first.
+2. The staff choose-password page (`biz_access`) still accepts the temporary password again.
+3. Table questions have no "Use the usual choice instead". The tax-year question lists 13 nearly
+   identical usual lines.
+4. Short staff names hide the same ordinary words from PayAI; suggestions are a little weaker, never less safe.
+5. Removing an exception and adding it again brings back the earlier sign-off (stage 3).
+6. One person may be both the contact and the client's administrator.
+7. No signed-in walk on a live site.
+8. **Our team cannot give a contact a fresh sign-in link or password from the plan.** Naming the
+   contact again is refused, "Send" skips people already invited but still says the invitations
+   are ready, and Access Studio does not list contacts. Only the Users screen works. Older than
+   this release; it is the next follow-up.
+9. After a password is changed by someone else, the first sign-in in a browser that still holds
+   the old session fails with a reference number; the second works. General sign-in page, older
+   behaviour not checked on the live version.
+10. Small: one old date style in the review ("01/02/2027"); "Keep as it is"/"Remove" in the
+    administrator's After column where our team sees "Not set yet"; person lists under "People
+    and topics" have no arrow.

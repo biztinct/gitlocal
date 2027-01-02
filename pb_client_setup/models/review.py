@@ -6,7 +6,7 @@ import logging
 
 from psycopg2 import OperationalError
 
-from odoo import api, fields, models
+from odoo import api, fields, models, tools
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date, format_datetime
 
@@ -48,7 +48,6 @@ class Requirement(models.Model):
     applied_by_client = fields.Boolean(copy=False)
     permission_user_id = fields.Many2one('res.users', ondelete='restrict', copy=False)
     taken_back = fields.Char(copy=False)
-    client_undo = fields.Boolean(copy=False)
     reviewed = fields.Json()  # May contain a settings read-back or matched people.
     accepted_correction = fields.Json(copy=False)  # Only the instructions changed at acceptance.
     correction_base = fields.Json(copy=False)  # Client value at acceptance, including an empty file-only answer.
@@ -129,11 +128,17 @@ class Review(models.Model):
     _inherit = 'pb.cs.plan'
 
     @api.model
-    def _review_plan(self, changing=False, *, returning=False):
+    def _review_plan(self, changing=False, *, returning=False, checking=False):
         user = self.env.user
-        if user.share or not user.has_group('base.group_user'):
+        external = user.share or not user.has_group('base.group_user')
+        if external and not (checking and self._client_apply_on()):
             raise AccessError(self.env._('You cannot open this review.'))
         plan = self.sudo().with_context(active_test=True).search([('company_id', '=', self.env.company.id)], limit=1)
+        if checking and not self.env.su and plan and plan.apply_user_id.id == user.id and plan._client_apply_on():
+            # Recheck the chosen account under lock, even if it has just lost its role.
+            return plan.with_context({'allowed_company_ids': self.env.company.ids, 'lang': self.env.lang})
+        if external:
+            raise AccessError(self.env._('You cannot open this review.'))
         if not user.has_group('base.group_system') and not (
                 self._can_manage_plan() and (not changing or returning)):
             if (not plan or plan.mode != 'analyst' or plan.analyst_id.id != user.id
@@ -503,6 +508,13 @@ class Review(models.Model):
         can_record = record_matches and self.env.user.has_group('base.group_system') and not plan._is_live()
         rows, skipped = self._form_lines(plan, questions, include_undo=True, finish_refusals=can_record)
         known = plan._known_values()
+        check_contact = plan.mode == 'client' and plan._client_apply_on()
+        pending_edits = set()
+        if check_contact:
+            drafts = [a.id for r, a, _, pack in rows if r['kind'] == 'draft' and isinstance(pack, Pack)]
+            if drafts:
+                pending_edits = {(e.answer_id.id, e.base_revision) for e in plan.env['pb.cs.answer.edit'].search([
+                    ('answer_id', 'in', drafts)])}
         for index, (row, answer, requirement, adapter) in enumerate(rows):
             row['usual_kept'] = answer.usual_kept
             row['usual_by_client'] = answer.usual_by_client
@@ -539,6 +551,14 @@ class Review(models.Model):
                                blocked=self.env._('Earlier answer'), can_undo=False,
                                can_send_back=row['kind'] == 'draft' and not plan._is_live(),
                                needs_confirmation=False, summary=row['text'])
+                    continue
+                if (check_contact and row['kind'] == 'draft'
+                        and (row.get('needs_confirmation') or answer._staff_pack_pending()
+                             or (answer.id, answer.revision) in pending_edits)):
+                    row.update(pack=adapter.name, question_name=answer.question_id.name,
+                               waiting_confirmation=True, read_only=True, can_send_back=False,
+                               link=dict(row['link'], action=False), can_undo=False, already=False,
+                               blocked=self.env._('Waiting for the contact to confirm'))
                     continue
                 sentence = row['text']
                 self._pack_review(row, answer, requirement, adapter)
@@ -1161,6 +1181,8 @@ class Review(models.Model):
         # Hash the values, not their transient in-memory order.
         data.sort(key=lambda row: row[0])
         encoded = json.dumps([self.env.company.id, plan.id, data], sort_keys=True).encode()
+        if plan and plan.apply_user_id.id == self.env.uid and plan._client_apply_on():
+            return tools.hmac(plan.env, 'client-setup-return', plan.apply_guard['grant'] + encoded.decode())
         return hashlib.sha256(encoded).hexdigest()
 
     @api.model
@@ -1264,7 +1286,20 @@ class Review(models.Model):
 
     @api.model
     def review_settings(self, check_id=False, person_search=''):
-        plan = self._review_plan()
+        plan = self._review_plan(checking=True)
+        if not self.env.su and plan and plan.apply_user_id.id == self.env.uid and plan._client_apply_on():
+            service = self.with_context({'allowed_company_ids': self.env.company.ids, 'lang': self.env.lang,
+                                         'tz': self.env.user.tz or 'UTC'})
+
+            def review():
+                lines, _ = service._review_lines(plan, record_matches=False)
+                return plan._manager_review(service, lines, check_id)
+
+            return plan._run_application(review)
+        if plan and plan.apply_user_id and plan._client_apply_on():
+            error = plan._run_application()
+            if error:
+                return error
         lines, skipped = self._review_lines(plan)
         if check_id:
             for row, answer, requirement, pack in lines:
@@ -1283,6 +1318,8 @@ class Review(models.Model):
         stored = {row['question']: row for row, *_ in lines if row['kind'] == 'unavailable'}
         return {'journey': self._journey('configure'), 'company': self.env.company.name, 'live': self._is_live(),
                 'admin': self.env.user.has_group('base.group_system'), 'skipped': skipped,
+                'has_manager': bool(plan and plan.apply_user_id and plan._client_apply_on()),
+                'payai': plan._payai_panel(),
                 'uploads': plan._start_review(self._can_manage_plan()) if plan else [],
                 'later': [item for item in self._review_later(plan, stored) if item['id'] not in shown
                           or not item.get('history_key', '').startswith('kept-')],
@@ -1348,13 +1385,22 @@ class Review(models.Model):
         # must never provide approval-engine flags, defaults or a different company.
         self = self.with_context({'allowed_company_ids': [self.env.company.id], 'lang': self.env.lang,
                                   'tz': self.env.user.tz or 'UTC'})
-        plan = self._review_plan(changing=True, returning=action == 'send_back')
+        returning = action == 'send_back'
+        plan = self._review_plan(changing=True, returning=returning, checking=returning)
+        if returning and not self.env.su and plan.apply_user_id.id == self.env.uid and plan._client_apply_on():
+            return plan._run_application(lambda: self._change_review(plan, token, action, answer_id, value))
+        return self._change_review(plan, token, action, answer_id, value)
+
+    def _change_review(self, plan, token, action, answer_id, value):
         lines, skipped = self._review_lines(plan)
         if token != self._review_token(plan, lines):
+            if action == 'send_back' and plan._client_apply_on():
+                return dict(error=self.env._('This changed while you were reading. Read it again.'))
             raise UserError(self.env._('These answers have changed. Open the review again.'))
         if action == 'update':
             ready = {row['id'] for row, *_ in lines if (row['kind'] == 'set' and not row.get('individual_only')) or (
-                row.get('pack') and row['kind'] == 'draft' and value is not None)}
+                row.get('pack') and row['kind'] == 'draft' and value is not None
+                and not row.get('waiting_confirmation'))}
             if value is not None:
                 if (not isinstance(value, list) or not value or any(type(i) is not int for i in value)
                         or not set(value) <= ready):
@@ -1412,6 +1458,9 @@ class Review(models.Model):
             if row['id'] != answer_id:
                 continue
             returning = action == 'send_back' and row.get('can_send_back')
+            if action == 'send_back' and plan.apply_user_id.id == self.env.uid and plan._client_apply_on():
+                returning = (plan._signed_in_manager() and type(answer_id) is int and row['kind'] == 'draft'
+                             and not row.get('waiting_confirmation') and plan._allows_application(answer.question_id, adapter))
             if not returning and not self.env.user.has_group('base.group_system'):
                 raise AccessError(self.env._('Only a platform administrator can update settings.'))
             if action in ('send_back', 'accept'):
@@ -1637,7 +1686,7 @@ class Review(models.Model):
             'records': records, 'fingerprint': self._fingerprint(answer, actual), 'problem': False})
         saved.write(dict(applied_by=pressed_by or self.env.uid, applied_at=fields.Datetime.now(),
                          permission_user_id=self.env.uid if pressed_by else False,
-                         applied_by_client=bool(pressed_by), taken_back=False, client_undo=False))
+                         applied_by_client=bool(pressed_by), taken_back=False))
         self._review_source(saved, pack, actual)
         return saved
 
@@ -1692,19 +1741,21 @@ class Review(models.Model):
             requirement.write(dict(decision='accepted' if correction else False, fingerprint=False,
                                    reviewed=correction, accepted_correction=correction, records=False,
                                    before=history, save_failed=False,
-                                   client_undo=requirement.applied_by_client,
                                    taken_back=message if protected else 'This change was undone.',
                                    applied_by=False, applied_at=False, applied_by_client=False, permission_user_id=False,
                                    problem=False if protected else 'This change was undone.'))
 
     @api.model
     def _application_history(self, saved):
+        enabled = self._client_apply_on()
+        when = self._review_datetime(saved.applied_at) if enabled else format_date(self.env, saved.applied_at)
         if not saved.permission_user_id:
             return self.env._('Applied by the client: %(name)s, %(date)s',
-                              name=saved.applied_by.name, date=format_date(self.env, saved.applied_at))
+                              name=saved.applied_by.name, date=when)
         return self.env._('Applied by the client: %(name)s, %(date)s. Permission given by %(admin)s.',
-                          name=saved.applied_by.name, date=format_date(self.env, saved.applied_at),
-                          admin=saved.permission_user_id.name)
+                          name=saved.applied_by.name, date=when,
+                          admin=(saved.permission_user_id.name if self.env.user.has_group('base.group_system')
+                                 else self.env._('Payobook team')))
 
     @api.model
     def _review_source(self, saved, adapter, payload):

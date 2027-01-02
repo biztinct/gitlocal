@@ -20,6 +20,7 @@ export class PayReview extends Component {
         this.reasons = [_t("Not an employee"), _t("Left the company"), _t("A total or note row"), _t("Other")];
         this.top = useRef("top");
         this.state = useState({data: null, busy: false, error: "", dirty: false, edit: {},
+            help: null, suggestions: null,
             step: 0, editing: null, noteText: "", leaving: null, reason: "", extra: "", bulk: {}, exclusions: {}, picker: null, notes: {}, trial: null, search: "", query: "", limits: {}, notice: ""});
         this.labels = {
             include: n => _t("Row %s — This is a person", n),
@@ -44,6 +45,7 @@ export class PayReview extends Component {
         };
         this.total = _t("Total");
         this.labels.role = c => _t("%s — What does this amount do?", c);
+        this.labels.acceptRole = c => _t("%s — Use this pay role", c);
         this.labels.accept = c => _t("%s — Accept this rule", c);
         this.roles = [
             {key: "gross", name: _t("Gross pay")},
@@ -89,6 +91,42 @@ export class PayReview extends Component {
         }));
     }
 
+    get unplaced() {
+        return Object.values(this.columnRules).filter(entry => entry.review_role);
+    }
+
+    async payHelp(cause = null, approval = null) {
+        const s = this.state;
+        if (s.busy || s.dirty) return;
+        const {item, revision, draft, replay, payai} = s.data;
+        s.busy = true;
+        s.help = {cause, pending: true};
+        if (!cause) s.suggestions = null;
+        try {
+            const reply = await this.orm.call("pb.cs.plan", "pay_file_help", [], {
+                item, revision, token: draft.token, cause, run: cause ? replay.id : null, approval,
+            });
+            if (this.closed) return;
+            if (reply.left !== undefined) payai.left = reply.left;
+            if (reply.history) payai.history = reply.history;
+            if (reply.preview) {
+                const lines = reply.preview.text.split("\n");
+                s.help = {cause, ...reply.preview, first: lines.slice(0, 20).join("\n"), rest: lines.slice(20).join("\n")};
+            } else {
+                if (reply.suggestions) s.suggestions = reply.suggestions;
+                s.help = {cause, text: reply.text, error: reply.error};
+            }
+        } catch (error) {
+            s.help = {cause, error: error.data?.message || _t("We could not reach PayAI. Try again.")};
+        } finally {
+            s.busy = false;
+        }
+    }
+
+    bytes(size) {
+        return _t("%s bytes", this.amount(size));
+    }
+
     showRule(key) {
         this.state.step = 2;
         const el = this.top.el.closest("main").querySelector("#pay-rule-" + key);
@@ -125,8 +163,12 @@ export class PayReview extends Component {
     }
 
     checked(count, total) {
-        if (total === 1) return count ? _t("1 person checked") : _t("1 person to check");
-        return _t("Checked %s of %s people", this.amount(count), this.amount(total));
+        if (total === 1) return count ? _t("1 pay line checked") : _t("1 pay line to check");
+        return _t("%s of %s pay lines checked", this.amount(count), this.amount(total));
+    }
+
+    trialResult(trial) {
+        return _t("With this change %s of %s pay lines match.", this.amount(trial.matched), this.amount(trial.total));
     }
 
     evidence(item) {
@@ -231,16 +273,20 @@ export class PayReview extends Component {
         if (!r) return "";
         const lost = [];
         if (action === "read" || action === "sheet") {
-            if (r.choiceCount) lost.push(_t("Person choices you made · %s", r.choiceCount));
-            if (r.confirmed) lost.push(_t("Your confirmation"));
+            if (r.choiceCount) lost.push(_t("This clears your choices about who to match or leave out (%s).", r.choiceCount));
+            if (r.omitted?.some(row => row.reason)) lost.push(_t("This also clears your reasons for leaving people out."));
+            if (r.confirmed) lost.push(_t("You will need to confirm the file again."));
             if (action === "read" && params.corrections && !Object.keys(params.corrections).length &&
-                    Object.keys(r.corrections).length) lost.push(_t("Your saved choices for rows and columns"));
+                    Object.keys(r.corrections).length) lost.push(_t("This clears your saved choices for rows and columns."));
+            if (lost.length && action === "read" && this.state.dirty && Object.keys(params.corrections || {}).length) {
+                lost.unshift(_t("Your changes to rows and columns will be saved."));
+            }
         } else if (action === "match" && r.confirmed && (r.stale || Object.values(params.decisions).includes(null))) {
             lost.push(_t("Your confirmation may need to be made again."));
         } else if (this.state.dirty && action !== "read") {
-            lost.push(_t("Your unsaved changes"));
+            lost.push(_t("This clears your unsaved changes."));
         }
-        return lost.length ? [_t("You will lose these choices."), ...lost,
+        return lost.length ? [...lost,
             action === "read" ? _t("Read again?") : _t("Continue?")].join("\n") : "";
     }
 
@@ -313,6 +359,7 @@ export class PayReview extends Component {
     async replay(action, params = {}) {
         const s = this.state;
         if (s.busy) return;
+        s.help = s.suggestions = null;
         s.busy = true;
         s.error = s.notice = "";
         s.trial = null;
@@ -396,6 +443,8 @@ export class PayReview extends Component {
         try {
             const args = {item: s.data?.item, revision: s.data?.revision, action, ...params};
             s.data = await this.orm.call("pb.cs.plan", "pay_review", [], args);
+            s.help = null;
+            if (action !== "role") s.suggestions = null;
             if (action !== "match") { s.limits = {}; s.search = ""; }
             this.reset();
             if (action === "read" || action === "sheet") s.notice = _t("We read the file again. Check the result below.");
@@ -414,6 +463,7 @@ export class PayReview extends Component {
     }
 
     mark() {
+        this.state.help = this.state.suggestions = null;
         this.state.dirty = true;
         this.state.notice = "";
     }

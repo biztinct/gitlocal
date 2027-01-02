@@ -263,6 +263,7 @@ class TestDocument(TransactionCase):
         book.save(data)
         file = self.client._collect('files', upload=('Sign-in.xlsx', data.getvalue()))
         book = Workbook()
+        book.active.append(['For questions about refunds, contact the office during working hours.'])
         book.active.append(['Email:hr@company.com'])
         book.active.append(['Pay on Friday.'])
         data = BytesIO()
@@ -322,6 +323,20 @@ class TestDocument(TransactionCase):
                 plan, person = self.client._document_actor()
                 self.assertEqual(plan._read_status(person)['last_read'].model_used, expected)
                 config.onboarding_model = False
+
+    def test_unreadable_chat_picture_keeps_the_message(self):
+        from unittest.mock import patch
+        from ..models import reading
+        image = BytesIO()
+        Image.new('RGB', (5, 5)).save(image, 'PNG')
+        self.client._collect(self.zalo, 'Fern', body='Review every Monday.', upload=('rule.png', image.getvalue()))
+        for failure in (None, ValueError('unreadable')):
+            with self._reader([]) as provider, patch.object(reading, 'file_text', return_value='', side_effect=failure):
+                result = self.client._read_collection()
+            self.assertIn('could not read the picture', result['warning'])
+            self.assertIn('Review every Monday.', provider.call_args.args[-1][1]['content'])
+            plan, person = self.client._document_actor()
+            self.assertIn('could not read the picture', str(plan._read_status(person)['private_warnings']))
 
     def test_t8_verbatim_only_and_redaction(self):
         source = self.client._collect('note', 'Pay', body='<p>Send to Maple Lake at maple@example.invalid.</p><p>Pay on Friday.</p>')
@@ -407,12 +422,15 @@ class TestDocument(TransactionCase):
         with self._reader([]) as provider:
             provider.side_effect = TimeoutError()
             self.assertTrue(self.client._read_collection().get('error'))
+            self.assertEqual(self.plan._remaining_reads(), 1)
+            provider.side_effect = None
+            self.assertTrue(self.client._read_collection()['ok'])
             with self.assertRaises(UserError):
                 self.client._read_collection()
             params.set_param('pb_settings.live', 'yes')
             with self.assertRaises(UserError):
                 self.client._read_collection()
-            provider.assert_called_once()
+            self.assertEqual(provider.call_count, 2)
 
     def test_wide_workbook_includes_last_rule_or_reports_limit(self):
         from openpyxl import Workbook
@@ -488,7 +506,9 @@ class TestDocument(TransactionCase):
             'rows': [{'from': '10', 'to': '', 'who': 'all', 'outcome': 'hour'}]})
         with self._reader([rule]):
             result = self.client._read_collection()
-        self.assertFalse(self.doc()['lines'][0]['proposal'])
+        lines = self.doc()['lines']
+        self.assertEqual(len(lines), 1)
+        self.assertFalse(lines[0]['proposal'])
         self.client._decide_proposal(result['ids'][0], 1, 'accept')
         self.assertFalse(self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id)]))
 

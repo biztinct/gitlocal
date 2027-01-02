@@ -64,10 +64,15 @@ const CHART = "@pb_payroll_ai_insights/components/chart_renderer/chart_renderer"
 const CHART_PATCH = "@pb_payai_reports/chart_explain_patch";
 const PROVIDERS = "@pb_payroll_ai_insights/components/provider_settings/provider_settings";
 const methods = () => calls.map(({ method }) => method);
+const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 async function checkChat(Chat, embedded) {
-    const chat = await mount(Chat, { helper: { screenLabelPair: () => ({}) }, lang: "en" },
+    let big = embedded;
+    const chat = await mount(Chat, { helper: { screenLabelPair: () => ({}), collapseWindow: () => { big = false; } }, lang: "en" },
         { services: { orm } });
+    if (embedded) chat._onMountLoad();
+    else chat._historyReady = chat._loadHistory();
+    await chat._historyReady;
     const send = (text) => {
         chat.state.inputText = text;
         return chat.submitComposer ? chat.submitComposer() : chat.sendMessage();
@@ -86,7 +91,11 @@ async function checkChat(Chat, embedded) {
     }
 
     calls.length = 0;
-    answer = (method) => method === "rpc_is_report" || page;
+    answer = (method) => {
+        if (method === "rpc_is_report") return true;
+        assert.equal(big, false, "the big window collapses before showing a report");
+        return page;
+    };
     await send("Team report");
     assert.deepEqual(methods(), ["rpc_is_report", "rpc_ask"]);
     assert.deepEqual(calls[1].args, ["Team report", null, 4]);
@@ -116,6 +125,8 @@ async function checkChat(Chat, embedded) {
     assert.equal(calls.at(-1).method, "rpc_refresh");
     assert.deepEqual(calls.at(-1).args, [7]);
     assert.equal(chat.report.page.html, page.html);
+    await chat.reportCall("rpc_status", [23], "biz.report.job");
+    assert.equal(calls.at(-1).model, "biz.report.job");
 
     let finish;
     answer = () => new Promise((resolve) => { finish = resolve; });
@@ -126,6 +137,7 @@ async function checkChat(Chat, embedded) {
     assert.equal(chat.report.page, null);
     assert.equal(chat.state.isLoading, false);
     const checking = send("New report");
+    await new Promise((resolve) => setImmediate(resolve));
     await chat.clearHistory();
     finish(true);
     await checking;
@@ -141,6 +153,7 @@ async function checkChat(Chat, embedded) {
 
 async function checkExplanation(Chat) {
     const chat = await mount(Chat, { helper: { screenLabelPair: () => ({}) } }, { services: { orm } });
+    if (chat.api) chat._onMountLoad();
     await chat._historyReady;
     chat.state.sessionId = 4;
     answer = () => page;
@@ -149,8 +162,10 @@ async function checkExplanation(Chat) {
     let finish;
     answer = () => new Promise((resolve) => { finish = resolve; });
     const pending = chat.explainReport();
+    await settle();
     assert.equal(chat.report.pending, "rpc_explain");
     await chat.explainReport();
+    await settle();
     assert.deepEqual(methods(), ["rpc_explain"]);
     assert.deepEqual(calls[0].args, [7, null, 4]);
     finish(explained);
@@ -160,13 +175,13 @@ async function checkExplanation(Chat) {
     assert.equal(chat.state.messages.at(-2).content, "Explain this report");
     assert.equal(chat.state.messages.at(-1).content, "I have explained your report: Team");
     assert.equal(chat.state.messages.at(-1).reportId, 7);
-    assert.equal(chat.state.sessionId, 4);
+    assert.equal(chat.state.sessionId, 9);
 
     chat.state.sessionId = null;
     answer = () => explained;
     await chat.askReport("Give me insights on this report");
     assert.equal(calls.at(-1).method, "rpc_ask");
-    assert.deepEqual(calls.at(-1).args, ["Give me insights on this report", 7, null]);
+    assert.deepEqual(calls.at(-1).args, ["Give me insights on this report", 7, 4]);
     assert.deepEqual(chat.report.page.insights, explained.insights);
     assert.equal(chat.report.page.focusInsights, false);
     assert.equal(chat.state.sessionId, 9);
@@ -194,15 +209,16 @@ async function checkExplanation(Chat) {
     assert.equal(chat.state.messages.length, messageCount);
 
     const previousRpc = pb.rpc;
-    pb.rpc = async (_url, { method }) => {
-        assert.equal(method, "rpc_get_history");
-        return { session_id: 9, messages: [{
+    pb.rpc = async (_url, { method, args }) => {
+        assert.equal(method, chat.api ? "rpc_open_chat" : "rpc_get_history");
+        return { session_id: chat.api ? args[0] : 9, messages: [{
             role: "assistant", content: "I have explained your report: Team",
             intent: "payai_report", card: { kind: "report", report_id: 7 },
         }] };
     };
     try {
-        await chat._loadHistory();
+        if (chat.api) await chat.api.openChat(91);
+        else await chat._loadHistory();
         assert.equal(chat.state.messages[0].reportId, 7);
         assert.equal(chat.state.messages[0].card, null);
         assert.equal(chat.state.messages[0].content, "I have explained your report: Team");
@@ -213,46 +229,48 @@ async function checkExplanation(Chat) {
 
 async function checkClose(Chat) {
     const helper = { screenLabelPair: () => ({}), detach() {} };
-    unmounts.length = 0;
-    const chat = await mount(Chat, { helper }, { services: { orm } });
-    const closes = [() => chat.closeReport(), () => unmounts.forEach((fn) => fn())];
-    if (chat.closePanel) {
-        closes.unshift(() => chat.closePanel());
-    }
-    for (const close of closes) {
+    for (const close of ["report", "unmount"]) {
+        unmounts.length = 0;
+        const chat = await mount(Chat, { helper }, { services: { orm } });
+        if (chat.api) chat._onMountLoad();
+        await chat._historyReady;
         calls.length = 0;
         let finish;
-        answer = () => new Promise((resolve) => { finish = resolve; });
-        const before = chat.state.messages.length;
+        answer = (method) => method === "rpc_is_report" ? new Promise((resolve) => { finish = resolve; }) : page;
         chat.state.inputText = "Team report";
         const pending = chat.submitComposer ? chat.submitComposer() : chat.sendMessage();
-        assert.equal(chat.state.messages.at(-1).content, "Team report");
-        assert.equal(chat.state.messages.at(-1).role, "user");
-        assert.deepEqual(methods(), ["rpc_is_report"]);
-        close();
-        // The protected check may never resolve after unmount.
         await new Promise((resolve) => setImmediate(resolve));
-        assert.equal(methods().filter((method) => method === "rpc_send_message").length, 1);
+        assert.equal(chat.state.messages.at(-1).content, "Team report");
+        assert.deepEqual(methods(), ["rpc_is_report"]);
+        if (close === "unmount") {
+            chat.api?.leave();
+            unmounts.forEach((fn) => fn());
+        } else {
+            chat.closeReport();
+        }
         finish(true);
         await pending;
-        assert.equal(methods().filter((method) => method === "rpc_send_message").length, 1);
-        assert.equal(calls.at(-1).args[0], "Team report");
-        assert.equal(chat.state.messages.slice(before).filter((m) => m.role === "user").length, 1);
+        assert.equal(methods().filter((method) => method === "rpc_send_message").length, close === "report" ? 1 : 0);
+        assert.equal(chat.state.messages.filter((m) => m.role === "user").length, 1);
         assert.equal(chat.report.page, null);
-        assert.ok(!methods().includes("rpc_ask"));
+        assert.equal(methods().includes("rpc_ask"), close === "unmount" && !!chat.api);
+        if (close === "unmount" && chat.api) {
+            assert.deepEqual(calls.at(-1).args, ["Team report", null, 4]);
+        }
     }
 }
 
 async function checkTypedChart(Chat, ChatChart) {
     const chat = await mount(Chat, { helper: { screenLabelPair: () => ({}) }, lang: "en" },
         { services: { orm } });
+    if (chat.api) chat._onMountLoad();
     await chat._historyReady;
     const chart = { type: "bar" };
     const previousRpc = pb.rpc;
     pb.rpc = async (_url, params) => {
         calls.push(params);
-        if (params.method === "rpc_get_history") {
-            return { session_id: 4, messages: [
+        if (["rpc_get_history", "rpc_open_chat"].includes(params.method)) {
+            return { session_id: params.method === "rpc_open_chat" ? params.args[0] : 4, messages: [
                 { role: "assistant", id: 27, chart, explained: explained.insights },
             ] };
         }
@@ -263,7 +281,8 @@ async function checkTypedChart(Chat, ChatChart) {
         return chat.submitComposer ? chat.submitComposer() : chat.sendMessage();
     };
     try {
-        await chat._loadHistory();
+        if (chat.api) await chat.api.openChat(27);
+        else await chat._loadHistory();
         const saved = chat.state.messages[0];
         assert.equal(saved.id, 27);
         assert.deepEqual(saved.explained, explained.insights);
@@ -299,7 +318,7 @@ async function checkTypedChart(Chat, ChatChart) {
         chat.state.voiceHint = "Old hint";
         chat.state.voiceError = "Old error";
         newest.explainNote = "Old refusal";
-        const button = await mount(ChatChart, { message: newest, analysis: [] }, { services: { orm } });
+        const button = await mount(ChatChart, { message: newest }, { services: { orm } });
         let finish;
         answer = (method) => {
             if (method === "rpc_wants_insight") {
@@ -384,7 +403,7 @@ async function checkChartButton(ChatChart) {
     unmounts.length = 0;
     calls.length = 0;
     const message = { id: 27, chart: { type: "bar" }, explained: [explained.insights[0]] };
-    const view = await mount(ChatChart, { message, analysis: [] }, { services: { orm } });
+    const view = await mount(ChatChart, { message }, { services: { orm } });
     assert.equal(view.chartExplainLabel, "Explain again");
     assert.deepEqual(view.chartInsightGroups.map(({ kind }) => kind), ["check"]);
     assert.deepEqual(calls, []);
@@ -412,7 +431,7 @@ async function checkChartButton(ChatChart) {
     assert.equal(message.explainNote, "I could not explain this chart this time. Please try again.");
     assert.deepEqual(message.explained, explained.insights);
 
-    const unsaved = await mount(ChatChart, { message: { id: "c12", chart: message.chart }, analysis: [] },
+    const unsaved = await mount(ChatChart, { message: { id: "c12", chart: message.chart } },
         { services: { orm } });
     assert.equal(unsaved.canExplainChart, false);
     assert.equal(unsaved.chartExplainLabel, "Explain this chart");
@@ -421,15 +440,86 @@ async function checkChartButton(ChatChart) {
     assert.deepEqual(calls, []);
 }
 
-async function checkChartDrawerClose(Chat, ChatChart) {
+async function checkPendingReportSurvivesUnmount(Chat, resetPageMemory) {
+    resetPageMemory();
+    const origOrm = pb.services.orm;
+    const origRpc = pb.rpc;
+    const helper = { screenLabelPair: () => ({}), detach() {} };
+    let lostComponent = false;
+    let finish;
+    let opened = 0;
+    let next = 30;
+    let saved = [];
+    const raw = { silent: { call: async (_model, method) => {
+        if (method === "rpc_is_report") return true;
+        return new Promise((resolve) => { finish = resolve; });
+    } } };
+    // The component service would never deliver an answer after teardown.
+    pb.services.orm = { silent: { call: async (...args) => {
+        const result = await raw.silent.call(...args);
+        if (lostComponent) return new Promise(() => {});
+        return result;
+    } } };
+    pb.rpc = async (_url, { method, args }) => {
+        if (method === "rpc_start_chat") return { session_id: next++, last: { id: 12 } };
+        if (method === "rpc_open_chat") {
+            opened++;
+            return { session_id: args[0], messages: saved };
+        }
+        return {};
+    };
+    try {
+        unmounts.length = 0;
+        const chat = await mount(Chat, { helper }, { services: { orm: raw } });
+        chat._onMountLoad();
+        await chat._historyReady;
+        const request = chat.sendText("A team report");
+        await settle();
+        assert.equal(chat.report.pending, "rpc_ask");
+        lostComponent = true;
+        unmounts.splice(0).forEach((fn) => fn());
+        const reopened = await mount(Chat, { helper }, { services: { orm: raw } });
+        reopened._onMountLoad();
+        await reopened._historyReady;
+        assert.equal(await reopened.api.openChat(30), false);
+        saved = [{ id: 61, role: "user", content: "A team report" }, {
+            id: 62, role: "assistant", content: "Saved team report", intent: "payai_report",
+            card: { kind: "report", report_id: 7 },
+        }];
+        finish({ ...page, session_id: 30 });
+        assert.equal(await Promise.race([request.then(() => true), new Promise((resolve) => setTimeout(() => resolve(false), 100))]), true);
+        await settle();
+        assert.equal(opened, 0);
+        assert.equal(await reopened.api.openChat(30), true);
+        assert.equal(reopened.state.messages.at(-1).reportId, 7);
+        assert.equal(opened, 1);
+    } finally {
+        resetPageMemory();
+        pb.rpc = origRpc;
+        pb.services.orm = origOrm;
+    }
+}
+
+async function checkChartDrawerClose(Chat, ChatChart, resetPageMemory) {
     const helper = { screenLabelPair: () => ({}), detach() {} };
     for (const mode of ["button", "typed", "replaced"]) {
         unmounts.length = 0;
-        const message = { id: 81, role: "assistant", chart: { type: "bar" } };
+        resetPageMemory();
+        let next = 4;
+        const originalRpc = pb.rpc;
+        const message = { id: 81, chatSessionId: 4, role: "assistant", chart: { type: "bar" } };
+        pb.rpc = async (url, params) => {
+            if (params.method === "rpc_start_chat") return { session_id: next++ };
+            if (params.method === "rpc_open_chat") {
+                return { session_id: params.args[0], messages: [{ ...message, explained: explained.insights }] };
+            }
+            return originalRpc(url, params);
+        };
         const chat = await mount(Chat, { helper }, { services: { orm } });
+        chat._onMountLoad();
         await chat._historyReady;
         chat.state.messages = [message];
-        const view = await mount(ChatChart, { message, analysis: [] }, { services: { orm } });
+        const view = await mount(ChatChart, { message }, { services: { orm } });
         let finish;
         answer = (method) => method === "rpc_wants_insight" || new Promise((resolve) => { finish = resolve; });
         chat.state.inputText = "What stands out?";
@@ -443,22 +533,20 @@ async function checkChartDrawerClose(Chat, ChatChart) {
         const reopened = await mount(Chat, { helper }, { services: { orm } });
         reopened._onMountLoad();
         await reopened._historyReady;
-        assert.equal(reopened.state.messages, chat.state.messages);
+        assert.deepEqual(reopened.state.messages, []);
         if (mode === "replaced") {
             chat.state.messages = reopened.state.messages = [];
         }
         finish({ ok: true, insights: explained.insights });
         await pending;
         assert.equal(message.explaining, false);
-        if (mode === "replaced") {
-            assert.deepEqual(reopened.state.messages, []);
-        } else {
+        assert.deepEqual(reopened.state.messages, []);
+        if (mode !== "replaced") {
+            await reopened.api.openChat(4);
             assert.deepEqual(reopened.state.messages[0].explained, explained.insights);
-            assert.equal(reopened.state.messages.length, mode === "typed" ? 3 : 1);
-            if (mode === "typed") {
-                assert.equal(reopened.state.messages.at(-1).content, "I have explained the chart above.");
-            }
+            assert.equal(reopened.state.messages.length, 1);
         }
+        pb.rpc = originalRpc;
     }
 }
 
@@ -479,7 +567,7 @@ async function checkDesk(Chat, ReportPage, DeskBar) {
     const desk = pb.services.payai_desk;
     desk.state.case = { id: 5 };
     try {
-        const watch = effects.find(({ deps }) => deps()[0] === true);
+        const watch = effects.find(({ deps }) => deps().length === 1 && deps()[0] === true);
         watch.fn(...watch.deps());
         assert.equal(chat.report.page, null);
         assert.equal(chat.reportBlocked, true);
@@ -507,7 +595,7 @@ async function checkDesk(Chat, ReportPage, DeskBar) {
     const loading = chat.refreshReport();
     desk.state.case = { id: 6 };
     try {
-        const watch = effects.find(({ deps }) => deps()[0] === true);
+        const watch = effects.find(({ deps }) => deps().length === 1 && deps()[0] === true);
         watch.fn(...watch.deps());
         finish(page);
         await loading;
@@ -783,7 +871,7 @@ async function suite(label, run) {
 }
 
 try {
-    const { AiInsightChat, AiInsightChatEmbedded } = await load(CHAT, [CHART]);
+    const { AiInsightChat, AiInsightChatEmbedded, _resetPageMemory } = await load(CHAT, [CHART]);
     const { AiInsightChatFull } = await load(FULL, [CHAT, CHART]);
     await load("@pb_payai_actions/js/chat_patch", [CHAT, PATCH]);
     // Use a fresh module cache in the second process so both patch orders
@@ -811,7 +899,9 @@ try {
         }
         await suite("Chart button restores, groups and explains a saved chart", () => checkChartButton(ChatChart));
         await suite("Chart explanations survive closing and reopening the helper drawer",
-            () => checkChartDrawerClose(AiInsightChatEmbedded, ChatChart));
+            () => checkChartDrawerClose(AiInsightChatEmbedded, ChatChart, _resetPageMemory));
+        await suite("A report outlives its component and refreshes the reopened chat",
+            () => checkPendingReportSurvivesUnmount(AiInsightChatEmbedded, _resetPageMemory));
         await suite("Page focus, progress, source rows, saved reports and downloads", () => checkPage(ReportPage));
         await suite("Explanation panel groups, focus and dismissal", () => checkInsightsPanel(ReportPage));
         await suite("Administrator switch saves, reloads and follows the company for a new connection", checkProviderSwitch);

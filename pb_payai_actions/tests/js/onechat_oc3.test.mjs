@@ -209,6 +209,7 @@ pb.rpc = async (_route, params) => {
     if (method === "rpc_helper_status") {
         return { session_id: 7, voice: VOICE_ON, can_answer: true, can_act: true, voice_go_ahead: false, icon_url: false };
     }
+    if (method === "rpc_start_chat") return { session_id: 7 };
     if (method === "rpc_get_history") { return { session_id: 7, messages: [] }; }
     if (method === "rpc_send_message") { return sendAnswer(args, kwargs); }
     if (method === "rpc_note_turn") { return { session_id: 7, message_id: rpcLog.length }; }
@@ -457,7 +458,7 @@ async function recorderSuite() {
     // goes at once and Escape is not caught again (leftover review item 8)
     reset();
     {
-        const { host, chat } = await openChat();
+        let { host, chat } = await openChat();
         let grant;
         mic.pending = { promise: new Promise((r) => { grant = r; }) };
         autoStart = false;
@@ -472,7 +473,6 @@ async function recorderSuite() {
         let stopped = 0;
         host._onKey({ key: "Escape", target: { tagName: "DIV" }, stopPropagation() { stopped += 1; }, preventDefault: noop });
         check(host.state.open === false && stopped === 1, "… and the next Escape closes the drawer (not caught by the recorder)");
-        host.state.open = true;
         grant(makeStream());
         await tick(5);
         check(recorders.length === 0 && mic.streams.slice(-1)[0].track.stopped && !chat.state.micStarting,
@@ -480,6 +480,8 @@ async function recorderSuite() {
         check(rpcs("rpc_transcribe_voice").length === 0, "… and nothing is uploaded");
         // Escape with the recorder built but not yet started
         mic.pending = null;
+        unmount(chat);
+        ({ host, chat } = await openChat());
         tap(chat);
         lift(chat);
         await tick(5);

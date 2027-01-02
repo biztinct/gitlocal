@@ -1,10 +1,7 @@
 /* =============================================================================
    Payobook Coach — launcher + drawer.
 
-   The drawer deliberately has NO backdrop and NO dimming. You open it because
-   you are stuck on the screen behind it, so that screen stays readable and
-   clickable the whole time. It also never covers the middle of the viewport,
-   where the thing being explained usually is.
+   The normal drawer leaves the page available. The expanded drawer covers it.
    ========================================================================== */
 
 .lrn-coachhost {
@@ -103,6 +100,7 @@ body.pb-coach-absent .lrn-fab { bottom: 92px; }
     right: 22px;
     bottom: 84px;
     width: var(--lrn-dw);
+    height: var(--lrn-dh);
     max-height: var(--lrn-dh);
     display: flex;
     flex-direction: column;
@@ -114,6 +112,7 @@ body.pb-coach-absent .lrn-fab { bottom: 92px; }
     font-size: 13px;
     line-height: 1.5;
     color: var(--vuf-ink, #101728);
+    font-family: var(--vuf-font, Inter, sans-serif);
 }
 
 .lrn-dhead {
@@ -130,20 +129,6 @@ body.pb-coach-absent .lrn-fab { bottom: 92px; }
         gap: 7px;
     }
     .lrn-ic { width: 17px; height: 17px; }
-}
-
-/* The promise, on screen rather than in a policy document. */
-.lrn-dhonest {
-    display: flex;
-    align-items: flex-start;
-    gap: 7px;
-    margin: 0;
-    padding: 8px 12px;
-    background: var(--vuf-info-bg, #E8F0FB);
-    color: var(--vuf-info, #1565C0);
-    font-size: 11.5px;
-
-    .lrn-ic { width: 14px; height: 14px; margin-top: 1px; flex: 0 0 auto; }
 }
 
 .lrn-dbody {
@@ -172,21 +157,6 @@ body.pb-coach-absent .lrn-fab { bottom: 92px; }
 }
 
 /* ---------------------------------------------------------------- content */
-.lrn-cground {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px;
-    padding-bottom: 10px;
-    margin-bottom: 10px;
-    border-bottom: 1px solid var(--vuf-line-soft, #F1F0F7);
-    font-size: 12px;
-
-    .lrn-ic { width: 14px; height: 14px; color: var(--vuf-primary, #1565C0); }
-    p { flex: 1 0 100%; margin: 2px 0 0; }
-    &.off { color: var(--vuf-muted, #6B7280); }
-}
-
 .lrn-clabel {
     margin-bottom: 6px;
     font-size: 10.5px;
@@ -194,33 +164,6 @@ body.pb-coach-absent .lrn-fab { bottom: 92px; }
     letter-spacing: .07em;
     text-transform: uppercase;
     color: var(--vuf-muted, #6B7280);
-}
-
-/* "Show me how" — the scenarios for the screen behind the drawer.
-   Above the suggested questions and visually heavier than them, because a
-   walkthrough of the screen in front of you is a better first offer than a
-   list of questions about it. One button per MODE: watch, try and do are three
-   different promises about who presses, not one scenario with a setting. */
-/* LEARNOS Phase 4 — the "not sure what to ask?" opener.
-   Above the walkthroughs and the chips, and visually quieter than both: it is
-   the fallback for somebody who has no question yet, not the headline. */
-.lrn-cnotsure {
-    margin-bottom: 12px;
-
-    .lrn-btn { width: 100%; justify-content: center; }
-}
-
-/* LEARNOS Phase 5 — the way into the free-roam sandbox. LAST in the drawer
-   and quiet: it is not an answer to anything, it is the door for somebody who
-   would rather look than read. Separated by a rule so it does not read as one
-   more suggested question. */
-.lrn-cpractice {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--vuf-line, #E5E7EB);
-
-    .lrn-note { margin: 4px 0 7px; }
-    .lrn-btn { width: 100%; justify-content: center; }
 }
 
 .lrn-cscens { margin-bottom: 12px; }
@@ -242,27 +185,6 @@ body.pb-coach-absent .lrn-fab { bottom: 92px; }
     }
     .lrn-ic { width: 14px; height: 14px; flex: 0 0 auto; color: var(--vuf-primary, #1565C0); }
     .lrn-cscenmodes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
-}
-
-.lrn-cq {
-    display: flex;
-    align-items: flex-start;
-    gap: 7px;
-    width: 100%;
-    margin-bottom: 6px;
-    padding: 9px 11px;
-    text-align: left;
-    background: var(--vuf-surface, #fff);
-    border: 1px solid var(--vuf-line, #E5E7EB);
-    border-radius: var(--vuf-r-sm, 10px);
-    font: inherit;
-    font-size: 12.5px;
-    color: inherit;
-    cursor: pointer;
-
-    .lrn-ic { width: 14px; height: 14px; margin-top: 2px; flex: 0 0 auto; color: var(--vuf-primary, #1565C0); }
-    &:hover { border-color: var(--vuf-primary, #1565C0); }
-    &:focus-visible { outline: none; box-shadow: var(--vuf-sh-ring); }
 }
 
 .lrn-canswer h4 {
@@ -572,7 +494,7 @@ body.lrn-one-helper:has(.pw-root) .lrn-fab { bottom: 88px; }
 
 /* ----------------------------------------------------------- the drawer */
 body.lrn-one-helper .lrn-drawer {
-    --lrn-dw: min(420px, calc(100vw - 44px));
+    --lrn-dw: min(480px, calc(100vw - 44px));
     --lrn-dh: min(700px, calc(100vh - 110px));
     bottom: 88px;
     border-radius: 18px;
@@ -725,144 +647,13 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
     from { opacity: 0; transform: translateY(3px); }
     to   { opacity: 1; transform: none; }
 }
-.lrn-dbody, .lrn-dplace { animation: lrn-xfade 180ms ease-out both; }
+.lrn-dbody { animation: lrn-xfade 180ms ease-out both; }
 
-.lrn-cline {
-    font-weight: 600;
-    color: var(--vuf-ink, #101728);
-}
-.lrn-cground .lrn-hnolesson {
-    display: flex;
-    gap: 6px;
-    align-items: flex-start;
-    color: var(--vuf-muted, #6B7280);
-    .lrn-ic { color: var(--vuf-muted, #6B7280); margin-top: 1px; }
-}
-
-.lrn-hoften { margin: 0 0 14px; }
-.lrn-hoftenbtn {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin: 0 0 6px;
-    padding: 9px 11px;
-    border: 1px solid var(--vuf-line, #E5E7EB);
-    border-radius: var(--vuf-r-md, 10px);
-    background: var(--vuf-surface, #fff);
-    color: var(--vuf-ink, #101728);
-    font: inherit;
-    font-size: 12.5px;
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-    transition: border-color 120ms ease, background 120ms ease;
-
-    &:hover:not(:disabled), &:focus-visible {
-        border-color: var(--vuf-primary, #1565C0);
-        background: var(--vuf-info-bg, #E8F0FB);
-        outline: none;
-    }
-    &:disabled { cursor: default; opacity: .75; }
-}
-.lrn-hoftengo {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    flex: 0 0 auto;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--vuf-primary, #1565C0);
-    .lrn-ic { width: 13px; height: 13px; }
-}
-
-.lrn-hub { margin: 4px 0 14px; }
-.lrn-hubfold {
-    border-top: 1px solid var(--vuf-line-soft, #F1F0F7);
-    padding-top: 10px;
-    summary { cursor: pointer; list-style: revert; }
-}
-.lrn-htabs {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border: 1px solid var(--vuf-line, #E5E7EB);
-    border-radius: var(--vuf-r-md, 10px);
-    overflow: hidden;
-}
-.lrn-htab + .lrn-htab { border-top: 1px solid var(--vuf-line-soft, #F1F0F7); }
-.lrn-htabbtn {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border: 0;
-    background: transparent;
-    color: var(--vuf-ink, #101728);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition: background 120ms ease;
-
-    &:hover:not(:disabled), &:focus-visible {
-        background: var(--vuf-info-bg, #E8F0FB);
-        outline: none;
-    }
-    &:disabled { cursor: default; }
-}
-.lrn-htab.here .lrn-htabbtn {
-    background: var(--vuf-info-bg, #E8F0FB);
-    box-shadow: inset 3px 0 0 var(--vuf-primary, #1565C0);
-}
-.lrn-htabic {
-    display: inline-flex;
-    flex: 0 0 auto;
-    width: 28px;
-    height: 28px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    background: var(--vuf-line-soft, #F1F0F7);
-    color: var(--vuf-primary, #1565C0);
-}
-.lrn-htabtx {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    flex-direction: column;
-    gap: 1px;
-    b {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 12.5px;
-        .lrn-ic { width: 12px; height: 12px; color: var(--vuf-muted, #6B7280); }
-    }
-    small { font-size: 11.5px; line-height: 1.35; color: var(--vuf-muted, #6B7280); }
-}
-.lrn-htabgo {
-    flex: 0 0 auto;
-    color: var(--vuf-muted, #6B7280);
-    opacity: 0;
-    transition: opacity 120ms ease;
-    .lrn-ic { width: 14px; height: 14px; }
-}
-.lrn-htabbtn:hover .lrn-htabgo, .lrn-htabbtn:focus-visible .lrn-htabgo { opacity: 1; }
-.lrn-htab .lrn-chip { flex: 0 0 auto; }
-
-@media (max-width: 640px) {
-    /* Touch has no hover: the arrow is always there, so the row reads as a door. */
-    .lrn-htabgo { opacity: 1; }
-    .lrn-htabtx small { font-size: 11px; }
-}
 
 @media (prefers-reduced-motion: reduce) {
-    .lrn-dbody, .lrn-dplace { animation: none; }
-    .lrn-hoftenbtn, .lrn-htabbtn, .lrn-htabgo { transition: none; }
+    .lrn-dbody { animation: none; }
 }
-.lrn-still .lrn-dbody, .lrn-still .lrn-dplace { animation: none; }
+.lrn-still .lrn-dbody { animation: none; }
 
 /* =============================================================================
    ONECHAT OC2 — ONE CHAT. One stream of turns, one composer, one header.
@@ -873,8 +664,7 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
    Declared LAST so it wins over the older drawer rules above it.
    ========================================================================== */
 
-/* -- header: More, Close (PAYAI CALM P1: the Screen guide pill and the place
-   chip are in guide.scss; language and dock / float moved into More) ------ */
+/* Header buttons and the More menu */
 .lrn-dhead .lrn-hbtn {
     display: inline-grid;
     flex: 0 0 auto;
@@ -949,18 +739,7 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
     &.on { background: #5A4BB0; }
     &.on::after { transform: translateX(12px); }
 }
-.lrn-menuconfirm { margin: 4px 6px 8px; font-size: 12.5px; line-height: 1.45; }
-.lrn-menurow { display: flex; gap: 6px; padding: 0 4px 4px; }
-.lrn-btn.lrn-bad { background: #DC2668; border-color: #DC2668; color: #fff; }
 
-/* -- the banner: only while the stream is empty ---------------------------- */
-.lrn-has-chat .lrn-dhonest,
-.lrn-stream .lrn-dhonest {
-    margin: 0 0 10px;
-    border-radius: 10px;
-    background: #EDEAF8;
-    color: #3F338A;
-}
 
 /* -- the stream ------------------------------------------------------------- */
 .lrn-stream {
@@ -1117,38 +896,6 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
     .lrn-ic { width: 13px; height: 13px; }
 }
 
-/* -- the context card -------------------------------------------------------- */
-.lrn-ctx {
-    padding: 12px;
-    border: 1px solid #E4E1F2;
-    border-radius: 14px;
-    background: var(--vuf-surface, #fff);
-    animation: lrn-turn-in .16s ease-out;
-
-    .lrn-cground {
-        p.lrn-note {
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-    }
-    .lrn-cscens { margin: 12px 0 0; }
-    .lrn-hub { margin-top: 12px; }
-}
-.lrn-cchips {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-
-    .lrn-cq { margin-bottom: 0; }
-}
-.lrn-cnotsure .lrn-cexplain {
-    width: 100%;
-    justify-content: center;
-    margin-top: 8px;
-}
-
 /* -- the guide-only composer (no PayAI chat for this person) --------------- */
 .lrn-composer {
     align-items: flex-end;
@@ -1160,6 +907,7 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
         min-height: 38px;
         max-height: 120px;
         padding: 9px 12px;
+        background: var(--vuf-surface, #fff);
         border: 1px solid #E4E1F2;
         border-radius: 12px;
         font: inherit;
@@ -1168,6 +916,7 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
         outline: none;
 
         &:focus { border-color: #5A4BB0; }
+        &::placeholder { color: var(--vuf-muted, #6B7280); opacity: 1; }
     }
     .lrn-send {
         display: grid;
@@ -1191,26 +940,28 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
    `--lrn-vvh` / `--lrn-kb` come from window.visualViewport (coach.js
    `_onViewport`); a plain vh would put the composer under the keyboard. */
 @media (max-width: 640px) {
-    body.lrn-one-helper .lrn-drawer.lrn-has-chat,
-    body.lrn-one-helper .lrn-drawer {
+    body.lrn-one-helper .lrn-drawer:not(.lrn-big) {
         --lrn-sheet-h: min(88dvh, calc(var(--lrn-vvh, 88vh) - 96px));
         left: 0;
         right: 0;
         width: auto;
         bottom: calc(var(--lrn-kb, 0px) + 72px);
+        height: var(--lrn-sheet-h);
         max-height: var(--lrn-sheet-h);
         border-radius: 18px 18px 0 0;
     }
-    body.lrn-one-helper .lrn-drawer.lrn-has-chat { height: var(--lrn-sheet-h); }
     .lrn-menu { width: 232px; }
-    .lrn-tchip { min-height: 36px; }
+    .lrn-tchip, .lrn-langbtn, .lrn-menuitem[data-act="c-readaloud"] {
+        min-block-size: 40px;
+        min-inline-size: 40px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .lrn-turn, .lrn-ctx, .lrn-menu { animation: none; }
+    .lrn-turn, .lrn-menu { animation: none; }
     .lrn-switch, .lrn-switch::after, .lrn-tchip { transition: none; }
 }
-.lrn-still .lrn-turn, .lrn-still .lrn-ctx, .lrn-still .lrn-menu { animation: none; }
+.lrn-still .lrn-turn, .lrn-still .lrn-menu { animation: none; }
 
 /* Keep the launcher in normal layout, clear of sticky actions and drawers.
    With no top bar, the host takes a row only while it holds the button. */
@@ -1241,3 +992,332 @@ body.lrn-one-helper {
         }
     }
 }
+
+/* The greeting and the panels share the same stream frame in both chats. */
+.lrn-window-view {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.lrn-window-view .lrn-dbody {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overscroll-behavior: contain;
+}
+
+.lrn-hello {
+    margin: auto;
+    padding: 0 16px;
+    text-align: center;
+
+    h2 {
+        margin: 0;
+        color: var(--vuf-ink, #1e1b2e);
+        font-size: 22px;
+        font-weight: 650;
+        line-height: 1.3;
+        text-wrap: balance;
+    }
+}
+
+.lrn-cont,
+.lrn-window-tools button,
+.lrn-window-row {
+    background: none;
+    border: 0;
+    border-radius: 9px;
+    color: var(--vuf-primary, #51459b);
+
+    &:hover:not(:disabled), &[aria-expanded="true"] {
+        background: var(--vuf-accent-bg, #f0edfa);
+    }
+}
+
+.lrn-cont {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    margin-top: 9px;
+    padding: 4px 10px;
+    font-weight: 600;
+    text-align: start;
+
+    .lrn-ic { flex: 0 0 15px; width: 15px; height: 15px; }
+}
+
+.lrn-window-note {
+    position: absolute;
+    z-index: 2;
+    inset: auto 10px 8px;
+    margin: 0;
+    padding: 7px 10px;
+    width: fit-content;
+    max-width: calc(100% - 20px);
+    border-radius: 9px;
+    background: var(--vuf-ink, #1e1b2e);
+    color: var(--vuf-surface, #fff);
+}
+
+.lrn-window-tools {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 2px;
+    padding: 6px 8px 2px;
+    border-top: 1px solid var(--vuf-line, #e5e7eb);
+
+    button {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 44px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 3px;
+        padding: 5px 2px;
+        color: var(--vuf-ink, #1e1b2e);
+        font-size: 12px;
+        line-height: 1.2;
+
+        .lrn-ic { width: 18px; height: 18px; color: var(--vuf-primary, #51459b); }
+
+        b {
+            position: absolute;
+            top: 0;
+            left: calc(50% + 7px);
+            min-width: 16px;
+            padding: 1px 3px;
+            border-radius: 10px;
+            color: #fff;
+            background: var(--vuf-danger, #b42348);
+            font-size: 10px;
+        }
+    }
+}
+
+.lrn-window-panel {
+    position: absolute;
+    z-index: 3;
+    inset: auto 0 0;
+    max-height: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--vuf-surface, #fff);
+    border-top: 1px solid var(--vuf-line, #e5e7eb);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -10px 30px rgba(36, 31, 82, .12);
+    animation: lrn-window-rise .16s ease-out;
+
+    &.full { top: 0; border-radius: 0; box-shadow: none; border: 0; }
+
+    header {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 8px 6px 16px;
+    }
+
+    h2 {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .lrn-gcard { padding: 6px; margin: 0; box-shadow: none; border: 0; animation: none; }
+    .lrn-cscens { margin: 0; }
+}
+
+@keyframes lrn-window-rise {
+    from { transform: translateY(12px); opacity: 0; }
+}
+
+.lrn-window-scroll {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 10px 12px;
+}
+
+.lrn-window-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 10px;
+    text-align: start;
+    overflow-wrap: anywhere;
+
+    span { flex: 1; min-width: 0; color: var(--vuf-ink, #1e1b2e); }
+    .lrn-ic { flex: 0 0 16px; width: 16px; height: 16px; }
+}
+
+.lrn-window-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 6px 8px;
+    padding: 0 10px;
+    border: 1px solid var(--vuf-line, #e5e7eb);
+    border-radius: 9px;
+
+    input {
+        flex: 1;
+        min-width: 0;
+        min-height: 44px;
+        border: 0;
+        background: none;
+        color: var(--vuf-ink, #1e1b2e);
+    }
+
+    input:focus { outline: 0; }
+    input::placeholder { color: var(--vuf-muted, #6B7280); opacity: 1; }
+    &:focus-within { outline: 2px solid var(--vuf-primary, #51459b); }
+}
+
+.lrn-past-group {
+    margin: 10px 10px 3px;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.lrn-past-row {
+    display: flex;
+    align-items: center;
+
+    b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+    small { display: block; font-size: 12px; color: var(--vuf-ink, #514c67); }
+}
+
+.lrn-past-confirm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: var(--vuf-danger-bg, #fbeaf0);
+
+    span { flex: 1 1 130px; }
+}
+
+.lrn-window-empty, .lrn-window-promise {
+    margin: 0;
+    padding: 10px;
+    color: var(--vuf-ink, #514c67);
+}
+
+.lrn-window-promise { font-size: 12px; }
+
+.lrn-drawer {
+    container-type: size;
+
+    .lrn-btn.lrn-bad { background: #ad204c; border-color: #ad204c; color: #fff; }
+
+    .lrn-hbtn {
+        display: inline-grid;
+        place-items: center;
+        flex: 0 0 auto;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        border-radius: 9px;
+    }
+    .lrn-hbtn[aria-expanded="true"] { background: var(--vuf-accent-bg, #f0edfa); }
+
+    :is(.lrn-hbtn, .lrn-cont, .lrn-window-tools button, .lrn-window-panel, .lrn-window-panel button):focus-visible {
+        outline: 2px solid var(--vuf-primary, #51459b);
+        outline-offset: -2px;
+    }
+}
+
+@container (height < 480px) {
+    .lrn-window-tools button > span { display: none; }
+}
+
+.lrn-window-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 27, 46, .35);
+}
+
+.lrn-coachhost:has(> .lrn-window-backdrop) { z-index: 1054; }
+
+body.lrn-one-helper .lrn-drawer.lrn-big {
+    --lrn-dw: min(1320px, 94vw);
+    --lrn-dh: 92vh;
+    inset: 4vh 0 auto;
+    margin-inline: auto;
+    width: var(--lrn-dw);
+    height: var(--lrn-dh);
+    max-height: var(--lrn-dh);
+
+    :is(.lrn-turn, .payai-embed-text, .payai-embed-insights) { max-width: 90ch; }
+    .payai-embed-msg.ai { min-width: 0; }
+}
+
+@media (max-width: 640px) {
+    .lrn-drawer:not(.lrn-big) .lrn-size { display: none; }
+
+    body.lrn-one-helper .lrn-drawer.lrn-big {
+        --lrn-dw: 100%;
+        --lrn-dh: var(--lrn-vvh, 100dvh);
+        inset: var(--lrn-vv-top, 0px) 0 auto;
+        box-sizing: border-box;
+        border: 0;
+        border-radius: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .lrn-drawer .lrn-hbtn,
+    .lrn-drawer .lrn-lpask,
+    .lrn-drawer .lrn-cont,
+    .lrn-window-panel button:not(.lrn-hbtn) { min-height: 44px; }
+    .lrn-drawer .lrn-hbtn { width: 44px; }
+    .lrn-drawer :is(.lrn-send, .payai-embed-icon) { min-height: 44px; min-width: 44px; }
+    .lrn-drawer .lrn-dhead { padding-inline: 8px; gap: 3px; }
+    .lrn-drawer .lrn-lpask { min-width: 0; white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lrn-window-panel { animation: none; }
+}
+
+.lrn-window-view .payai-jump { bottom: 8px; }
+
+/* One suggested question, in the guide's answers and on the Helpdesk cards. */
+.lrn-cq {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    width: 100%;
+    margin-bottom: 6px;
+    padding: 9px 11px;
+    text-align: left;
+    background: var(--vuf-surface, #fff);
+    border: 1px solid var(--vuf-line, #E5E7EB);
+    border-radius: var(--vuf-r-sm, 10px);
+    font: inherit;
+    font-size: 12.5px;
+    color: inherit;
+    cursor: pointer;
+
+    .lrn-ic { width: 14px; height: 14px; margin-top: 2px; flex: 0 0 auto; color: var(--vuf-primary, #1565C0); }
+    &:hover { border-color: var(--vuf-primary, #1565C0); }
+    &:focus-visible { outline: none; box-shadow: var(--vuf-sh-ring); }
+}
+@media (max-width: 600px) { .lrn-cq { min-height: 40px; } }

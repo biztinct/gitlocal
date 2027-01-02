@@ -180,7 +180,7 @@
             <section id="pay" class="pbgs-card pbgs-pad pbgs-col">
               <h2 id="label-pay"><img width="22" height="22" alt="" src="/biz_theme/static/src/img/lucide/credit-card.svg"/>Past pay months</h2>
               <p>Keep up to six Excel, CSV or PDF files. We keep PDFs but cannot read them.</p>
-              <p>We read Excel and CSV files to rebuild your pay. Nothing is sent outside Payobook.</p>
+              <p>We read Excel and CSV files here. A Payobook administrator can check what will be sent before asking PayAI for help. This may include numbers used to work out pay for up to 20 people, without their names.</p>
               <p t-if="pay_removed" role="status" class="pbgs-hint">
                 <t t-if="pay_removed == 'draft'">We removed the file and the draft pay scheme built from it.</t>
                 <t t-else="">We removed the pay file.</t>

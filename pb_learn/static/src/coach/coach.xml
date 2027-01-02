@@ -49,15 +49,12 @@
              month-end nudge, or "first time on this screen". -->
         <div class="lrn-momenthost" t-if="state.moment and !state.open" t-out="momentHTML"/>
 
-        <aside class="lrn-drawer" t-if="state.open" role="dialog"
-               t-att-class="{ 'lrn-still': isStill, 'lrn-has-chat': !!chat, 'lrn-has-guide': guideShown, 'lrn-dockable': guideOn and state.dock === 'dock', 'lrn-lp-on': lpFront, 'lrn-lp-paused': lpPaused }"
+        <div class="lrn-window-backdrop" t-if="state.open and state.big" aria-hidden="true"
+             data-act="c-resize" data-backdrop="yes"/>
+        <aside class="lrn-drawer" t-if="state.open" t-ref="drawer" role="dialog" tabindex="-1"
+               t-att-aria-modal="state.big ? 'true' : undefined"
+               t-att-class="{ 'lrn-big': state.big, 'lrn-still': isStill, 'lrn-has-chat': !!chat, 'lrn-has-guide': guideShown, 'lrn-dockable': !state.big and guideOn and state.dock === 'dock', 'lrn-lp-on': lpFront, 'lrn-lp-paused': lpPaused }"
                t-att-aria-label="coachName">
-            <!-- PAYAI CALM P1 (owner decision D1/D2) — ONE header, left to
-                 right: mark · PayAI · the place chip · (space) · Screen guide ·
-                 More · Close. Language and dock / float live in More. Every
-                 control is a declared data-act handled by the root's one
-                 delegated click handler: a direct t-on-click here once did not
-                 fire and cost three rounds to notice (ledger C2). -->
             <header class="lrn-dhead">
                 <span class="lrn-dtitle">
                     <span class="lrn-dmark" aria-hidden="true">
@@ -65,34 +62,23 @@
                     </span>
                     <span class="lrn-dname"><b t-esc="coachName"/></span>
                 </span>
-                <!-- Where the helper thinks you are, always: the pin and the
-                     short name in the chip, the whole place ("Pay Run › Runs")
-                     as its tooltip. "On:" is read out but not drawn: at 420 px
-                     beside the worded pill it left no room for the name (B15
-                     walk, Vietnamese "Đang ở:" showed only "Đ…"). -->
-                <span t-if="screenLabel" class="lrn-dplace" t-att-title="screenLabel" t-key="screenLabel">
-                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-map-pin"/></svg>
-                    <span class="lrn-dplacetx"><span class="lrn-sr"><t t-esc="onScreenText"/> </span><b t-esc="shortPlace"/></span>
-                </span>
                 <span class="lrn-dsp"/>
-                <!-- While a lesson plays the pill gives way to "Ask a
-                     question": the chat comes back, the lesson waits. -->
+
                 <button t-if="lpFront" type="button" class="lrn-btn sm lrn-lpask" data-act="c-lpask">
                     <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-message-circle"/></svg>
                     <span t-esc="askQuestionLabel"/>
                 </button>
-                <!-- "Screen guide": the guide for this screen, dropped into the
-                     chat as a card (Guide off: Explain this screen). -->
-                <button t-elif="covered or guideShown" type="button" class="lrn-gpill" data-act="c-guide"
-                        t-att-title="pillHint" t-att-aria-label="pillLabel">
-                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-book-open"/></svg>
-                    <span class="lrn-gpilltx" t-esc="pillLabel"/>
+                <button t-if="chat ? state.chatChrome.hasTurns : state.turns.length" type="button"
+                        class="lrn-btn sm ghost lrn-hbtn" data-act="c-clear" t-att-disabled="chatBusy or state.past.busy"
+                        t-att-aria-label="_word('windowClear')" t-att-title="_word('windowClear')">
+                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-eraser"/></svg>
                 </button>
-                <!-- ONECHAT OC2 — More: the language row, dock / float (Guide on,
-                     ≥ 1280 px), read answers aloud, clear the conversation,
-                     practice mode, use my voice. The menu is built in coach.js
-                     so every control in it is a declared data-act; arrows move
-                     through it, Escape closes it first. -->
+                <button t-if="chat" type="button" class="lrn-btn sm ghost lrn-hbtn" data-act="c-panel"
+                        data-panel-open="past" t-att-disabled="!state.chatChrome.attached"
+                        t-att-aria-expanded="state.panel === 'past' ? 'true' : 'false'" aria-controls="lrn-window-panel-past"
+                        t-att-aria-label="_word('pastChats')" t-att-title="_word('pastChats')">
+                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-history"/></svg>
+                </button>
                 <span class="lrn-menuhost" t-on-keydown="onMenuKey">
                     <button class="lrn-btn sm ghost lrn-hbtn" data-act="c-more"
                             aria-haspopup="menu" t-att-aria-expanded="menu.open ? 'true' : 'false'"
@@ -101,6 +87,11 @@
                     </button>
                     <t t-out="menuHTML"/>
                 </span>
+                <button type="button" class="lrn-btn sm ghost lrn-hbtn lrn-size" data-act="c-resize"
+                        t-att-aria-label="_word(state.big ? 'windowCollapse' : 'windowExpand')"
+                        t-att-title="_word(state.big ? 'windowCollapse' : 'windowExpand')">
+                    <svg class="lrn-ic" aria-hidden="true"><use t-att-href="state.big ? '#lrn-i-minimize-2' : '#lrn-i-maximize-2'"/></svg>
+                </button>
                 <button class="lrn-btn sm ghost lrn-hbtn" data-act="c-close"
                         t-att-aria-label="closeLabel" t-att-title="closeLabel">
                     <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-x"/></svg>
@@ -112,50 +103,24 @@
                  walkthrough playing beside the drawer ("Playing", Stop). -->
             <div t-if="stripShown" class="lrn-dstrip" t-out="stripHTML"/>
 
-            <!-- ONECHAT OC2 — ONE CHAT. No tab strip, no "Your next step".
-                 PayAI's embedded chat draws the stream and the composer and
-                 is handed this drawer's guide, context card and practice
-                 doors through `helper`. The `lang` prop is what re-renders
-                 it on a language flip (helper never changes identity). It is
-                 mounted while the drawer is open and unmounted on close, so a
-                 recording in progress is discarded with it.
-                 PAYAI CALM P1 — nothing sits between the header and the chat
-                 any more: the Guide's parts arrive IN the chat as cards. The
-                 one exception is a lesson playing: it takes the body, and the
-                 chat stays MOUNTED behind it (hidden by CSS, so a draft or a
-                 recording survives) until "Ask a question", Leave or Finish. -->
             <div t-if="lpFront" class="lrn-guide lrn-lpane" t-out="lpPaneHTML"/>
             <t t-if="chat">
                 <t t-component="chat.Component" helper="helper" lang="state.lang"
-                   screen="state.screen || ''" place="chatPlace" close="closeHelper"/>
+                   screen="state.screen || ''" close="closeHelper" panelOpen="!!state.panel" helperWait="state.guideAsking" big="state.big">
+                    <t t-set-slot="panel"><t t-call="pb_learn.WindowPanel"/></t>
+                    <t t-set-slot="tools"><t t-out="windowTools"/></t>
+                </t>
             </t>
-            <!-- No PayAI chat for this person: the same router, guide-only,
-                 in a stream of this drawer's own. No microphone here (voice
-                 needs the assistant's speech service). -->
             <t t-else="">
-                <!-- The opening card while nothing has been said; then each
-                     turn as its own stable Markup (ledger C1), so a redraw for
-                     another reason leaves a card's find box and its scroll
-                     alone. -->
-                <div class="lrn-dbody lrn-stream" aria-live="polite">
-                    <t t-if="!state.ready or !state.turns.length" t-out="bodyHTML"/>
-                    <t t-else="">
-                        <!-- PAYAI CALM P2 (S1) — two or more history rows at
-                             the top fold under one "Earlier · N answers" pill
-                             (the PayAI chat does the same). The fold is always
-                             the stream's first rows: drawn before the loop. -->
-                        <t t-set="fold" t-value="foldLocal"/>
-                        <t t-if="fold" t-out="fold.html"/>
-                        <t t-foreach="state.turns" t-as="turn" t-key="turn.id">
-                            <t t-if="!(fold and fold.ids.includes(turn.id))" t-out="turnMarkup(turn)"/>
-                        </t>
-                    </t>
+                <div class="lrn-window-view" t-if="!lpFront">
+                    <div class="lrn-dbody lrn-stream" aria-live="polite" t-att-inert="state.panel ? true : undefined">
+                        <t t-if="!state.turns.length" t-out="localGreeting"/>
+                        <t t-foreach="state.turns" t-as="turn" t-key="turn.id" t-out="turnMarkup(turn)"/>
+                    </div>
+                    <p t-if="localChatNote" class="lrn-window-note" role="status" t-esc="localChatNote"/>
+                    <t t-call="pb_learn.WindowPanel"/>
                 </div>
-                <!-- PAYAI CALM P2 (S2) — one line of quiet questions directly
-                     above the typing box, once the person has asked something
-                     on this screen. Never "Screen guide" (owner decision D3). -->
-                <t t-set="srow" t-value="rowLocal"/>
-                <t t-if="srow" t-out="srow"/>
+                <t t-out="windowTools"/>
                 <form class="lrn-dask lrn-composer" t-on-submit="onSubmit">
                     <textarea t-ref="input" rows="1" data-coach="helper-composer"
                               t-att-value="state.question" t-on-input="onInput"
@@ -170,6 +135,66 @@
             </t>
         </aside>
     </div>
+</t>
+
+<t t-name="pb_learn.WindowPanel">
+    <section t-if="state.panel and !lpFront and !state.chatChrome.recording"
+             t-attf-id="lrn-window-panel-#{state.panel}" class="lrn-window-panel"
+             t-att-class="{ full: state.panel === 'past' }" tabindex="-1" aria-labelledby="lrn-window-panel-title">
+        <header>
+            <h2 id="lrn-window-panel-title" t-esc="windowPanelTitle"/>
+            <button type="button" class="lrn-btn sm ghost lrn-hbtn" data-act="c-panel-close"
+                    t-att-aria-label="closeLabel" t-att-title="closeLabel">
+                <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-x"/></svg>
+            </button>
+        </header>
+        <div class="lrn-window-scroll" t-key="state.panel">
+            <t t-if="state.panel === 'past'">
+                <label class="lrn-window-search">
+                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-search"/></svg>
+                    <input type="search" data-past-search="" t-on-input="_searchPast" t-att-value="state.past.query"
+                           t-att-placeholder="_word('pastSearch')" t-att-aria-label="_word('pastSearch')"/>
+                </label>
+                <p t-if="state.past.loading" role="status" class="lrn-window-empty" t-esc="_word('pastLoading')"/>
+                <t t-else="">
+                    <div t-if="state.past.error" class="lrn-window-empty" role="status">
+                        <p t-esc="_word(state.past.error)"/>
+                        <button t-if="state.past.error === 'pastLoadFailed'" type="button" class="lrn-btn sm"
+                                data-act="c-past-retry" t-esc="_word('tryAgain')"/>
+                    </div>
+                    <p t-if="!state.past.rows.length and !state.past.error" class="lrn-window-empty"
+                       t-esc="_word(state.past.query.trim() ? 'pastNoMatch' : 'pastEmpty')"/>
+                    <t t-foreach="pastGroups" t-as="group" t-key="group.key">
+                        <h3 class="lrn-past-group" t-esc="group.label"/>
+                        <t t-foreach="group.rows" t-as="row" t-key="row.id">
+                            <div class="lrn-past-row">
+                                <button type="button" class="lrn-window-row" data-act="c-past-open"
+                                        t-att-data-id="row.id" t-att-disabled="row.pending or chatBusy or state.past.busy" t-att-title="row.title">
+                                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-message-circle"/></svg>
+                                    <span><b t-esc="row.title"/><small t-esc="row.pending ? _word('pastAnswerPending') : row.time"/></span>
+                                </button>
+                                <button type="button" class="lrn-btn sm ghost lrn-hbtn lrn-past-delete"
+                                        data-act="c-past-delete" t-att-data-id="row.id"
+                                        t-att-disabled="row.pending or chatBusy or state.past.busy"
+                                        t-att-aria-label="_word('pastDelete')" t-att-title="_word('pastDelete')">
+                                    <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-trash-2"/></svg>
+                                </button>
+                            </div>
+                            <div t-if="state.past.confirm === row.id" class="lrn-past-confirm">
+                                <span t-esc="_word('pastDeleteConfirm')"/>
+                                <button type="button" class="lrn-btn sm lrn-bad" data-act="c-past-confirm"
+                                        t-att-data-id="row.id" t-att-disabled="row.pending or chatBusy or state.past.busy" t-esc="_word('pastDelete')"/>
+                                <button type="button" class="lrn-btn sm ghost" data-act="c-past-keep"
+                                        t-att-data-id="row.id" t-att-disabled="state.past.busy" t-esc="_word('pastKeep')"/>
+                            </div>
+                        </t>
+                    </t>
+                    <p t-if="state.past.more" class="lrn-window-empty" t-esc="_word('pastLimit')"/>
+                </t>
+            </t>
+            <t t-else="" t-out="windowPanelBody"/>
+        </div>
+    </section>
 </t>
 
 </templates>

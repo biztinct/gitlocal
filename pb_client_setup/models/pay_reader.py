@@ -1661,6 +1661,11 @@ def _classify(tab, cols, rows, private, problems, warnings, end):
             if (present and _pay_hint(col["label"]) and
                     sum(bool(re.search(r"\d", str(tab.grid[p["row"]].get(j, "")))) for p in rows)*2 > present):
                 warnings.add(f"Column {letter} ('{col['label']}') looks like pay stored as text. Choose a number format.")
+        if kind in ("typed", "mixed", "formula") and len(typed) + count < present and any(
+                (isinstance(v := tab.grid[p["row"]].get(j), date) or
+                 isinstance(v, str) and v.strip() and v.strip() not in _DASHES)
+                and letter not in p["values"] for p in rows):
+            col["mixed_text"] = True
         col.update(kind=kind, filled=present)
         if shapes:
             main = max(shapes, key=lambda s: len(shapes[s]))
@@ -2095,6 +2100,7 @@ def _table(tab, end, changes=None):
         c.setdefault("kind", "unchecked")
     heading = changes.get("heading_rows", list(range(first, last+1)))
     review = _review(tab, heading, cols, rows, excluded, decimals, changes, warnings, problems)
+    review["hidden_rows"] = [p["row"] for p in rows if p["row"] in tab.hidden_rows]
     review["net_differences"] = [dict(row=gap["row"], column=totals["net"]) for gap in differences]
     review["number_errors"] = []
     for letter, spec in changes.get("columns", {}).items():

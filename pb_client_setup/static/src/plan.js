@@ -6,7 +6,33 @@ import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { gsIcon } from "@pb_guided_studio/js/icons";
 
+export async function payaiSubmit(panel, thread) {
+    if (this.state.busy) return;
+    this.state.busy = true;
+    this.state.error = "";
+    try {
+        if (thread) {
+            panel.threads = await this.orm.call("pb.cs.plan", "answer_payai_message", [thread.id, thread.reply]);
+            this.notify.add(_t("Reply sent."), {type: "success"});
+        } else {
+            panel.saved = false;
+            const values = {...panel.values, setup: Number(panel.values.setup), live: Number(panel.values.live)};
+            const updated = await this.orm.call("pb.cs.plan", "save_payai_settings", [values]);
+            Object.assign(panel, {values: updated.values, usage: updated.usage, history: updated.history});
+            panel.saved = true;
+            setTimeout(() => {
+                if (panel.values.version === updated.values.version) panel.saved = false;
+            }, 2500);
+        }
+    } catch (error) {
+        this.state.error = error.data?.message || _t("The plan changed. Reload it and try again.");
+    } finally {
+        this.state.busy = false;
+    }
+}
+
 export class SetupPlan extends Component {
+    payaiSubmit = payaiSubmit;
     static template = "pb_client_setup.Plan";
     static props = ["*"];
 
@@ -42,9 +68,9 @@ export class SetupPlan extends Component {
     }
     icon = gsIcon;
     applyModes = [
-        { key: "team", label: _t("Our team checks everything") },
-        { key: "everyday", label: _t("Client applies everyday settings") },
-        { key: "all", label: _t("Client applies everything") },
+        { key: "team", label: _t("Our team checks all") },
+        { key: "everyday", label: _t("Client's administrator, everyday questions") },
+        { key: "all", label: _t("Client's administrator, all questions") },
     ];
     bandLabels = {
         files: _t("From your files"),
@@ -121,6 +147,8 @@ export class SetupPlan extends Component {
         try {
             this.state.setNotice = "";
             this.state.plan = await this.orm.call("pb.cs.plan", method, args);
+            this.state.mode = this.state.plan.apply_mode;
+            this.state.person = String(this.state.plan.apply_person || "");
             this.state.page = Math.max(0, Math.min(this.state.page, this.pageCount - 1));
             return true;
         } catch (error) {
@@ -130,19 +158,16 @@ export class SetupPlan extends Component {
         } finally { this.state.busy = false; }
     }
     change(action, key = false, value = false) { return this.load("change_plan", [action, key, value]); }
-    async copyConfirmation() {
+    get applicationChanged() {
         const plan = this.state.plan;
-        try {
-            await navigator.clipboard.writeText(plan.apply_link);
-            plan.apply_link = false;
-        } catch {
-            this.state.error = _t("Allow copying in your browser and try again.");
-        }
+        return this.state.mode !== plan.apply_mode
+            || this.state.person !== String(plan.apply_person || "");
     }
-    async changeApplication(mode) {
+    async changeApplication(stop = false) {
         if (this.state.busy) return;
-        if (!await this.change("apply_mode", this.state.plan.apply_target, mode)) {
-            // A stale contact must be visible before another choice is made.
+        const action = stop && !this.state.plan.can_change_apply_mode ? "stop_apply" : "apply_mode";
+        const mode = stop ? "team" : this.state.mode;
+        if (!await this.change(action, mode === "team" ? false : Number(this.state.person), mode)) {
             const message = this.state.error;
             if (await this.load()) this.state.error = message;
         }

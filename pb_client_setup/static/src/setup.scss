@@ -898,7 +898,7 @@
 .cs-answers .cs-deferred { max-width: 38rem; margin: 8vh auto; overflow-wrap: anywhere; }
 
 .pbim.pbgs.cs-review {
-    .cs-review-result:focus { outline: 2px solid #5a4bb0; outline-offset: 3px; }
+    .cs-review-result:focus, [role="alert"][tabindex]:focus { outline: 2px solid #5a4bb0; outline-offset: 3px; }
     select { appearance: auto; background-image: none; }
 }
 
@@ -1055,22 +1055,37 @@
     .cs-row > div, .pbgs-btn { min-width: 0; max-width: 100%; white-space: normal; }
 }
 
-.cs-answers .cs-application {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    [hidden] { display: none; }
-    .pbgs-btn { align-self: flex-start; white-space: normal; max-width: 100%; }
-    label { display: flex; gap: 8px; align-items: baseline; }
-    input { flex: none; }
+.pbim.pbgs.cs-plan {
+    .cs-permission {
+        select { appearance: auto; background-image: none; }
+        .pbgs-btn:disabled { opacity: 1; color: #50566f; background: #eef0f5; border-color: #c9ccda; }
+        .pbgs-btn[aria-pressed=true]:disabled { color: #2b2550; background: #e9e5fb; border-color: #5a4bb0; font-weight: 600; }
+    }
+    .cs-permission, .cs-manager {
+        overflow-wrap: anywhere;
+        min-width: 0;
+        .pbgs-btn, select, input[type=password], textarea {
+            font: inherit;
+            height: auto;
+            max-width: 100%;
+            min-width: 0;
+            white-space: normal;
+        }
+        select, input[type=password] {
+            padding: 9px 12px;
+            color: var(--pbgs-ink);
+            background: var(--pbgs-card);
+            border: 1px solid #847f97;
+            border-radius: 8px;
+        }
+        :focus-visible { outline: 3px solid var(--pbgs-p-h); outline-offset: 3px; }
+        [aria-pressed="true"] { background: var(--pbgs-p-soft); color: var(--pbgs-p-h); border-color: var(--pbgs-p); }
+        @media (max-width: 520px) {
+            .cs-controls, .cs-draft-row { display: flex; flex-direction: column; align-items: stretch; }
+            .cs-controls > *, .cs-draft-row > * { min-width: 0; width: 100%; max-width: 100%; }
+        }
+    }
 }
-.cs-plan [aria-labelledby="cs-apply-mode"] .pbgs-btn {
-    white-space: normal;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-}
-
-.cs-plan [aria-labelledby="cs-apply-mode"] button:focus-visible,
-.cs-answers .cs-application :focus-visible,
 .cs-review .cs-controls button:focus-visible {
     outline: 2px solid var(--pbgs-p);
     outline-offset: 3px;
@@ -1198,4 +1213,76 @@
     overflow-wrap: anywhere;
     select { display: block; max-width: 100%; width: 100%; white-space: normal; }
     :focus-visible { outline: 3px solid var(--pbgs-p-h); outline-offset: 2px; }
+}
+
+// Question help and the matching Plan and Review panels.
+.pbim.pbgs .cs-payai {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    color: var(--pbgs-ink);
+    h2, h3, p, blockquote { margin: 0; }
+    p, small, form, article, blockquote, .cs-controls { margin-block: 8px; }
+    small { display: block; color: #474360; font-size: 13px; line-height: 1.5; }
+    article, details, .cs-ai-fill { min-width: 0; border-top: 1px solid var(--pbgs-line); padding-top: 10px; }
+    fieldset { border: 1px solid var(--pbgs-line); border-radius: 10px; min-width: 0; padding: 12px; }
+    legend, summary, .cs-link { font-weight: 600; }
+    summary, .cs-link { color: #50419f; cursor: pointer; text-align: start; padding-block: 5px; }
+    summary:hover, .cs-link:hover { color: #302469; text-decoration: underline; }
+    button, label, span { max-width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+    button { height: auto; min-height: 36px; }
+    button:disabled { opacity: 1; background: #eeedf5; color: #494361; }
+    input:not([type=radio]):not([type=checkbox]), textarea {
+        display: block; margin-block: 6px; width: 100%; min-width: 0; box-sizing: border-box;
+        padding: 9px; border: 1px solid #81799c; border-radius: 8px; color: var(--pbgs-ink);
+        background: var(--pbgs-card); font: inherit; resize: vertical;
+    }
+    :focus-visible { outline: 3px solid #50419f; outline-offset: 2px; }
+    blockquote { border-inline-start: 3px solid var(--pbgs-p); padding-inline-start: 10px; white-space: pre-wrap; }
+    .cs-ai-result { height: 9em; overflow-y: auto; scrollbar-gutter: stable; }
+    [data-ai-status] { white-space: pre-line; }
+    [data-ai-status]:empty, [data-ai-reply]:empty, [data-ai-words]:empty,
+    [data-ai-drafts]:empty:not(.cs-ai-reading) { display: none; }
+    [data-ai-reply]:not(:empty) { height: 8em; overflow: auto; padding: 5px; }
+    .cs-ai-evidence {
+        max-height: unquote("min(18em, 35vh)"); overflow-y: scroll; scrollbar-gutter: stable;
+        padding-inline-end: 8px; overflow-wrap: anywhere; scrollbar-color: #766ba2 #eeedf5;
+        &::-webkit-scrollbar { width: 10px; }
+        &::-webkit-scrollbar-thumb { background: #766ba2; border-radius: 6px; }
+        &::-webkit-scrollbar-track { background: #eeedf5; }
+    }
+    [data-ai-drafts] .cs-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+}
+
+.pbim.pbgs.cs-review.cs-pay .cs-pay-preview pre {
+    margin: 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--pbgs-soft);
+    color: var(--pbgs-ink);
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 40vh;
+    overflow: auto;
+}
+
+.pbim.pbgs.cs-welcome.cs-sign-in {
+    .cs-welcome-inner { max-width: 520px; }
+    form, form > div { display: grid; gap: 8px; min-width: 0; }
+    form { gap: 16px; }
+    h4, p, ol { margin: 0; }
+    h4 { display: flex; align-items: center; gap: 8px; font-size: 21px; line-height: 1.3; }
+    label { font-weight: 600; }
+    input:not([type="hidden"]) {
+        width: 100%; min-width: 0; padding: 10px 12px; font: inherit; font-size: 16px;
+        color: var(--pbgs-ink); background: var(--pbgs-card); border: 1px solid var(--pbgs-line); border-radius: 8px;
+    }
+    input:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid var(--pbgs-p); outline-offset: 2px; }
+    .pbva-twostep-qr { justify-items: center; }
+    img { max-width: 100%; height: auto; }
+    code { overflow-wrap: anywhere; }
+    [role="alert"] { color: var(--pbgs-err); font-weight: 600; }
+    a { color: var(--pbgs-p); text-decoration: underline; }
+    .cs-link { justify-self: center; padding: 8px; }
 }

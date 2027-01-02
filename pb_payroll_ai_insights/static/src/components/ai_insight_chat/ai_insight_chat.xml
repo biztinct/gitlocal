@@ -142,12 +142,12 @@
 
                         <!-- Message Content -->
                         <div class="payai-msg-content">
-                            <div class="payai-msg-text" t-att-class="{'payai-rich': msg.role !== 'user'}"><t t-if="msg.role === 'user'" t-esc="msg.content"/><t t-else=""><t t-set="rich" t-value="richOf(msg.content)"/><t t-call="pb_payroll_ai_insights.RichText"/></t></div>
+                            <div class="payai-msg-text" t-att-class="{'payai-rich': msg.role !== 'user'}"><t t-if="msg.role === 'user'" t-esc="brandText(msg.content)"/><t t-else=""><t t-set="rich" t-value="richOf(msg.content, msg)"/><t t-call="pb_payroll_ai_insights.RichText"/></t></div>
 
                             <!-- Chart (if present) -->
                             <t t-if="msg.chart">
                                 <div class="payai-msg-chart">
-                                    <ChatChart message="msg" analysis="richOf(msg.content)"/>
+                                    <ChatChart message="msg"/>
                                 </div>
                             </t>
 
@@ -160,7 +160,7 @@
                                     <t t-foreach="msg.insights" t-as="insight" t-key="insight_index">
                                         <div class="payai-insight-item">
                                             <span class="payai-insight-bullet">•</span>
-                                            <t t-esc="insight"/>
+                                            <t t-esc="brandText(insight)"/>
                                         </div>
                                     </t>
                                 </div>
@@ -173,7 +173,7 @@
                             <t t-if="msg.action and (msg.action.type === 'open_lesson' or msg.action.type === 'open_walkthrough')">
                                 <button class="payai-coach-action"
                                         t-on-click="() => this.runAction(msg.action)">
-                                    <i class="fa fa-magic"/> <t t-esc="msg.action.label || 'Show me'"/>
+                                    <i class="fa fa-magic"/> <t t-esc="brandText(msg.action.label) || 'Show me'"/>
                                 </button>
                             </t>
 
@@ -183,7 +183,7 @@
                                     <t t-foreach="msg.followUpQuestions" t-as="fq" t-key="fq_index">
                                         <button class="payai-followup-chip"
                                                 t-on-click="() => this.sendSuggestion(fq)">
-                                            <t t-esc="fq"/>
+                                            <t t-esc="brandText(fq)"/>
                                         </button>
                                     </t>
                                 </div>
@@ -311,33 +311,13 @@
          message loop's div — are kept exactly. -->
     <t t-name="pb_payroll_ai_insights.AiInsightChatEmbedded">
         <div class="payai-embed">
-            <div class="payai-embed-body" t-ref="chatBody" t-on-scroll="onBodyScroll"
-                 role="log" aria-live="polite" t-att-aria-busy="state.isLoading ? 'true' : 'false'">
-                <!-- Nothing said yet: the promise, then the context card.
-                     PAYAI CALM P1 — with the Guide on, the promise is one small
-                     grey line UNDER the opening card (`promiseBelow`). -->
-                <t t-if="state.messages.length === 0">
-                    <p class="lrn-dhonest" t-if="props.helper and !promiseBelow">
-                        <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-shield-check"/></svg>
-                        <span t-esc="bannerText"/>
-                    </p>
-                    <t t-if="props.helper" t-out="contextCard()"/>
-                    <p class="lrn-dpromise" t-if="props.helper and promiseBelow">
-                        <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-shield-check"/></svg>
-                        <span t-esc="bannerText"/>
-                    </p>
-                </t>
-
-                <!-- PAYAI CALM P2 (S1) — two or more history rows at the top
-                     fold under one "Earlier · N answers" pill (drawn by the
-                     drawer; open, the rows sit under it in place). The fold
-                     is always the stream's FIRST rows, so it is drawn before
-                     the loop and its rows are skipped in it. -->
-                <t t-set="fold" t-value="earlierFold()"/>
-                <t t-if="fold" t-out="fold.html"/>
+            <div class="lrn-window-view">
+            <div class="payai-embed-body" t-ref="chatBody" t-on-scroll="onBodyScroll" role="log"
+                 aria-live="polite" t-att-aria-busy="state.isLoading ? 'true' : 'false'"
+                 t-att-inert="props.panelOpen ? true : undefined">
+                <t t-if="!state.messages.length and props.helper" t-out="greeting()"/>
                 <t t-foreach="state.messages" t-as="msg" t-key="msg.id || msg_index">
-                    <div t-if="!(fold and fold.ids.includes(msg.id))"
-                         t-att-class="'payai-embed-msg ' + (msg.role === 'user' ? 'me' : 'ai')"
+                    <div t-att-class="'payai-embed-msg ' + (msg.role === 'user' ? 'me' : 'ai')"
                          t-att-data-kind="msg.kind || msg.role" t-att-data-turn="msg.id"
                          t-att-data-new="msg.isNew ? '1' : '0'">
                         <!-- ONECHAT OC3 — the turn being read aloud carries its
@@ -359,16 +339,17 @@
                                   t-att-aria-label="t('spoken', 'Spoken')" t-att-title="t('spoken', 'Spoken')">
                                 <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-mic"/></svg>
                             </span>
-                            <div class="payai-embed-text" t-att-class="{'payai-rich': msg.role !== 'user'}"><t t-if="msg.role === 'user'" t-esc="msg.content"/><t t-else=""><t t-set="rich" t-value="richOf(msg.content)"/><t t-call="pb_payroll_ai_insights.RichText"/></t></div>
+                            <div class="payai-embed-text" t-att-class="{'payai-rich': msg.role !== 'user'}"><t t-if="msg.role === 'user'" t-esc="brandText(msg.content)"/><t t-else=""><t t-set="rich" t-value="richOf(msg.content, msg)"/><t t-call="pb_payroll_ai_insights.RichText"/></t></div>
                             <t t-if="msg.chart">
                                 <div class="payai-embed-chart">
-                                    <ChatChart message="msg" analysis="richOf(msg.content)"/>
+                                    <ChatChart message="msg" big="props.big" resizeWindow="props.helper?.resizeChart"
+                                               beforeNavigate="props.helper?.collapseWindow"/>
                                 </div>
                             </t>
                             <t t-if="msg.insights and msg.insights.length">
                                 <ul class="payai-embed-insights">
                                     <t t-foreach="msg.insights" t-as="insight" t-key="insight_index">
-                                        <li t-esc="insight"/>
+                                        <li t-esc="brandText(insight)"/>
                                     </t>
                                 </ul>
                             </t>
@@ -377,7 +358,7 @@
                                     <button type="button" class="payai-embed-action"
                                             t-on-click="() => this.runAction(msg.action)">
                                         <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-play"/></svg>
-                                        <t t-esc="msg.action.label || t('showMe', 'Show me')"/>
+                                        <t t-esc="brandText(msg.action.label) || t('showMe', 'Show me')"/>
                                     </button>
                                 </t>
                                 <t t-set="pchip" t-value="practiseFor(msg)"/>
@@ -396,7 +377,7 @@
                                         <button type="button" class="lrn-tchip"
                                                 t-on-click="() => this.sendText(fq, { origin: 'followup' })">
                                             <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-message-circle"/></svg>
-                                            <span t-esc="fq"/>
+                                            <span t-esc="brandText(fq)"/>
                                         </button>
                                     </t>
                                 </div>
@@ -422,12 +403,11 @@
                 <t t-esc="t('jumpLatest', 'Jump to latest')"/>
             </button>
 
-            <!-- PAYAI CALM P2 (S2) — one line of quiet questions directly above
-                 the typing box (in tab order after the stream, before the
-                 box). Only after the person has asked something on this
-                 screen; never "Screen guide" (owner decision D3). -->
-            <t t-set="srow" t-value="suggestRow"/>
-            <t t-if="srow" t-out="srow"/>
+            <p t-if="state.chatNote" class="lrn-window-note" role="status" t-esc="t(state.chatNote)"/>
+            <t t-slot="panel"/>
+            </div>
+
+            <t t-if="!state.isRecording and !state.micStarting" t-slot="tools"/>
 
             <div class="payai-embed-input" t-att-data-voice="state.isRecording ? 'listening' : (state.micStarting ? 'starting' : (state.voiceBusy ? 'busy' : ''))">
                 <!-- ONECHAT OC3 — TAP TO TALK. While the microphone is open the

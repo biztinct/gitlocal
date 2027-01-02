@@ -5,17 +5,23 @@ import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { gsIcon } from "@pb_guided_studio/js/icons";
 
+import { payaiSubmit } from "./plan";
+
 export class SetupReview extends Component {
+    payaiSubmit = payaiSubmit;
     static template = "pb_client_setup.Review";
     static props = ["*"];
 
     setup() {
         this.orm = useService("orm");
+        this.notify = useService("notification");
         this.action = useService("action");
         this.title = useService("title");
         onMounted(() => queueMicrotask(() => this.title.setParts({ action: _t("Settings from the set-up") })));
         this.state = useState({ data: null, clientOnly: false, checked: [], count: 40, todos: 40, busy: false, error: "", selected: null, edit: null, asIs: false, returnReason: "", acknowledged: [], shared: {}, people: {}, matches: {}, queries: {}, checkError: "", errorArea: "", example: {}, result: "", employees: [], search: "", searched: false });
         this.pageBar = useRef("pageBar");
+        this.password = useRef("password");
+        this.progress = useRef("progress");
         const result = useRef("resultStatus");
         useEffect(() => {
             if (!this.state.focusResult || !result.el) return;
@@ -31,13 +37,21 @@ export class SetupReview extends Component {
             measure();
             return () => observer.disconnect();
         }, () => []);
+        const reviewError = useRef("reviewError");
+        useEffect(() => {
+            if (this.state.error) this.focusInReview(reviewError.el);
+        }, () => [this.state.error]);
         this.exampleError = useRef("exampleError");
         this.searchError = useRef("searchError");
         this.actionError = useRef("actionError");
         useEffect(() => {
             if (this.state.checkError) {
                 const target = {example: this.exampleError, search: this.searchError, action: this.actionError}[this.state.errorArea];
-                this.focusInReview(target?.el);
+                if (target?.el) this.focusInReview(target.el);
+                else {
+                    this.state.error = this.state.checkError;
+                    this.state.checkError = "";
+                }
             }
         }, () => [this.state.checkError, this.state.errorArea]);
         onWillStart(() => this.load());
@@ -49,6 +63,9 @@ export class SetupReview extends Component {
         const review = this.pageBar.el?.parentElement;
         if (!target || !review?.contains(target)) return;
         target.focus({preventScroll: true});
+        if (target.getAttribute("role") === "alert") {
+            target.scrollIntoView({block: "nearest", inline: "nearest"});
+        }
         const headerHeight = parseFloat(getComputedStyle(review).getPropertyValue("--cs-answer-top")) || 0;
         const start = review.getBoundingClientRect().top + review.clientTop;
         const top = start + headerHeight + 8;
@@ -62,6 +79,9 @@ export class SetupReview extends Component {
     }
 
     icon = gsIcon;
+    get progressLabel() {
+        return _t("%s of %s questions are in use", this.state.data.in_use ?? this.rows("updated").length, this.state.data.total);
+    }
     get readOnly() {
         return !this.state.data.admin || this.state.data.live;
     }
@@ -198,17 +218,69 @@ export class SetupReview extends Component {
         // A new tab can lose the requested section and show the last one used.
         return this.openTarget(row.link.action, row.link.context, Boolean(row.link.context?.pb_lens));
     }
+    receiveReview(data) {
+        if (data.error) {
+            this.select(null);
+            this.state.data = null;
+            this.state.error = data.error;
+            return false;
+        }
+        this.state.data = data;
+        return true;
+    }
     async checkDraft(row) {
         if (this.state.busy) return;
         this.select(row);
         this.state.busy = true;
         try {
-            this.state.data = await this.orm.call("pb.cs.plan", "review_settings", [row.id]);
+            if (!this.receiveReview(await this.orm.call("pb.cs.plan", "review_settings", [row.id]))) return;
             this.state.checked = this.state.checked.filter(id => this.selectable.some(item => item.id === id));
             const refreshed = this.state.data.rows.find(item => item.id === row.id);
             this.state.example = this.exampleDefaults(refreshed);
+            if (this.state.data.manager) {
+                if (refreshed && !refreshed.team && !refreshed.waiting_confirmation && refreshed.kind === "draft") this.state.focusResult = true;
+                else this.select(null);
+            }
         } catch (error) {
-            this.showCheckError(this.errorText(error), "action");
+            if (this.state.data.manager) {
+                this.select(null);
+                this.state.error = _t("The Payobook team needs to help with this one.");
+            } else {
+                this.showCheckError(this.errorText(error), "action");
+            }
+        } finally {
+            this.state.busy = false;
+        }
+    }
+    async useAnswer(row) {
+        if (this.state.busy || !row.token || this.confirmationsIncomplete(row)) return;
+        const input = this.password.el;
+        if (input && !input.reportValidity()) return;
+        this.state.busy = true;
+        this.state.checkError = "";
+        const ticks = row.confirmations.map(item => item.code);
+        const password = input?.value || null;
+        if (input) input.value = "";
+        try {
+            const result = await this.orm.call("pb.cs.plan", "use_answer",
+                [row.id, row.revision, ticks, row.token], {password});
+            if (!result.saved) {
+                if (result.password) {
+                    this.state.data.password = true;
+                    this.showCheckError(result.error, "action");
+                } else {
+                    this.select(null);
+                    this.state.error = result.error;
+                    if (result.stopped) this.state.data = null;
+                }
+                return;
+            }
+            this.select(null);
+            if (!this.receiveReview(await this.orm.call("pb.cs.plan", "review_settings", []))) return;
+            requestAnimationFrame(() => this.focusInReview(this.progress.el));
+        } catch {
+            this.select(null);
+            this.state.error = _t("Reload to check whether this was saved.");
         } finally {
             this.state.busy = false;
         }
@@ -237,23 +309,25 @@ export class SetupReview extends Component {
             return [{label: row.name || row.question_name, before: _t("You need permission to see this setting."),
                 after: row.summary || row.text, changed: true}];
         }
+        const beforeValue = value => value == null || value === "" ? _t("Not set yet") : value;
         const before = row.comparison_before_lines || row.before_lines || [];
         const current = row.comparison_current_lines || row.current_lines;
         const after = (row.kind === "updated" ? current : null) || row.comparison_after_lines || row.after_lines || [];
         if (row.kind === "updated" && row.already) return after.map(([label, text]) => ({label, after: text}));
-        if (this.state.asIs && row.kind !== "updated") return (current || before).map(([label, text]) => ({label, before: text}));
+        if (this.state.asIs && row.kind !== "updated") return (current || before).map(([label, text]) => ({label, before: beforeValue(text)}));
         if (["week_people", "late_groups"].includes(row.pack) && row.comparison_before_lines) {
-            return after.map(([label, text], i) => ({label, before: before[i]?.[1], after: text,
+            return after.map(([label, text], i) => ({label, before: beforeValue(before[i]?.[1]), after: text,
                 changed: before[i]?.[1] !== text}));
         }
         const remaining = before.map(([label, text]) => ({label, before: text}));
-        const rows = after.map(([label, text]) => {
+        const rows = after.map(([label, text], i) => {
             const index = remaining.findIndex(item => item.label === label && item.before === text);
             const match = index < 0 ? remaining.findIndex(item => item.label === label) : index;
             const prior = match < 0 ? {} : remaining.splice(match, 1)[0];
-            return {label, before: prior.before, after: text, changed: prior.before !== text};
+            return {label, before: beforeValue(prior.before), after: text,
+                changed: !row.unchanged?.includes(i) && prior.before !== text};
         });
-        return [...rows, ...remaining.map(item => ({...item, changed: true,
+        return [...rows, ...remaining.map(item => ({...item, before: beforeValue(item.before), changed: true,
             after: row.pack === "joining_list" ? _t("Removed") : undefined}))];
     }
     exampleDefaults(row) {
@@ -374,6 +448,7 @@ export class SetupReview extends Component {
         return this.load(action, row.id, codes.length ? {confirm: codes} : null);
     }
     select(row) {
+        if (this.password?.el) this.password.el.value = "";
         this.state.returnReason = "";
         this.state.focusResult = false;
         this.state.selected = row?.id || null;
@@ -418,7 +493,7 @@ export class SetupReview extends Component {
         const checkAction = this.state.selected === id && ["apply", "undo", "send_back", "resolve_people", "rematch_people"].includes(action);
         try {
             const args = action ? [this.state.data.token, action, id, value] : [];
-            this.state.data = await this.orm.call("pb.cs.plan", action ? "change_review" : "review_settings", args);
+            if (!this.receiveReview(await this.orm.call("pb.cs.plan", action ? "change_review" : "review_settings", args))) return;
             this.state.checked = [];
             for (const key of Object.keys(this.state.shared)) {
                 const draft = this.packDrafts.find(item => item.id === Number(key));

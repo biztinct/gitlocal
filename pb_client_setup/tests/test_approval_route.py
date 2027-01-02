@@ -304,29 +304,43 @@ class TestApprovalRoute(TransactionCase):
         self.assertEqual(row['text'], 'Check again next year')
         self.assertEqual(self.initial, self.pack.current(self.company))
 
+    def test_only_changed_routes_promise_a_review(self):
+        from .common import application_client
+        admin = self.person('route-notes')
+        admin.write(dict(group_ids=[Command.link(self.env.ref(group).id) for group in (
+            'base.group_system', 'biz_approval_workflow.group_approval_admin')]))
+        owner = self.service.with_user(admin).with_context(allowed_company_ids=self.company.ids)
+        client = application_client(self, owner=owner)
+        answer = client._save_answer(self.question.id, 0, 'confirm', dict(mode='keep'))
+        self.assertFalse(self.plan._review_note(answer, self.plan.main_contact_id))
+        answer = client._save_answer(self.question.id, answer.revision, 'confirm', steps('manager'))
+        self.assertEqual(self.plan._review_note(answer, self.plan.main_contact_id),
+                         'Your administrator will check this')
+
     def test_client_publishes_checked_route_but_cannot_remove_pay_checks(self):
-        from .common import application_client, application_offer, apply_offer, refuse_offer
+        from .common import application_client, preview, application_offer, apply_offer, refuse_offer
         admin = self.person('grant-route')
         admin.write(dict(group_ids=[Command.link(self.env.ref(group).id) for group in (
             'base.group_system', 'biz_approval_workflow.group_approval_admin')]))
         owner = self.service.with_user(admin).with_context(allowed_company_ids=self.company.ids)
         client = application_client(self, owner=owner)
-        answer, card = application_offer(client, self.question, steps('manager'))
-        self.assertIn('single_person', [item['code'] for item in card['ticks']])
-        apply_offer(self, client, answer, card)
+        answer, card = application_offer(self, client, self.question, steps('manager'))
+        self.assertIn('Undo puts the old steps back', str(card['change_notes']))
+        self.assertNotIn('Undo puts the old steps back', str(card['comparison_after_lines']))
+        self.assertTrue(any('Only one person' in item['message'] for item in card['confirmations']))
+        apply_offer(self, answer, card)
         self.assertNotEqual(self.pack.current(self.company)['version'], self.initial['version'])
         self.pack.process.write(dict(bulk_ok=False, money=True))
         answer = client._save_answer(self.question.id, answer.revision, 'confirm', dict(mode='none'))
-        plan, contact = client._answer_actor()
-        card = plan._application_card(answer, contact)
+        card = preview(self, answer)
         self.assertTrue(card['help_needed'])
-        self.assertNotIn('ticks', card)
-        refuse_offer(self, client, answer, 'team needs to help',
+        self.assertNotIn('confirmations', card)
+        refuse_offer(self, answer, 'team needs to help',
                      lambda: (self.pack.current(self.company), self.workflow.draft_version_id.id),
                      ticks=['money_fast'])
 
     def test_client_cannot_remove_checks_even_on_unflagged_routes(self):
-        from .common import application_client, refuse_offer
+        from .common import application_client, preview, refuse_offer
         admin = self.person('grant-all-routes')
         admin.write(dict(group_ids=[Command.link(self.env.ref(group).id) for group in (
             'base.group_system', 'biz_approval_workflow.group_approval_admin')]))
@@ -354,11 +368,11 @@ class TestApprovalRoute(TransactionCase):
                     pack = question.with_env(owner.env)._pack()
                     self.assertFalse(pack.review_access(self.company))
                     self.assertEqual(pack.review_payload(self.company, answer.value), {'mode': 'none'})
-                    card = plan._application_card(answer, contact)
+                    card = preview(self, answer)
                     self.assertTrue(card['help_needed'])
                     self.assertNotIn('token', card)
-                    self.assertNotIn('ticks', card)
-                    refuse_offer(self, client, answer, 'The Payobook team needs to help with this one.',
+                    self.assertNotIn('confirmations', card)
+                    refuse_offer(self, answer, 'The Payobook team needs to help with this one.',
                                  workflows, exact=True)
                     compare.assert_not_called()
                     publish.assert_not_called()
@@ -1394,7 +1408,12 @@ class TestApprovalRoute(TransactionCase):
         with patch.object(type(self.plan), '_connection', return_value=True), patch.object(
                 type(self.plan), '_request_reading', return_value=None) as request:
             self.plan._read_pack_words(self.question, self.pack, value, 'ask Marigold, Saffron and Linh first.')
+        from ..models.reader import ReadingRequest
+        self.assertIsInstance(request.call_args.args[-1], ReadingRequest)
         body = json.loads(request.call_args.args[-1][-1]['content'])
+        self.assertEqual(body['target'], 'focus')
+        self.assertNotIn('previous', body)
+        self.assertNotIn(self.question.bank_key, str(body))
         self.assertNotIn('Marigold', str(body))
         self.assertNotIn('Saffron', str(body))
         self.assertNotIn('Linh', str(body))

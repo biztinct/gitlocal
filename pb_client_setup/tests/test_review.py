@@ -308,6 +308,35 @@ class TestReview(TransactionCase):
         self.assertEqual(row['kind'], 'updated')
         self.assertEqual(row['value']['choice'], 'both')
 
+    def test_document_warns_about_a_missing_number_without_blocking_use(self):
+        line = self._plain_line()
+        quote = 'Section 4. Clock access starts after 15 days.'
+        line.write(dict(quote=quote, evidence=[dict(line.evidence[0], quote=quote)]))
+        doc = self.service._document(self.plan, self.plan.env['pb.cs.contact'])
+        item = next(r for r in doc['lines'] if r['entry'] == line.id)
+        self.assertEqual(item['warning'], 'The file also mentions 15. Check this before you use it.')
+        self.service._change_document('accept', doc['token'], item['number'])
+        self.assertEqual(line.accepted_id.value['choice'], 'clock')
+
+    def test_document_replacement_checks_the_answer_revision_too(self):
+        answer = self.answer('plain', dict(choice='both', words=''))
+        line = self._plain_line()
+        doc = self.service._document(self.plan, self.plan.env['pb.cs.contact'])
+        item = next(r for r in doc['lines'] if r['entry'] == line.id)
+        self.assertEqual(item['replace_revision'], answer.revision)
+        with self.assertRaises(UserError):
+            self.service._decide_proposal(line.id, line.revision, 'accept', answer_revision=answer.revision)
+        with self.assertRaises(UserError):
+            self.service._decide_proposal(line.id, line.revision, 'accept', replace=True,
+                                           answer_revision=answer.revision - 1)
+        self.assertFalse(line.accepted_id)
+        self.assertEqual(answer.value['choice'], 'both')
+        self.service._change_document('accept', doc['token'], item['number'], replace=True,
+                                      answer_revision=item['replace_revision'])
+        self.assertEqual(line.accepted_id, answer)
+        self.assertEqual(answer.value['choice'], 'clock')
+        self.assertEqual(answer.revision, item['replace_revision'] + 1)
+
     def test_equal_plain_suggestion_keeps_saved_decision(self):
         answer = self.answer('plain', dict(choice='both', words=''))
         self.change('accept', answer)

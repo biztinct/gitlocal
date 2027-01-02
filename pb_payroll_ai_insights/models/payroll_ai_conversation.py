@@ -20,9 +20,11 @@ rule) rather than only in a report:
     conversation row, and it contains no salary, no id and no contact detail —
     only the association "this conversation talked about this person";
   * it is deleted with the conversation (an ordinary column, so `unlink`
-    takes it) and by `action_clear`, which is the "clear chat" button the
-    drawer already has: clearing the messages that the placeholders refer to
-    and keeping the table that decodes them would be keeping the worse half;
+    takes it) and by `action_clear`, which deleting a past chat runs first:
+    clearing the messages that the placeholders refer to and keeping the table
+    that decodes them would be keeping the worse half. ("Clear chat" in the
+    window deletes nothing: it starts a new chat, and the old one, mapping
+    included, stays in its owner's Past chats until they delete it there);
   * it is capped at `MAP_CAP` people. Past that the LOWEST-numbered (the
     earliest, whose turns have long scrolled away) are dropped. A placeholder
     whose entry is gone restores to itself — `restore_names` leaves an unknown
@@ -54,6 +56,8 @@ import re
 from .ai_redaction import _PERSON_RE
 from .payroll_ai_consent import VOICE_FLAG, flag_on
 
+# How many messages a chat shows when it is opened.
+HISTORY_LIMIT = 200
 # Advisory-lock namespace for "one first conversation per person".
 _SESSION_LOCK = 0x50414941  # 'PAIA'
 
@@ -378,7 +382,105 @@ class PayrollAIConversation(models.Model):
             self.write({'redaction_map': blob})
         return True
 
+    # --------------------------------------------------- CLEANWIN: past chats
+    @api.private
+    @api.model
+    def _start_chat(self):
+        """A clean conversation for the caller, always a new row: two windows
+        given the same empty chat would mix their questions and the names
+        each of them mentioned. The chats before are not touched (one of them
+        may be waiting for its answer right now, in another window).
+
+        Rows nobody ever used are removed here after two days."""
+        self.env.cr.execute("""
+            SELECT c.id FROM payroll_ai_conversation c
+             WHERE c.user_id = %s AND c.create_date < (now() AT TIME ZONE 'utc') - INTERVAL '2 days'
+               AND NOT EXISTS (SELECT 1 FROM payroll_ai_message m WHERE m.conversation_id = c.id)
+             LIMIT 100 FOR UPDATE OF c SKIP LOCKED""", [self.env.uid])
+        self.browse([row[0] for row in self.env.cr.fetchall()]).unlink()
+        return self.create({'name': _('PayAI Chat'), 'user_id': self.env.uid})
+
+    @api.private
+    @api.model
+    def _past_chat(self, chat_id):
+        """The caller's own chat with exactly this number, or AccessError.
+        Strict, because one of its callers deletes: True is not chat 1."""
+        if type(chat_id) is not int or chat_id <= 0:
+            raise AccessError(_('That conversation belongs to somebody else.'))
+        return self._own_session(chat_id)
+
+    @api.private
+    @api.model
+    def _past_chats(self, search='', limit=50):
+        """`(rows, more)` — the caller's own chats that hold something, the
+        latest first. The title is the first thing the person asked; a chat of
+        guide answers only is named after the first of them."""
+        self.check_access('read')
+        self.env['payroll.ai.message'].check_access('read')
+        self.env['payroll.ai.message'].flush_model()
+        self.flush_model()
+        find, params = '', [self.env.uid]
+        words = ' '.join(search.split())[:80] if isinstance(search, str) else ''
+        if words:
+            like = '%' + re.sub(r'([\\%_])', r'\\\1', words) + '%'
+            find = ("AND EXISTS (SELECT 1 FROM payroll_ai_message f WHERE f.conversation_id = c.id "
+                    "AND f.role = 'user' AND f.content ILIKE %s)")
+            params.append(like)
+        # The owner is in the query itself: raw SQL passes no record rule.
+        self.env.cr.execute("""
+            SELECT c.id, last.at, COALESCE(asked.content, first.content, '')
+              FROM payroll_ai_conversation c
+              JOIN LATERAL (SELECT MAX(m.create_date) AS at FROM payroll_ai_message m
+                             WHERE m.conversation_id = c.id) last ON last.at IS NOT NULL
+              LEFT JOIN LATERAL (SELECT m.content FROM payroll_ai_message m
+                             WHERE m.conversation_id = c.id AND m.role = 'user'
+                             ORDER BY m.create_date, m.id LIMIT 1) asked ON TRUE
+              LEFT JOIN LATERAL (SELECT m.content FROM payroll_ai_message m
+                             WHERE m.conversation_id = c.id
+                             ORDER BY m.create_date, m.id LIMIT 1) first ON TRUE
+             WHERE c.user_id = %s """ + find + """
+             ORDER BY last.at DESC, c.id DESC LIMIT %s""", params + [limit + 1])
+        found = self.env.cr.fetchall()
+        rows = []
+        for conv_id, at, text in found[:limit]:
+            title = ' '.join((text or '').split()) or _('PayAI Chat')
+            rows.append({'id': conv_id, 'at': at.isoformat() + 'Z',
+                         'title': title if len(title) <= 90 else title[:89].rstrip() + '…'})
+        return rows, len(found) > limit
+
     # --- RPC methods called from frontend ---
+
+    @api.model
+    def rpc_start_chat(self):
+        """The window was opened, or "Clear chat" was pressed: a clean chat.
+        Nothing is deleted. `last` is the chat to offer as "Go back to your
+        last chat", or False."""
+        session = self._start_chat()
+        rows, _more = self._past_chats(limit=1)
+        return {'session_id': session.id, 'last': rows[0] if rows else False}
+
+    @api.model
+    def rpc_past_chats(self, search=''):
+        """The caller's own past chats: `{chats: [{id, title, at}], more}`.
+        `search` looks in what the person asked."""
+        rows, more = self._past_chats(search)
+        return {'chats': rows, 'more': more}
+
+    @api.model
+    def rpc_open_chat(self, chat_id):
+        """One past chat, to read and go on with. Somebody else's, or one that
+        is gone, is refused (never swapped for another chat)."""
+        session = self._past_chat(chat_id)
+        return {'session_id': session.id, 'messages': session.get_history(limit=HISTORY_LIMIT)}
+
+    @api.model
+    def rpc_delete_chat(self, chat_id):
+        """Delete one past chat for good. `action_clear` first: it also stops
+        the plans still waiting in it and drops the name mapping."""
+        session = self._past_chat(chat_id)
+        session.action_clear()
+        session.unlink()
+        return True
 
     @api.model
     def rpc_send_message(self, message, session_id=None, screen=None, resolve=None):
@@ -454,13 +556,16 @@ class PayrollAIConversation(models.Model):
     # ------------------------------------------------------------------
     @api.model
     def _session_or_own(self, session_id=None):
-        """The caller's conversation `session_id`, else their active one."""
+        """The caller's conversation `session_id`; without an id their active
+        one. CLEANWIN — an id that is gone (deleted in another window) or not
+        theirs gets a clean chat: the question must not land in the middle of
+        another of their chats."""
         try:
             session = self.browse(int(session_id)).exists() if session_id else self.browse()
         except (TypeError, ValueError):
             session = self.browse()
         if not session or not session._is_owner():
-            session = self.get_or_create_session()
+            session = self._start_chat() if session_id else self.get_or_create_session()
         return session
 
     @api.model
@@ -568,7 +673,7 @@ class PayrollAIConversation(models.Model):
         try:
             session = self._own_session(session_id)
         except AccessError:
-            session = self.get_or_create_session()
+            session = self._start_chat()
         Helper = self.env['learn.helper']
         return {
             'session_id': session.id,
@@ -581,12 +686,16 @@ class PayrollAIConversation(models.Model):
 
     @api.model
     def rpc_get_history(self, session_id=None):
-        """RPC endpoint to get chat history (the caller's own, always)."""
-        session = self._session_or_own(session_id)
+        """RPC endpoint to get chat history (the caller's own, always).
+
+        CLEANWIN — without an id: the last chat used, whichever that is. The
+        full page asks this way."""
+        last = [] if session_id else self._past_chats(limit=1)[0]
+        session = self._session_or_own(last[0]['id'] if last else session_id)
 
         return {
             'session_id': session.id,
-            'messages': session.get_history(limit=50),
+            'messages': session.get_history(limit=HISTORY_LIMIT),
         }
 
     @api.model
@@ -780,6 +889,7 @@ class PayrollAIMessage(models.Model):
         'payroll.ai.conversation',
         string='Conversation',
         required=True,
+        index=True,
         ondelete='cascade',
     )
 

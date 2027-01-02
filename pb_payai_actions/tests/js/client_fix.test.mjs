@@ -23,6 +23,18 @@ import { check, load, mount, summary } from "./harness.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const pb = globalThis.__pb;
+globalThis.window = {
+    location: { search: "" },
+    matchMedia: () => ({ matches: false }),
+};
+const stub = pb.stub;
+pb.stub = (spec) => new Proxy(stub(spec), {
+    get(target, key) {
+        if (key === "markRaw") return (value) => value;
+        if (key === "browser") return globalThis.window;
+        return target[key];
+    },
+});
 const TABLE = JSON.parse(fs.readFileSync(path.join(HERE, "word_fold_cases.json"), "utf-8"));
 
 // ------------------------------------------------------------- services
@@ -35,8 +47,8 @@ function resetServices() {
     notes = [];
     doActions = [];
     pb.services.orm = {
-        call: async (model, method, args = []) => {
-            ormLog.push({ model, method, args });
+        call: async (model, method, args = [], kwargs = {}) => {
+            ormLog.push({ model, method, args, kwargs });
             return ormAnswer(method, args);
         },
     };
@@ -55,9 +67,11 @@ function inboxAnswers(where) {
             if (typeof where === "function") { return where(args); }
             return where;
         }
-        if (method === "list_requests") {
-            return { cards: [], counts: {}, areas: [], money: [], tab: args[0], scope: args[3] };
+        if (method === "pbf_layout") {
+            return { screen: "approvals", views: ["all", "mine", "done", "returned"].map((key) => ({ key })) };
         }
+        if (method === "pbf_counts") return {};
+        if (method === "get_inbox_page") return { cards: [], total: 0, money: [] };
         return null;
     };
 }
@@ -69,9 +83,9 @@ const argsOf = (method, i = 0) => (calls(method)[i] || {}).args || [];
 async function arrivalSuite() {
     console.log("Home hub → Approvals lens deep link (P4:link-1, link-3, link-4, test-1)");
     const { PbHomeHub } = await load("@pb_home_hub/js/home_hub", [
-        "@pb_hub/js/hub_shell", "@pb_hub/js/hub_nav", "@pb_approval_config/js/inbox"]);
-    const { HubShell } = await load("@pb_hub/js/hub_shell", ["@pb_hub/js/hub_nav"]);
-    const inboxMod = await load("@pb_approval_config/js/inbox");
+        "@pb_hub/js/hub_shell", "@pb_hub/js/hub_nav", "@pb_hub/js/navigation_state", "@pb_approval_config/js/inbox", "@pb_filter_kit/js/filter_kit"]);
+    const { HubShell } = await load("@pb_hub/js/hub_shell", ["@pb_hub/js/navigation_state", "@pb_hub/js/hub_nav"]);
+    const inboxMod = await load("@pb_approval_config/js/inbox", ["@pb_filter_kit/js/filter_kit"]);
     const { PbInbox, focusRequest } = inboxMod;
 
     // focusRequest: the one format, both carriers.
@@ -112,8 +126,7 @@ async function arrivalSuite() {
           JSON.stringify(ormLog.map((c) => c.method)));
     check(inbox.state.openId === 42, "the drawer opens on request 42",
           `openId=${inbox.state.openId}`);
-    check(inbox.state.tab === "all" && calls("list_requests").length === 1
-          && argsOf("list_requests")[0] === "all",
+    check(inbox.kit.viewKey === "all" && calls("get_inbox_page").length === 1,
           "the list is read once, on the tab that lists it");
 
     // Tab away and back: the same arrival never pops the drawer again.
@@ -125,7 +138,7 @@ async function arrivalSuite() {
     ormLog = [];
     const back = await mount(PbInbox, again);
     check(back.state.openId === 0 && calls("locate_request").length === 0
-          && back.state.tab === "mine",
+          && back.kit.viewKey === "all",
           "coming back to the lens does not reopen the request");
 
     // link-3: a decided request opens on "Finished", where it is listed.
@@ -133,10 +146,10 @@ async function arrivalSuite() {
         const { shell: s2 } = await openWith("request:50");
         ormAnswer = inboxAnswers({ id: 50, tab: "done", scope: "me" });
         const ib = await mount(PbInbox, s2.lensProps);
-        check(ib.state.tab === "done" && ib.state.openId === 50
-              && argsOf("list_requests")[0] === "done",
+        check(ib.kit.viewKey === "done" && ib.state.openId === 50
+              && calls("get_inbox_page").length === 1,
               "an approved request opens on Finished (link-3)",
-              `tab=${ib.state.tab} openId=${ib.state.openId}`);
+              `tab=${ib.kit.viewKey} openId=${ib.state.openId}`);
     }
     // ... and one waiting for me on "My turn"; a wider scope is kept.
     {
@@ -144,8 +157,8 @@ async function arrivalSuite() {
         ormAnswer = inboxAnswers({ id: 51, tab: "mine", scope: "org" });
         const ib = await mount(PbInbox, s3.lensProps);
         check(JSON.stringify(argsOf("locate_request")) === "[51,\"org\"]"
-              && ib.state.scope === "org" && ib.state.tab === "mine"
-              && argsOf("list_requests")[3] === "org",
+              && ib.state.scope === "org" && ib.kit.viewKey === "mine"
+              && calls("get_inbox_page")[0]?.kwargs.context.pbf_ctx.scope === "org",
               "the scope in the link is asked for and kept");
     }
     // link-4: gone or not readable → a plain notice, no drawer, the usual list.
@@ -160,7 +173,7 @@ async function arrivalSuite() {
             return inboxAnswers(null)(method, args);
         };
         const ib = await mount(PbInbox, s4.lensProps);
-        check(ib.state.openId === 0 && ib.state.tab === "mine" && ib.state.scope === "me",
+        check(ib.state.openId === 0 && ib.kit.viewKey === "all" && ib.state.scope === "me",
               "a gone request opens no drawer (link-4)");
         check(notes.length === 1 && notes[0].text === "That request no longer exists.",
               "… and says so in the server's plain words", JSON.stringify(notes));
@@ -177,7 +190,7 @@ async function arrivalSuite() {
         resetServices();
         ormAnswer = inboxAnswers({ id: 44, tab: "returned", scope: "me" });
         const ib = await mount(PbInbox, { action: { context: { pb_focus: "request:44" } } });
-        check(ib.state.openId === 44 && ib.state.tab === "returned",
+        check(ib.state.openId === 44 && ib.kit.viewKey === "returned",
               "the standalone Approvals action opens its focused request");
     }
     // No link at all: nothing is asked, "My turn" as always.
@@ -326,7 +339,9 @@ async function chatSuite() {
         const self = Object.create(patchObj);
         self.notification = pb.services.notification;
         self._payaiRpc = async () => { throw thrown(); };
+        self._runAnswer = (run) => run({ visible: () => true });
         const msg = { card: { ...card, busy: true } };
+        self.state = { messages: [msg] };
         await self._payaiTaskCall(msg, method, extra);
         return { msg, text: (notes[0] || {}).text || "" };
     };

@@ -8,3 +8,5 @@ from . import start_pack, pay_read, pay_draft, pay_replay, pay_sign, pay_client
 from . import question_sets
 from . import usual
 from . import client_apply
+from . import payai
+from . import pay_help

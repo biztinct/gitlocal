@@ -1,23 +1,16 @@
-import hashlib
-import logging
-import re
-import secrets
-from datetime import timedelta
-from email.message import EmailMessage
-from email.utils import make_msgid
-from hmac import compare_digest
+import json
+from uuid import uuid4
 
 from markupsafe import Markup
 from psycopg2.errors import UniqueViolation
 
 from odoo import Command, api, fields, models, tools
-from odoo.exceptions import AccessDenied, AccessError, ConcurrencyError, UserError, ValidationError
-from odoo.tools import email_normalize, format_date, format_datetime
+from odoo.exceptions import AccessError, ConcurrencyError, UserError, ValidationError
+from odoo.tools import email_normalize
 
-_logger = logging.getLogger(__name__)
-_SECRET_FIELDS = {'apply_link_hash', 'apply_password_mark'}
-_CONFIRMATION = dict(apply_link_hash=False, apply_link_deadline=False, apply_pending_mode=False,
-                     apply_link_attempts=0, apply_failures=False, apply_confirmed_at=False)
+_TEAM = dict(apply_mode='team', apply_user_id=False, apply_mode_user_id=False, apply_mode_date=False,
+             apply_guard=False, apply_reset_reason=False, apply_ended_at=False)
+_MANAGER = 'pb_client_setup.group_cs_manager'
 
 
 # The client band, progress count and importer share the same destinations.
@@ -128,20 +121,9 @@ class SetupContact(models.Model):
     _email_once = models.Constraint('unique(plan_id, email)', 'This person is already on the plan.')
     _user_once = models.Constraint('unique(user_id)', 'Each client sign-in belongs to one plan.')
 
-    def write(self, vals):
-        from .access import _administrator, _different, _scheduled
-        if (self.env['pb.cs.plan']._client_apply_on() and {'email', 'user_id'}.intersection(vals)
-                and not _administrator(self.env) and any(_different(c, vals, {'email', 'user_id'}) for c in self.sudo())):
-            if _scheduled(self.env):
-                _logger.warning('Skipped a scheduled set-up contact change.')
-                return False
-            raise AccessError(self.env._('Only a Payobook administrator can change the sign-in details of a set-up contact.'))
-        return super().write(vals)
-
     def _make_sign_in(self, destination):
-        from .access import _INVITATION
         self.ensure_one()
-        users = self.env['res.users'].sudo().with_context({}, no_reset_password=True, _cs_invitation=_INVITATION)
+        users = self.env['res.users'].sudo().with_context({}, no_reset_password=True)
         if self.user_id or users.with_context(active_test=False).search_count([('login', '=ilike', self.email)], limit=1):
             raise UserError(self.env._('This email already has a sign-in. Use a separate email for client set-up.'))
         group = self.env.ref('pb_client_setup.group_cs_client')
@@ -152,7 +134,7 @@ class SetupContact(models.Model):
         if not user.share or user._has_group('base.group_user'):
             raise ValidationError(self.env._('The restricted sign-in could not be created.'))
         super().write({'user_id': user.id})
-        partner = user.partner_id.with_context(_cs_invitation=_INVITATION)
+        partner = user.partner_id
         partner.signup_prepare(signup_type='signup')
         return partner._get_signup_url_for_action(url=destination)[partner.id]
 
@@ -186,24 +168,16 @@ class SetupPlan(models.Model):
     company_id = fields.Many2one('res.company', required=True, ondelete='cascade', index=True)
     mode = fields.Selection([('client', 'The client'), ('analyst', 'Our analyst')], required=True, default='client')
     apply_mode = fields.Selection([
-        ('team', 'Our team checks everything'),
-        ('everyday', 'Client applies everyday settings'),
-        ('all', 'Client applies everything'),
+        ('team', 'Our team checks all'),
+        ('everyday', "Client's administrator, everyday questions"),
+        ('all', "Client's administrator, all questions"),
     ], required=True, default='team', copy=False)
+    apply_user_id = fields.Many2one('res.users', ondelete='restrict', copy=False, index=True)
     apply_mode_user_id = fields.Many2one('res.users', ondelete='restrict', copy=False)
     apply_mode_date = fields.Datetime(copy=False)
-    apply_contact_id = fields.Many2one('pb.cs.contact', ondelete='restrict', copy=False)
-    apply_account_id = fields.Many2one('res.users', ondelete='restrict', copy=False, index=True)
-    apply_identity = fields.Json(copy=False)
-    apply_password_mark = fields.Char(groups='base.group_system', copy=False, exportable=False, prefetch=False)
-    apply_link_hash = fields.Char(groups='base.group_system', copy=False, exportable=False, prefetch=False, index=True)
-    apply_pending_mode = fields.Char(copy=False)
-    apply_link_deadline = fields.Datetime(copy=False)
-    apply_link_attempts = fields.Integer(copy=False)
-    apply_failures = fields.Json(copy=False, groups='base.group_system')
-    apply_confirmed_at = fields.Datetime(copy=False)
+    apply_guard = fields.Json(copy=False, groups='base.group_system', exportable=False, prefetch=False)
     apply_reset_reason = fields.Char(copy=False)
-    apply_reset_name = fields.Char(copy=False)
+    apply_ended_at = fields.Datetime(copy=False)
     analyst_id = fields.Many2one('res.users', ondelete='restrict')
     notified_analyst_id = fields.Many2one('res.users', ondelete='set null', copy=False)
     main_contact_id = fields.Many2one('pb.cs.contact', ondelete='restrict')
@@ -221,399 +195,166 @@ class SetupPlan(models.Model):
     @api.model
     def default_get(self, fields_list):
         values = super().default_get(fields_list)
-        for key in _SECRET_FIELDS:
+        for key in _TEAM:
             values.pop(key, None)
         return values
 
     def _read_format(self, fnames, load='_classic_read'):
-        # Even an administrator's generic page read gets no credential mark.
         rows = super()._read_format(fnames, load=load)
-        for key in _SECRET_FIELDS.intersection(fnames):
+        if 'apply_guard' in fnames:
             for row in rows:
-                row[key] = False
+                row['apply_guard'] = False
         return rows
 
+    def _check_group_fields(self, grouping_sets, aggregates):
+        if (any('apply_guard' in spec for group in grouping_sets for spec in group)
+                or any('apply_guard' in spec for spec in aggregates)):
+            raise AccessError(self.env._('This sign-in check cannot be exported.'))
+
+    @api.model
+    def _read_group(self, domain, groupby=(), aggregates=(), having=(), offset=0, limit=None, order=None):
+        self._check_group_fields([groupby], aggregates)
+        return super()._read_group(domain, groupby, aggregates, having, offset, limit, order)
+
+    @api.model
+    def _read_grouping_sets(self, domain, grouping_sets, aggregates=(), *args, **kwargs):
+        self._check_group_fields(grouping_sets, aggregates)
+        return super()._read_grouping_sets(domain, grouping_sets, aggregates, *args, **kwargs)
+
     def _export_rows(self, fields, *, _is_toplevel_call=True):
-        if any(path and path[0] in _SECRET_FIELDS for path in fields):
+        if any(path and path[0] == 'apply_guard' for path in fields):
             raise AccessError(self.env._('This sign-in check cannot be exported.'))
         return super()._export_rows(fields, _is_toplevel_call=_is_toplevel_call)
 
     @api.model_create_multi
     def create(self, vals_list):
-        if any(_CONFIRMATION.keys() & vals.keys() or 'apply_password_mark' in vals
-               or vals.get('apply_mode', 'team') != 'team' or vals.get('apply_mode_user_id')
-               or vals.get('apply_mode_date') or vals.get('apply_contact_id') or vals.get('apply_reset_reason')
-               or vals.get('apply_account_id') or vals.get('apply_identity') or vals.get('apply_reset_name')
-               for vals in vals_list):
+        if any(_TEAM.keys() & vals.keys() for vals in vals_list):
             raise AccessError(self.env._('Only an administrator can choose who applies answers.'))
-        return super().create([dict(vals, **_CONFIRMATION, apply_mode='team', apply_mode_user_id=False, apply_mode_date=False,
-                                    apply_contact_id=False, apply_reset_reason=False, apply_reset_name=False,
-                                    apply_account_id=False, apply_identity=False)
-                               for vals in vals_list])
+        # Explicit values win over context and saved defaults, including on import.
+        return super().create([dict(vals, **_TEAM) for vals in vals_list])
 
     def write(self, vals):
-        if _CONFIRMATION.keys() & vals.keys() or {'apply_mode', 'apply_mode_user_id', 'apply_mode_date', 'apply_contact_id',
-                'apply_reset_reason', 'apply_reset_name', 'apply_account_id', 'apply_identity',
-                'apply_password_mark'}.intersection(vals):
+        if _TEAM.keys() & vals.keys():
             raise AccessError(self.env._('Only an administrator can choose who applies answers.'))
-        if not self._client_apply_on() or not {'mode', 'main_contact_id'}.intersection(vals):
+        if not self._client_apply_on() or not {'mode', 'company_id'}.intersection(vals):
             return super().write(vals)
         self.check_access('write')
         for plan in self.sorted('id'):
             plan._lock_for_change()
-            reason = False
-            if 'main_contact_id' in vals and (vals['main_contact_id'] or False) != plan.main_contact_id.id:
-                reason = 'contact'
-            elif 'mode' in vals and vals['mode'] != plan.mode:
-                reason = 'mode'
-            if reason:
-                # A manager may change the plan, but only this fixed reset
-                # may clear the administrator-only field with elevated rights.
-                plan._revoke_application(reason)
+            if vals.get('company_id', plan.company_id.id) != plan.company_id.id:
+                plan._revoke_application('company')
+            elif vals.get('mode', plan.mode) != 'client':
+                plan._revoke_application('mode')
             super(SetupPlan, plan).write(vals)
         return True
 
-    def _reset_application_values(self, reason, name=False):
-        self._log_apply_mode('team', reason)
-        return dict(**_CONFIRMATION, apply_mode='team', apply_contact_id=False, apply_mode_user_id=False,
-                    apply_mode_date=False, apply_reset_reason=reason, apply_reset_name=name,
-                    apply_account_id=False, apply_identity=False, apply_password_mark=False)
+    def _ineligible(self, user):
+        if not user or not user.active:
+            return 'archived'
+        if self.company_id not in user.company_ids:
+            return 'company'
+        if user._has_group('base.group_system'):
+            return 'full'
+        if 'pb_must_change_password' in user._fields and user.pb_must_change_password:
+            return 'own-password'
+        if (user.share or not user._has_group('base.group_user') or not user._has_group(_MANAGER)
+                or user._has_group('pb_client_setup.group_cs_client') or not user.login_date):
+            return 'role'
+        return False
 
-    def _revoke_application(self, reason, name=False):
-        self.ensure_one()
-        if self.apply_mode != 'team' or self.apply_pending_mode:
-            super(SetupPlan, self.sudo()).write(self._reset_application_values(reason, name))
+    def _giver_eligible(self):
+        owner = self.apply_mode_user_id.sudo()
+        return (owner and owner.active and not owner.share and owner._has_group('base.group_system')
+                and self.company_id in owner.company_ids)
 
-    @api.model
-    def _password_plans(self, ids):
-        plans = self.sudo().with_context({}).search([
-            ('apply_mode', '!=', 'team'), ('apply_account_id', 'in', ids)], order='id')
-        for plan in plans:
-            plan._lock_for_change()
-        return plans
-
-    @api.model
-    def _password_changed(self, ids):
-        for plan in self._password_plans(ids):
-            if not plan._password_matches():
-                plan._revoke_application('password')
-
-    def _password_mark(self, user, *, lock=False):
+    def _sign_in_check(self, user):
         user.ensure_one()
-        # Never load the stored password into a record, log or page.
-        query = 'SELECT password FROM res_users WHERE id = %s'
-        if lock:
-            query += ' FOR SHARE'
-        self.env.cr.execute(query, [user.id])
+        user.flush_recordset(['login', 'partner_id'])
+        user.partner_id.flush_recordset(['email'])
+        # Read and lock both rows together. Keep the stored values out of the record cache.
+        self.env.cr.execute("""
+            SELECT u.id, u.login, p.id, p.email, u.password, to_jsonb(u)->>'totp_secret'
+              FROM res_users u JOIN res_partner p ON p.id = u.partner_id
+             WHERE u.id = %s FOR SHARE OF u, p
+        """, [user.id])
         row = self.env.cr.fetchone()
-        return tools.hmac(self.sudo().env, 'client-setup-password', row[0]) if row and row[0] else False
+        return tools.hmac(self.sudo().env, 'client-setup-sign-in', json.dumps(row)) if row and row[4] else False
 
-    def _password_matches(self, *, lock=False):
-        self.ensure_one()
-        mark = self.sudo().apply_password_mark
-        current = self._password_mark(self.apply_account_id, lock=lock) if self.apply_account_id else False
-        return bool(mark and current and compare_digest(mark, current))
+    def _eligible_managers(self, *, selecting=None):
+        users = self.env['res.users'].sudo().with_context({}, active_test=True).search([
+            ('company_ids', 'in', self.company_id.ids), ('share', '=', False),
+            ('id', 'in', self.env.ref(_MANAGER).sudo().all_user_ids.ids)], order='name, id')
+        contacts = self.env['pb.cs.contact'].sudo().search([('user_id', 'in', users.ids)]).user_id
+        candidates = users - contacts
+        if selecting is not None:
+            candidates = candidates.filtered(lambda u: u.id == selecting)
+            if candidates and self._ineligible(candidates) == 'own-password':
+                raise UserError(self._end_reason('own-password'))
+        candidates = candidates.filtered(lambda u: not self._ineligible(u))
+        if not candidates:
+            return candidates
+        self.env.cr.execute("SELECT id FROM res_users WHERE id IN %s AND COALESCE(password, '') <> ''",
+                            [tuple(candidates.ids)])
+        return candidates & candidates.browse([row[0] for row in self.env.cr.fetchall()])
 
-    def _restamp_password(self):
-        self.ensure_one()
-        mark = self._password_mark(self.apply_account_id)
-        if mark:
-            super(SetupPlan, self.sudo()).write({'apply_password_mark': mark})
-        else:
-            self._revoke_application('password')
+    def _end_reason(self, reason, team=False):
+        if team and reason == 'sign-in':
+            return self.env._('That person’s sign-in details changed. Choose them again to switch this on.')
+        if team and reason == 'attempts':
+            return self.env._('Five incorrect passwords were entered. Choose the person again to switch this on.')
+        return {
+            'own-password': self.env._('This person needs to sign in and choose their own password first.'),
+            'sign-in': self.env._('Your sign-in details changed. Ask the Payobook team to switch this on again.'),
+            'giver': self.env._('The person who gave permission can no longer manage this site.'),
+            'archived': self.env._('The account was archived.'),
+            'company': self.env._('The company changed.'),
+            'role': self.env._('This person no longer qualifies as a Client Set-up Manager.'),
+            'full': self.env._('This person became a full administrator.'),
+            'live': self.env._('The site went live.'),
+            'mode': self.env._('Our team now fills in the answers.'),
+            'attempts': self.env._('Five incorrect passwords. Ask the Payobook team to switch this on again.'),
+            'stop': self.env._('The chosen administrator gave up permission.'),
+            'team': self.env._('The Payobook team stopped this permission.'),
+            'off': self.env._('This option was switched off for the site.'),
+        }.get(reason, '')
 
-    def _password_refusal(self, *, locked=False):
-        self.ensure_one()
-        if self.apply_mode != 'team' and self.apply_account_id and not self._password_matches(lock=locked):
-            if not locked:
-                self._lock_for_change()
-            self._revoke_application('password')
-        if self.apply_reset_reason == 'attempts':
-            return self._reset_explanation('attempts')
-        if self.apply_reset_reason == 'password':
-            return self.env._('Your password changed. For your safety, the Payobook team must switch this on again.')
-        return ''
-
-    @api.model
-    def _account_changed(self, field, ids):
-        # sudo retains the desk operator's uid. Do not trust flags in the
-        # caller's context or mistake a privileged write for an administrator.
-        if not self._client_apply_on() or not ids:
-            return
-        plans = self.with_context({}, active_test=False).sudo()
-        actor = plans.env.user
-        if (not actor._has_group('base.group_user') or actor._has_group('base.group_system')
-                or plans._is_live()):
-            return
-        for plan in plans.search([('apply_account_id', '!=', False), (field, 'in', ids)], order='id'):
-            plan._lock_for_change()
-            plan._revoke_application('account', actor.name)
-
-    def _contact_identity(self):
-        self.ensure_one()
-        user = self.main_contact_id.sudo().user_id
-        if (not user or not user.active or not user.share or not user._has_group('pb_client_setup.group_cs_client')
-                or user.company_id != self.company_id):
-            return False
-        email = email_normalize(user.partner_id.email or '')
-        return dict(login=user.login, partner=user.partner_id.id, email=email) if email else False
-
-    def _identity_matches(self):
-        return bool(not self.apply_reset_reason and self.apply_account_id
-                    and self.apply_account_id == self.main_contact_id.user_id
-                    and self.apply_identity and self.apply_identity == self._contact_identity())
-
-    def _pause_application(self):
-        # The controller catches the refusal. Keep this pause outside the
-        # setting savepoint so restoring the old address cannot revive a grant.
-        if self.apply_reset_reason != 'identity':
-            super().write({'apply_reset_reason': 'identity'})
-
-    def _application_admin(self, *, pending=False):
-        self.ensure_one()
-        if not self._client_apply_on():
-            return
-        user = self.apply_mode_user_id
-        if ((not pending and (self.apply_mode == 'team' or not self.apply_confirmed_at))
-                or not self.apply_contact_id or self.apply_contact_id != self.main_contact_id
-                or not self.apply_mode_date or not user or not user.active or user.share
-                or self.company_id not in user.company_ids or not self._identity_matches()):
-            return
-        admin = self.with_context({}, allowed_company_ids=self.company_id.ids, lang=self.env.lang).with_user(user.id)
-        if (not admin.env.su and admin.env.user.has_group('base.group_user')
-                and admin.env.user.has_group('base.group_system')):
-            return admin
-
-    def _application_notice(self):
-        if not self.env.user.has_group('base.group_system'):
-            return ''
-        if self.apply_pending_mode and not self._identity_matches():
-            return self.env._("Client applying is paused because the main contact's sign-in changed. Check the email and choose again.")
-        if self.apply_pending_mode:
-            return self.env._('Waiting for %(name)s to confirm (link sent %(sent)s, valid until %(until)s)',
-                              name=self.main_contact_id.name, sent=format_datetime(self.env, self.apply_mode_date),
-                              until=format_datetime(self.env, self.apply_link_deadline))
-        if self.apply_reset_reason in ('password', 'live', 'attempts', 'tries'):
-            return self._reset_explanation(self.apply_reset_reason)
-        if self.apply_reset_reason == 'account':
-            return self.env._("Client applying was switched off because the main contact's sign-in was changed by %(name)s. Choose it again.",
-                              name=self.apply_reset_name)
-        if self.apply_reset_reason == 'contact':
-            return self.env._('Client applying was switched off because the main contact changed. Choose it again.')
-        if self.apply_reset_reason == 'mode':
-            return self.env._('Client applying was switched off because who answers changed. Choose it again.')
-        if self.apply_mode == 'team':
-            return ''
-        if not self.apply_contact_id or self.apply_contact_id != self.main_contact_id:
-            return self.env._('Client applying was switched off because the main contact changed. Choose it again.')
-        if not self._identity_matches():
-            return self.env._("Client applying is paused because the main contact's sign-in changed. Check the email and choose again.")
-        name = self.apply_mode_user_id.name or self.env._('The previous administrator')
-        if not self._application_admin() or not self.apply_mode_date:
-            return self.env._('Client applying is paused: %(name)s can no longer change settings. Choose the setting again to take over.',
-                              name=name)
-        confirmed = self.env._('On since %(date)s, confirmed by %(name)s',
-                               date=format_datetime(self.env, self.apply_confirmed_at), name=self.main_contact_id.name)
-        return confirmed + '. ' + self.env._('Switched on by %(name)s on %(date)s. The client can turn on what %(name)s can turn on. Main contact: %(contact)s, %(email)s.',
-                          name=name, contact=self.main_contact_id.name, email=self.apply_identity['email'],
-                          date=format_date(self.env, fields.Datetime.context_timestamp(
-                              self, self.apply_mode_date).date()))
-
-    def _apply_target(self):
-        contact = self.main_contact_id
-        user = contact.sudo().user_id
-        return [contact.id, user.partner_id.email or contact.email, user.id, user.login, user.partner_id.id]
-
-    def _set_apply_mode(self, value, target):
-        self.ensure_one()
-        if self.env.user.share or not self.env.user.has_group('base.group_system'):
-            raise AccessError(self.env._('Only an administrator can choose who applies answers.'))
-        if self._is_live():
-            raise UserError(self.env._('Make changes to live settings in Settings.'))
+    def _log_apply_mode(self, value, user, reason=None):
         modes = dict(self._fields['apply_mode']._description_selection(self.env))
-        if not isinstance(value, str) or value not in modes:
-            raise UserError(self.env._('Choose who turns answers into settings.'))
-        self.check_access('write')
-        self._lock_for_change()
-        enabled = value != 'team'
-        uid = self.env.uid if enabled else False
-        if enabled and not self.main_contact_id:
-            raise UserError(self.env._('Add the main contact first.'))
-        if not isinstance(target, list) or len(target) != 5 or (
-                self.main_contact_id and type(target[0]) is not int) or target != self._apply_target():
-            raise UserError(self.env._('The main contact changed. Check and choose again.'))
-        identity = self._contact_identity() if enabled else False
-        if enabled and not identity:
-            raise UserError(self.env._('Check the main contact’s email and invite them before switching this on.'))
-        account = self.main_contact_id.user_id.sudo()
-        mark = self._password_mark(account, lock=True) if enabled else False
-        if enabled and (not mark or not account.login_date):
-            raise UserError(self.env._('Ask %(name)s to sign in once first. Then switch this on.',
-                                       name=self.main_contact_id.name))
-        if not enabled:
-            self._revoke_application(False)
-            return
-        if self.mode != 'client':
-            raise UserError(self.env._('Your analyst is filling in this plan.'))
-        raw = secrets.token_urlsafe(32)
-        now = fields.Datetime.now()
-        values = dict(_CONFIRMATION, apply_pending_mode=value, apply_mode_user_id=uid,
-                      apply_mode='team', apply_contact_id=self.main_contact_id.id,
-                      apply_mode_date=now, apply_account_id=account.id, apply_identity=identity,
-                      apply_password_mark=False, apply_reset_reason=False, apply_reset_name=False,
-                      apply_link_hash=hashlib.sha256(raw.encode()).hexdigest(),
-                      apply_link_deadline=now + timedelta(hours=72))
-        super().write(values)
-        link = self.get_base_url().rstrip('/') + '/client-setup/confirm/' + raw
-        try:
-            with self.env.cr.savepoint():
-                self.with_context(lang=account.lang or self.env.lang)._mail_confirmation(link)
-        except Exception:
-            # Copy link must still work when mail is unavailable.
-            _logger.warning('Could not prepare the client confirmation email.')
-        return link
-
-    def _mail_confirmation(self, link):
-        # Deliver after commit without a mail queue, template or message record.
-        servers = self.env['ir.mail_server'].sudo().with_context({})
-        sender = self.company_id.email or self.env.user.email or servers._get_default_from_address()
-        server, sender = servers._find_mail_server(sender)
-        if not sender or (server and server.smtp_debug) or (not server and not tools.config.get('smtp_server')):
-            return
-        message = EmailMessage()
-        message['Message-ID'] = make_msgid()
-        message['From'] = sender
-        message['To'] = self.apply_identity['email']
-        message['Subject'] = self.env._('Confirm your permission to change settings')
-        message.set_content(self.env._('Choose a new password within 72 hours to start changing settings for %(company)s.',
-                                        company=self.company_id.name) + '\n\n' + link)
-        registry, uid, server_id = self.env.registry, self.env.uid, server.id if server else None
-
-        @self.env.cr.postcommit.add
-        def deliver():
-            try:
-                with registry.cursor() as cr:
-                    servers = api.Environment(cr, uid, {})['ir.mail_server'].sudo()
-                    if not server_id:
-                        servers.send_email(message, smtp_server=tools.config.get('smtp_server'))
-                    elif servers.search_count([('id', '=', server_id), ('smtp_debug', '=', False)]):
-                        servers.send_email(message, mail_server_id=server_id)
-            except Exception:
-                _logger.warning('Could not send the client confirmation email.')
-
-    @api.model
-    def _confirmation_plan(self, token, session_uid=None, *, lock=False):
-        plans = self.sudo().with_context({}, lang=self.env.lang)
-        if not self._client_apply_on() or not isinstance(token, str) or not re.fullmatch(r'[A-Za-z0-9_-]{43}', token):
-            return plans.browse()
-        digest = hashlib.sha256(token.encode()).hexdigest()
-        plan = plans.search([('apply_link_hash', '=', digest)], limit=1)
-        if plan and lock:
-            plan._lock_for_change()
-        if (not plan or not compare_digest(plan.apply_link_hash or '', digest)
-                or not plan.apply_link_deadline or plan.apply_link_deadline <= fields.Datetime.now()
-                or plan.mode != 'client' or plan._is_live() or plan.apply_pending_mode not in ('all', 'everyday')
-                or (session_uid and session_uid != plan.apply_account_id.id)
-                or not plan._application_admin(pending=True)):
-            return plans.browse()
-        return plan
-
-    @api.model
-    def _new_password_ok(self, account, password, repeat):
-        if (not isinstance(password, str) or password != repeat or password.strip() != password
-                or not 8 <= len(password) <= 1024
-                or password.casefold() in (account.login.casefold(), account.name.strip().casefold())):
-            return False
-        return not self._matches_stored_password(account, password)
-
-    @api.model
-    def _matches_stored_password(self, account, password):
-        self.env.cr.execute('SELECT password FROM res_users WHERE id = %s FOR UPDATE', [account.id])
-        current = self.env.cr.fetchone()[0]
-        return bool(current and account._crypt_context().verify(password, current))
-
-    @api.model
-    def _confirm_application(self, token, session_uid, password, repeat, sign_in):
-        plan = self._confirmation_plan(token, session_uid, lock=True)
-        if not plan:
-            return False
-        user = plan.apply_account_id
-        try:
-            with self.env.cr.savepoint():
-                if not plan._new_password_ok(user, password, repeat):
-                    raise AccessDenied()
-                contact = user.with_user(user).sudo()
-                # While pending there is no active permission to preserve.
-                contact._change_password(password)
-                mark = plan._password_mark(user)
-                if not mark or not plan._identity_matches():
-                    raise AccessDenied()
-                mode = plan.apply_pending_mode
-                plan.with_user(user).sudo()._log_apply_mode(mode, 'confirmed')
-                super(SetupPlan, plan).write(dict(_CONFIRMATION, apply_mode=mode, apply_password_mark=mark,
-                                                  apply_confirmed_at=fields.Datetime.now()))
-                sign_in(contact, password)
-        except (AccessDenied, UserError):
-            # Return a result so failed attempts survive the HTTP transaction.
-            attempts = plan.apply_link_attempts + 1
-            if attempts >= 5:
-                plan._revoke_application('tries')
-                return False
-            super(SetupPlan, plan).write({'apply_link_attempts': attempts})
-            return False
-        return True
-
-    def _verify_apply_password(self, person, password):
-        self.ensure_one()
-        error = self._password_refusal(locked=True)
-        if error:
-            raise UserError(error)
-        user = person.user_id.with_user(person.user_id)
-        try:
-            if not isinstance(password, str) or not password or len(password) > 1024:
-                raise AccessDenied()
-            result = user._check_credentials(dict(type='password', login=user.login, password=password),
-                                             {'interactive': True})
-            if result.get('auth_method') != 'password' or result.get('uid') != user.id:
-                raise AccessDenied()
-        except AccessDenied:
-            if self.apply_mode == 'team':
-                raise UserError(self.env._('Check your password and try again.')) from None
-            now = fields.Datetime.now()
-            since = fields.Datetime.to_string(now - timedelta(minutes=15))
-            failures = [t for t in self.apply_failures or [] if t > since]
-            failures.append(fields.Datetime.to_string(now))
-            if len(failures) >= 5:
-                self._revoke_application('attempts')
-                raise UserError(self._reset_explanation('attempts')) from None
-            super().write({'apply_failures': failures})
-            if len(failures) == 4:
-                raise UserError(self.env._('One more incorrect password will turn off your permission.')) from None
-            raise UserError(self.env._('Check your password and try again.')) from None
-
-    def _reset_explanation(self, reason):
-        if reason == 'attempts':
-            return self.env._('Five incorrect passwords. Ask the Payobook team to switch this on again.')
-        if reason == 'tries':
-            return self.env._('This link was cancelled after five attempts. Send a new link.')
-        if reason == 'password':
-            return self.env._("The contact's password changed after this was switched on.")
-        if reason == 'live':
-            return self.env._('Client applying was switched off because the site went live.')
-        return ''
-
-    def _log_apply_mode(self, value, reason=None):
-        modes = dict(self._fields['apply_mode']._description_selection(self.env))
-        reason_text = self._reset_explanation(reason)
-        if reason == 'confirmed':
-            reason_text = self.env._('Confirmed by %(name)s with permission from %(admin)s.',
-                                     name=self.main_contact_id.name, admin=self.apply_mode_user_id.name)
+        sentence = self.env._('Changed from “%(old)s” to “%(new)s”.', old=modes[self.apply_mode], new=modes[value])
         self.env['pb.settings.source'].with_context({}).sudo().create(dict(
             company_id=self.company_id.id, step_ref='client_setup/apply_mode', origin='manual',
             author_id=self.env.uid, answered_on=fields.Date.today(),
             reader_group_id=self.env.ref('base.group_system').id,
-            sentence=self.env._('Changed from “%(old)s” to “%(new)s”.',
-                                old=modes[self.apply_mode], new=modes[value]) + (' ' + reason_text if reason_text else '')))
+            sentence=' '.join(filter(None, [user.name, sentence, self._end_reason(reason)]))))
+
+    def _record_failures(self, failures):
+        super().write({'apply_guard': dict(self.apply_guard, failures=failures)})
+
+    def _revoke_application(self, reason):
+        self.ensure_one()
+        if self.apply_mode != 'team':
+            self._log_apply_mode('team', self.apply_user_id, reason)
+            super(SetupPlan, self.sudo()).write(dict(_TEAM, apply_reset_reason=reason, apply_ended_at=fields.Datetime.now()))
+
+    def _set_apply_mode(self, value, target):
+        self.ensure_one()
+        self.check_access('write')
+        self._lock_for_change()
+        owner = self.env.user
+        if (self.env.su or owner.share or not owner.active or not owner._has_group('base.group_system')
+                or self.company_id not in owner.company_ids or not self._client_apply_on() or self._is_live()):
+            raise AccessError(self.env._('Only an administrator can choose who applies answers.'))
+        if value == 'team':
+            return self._revoke_application('team')
+        if self.mode != 'client' or value not in ('everyday', 'all') or type(target) is not int:
+            raise UserError(self.env._('Choose who turns answers into settings.'))
+        user = self._eligible_managers(selecting=target)
+        check = user and self._sign_in_check(user)
+        if not check:
+            raise UserError(self.env._('Choose a Client Set-up Manager who has signed in to this company.'))
+        self._log_apply_mode(value, user)
+        super().write(dict(_TEAM, apply_mode=value, apply_user_id=user.id, apply_mode_user_id=owner.id,
+                           apply_mode_date=fields.Datetime.now(), apply_guard={'grant': uuid4().hex, 'check': check}))
 
     @api.constrains('main_contact_id', 'analyst_id', 'company_id')
     def _check_people(self):
@@ -728,6 +469,10 @@ class SetupPlan(models.Model):
             preview = plan or self.sudo().new({'company_id': company.id})
             return {'company': company.name, 'readonly': True, 'topics': topics, **preview._set_snapshot()}
         plan = self._admin_plan()
+        if plan.apply_user_id and plan._client_apply_on():
+            error = plan.sudo()._run_application()
+            if error:
+                raise UserError(error['error'])
         return plan._snapshot()
 
     def _journey(self, stage, person=None):
@@ -761,8 +506,6 @@ class SetupPlan(models.Model):
         welcome = self._welcome(self.main_contact_id) if self.main_contact_id else False
         visible = welcome['topics'] if welcome else self._topics()
         editable = not self._is_live() and self.env.user.has_group('base.group_system')
-        if editable and self._client_apply_on() and self.apply_mode != 'team' and self._identity_matches():
-            self._password_refusal()
         pay_files = []
         if self._can_review_pay() and not self._is_live():
             pay_files = [dict(id=u.id, name=u.name, status=u._start_status())
@@ -771,6 +514,7 @@ class SetupPlan(models.Model):
                              ('pay_month', '!=', False)])]
         return {**self._set_snapshot(editable=editable), 'journey': self._journey('plan'), 'pay_files': pay_files,
                 'company': self.company_id.name, 'live': self._is_live(), 'mode': self.mode,
+                'payai': self._payai_panel(settings=True),
                 **self._application_snapshot(editable),
                 'analyst': self.analyst_id.name or '',
                 'topics': topics, 'main': self.main_contact_id.id,
@@ -783,16 +527,25 @@ class SetupPlan(models.Model):
     def _application_snapshot(self, editable):
         if not self._client_apply_on():
             return {}
-        return {'apply_mode': self.apply_mode, 'can_change_apply_mode': editable,
-                'apply_notice': self._application_notice(),
-                'apply_pending': self.apply_pending_mode if editable else False,
-                'apply_target': self._apply_target() if editable else False,
-                'apply_warning': self.env._('Anyone who can sign in as %(name)s will be able to change these settings. Switch it on only for a contact you trust, after checking this is their address: %(email)s.',
-                                            name=self.main_contact_id.name, email=self._apply_target()[1])
-                                 if editable and self.main_contact_id else '',
-                'apply_contact': self.env._('Main contact: %(name)s, %(email)s', name=self.main_contact_id.name,
-                                            email=self.main_contact_id.user_id.partner_id.email or self.main_contact_id.email)
-                                 if editable and self.main_contact_id else ''}
+        editable = editable and self.mode == 'client'
+        choices = self._eligible_managers() if editable else []
+        notice = ''
+        if self.apply_ended_at:
+            notice = self.env._('Permission ended on %(date)s. %(reason)s',
+                                date=self._review_datetime(self.apply_ended_at),
+                                reason=self._end_reason(self.apply_reset_reason, team=editable))
+        elif self.apply_user_id:
+            date = self._review_datetime(self.apply_mode_date)
+            if editable:
+                notice = self.env._('%(person)s was chosen by %(owner)s on %(date)s.',
+                                    person=self.apply_user_id.name, owner=self.apply_mode_user_id.name, date=date)
+            else:
+                notice = self.env._('%(person)s has had permission since %(date)s.',
+                                    person=self.apply_user_id.name, date=date)
+        return dict(apply_mode=self.apply_mode, can_change_apply_mode=editable, apply_notice=notice,
+                    apply_people=[dict(id=u.id, name=u.name) for u in choices],
+                    apply_person=self.apply_user_id.id if editable else False,
+                    can_stop=bool(self.apply_user_id and (editable or self.apply_user_id.id == self.env.uid)))
 
     @api.model
     def change_plan(self, action, key=False, value=False):
@@ -806,13 +559,18 @@ class SetupPlan(models.Model):
             if value != 'team':
                 raise UserError(self.env._('This is not available on this site yet.'))
             return self._admin_plan()._snapshot()
-        plan = self._admin_plan(edit=changing_set or changing_mode)
-        if changing_mode:
-            link = plan._set_apply_mode(value, key)
-            page = plan._snapshot()
-            if link:
-                page['apply_link'] = link
-            return page
+        if changing_mode or action == 'stop_apply':
+            scoped = self.with_context({'allowed_company_ids': [self.env.company.id], 'lang': self.env.lang})
+            plan = scoped._admin_plan(edit=True)
+            if changing_mode:
+                plan._set_apply_mode(value, key)
+            else:
+                plan._lock_for_change()
+                if not self._client_apply_on() or plan.apply_user_id.id != self.env.uid:
+                    raise AccessError(self.env._('Only the chosen administrator can give up permission.'))
+                plan._revoke_application('stop')
+            return plan._snapshot()
+        plan = self._admin_plan(edit=changing_set)
         plan._lock_for_change()
         if changing_set:
             confirm = plan._change_set(action, key, value)

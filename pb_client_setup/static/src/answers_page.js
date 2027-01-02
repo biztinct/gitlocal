@@ -1327,7 +1327,7 @@ function removeUsualOffer(page, id, move = true) {
 }
 
 function clearUsualResult(page) {
-    const report = page.querySelector("[data-usual-result]:not([data-apply-result])");
+    const report = page.querySelector("[data-usual-result]");
     if (report) { report.hidden = true; report.textContent = ""; }
 }
 
@@ -1405,14 +1405,7 @@ function mountAnswers() {
         const saved = JSON.parse(sessionStorage.getItem(storeKey));
         if (saved?.example && saved?.detail) help = saved;
     } catch { /* The session can still use both controls when storage is unavailable. */ }
-    const example = find("[data-guided-example]");
-    function showExample(asking) {
-        if (!example) return;
-        if (asking !== undefined) example.dataset.asking = String(Boolean(asking));
-        example.hidden = !help.example[question] || example.dataset.asking !== "true";
-    }
     function showHelp() {
-        showExample();
         for (const kind of ["example", "detail"]) {
             const check = find('[data-help-all="' + kind + '"]');
             const count = ids.filter(id => help[kind][id]).length;
@@ -1549,6 +1542,7 @@ function mountAnswers() {
         return true;
     }
     async function request(path, data, onRetry) {
+        if (path === "/client-setup/answers/save" && find("[data-ai-drafts] [data-item]")) data.set("has_drafts", "1");
         data.set("csrf_token", csrf);
         data.set("question", question);
         data.set("revision", revision);
@@ -1562,15 +1556,18 @@ function mountAnswers() {
                 notice(result.error || networkMessage, response.status >= 500 ? onRetry : undefined);
                 return false;
             }
-            revision = result.revision;
-            const application = find("[data-client-application]");
-            if (application && typeof result.application === "string") {
-                // This is the same escaped server template as the initial page.
-                const fragment = new DOMParser().parseFromString(result.application, "text/html");
-                application.replaceChildren(...fragment.body.childNodes);
-                const report = find("[data-usual-result]");
-                if (report?.hasAttribute("data-apply-result")) report.hidden = true;
+            if (revision !== result.revision) {
+                for (const card of all("[data-ai-drafts] [data-item]")) {
+                    if (!result.card?.ids?.includes(Number(card.dataset.item))) card.remove();
+                    else if (result.card.replace) card.dataset.replaceRevision = result.revision;
+                    else delete card.dataset.replaceRevision;
+                }
+                find("[data-ai-keep]")?.remove();
             }
+            if (result.state === "answered") find("[data-ai-pending]")?.remove();
+            revision = result.revision;
+            const note = find("[data-review-note]");
+            if (note && typeof result.review_note === "string") note.textContent = result.review_note;
             updateAnswerStatus(page, question, result, data.get("action"));
             if (data.get("action") === "start_empty" && !result.pack_view) {
                 const rows = find("[data-rows]");
@@ -2388,7 +2385,6 @@ function mountAnswers() {
                 return queue;
             }
             function showEditor() {
-                showExample(true);
                 reviewing = false;
                 editor.hidden = false;
                 summary.hidden = change.hidden = true;
@@ -2410,7 +2406,6 @@ function mountAnswers() {
                         refreshAnswers(result.page);
                         return;
                     }
-                    showExample(false);
                     reviewing = editor.hidden = true;
                     summary.hidden = change.hidden = false;
                     summary.replaceChildren(element("h2", labels.review));
@@ -2424,7 +2419,6 @@ function mountAnswers() {
             });
             showEditor();
             if (view.confirmed && location.hash !== "#cs-edit-answer") {
-                showExample(false);
                 editor.hidden = submit.hidden = true;
                 summary.hidden = change.hidden = false;
                 summary.append(element("h2", labels.done, "cs-pack-status"));
@@ -2776,7 +2770,6 @@ function mountAnswers() {
         function render(focus = true) {
             rowsScheme = view.steps.find(step => step.control === "pay_month_dates")?.choices.schemeId;
             starterCountry = view.value.country;
-            showExample(!askingPerson && !view.confirmed && !reviewingEdit && (active || view.editing));
             for (const table of content.querySelectorAll(".cs-leave-table")) table.resizeObserver?.disconnect();
             content.replaceChildren();
             changedControl = changedWords = false;
@@ -2844,6 +2837,10 @@ function mountAnswers() {
                 suggestions.append(element("h3", labels.documents));
                 for (const item of view.suggestions) {
                     lines(item.lines, suggestions);
+                    if (item.warning) suggestions.append(element("p", item.warning, "cs-read-warning"));
+                    for (const proof of item.proof || []) {
+                        suggestions.append(element("small", proof.name), element("blockquote", proof.quote));
+                    }
                     suggestions.append(button(labels.use, async () => {
                         if (!await flush()) return;
                         if (view.confirmed && !await send("pack_change", {})) return;
@@ -2857,18 +2854,20 @@ function mountAnswers() {
                 words.value = requestWords || view.words;
                 submit.textContent = labels.send;
             } else if (view.confirmed && !editing) {
-                const canApply = !!find("[data-show-apply]");
-                const status = heading(canApply ? labels.confirmed : view.status);
+                const hasReviewer = !!find("[data-review-note]")?.textContent.trim();
+                const status = heading(hasReviewer && view.status === labels.draft ? labels.confirmed : view.status);
                 status.className = "cs-pack-status";
                 lines(view.lines);
-                if (canApply || view.note || view.private_review || view.usual_kept) {
+                if (view.note || view.private_review || view.usual_kept) {
                     if (focus) status.focus();
                     return;
                 }
-                const flow = element("ol", undefined, "cs-pack-flow");
-                for (const text of [labels.confirmed, labels.draft, labels.saved]) flow.append(element("li", text));
-                flow.dataset.saved = String(view.saved);
-                content.append(flow);
+                if (!hasReviewer) {
+                    const flow = element("ol", undefined, "cs-pack-flow");
+                    for (const text of [labels.confirmed, labels.draft, labels.saved]) flow.append(element("li", text));
+                    flow.dataset.saved = String(view.saved);
+                    content.append(flow);
+                }
                 const details = element("details");
                 details.append(element("summary", companyAnswer ? labels.before : labels.see));
                 if (view.before_lines?.length) {
@@ -3140,27 +3139,6 @@ function mountAnswers() {
                 busy = submit.disabled = keep.disabled = false;
             }
         });
-        find("[data-pack-read-files]")?.addEventListener("click", async event => {
-            const button = event.currentTarget;
-            if (!await flush()) return;
-            const data = new FormData();
-            data.set("csrf_token", csrf);
-            data.set("question", question);
-            data.set("revision", revision);
-            button.disabled = true;
-            try {
-                const response = await fetch("/client-setup/read", {method: "POST", body: data});
-                const result = await response.json();
-                if (!response.ok || !result.ok || (result.warning && !result.ids?.length)) {
-                    return notice(result.error || result.warning || networkMessage, () => button.click());
-                }
-                location.reload();
-            } catch {
-                notice(networkMessage, () => button.click());
-            } finally {
-                button.disabled = false;
-            }
-        });
         render();
         if (location.hash === "#cs-edit-answer") {
             history.replaceState(history.state, "", location.pathname + location.search);
@@ -3257,54 +3235,6 @@ function mountAnswers() {
     // Reuse the server's scope, counts, summaries and editor after a keep.
     // No navigation, speculative counters or competing writes from a pending draft.
     let keeping = false;
-    const application = find("[data-client-application]");
-    application?.addEventListener("change", event => {
-        const card = event.target.closest("[data-application]");
-        const submit = card?.querySelector("[data-apply-now]");
-        if (submit) submit.disabled = !!card.querySelector("input[type=checkbox]:not(:checked)");
-    });
-    application?.addEventListener("click", async event => {
-        const open = event.target.closest("[data-show-apply]");
-        if (open) {
-            const panel = open.closest("[data-application]").querySelector("[data-apply-panel]");
-            panel.hidden = !panel.hidden;
-            open.setAttribute("aria-expanded", String(!panel.hidden));
-            if (!panel.hidden) panel.querySelector("input, button")?.focus();
-            return;
-        }
-        const submit = event.target.closest("[data-apply-now]");
-        if (!submit || submit.disabled || keeping) return;
-        const card = submit.closest("[data-application]");
-        const password = card.querySelector("[data-apply-password]");
-        if (!password.reportValidity()) return;
-        keeping = page.inert = true;
-        try {
-            if (!await saveDetails() || !card.isConnected) return;
-            const form = new FormData();
-            form.set("csrf_token", csrf);
-            form.set("answer", card.dataset.application);
-            form.set("password", password.value);
-            password.value = "";
-            form.set("token", card.dataset.applyToken);
-            form.set("question", question);
-            form.set("revision", card.dataset.revision);
-            form.set("ticks", JSON.stringify(Array.from(card.querySelectorAll("input:checked"), box => box.value)));
-            const response = await fetch("/client-setup/answers/apply", {method: "POST", body: form});
-            const result = await response.json();
-            if (!result.page) return notice(result.error || networkMessage);
-            const next = refreshAnswers(result.page);
-            const report = next.querySelector("[data-usual-result]");
-            report.dataset.applyResult = "";
-            report.textContent = result.error || result.message;
-            if (!response.ok) report.setAttribute("role", "alert");
-            report.hidden = false;
-            report.focus();
-        } catch {
-            notice(networkMessage);
-        } finally {
-            keeping = page.inert = false;
-        }
-    });
     async function submitUsual(area, choices, action = "usual_keep") {
         if (keeping) return;
         keeping = true;
@@ -3348,6 +3278,150 @@ function mountAnswers() {
     const restore = find("[data-usual-restore]");
     restore?.addEventListener("click", () => submitUsual(restore.dataset.area,
         [{id: Number(question), token: restore.dataset.token}], "usual_restore"));
+    function confirmReplacement(button, submit) {
+        const prompt = button.nextElementSibling;
+        button.hidden = true;
+        prompt.hidden = false;
+        const keep = prompt.querySelector("[data-keep-answer]");
+        keep.focus();
+        function restore() {
+            prompt.hidden = true;
+            button.hidden = false;
+            button.focus();
+        }
+        keep.onclick = restore;
+        prompt.querySelector("[data-replace]").onclick = () => {
+            restore();
+            submit();
+        };
+    }
+    const ai = find("[data-payai]");
+    if (ai) {
+        const status = ai.querySelector("[data-ai-status]");
+        const drafts = ai.querySelector("[data-ai-drafts]");
+        const wait = ai.querySelector("[data-ai-wait]").textContent;
+        const message = ai.querySelector('[data-ai-form="ask"] textarea');
+        const liveDraft = find(".cs-ongoing textarea[name=text]");
+        const words = ai.querySelector("[data-ai-words]");
+        const explain = ai.querySelector("[data-ai-explain]");
+        const retry = ai.querySelector('[data-ai-action="explain"]');
+        function drawDrafts(items) {
+            drafts.replaceChildren();
+            for (const item of items) {
+                const card = ai.querySelector("[data-ai-template]").content.firstElementChild.cloneNode(true);
+                card.dataset.item = item.id;
+                if (item.replace) card.dataset.replaceRevision = item.revision;
+                card.querySelector("[data-ai-preview]").textContent = item.text;
+                if (item.warning) card.querySelector("[data-ai-warning]").textContent = item.warning;
+                for (const proof of item.proof) {
+                    const label = document.createElement("small");
+                    label.textContent = proof.name;
+                    const quote = document.createElement("blockquote");
+                    quote.textContent = proof.quote;
+                    card.querySelector("[data-ai-proof]").append(label, quote);
+                }
+                drafts.append(card);
+            }
+        }
+        drawDrafts(JSON.parse(drafts.dataset.initial));
+        async function ask(action, form, card, replace = false) {
+            const output = action === "explain" && words ? words :
+                action === "follow" ? ai.querySelector("[data-ai-reply]") : status;
+            const buttons = form ? [...form.querySelectorAll("button")] :
+                [...(card || ai).querySelectorAll("[data-ai-action=" + action + "]")];
+            if (buttons.some(button => button.disabled)) return;
+            buttons.forEach(button => button.disabled = true);
+            if (action === "explain" && retry) retry.hidden = true;
+            const changesAnswer = ["ask", "close", "use"].includes(action);
+            const main = find("main");
+            const data = form ? new FormData(form) : new FormData();
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 75000);
+            try {
+                if (changesAnswer || action === "fill") {
+                    if (changesAnswer) main.inert = true;
+                    if (!await saveDetails() || !ai.isConnected) return;
+                }
+                const start = revision;
+                if (action === "use") {
+                    if (!card.isConnected) return;
+                    if (!replace && card.dataset.replaceRevision) {
+                        main.inert = false;
+                        confirmReplacement(buttons[0], () => ask("use", null, card, true));
+                        return;
+                    }
+                }
+                data.set("action", action);
+                data.set("question", question);
+                data.set("revision", start);
+                if (replace) data.set("replace", "1");
+                data.set("csrf_token", csrf);
+                data.set("item", card?.dataset.item || ai.dataset.last || "0");
+                if (action === "fill") drafts.classList.add("cs-ai-reading");
+                if (action !== "usual") output.textContent = action === "use" ? find("[data-saving]").textContent : wait;
+                const response = await fetch("/client-setup/payai", {method: "POST", body: data, signal: controller.signal});
+                const result = await response.json();
+                if (!ai.isConnected) return;
+                if (result.remaining !== undefined) ai.querySelector("[data-ai-remaining]").textContent = result.remaining;
+                if (!response.ok || result.error) {
+                    if (action === "explain" && retry) retry.hidden = false;
+                    output.textContent = result.error || networkMessage;
+                    return;
+                }
+                if (action === "usual") return;
+                output.textContent = result.text || result.message || "";
+                if (result.drafts && start === revision) drawDrafts(result.drafts);
+                if (action === "drop") card.remove();
+                if (result.draft && liveDraft) {
+                    liveDraft.value = result.draft;
+                    liveDraft.focus();
+                }
+                if (result.page) {
+                    const top = ai.getBoundingClientRect().top;
+                    const next = refreshAnswers(result.page);
+                    const newCard = next.querySelector("[data-payai]");
+                    if (message && action !== "ask" && newCard.querySelector("textarea")) {
+                        newCard.querySelector("textarea").value = message.value;
+                    }
+                    if (liveDraft) next.querySelector(".cs-ongoing textarea[name=text]").value = liveDraft.value;
+                    if (action === "use") {
+                        next.querySelector("[data-ai-pending]")?.scrollIntoView({block: "nearest"});
+                    } else {
+                        window.scrollBy(0, newCard.getBoundingClientRect().top - top);
+                        newCard.querySelector("[data-ai-team] summary").focus({preventScroll: true});
+                    }
+                }
+            } catch {
+                if (action === "explain" && retry) retry.hidden = false;
+                output.textContent = networkMessage;
+            } finally {
+                clearTimeout(timeout);
+                if (action === "fill") drafts.classList.remove("cs-ai-reading");
+                if (changesAnswer) main.inert = false;
+                buttons.forEach(button => button.disabled = false);
+            }
+        }
+        explain.addEventListener("toggle", () => {
+            if (!explain.open) return;
+            help.detail[question] = help.example[question] = true;
+            showHelp();
+            if (words && !words.textContent) ask("explain");
+        });
+        const usual = ai.querySelector("[data-ai-usual]");
+        usual.addEventListener("toggle", () => { if (usual.open) ask("usual"); });
+        ai.addEventListener("submit", event => {
+            event.preventDefault();
+            ask(event.target.dataset.aiForm, event.target);
+        });
+        ai.addEventListener("click", event => {
+            const button = event.target.closest("[data-ai-action]");
+            if (!button) return;
+            const card = button.closest("[data-item]");
+            ask(button.dataset.aiAction, null, card);
+        });
+        const keep = ai.querySelector("[data-ai-keep]");
+        keep?.addEventListener("click", () => submitUsual(keep.dataset.area, [selection(keep)]));
+    }
     const offer = find("main > .cs-usual");
     if (offer) {
         find("[data-usual-keep]").addEventListener("click", () => submitUsual(offer.dataset.area, [selection(offer)]));
@@ -3428,7 +3502,7 @@ function mountAnswers() {
         find("[data-detected]").hidden = true;
         if (extra.length) { mark(); await save(); }
     });
-    async function readWords(button, row) {
+    async function readWords(button, row, replace = false) {
         if (!(await saveDetails())) return;
         const data = new FormData();
         data.set("csrf_token", csrf);
@@ -3436,6 +3510,10 @@ function mountAnswers() {
             data.set("item", row.dataset.found);
             data.set("revision", row.dataset.version);
             data.set("action", button.dataset.decision);
+            if (replace) {
+                data.set("replace", "1");
+                data.set("answer_revision", button.dataset.revision);
+            }
             data.set("statement", row.querySelector("[data-reword]").value);
         } else {
             data.set("revision", revision);
@@ -3464,7 +3542,12 @@ function mountAnswers() {
     }
     for (const button of all("[data-decision]")) button.addEventListener("click", () => {
         const row = button.closest("[data-found]");
+        if (button.dataset.decision === "accept" && button.dataset.revision) {
+            return confirmReplacement(button, () => readWords(button, row, true));
+        }
         if (button.dataset.decision === "reword") {
+            const prompt = row.querySelector("[data-replace-answer]");
+            if (prompt) prompt.hidden = true;
             const text = row.querySelector("[data-result-text]");
             if (text) text.hidden = true;
             row.querySelector("textarea").hidden = false;

@@ -17,13 +17,17 @@
             <!-- Chart Canvas -->
             <t t-if="props.facts">
                 <t t-set="summary" t-value="caption"/>
-                <div t-if="summary" class="payai-chart-heading">
+                <div t-if="showTitle or summary" class="payai-chart-heading">
                     <strong t-esc="title"/>
-                    <div class="payai-chart-note" t-esc="summary"/>
+                    <div t-if="summary" class="payai-chart-note" t-esc="summary"/>
                 </div>
-                <div class="payai-chart-wrapper" t-ref="plot" tabindex="0" role="group"
-                     t-att-aria-label="title" t-att-style="plotStyle" t-on-keydown="onPlotKeydown">
-                    <canvas t-ref="chartCanvas" t-att-id="props.chartId || ''"/>
+                <div class="payai-chart-scroll" t-att-class="{'payai-detail-scroll': props.large}"
+                     t-att-tabindex="props.large ? 0 : undefined" aria-label="Chart plot">
+                    <div class="payai-chart-wrapper" t-att-class="{'payai-detail-plot': props.large}"
+                         t-ref="plot" tabindex="0" role="group" t-att-aria-label="title"
+                         t-att-style="plotStyle" t-on-keydown="onPlotKeydown">
+                        <canvas t-ref="chartCanvas" t-att-id="props.chartId || ''"/>
+                    </div>
                 </div>
                 <div t-if="factsHint" class="payai-drilldown-hint" t-esc="factsHint"/>
                 <div class="payai-chart-selection" t-on-keydown="onFactsKeydown">
@@ -54,36 +58,27 @@
         </div>
     </t>
     <t t-name="pb_payroll_ai_insights.ChatChart">
-        <ChartRenderer chartConfig="props.message.chart" facts="true" compact="true"
-                       drillKind="props.message.drillKind || ''" drillKeys="props.message.drillKeys"/>
-        <button type="button" t-ref="expand" class="payai-expand-chart" t-on-click="expand" aria-haspopup="dialog">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
-            Expand chart
-        </button>
-    </t>
-
-    <t t-name="pb_payroll_ai_insights.ChartDetail">
-        <Dialog title="title" size="'xl'" contentClass="'payai-chart-detail'">
-            <div class="payai-detail-scroll" tabindex="0" aria-label="Chart plot">
-                <div class="payai-detail-plot" t-att-style="'min-width:' + plotWidth + 'px'">
-                    <ChartRenderer chartConfig="detailConfig" facts="true" drillKind="props.message.drillKind || ''" drillKeys="props.message.drillKeys"
-                                   showToolbar="true" onTypeChange.bind="changeType"/>
-                </div>
-            </div>
-            <section t-if="props.analysis.length || props.message.insights?.length" class="payai-detail-analysis">
-                <h3>Analysis</h3>
-                <div class="payai-rich" t-if="props.analysis.length"><t t-set="rich" t-value="props.analysis"/><t t-call="pb_payroll_ai_insights.RichText"/></div>
-                <ul t-if="props.message.insights?.length"><li t-foreach="props.message.insights" t-as="item" t-key="item_index" t-esc="item"/></ul>
-            </section>
-            <t t-set-slot="footer">
-                <span role="status" class="payai-pin-status">
-                    <t t-if="view.pinned">Saved to PayAI Dashboard</t><t t-else="" t-esc="view.error"/>
-                </span>
-                <button type="button" class="payai-detail-secondary" t-on-click="props.close">Collapse</button>
-                <button type="button" class="payai-detail-primary" t-att-disabled="view.pinning || view.pinned" t-on-click="pin">
-                    <t t-if="view.pinned">Pinned</t><t t-elif="view.pinning">Pinning…</t><t t-else="">Pin to dashboard</t>
+        <div class="payai-chat-chart" t-att-class="{'payai-chart-large': large}" t-ref="chart">
+            <ChartRenderer chartConfig="props.message.chart" facts="true" compact="!large" large="large"
+                           drillKind="props.message.drillKind || ''" drillKeys="props.message.drillKeys"
+                           showToolbar="large" onTypeChange.bind="changeType" beforeNavigate="props.beforeNavigate"/>
+            <div class="payai-chart-actions">
+                <button type="button" class="payai-expand-chart" t-on-click="expand" t-att-aria-expanded="large ? 'true' : 'false'">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                        <path t-if="large" d="M21 3l-7 7m0-6v6h6M3 21l7-7m0 6v-6H4"/>
+                        <path t-else="" d="M15 3h6v6M21 3l-7 7M9 21H3v-6m0 6 7-7"/>
+                    </svg>
+                    <t t-if="large">Collapse</t><t t-else="">Expand chart</t>
                 </button>
-            </t>
-        </Dialog>
+                <t t-if="large">
+                    <button type="button" class="payai-detail-primary" t-att-disabled="view.pinning || view.pinned" t-on-click="pin">
+                        <t t-if="view.pinned">Pinned</t><t t-elif="view.pinning">Pinning…</t><t t-else="">Pin to dashboard</t>
+                    </button>
+                    <span role="status" class="payai-pin-status">
+                        <t t-if="view.pinned">Saved to PayAI Dashboard</t><t t-else="" t-esc="view.error"/>
+                    </span>
+                </t>
+            </div>
+        </div>
     </t>
 </templates>

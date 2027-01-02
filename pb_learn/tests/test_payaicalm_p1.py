@@ -1,21 +1,5 @@
 # -*- coding: utf-8 -*-
-"""PAYAI CALM P1 — one calm chat, asserted on the shipped source.
-
-The helper drawer used to be a Guide panel stacked above the chat with an
-"ASK" bar between them. Owner decision D1 (2026-12-05): ONE conversation, one
-scroll; the Guide's parts arrive in the chat as cards, and a worded "Screen
-guide" pill sits in the header (D2). The behaviour runs in node
-(`tests/js/calm.test.mjs`, test_00 below); these are the static facts that
-must stay true whatever a later edit does:
-
-  T11  coach.xml: no "ASK" bar; the header has the Screen guide pill
-       (`c-guide`) and no Explain / dock / language buttons;
-  T12  the More menu offers both languages and Dock / Float;
-  T13  the fold machinery is gone: `.lrn-gask` and `--lrn-guide-max` from the
-       SCSS, `c-gshow` and `gFolded` from all three modules' sources.
-
-Source-only apart from test_00 (node): nothing here touches the database.
-"""
+"""Source checks for the PayAI window, guide panels and More menu."""
 import os
 import re
 import shutil
@@ -101,30 +85,19 @@ class TestPayaiCalmP1(TransactionCase):
             self.assertRegex(out.stdout, r'\d+ passed, 0 failed')
 
     # ------------------------------------------------------------------ T11
-    def test_11_one_header_no_ask_bar(self):
+    def test_11_one_header_with_chat_controls(self):
         xml = _code(self.coach_xml)
-        self.assertNotIn('lrn-gask', xml, 'the "ASK" bar is back between the Guide and the chat')
         head = self._header()
-        self.assertIn('data-act="c-guide"', head, 'the header has no Screen guide pill')
-        self.assertIn('pillLabel', head)
-        for act in ('c-explain', 'c-gdock', 'c-lang'):
-            self.assertNotIn('data-act="%s"' % act, head,
-                             '%s is a header button again (it lives in More / the pill)' % act)
-        # Order, left to right: mark · name · place chip · pill · More · Close.
-        order = [head.index(s) for s in ('lrn-dmark', 'coachName', 'lrn-dplace', 'data-act="c-guide"',
-                                         'data-act="c-more"', 'data-act="c-close"')]
-        self.assertEqual(order, sorted(order), 'the header is out of order')
-        # The title is always the helper's name; the place chip shows whenever
-        # there is a place (no `!guideShown` condition).
-        self.assertNotIn('headTitle', self.coach + xml)
-        self.assertIn('t-if="screenLabel" class="lrn-dplace"', xml)
-        # Between the header and the chat: only a status strip or a playing
-        # lesson — never a Guide panel.
-        body = xml.split('</header>', 1)[1].split('t-component="chat.Component"', 1)[0]
-        self.assertEqual(sorted(re.findall(r'class="(lrn-[a-z]+)', body)), ['lrn-dstrip', 'lrn-guide'])
-        self.assertIn('t-if="lpFront" class="lrn-guide', body)
-        self.assertIn('t-on-input="onGuideInput"', xml.split('<aside', 1)[0],
-                      'the find box handler is not delegated from the root')
+        order = [head.index(part) for part in (
+            'lrn-dmark', 'coachName', 'data-act="c-lpask"', 'data-act="c-clear"',
+            'data-panel-open="past"', 'data-act="c-more"', 'data-act="c-close"',
+        )]
+        self.assertEqual(order, sorted(order))
+        for removed in ('lrn-gask', 'lrn-dplace', 'lrn-gpill'):
+            self.assertNotIn(removed, xml)
+        self.assertIn('t-on-input="onGuideInput"', xml.split('<aside', 1)[0])
+        self.assertIn('t-att-disabled="chatBusy or state.past.busy"', head)
+        self.assertIn('t-if="chat"', head)
 
     # ------------------------------------------------------------------ T12
     def test_12_more_menu_language_and_dock(self):
@@ -138,8 +111,10 @@ class TestPayaiCalmP1(TransactionCase):
         self.assertIn('this.guideOn', menu)
         # The language row comes first, Dock / Float next, then the old items
         # in their old order.
-        at = [menu.index(s) for s in ('c-lang', 'c-gdock', 'c-readaloud', 'c-clear"', 'c-practice', 'c-usevoice')]
+        at = [menu.index(s) for s in ('c-lang', 'c-gdock', 'c-readaloud', 'c-usevoice')]
         self.assertEqual(at, sorted(at))
+        self.assertNotIn('data-act="c-clear"', menu)
+        self.assertNotIn('data-act="c-practice"', menu)
         # Reading the reactive language subscribes the drawer (test_coach).
         self.assertIn('this.state.lang', menu)
         # Arrow keys walk every item, radio ones included.
@@ -159,11 +134,11 @@ class TestPayaiCalmP1(TransactionCase):
 
     # --------------------------------------------------------- safety rails
     def test_20_cards_go_through_the_one_renderer_and_the_access_filter(self):
-        """C3: both streams draw the cards through `_turnHTML`; C8: the
-        Screen guide card filters Access itself."""
-        turn = self.coach.split('_turnHTML(t, opts) {', 1)[1].split('\n    }\n', 1)[0]
-        for kind in ('gcard', 'gfields', 'gnow'):
-            self.assertIn('case "%s"' % kind, turn)
+        body = self.coach.split('get windowPanelBody() {', 1)[1].split('\n    }', 1)[0]
+        for renderer in ('guideCardHTML', 'fieldsCardHTML', 'nowCardHTML'):
+            self.assertIn(renderer, body)
+        turn = self.coach.split('_guideTurnHTML(t) {', 1)[1].split('\n    }', 1)[0]
+        self.assertIn('quietLineHTML', turn)
         panel = _read('pb_learn', 'static/src/coach/guide_panel.js')
         card = panel.split('export function guideCardHTML(', 1)[1].split('\n}\n', 1)[0]
         self.assertIn('dropAccess(guide)', card)
@@ -172,10 +147,7 @@ class TestPayaiCalmP1(TransactionCase):
     def test_21_no_brand_word_and_no_emoji_in_the_new_words(self):
         from .common import load_content
         chrome = load_content()['chrome']
-        keys = ('screenGuide', 'screenGuideSub', 'hiName', 'youAreOn', 'howHelp', 'needsYouOne',
-                'needsYouMany', 'seeThem', 'fieldsQ', 'fieldsSub', 'commonQ', 'canDoSub', 'orAsk',
-                'gMore', 'gLess', 'gPlusMore', 'gCanDo', 'gShowAll', 'gLesson', 'gFieldHelp', 'gFits', 'nowLink', 'fieldsLink', 'askQuestion', 'lessonPaused', 'language',
-                'gOpenGuide')
+        keys = [key for key in chrome if key.startswith(('window', 'past', 'chatClear'))]
         emoji = re.compile('[\U0001F300-\U0001FAFF☀-➿]')
         for key in keys:
             pair = chrome[key]

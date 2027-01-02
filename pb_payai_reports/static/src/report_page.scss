@@ -395,6 +395,14 @@
     td:last-child, th:last-child { white-space: nowrap; }
 }
 
+@media (max-width: 640px) {
+    // Later than the components' own smaller sizes in strength, not only in place.
+    .par-open, .par-chart-explain, .par-page button, .par-page input, .par-page textarea, .par-details button {
+        min-height: 40px !important;
+        min-width: 40px;
+    }
+}
+
 @media (max-width: 600px) {
     .par-page.par-sheet, .par-details { width: 100vw; border: 0; }
     .par-controls, .par-compose, .par-suggestions { padding: 10px 12px; }

@@ -948,19 +948,18 @@ class ReviewForm(SetupValues):
             return []
         # A scoped client plan can offer year names. The saving administrator
         # must independently find the form using their own record rules.
-        return self.env['pb.review.form'].search([
-            ('company_id', '=', company.id), ('cycle_id.state', '!=', 'closed')])
+        return self.env['pb.review.form'].search(self._open_forms(company))
+
+    def _open_forms(self, company):
+        return [('company_id', '=', company.id), ('cycle_id.state', '!=', 'closed')]
 
     def later(self, company):
         reason = super().later(company)
         if reason:
             return reason
-        try:
-            forms = self.forms(company)
-        except AccessError:
-            # The plan may also be opened outside the scoped answer service.
-            return False
-        if not forms:
+        # Ask only whether a form exists, so the plan, the client's pages and the
+        # review count the same questions whatever the reader may open.
+        if not self.env['pb.review.form'].sudo().search_count(self._open_forms(company), limit=1):
             return _later(_('Start a review form for an open or planned goal year in Talent first.'))
         return reason
 
