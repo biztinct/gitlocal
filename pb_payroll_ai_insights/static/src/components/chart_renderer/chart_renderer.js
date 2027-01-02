@@ -266,6 +266,10 @@ export class ChartRenderer extends Component {
             if (["pie", "doughnut", "polarArea", "radar"].includes(config.type)) {
                 // A set's own "bar" or "line" does not fit a round chart.
                 for (const set of config.data?.datasets || []) delete set.type;
+                // Nor do x/y axes; only a spoke chart has a scale of its own.
+                const radial = config.options?.scales?.r;
+                if (config.options) delete config.options.scales;
+                if (radial && ["polarArea", "radar"].includes(config.type)) config.options.scales = { r: radial };
             }
             colourByLabel(config);
 
@@ -306,11 +310,6 @@ export class ChartRenderer extends Component {
         if (this.props.large !== undefined) options.animation = false;
         if (options.plugins?.title) {
             options.plugins = { ...options.plugins, title: { ...options.plugins.title, display: false } };
-        }
-        if (["pie", "doughnut", "polarArea", "radar"].includes(config.type)) {
-            const radial = options.scales?.r;
-            delete options.scales;
-            if (radial && ["polarArea", "radar"].includes(config.type)) options.scales = { r: radial };
         }
         if (["bar", "line"].includes(config.type)) {
             const axis = options.indexAxis === "y" ? "y" : "x";

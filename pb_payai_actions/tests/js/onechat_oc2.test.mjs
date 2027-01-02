@@ -1647,7 +1647,7 @@ async function browserWalkFixes() {
     "Browser walk 5: search and both composers use the opaque, high-contrast placeholder color");
     const prompts = ["askAny", "askAnyNoAct", "askPlaceholder"].flatMap((key) => Object.values(CONTENT.chrome[key]));
     check(prompts.every((item) => item.length <= 25), "Browser walk 6: both languages use short prompts");
-    check([coach, chatStyle, chartStyle, reports].every((sheet) => /min-block-size: 40px;\s*min-inline-size: 40px/.test(sheet)),
+    check([coach, chatStyle, chartStyle, reports].every((sheet) => /min-(?:block-size|height): 40px(?: !important)?;\s*min-(?:inline-size|width): 40px/.test(sheet)),
         "Browser walk 9: menus, chat, charts and reports all set phone touch targets");
     check(/\.lrn-drawer:not\(\.lrn-big\)\s*\{[^}]*--lrn-sheet-h/.test(coach)
         && coach.includes("inset: var(--lrn-vv-top, 0px) 0 auto") && coach.includes("var(--lrn-vvh, 100dvh)"),

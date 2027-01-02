@@ -396,9 +396,10 @@
 }
 
 @media (max-width: 640px) {
-    .par-open, .par-chart-explain, .par-page button, .par-details button {
-        min-block-size: 40px;
-        min-inline-size: 40px;
+    // Later than the components' own smaller sizes in strength, not only in place.
+    .par-open, .par-chart-explain, .par-page button, .par-page input, .par-page textarea, .par-details button {
+        min-height: 40px !important;
+        min-width: 40px;
     }
 }
 

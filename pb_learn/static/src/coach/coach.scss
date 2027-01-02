@@ -1298,3 +1298,26 @@ body.lrn-one-helper .lrn-drawer.lrn-big {
 }
 
 .lrn-window-view .payai-jump { bottom: 8px; }
+
+/* One suggested question, in the guide's answers and on the Helpdesk cards. */
+.lrn-cq {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    width: 100%;
+    margin-bottom: 6px;
+    padding: 9px 11px;
+    text-align: left;
+    background: var(--vuf-surface, #fff);
+    border: 1px solid var(--vuf-line, #E5E7EB);
+    border-radius: var(--vuf-r-sm, 10px);
+    font: inherit;
+    font-size: 12.5px;
+    color: inherit;
+    cursor: pointer;
+
+    .lrn-ic { width: 14px; height: 14px; margin-top: 2px; flex: 0 0 auto; color: var(--vuf-primary, #1565C0); }
+    &:hover { border-color: var(--vuf-primary, #1565C0); }
+    &:focus-visible { outline: none; box-shadow: var(--vuf-sh-ring); }
+}
+@media (max-width: 600px) { .lrn-cq { min-height: 40px; } }

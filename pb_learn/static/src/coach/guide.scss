@@ -468,6 +468,7 @@
     color: #8A86A3;
 
     .lrn-ic { width: 14px; height: 14px; flex: 0 0 auto; }
+    input::placeholder { color: var(--vuf-muted, #6B7280); opacity: 1; }
     input {
         flex: 1 1 auto;
         min-width: 0;
