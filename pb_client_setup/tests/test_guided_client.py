@@ -2115,6 +2115,7 @@ class TestGuidedClient(HttpCase):
             self.open_question()
             urls.append(self.page_url)
         self._check_table_widths(urls)
+        self.open_question()  # The browser helper leaves a blank session behind.
         cookie = [item.value for item in self.opener.cookies if item.name == 'session_id'][-1]
         self.browser_js(self.page_url, """
             (async () => {
@@ -3425,7 +3426,7 @@ class TestGuidedClient(HttpCase):
                     console.log("test successful");
                 })();
             """ % (self.q.id, money.id, dest.id), cookies={'session_id': cookie}, timeout=120)
-        saved = next(r for r in self.reopen()['routes'] if r['id'] == self.q.id)
+        saved = next(r for r in self.open_question()['routes'] if r['id'] == self.q.id)
         self.assertEqual(saved['value']['limit']['value'], 520)
         self.assertEqual(saved['value']['limit']['currency'], self.plan.company_id.currency_id.name)
 
