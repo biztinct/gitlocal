@@ -169,7 +169,7 @@ class TestPayai(HelpFixture, TransactionCase):
         with self.assertRaises(UserError):
             self.client._payai_action(*args, item=draft['id'])
         self.plan.area_ids.filtered(lambda a: a.area_id == self.question.area_id).owner_id = self.other
-        with self.assertRaises((AccessError, UserError)):
+        with self.assertRaises(UserError):
             self.guest._payai_action(*args, item=draft['id'], replace=True)
         self.assertEqual(answer.value, {'words': 'Every Tuesday.'})
         self.assertTrue(self.client._payai_action(*args, item=draft['id'], replace=True)['ok'])

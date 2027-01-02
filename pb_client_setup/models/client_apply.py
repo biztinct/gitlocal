@@ -2,7 +2,7 @@
 import json
 import logging
 
-from odoo import SUPERUSER_ID, api, fields, models, tools
+from odoo import api, fields, models, tools
 from odoo.exceptions import AccessDenied, ConcurrencyError, UserError
 from odoo.http import request
 from odoo.service.model import MAX_TRIES_ON_CONCURRENCY_FAILURE, PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
@@ -305,10 +305,8 @@ class ClientApply(models.Model):
                 row['team'] = True
             rows.append(row)
         return dict(manager=True, admin=False, live=False, rows=rows, password=self._needs_password(),
-                    # Count by topic, as the plan page does. Some questions wait for a setting
-                    # this reader may not see, so their own view would count fewer.
-                    total=sum(topic['count'] for topic in
-                              self.with_user(SUPERUSER_ID)._topics(self.main_contact_id)),
+                    # Count by topic, as the plan and welcome pages do.
+                    total=sum(topic['count'] for topic in self._topics(self.main_contact_id)),
                     in_use=sum(self._question_counts(questions)[0] for questions in
                                scope.filtered(lambda q: q.id in in_use).grouped('area_id').values()),
                     company=self.company_id.name,

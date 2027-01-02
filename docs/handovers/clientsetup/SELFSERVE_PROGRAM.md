@@ -69,6 +69,7 @@ start pack ship in en / vi / id; sites already live are out of scope for this ro
 | S2 Question sets and controls | Usual choices ("Keep the usual choice") for the second band; question sets per plan and custom sets; plan rename; the SS-R2 control wired into review and apply. | Letting a client apply settings: every pack's ticks and refusals must still hold. |
 | S3 Payroll replay | Past pay files → pay scheme draft (existing workbook import, layout detection, number fitting) → replay of past months → difference clusters with fixes → sign-off. | Correctness of pay. Exact-match mode; exceptions per person. |
 | S4 PayAI beside every question | Explain, fill from files, usual choice, hand-over; pay-file reading under SS-R3; read limits. | Privacy of pay data; AI never writes settings. |
+| S5 Client's administrator applies answers | The signed-in client administrator, chosen by our team, checks and applies answers; the contact-person path is removed. Switch `pb_client_setup.client_apply`, off everywhere. | A client login changes settings: one narrow elevation, re-checked at every press. |
 
 Each stage is built on its own branch line, checked (independent code review + browser walk +
 local tests), parked on `parked/selfserve-s<n>`, then released under the project's release rules.
@@ -273,3 +274,45 @@ has its own security review and the owner's yes.
 - After: `pb_client_setup.client_apply` is set on no database, scheduled-job counts unchanged, sign-in
   pages 200, the pay page sends a visitor to sign-in, no errors in the log since the start.
 
+## 10. Stages 4 and 5 — built and checked together, `pb_client_setup` 19.0.22.0.0
+
+Briefs: `SELFSERVE_S4_HANDOVER.md`, `SELFSERVE_S4_TASK3.md`, `SELFSERVE_S4_SENDBACK_1.md`,
+`SELFSERVE_S5_HANDOVER.md`. Reports: `SELFSERVE_S4_REPORT.md`, `SELFSERVE_S5_REPORT.md`.
+Built by Codex (gpt-6.3-astra, high; three sessions, joined on one branch), checked by three
+independent Claude reviewers and two browser walkers; last faults fixed by the orchestrator.
+
+**Stage 4, "Ask PayAI".** On a question, the client can ask for an explanation or a suggestion
+from their own files. A suggestion only fills the form; the client still saves it and our team
+still checks it. Names, IDs, emails and bank details are hidden before anything is sent. On the
+pay pages, administrators only, PayAI reads headings and formulas by default ("What PayAI may
+read"). Reads are limited to 200 a day during set-up and 20 after go-live.
+
+**Stage 5, the client's administrator applies answers.** Our team chooses who turns answers into
+settings and names one person. That person checks each answer and presses "Use this on our
+site". The permission ends by itself when the person, role, company or plan changes. The
+contact-person path of stage 2 is gone. The switch is OFF on every site.
+
+**Also fixed:** a contact with a temporary password can reach the choose-password page (a live
+fault before this release), cannot keep the temporary password, and can sign out from it; the
+plan page's "Review application" marks; every page counts the same questions.
+
+### Checks
+
+- Server clone: upgrade 34 s, no errors, switch not set, no active jobs.
+- Page tests: 134 of 134. Before this, 21 of 131 failed on the released version, all from
+  matchers the framework lacks, old selectors or presses faster than a person's; none was a
+  product fault.
+- RESULTS_PLACEHOLDER
+
+### Open items
+
+1. **Before the switch is turned on anywhere** (needs the owner's yes): a real sign-in test and a
+   simultaneous-press test; and the approval log and change log name our team member where the
+   client's administrator pressed. Correct that first.
+2. The staff choose-password page (`biz_access`) still accepts the temporary password again.
+3. Table questions have no "Use the usual choice instead". The tax-year question lists 13 nearly
+   identical usual lines.
+4. Short staff names hide the same ordinary words from PayAI; suggestions are a little weaker, never less safe.
+5. Removing an exception and adding it again brings back the earlier sign-off (stage 3).
+6. One person may be both the contact and the client's administrator.
+7. No signed-in walk on a live site.
