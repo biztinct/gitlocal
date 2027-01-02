@@ -70,7 +70,7 @@
       </header>
       <t t-if="state.data" t-call="pb_client_setup.Journey"><t t-set="journey" t-value="state.data.journey"/></t>
       <main class="pbgs-col">
-        <div t-if="state.error" role="alert" class="pbgs-hint pbgs-hint--warn">
+        <div t-if="state.error" t-ref="reviewError" tabindex="-1" role="alert" class="pbgs-hint pbgs-hint--warn">
           <span t-esc="state.error"/> <button class="cs-link" t-on-click="() => this.load()">Reload</button>
         </div>
         <p t-if="!state.data and state.busy" role="status">Opening the review…</p>
@@ -83,11 +83,12 @@
               <b t-esc="row.question_name"/>
               <span t-if="row.kind === 'updated'" class="pbgs-chip pbgs-chip--ok">In use</span>
               <span t-elif="row.kind === 'ask'" class="pbgs-hint">Waiting for an answer</span>
+              <span t-elif="row.waiting_confirmation" class="pbgs-hint" t-esc="row.blocked"/>
               <span t-elif="row.team" class="pbgs-hint">The Payobook team will do this one</span>
               <button t-else="" class="pbgs-btn" t-att-disabled="state.busy" t-att-aria-expanded="state.selected === row.id ? 'true' : 'false'"
                       t-on-click="() => this.checkDraft(row)">Check answer</button>
             </div>
-            <t t-if="state.selected === row.id and !row.team and row.kind === 'draft'" t-call="pb_client_setup.PackCheck"/>
+            <t t-if="state.selected === row.id and !row.team and !row.waiting_confirmation and row.kind === 'draft'" t-call="pb_client_setup.PackCheck"/>
           </div>
         </section>
         <t t-elif="state.data">
@@ -126,6 +127,7 @@
             </div>
           </section>
           <p t-if="state.data.live" class="pbgs-hint pbgs-hint--warn">This company is already live. Make changes in Settings.</p>
+          <p t-elif="!state.data.admin and state.data.has_manager" class="pbgs-hint">Only the Payobook team or the administrator they chose can update settings.</p>
           <p t-elif="!state.data.admin" class="pbgs-hint">Only a platform administrator can update settings.</p>
           <div t-if="state.data.batch_summary" t-att-class="state.data.batch_summary.not_saved ? 'pbgs-hint pbgs-hint--warn' : 'pbgs-hint'" role="status">
             <b t-esc="batchLabel"/>
@@ -157,11 +159,11 @@
                   <p t-if="row.month_notice and state.selected !== row.id and !row.undone" class="pbgs-hint pbgs-hint--warn" t-esc="row.month_notice"/>
                   <p t-if="row.undone and !row.blocked and !row.batch_reason" class="pbgs-hint" t-esc="row.undone"/>
                   <p t-elif="row.blocked || row.batch_reason || row.issue" class="cs-sentence" t-esc="row.blocked || row.batch_reason || row.issue"/></div>
-                <div class="pbgs-col"><span t-if="row.save_failed and !row.blocked" class="pbgs-chip pbgs-chip--warn">Could not save</span>
+                <div t-if="!row.waiting_confirmation" class="pbgs-col"><span t-if="row.save_failed and !row.blocked" class="pbgs-chip pbgs-chip--warn">Could not save</span>
                   <span t-else="" class="pbgs-chip pbgs-chip--warn">Draft · needs your check</span>
                   <button class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.checkDraft(row)">Check draft</button></div>
               </div>
-              <t t-if="state.selected === row.id" t-call="pb_client_setup.PackCheck"/>
+              <t t-if="state.selected === row.id and !row.waiting_confirmation" t-call="pb_client_setup.PackCheck"/>
             </div>
           </section>
           <div class="cs-controls">
@@ -332,7 +334,7 @@
           <b t-esc="kind.name"/>
           <div t-foreach="kind.cells" t-as="cell" t-key="cell_index" class="cs-leave-review-cell">
             <strong t-esc="cell.label"/>
-            <div><small>Before</small><span t-esc="cell.before"/></div>
+            <div><small>Before</small><span t-if="cell.before != null and cell.before !== ''" t-esc="cell.before"/><span t-else="">Not set yet</span></div>
             <div><small>After</small><span t-esc="cell.after"/></div>
           </div>
         </section>

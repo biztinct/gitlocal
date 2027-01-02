@@ -13138,8 +13138,10 @@ msgid "No late-arrival rules have been set yet."
 msgstr "Chưa thiết lập quy định đi muộn."
 
 #. module: pb_client_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0 code:addons/pb_client_setup/models/roster_packs.py:0 code:addons/pb_client_setup/models/answers.py:0 code:addons/pb_client_setup/models/leave_packs.py:0 code:addons/pb_client_setup/models/pay_rows.py:0 code:addons/pb_client_setup/models/company_packs.py:0 code:addons/pb_client_setup/models/people_packs.py:0 code:addons/pb_client_setup/models/hiring_packs.py:0 code:addons/pb_client_setup/models/client_apply.py:0
+#: code:addons/pb_client_setup/static/src/review.js:0 code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Not set yet"
 msgstr "Chưa thiết lập"
 
@@ -30909,3 +30911,21 @@ msgstr "Không có phản hồi dùng được"
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
 msgid "With this change %s of %s pay lines match."
 msgstr "Sau khi thay đổi, %s trong số %s dòng lương khớp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Waiting for the contact to confirm"
+msgstr "Đang chờ người liên hệ xác nhận"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Our team always checks access, roles and who can stand in for someone."
+msgstr "Đội ngũ của chúng tôi luôn kiểm tra quyền truy cập, vai trò và ai có thể thay mặt người khác."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Only the Payobook team or the administrator they chose can update settings."
+msgstr "Chỉ đội ngũ Payobook hoặc quản trị viên do họ chọn mới có thể cập nhật cài đặt."

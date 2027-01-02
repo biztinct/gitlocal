@@ -508,6 +508,13 @@ class Review(models.Model):
         can_record = record_matches and self.env.user.has_group('base.group_system') and not plan._is_live()
         rows, skipped = self._form_lines(plan, questions, include_undo=True, finish_refusals=can_record)
         known = plan._known_values()
+        check_contact = plan.mode == 'client' and plan._client_apply_on()
+        pending_edits = set()
+        if check_contact:
+            drafts = [a.id for r, a, _, pack in rows if r['kind'] == 'draft' and isinstance(pack, Pack)]
+            if drafts:
+                pending_edits = {(e.answer_id.id, e.base_revision) for e in plan.env['pb.cs.answer.edit'].search([
+                    ('answer_id', 'in', drafts)])}
         for index, (row, answer, requirement, adapter) in enumerate(rows):
             row['usual_kept'] = answer.usual_kept
             row['usual_by_client'] = answer.usual_by_client
@@ -544,6 +551,14 @@ class Review(models.Model):
                                blocked=self.env._('Earlier answer'), can_undo=False,
                                can_send_back=row['kind'] == 'draft' and not plan._is_live(),
                                needs_confirmation=False, summary=row['text'])
+                    continue
+                if (check_contact and row['kind'] == 'draft'
+                        and (row.get('needs_confirmation') or answer._staff_pack_pending()
+                             or (answer.id, answer.revision) in pending_edits)):
+                    row.update(pack=adapter.name, question_name=answer.question_id.name,
+                               waiting_confirmation=True, read_only=True, can_send_back=False,
+                               link=dict(row['link'], action=False), can_undo=False, already=False,
+                               blocked=self.env._('Waiting for the contact to confirm'))
                     continue
                 sentence = row['text']
                 self._pack_review(row, answer, requirement, adapter)
@@ -1303,6 +1318,7 @@ class Review(models.Model):
         stored = {row['question']: row for row, *_ in lines if row['kind'] == 'unavailable'}
         return {'journey': self._journey('configure'), 'company': self.env.company.name, 'live': self._is_live(),
                 'admin': self.env.user.has_group('base.group_system'), 'skipped': skipped,
+                'has_manager': bool(plan and plan.apply_user_id and plan._client_apply_on()),
                 'payai': plan._payai_panel(),
                 'uploads': plan._start_review(self._can_manage_plan()) if plan else [],
                 'later': [item for item in self._review_later(plan, stored) if item['id'] not in shown
@@ -1383,7 +1399,8 @@ class Review(models.Model):
             raise UserError(self.env._('These answers have changed. Open the review again.'))
         if action == 'update':
             ready = {row['id'] for row, *_ in lines if (row['kind'] == 'set' and not row.get('individual_only')) or (
-                row.get('pack') and row['kind'] == 'draft' and value is not None)}
+                row.get('pack') and row['kind'] == 'draft' and value is not None
+                and not row.get('waiting_confirmation'))}
             if value is not None:
                 if (not isinstance(value, list) or not value or any(type(i) is not int for i in value)
                         or not set(value) <= ready):
@@ -1443,7 +1460,7 @@ class Review(models.Model):
             returning = action == 'send_back' and row.get('can_send_back')
             if action == 'send_back' and plan.apply_user_id.id == self.env.uid and plan._client_apply_on():
                 returning = (plan._signed_in_manager() and type(answer_id) is int and row['kind'] == 'draft'
-                             and plan._allows_application(answer.question_id, adapter))
+                             and not row.get('waiting_confirmation') and plan._allows_application(answer.question_id, adapter))
             if not returning and not self.env.user.has_group('base.group_system'):
                 raise AccessError(self.env._('Only a platform administrator can update settings.'))
             if action in ('send_back', 'accept'):

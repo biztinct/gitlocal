@@ -13138,8 +13138,10 @@ msgid "No late-arrival rules have been set yet."
 msgstr "Aturan keterlambatan belum diatur."
 
 #. module: pb_client_setup
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0 code:addons/pb_client_setup/models/roster_packs.py:0 code:addons/pb_client_setup/models/answers.py:0 code:addons/pb_client_setup/models/leave_packs.py:0 code:addons/pb_client_setup/models/pay_rows.py:0 code:addons/pb_client_setup/models/company_packs.py:0 code:addons/pb_client_setup/models/people_packs.py:0 code:addons/pb_client_setup/models/hiring_packs.py:0 code:addons/pb_client_setup/models/client_apply.py:0
+#: code:addons/pb_client_setup/static/src/review.js:0 code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Not set yet"
 msgstr "Belum diatur"
 
@@ -30909,3 +30911,21 @@ msgstr "Tidak ada balasan yang bisa digunakan"
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
 msgid "With this change %s of %s pay lines match."
 msgstr "Dengan perubahan ini, %s dari %s baris gaji cocok."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Waiting for the contact to confirm"
+msgstr "Menunggu konfirmasi dari narahubung"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Our team always checks access, roles and who can stand in for someone."
+msgstr "Tim kami selalu memeriksa hak akses, peran, dan siapa yang boleh menggantikan orang lain."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Only the Payobook team or the administrator they chose can update settings."
+msgstr "Hanya tim Payobook atau administrator yang mereka pilih yang dapat memperbarui pengaturan."

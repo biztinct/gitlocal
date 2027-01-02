@@ -2848,18 +2848,20 @@ function mountAnswers() {
                 words.value = requestWords || view.words;
                 submit.textContent = labels.send;
             } else if (view.confirmed && !editing) {
-                const canApply = !!find("[data-show-apply]");
-                const status = heading(canApply ? labels.confirmed : view.status);
+                const hasReviewer = !!find("[data-review-note]")?.textContent.trim();
+                const status = heading(hasReviewer && view.status === labels.draft ? labels.confirmed : view.status);
                 status.className = "cs-pack-status";
                 lines(view.lines);
-                if (canApply || view.note || view.private_review || view.usual_kept) {
+                if (view.note || view.private_review || view.usual_kept) {
                     if (focus) status.focus();
                     return;
                 }
-                const flow = element("ol", undefined, "cs-pack-flow");
-                for (const text of [labels.confirmed, labels.draft, labels.saved]) flow.append(element("li", text));
-                flow.dataset.saved = String(view.saved);
-                content.append(flow);
+                if (!hasReviewer) {
+                    const flow = element("ol", undefined, "cs-pack-flow");
+                    for (const text of [labels.confirmed, labels.draft, labels.saved]) flow.append(element("li", text));
+                    flow.dataset.saved = String(view.saved);
+                    content.append(flow);
+                }
                 const details = element("details");
                 details.append(element("summary", companyAnswer ? labels.before : labels.see));
                 if (view.before_lines?.length) {

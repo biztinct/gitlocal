@@ -898,7 +898,7 @@
 .cs-answers .cs-deferred { max-width: 38rem; margin: 8vh auto; overflow-wrap: anywhere; }
 
 .pbim.pbgs.cs-review {
-    .cs-review-result:focus { outline: 2px solid #5a4bb0; outline-offset: 3px; }
+    .cs-review-result:focus, [role="alert"][tabindex]:focus { outline: 2px solid #5a4bb0; outline-offset: 3px; }
     select { appearance: auto; background-image: none; }
 }
 

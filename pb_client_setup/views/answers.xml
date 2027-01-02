@@ -233,7 +233,7 @@
             </details>
             <section t-if="pack_readonly and (answer.value or files or clarification)" class="pbgs-card pbgs-pad pbgs-col cs-pack">
               <div t-if="clarification" class="cs-copy"><b>Your note</b><p t-out="clarification"/></div>
-              <h2 t-if="pack_readonly['status']" class="cs-pack-status" t-out="pack_readonly['status']"/>
+              <h2 t-if="pack_readonly['status'] and not (review_note and pack_readonly['status'] == pack_labels['draft'])" class="cs-pack-status" t-out="pack_readonly['status']"/>
               <dl class="cs-pack-lines">
                 <div t-foreach="pack_readonly['lines']" t-as="line">
                   <dt t-if="line[0]" t-out="line[0]"/><dd t-out="line[1]"/>

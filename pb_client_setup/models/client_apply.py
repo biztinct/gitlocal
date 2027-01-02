@@ -42,13 +42,14 @@ class ClientApply(models.Model):
     def _review_note(self, answer, person):
         if (not self._client_apply_on() or not person or not answer or answer.plan_id != self
                 or person.plan_id != self or (answer.delegated_to and answer.delegated_to != person)
-                or self.mode != 'client' or self._is_live() or answer.state != 'answered'):
+                or self.mode != 'client' or self._is_live() or answer.state != 'answered' or answer.usual_route):
             return ''
         pack = answer.question_id._pack()
         if not self._application_confirmed(answer, pack):
             return ''
         decision = answer._current_requirement()
-        if decision.decision == 'updated':
+        if decision.decision == 'updated' or (
+                pack and pack.name == 'approval_route' and pack.no_change(answer._guided_value(decision))):
             return ''
         if (self.apply_user_id and self._allows_application(answer.question_id, pack)
                 and self._application_ready(answer, decision)):
@@ -110,6 +111,11 @@ class ClientApply(models.Model):
         details = dict(before_lines=previous, after_lines=lines, change_cells=cells,
                        change_notes=pack.review_notes(payload, lines) if cells or approval else [],
                        confirmations=[dict(code=str(i), message=w['message']) for i, w in enumerate(warnings)])
+        if pack.name in ('company_details', 'joiner_note') and before is not None:
+            # Compare the resolved settings, not the words shown for keep and remove.
+            keys = [key for key in pack.fields if key in display]
+            details['unchanged'] = [i for i, key in enumerate(keys) if key in pack.optional
+                                    and (payload.get(key) or '') == (before.get(key) or '')]
         if approval and details['change_notes']:
             details['comparison_after_lines'] = lines[:-len(details['change_notes'])]
         # Bind the underlying codes and values, including those we cannot show.
@@ -275,12 +281,17 @@ class ClientApply(models.Model):
     def _manager_review(self, service, lines, check_id):
         rows = []
         scope = self._question_scope(self.main_contact_id)
+        in_use = set()
         for source, answer, _decision, adapter in lines:
             if not answer or answer.question_id not in scope or source['kind'] == 'unavailable':
                 continue
             q = answer.question_id
             row = dict(id=answer.id, revision=answer.revision, question_name=q.name, kind=source['kind'])
-            if source['kind'] == 'draft' and self._allows_application(q, adapter):
+            if source['kind'] == 'updated':
+                in_use.add(q.id)
+            elif source.get('waiting_confirmation'):
+                row.update(waiting_confirmation=True, blocked=source['blocked'])
+            elif source['kind'] == 'draft' and self._allows_application(q, adapter):
                 row.update(pack=adapter.name, can_send_back=True)
                 if check_id == answer.id:
                     try:
@@ -290,9 +301,11 @@ class ClientApply(models.Model):
                         raise
                     except Exception:
                         row.update(help_needed=True)
-            elif source['kind'] not in ('updated', 'ask'):
+            elif source['kind'] != 'ask':
                 row['team'] = True
             rows.append(row)
         return dict(manager=True, admin=False, live=False, rows=rows, password=self._needs_password(),
-                    total=len(scope), company=self.company_id.name,
+                    total=self._question_counts(scope)[0],
+                    in_use=self._question_counts(scope.filtered(lambda q: q.id in in_use))[0],
+                    company=self.company_id.name,
                     journey=service._journey('configure'), token=service._review_token(self, lines))

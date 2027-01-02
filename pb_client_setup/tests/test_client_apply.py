@@ -185,6 +185,14 @@ class TestClientApply(TransactionCase):
                                                 {'reason': 'Check this'}), 'sign-in')
         self.assertEqual(self.answer.state, 'answered')
 
+    def test_opening_plan_shows_why_permission_ended(self):
+        self.chosen.partner_id.email = 'changed@example.invalid'
+        page = self.service.read_plan()
+        self.assertEqual(page['apply_mode'], 'team')
+        self.assertFalse(page['apply_person'] or page['can_stop'])
+        self.assertEqual(self.plan.apply_reset_reason, 'sign-in')
+        self.assertIn('sign-in details changed', page['apply_notice'])
+
     def test_team_review_also_checks_the_current_account(self):
         partner = self.env['res.partner'].create({'name': 'Example account', 'email': self.chosen.partner_id.email})
         self.chosen.partner_id = partner
@@ -343,6 +351,38 @@ class TestClientApply(TransactionCase):
                     and (mode == 'everyday' and type(pack).__dict__.get('sensitivity') == 'everyday'
                          or mode == 'all' and type(pack).__dict__.get('sensitivity') in ('everyday', 'access', 'pay', 'approvals')))
                 self.assertEqual(self.plan._allows_application(question, pack), allowed, question.bank_key)
+
+    def test_review_count_matches_the_clients_plan(self):
+        page = self.service.read_plan()
+        count = self.reviewer.review_settings()['total']
+        self.assertEqual(count, page['total'])
+        self.assertEqual(count, page['welcome']['total'])
+
+    def test_unconfirmed_edit_has_no_review_action(self):
+        edit = self.env['pb.cs.answer.edit'].create(dict(
+            answer_id=self.answer.id, user_id=self.contact.env.uid, base_revision=self.answer.revision,
+            value=dict(phone='654321', email='', website='')))
+        for service in (self.reviewer, self.service):
+            data = service.review_settings(self.answer.id)
+            row = next(r for r in data['rows'] if r['id'] == self.answer.id)
+            self.assertTrue(row['waiting_confirmation'])
+            self.assertFalse(row.get('team') or row.get('token') or row.get('can_send_back'))
+            self.assertEqual(row['blocked'], 'Waiting for the contact to confirm')
+            if not data.get('manager'):
+                self.assertTrue(row['read_only'])
+        edit.unlink()
+        self.assertIn('token', preview(self, self.answer))
+
+    def test_keep_and_remove_empty_fields_are_unchanged(self):
+        self.company.write(dict(phone=False, email='kept@example.invalid', website=False))
+        answer = self.contact._save_answer(self.q.id, self.answer.revision, 'confirm',
+                                           dict(phone='654321', email='', website={'remove': True}))
+        card = preview(self, answer)
+        self.assertEqual([text for _, text in card['after_lines']], ['654321', 'Keep as it is', 'Remove'])
+        self.assertEqual(card['unchanged'], [1, 2])
+        self.assertEqual(card['before_lines'][0][1], 'Not set yet')
+        self.company.website = 'https://example.invalid'
+        self.assertEqual(preview(self, answer)['unchanged'], [1])
 
     def test_only_confirmed_answers_with_exact_ticks(self):
         self.answer.staff_entered = True

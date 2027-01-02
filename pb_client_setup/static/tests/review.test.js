@@ -1874,6 +1874,16 @@ test("course reminders ask for delays only when switched on", () => {
     expect(form.read()).toEqual({reminders: "yes", manager_days: "2", hr_days: "5"});
 });
 
+test("kept and already empty fields stay unchanged and a new item has a Before value", () => {
+    const rows = SetupReview.prototype.comparison.call({state: {}}, {
+        kind: "draft", pack: "company_details", unchanged: [0, 1],
+        before_lines: [["Email", "kept@example.invalid"], ["Website", "Not set yet"]],
+        after_lines: [["Email", "Keep as it is"], ["Website", "Remove"], ["Phone", "654321"]],
+    });
+    expect(rows.map(row => row.changed)).toEqual([false, false, true]);
+    expect(rows[2].before).toBe("Not set yet");
+});
+
 test("a removed joining task has an explicit result", () => {
     const rows = SetupReview.prototype.comparison.call({state: {}}, {pack: "joining_list",
         before_lines: [["Prepare desk", "HR"]], after_lines: []});
@@ -2147,6 +2157,20 @@ test("The chosen administrator checks one answer and sees the saved count at pho
     expect(".cs-manager input[type=password]").toHaveCount(0);
 });
 
+test("A refused setting change focuses the message after the comparison closes", async () => {
+    const message = "This changed while you were reading. Read it again.";
+    onRpc("pb.cs.plan", "review_settings", () => review([
+        draft(7, {token: "offer", pack: "payday"}),
+    ], {admin: false, manager: true, password: false, total: 1}));
+    onRpc("pb.cs.plan", "use_answer", () => ({error: message}));
+    await mountWithCleanup(SetupReview);
+    await contains(".cs-manager button:contains('Check answer')").click();
+    await control("Use this on our site").click();
+    expect(".cs-draft-check").toHaveCount(0);
+    expect(".cs-review [role=alert] span").toHaveText(message);
+    expect(".cs-review [role=alert]").toBeFocused();
+});
+
 test("A changed review closes the comparison and offers Reload", async () => {
     const message = "This changed while you were reading. Read it again.";
     onRpc("pb.cs.plan", "review_settings", () => review([
@@ -2159,6 +2183,7 @@ test("A changed review closes the comparison and offers Reload", async () => {
     await contains(".cs-manager button:contains('Check answer')").click();
     await contains(".cs-manager textarea").edit("Check the date");
     await control("Send back").click();
+    expect(".cs-review [role=alert]").toBeFocused();
     expect(".cs-review [role=alert] span").toHaveText(message);
     expect(".cs-review input[type=password]").toHaveCount(0);
     await contains(".cs-review [role=alert] button:contains('Reload')").click();

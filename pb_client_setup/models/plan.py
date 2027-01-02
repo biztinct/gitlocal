@@ -6,7 +6,7 @@ from psycopg2.errors import UniqueViolation
 
 from odoo import Command, api, fields, models, tools
 from odoo.exceptions import AccessError, ConcurrencyError, UserError, ValidationError
-from odoo.tools import email_normalize, format_datetime
+from odoo.tools import email_normalize
 
 _TEAM = dict(apply_mode='team', apply_user_id=False, apply_mode_user_id=False, apply_mode_date=False,
              apply_guard=False, apply_reset_reason=False, apply_ended_at=False)
@@ -465,6 +465,10 @@ class SetupPlan(models.Model):
             preview = plan or self.sudo().new({'company_id': company.id})
             return {'company': company.name, 'readonly': True, 'topics': topics, **preview._set_snapshot()}
         plan = self._admin_plan()
+        if plan.apply_user_id and plan._client_apply_on():
+            error = plan.sudo()._run_application()
+            if error:
+                raise UserError(error['error'])
         return plan._snapshot()
 
     def _journey(self, stage, person=None):
@@ -524,10 +528,10 @@ class SetupPlan(models.Model):
         notice = ''
         if self.apply_ended_at:
             notice = self.env._('Permission ended on %(date)s. %(reason)s',
-                                date=format_datetime(self.env, self.apply_ended_at),
+                                date=self._review_datetime(self.apply_ended_at),
                                 reason=self._end_reason(self.apply_reset_reason))
         elif self.apply_user_id:
-            date = format_datetime(self.env, self.apply_mode_date)
+            date = self._review_datetime(self.apply_mode_date)
             if editable:
                 notice = self.env._('%(person)s was chosen by %(owner)s on %(date)s.',
                                     person=self.apply_user_id.name, owner=self.apply_mode_user_id.name, date=date)

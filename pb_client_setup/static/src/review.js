@@ -37,13 +37,21 @@ export class SetupReview extends Component {
             measure();
             return () => observer.disconnect();
         }, () => []);
+        const reviewError = useRef("reviewError");
+        useEffect(() => {
+            if (this.state.error) this.focusInReview(reviewError.el);
+        }, () => [this.state.error]);
         this.exampleError = useRef("exampleError");
         this.searchError = useRef("searchError");
         this.actionError = useRef("actionError");
         useEffect(() => {
             if (this.state.checkError) {
                 const target = {example: this.exampleError, search: this.searchError, action: this.actionError}[this.state.errorArea];
-                this.focusInReview(target?.el);
+                if (target?.el) this.focusInReview(target.el);
+                else {
+                    this.state.error = this.state.checkError;
+                    this.state.checkError = "";
+                }
             }
         }, () => [this.state.checkError, this.state.errorArea]);
         onWillStart(() => this.load());
@@ -55,6 +63,9 @@ export class SetupReview extends Component {
         const review = this.pageBar.el?.parentElement;
         if (!target || !review?.contains(target)) return;
         target.focus({preventScroll: true});
+        if (target.getAttribute("role") === "alert") {
+            target.scrollIntoView({block: "nearest", inline: "nearest"});
+        }
         const headerHeight = parseFloat(getComputedStyle(review).getPropertyValue("--cs-answer-top")) || 0;
         const start = review.getBoundingClientRect().top + review.clientTop;
         const top = start + headerHeight + 8;
@@ -69,7 +80,7 @@ export class SetupReview extends Component {
 
     icon = gsIcon;
     get progressLabel() {
-        return _t("%s of %s questions are in use", this.rows("updated").length, this.state.data.total);
+        return _t("%s of %s questions are in use", this.state.data.in_use ?? this.rows("updated").length, this.state.data.total);
     }
     get readOnly() {
         return !this.state.data.admin || this.state.data.live;
@@ -227,7 +238,7 @@ export class SetupReview extends Component {
             const refreshed = this.state.data.rows.find(item => item.id === row.id);
             this.state.example = this.exampleDefaults(refreshed);
             if (this.state.data.manager) {
-                if (refreshed && !refreshed.team && refreshed.kind === "draft") this.state.focusResult = true;
+                if (refreshed && !refreshed.team && !refreshed.waiting_confirmation && refreshed.kind === "draft") this.state.focusResult = true;
                 else this.select(null);
             }
         } catch (error) {
@@ -261,7 +272,6 @@ export class SetupReview extends Component {
                     this.select(null);
                     this.state.error = result.error;
                     if (result.stopped) this.state.data = null;
-                    requestAnimationFrame(() => this.focusInReview(this.pageBar.el?.parentElement?.querySelector("[role=alert] button")));
                 }
                 return;
             }
@@ -299,23 +309,25 @@ export class SetupReview extends Component {
             return [{label: row.name || row.question_name, before: _t("You need permission to see this setting."),
                 after: row.summary || row.text, changed: true}];
         }
+        const beforeValue = value => value == null || value === "" ? _t("Not set yet") : value;
         const before = row.comparison_before_lines || row.before_lines || [];
         const current = row.comparison_current_lines || row.current_lines;
         const after = (row.kind === "updated" ? current : null) || row.comparison_after_lines || row.after_lines || [];
         if (row.kind === "updated" && row.already) return after.map(([label, text]) => ({label, after: text}));
-        if (this.state.asIs && row.kind !== "updated") return (current || before).map(([label, text]) => ({label, before: text}));
+        if (this.state.asIs && row.kind !== "updated") return (current || before).map(([label, text]) => ({label, before: beforeValue(text)}));
         if (["week_people", "late_groups"].includes(row.pack) && row.comparison_before_lines) {
-            return after.map(([label, text], i) => ({label, before: before[i]?.[1], after: text,
+            return after.map(([label, text], i) => ({label, before: beforeValue(before[i]?.[1]), after: text,
                 changed: before[i]?.[1] !== text}));
         }
         const remaining = before.map(([label, text]) => ({label, before: text}));
-        const rows = after.map(([label, text]) => {
+        const rows = after.map(([label, text], i) => {
             const index = remaining.findIndex(item => item.label === label && item.before === text);
             const match = index < 0 ? remaining.findIndex(item => item.label === label) : index;
             const prior = match < 0 ? {} : remaining.splice(match, 1)[0];
-            return {label, before: prior.before, after: text, changed: prior.before !== text};
+            return {label, before: beforeValue(prior.before), after: text,
+                changed: !row.unchanged?.includes(i) && prior.before !== text};
         });
-        return [...rows, ...remaining.map(item => ({...item, changed: true,
+        return [...rows, ...remaining.map(item => ({...item, before: beforeValue(item.before), changed: true,
             after: row.pack === "joining_list" ? _t("Removed") : undefined}))];
     }
     exampleDefaults(row) {

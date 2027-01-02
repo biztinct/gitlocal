@@ -110,6 +110,7 @@
               </button>
             </div>
             <p t-if="state.mode === 'everyday'">Our team still checks pay, who approves what and who can see what.</p>
+            <p t-elif="state.mode === 'all'">Our team always checks access, roles and who can stand in for someone.</p>
             <t t-if="state.plan.can_change_apply_mode">
               <p t-if="!state.plan.apply_people.length" class="pbgs-hint">No one qualifies yet. Choose an active Client Set-up Manager in this company who has signed in and chosen their own password. Full administrators cannot be chosen.</p>
               <label t-elif="state.mode !== 'team'" class="pbgs-col">Client’s administrator
