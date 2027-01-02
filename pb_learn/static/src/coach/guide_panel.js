@@ -53,7 +53,6 @@ const RN_COPY = {
 export const USED_BY_SHOWN = 6;
 /** A search box over the Fields card above this many fields. */
 export const FIND_ABOVE = 6;
-/** At most this many big choices and "Or ask" chips on the opening card. */
 
 /** `{name}` placeholders, filled in. */
 export function fmt(text, vars = {}) {
@@ -790,7 +789,7 @@ function askName(card) {
     return card.label && !shared ? card.label : card.column;
 }
 
-/** Two questions built from the Guide for the opening card's chips:
+/** Two questions built from the Guide for the Questions panel:
  *  "What reads the pay role?" (the field most things read) and "Why does
  *  <first row that needs an answer> need my answer?". Each {text}. */
 export function askChips(g) {

@@ -201,9 +201,9 @@ async function checkExplanation(Chat) {
     assert.equal(chat.state.messages.length, messageCount);
 
     const previousRpc = pb.rpc;
-    pb.rpc = async (_url, { method }) => {
+    pb.rpc = async (_url, { method, args }) => {
         assert.equal(method, chat.api ? "rpc_open_chat" : "rpc_get_history");
-        return { session_id: 9, messages: [{
+        return { session_id: chat.api ? args[0] : 9, messages: [{
             role: "assistant", content: "I have explained your report: Team",
             intent: "payai_report", card: { kind: "report", report_id: 7 },
         }] };
@@ -255,7 +255,7 @@ async function checkTypedChart(Chat, ChatChart) {
     pb.rpc = async (_url, params) => {
         calls.push(params);
         if (["rpc_get_history", "rpc_open_chat"].includes(params.method)) {
-            return { session_id: 4, messages: [
+            return { session_id: params.method === "rpc_open_chat" ? params.args[0] : 4, messages: [
                 { role: "assistant", id: 27, chart, explained: explained.insights },
             ] };
         }
@@ -423,6 +423,64 @@ async function checkChartButton(ChatChart) {
     calls.length = 0;
     await unsaved.explainChatChart();
     assert.deepEqual(calls, []);
+}
+
+async function checkPendingReportSurvivesUnmount(Chat, resetPageMemory) {
+    resetPageMemory();
+    const origOrm = pb.services.orm;
+    const origRpc = pb.rpc;
+    const helper = { screenLabelPair: () => ({}), detach() {} };
+    let lostComponent = false;
+    let finish;
+    let opened = 0;
+    let next = 30;
+    let saved = [];
+    const raw = { silent: { call: async (_model, method) => {
+        if (method === "rpc_is_report") return true;
+        return new Promise((resolve) => { finish = resolve; });
+    } } };
+    // The component service would never deliver an answer after teardown.
+    pb.services.orm = { silent: { call: async (...args) => {
+        const result = await raw.silent.call(...args);
+        if (lostComponent) return new Promise(() => {});
+        return result;
+    } } };
+    pb.rpc = async (_url, { method, args }) => {
+        if (method === "rpc_start_chat") return { session_id: next++, last: { id: 12 } };
+        if (method === "rpc_open_chat") {
+            opened++;
+            return { session_id: args[0], messages: saved };
+        }
+        return {};
+    };
+    try {
+        unmounts.length = 0;
+        const chat = await mount(Chat, { helper }, { services: { orm: raw } });
+        chat._onMountLoad();
+        await chat._historyReady;
+        const request = chat.sendText("A team report");
+        await settle();
+        assert.equal(chat.report.pending, "rpc_ask");
+        lostComponent = true;
+        unmounts.splice(0).forEach((fn) => fn());
+        const reopened = await mount(Chat, { helper }, { services: { orm: raw } });
+        reopened._onMountLoad();
+        await reopened._historyReady;
+        assert.equal(await reopened.api.openChat(30), true);
+        saved = [{ id: 61, role: "user", content: "A team report" }, {
+            id: 62, role: "assistant", content: "Saved team report", intent: "payai_report",
+            card: { kind: "report", report_id: 7 },
+        }];
+        finish({ ...page, session_id: 30 });
+        assert.equal(await Promise.race([request.then(() => true), new Promise((resolve) => setTimeout(() => resolve(false), 100))]), true);
+        await settle();
+        assert.equal(reopened.state.messages.at(-1).reportId, 7);
+        assert.equal(opened, 2);
+    } finally {
+        resetPageMemory();
+        pb.rpc = origRpc;
+        pb.services.orm = origOrm;
+    }
 }
 
 async function checkChartDrawerClose(Chat, ChatChart) {
@@ -785,7 +843,7 @@ async function suite(label, run) {
 }
 
 try {
-    const { AiInsightChat, AiInsightChatEmbedded } = await load(CHAT, [CHART]);
+    const { AiInsightChat, AiInsightChatEmbedded, _resetPageMemory } = await load(CHAT, [CHART]);
     const { AiInsightChatFull } = await load(FULL, [CHAT, CHART]);
     await load("@pb_payai_actions/js/chat_patch", [CHAT, PATCH]);
     // Use a fresh module cache in the second process so both patch orders
@@ -814,6 +872,8 @@ try {
         await suite("Chart button restores, groups and explains a saved chart", () => checkChartButton(ChatChart));
         await suite("Chart explanations survive closing and reopening the helper drawer",
             () => checkChartDrawerClose(AiInsightChatEmbedded, ChatChart));
+        await suite("A report outlives its component and refreshes the reopened chat",
+            () => checkPendingReportSurvivesUnmount(AiInsightChatEmbedded, _resetPageMemory));
         await suite("Page focus, progress, source rows, saved reports and downloads", () => checkPage(ReportPage));
         await suite("Explanation panel groups, focus and dismissal", () => checkInsightsPanel(ReportPage));
         await suite("Administrator switch saves, reloads and follows the company for a new connection", checkProviderSwitch);

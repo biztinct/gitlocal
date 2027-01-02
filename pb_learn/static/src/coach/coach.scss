@@ -652,10 +652,7 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
 }
 .lrn-dbody { animation: lrn-xfade 180ms ease-out both; }
 
-.lrn-cline {
-    font-weight: 600;
-    color: var(--vuf-ink, #101728);
-}
+
 @media (prefers-reduced-motion: reduce) {
     .lrn-dbody { animation: none; }
 }
@@ -670,8 +667,7 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
    Declared LAST so it wins over the older drawer rules above it.
    ========================================================================== */
 
-/* -- header: More, Close (PAYAI CALM P1: the Screen guide pill and the place
-   chip are in guide.scss; language and dock / float moved into More) ------ */
+/* Header buttons and the More menu */
 .lrn-dhead .lrn-hbtn {
     display: inline-grid;
     flex: 0 0 auto;
@@ -965,7 +961,7 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
     .lrn-turn, .lrn-menu { animation: none; }
     .lrn-switch, .lrn-switch::after, .lrn-tchip { transition: none; }
 }
-.lrn-still .lrn-turn, .lrn-still .lrn-ctx, .lrn-still .lrn-menu { animation: none; }
+.lrn-still .lrn-turn, .lrn-still .lrn-menu { animation: none; }
 
 /* Keep the launcher in normal layout, clear of sticky actions and drawers.
    With no top bar, the host takes a row only while it holds the button. */

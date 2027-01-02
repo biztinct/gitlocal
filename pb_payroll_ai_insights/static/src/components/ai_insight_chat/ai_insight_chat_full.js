@@ -133,6 +133,10 @@ export class AiInsightChatFull extends Component {
         return AiInsightChat.prototype._ensureSession.call(this, version);
     }
 
+    _trackChatRequest(request) {
+        return request;
+    }
+
     _chatRpc(method, args, kwargs) {
         return AiInsightChat.prototype._chatRpc.call(this, method, args, kwargs);
     }
@@ -142,6 +146,9 @@ export class AiInsightChatFull extends Component {
         const version = ++this._chatVersion;
         this.state.switchingChat = true;
         this.state.isLoading = false;
+        const draft = this.state.inputText;
+        this.state.inputText = "";
+        this.inputRef.el?.focus();
         try {
             const result = await rpc("/web/dataset/call_kw", {
                 model: "payroll.ai.conversation",
@@ -153,12 +160,12 @@ export class AiInsightChatFull extends Component {
             if (!result?.session_id) throw new Error("No chat session");
             this.state.messages = [];
             this.state.sessionId = result.session_id;
-            this.state.inputText = "";
             this.state.showSuggestions = true;
             this.inputRef.el?.focus();
             this.notification.add(_t("Chat cleared. You can find it in Past chats."), { type: "info" });
         } catch {
             if (this._chatIsCurrent(version)) {
+                if (!this.state.inputText) this.state.inputText = draft;
                 this.notification.add(_t("Could not clear the chat. Try again."), { type: "warning" });
             }
         } finally {

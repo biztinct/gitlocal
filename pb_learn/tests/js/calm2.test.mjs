@@ -43,7 +43,7 @@ pb.services["learn.scenario"] = { state: {}, load: async () => {}, forScreen: ()
                                   get: (k) => (CONTENT.scenarios || []).find((s) => s.key === k) || null };
 const coachMod = await load("@pb_learn/coach/coach",
                             ["@pb_learn/engine/runtime", "@pb_learn/engine/glossary",
-                             "@pb_learn/coach/guide_panel", "@pb_learn/coach/field_info", "@pb_hub/js/hub_nav"]);
+                             "@pb_learn/coach/guide_panel", "@pb_learn/coach/lesson_panel", "@pb_learn/content/content_loader", "@pb_learn/coach/field_info", "@pb_hub/js/hub_nav"]);
 const { CoachHost, COACH_ACTIONS } = coachMod;
 pb.hookCtx.current = { willStart: [], mounted: [] };
 const host = new CoachHost({}, { bus: { trigger: noop } });
@@ -109,6 +109,54 @@ host.state.screen = "payruns";
 check(host.state.turns.length === 1, "changing screen alone writes no turn");
 await host.ask("A question on the new screen");
 check(host.state.turns[1].kind === "context" && host.state.turns[2].kind === "person", "the next question gets the screen divider");
+
+const wait = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+let cancelled = 0;
+host._api = { busy: () => false, isRecording: () => true, cancelRecording: () => { cancelled++; } };
+press("c-panel", { panelOpen: "questions" });
+host.helper.updateChrome({ ...host.state.chatChrome, recording: true });
+host._onKey({ key: "Escape", target: { tagName: "DIV" }, stopPropagation: noop, preventDefault: noop });
+check(cancelled === 1 && !host.state.panel && host.state.open, "4: starting the mic shuts Questions, so the first Escape cancels the recording");
+host.helper.updateChrome({ ...host.state.chatChrome, recording: false });
+host._api = null;
+host.state.panel = "gcard";
+host._lpShow = noop;
+host.startPanelLesson("treatment", 0);
+check(!host.state.panel, "4: starting a lesson dismisses the open panel");
+host.state.lp = null;
+
+let targetReady = false;
+let focusCount = 0;
+const originalQuery = document.querySelector;
+document.querySelector = (selector) => targetReady && (selector.endsWith(".lrn-window-panel") || selector.endsWith("#lrn-window-panel-questions") || selector.includes('data-panel-open="questions"'))
+    ? { focus() { focusCount++; } } : null;
+press("c-panel", { panelOpen: "questions" });
+await wait(5);
+targetReady = true;
+await wait(55);
+check(focusCount === 1, "7: focus moves into the panel even if it takes another redraw");
+targetReady = false;
+press("c-panel-close");
+await wait(5);
+targetReady = true;
+await wait(55);
+check(focusCount === 2, "7: focus returns to the Questions control after a redraw");
+document.querySelector = originalQuery;
+
+let deleted;
+host._api = { busy: () => false, deleteChat: () => new Promise((resolve) => { deleted = resolve; }) };
+host.state.panel = "past";
+const deleting = host._deletePast(7);
+host.close();
+check(!host.state.past.busy, "8: closing during a delete clears the pending flag");
+deleted(false);
+await deleting;
+host.openHelper();
+host.state.panel = "questions";
+host.state.busy = true;
+const rows = [...String(host.windowPanelBody).matchAll(/<button[^>]*data-act="c-(?:suggest|say)"[^>]*>/g)].map((match) => match[0]);
+check(rows.length > 0 && rows.every((row) => /\bdisabled\b/.test(row)), "9: every Questions row is disabled while waiting for the answer");
+host.state.busy = false;
 
 const words = Object.entries(CONTENT.chrome).filter(([key]) => /^(window|chatCleared|past)/.test(key));
 check(words.length >= 30 && words.every(([, pair]) => pair.en && pair.vi && !/\bodoo\b/i.test(pair.en + pair.vi)),

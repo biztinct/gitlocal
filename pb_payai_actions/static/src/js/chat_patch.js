@@ -22,7 +22,6 @@ import { registry } from "@web/core/registry";
 import { rpc, RPCError } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { openHub } from "@pb_hub/js/hub_nav";
-import { useService } from "@web/core/utils/hooks";
 import { AiInsightChat, moneyOfCard } from "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat";
 import { runPayroll, stashPrefill } from "@pb_payrun_wizard/js/run_driver";
 
@@ -309,7 +308,6 @@ function svg(name) {
 patch(AiInsightChat.prototype, {
     setup() {
         super.setup(...arguments);
-        this._payaiOrm = useService("orm");
         this._payaiResolve = null;
         this._payaiDoorsReady = Promise.resolve();
         this._payaiOpenHook = null;
@@ -705,7 +703,11 @@ patch(AiInsightChat.prototype, {
      * shared run driver, the same calls in the same order — with the progress
      * drawn on the card. The browser stays open, as with the wizard.
      */
-    async _payaiDrive(msg) {
+    _payaiDrive(msg) {
+        return this._trackChatRequest(this._runPayaiPayroll(msg));
+    },
+
+    async _runPayaiPayroll(msg) {
         const card = msg.card;
         const drive = card && card.drive;
         if (!drive || card._driving) { return; }
@@ -722,7 +724,7 @@ patch(AiInsightChat.prototype, {
         // the finished task on the server).
         const pending = [];
         try {
-            const res = await runPayroll(this._payaiOrm, vals, {
+            const res = await runPayroll(this.env.services.orm, vals, {
                 onStep: (label) => {
                     if (msg.card.progress) { msg.card.progress = { ...msg.card.progress, label }; }
                 },
@@ -752,6 +754,7 @@ patch(AiInsightChat.prototype, {
                 text: _t("I lost touch with the server at the end. Open the Runs board to see the run.") }] };
         }
         delete msg.card._driving;
+        delete msg.card.busy;
         if (this._chatIsCurrent(version)) this._scrollToBottom();
     },
 

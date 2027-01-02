@@ -67,10 +67,7 @@ import { canOpen, hubScreenOf, openLearn, openScreen, reachable, resolveLensReac
          screenForRef, setReach, tabName, waitForPlace } from "../engine/places";
 /* LEARNREV P2 — the Guide and the (i) field cards. Both are behind the
    `guide` switch (bootstrap); with it off nothing below is called and the
-   drawer is what shipped before. PAYAI CALM P1 — the Guide is no longer a
-   panel above the chat: its parts arrive IN the chat as cards (guide_panel.js
-   `guideCardHTML` / `fieldsCardHTML` / `nowCardHTML`), and the opening card
-   says where you are, what needs you, and offers three big choices. */
+   window can still explain the screen. The panels reuse the guide cards. */
 import { openHub } from "@pb_hub/js/hub_nav";
 import { actionable, askChips, dropAccess, fieldMatches, fieldsCardHTML, fmt,
          givenName, guideCardHTML, hasProvider, nowCardHTML, nowPending, playingRow, quietLineHTML,
@@ -130,8 +127,7 @@ export const COACH_ACTIONS = new Set([
     // the way its tab would), a Right now button (filter the board on screen
     // / open a screen / open a record's form — what a person could click
     // themselves), a Fields row, Retry, dock / float (the More menu), and
-    // "Screen guide" (the header pill, the opening card, under an Explain
-    // answer and on the first-visit card). None reaches a product method:
+    // Guide links under an answer or on the first-visit card. None reaches a product method:
     // the board's own filter is set through the bus, and an open is the
     // hub's own arrival protocol (openHub).
     // PAYAI CALM P1 — the five sections, their fold ("Show the Guide") and
@@ -330,9 +326,7 @@ export class CoachHost extends Component {
             gError: false,
             gField: "",
             gCard: CARD_CLOSED,
-            // Bumped whenever a Guide arrives: the chat's opening card and
-            // the live guide cards are built from it, and redraw on the
-            // chat's `place` prop.
+            // Bumped whenever the guide data changes.
             gTick: 0,
             dock: lsGet(DOCK_KEY, "dock") === "float" ? "float" : "dock",
             // LEARNREV P4 — the lesson playing in the drawer, or null:
@@ -379,7 +373,7 @@ export class CoachHost extends Component {
         // the header's Explain pressed during the mount. Flushed on attach.
         this._api = null;
         this._queue = [];
-        this._flushing = false;
+        this._flushing = null;
         // Built ONCE: its functions read reactive state at call time, so the
         // identity never changes — and the `lang` prop is what re-renders the
         // chat on a language flip (ledger OC16).
@@ -970,6 +964,7 @@ export class CoachHost extends Component {
     _detach(api) {
         // `this._api === null`: the chat went away before it ever attached
         // (the drawer closed while its history was loading).
+        if (!api || this._flushing?.api === api) this._flushing = null;
         if (!api || this._api === api || this._api === null) {
             this._api = null;
             this.menu.close();
@@ -980,13 +975,11 @@ export class CoachHost extends Component {
     }
 
     async _flush() {
-        if (this._flushing) {
-            return;
-        }
-        this._flushing = true;
+        const api = this._api;
+        if (!api || this._flushing?.api === api) return;
+        const lock = this._flushing = { api };
         try {
-            while (this._api && this._queue.length) {
-                const api = this._api;
+            while (this._api === api && this._flushing === lock && this._queue.length) {
                 const item = this._queue.shift();
                 if (item.explain) {
                     await this._explainInto();
@@ -999,7 +992,7 @@ export class CoachHost extends Component {
                 }
             }
         } finally {
-            this._flushing = false;
+            if (this._flushing === lock) this._flushing = null;
         }
     }
 
@@ -1065,7 +1058,10 @@ export class CoachHost extends Component {
                 markup(this._inLang(lang, () => this._turnHTML(turn, opts || {}))),
             greeting: (last, busy, lang) => markup(this._inLang(lang, () => this._greeting(last, busy))),
             closePanel: () => this._closePanel(false),
-            updateChrome: (chrome) => { this.state.chatChrome = chrome; },
+            updateChrome: (chrome) => {
+                if (chrome.recording && !this.state.chatChrome.recording) this._closePanel(false);
+                this.state.chatChrome = chrome;
+            },
             consentHTML: (lang) => markup(this._inLang(lang, () => this._consentHTML())),
             chipsHTML: (chips, lang) => markup(this._inLang(lang, () => this._chipsHTML(chips, "c-extra"))),
             pair: (key) => this._pair(key),
@@ -1318,10 +1314,21 @@ export class CoachHost extends Component {
     }
 
     _panelFocus(selector) {
-        setTimeout(() => document.querySelector(`.lrn-drawer ${selector}`)?.focus(), 0);
+        const request = this._panelFocusRequest = {};
+        const previous = document.activeElement;
+        const focus = (attempt = 0) => {
+            if (this._panelFocusRequest !== request || !this.state.open) return;
+            const active = document.activeElement;
+            if (active && active !== previous && active !== document.body) return;
+            const target = document.querySelector(`.lrn-drawer ${selector}`);
+            if (target && !target.disabled && target.isConnected !== false) target.focus();
+            else if (attempt < 11) setTimeout(() => focus(attempt + 1), 25);
+        };
+        setTimeout(focus, 0);
     }
 
     _closePanel(restore = true) {
+        this._panelFocusRequest = null;
         const panel = this.state.panel;
         if (!panel) return;
         this._revealPanelField = "";
@@ -1343,10 +1350,10 @@ export class CoachHost extends Component {
             if (opts.field) this._gQuery = "";
         }
         if (kind === "gcard" || kind === "gnow") {
-            this._loadGuide({ refresh: true });
-            this._loadNow({ refresh: true });
+            const now = this.state.guide?.right_now;
+            this._loadNow({ refresh: !!(now?.asked && !now.ok) });
         }
-        this._panelFocus(kind === "past" ? "[data-past-search]" : ".lrn-window-panel");
+        this._panelFocus(kind === "past" ? "[data-past-search]" : `#lrn-window-panel-${kind}`);
         if (kind === "gfields" && opts.field) {
             this._revealPanelField = opts.field;
             this._scrollPanelField();
@@ -1400,14 +1407,16 @@ export class CoachHost extends Component {
         const ui = { ...this._cardUi(), canPlay: true, panel: true };
         let html = "";
         if (kind === "questions") {
+            const disabled = this.chatBusy ? " disabled" : "";
+            const question = (label, attrs) => this._questionRow(label, attrs + disabled);
             const rows = this._suggestList().map(({ key, label }) =>
-                this._questionRow(label, `data-act="c-suggest" data-key="${esc(key)}" data-label="${esc(label)}"`));
+                question(label, `data-act="c-suggest" data-key="${esc(key)}" data-label="${esc(label)}"`));
             const more = askChips(this.guideOn ? guide : null).map(({ text }) =>
-                this._questionRow(text, `data-act="c-say" data-text="${esc(text)}"`));
+                question(text, `data-act="c-say" data-text="${esc(text)}"`));
             rows.push(...more);
             if (this.state.chatChrome.canAct) {
                 const text = T("whatCanYouDo");
-                rows.push(this._questionRow(text, `data-act="c-say" data-text="${esc(text)}"`));
+                rows.push(question(text, `data-act="c-say" data-text="${esc(text)}"`));
             }
             html = (rows.join("") || (this.state.loadFailed ? this._panelLine("helperFailed") : this._panelLine("windowNoQuestions")))
                 + `<p class="lrn-window-promise">${esc(this.state.chatChrome.banner || T("honestGuide"))}</p>`;
@@ -1492,7 +1501,7 @@ export class CoachHost extends Component {
             this._focusComposer();
             this._scrollFallback();
         } else if (!api.busy()) {
-            const opened = await api.openChat(id || api.lastChat()?.id);
+            const opened = await api.openChat(id || api.lastChat()?.id, !!id);
             if (this._api !== api) return;
             if (opened) {
                 this._closePanel(false);
@@ -1679,11 +1688,12 @@ export class CoachHost extends Component {
         return reduced();
     }
 
-    /** "Take me there": the hub switches its own tab; the drawer stays. */
     close() {
         this._closePanel(false);
         this._api?.leave?.();
         this._api = null;
+        this._flushing = null;
+        this.state.past.busy = false;
         this.state.guideAsking = false;
         this._saveLocalChat();
         this.state.chatChrome = { hasTurns: false, busy: false, canAct: false, recording: false, banner: "" };
@@ -2150,17 +2160,10 @@ export class CoachHost extends Component {
         return !!(this.bundle && this.bundle.guide);
     }
 
-    /** The Guide is offered here: switch on, content loaded, and the helper
-     *  knows which Learn screen this is. (PAYAI CALM P1: offered as the
-     *  opening card and the Screen guide cards, never as a panel.) */
     get guideShown() {
         return this.guideOn && this.state.ready && !!this.state.screen;
     }
 
-    /** The chat's `place` prop: the tab on screen, plus a tick per Guide and
-     *  what the live guide cards draw from (loading, failed, the open field
-     *  row). The chat re-renders only when a prop changes, so this is how
-     *  the opening card and the live cards hear about the Guide. */
     get dockLabel() {
         void this.state.lang;
         return T(this.state.dock === "dock" ? "gFloat" : "gDock");
@@ -2282,12 +2285,10 @@ export class CoachHost extends Component {
     }
 
     _nowWanted() {
-        return this.state.open && ["gcard", "gnow"].includes(this.state.panel);
+        return this.state.open && this.guideOn;
     }
 
-    /** PAYAI DESK P1 — read a slow Right now (manifest `right_now_lazy`), only
-     *  while a card shows it. Nothing waits for it: the strip appears when the
-     *  answer is here, and a failure is simply no strip. */
+    /** Read a slow To do list in the background while the window is open. */
     async _loadNow({ refresh = false } = {}) {
         const rn = (this.state.guide || {}).right_now || {};
         const key = this.state.gKey;
@@ -2475,6 +2476,7 @@ export class CoachHost extends Component {
         if (!this.state.lp) {
             return;
         }
+        this._closePanel(false);
         this.state.lpAsk = false;
         this._lpShow();
     }
@@ -2616,6 +2618,7 @@ export class CoachHost extends Component {
             this.openLesson(null);
             return;
         }
+        this._closePanel(false);
         const steps = gateSteps(lesson.steps, this.bundle.features || {});
         const p = (this.bundle.progress || {})[stationKey] || {};
         let index = Number.isInteger(at) ? at
@@ -3530,10 +3533,12 @@ export class CoachHost extends Component {
             return;
         }
         const el = ev.target.closest("[data-act]");
-        if (!el) {
+        if (!el || el.disabled) {
             return;
         }
         const act = el.dataset.act;
+        if (this.state.panel === "questions" && ["c-suggest", "c-say"].includes(act)
+                && (this.chatBusy || this._api?.busy())) return;
         if (!COACH_ACTIONS.has(act)) {
             return;
         }
@@ -3666,8 +3671,7 @@ export class CoachHost extends Component {
             this.menu.close();
             this._focusMore();
         } else if (act === "c-guide") {
-            // The header pill, the opening card's first choice, "See the
-            // screen guide" under an Explain answer. Guide off: Explain.
+            // Guide links use Explain when the Guide is off.
             this._guideCard("gcard");
         } else if (act === "c-gfields") {
             this._guideCard("gfields");

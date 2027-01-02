@@ -1,6 +1,5 @@
 import { markup, onWillUnmount, useEffect, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
 import { AiInsightChat, AiInsightChatEmbedded } from "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat";
 import { AiInsightChatFull } from "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat_full";
@@ -21,7 +20,7 @@ function reportChat(full) {
     return {
         setup() {
             super.setup(...arguments);
-            this.reportOrm = useService("orm").silent;
+            this.reportOrm = this.env.services.orm.silent;
             this.reportFull = full;
             this.report = useState({ page: null, pending: "", error: "" });
             this.reportLabels = {
@@ -31,8 +30,8 @@ function reportChat(full) {
                 explain: _t("Explain this report"),
             };
             this.reportTurn = 0;
-            // A protected service call can stay unresolved once its owner
-            // unmounts. Hand an undecided question back to chat immediately.
+            // Ignore a late route decision once the window has closed. A
+            // report already requested can still save its turns.
             onWillUnmount(() => {
                 this.reportChatUnmounted = true;
                 this.finishReportCheck?.(false);
@@ -108,7 +107,7 @@ function reportChat(full) {
             }
             const own = !full && typeof opts?.text === "string";
             const text = (own ? opts.text : this.state.inputText).trim();
-            if (!text || this.state.isLoading) {
+            if (!text || this.state.isLoading || this.state.switchingChat) {
                 return;
             }
             if (!own) {
@@ -278,7 +277,8 @@ function reportChat(full) {
                 // The server keeps report turns in this person's own chat.
                 const session = this.state.sessionId;
                 const sent = addsTurn ? [args[0], args[1] ?? null, session] : args;
-                const result = await this.reportCall(method, sent);
+                const request = this.reportCall(method, sent);
+                const result = await (addsTurn ? this._trackChatRequest(request) : request);
                 if (!current() || this.reportBlocked || (addsTurn && session !== this.state.sessionId)) {
                     return;
                 }
@@ -377,8 +377,8 @@ patch(AiInsightChatEmbedded.prototype, {
         return this.routeReport(text, options.spoken, () => super._routeAndDispatch(text, options), true);
     },
 
-    async _loadHistory(id) {
-        const chat = await super._loadHistory(id);
+    async _loadHistory() {
+        const chat = await super._loadHistory(...arguments);
         for (const message of chat.messages) restoreReport(message);
         return chat;
     },

@@ -77,6 +77,7 @@ let ormLog = [];
 let routeAnswer = () => ({ route: "note", why: "smalltalk", note: { en: "Hi", vi: "Chào", key: "smalltalk" } });
 let sendAnswer = () => ({ session_id: 7, response: "Here is PayAI's answer.", intent: "general" });
 let historyRows = [];
+let runResult;
 let startChat = () => ({ session_id: 7, last: { id: 7 } });
 let helperStatus;
 let noteAnswer;
@@ -96,6 +97,7 @@ pb.rpc = async (_route, params) => {
     if (method === "rpc_note_turn") return noteAnswer || { session_id: args[0], message_id: rpcLog.length };
     if (method === "rpc_register_doors") { return { session_id: 7 }; }
     if (method === "rpc_delete_chat") { return true; }
+    if (method === "rpc_task_result") { runResult = args; return { card: { kind: "plan", task_id: 90, state: "done" } }; }
     if (method === "rpc_transcribe_voice") { return { text: transcript }; }
     return null;
 };
@@ -151,7 +153,7 @@ const runtime = await load("@pb_learn/engine/runtime");
 const coachMod = await load("@pb_learn/coach/coach", ["@pb_learn/engine/runtime", "@pb_learn/engine/glossary", "@pb_learn/coach/guide_panel"]);
 const chatMod = await load("@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat");
 await load("@pb_payai_actions/js/chat_patch",
-           ["@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat", "@pb_hub/js/hub_nav"]);
+           ["@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat", "@pb_hub/js/hub_nav", "@pb_payrun_wizard/js/run_driver"]);
 await load("@pb_payai_actions/js/coach_patch",
            ["@pb_learn/coach/coach", "@pb_payai_actions/js/chat_patch",
             "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat",
@@ -1018,8 +1020,156 @@ async function raceSuite() {
     }
 }
 
+async function closeFixSuite() {
+    console.log("Fix round 1: closing and reopening");
+    startChat = () => ({ session_id: 7, last: { id: 7 } });
+    {
+        const host = makeHost();
+        let releaseOld;
+        let releaseNew;
+        const sent = [];
+        const oldApi = { sendText: () => new Promise((resolve) => { releaseOld = resolve; }) };
+        const newApi = {
+            sendText: (text) => {
+                sent.push(text);
+                if (text === "first") return new Promise((resolve) => { releaseNew = resolve; });
+            },
+        };
+        host.openHelper({ text: "old", send: true });
+        host._attach(oldApi);
+        host.close();
+        host.openHelper({ text: "first", send: true });
+        host._attach(newApi);
+        check(sent.join() === "first", "1: a new window can send while the old report is unresolved");
+        host._detach(oldApi);
+        releaseOld();
+        await tick();
+        host.openHelper({ text: "second", send: true });
+        check(sent.join() === "first", "1: completion of the old queue does not unlock the new one");
+        releaseNew?.();
+        await tick();
+        check(sent.join() === "first,second", "1: the new queue resumes in order");
+        host.close();
+    }
+    {
+        const { host, chat } = await openChat();
+        reset();
+        let finish;
+        sendAnswer = () => new Promise((resolve) => { finish = resolve; });
+        chat.state.messages.push(
+            { id: "h-1", kind: "guide", role: "assistant", answer: ANSWERS.approve },
+            { id: "h-2", kind: "guide", role: "assistant", answer: ANSWERS.howrun },
+            { id: 90, role: "assistant", card: {
+            task_id: 90, kind: "plan", state: "planned", actions: [{ id: "do" }],
+        } });
+        const sending = chat.sendMessage({ text: "A reply still on its way" });
+        await tick();
+        host.close();
+        unmount(chat);
+        startChat = () => ({ session_id: 40, last: { id: 12 } });
+        historyRows = [{ id: 90, role: "assistant", card: { task_id: 90, kind: "plan", state: "running", actions: [] } }];
+        host.openHelper();
+        const restored = makeChat(host);
+        await restored._historyReady;
+        check(restored.state.lastChat?.id === 7, "2: Go back names the pending chat even if the server lists an older one");
+        await restored.api.openChat(restored.state.lastChat.id);
+        check(rpcs("rpc_open_chat").at(-1)?.args[0] === 7, "2: an unfinished page copy is checked against the server");
+        check(restored.state.messages.some((m) => m.content === "A reply still on its way")
+            && restored.state.messages.find((m) => m.id === 90)?.card.state === "running",
+            "2: a shorter history keeps the local question and refreshes the plan controls");
+        historyRows.push({ id: 91, role: "user", content: "A reply still on its way" },
+            { id: 92, role: "assistant", content: "Saved reply" });
+        finish({ session_id: 7, message_id: 92, response: "Saved reply" });
+        await sending;
+        await tick();
+        check(restored.state.sessionId === 7 && restored.state.messages.at(-1)?.content === "Saved reply"
+            && restored.state.messages.some((m) => m.id === "h-1") && rpcs("rpc_open_chat").length === 2,
+            "2: the reply refreshes the chat once and preserves the fuller guide history");
+        host.close();
+        unmount(restored);
+        historyRows = [];
+        startChat = () => ({ session_id: 7, last: { id: 7 } });
+        sendAnswer = () => ({ session_id: 7, response: "Done" });
+    }
+    {
+        _resetPageMemory();
+        const host = makeHost();
+        host.state.open = true;
+        let sync;
+        const steps = [];
+        const rawOrm = { call: async (_model, method) => {
+            steps.push(method);
+            if (method === "sync_plan") return new Promise((resolve) => { sync = resolve; });
+            if (method === "prepare_run") return { run_id: 5, emp_ids: [4] };
+            if (method === "compute_batch") return { computed: 1 };
+            return {};
+        } };
+        rawOrm.silent = rawOrm;
+        let closed = false;
+        const protectedOrm = { silent: { call: (...args) => closed ? new Promise(() => {}) : rawOrm.call(...args) } };
+        pb.services.orm = protectedOrm;
+        const chat = mountFull(AiInsightChatEmbedded,
+            { helper: host.helper, lang: "en", screen: "payruns" }, { services: { orm: rawOrm } });
+        pb.services.orm = orm;
+        await chat._historyReady;
+        const msg = chat._pushMessage({ id: 90, role: "assistant", card: {
+            task_id: 90, kind: "plan", state: "running", busy: true, actions: [], drive: { vals: {} },
+        } });
+        const running = chat._payaiDrive(msg);
+        host.close();
+        unmount(chat);
+        closed = true;
+        startChat = () => ({ session_id: 40 });
+        historyRows = [{ id: 90, role: "assistant", card: { task_id: 90, kind: "plan", state: "running", busy: true, actions: [] } }];
+        host.openHelper();
+        const reopened = makeChat(host);
+        await reopened._historyReady;
+        await reopened.api.openChat(7);
+        const card = reopened.state.messages[0]?.card;
+        check(card?.state === "running" && !card.busy && !card._driving && !card.actions.length,
+            "3: restored running card has no local lock or second Do it");
+        historyRows[0].card = { task_id: 90, kind: "plan", state: "done", actions: [] };
+        sync?.({ steps: [] });
+        await Promise.race([running, tick(25)]);
+        await tick();
+        check(steps.join() === "sync_plan,prepare_run,compute_batch,get_summary"
+            && runResult?.[1] === 5 && reopened.state.messages[0]?.card.state === "done",
+            "3: payroll finishes and the reopened window sees the saved result");
+        host.close();
+        unmount(reopened);
+        startChat = () => ({ session_id: 7, last: { id: 7 } });
+        historyRows = [];
+    }
+    {
+        const { host, chat } = await openChat();
+        let start;
+        startChat = () => new Promise((resolve) => { start = resolve; });
+        chat.state.inputText = "old draft";
+        let focused = 0;
+        chat.inputRef.el = { value: "", focus: () => { focused++; } };
+        const done = chat.clearHistory();
+        check(chat.state.inputText === "", "6: Clear empties the box as soon as it is pressed");
+        chat.state.inputText = "next draft";
+        await chat.submitComposer();
+        check(chat.state.inputText === "next draft", "6: Enter during the switch keeps the draft");
+        start({ session_id: 54 });
+        await done;
+        check(chat.state.inputText === "next draft" && chat.state.sessionId === 54,
+            "6: the new session leaves newly typed words in place");
+        check(focused > 0, "10: Clear focuses the composer without a report panel");
+        host.close();
+        unmount(chat);
+        startChat = () => ({ session_id: 7, last: { id: 7 } });
+    }
+    const chatSource = fs.readFileSync(path.join(ROOT, "pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js"), "utf8");
+    const styles = ["coach.scss", "guide.scss"].map((file) =>
+        fs.readFileSync(path.join(ROOT, "pb_learn/static/src/coach", file), "utf8")).join("");
+    check(!chatSource.includes("msg.live") && !/lrn-gpulse|lrn-ctx|lrn-cline/.test(styles),
+        "11: the former live card branch and its styles are gone");
+}
+
 for (const suite of [spokenSuite, dispatchSuite, bypassSuite, langSuite, storeSuite, queueSuite, shellSuite,
-                     leftoverSuite, reviewSuite, raceSuite]) {
+                     leftoverSuite, reviewSuite, raceSuite, closeFixSuite]) {
     try {
         await suite();
     } catch (e) {

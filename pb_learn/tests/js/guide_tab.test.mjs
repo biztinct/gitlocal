@@ -133,7 +133,8 @@ await host._loadGuide();
 check(calls.join() === "rpc_guide", "drawer closed: the Guide only, no count", calls.join());
 host.state.open = true;
 await host._loadGuide({ refresh: true });
-check(!calls.includes("rpc_right_now") && !opening().includes("lrn-nowstrip"), "drawer open, no card: still no count, no strip");
+check(calls.filter((c) => c === "rpc_right_now").length === 1 && !host.windowTools.includes("<b aria-hidden"),
+      "5: opening fetches the slow To do count without showing a badge yet");
 host._guideCard("gcard");
 const slowCard = () => String(host.windowPanelBody);
 check(calls.filter((c) => c === "rpc_right_now").length === 1, "the Screen guide card asks for it, once", calls.join());
@@ -144,6 +145,7 @@ const tickBefore = host.state.gTick;
 give.ok(nine);
 await tick();
 check(slowCard().includes("9 entries need fixing this week") && host.state.gTick !== tickBefore, "then the strip appears, and the chat hears of it");
+check(host.windowTools.includes(">1</b>"), "5: the badge appears only when the slow list returns");
 check(slowCard() === slowCard(), "the panel body stays stable between updates");
 await host._loadGuide({ refresh: true });
 check(slowCard().includes("9 entries need fixing"), "read again: the last answer stays until the new one");
@@ -190,7 +192,9 @@ check(counts() === 2, "drawer closed: never");
 host.state.open = true;
 host.state.panel = "";
 await host._loadGuide({ entered: true });
-check(counts() === 2, "drawer open, no card: never");
+check(counts() === 3, "5: an open window reads the count even with every panel closed");
+give.ok(two);
+await tick();
 
 console.log("T5 one press of Show is one arrival");
 const store = {};

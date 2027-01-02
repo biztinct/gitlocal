@@ -942,15 +942,10 @@ export class AiInsightChat extends Component {
         this._scrollToBottom(true);
 
         try {
-            const result = await rpc("/web/dataset/call_kw", {
-                model: "payroll.ai.conversation",
-                method: "rpc_send_message",
-                args: [text, session, this._currentScreen()],
-                // PAYAI P1 — a chip answering a PayAI card rides along here
-                // (`pb_payai_actions` fills it; plain questions send nothing).
-                // ONECHAT OC2 — and the reader's language (the helper's pill).
-                kwargs: { ...this._extraSendKwargs(o), ...this._rpcContext() },
-            }, { silent: true });  // suppress Odoo's global spinner — we show typing dots
+            const result = await this._trackChatRequest(this._chatRpc(
+                "rpc_send_message", [text, session, this._currentScreen()],
+                { ...this._extraSendKwargs(o), ...this._rpcContext() },
+            ));
 
             if (!this._chatIsCurrent(version)) return;
             if (this.state.sessionId !== session) {
@@ -1146,6 +1141,20 @@ export class AiInsightChat extends Component {
         }, { silent: true });
     }
 
+    /** These requests can save turns after the window closes. */
+    _trackChatRequest(request) {
+        if (!this.constructor.embedded) return request;
+        const id = this.state.sessionId;
+        const requests = this._chatRequests ||= new Map();
+        if (!requests.has(id)) requests.set(id, new Set());
+        const pending = requests.get(id);
+        pending.add(request);
+        return request.finally(() => {
+            pending.delete(request);
+            if (!pending.size) requests.delete(id);
+        });
+    }
+
     async _ensureSession(version = this._chatVersion) {
         await this._historyReady;
         if (!this._chatIsCurrent(version) || this.state.switchingChat) return false;
@@ -1167,6 +1176,9 @@ export class AiInsightChat extends Component {
         const version = ++this._chatVersion;
         this.state.switchingChat = true;
         this.state.isLoading = false;
+        const draft = this.state.inputText;
+        this.state.inputText = "";
+        this._wantBoxFocus = true;
         this.cancelRecording();
         this.state.voiceBusy = false;
         this.state.voiceHint = this.state.voiceError = "";
@@ -1178,21 +1190,26 @@ export class AiInsightChat extends Component {
             if (!result?.session_id) throw new Error("No chat session");
             this.state.messages = [];
             this.state.sessionId = result.session_id;
-            this.state.inputText = "";
             this.state.showSuggestions = true;
             if (!this.constructor.embedded) {
                 this.notification.add(_t("Chat cleared. You can find it in Past chats."), { type: "info" });
             }
-            this._focusBox();
             return result;
         } catch {
             if (this._chatIsCurrent(version)) {
-                if (this.constructor.embedded) this._chatNotice("chatClearFailed");
-                else this.notification.add(_t("Could not clear the chat. Try again."), { type: "warning" });
+                if (this.constructor.embedded) {
+                    this._chatNotice("chatClearFailed");
+                } else {
+                    if (!this.state.inputText) this.state.inputText = draft;
+                    this.notification.add(_t("Could not clear the chat. Try again."), { type: "warning" });
+                }
             }
             return false;
         } finally {
-            if (this._chatIsCurrent(version)) this.state.switchingChat = false;
+            if (this._chatIsCurrent(version)) {
+                this.state.switchingChat = false;
+                this._focusBox();
+            }
         }
     }
 
@@ -1371,6 +1388,7 @@ export class AiInsightChat extends Component {
             this.state.voiceError = this.t("micUnsupported", "This browser cannot record here.");
             return;
         }
+        this.props.helper?.closePanel?.();
         // Opening the microphone first stops anything being read aloud, and
         // inside this tap (a user gesture) primes the device's speech so a
         // later read-back is allowed (iOS).
@@ -2024,14 +2042,13 @@ registry.category("main_components").add("AiInsightChat", {
 });
 
 // Closing or clearing keeps the most recent visible chat for this page.
-const PAGE = { sessionId: null, turns: null };
+let pageChat = null;
 let TURN_SEQ = 0;
 const PRACTICE_BEAT_MS = 600;
 
 /** For tests: forget the page's memory, as a reload would. */
 export function _resetPageMemory() {
-    PAGE.sessionId = null;
-    PAGE.turns = null;
+    pageChat = null;
 }
 
 function rawOf(x) {
@@ -2105,10 +2122,17 @@ export class AiInsightChatEmbedded extends AiInsightChat {
     }
 
     _rememberChat() {
-        if (this.state.sessionId && this.state.messages.length) {
-            PAGE.turns = rawOf(this.state.messages).filter((m) => m.kind !== "consent");
-            PAGE.sessionId = this.state.sessionId;
-        }
+        const id = this.state.sessionId;
+        if (!id || !this.state.messages.length) return;
+        const turns = rawOf(this.state.messages).filter((m) => m.kind !== "consent");
+        const pending = [...(this._chatRequests?.get(id) || []), ...turns.flatMap((m) => m.explaining ? [m.explaining] : [])];
+        if (this._restoring?.id === id) pending.push(this._restoring.promise);
+        pageChat = { id, turns, unfinished: !!(pending.length || this._replyPending()), pending };
+    }
+
+    _lastChat(last) {
+        if (pageChat?.unfinished) return { id: pageChat.id };
+        return last || (pageChat ? { id: pageChat.id } : null);
     }
 
     async _startSession(version) {
@@ -2116,7 +2140,7 @@ export class AiInsightChatEmbedded extends AiInsightChat {
             const result = await this._chatRpc("rpc_start_chat");
             if (!this._chatIsCurrent(version) || !result?.session_id) return false;
             this.state.sessionId = result.session_id;
-            this.state.lastChat = result.last || (PAGE.sessionId ? { id: PAGE.sessionId } : null);
+            this.state.lastChat = this._lastChat(result.last);
             await this._loadHelperStatus();
             return this._chatIsCurrent(version);
         } catch {
@@ -2126,6 +2150,7 @@ export class AiInsightChatEmbedded extends AiInsightChat {
 
     async _ensureSession(version = this._chatVersion) {
         await this._ready;
+        if (this._restoring?.id === this.state.sessionId) await this._restoring.promise;
         if (!this._chatIsCurrent(version) || this.state.switchingChat) return false;
         if (!this.state.sessionId) {
             this._retryStart ||= this._startSession(version).finally(() => { this._retryStart = null; });
@@ -2148,23 +2173,71 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         }
     }
 
-    async _loadHistory(id) {
-        if (id === PAGE.sessionId && PAGE.turns) {
-            PAGE.turns.forEach((m) => { m.isNew = false; });
-            return { id, messages: PAGE.turns.slice() };
+    async _loadHistory(id, memory = pageChat?.id === id ? pageChat : null, fromList = false) {
+        let messages = memory?.turns || [];
+        if (!memory || memory.unfinished || fromList) {
+            const result = await this._chatRpc("rpc_open_chat", [id]);
+            if (result?.session_id !== id) throw new Error("No chat session");
+            const rows = result.messages || [];
+            const realTurns = messages.filter((m) => m.kind !== "context").length;
+            if (rows.length >= realTurns) {
+                messages = rows.map((row) => markerOf(row) || row);
+            } else {
+                // Even when the browser has more turns, the server owns the
+                // current state of the cards it recognizes.
+                const byId = new Map(rows.map((row) => [row.id, row]));
+                messages = messages.map((m) => {
+                    if (!m.card) return m;
+                    const row = byId.get(m.id);
+                    if (row) return { ...m, card: row.card };
+                    return { ...m, card: { ...m.card, actions: [], chips: [] } };
+                });
+                // Guide replies can take more turns in the browser than in
+                // saved history. Keep them and still show the saved reply
+                // to the question that was pending when the window closed.
+                const last = messages.at(-1);
+                if (last?.role === "user") {
+                    const index = rows.findLastIndex((row) => row.role === "user" && row.content === last.content);
+                    if (index !== -1) {
+                        messages.push(...rows.slice(index + 1).map((row) => markerOf(row) || row));
+                    }
+                }
+            }
         }
-        const result = await this._chatRpc("rpc_open_chat", [id]);
-        if (!result?.session_id) throw new Error("No chat session");
         return {
-            id: result.session_id,
-            messages: (result.messages || []).map((row) => {
-                const m = markerOf(row) || row;
-                return { ...m, id: m.id || this._turnId(), isNew: false };
+            id,
+            messages: messages.map((message) => {
+                const m = { ...message, id: message.id || this._turnId(), isNew: false };
+                if (m.card) {
+                    const { busy, _driving, drive, ...card } = m.card;
+                    m.card = card;
+                }
+                return m;
             }),
         };
     }
 
-    async _openChat(id) {
+    _refreshUnfinishedChat(memory, version) {
+        if (!memory?.pending.length) return;
+        const id = memory.id;
+        const current = () => this._chatIsCurrent(version) && this.state.sessionId === id;
+        const recovery = { id };
+        this._restoring = recovery;
+        recovery.promise = Promise.allSettled(memory.pending).then(async () => {
+            if (!current()) return;
+            const chat = await this._loadHistory(id, memory);
+            if (!current()) return;
+            this.state.messages = chat.messages;
+            if (pageChat === memory) pageChat = { id, turns: chat.messages, unfinished: false, pending: [] };
+            this._scrollToBottom();
+        }).catch(() => {
+            // Retain the visible turns if the refresh fails.
+        }).finally(() => {
+            if (this._restoring === recovery) this._restoring = null;
+        });
+    }
+
+    async _openChat(id, fromList = false) {
         if (!id || this._chatBusy()) return false;
         const before = this._chatVersion;
         await this._ready;
@@ -2178,11 +2251,13 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         this._dropKeptAudio();
         this._stopSpeaking();
         try {
-            const chat = await this._loadHistory(id);
+            const memory = pageChat?.id === id ? pageChat : null;
+            const chat = await this._loadHistory(id, memory, fromList);
             if (!this._chatIsCurrent(version)) return false;
             if (this.state.sessionId !== id) this._rememberChat();
             this.state.sessionId = chat.id;
             this.state.messages = chat.messages;
+            if (memory?.unfinished) this._refreshUnfinishedChat(memory, version);
             this.state.inputText = "";
             this._chatNotice("");
             this._scrollToBottom(true);
@@ -2205,10 +2280,7 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         } finally {
             if (this._chatIsCurrent(version)) this.state.switchingChat = false;
         }
-        if (PAGE.sessionId === id) {
-            PAGE.sessionId = null;
-            PAGE.turns = null;
-        }
+        if (pageChat?.id === id) pageChat = null;
         if (!this._chatIsCurrent(version)) return false;
         if (this.state.lastChat?.id === id) this.state.lastChat = null;
         const active = this.state.sessionId === id;
@@ -2222,7 +2294,11 @@ export class AiInsightChatEmbedded extends AiInsightChat {
     }
 
     _chatBusy() {
-        return this.state.isLoading || this.state.switchingChat || this.state.markerCount || this.deskState?.busy
+        return this.state.switchingChat || this._replyPending();
+    }
+
+    _replyPending() {
+        return this.state.isLoading || this.state.markerCount || this.deskState?.busy
             || this.props.helperWait || this.state.messages.some((m) => m.explaining || m.card?.busy || m.card?._driving);
     }
 
@@ -2310,8 +2386,7 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         return st.can_answer ? this.t("askAnyNoAct") : this.t("askPlaceholder");
     }
 
-    /** PAYAI CALM P1 — the drawer says where the promise goes: under the
-     *  opening card while its Guide is on, above it (the banner) otherwise. */
+    /** The short promise at the foot of Questions. */
     get bannerText() {
         const st = this.state.status;
         if (st.can_act) {
@@ -2362,15 +2437,8 @@ export class AiInsightChatEmbedded extends AiInsightChat {
     // text is unchanged, so a redraw for any other reason (typing, a status
     // change) leaves the turn's DOM in place instead of re-inserting it.
     helperTurn(msg) {
-        const opts = { canAct: this.state.status.can_act };
-        if (msg.kind === "context" && msg.live) {
-            // The "You moved to …" block never offers a question the person
-            // has already asked in this conversation.
-            opts.asked = this.state.messages
-                .filter((m) => m.role === "user" && !m.kind).map((m) => m.content || "");
-        }
         return stableMarkup(toRaw(msg), "turn",
-            this.props.helper.turnHTML(msg, this.props.lang, opts));
+            this.props.helper.turnHTML(msg, this.props.lang));
     }
 
     greeting() {
@@ -2420,13 +2488,10 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         const session = this.state.sessionId;
         this.state.markerCount = (this.state.markerCount || 0) + 1;
         try {
-            const out = await rpc("/web/dataset/call_kw", {
-                model: "payroll.ai.conversation",
-                method: "rpc_note_turn",
-                args: [session, kind, key || null, sourceKind || null,
-                       this.props.screen || null],
-                kwargs: this._rpcContext(),
-            }, { silent: true });
+            const out = await this._trackChatRequest(this._chatRpc("rpc_note_turn",
+                [session, kind, key || null, sourceKind || null, this.props.screen || null],
+                this._rpcContext(),
+            ));
             if (this._chatIsCurrent(version) && this.state.sessionId === session && out?.session_id) {
                 this.state.sessionId = out.session_id;
             }
@@ -2475,7 +2540,7 @@ export class AiInsightChatEmbedded extends AiInsightChat {
     /** The box's Send / Enter: the router decides where it goes. */
     async submitComposer() {
         const text = this.state.inputText.trim();
-        if (!text || this.state.isLoading) {
+        if (!text || this.state.isLoading || this.state.switchingChat) {
             return;
         }
         if (this._bypassRouter() || !this.props.helper) {
@@ -2770,7 +2835,7 @@ export class AiInsightChatEmbedded extends AiInsightChat {
             current: (version) => this._chatIsCurrent(version),
             leave: () => this._invalidateChat(),
             busy: () => this._chatBusy(),
-            openChat: (id) => this._openChat(id),
+            openChat: (id, fromList) => this._openChat(id, fromList),
             pastChats: (search) => this._chatRpc("rpc_past_chats", [search]),
             deleteChat: (id) => this._deleteChat(id),
             toggleReadAloud: () => this.toggleTts(),
@@ -2788,12 +2853,13 @@ export class AiInsightChatEmbedded extends AiInsightChat {
     }
 
     async clearHistory() {
+        if (this.state.switchingChat) return false;
         this._rememberChat();
         this.state.markerCount = 0;
         const pending = super.clearHistory();
         this._ready = this._historyReady = pending.then(async (result) => {
             if (result && !this._discarded) {
-                this.state.lastChat = result.last || (PAGE.sessionId ? { id: PAGE.sessionId } : null);
+                this.state.lastChat = this._lastChat(result.last);
                 this._chatNotice("chatCleared");
                 await this._loadHelperStatus();
             }

@@ -1,7 +1,6 @@
 /* =============================================================================
    LEARNREV P2 → PAYAI CALM P1 — the Guide as cards in the one chat, the
-   helper's header (Screen guide pill, place chip), the status strip, the
-   opening card, the dock, the (i) beside a column and the field card it opens.
+   window header, the status strip, the dock, and field help.
 
    PAYAI CALM P1 (owner decision D1): ONE scroll. Nothing sits between the
    header and the chat; the Guide's parts arrive IN the chat as cards (white,
@@ -22,9 +21,7 @@
 .lrn-drawer.lrn-has-guide .payai-embed-body,
 .lrn-drawer.lrn-has-guide .lrn-stream { gap: 12px; }
 
-// -- the header (S1): mark · PayAI · place chip · (space) · pill · More · Close
-// 6 px apart: at the docked 420 px a short place ("On: Runs") still fits
-// beside the worded pill (8 px squeezed it to "On: R…" in the B1 walk).
+// Header spacing
 .lrn-drawer .lrn-dhead { gap: 6px; }
 .lrn-dhead .lrn-dsp { flex: 1 1 auto; min-width: 0; }
 // Read by a screen reader, not drawn.
@@ -119,11 +116,7 @@
 
     p { margin: 0; }
     &.busy .lrn-gchic { opacity: .55; }
-    // Pressed again while already at the foot of the chat: glow once.
-    &.lrn-gpulse {
-        border-color: #5A4BB0;
-        box-shadow: 0 0 0 4px rgba(90, 75, 176, .16);
-    }
+
 }
 .lrn-gch {
     display: flex;
