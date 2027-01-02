@@ -535,6 +535,7 @@ class ClientAnswers(http.Controller):
                     r.from_question_id == current or (not r.from_question_id and r.target_id == current))):
                 adapter = adapter_for(plan.env, line.target_id) if line.target_id else None
                 data['found'].append({'row': line, 'proof': plan._proof(line, proof_items, plan._document_types()),
+                                      'warning': plan._number_warning(line) if adapter else '',
                                       'same_answer': answer._matches_plain_suggestion(line),
                                       'existing': bool(line.target_id == current and
                                       (plan._read_has_answer(answer) or answer.file_ids)), 'preview': adapter.preview(line.proposal) if adapter else '', 'label': request.env._('Fits: %(topic)s', topic=line.target_id.name)
@@ -677,7 +678,7 @@ class ClientAnswers(http.Controller):
             return self._response({'error': str(error)}, 409)
 
     @http.route('/client-setup/answers/save', type='http', auth='user', methods=['POST'], sitemap=False)
-    def save(self, question, revision, action, value='{}', column_signature=''):
+    def save(self, question, revision, action, value='{}', column_signature='', has_drafts=''):
         service = self._start()
         try:
             if len(value) > 1000000:
@@ -715,7 +716,7 @@ class ClientAnswers(http.Controller):
                        if action.startswith('pack_') else
                        service._save_answer(self._integer(question), self._integer(revision), action, value,
                                             column_signature=column_signature))
-                return self._saved_answer(service, row, action)
+                return self._saved_answer(service, row, action, has_drafts=has_drafts == '1')
         except AccessError:
             raise Forbidden() from None
         except UserError as error:
@@ -725,22 +726,26 @@ class ClientAnswers(http.Controller):
                 return self._response({'error': str(error), 'box': error.approval_box}, 409)
             return self._response({'error': str(error)}, 409)
 
-    def _saved_answer(self, service, row, action):
+    def _saved_answer(self, service, row, action, *, has_drafts=False):
         plan, person, questions, q, current = service._answer_for(row.question_id.id)
         visible = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
         review_note = plan._review_note(row, person)
         restore = plan._draft_usual(q, row, person)
         restore_token = restore['token'] if restore else False
+        card = {}
+        if has_drafts:
+            lines, _ = plan._payai_lines(q, person, current)
+            card = dict(ids=lines.ids, replace=plan._read_has_answer(current))
         if action.startswith('pack_') or (action == 'start_empty' and q._pack()):
             view = plan._pack_client_view(q, row)
             view['question_ids'] = questions.ids
             view['suggestions'] = plan._pack_document_suggestions(q, person)
-            return self._response({'review_note': review_note, 'revision': row.revision, 'usual_kept': row.usual_kept and not view['editing'],
+            return self._response({'card': card, 'review_note': review_note, 'revision': row.revision, 'usual_kept': row.usual_kept and not view['editing'],
                                    'restore_usual': restore_token, 'status': self._status(q, row),
                                    'state': row.state, 'pack_view': view, 'start_unchecked': row._start_unchecked(), 'start_warning': row.fill_warning,
                                    'summary': row._answer_text() if row.state == 'answered' else '',
                                    'summary_item': self._answer_summary(row, plan, person)})
-        return self._response({'review_note': review_note, 'revision': row.revision, 'usual_kept': row.usual_kept, 'restore_usual': restore_token, 'gap': {} if row.released_current else q._next_detail(row.value or {}), 'status': self._status(q, row), 'state': row.state,
+        return self._response({'card': card, 'review_note': review_note, 'revision': row.revision, 'usual_kept': row.usual_kept, 'restore_usual': restore_token, 'gap': {} if row.released_current else q._next_detail(row.value or {}), 'status': self._status(q, row), 'state': row.state,
                                'start_unchecked': row._start_unchecked(), 'start_warning': row.fill_warning,
                                'summary': (row._answer_text() or q.name) if row.state in ('answered', 'talk') else '',
                                'summary_item': self._answer_summary(row, plan, person), 'worked': plan._worked_example(q, {r.question_id.id: r for r in visible})})

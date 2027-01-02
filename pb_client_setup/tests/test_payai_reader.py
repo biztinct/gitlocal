@@ -397,6 +397,8 @@ class TestPayaiReader(unittest.TestCase):
             if tag.get('t-name') == 'pb_client_setup.PayHelp' or 'cs-payai' in tag.get('class', ''):
                 strings.update(t.strip() for t in tag.itertext() if t.strip() and t.strip() != '·')
         strings.update(['We could not read the picture in %s.', 'Not read: %s (too long).', 'PayAI hid an amount. Please enter it yourself.',
+                        'The file also mentions %s. Check this before you use it.',
+                        'Your last read did not finish. Your answers are safe. Try again in a few minutes, or ask the Payobook team for help.',
                         'Not read: %s (this looks like a list of people or pay).',
                         'PayAI can explain this question. It cannot fill this kind of answer yet.',
                         'Do not upload staff lists or pay sheets here. PayAI skips them.'])
@@ -852,6 +854,20 @@ class TestReadingGate(unittest.TestCase):
 
 
 class TestFillProof(unittest.TestCase):
+    def test_missing_rule_numbers(self):
+        quotes = ['3. For 12 to 35 minutes, check the extra time.', 'Allow 35 minutes or 2.5 hours.']
+        proposal = {'rows': [{'from': 12, 'id': 35, 'name': '2,5 hours'}]}
+        self.assertEqual(fill.missing_numbers(quotes, proposal), ['35'])
+        self.assertEqual(fill.missing_numbers(quotes, {'words': '12 minutes'}), ['35', '2.5'])
+        self.assertEqual(fill.missing_numbers(quotes, {'words': '12–35 minutes, 2.50 hours'}), [])
+        self.assertEqual(fill.missing_numbers(['Allow 5 days.'], {'words': '15 days'}), ['5'])
+
+    def test_ignore_numbering_but_keep_rule_limits(self):
+        quotes = ['Page 6 of 10\nSection 4.2 Leave\n4.3 Paid leave\n1) Allow 5 days.\n(2) Allow 8 days.',
+                  'Trang 9/12\nĐiều 7. Nghỉ 5 ngày.', 'Halaman 4 dari 7\nBab 3\n2.1. Cuti 8 hari.']
+        self.assertEqual(fill.missing_numbers(quotes, {'days': [5, 8]}), [])
+        self.assertEqual(fill.missing_numbers(['2.5 hours per day. 10% extra.'], {'rate': 10}), ['2.5'])
+
     def shape(self, name='', **attrs):
         shape = object.__new__(fill.Fill)
         shape.pack = SimpleNamespace(name=name, supported=lambda *args: True,

@@ -297,7 +297,11 @@ class SetupPlan(models.Model):
                             [tuple(candidates.ids)])
         return candidates & candidates.browse([row[0] for row in self.env.cr.fetchall()])
 
-    def _end_reason(self, reason):
+    def _end_reason(self, reason, team=False):
+        if team and reason == 'sign-in':
+            return self.env._('That person’s sign-in details changed. Choose them again to switch this on.')
+        if team and reason == 'attempts':
+            return self.env._('Five incorrect passwords were entered. Choose the person again to switch this on.')
         return {
             'own-password': self.env._('This person needs to sign in and choose their own password first.'),
             'sign-in': self.env._('Your sign-in details changed. Ask the Payobook team to switch this on again.'),
@@ -529,7 +533,7 @@ class SetupPlan(models.Model):
         if self.apply_ended_at:
             notice = self.env._('Permission ended on %(date)s. %(reason)s',
                                 date=self._review_datetime(self.apply_ended_at),
-                                reason=self._end_reason(self.apply_reset_reason))
+                                reason=self._end_reason(self.apply_reset_reason, team=editable))
         elif self.apply_user_id:
             date = self._review_datetime(self.apply_mode_date)
             if editable:

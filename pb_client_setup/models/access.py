@@ -133,6 +133,11 @@ class Routing(models.AbstractModel):
             # Match a non-website rule before frontend preparation. Keep the
             # actual URL and POST intact for the sign-in rules and CSRF check.
             return super()._match('/client-setup/sign-in')
+        if (uid and path == '/web/session/logout' and path == request.httprequest.path
+                and request.httprequest.method == 'GET'
+                and request.env['res.users'].sudo().browse(uid)._has_group(CLIENT_GROUP)):
+            # The usual sign-out page reads website records a contact may not open.
+            return super()._match('/client-setup/logout')
         return super()._match(path)
 
     @classmethod

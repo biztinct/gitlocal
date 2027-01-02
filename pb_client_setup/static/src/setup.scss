@@ -1056,6 +1056,11 @@
 }
 
 .pbim.pbgs.cs-plan {
+    .cs-permission {
+        select { appearance: auto; background-image: none; }
+        .pbgs-btn:disabled { opacity: 1; color: #50566f; background: #eef0f5; border-color: #c9ccda; }
+        .pbgs-btn[aria-pressed=true]:disabled { color: #2b2550; background: #e9e5fb; border-color: #5a4bb0; font-weight: 600; }
+    }
     .cs-permission, .cs-manager {
         overflow-wrap: anywhere;
         min-width: 0;

@@ -46,6 +46,7 @@ class PayHelp(models.Model):
         files = {u.id: u.name for u in self.env['pb.cs.upload'].sudo().search([
             ('plan_id', '=', self.id), ('id', 'in', rows.mapped('pay_file')), ('kind', '=', 'pay')])} if rows else {}
         return [dict(id=r.id, who=r.requested_by.name, when=self._payai_when(r.create_date), ok=r.ok,
+                     unreachable=r.outcome == 'failed' and not r.charged,
                      file=files.get(r.pay_file, self.env._('Removed file')), mode=r.pay_mode, size=r.pay_bytes)
                 for r in rows]
 

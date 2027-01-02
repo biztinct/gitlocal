@@ -564,18 +564,45 @@ class Plan(models.Model):
         return {'page': self.env._('Page %s', number), 'sheet': self.env._('Sheet %s', number),
                 'part': self.env._('Part %s', number), 'slide': self.env._('Slide %s', number)}.get(kind, label)
 
-    def _payai_lines(self, question, person, answer):
-        lines = self.env['pb.cs.line'].sudo().search([
+    def _card_scope(self, question, answer, items):
+        # A question file follows its answer revision. Identify the file itself
+        # so typing can move that revision without changing the reading's scope.
+        files = sorted((key, version if key.startswith('s') else 0, entry.name, entry.attachment_id.id,
+                        entry.attachment_id.checksum) for key, (entry, _, version) in items.items()
+                       if not key.startswith('w'))
+        q = question.with_context(lang='en_US')
+        return value_key([q.id, str(q.write_date), q.name, q.detail, q.example, q.answer_hint, q.area_id.id,
+                          q.bank_key, q.adapter_key, q.shape, q.editor, q.band, self.company_id.country_id.id,
+                          self.mode, self.main_contact_id.id, answer.delegated_to.id, files])
+
+    def _open_card_lines(self, question, person, revision):
+        return self.env['pb.cs.line'].sudo().search([
             ('plan_id', '=', self.id), ('card_draft', '=', True), ('from_question_id', '=', question.id),
             ('private_contact_id', '=', person.id), ('author_id', '=', self.env.uid),
-            ('card_revision', '=', answer.revision or 0), ('dropped', '=', False), ('accepted_id', '=', False)])
+            ('card_revision', '=', revision), ('dropped', '=', False), ('accepted_id', '=', False)])
+
+    def _carry_card_typing(self, question, person, answer, revision):
+        # Only the writer's own uninterrupted sequence of saves can move a draft.
+        # Never advance another source, a stale file reference or another author's draft.
+        for line in self._open_card_lines(question, person, revision):
+            if not line.evidence or not line.evidence[0].get('card_scope'):
+                continue
+            refs = [dict(ref, revision=answer.revision)
+                    if ref['key'].startswith('f') and ref['revision'] == revision else ref
+                    for ref in line.evidence]
+            line.write(dict(card_revision=answer.revision, evidence=refs))
+
+    def _payai_lines(self, question, person, answer):
+        lines = self._open_card_lines(question, person, answer.revision or 0)
         if lines and question._pack():
             lines = lines.filtered(lambda line: line.evidence and all(
                 ref.get('checked_format') for ref in line.evidence))
         if not lines:
             return lines, {}
         items = self._inventory(person, question, lookup=True)
-        return lines.filtered(lambda line: self._evidence_current(line, items)), items
+        scope = self._card_scope(question, answer, items)
+        return lines.filtered(lambda line: line.evidence and line.evidence[0].get('card_scope', scope) == scope
+                              and self._evidence_current(line, items)), items
 
     def _payai_preview(self, question, line):
         pack = question._pack()
@@ -589,6 +616,7 @@ class Plan(models.Model):
         lines, items = self._payai_lines(question, person, answer)
         replacing = bool(lines and not self._is_live() and self._read_has_answer(answer))
         return [dict(id=line.id, revision=line.card_revision, replace=replacing,
+                     warning=self._number_warning(line),
                      text=self._payai_preview(question, line), proof=self._proof(line, items, self._document_types()))
                 for line in lines]
 

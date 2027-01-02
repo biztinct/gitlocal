@@ -38,7 +38,7 @@
               <b t-esc="h.file"/> · <t t-esc="h.who"/> · <t t-esc="h.when"/> ·
               <t t-if="h.mode === 'formulas'">Formulas and headings only</t><t t-else="">Include pay figures</t>
               · <t t-esc="bytes(h.size)"/>
-              <strong t-if="!h.ok">No usable reply</strong>
+              <t t-if="!h.ok"> · <strong t-if="h.unreachable">PayAI could not be reached</strong><strong t-else="">No usable reply</strong></t>
             </p>
           </details>
           <p t-if="state.data.item and !reading" class="pbgs-hint">Save the month for this file in Start pack first.</p>

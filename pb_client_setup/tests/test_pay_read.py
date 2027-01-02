@@ -1807,12 +1807,14 @@ class TestPayRead(HttpCase):
             self.assertTrue(failed['error'])
             self.assertEqual(failed['left'], 1)
             self.assertFalse(failed['history'][0]['ok'])
+            self.assertTrue(failed['history'][0]['unreachable'])
             provider.return_value = 'No valid columns here.'
             preview = self.admin.pay_file_help(*args)['preview']
             rejected = self.admin.pay_file_help(*args, approval=preview['approval'])
             self.assertIn('used one read', rejected['error'])
             self.assertEqual(rejected['left'], 0)
             self.assertFalse(rejected['history'][0]['ok'])
+            self.assertFalse(rejected['history'][0]['unreachable'])
             self.admin.save_payai_settings(dict(self.plan._payai_settings(), enabled=False))
             self.assertEqual(self.admin.pay_review(u.id)['payai'], dict(left=0, history=rejected['history']))
             self.assertFalse(self.manager.pay_review(u.id)['payai'])

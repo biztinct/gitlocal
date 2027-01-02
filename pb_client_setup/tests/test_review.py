@@ -308,6 +308,16 @@ class TestReview(TransactionCase):
         self.assertEqual(row['kind'], 'updated')
         self.assertEqual(row['value']['choice'], 'both')
 
+    def test_document_warns_about_a_missing_number_without_blocking_use(self):
+        line = self._plain_line()
+        quote = 'Section 4. Clock access starts after 15 days.'
+        line.write(dict(quote=quote, evidence=[dict(line.evidence[0], quote=quote)]))
+        doc = self.service._document(self.plan, self.plan.env['pb.cs.contact'])
+        item = next(r for r in doc['lines'] if r['entry'] == line.id)
+        self.assertEqual(item['warning'], 'The file also mentions 15. Check this before you use it.')
+        self.service._change_document('accept', doc['token'], item['number'])
+        self.assertEqual(line.accepted_id.value['choice'], 'clock')
+
     def test_document_replacement_checks_the_answer_revision_too(self):
         answer = self.answer('plain', dict(choice='both', words=''))
         line = self._plain_line()

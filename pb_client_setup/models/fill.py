@@ -52,6 +52,38 @@ def _numbers(text):
     return [float(m[0].replace(',', '.')) for m in _QUANTITY.finditer(text)]
 
 
+_NUMBERING = re.compile(
+    r'^[ \t]*(?:\(\d+\)|\d+(?:\.\d+)*[.):]|[–—-]\s*\d+\s*[–—-])(?=\s|$)'
+    r'|^[ \t]*\d+(?:\.\d+)+(?=[ \t]+(?-i:[A-ZÀ-ÖØ-ÞĐ]))'
+    r'|\b(?:page|p\.|trang|halaman|hal\.)\s*\d+(?:\s*(?:of|/|dari|trên)\s*\d+)?'
+    r'|\b(?:section|chapter|article|heading|part|mục|chương|điều|phần|bagian|bab|pasal)\s+\d+(?:\.\d+)*',
+    re.I | re.M)
+
+
+def missing_numbers(quotes, proposal):
+    """Compare values only, never field names, row positions or record IDs."""
+    def values(value):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if key != 'id' and not key.endswith('_id'):
+                    yield from values(child)
+        elif isinstance(value, list):
+            for child in value:
+                yield from values(child)
+        elif isinstance(value, (str, int, float)):
+            yield from _numbers(str(value))
+
+    seen = set(values(proposal))
+    missing = []
+    for quote in quotes:
+        for match in _QUANTITY.finditer(_NUMBERING.sub(' ', quote)):
+            number = float(match[0].replace(',', '.'))
+            if number not in seen:
+                missing.append(match[0])
+                seen.add(number)
+    return missing
+
+
 def _ordered_labels(text, labels, names):
     hits = []
     for label, key in labels.items():

@@ -21,6 +21,15 @@ class ClientWelcome(http.Controller):
             raise Forbidden()
         return contact
 
+    def _is_current_password(self, password):
+        # Compare with the stored hash only. This is not a sign-in and must not count as one.
+        password = (password or '').strip()
+        if not password or len(password) > 1000:
+            return False
+        request.env.cr.execute('SELECT password FROM res_users WHERE id = %s', [request.env.uid])
+        stored = (request.env.cr.fetchone() or [''])[0]
+        return bool(stored) and request.env['res.users'].sudo()._crypt_context().verify(password, stored)
+
     @http.route('/client-setup/sign-in', auth='user', type='http', website=False,
                 methods=['GET', 'POST'], csrf=True, sitemap=False)
     def contact_sign_in(self, new1=None, new2=None, code=None, password=None, **_kw):
@@ -31,7 +40,9 @@ class ClientWelcome(http.Controller):
         # The access controllers own all validation, session updates and auditing.
         # Their pages are lazy, so only the contact layout is ever rendered here.
         if path == '/biz_access/first-password':
-            response = FirstPassword().first_password(new1=new1, new2=new2)
+            given = request.httprequest.method == 'POST' and (
+                (new1 or '').strip() == (new2 or '').strip() and self._is_current_password(new1))
+            response = FirstPassword().first_password(new1='' if given else new1, new2=new2)
             if response.status_code in (302, 303):
                 return request.redirect('/client-setup', 303)
             template = 'pb_client_setup.contact_password'
@@ -43,6 +54,8 @@ class ClientWelcome(http.Controller):
         else:
             raise Forbidden()
         response.template = template
+        if template == 'pb_client_setup.contact_password' and given:
+            response.qcontext['error'] = request.env._('Choose a different password from the one you were given.')
         heading = request.env._('Getting set up')
         response.qcontext.update(lang=lang, heading=heading, page_title=heading + ' · Payobook')
         response.headers['Cache-Control'] = 'no-store, private'
@@ -116,11 +129,13 @@ class ClientWelcome(http.Controller):
         response.headers['Cache-Control'] = 'no-store'
         return response
 
-    @http.route('/client-setup/logout', auth='user', type='http', methods=['GET'], sitemap=False)
+    @http.route('/client-setup/logout', auth='public', type='http', methods=['GET'], sitemap=False)
     def client_logout(self):
         # The website logout page reads website records before signing out.
         # A restricted onboarding contact must never need that access.
-        self._contact()
+        # An ended sign-in comes here too: asking it to sign in first would only sign it out again.
+        if request.session.uid:
+            self._contact()
         request.session.logout(keep_db=True)
         return request.redirect('/web/login', 303)
 

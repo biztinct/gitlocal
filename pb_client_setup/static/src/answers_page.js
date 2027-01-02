@@ -1542,6 +1542,7 @@ function mountAnswers() {
         return true;
     }
     async function request(path, data, onRetry) {
+        if (path === "/client-setup/answers/save" && find("[data-ai-drafts] [data-item]")) data.set("has_drafts", "1");
         data.set("csrf_token", csrf);
         data.set("question", question);
         data.set("revision", revision);
@@ -1556,7 +1557,11 @@ function mountAnswers() {
                 return false;
             }
             if (revision !== result.revision) {
-                find("[data-ai-drafts]")?.replaceChildren();
+                for (const card of all("[data-ai-drafts] [data-item]")) {
+                    if (!result.card?.ids?.includes(Number(card.dataset.item))) card.remove();
+                    else if (result.card.replace) card.dataset.replaceRevision = result.revision;
+                    else delete card.dataset.replaceRevision;
+                }
                 find("[data-ai-keep]")?.remove();
             }
             if (result.state === "answered") find("[data-ai-pending]")?.remove();
@@ -2832,6 +2837,7 @@ function mountAnswers() {
                 suggestions.append(element("h3", labels.documents));
                 for (const item of view.suggestions) {
                     lines(item.lines, suggestions);
+                    if (item.warning) suggestions.append(element("p", item.warning, "cs-read-warning"));
                     for (const proof of item.proof || []) {
                         suggestions.append(element("small", proof.name), element("blockquote", proof.quote));
                     }
@@ -3306,6 +3312,7 @@ function mountAnswers() {
                 card.dataset.item = item.id;
                 if (item.replace) card.dataset.replaceRevision = item.revision;
                 card.querySelector("[data-ai-preview]").textContent = item.text;
+                if (item.warning) card.querySelector("[data-ai-warning]").textContent = item.warning;
                 for (const proof of item.proof) {
                     const label = document.createElement("small");
                     label.textContent = proof.name;
@@ -3336,14 +3343,22 @@ function mountAnswers() {
                     if (!await saveDetails() || !ai.isConnected) return;
                 }
                 const start = revision;
+                if (action === "use") {
+                    if (!card.isConnected) return;
+                    if (!replace && card.dataset.replaceRevision) {
+                        main.inert = false;
+                        confirmReplacement(buttons[0], () => ask("use", null, card, true));
+                        return;
+                    }
+                }
                 data.set("action", action);
                 data.set("question", question);
-                data.set("revision", replace ? card.dataset.replaceRevision : start);
+                data.set("revision", start);
                 if (replace) data.set("replace", "1");
                 data.set("csrf_token", csrf);
                 data.set("item", card?.dataset.item || ai.dataset.last || "0");
                 if (action === "fill") drafts.classList.add("cs-ai-reading");
-                if (action !== "usual") output.textContent = wait;
+                if (action !== "usual") output.textContent = action === "use" ? find("[data-saving]").textContent : wait;
                 const response = await fetch("/client-setup/payai", {method: "POST", body: data, signal: controller.signal});
                 const result = await response.json();
                 if (!ai.isConnected) return;
@@ -3402,11 +3417,7 @@ function mountAnswers() {
             const button = event.target.closest("[data-ai-action]");
             if (!button) return;
             const card = button.closest("[data-item]");
-            if (button.dataset.aiAction === "use" && card.dataset.replaceRevision) {
-                confirmReplacement(button, () => ask("use", null, card, true));
-            } else {
-                ask(button.dataset.aiAction, null, card);
-            }
+            ask(button.dataset.aiAction, null, card);
         });
         const keep = ai.querySelector("[data-ai-keep]");
         keep?.addEventListener("click", () => submitUsual(keep.dataset.area, [selection(keep)]));

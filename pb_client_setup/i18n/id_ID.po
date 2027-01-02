@@ -19191,8 +19191,8 @@ msgstr "· Payobook"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.read_summary
-msgid "Your last read did not finish. Your answers are safe. Try again or ask your administrator to check the model."
-msgstr "Pembacaan terakhir belum selesai. Jawaban Anda aman. Coba lagi atau minta administrator memeriksa model."
+msgid "Your last read did not finish. Your answers are safe. Try again in a few minutes, or ask the Payobook team for help."
+msgstr "Pembacaan terakhir belum selesai. Jawaban Anda aman. Coba lagi dalam beberapa menit atau minta bantuan tim Payobook."
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.read_summary
@@ -28703,20 +28703,20 @@ msgstr "Dipotong dari gaji"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
-msgid "Person choices you made · %s"
-msgstr "Pilihan orang yang Anda buat · %s"
+msgid "This clears your choices about who to match or leave out (%s)."
+msgstr "Pilihan Anda tentang siapa yang dicocokkan atau dilewati akan dihapus (%s)."
 
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
-msgid "Your confirmation"
-msgstr "Konfirmasi Anda"
+msgid "You will need to confirm the file again."
+msgstr "Anda perlu mengonfirmasi ulang file ini."
 
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
-msgid "Your saved choices for rows and columns"
-msgstr "Pilihan baris dan kolom yang Anda simpan"
+msgid "This clears your saved choices for rows and columns."
+msgstr "Pilihan baris dan kolom yang Anda simpan akan dihapus."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -28727,14 +28727,14 @@ msgstr "Anda mungkin perlu mengonfirmasi lagi."
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
-msgid "Your unsaved changes"
-msgstr "Perubahan yang belum disimpan"
+msgid "This clears your unsaved changes."
+msgstr "Perubahan yang belum Anda simpan akan dihapus."
 
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
-msgid "You will lose these choices."
-msgstr "Pilihan berikut akan hilang."
+msgid "Your changes to rows and columns will be saved."
+msgstr "Perubahan Anda pada baris dan kolom akan disimpan."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -30929,3 +30929,39 @@ msgstr "Tim kami selalu memeriksa hak akses, peran, dan siapa yang boleh menggan
 #: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Only the Payobook team or the administrator they chose can update settings."
 msgstr "Hanya tim Payobook atau administrator yang mereka pilih yang dapat memperbarui pengaturan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "The file also mentions %s. Check this before you use it."
+msgstr "File juga menyebutkan %s. Periksa sebelum Anda menggunakannya."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "PayAI could not be reached"
+msgstr "Tidak dapat terhubung ke PayAI"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "This also clears your reasons for leaving people out."
+msgstr "Alasan Anda melewati orang tersebut juga akan dihapus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/welcome.py:0
+msgid "Choose a different password from the one you were given."
+msgstr "Pilih kata sandi yang berbeda dari yang diberikan kepada Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "That person’s sign-in details changed. Choose them again to switch this on."
+msgstr "Detail masuk orang tersebut berubah. Pilih orang itu lagi untuk mengaktifkannya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Five incorrect passwords were entered. Choose the person again to switch this on."
+msgstr "Kata sandi salah dimasukkan lima kali. Pilih orang itu lagi untuk mengaktifkannya."

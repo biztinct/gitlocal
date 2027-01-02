@@ -187,14 +187,14 @@ test("file answers use individual acceptance and saving, never group selection",
         return review([{...row, kind: args[1] === "accept" ? "set" : "updated"}, other]);
     });
     const ui = await openReview([row, other]);
-    expect(".cs-table").toHaveText(/Policies.pdf/);
+    expect(".cs-settings-table").toHaveText(/Policies.pdf/);
     await contains(".cs-table button:contains('Check the draft')").click();
     await contains(".cs-review-edit button:contains('Accept')").click();
     expect(ui.selectable.map(item => item.id)).toEqual([2]);
     expect(".cs-table input[type=checkbox]").toHaveCount(1);
     await contains(".cs-table button:contains('Save this setting')").click();
     expect(actions).toEqual([["accept", 1], ["apply", 1]]);
-    expect(".cs-table").toHaveText(/Setting updated/);
+    expect(".cs-settings-table").toHaveText(/Setting updated/);
 });
 
 test("settings and tasks show each imported source sentence once", async () => {

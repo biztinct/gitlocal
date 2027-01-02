@@ -305,7 +305,9 @@ class ClientApply(models.Model):
                 row['team'] = True
             rows.append(row)
         return dict(manager=True, admin=False, live=False, rows=rows, password=self._needs_password(),
-                    total=self._question_counts(scope)[0],
-                    in_use=self._question_counts(scope.filtered(lambda q: q.id in in_use))[0],
+                    # Count by topic, as the plan and welcome pages do.
+                    total=sum(topic['count'] for topic in self._topics(self.main_contact_id)),
+                    in_use=sum(self._question_counts(questions)[0] for questions in
+                               scope.filtered(lambda q: q.id in in_use).grouped('area_id').values()),
                     company=self.company_id.name,
                     journey=service._journey('configure'), token=service._review_token(self, lines))

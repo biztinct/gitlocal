@@ -11,7 +11,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.addons.pb_payroll_ai_insights.ai_providers.provider_factory import get_provider
 
 from ..credentials import check_credentials, looks_private
-from .fill import Fill, INSTRUCTIONS
+from .fill import Fill, INSTRUCTIONS, missing_numbers
 from .reader import (DocumentCache, ReadingRequest, WorkbookLimit, file_text, nfc, private_provider,
                      restore_deep, screen_document, validated, workbook_text)
 from ..released import value_key
@@ -649,6 +649,7 @@ class ReadService(models.Model):
                 raise UserError('\n'.join(warnings))
             raise UserError(self.env._('We could not read the text. Paste the words in Notepad and try again.'))
         versions = {k: e['revision'] for k, e in evidence.items()}
+        card_scope = plan._card_scope(current, answer, items) if card else None
         reading, result = plan._payai_call(current, 'fill' if current else 'collection', config, messages,
                                           skipped=skipped, versions=versions)
         stats = {}
@@ -695,7 +696,8 @@ class ReadService(models.Model):
                     row['target'] = by_target.get(row['target'], row['target'])
                 if type(row.get('area')) is int and row['area'] in by_area:
                     row['area'] = by_area[row['area']].id
-        lines = plan._merge_reading(person, proposals, evidence, targets, areas, current, card=card, warnings=warnings)
+        lines = plan._merge_reading(person, proposals, evidence, targets, areas, current, card=card, warnings=warnings,
+                                    card_scope=card_scope)
         reading.write(dict(stats, ok=True, accepted=len(lines), verified=len(proposals),
                            outcome='done' if lines else 'empty'))
         if card:
@@ -710,7 +712,8 @@ class ReadService(models.Model):
             warning = self.env._('We found no new rules we could match to your words. Your answers are safe.')
         return {'ok': True, 'ids': lines.ids, 'warning': warning}
 
-    def _merge_reading(self, person, proposals, evidence, targets, areas, current, *, card=False, warnings=None):
+    def _merge_reading(self, person, proposals, evidence, targets, areas, current, *, card=False, warnings=None,
+                       card_scope=None):
         library = self.env['pb.cs.line']
         owner = person.id if person and person != self.main_contact_id else False
         if card:
@@ -765,6 +768,7 @@ class ReadService(models.Model):
                        'revision': evidence[key]['revision']}
                 if card:
                     ref['checked_format'] = True
+                    ref['card_scope'] = card_scope
                 if proposal.get('place'):
                     ref['place'] = proposal['place']
                 if ref not in refs:
@@ -905,6 +909,13 @@ class ReadService(models.Model):
         items = self._inventory(person, lookup=True, scope=scope)
         return records.filtered(lambda r: not r.evidence or (
             not r.accepted_id and self._evidence_current(r, items)))
+
+    def _number_warning(self, row):
+        proposal = row.proposal or row.guided_proposal
+        if not proposal:
+            return ''
+        missing = missing_numbers((ref['quote'] for ref in row.evidence or []), proposal)
+        return self.env._('The file also mentions %s. Check this before you use it.', ', '.join(missing)) if missing else ''
 
     def _proof(self, row, items, types):
         proof = []

@@ -178,11 +178,58 @@ class TestPayai(HelpFixture, TransactionCase):
         self.assertTrue(answer._awaiting_confirmation())
         self.assertEqual(answer.revision, draft['revision'] + 1)
 
+    def test_own_typing_keeps_file_proof_but_not_an_old_revision(self):
+        self.upload()
+        answer = self.client._attach_answer_file(self.question.id, 0, 'Review.txt', b'Review every Monday.')
+        draft, = self.ask('fill')['drafts']
+        self.assertIn('Review.txt', draft['proof'][0]['name'])
+        for day in ('Tuesday', 'Wednesday'):
+            self.client._save_answer(self.question.id, answer.revision, 'save', {'words': 'Every %s.' % day})
+        with self.assertRaises(UserError):
+            self.client._payai_action(self.question.id, draft['revision'], 'use', item=draft['id'], replace=True)
+        with self.assertRaises(UserError):
+            self.ask('use', item=draft['id'])
+        self.assertEqual(answer.value['words'], 'Every Wednesday.')
+        self.client._payai_action(self.question.id, answer.revision, 'use', item=draft['id'], replace=True)
+        self.assertEqual(answer.value['words'], 'Review every Monday.')
+        self.provider.assert_called_once()
+
+    def test_typing_does_not_restore_changed_sources(self):
+        self.upload()
+        draft, = self.ask('fill')['drafts']
+        self.client._collect('files', upload=('Extra.pdf', b'%PDF-1.4\n%%EOF'))
+        answer = self.client._save_answer(self.question.id, 0, 'save', {'words': 'Every Tuesday.'})
+        with self.assertRaises(UserError):
+            self.client._payai_action(self.question.id, answer.revision, 'use', item=draft['id'], replace=True)
+
+    def test_typing_cannot_reuse_a_draft_for_a_changed_question(self):
+        self.upload()
+        draft, = self.ask('fill')['drafts']
+        self.question.name = 'When do you review time off?'
+        self.client._save_answer(self.question.id, 0, 'save', {'words': 'Every Friday.'})
+        with self.assertRaises(UserError):
+            self.ask('drop', item=draft['id'])
+
+    def test_card_warns_about_a_missing_number_without_blocking_use(self):
+        self.question.write(dict(shape='choice', name='Do you review leave?'))
+        quote = 'Yes. Review leave after 15 days.'
+        row = self.client._attach_answer_file(self.question.id, 0, 'Guide.txt', quote.encode())
+        self.provider.return_value = json.dumps(dict(requirements=[dict(
+            source='document_1', kind='draft', topic='leave', quote=quote,
+            statement='Review leave.', payload={'choice': 'Yes'})]))
+        draft, = self.ask('fill')['drafts']
+        self.assertEqual(draft['warning'], 'The file also mentions 15. Check this before you use it.')
+        self.ask('use', item=draft['id'])
+        self.assertEqual(row.value['choice'], 'yes')
+        self.provider.assert_called_once()
+
     def test_replacement_refuses_moved_and_locked_answers(self):
         answer = self.client._save_answer(self.question.id, 0, 'save', {'words': 'Every Tuesday.'})
         self.upload()
         draft, = self.ask('fill')['drafts']
-        self.client._save_answer(self.question.id, answer.revision, 'save', {'words': 'Every Wednesday.'})
+        self.admin._save_answer(self.question.id, answer.revision, 'save', {'words': 'Every Wednesday.'})
+        plan, person, _, question, row = self.client._answer_for(self.question.id)
+        self.assertFalse(plan._payai_drafts(question, person, row))
         with self.assertRaises(UserError):
             self.client._payai_action(self.question.id, draft['revision'], 'use', item=draft['id'], replace=True)
         with self.assertRaises(UserError):
@@ -689,6 +736,25 @@ class TestPayai(HelpFixture, TransactionCase):
 
 @tagged('post_install', '-at_install')
 class TestPayaiHttp(HelpFixture, HttpCase):
+    def test_typing_after_fill_and_reloading_keeps_the_same_suggestion(self):
+        self.upload()
+        self.login_card(self.main)
+        args = dict(question=self.question.id, csrf_token=self.csrf, revision=0)
+        path = '/client-setup/payai'
+        draft, = self.url_open(path, data=dict(args, action='fill')).json()['drafts']
+        self.assertFalse(draft['replace'])
+        result = self.url_open('/client-setup/answers/save', data=dict(
+            args, action='save', has_drafts='1', value=json.dumps({'words': 'Every Friday.'}))).json()
+        self.assertEqual(result['card'], dict(ids=[draft['id']], replace=True))
+        doc = html.fromstring(self.url_open('/client-setup/answers?question=%s' % self.question.id).content)
+        current, = json.loads(doc.xpath('//*[@data-ai-drafts]/@data-initial')[0])
+        self.assertEqual(current, dict(draft, replace=True, revision=result['revision']))
+        args.update(action='use', item=current['id'], revision=current['revision'])
+        self.assertEqual(self.url_open(path, data=args).status_code, 409)
+        page = self.url_open(path, data=dict(args, replace='1')).json()['page']
+        self.assertIn('Review every Monday.', page)
+        self.provider.assert_called_once()
+
     def login_card(self, contact):
         self.authenticate(None, None)
         login = html.fromstring(self.url_open('/web/login').content)

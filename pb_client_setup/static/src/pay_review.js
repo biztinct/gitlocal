@@ -273,16 +273,20 @@ export class PayReview extends Component {
         if (!r) return "";
         const lost = [];
         if (action === "read" || action === "sheet") {
-            if (r.choiceCount) lost.push(_t("Person choices you made · %s", r.choiceCount));
-            if (r.confirmed) lost.push(_t("Your confirmation"));
+            if (r.choiceCount) lost.push(_t("This clears your choices about who to match or leave out (%s).", r.choiceCount));
+            if (r.omitted?.some(row => row.reason)) lost.push(_t("This also clears your reasons for leaving people out."));
+            if (r.confirmed) lost.push(_t("You will need to confirm the file again."));
             if (action === "read" && params.corrections && !Object.keys(params.corrections).length &&
-                    Object.keys(r.corrections).length) lost.push(_t("Your saved choices for rows and columns"));
+                    Object.keys(r.corrections).length) lost.push(_t("This clears your saved choices for rows and columns."));
+            if (lost.length && action === "read" && this.state.dirty && Object.keys(params.corrections || {}).length) {
+                lost.unshift(_t("Your changes to rows and columns will be saved."));
+            }
         } else if (action === "match" && r.confirmed && (r.stale || Object.values(params.decisions).includes(null))) {
             lost.push(_t("Your confirmation may need to be made again."));
         } else if (this.state.dirty && action !== "read") {
-            lost.push(_t("Your unsaved changes"));
+            lost.push(_t("This clears your unsaved changes."));
         }
-        return lost.length ? [_t("You will lose these choices."), ...lost,
+        return lost.length ? [...lost,
             action === "read" ? _t("Read again?") : _t("Continue?")].join("\n") : "";
     }
 

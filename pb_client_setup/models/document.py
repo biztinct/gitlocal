@@ -211,6 +211,7 @@ class Document(models.Model):
                         rows[-1]['replace_revision'] = existing.revision
                     rows[-1]['note'] = self.env._('Draft in: %(place)s', place=adapter.label)
                     rows[-1]['preview'] = adapter.preview(entry.proposal)
+                    rows[-1]['warning'] = plan._number_warning(entry)
                     if isinstance(adapter, Pack) and adapter.name == 'late':
                         added = adapter.added_bands(entry.released_proposal or {}, entry.proposal or {})
                         if added:

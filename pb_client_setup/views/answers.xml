@@ -411,6 +411,7 @@
                   <small t-if="item['row'].user_edited">Edited by you</small>
                   <blockquote t-foreach="item['proof']" t-as="ref"><small t-out="ref['name']"/><mark t-out="ref['quote']"/></blockquote>
                   <p t-if="item['preview']" class="cs-copy" t-out="item['preview']"/>
+                  <p t-if="item['warning'] and not item['same_answer']" class="cs-read-warning" t-out="item['warning']"/>
                   <textarea data-reword="" hidden="hidden" rows="3" t-out="item['row'].statement"/>
                   <div class="cs-controls">
                     <button t-if="item['row'].kind == 'ask'" type="button" class="pbgs-btn" data-reply="">Answer this</button>
@@ -483,6 +484,7 @@
                     <b t-out="ai_labels['draft']"/>
                     <div class="cs-ai-evidence" tabindex="0">
                       <p data-ai-preview=""/>
+                      <span data-ai-warning="" class="cs-read-warning"/>
                       <div data-ai-proof=""/>
                     </div>
                     <div class="cs-controls">

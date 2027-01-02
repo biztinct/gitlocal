@@ -373,6 +373,9 @@ class TestClientWelcome(HttpCase):
         signed_out = self.url_open('/client-setup/logout')
         self.assertEqual(urlsplit(signed_out.url).path, '/web/login')
         self.assertEqual(urlsplit(self.url_open('/client-setup/answers').url).path, '/web/login')
+        # Signing out after the sign-in has ended must not come back to this page after the next sign-in.
+        again = self.url_open('/client-setup/logout')
+        self.assertEqual((urlsplit(again.url).path, urlsplit(again.url).query), ('/web/login', ''))
 
     def test_t2_document_and_sources(self):
         self.authenticate(None, None)

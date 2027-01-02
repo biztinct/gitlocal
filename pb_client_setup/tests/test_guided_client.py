@@ -2464,6 +2464,8 @@ class TestGuidedClient(HttpCase):
         rejected = self.url_open(path, data=dict(new1=new, new2=new, csrf_token='invalid'), allow_redirects=False)
         self.assertIn(rejected.status_code, (400, 403))
         for first, second, message in [('short', 'short', 'Use at least 8 characters.'),
+                                       (self.password, self.password,
+                                        'Choose a different password from the one you were given.'),
                                        (new, token_urlsafe(28), 'The two passwords are not the same.')]:
             wrong = self.url_open(path, data=dict(new1=first, new2=second, csrf_token=token))
             form, token = self._sign_in_form(wrong, path)

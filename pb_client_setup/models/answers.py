@@ -621,13 +621,16 @@ class SetupAnswers(models.Model):
             # A note or file reopens a refused request even during a discussion.
             keep_refusal = action in ('talk', 'skip', 'restore') or (action == 'save' and not words_changed)
             checking = bool(person) or (answer._start_unchecked() and plan._can_check_start(person))
-            if answer._write_revision(vals, draft=action == 'save', confirming=action == 'confirm',
+            recheck = answer._write_revision(vals, draft=action == 'save', confirming=action == 'confirm',
                                       keep_refusal=keep_refusal, client_save=not pack and action == 'save' and checking,
-                                      staff_save=not pack and action == 'save' and not checking):
+                                      staff_save=not pack and action == 'save' and not checking)
+            if recheck and action != 'save':
                 return answer  # An administrator must recheck the correction.
         else:
             answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id,
                                                         current_value_key=value_key(vals.get('value'))))
+        if action == 'save' and not pack and locked_scope is None:
+            plan._carry_card_typing(question, person, answer, revision)
         if (not words_changed and pack and action == 'confirm' and not has_words
                 and pack.name != 'site_brand' and not pack.private_current
                 and not pack.no_change(value) and not pack.blocked(plan.company_id, value)):
@@ -881,6 +884,7 @@ class SetupAnswers(models.Model):
             else:
                 lines = pack.client_partial_lines(value)
             suggestions.append(dict(id=entry.id, revision=entry.revision, lines=lines,
+                                    warning=self._number_warning(entry),
                                     proof=self._proof(entry, items, self._document_types())))
         return suggestions
 
@@ -1104,6 +1108,8 @@ class SetupAnswers(models.Model):
                 row = self._save_answer(key, revision, 'confirm' if action == 'pack_confirm' else 'save', value,
                                         locked_scope=locked_scope, words_changed=words_changed)
             row.write({'guided_input': guided})
+            if action in ('pack_words', 'pack_edit', 'pack_submit', 'pack_edit_many', 'pack_submit_many'):
+                plan._carry_card_typing(question, person, row, revision)
             if edit:
                 edit.unlink()
             if action == 'pack_suggestion' and not pack.validate(value):
