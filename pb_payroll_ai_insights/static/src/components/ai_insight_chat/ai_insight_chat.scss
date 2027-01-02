@@ -776,7 +776,7 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
     }
 
     &::placeholder {
-        color: $text-muted;
+        color: var(--vuf-muted, #6B7280);
     }
 }
 
@@ -1251,7 +1251,7 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
         outline: none;
 
         &:focus { border-color: #5A4BB0; box-shadow: 0 0 0 3px rgba(90, 75, 176, .14); }
-        &::placeholder { color: var(--vuf-ink, #1E1B2E); opacity: 1; }
+        &::placeholder { color: var(--vuf-muted, #6B7280); opacity: 1; }
     }
     .payai-recording-indicator { flex: 1; }
 }

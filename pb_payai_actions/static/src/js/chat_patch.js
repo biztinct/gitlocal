@@ -20,6 +20,7 @@ import { Component, markup, reactive, onMounted, onWillUnmount, useRef, useState
 import { patch } from "@web/core/utils/patch";
 import { registry } from "@web/core/registry";
 import { rpc, RPCError } from "@web/core/network/rpc";
+import { user } from "@web/core/user";
 import { _t } from "@web/core/l10n/translation";
 import { openHub } from "@pb_hub/js/hub_nav";
 import { AiInsightChat, moneyOfCard } from "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat";
@@ -596,7 +597,8 @@ patch(AiInsightChat.prototype, {
     // ------------------------------------------------------------ P2 Amber
     async _payaiRpc(method, args) {
         return rpc("/web/dataset/call_kw", {
-            model: "payroll.ai.conversation", method, args, kwargs: {},
+            model: "payroll.ai.conversation", method, args,
+            kwargs: { context: { ...(user.context || {}) } },
         }, { silent: true });
     },
 

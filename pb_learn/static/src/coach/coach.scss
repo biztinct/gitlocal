@@ -916,7 +916,7 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
         outline: none;
 
         &:focus { border-color: #5A4BB0; }
-        &::placeholder { color: var(--vuf-ink, #1E1B2E); opacity: 1; }
+        &::placeholder { color: var(--vuf-muted, #6B7280); opacity: 1; }
     }
     .lrn-send {
         display: grid;
@@ -1184,7 +1184,7 @@ body.lrn-one-helper {
     }
 
     input:focus { outline: 0; }
-    input::placeholder { color: var(--vuf-ink, #1E1B2E); opacity: 1; }
+    input::placeholder { color: var(--vuf-muted, #6B7280); opacity: 1; }
     &:focus-within { outline: 2px solid var(--vuf-primary, #51459b); }
 }
 

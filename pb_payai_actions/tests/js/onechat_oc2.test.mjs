@@ -1616,14 +1616,21 @@ async function browserWalkFixes() {
     const chartStyle = file("pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.scss");
     const reports = file("pb_payai_reports/static/src/report_page.scss");
     check(/\.lrn-langbtn\s*\{[^}]*white-space: nowrap/.test(guide), "Browser walk 4: language names are kept on one line");
-    const token = file("biz_theme/static/src/scss/vu_tokens.scss").match(/--vuf-ink: #([0-9A-F]{6})/i)[1];
+    // Figures follow the companies ticked at the top: every call that counts sends them.
+    for (const [name, method] of [["chart_renderer/chart_renderer.js", "rpc_chart_bar"],
+        ["ai_insight_chat/ai_insight_chat_full.js", "rpc_send_message"], ["ai_dashboard/ai_dashboard.js", "rpc_get_dashboard"]]) {
+        const code = file("pb_payroll_ai_insights/static/src/components/" + name);
+        check(/kwargs: \{ context: \{ \.\.\.\(user\.context/.test(code.split(`"${method}"`)[1].slice(0, 160)),
+            `${method} sends the ticked companies`);
+    }
+    const token = file("biz_theme/static/src/scss/vu_tokens.scss").match(/--vuf-muted: #([0-9A-F]{6})/i)[1];
     const linear = token.match(/../g).map((byte) => {
         const value = parseInt(byte, 16) / 255;
         return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
     });
     const contrast = 1.05 / (0.05 + 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]);
-    check(contrast >= 4.5 && (coach.match(/::placeholder \{ color: var\(--vuf-ink/g) || []).length >= 2
-        && chatStyle.includes("::placeholder { color: var(--vuf-ink"),
+    check(contrast >= 4.5 && (coach.match(/::placeholder \{ color: var\(--vuf-muted/g) || []).length >= 2
+        && chatStyle.includes("::placeholder { color: var(--vuf-muted"),
     "Browser walk 5: search and both composers use the opaque, high-contrast placeholder color");
     const prompts = ["askAny", "askAnyNoAct", "askPlaceholder"].flatMap((key) => Object.values(CONTENT.chrome[key]));
     check(prompts.every((item) => item.length <= 25), "Browser walk 6: both languages use short prompts");

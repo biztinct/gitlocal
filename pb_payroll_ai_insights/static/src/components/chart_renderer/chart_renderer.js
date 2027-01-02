@@ -2,6 +2,7 @@
 
 import { Component, useRef, useState, onMounted, onWillUnmount, onPatched, onWillUpdateProps } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
+import { user } from "@web/core/user";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { barFacts, compactConfig, shortLabel } from "./chart_facts";
@@ -398,7 +399,7 @@ export class ChartRenderer extends Component {
         try {
             const result = await rpc("/web/dataset/call_kw", {
                 model: "payroll.ai.conversation", method: "rpc_chart_bar",
-                args: [drillKind, drillKeys[info.label]], kwargs: {},
+                args: [drillKind, drillKeys[info.label]], kwargs: { context: { ...(user.context || {}) } },
             }, { silent: true });
             if (this.peopleRequest === request && result?.action && result.count > 0) {
                 this.state.people = result;
@@ -551,7 +552,7 @@ export class ChatChart extends Component {
             const config = { ...this.props.message.chart, type: this.view.type };
             const title = chartTitle(config) || _t("Chart details");
             await rpc("/web/dataset/call_kw", { model: "payroll.ai.dashboard",
-                method: "rpc_add_widget", args: [config, title], kwargs: {} }, { silent: true });
+                method: "rpc_add_widget", args: [config, title], kwargs: { context: { ...(user.context || {}) } } }, { silent: true });
             this.view.pinned = true;
             this.env.bus.trigger("payai:chart-pinned");
         } catch {

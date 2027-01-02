@@ -3,6 +3,7 @@
 import { Component, useState, useRef, onMounted, onWillUnmount } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { user } from "@web/core/user";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { ChatChart } from "../chart_renderer/chart_renderer";
@@ -90,7 +91,7 @@ export class AiInsightChatFull extends Component {
                 model: "payroll.ai.conversation",
                 method: "rpc_send_message",
                 args: [text, this.state.sessionId],
-                kwargs: {},
+                kwargs: { context: { ...(user.context || {}) } },
             });
 
             if (!this._chatIsCurrent(version)) return;
@@ -150,7 +151,7 @@ export class AiInsightChatFull extends Component {
                 model: "payroll.ai.conversation",
                 method: "rpc_start_chat",
                 args: [],
-                kwargs: {},
+                kwargs: { context: { ...(user.context || {}) } },
             });
             if (!this._chatIsCurrent(version)) return;
             if (!result?.session_id) throw new Error("No chat session");
@@ -180,7 +181,7 @@ export class AiInsightChatFull extends Component {
                 model: "payroll.ai.conversation",
                 method: "rpc_get_history",
                 args: [this.state.sessionId],
-                kwargs: {},
+                kwargs: { context: { ...(user.context || {}) } },
             });
             if (this._chatIsCurrent(version) && result.session_id) {
                 this.state.sessionId = result.session_id;

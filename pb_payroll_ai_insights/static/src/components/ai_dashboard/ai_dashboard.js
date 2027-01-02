@@ -3,6 +3,7 @@
 import { Component, useState, useRef, onMounted, onWillUnmount, useEffect } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
+import { user } from "@web/core/user";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { ChartRenderer } from "../chart_renderer/chart_renderer";
@@ -126,7 +127,7 @@ export class AiDashboard extends Component {
                 model: "payroll.ai.dashboard",
                 method: "rpc_save_widget_positions",
                 args: [positions],
-                kwargs: {},
+                kwargs: { context: { ...(user.context || {}) } },
             });
         } catch (error) {
             console.error("Save positions error:", error);
@@ -143,7 +144,7 @@ export class AiDashboard extends Component {
                 model: "payroll.ai.dashboard",
                 method: "rpc_get_dashboard",
                 args: [],
-                kwargs: {},
+                kwargs: { context: { ...(user.context || {}) } },
             });
             this.state.dashboardId = result.dashboard_id;
             this.state.dashboardName = result.name;
@@ -169,7 +170,7 @@ export class AiDashboard extends Component {
                 model: "payroll.ai.dashboard",
                 method: "rpc_remove_widget",
                 args: [widgetId],
-                kwargs: {},
+                kwargs: { context: { ...(user.context || {}) } },
             });
             this.state.widgets = this.state.widgets.filter(w => w.id !== widgetId);
             this.notification.add(_t("Widget removed"), { type: "info" });
@@ -201,7 +202,7 @@ export class AiDashboard extends Component {
                 model: "payroll.ai.dashboard",
                 method: "rpc_generate_dashboard",
                 args: [text],
-                kwargs: {},
+                kwargs: { context: { ...(user.context || {}) } },
             });
             this.state.widgets = result.widgets || [];
             this.state.copilotText = "";
