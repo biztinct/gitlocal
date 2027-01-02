@@ -278,7 +278,19 @@ export class SetupPlan extends Component {
 
     async send() {
         if (await this.load("send_invitations")) {
-            this.notify.add(_t("Invitations are ready to send by email."), { type: "success" });
+            this.notify.add(this.state.plan.already_sent
+                ? _t("Everyone here is already invited. To invite someone again, press New sign-in link next to their name.")
+                : _t("Invitations are ready to send by email."), { type: this.state.plan.already_sent ? "info" : "success" });
+        }
+    }
+    linkLabel(person) { return _t("New sign-in link for %s", person.name); }
+    async newLink(person) { await this.load("new_sign_in_link", [person.id]); }
+    async copyLink() {
+        try {
+            await navigator.clipboard.writeText(this.state.plan.new_link.url);
+            this.notify.add(_t("Link copied."), { type: "success" });
+        } catch {
+            this.notify.add(_t("We could not copy the link. Select it and copy it yourself."), { type: "warning" });
         }
     }
     setAll(key, event) {

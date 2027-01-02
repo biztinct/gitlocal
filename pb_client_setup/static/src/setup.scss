@@ -40,6 +40,13 @@
     .cs-copy { border-inline-start: 3px solid var(--pbgs-p); background: var(--pbgs-soft); padding: 7px 12px; margin-top: 5px; }
     .cs-removed { text-decoration: line-through; color: var(--pbgs-muted); }
     .cs-assign { padding-top: 10px; }
+    .cs-sent { overflow-wrap: anywhere; }
+    .cs-new-link {
+        margin-top: 6px; padding: 12px; border: 1px solid var(--pbgs-line); border-radius: 10px; background: var(--pbgs-soft);
+        input { width: 100%; min-width: 0; border: 1px solid var(--pbgs-line); border-radius: 7px; padding: 6px 8px; color: var(--pbgs-ink); background: var(--pbgs-card); }
+        .pbgs-btn { align-self: start; }
+        small { color: var(--pbgs-ink); }
+    }
     .cs-assign input, .cs-assign select, &.cs-welcome select { border: 1px solid var(--pbgs-line); color: var(--pbgs-ink); background: var(--pbgs-card); border-radius: 7px; padding: 5px 8px; }
     .cs-assign input, .cs-assign select { display: block; width: 100%; }
     summary { cursor: pointer; }

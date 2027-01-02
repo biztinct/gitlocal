@@ -687,6 +687,8 @@ msgid "This invitation is not available."
 msgstr "Undangan ini tidak tersedia."
 
 #. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
 #: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_contact_email_once
 msgid "This person is already on the plan."
 msgstr "Orang ini sudah ada dalam rencana."
@@ -30965,3 +30967,105 @@ msgstr "Detail masuk orang tersebut berubah. Pilih orang itu lagi untuk mengakti
 #: code:addons/pb_client_setup/models/plan.py:0
 msgid "Five incorrect passwords were entered. Choose the person again to switch this on."
 msgstr "Kata sandi salah dimasukkan lima kali. Pilih orang itu lagi untuk mengaktifkannya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Press Send first. That creates this person's sign-in."
+msgstr "Tekan Kirim dahulu. Itu membuat akun masuk untuk orang ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This sign-in cannot be used for client set-up any more."
+msgstr "Akun ini tidak bisa lagi dipakai untuk penyiapan klien."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Only an administrator can make a new sign-in link."
+msgstr "Hanya administrator yang bisa membuat tautan masuk baru."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Here is a new link for your Payobook set-up. It works for %(hours)s hours."
+msgstr "Ini tautan baru untuk penyiapan Payobook Anda. Tautan ini berlaku selama %(hours)s jam."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Choose a new password"
+msgstr "Pilih kata sandi baru"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Your new Payobook sign-in link"
+msgstr "Tautan masuk Payobook baru Anda"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Everyone here is already invited. To invite someone again, press New sign-in link next to their name."
+msgstr "Semua orang di sini sudah diundang. Untuk mengundang lagi, tekan Tautan masuk baru di samping nama orang itu."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Link copied."
+msgstr "Tautan disalin."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "We could not copy the link. Select it and copy it yourself."
+msgstr "Kami tidak bisa menyalin tautan. Pilih lalu salin sendiri."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "New sign-in link for %s"
+msgstr "Tautan masuk baru untuk %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "New sign-in link"
+msgstr "Tautan masuk baru"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "The new link is ready"
+msgstr "Tautan baru sudah siap"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "We are emailing it to them too. You can also copy it and send it yourself."
+msgstr "Kami juga mengirimnya lewat email kepada orang itu. Anda juga bisa menyalin dan mengirimnya sendiri."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "This site does not send email. Copy the link and send it to them yourself."
+msgstr "Situs ini tidak mengirim email. Salin tautan ini dan kirim sendiri kepada orang itu."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Copy link"
+msgstr "Salin tautan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "It works for"
+msgstr "Tautan ini berlaku selama"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "hours. Only send it to this person: anyone who has it can choose their password. Their old password works until they choose a new one."
+msgstr "jam. Kirim hanya kepada orang ini: siapa pun yang memilikinya bisa memilih kata sandinya. Kata sandi lama berlaku sampai orang itu memilih yang baru."

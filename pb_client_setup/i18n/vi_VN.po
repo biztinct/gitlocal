@@ -687,6 +687,8 @@ msgid "This invitation is not available."
 msgstr "Thư mời này không khả dụng."
 
 #. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
 #: model:ir.model.constraint,message:pb_client_setup.constraint_pb_cs_contact_email_once
 msgid "This person is already on the plan."
 msgstr "Người này đã có trong kế hoạch."
@@ -30965,3 +30967,105 @@ msgstr "Thông tin đăng nhập của người đó đã thay đổi. Hãy ch�
 #: code:addons/pb_client_setup/models/plan.py:0
 msgid "Five incorrect passwords were entered. Choose the person again to switch this on."
 msgstr "Mật khẩu đã bị nhập sai năm lần. Hãy chọn lại người đó để bật quyền này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Press Send first. That creates this person's sign-in."
+msgstr "Hãy bấm Gửi trước. Việc đó tạo tài khoản đăng nhập cho người này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "This sign-in cannot be used for client set-up any more."
+msgstr "Tài khoản này không còn dùng được cho phần thiết lập của khách hàng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Only an administrator can make a new sign-in link."
+msgstr "Chỉ quản trị viên mới có thể tạo liên kết đăng nhập mới."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Here is a new link for your Payobook set-up. It works for %(hours)s hours."
+msgstr "Đây là liên kết mới cho phần thiết lập Payobook của bạn. Liên kết dùng được trong %(hours)s giờ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Choose a new password"
+msgstr "Chọn mật khẩu mới"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Your new Payobook sign-in link"
+msgstr "Liên kết đăng nhập Payobook mới của bạn"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Everyone here is already invited. To invite someone again, press New sign-in link next to their name."
+msgstr "Mọi người ở đây đã được mời. Để mời lại ai đó, hãy bấm Liên kết đăng nhập mới cạnh tên của họ."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "Link copied."
+msgstr "Đã sao chép liên kết."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "We could not copy the link. Select it and copy it yourself."
+msgstr "Chúng tôi không sao chép được liên kết. Hãy chọn và tự sao chép."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "New sign-in link for %s"
+msgstr "Liên kết đăng nhập mới cho %s"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "New sign-in link"
+msgstr "Liên kết đăng nhập mới"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "The new link is ready"
+msgstr "Liên kết mới đã sẵn sàng"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "We are emailing it to them too. You can also copy it and send it yourself."
+msgstr "Chúng tôi cũng đang gửi liên kết qua email cho họ. Bạn cũng có thể sao chép và tự gửi."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "This site does not send email. Copy the link and send it to them yourself."
+msgstr "Trang này không gửi email. Hãy sao chép liên kết và tự gửi cho họ."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Copy link"
+msgstr "Sao chép liên kết"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "It works for"
+msgstr "Liên kết dùng được trong"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "hours. Only send it to this person: anyone who has it can choose their password. Their old password works until they choose a new one."
+msgstr "giờ. Chỉ gửi cho người này: ai có liên kết đều có thể chọn mật khẩu của họ. Mật khẩu cũ vẫn dùng được cho đến khi họ chọn mật khẩu mới."

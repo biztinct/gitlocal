@@ -1,8 +1,10 @@
 import json
+import logging
 from uuid import uuid4
 
 from markupsafe import Markup
 from psycopg2.errors import UniqueViolation
+from werkzeug.urls import url_encode
 
 from odoo import Command, api, fields, models, tools
 from odoo.exceptions import AccessError, ConcurrencyError, UserError, ValidationError
@@ -11,6 +13,8 @@ from odoo.tools import email_normalize
 _TEAM = dict(apply_mode='team', apply_user_id=False, apply_mode_user_id=False, apply_mode_date=False,
              apply_guard=False, apply_reset_reason=False, apply_ended_at=False)
 _MANAGER = 'pb_client_setup.group_cs_manager'
+LINK_HOURS = 24
+_logger = logging.getLogger(__name__)
 
 
 # The client band, progress count and importer share the same destinations.
@@ -137,6 +141,22 @@ class SetupContact(models.Model):
         partner = user.partner_id
         partner.signup_prepare(signup_type='signup')
         return partner._get_signup_url_for_action(url=destination)[partner.id]
+
+    def _new_sign_in_link(self):
+        """A link to choose a new password. The old password works until it is used."""
+        self.ensure_one()
+        user = self.user_id.sudo()
+        if not self.invited_at or not user:
+            raise UserError(self.env._('Press Send first. That creates this person\'s sign-in.'))
+        if (not user.active or not user.share or user.company_ids != self.plan_id.company_id
+                or not user._has_group('pb_client_setup.group_cs_client')):
+            raise UserError(self.env._('This sign-in cannot be used for client set-up any more.'))
+        partner = user.partner_id
+        # A different link type also ends an unused invitation.
+        partner.signup_prepare(signup_type='reset')
+        query = url_encode({'db': self.env.cr.dbname, 'redirect': '/client-setup',
+                            'token': partner._generate_signup_token(expiration=LINK_HOURS)})
+        return '%s/web/reset_password?%s' % (partner.get_base_url().rstrip('/'), query)
 
 
 class PlanArea(models.Model):
@@ -516,6 +536,7 @@ class SetupPlan(models.Model):
                 'company': self.company_id.name, 'live': self._is_live(), 'mode': self.mode,
                 'payai': self._payai_panel(settings=True),
                 **self._application_snapshot(editable),
+                'can_make_link': not self.env.user.share and self.env.user.has_group('base.group_system'),
                 'analyst': self.analyst_id.name or '',
                 'topics': topics, 'main': self.main_contact_id.id,
                 'people': [{'id': c.id, 'name': c.name, 'sent': bool(c.invited_at),
@@ -614,6 +635,8 @@ class SetupPlan(models.Model):
             email = email_normalize(value or '')
             if not name or not email:
                 raise UserError(self.env._('Enter a name and a valid work email.'))
+            if email in plan.contact_ids.mapped('email'):
+                raise UserError(self.env._('This person is already on the plan.'))
             person = plan.env['pb.cs.contact'].create({'plan_id': plan.id, 'name': name, 'email': email})
             if not plan.main_contact_id:
                 plan.main_contact_id = person
@@ -635,7 +658,8 @@ class SetupPlan(models.Model):
         people = plan.main_contact_id
         if plan.mode == 'client':
             people |= topics.owner_id
-        for contact in people.filtered(lambda c: not c.invited_at):
+        new_people = people.filtered(lambda c: not c.invited_at)
+        for contact in new_people:
             link = contact._make_sign_in('/client-setup')
             user = contact.user_id
             recipient = contact.with_context(lang=user.lang)
@@ -648,7 +672,8 @@ class SetupPlan(models.Model):
             plan.env['mail.mail'].sudo().create({'subject': self.env._('Your Payobook set-up invitation'),
                                                  'body_html': body, 'email_to': contact.email, 'auto_delete': True})
             contact.invited_at = fields.Datetime.now()
-        if plan.mode == 'analyst' and plan.analyst_id != plan.notified_analyst_id:
+        new_analyst = plan.mode == 'analyst' and plan.analyst_id != plan.notified_analyst_id
+        if new_analyst:
             analyst = plan.analyst_id
             if not analyst.email:
                 raise UserError(self.env._('Add a work email for the analyst before sending the plan.'))
@@ -660,4 +685,30 @@ class SetupPlan(models.Model):
             self.env['mail.mail'].sudo().create({'subject': translated._('Your client set-up questions'),
                                                  'email_to': analyst.email, 'body_html': body, 'auto_delete': True})
             plan.notified_analyst_id = analyst
-        return plan._snapshot()
+        return dict(plan._snapshot(), already_sent=not new_people and not new_analyst)
+
+    @api.model
+    def new_sign_in_link(self, contact_id):
+        user = self.env.user
+        if user.share or not user.has_group('base.group_system'):
+            raise AccessError(self.env._('Only an administrator can make a new sign-in link.'))
+        plan = self._admin_plan()
+        plan._lock_for_change()
+        contact = plan.contact_ids.filtered(lambda c: c.id == contact_id)
+        if not contact:
+            raise UserError(self.env._('Choose a person on this plan.'))
+        link = contact._new_sign_in_link()
+        contact.invited_at = fields.Datetime.now()
+        emailed = bool(self.env['ir.mail_server'].sudo().search_count([], limit=1))
+        if emailed:
+            recipient = contact.with_context(lang=contact.user_id.lang).env
+            body = Markup('<p>%s</p><p>%s</p><p><a href="%s">%s</a></p>') % (
+                recipient._('Hello %(name)s,', name=contact.name),
+                recipient._('Here is a new link for your Payobook set-up. It works for %(hours)s hours.', hours=LINK_HOURS),
+                link, recipient._('Choose a new password'))
+            self.env['mail.mail'].sudo().create({
+                'subject': recipient._('Your new Payobook sign-in link'), 'body_html': body,
+                'email_to': contact.user_id.partner_id.email or contact.email, 'auto_delete': True})
+        _logger.info('New client set-up sign-in link for contact %s by user %s', contact.id, user.id)
+        return dict(plan._snapshot(), new_link=dict(
+            id=contact.id, name=contact.name, url=link, hours=LINK_HOURS, emailed=emailed))

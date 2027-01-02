@@ -1,5 +1,5 @@
 from secrets import token_urlsafe
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import parse_qs, urlsplit, urlunsplit
 
 from lxml import html
 
@@ -229,6 +229,59 @@ class TestSetupPlan(TransactionCase):
         self.assertEqual(self.env['mail.mail'].search_count([('subject', '=', 'Your Payobook set-up invitation'),
                                                              ('email_to', 'in', self.people.mapped('email'))]), 2)
 
+    def test_new_sign_in_link(self):
+        main, other = self.people
+        with self.assertRaises(UserError):
+            self.plan.new_sign_in_link(main.id)
+        self.assertFalse(self.plan.send_invitations()['already_sent'])
+        self.assertTrue(self.plan.send_invitations()['already_sent'])
+        partner = main.user_id.partner_id
+        invitation = partner._generate_signup_token()
+        servers = self.env['ir.mail_server'].search([])
+        servers.active = False
+        subject = [('subject', '=', 'Your new Payobook sign-in link')]
+        before = self.env['mail.mail'].search_count(subject)
+        link = self.plan.new_sign_in_link(main.id)['new_link']
+        self.assertEqual((link['id'], link['emailed']), (main.id, False))
+        self.assertEqual(self.env['mail.mail'].search_count(subject), before)
+        token = parse_qs(urlsplit(link['url']).query)['token'][0]
+        self.assertEqual(partner._get_partner_from_token(token), partner)
+        self.assertFalse(partner._get_partner_from_token(invitation), 'The unused invitation has ended.')
+        self.env['ir.mail_server'].create({'name': 'Example', 'smtp_host': 'localhost'})
+        self.assertTrue(self.plan.new_sign_in_link(main.id)['new_link']['emailed'])
+        mail = self.env['mail.mail'].search(subject, limit=1, order='id desc')
+        self.assertEqual(mail.email_to, main.email)
+        self.assertNotIn('Odoo', mail.body_html)
+        # A page opened later never shows the link again.
+        self.assertNotIn('new_link', self.plan.read_plan())
+
+    def test_new_sign_in_link_rights(self):
+        main, other = self.people
+        self.plan.send_invitations()
+        company = self.plan.company_id
+        manager = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Set-up manager', 'login': 'setup-manager-link@example.invalid', 'company_id': company.id,
+            'company_ids': [Command.set(company.ids)], 'group_ids': [Command.set([
+                self.env.ref('base.group_user').id, self.env.ref('pb_client_setup.group_cs_manager').id])]})
+        self.assertFalse(self.plan.with_user(manager).read_plan()['can_make_link'])
+        for user in (manager, main.user_id):
+            with self.assertRaises(AccessError):
+                self.plan.with_user(user).new_sign_in_link(other.id)
+        elsewhere = self.env['pb.cs.plan'].create({
+            'company_id': self.env['res.company'].create({'name': 'Fern Works'}).id})
+        person = self.env['pb.cs.contact'].create({'plan_id': elsewhere.id, 'name': 'Ash Moss',
+                                                   'email': 'moss@example.invalid'})
+        for key in (person.id, False, str(main.id)):
+            with self.assertRaises(UserError):
+                self.plan.new_sign_in_link(key)
+        main.user_id.active = False
+        with self.assertRaises(UserError):
+            self.plan.new_sign_in_link(main.id)
+
+    def test_same_person_twice(self):
+        with self.assertRaisesRegex(UserError, 'already on the plan'):
+            self.plan.change_plan('contact', 'Mira Fern', 'FERN@example.invalid')
+
     def test_first_open(self):
         company = self.env['res.company'].create({'name': 'Cedar Works'})
         plans = self.env['pb.cs.plan'].with_company(company)
@@ -340,6 +393,27 @@ class TestClientWelcome(HttpCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(urlsplit(response.url).path, '/client-setup')
         self.assertIn('Welcome, Mira', html.fromstring(response.content).text_content())
+
+    def test_new_link_replaces_a_password(self):
+        person = self.plan.main_contact_id
+        person.invited_at = '2027-01-01'
+        person.user_id.pb_must_change_password = True
+        parts = urlsplit(self.plan.new_sign_in_link(person.id)['new_link']['url'])
+        path = urlunsplit(('', '', parts.path, parts.query, ''))
+        self.authenticate(None, None)
+        form = html.fromstring(self.url_open(path).content).xpath('//input[@name="confirm_password"]/ancestor::form')[0]
+        values = {e.get('name'): e.get('value', '') for e in form.xpath('.//input[@name]')}
+        password = token_urlsafe(26)
+        values.update(password=password, confirm_password=password)
+        self.assertNotIn('Odoo', html.fromstring(self.url_open(path, data=values).content).text_content())
+        self.assertFalse(person.user_id.pb_must_change_password)
+        csrf = html.fromstring(self.url_open('/web/login').content).xpath('//input[@name="csrf_token"]/@value')[0]
+        response = self.url_open('/web/login', data={'login': person.user_id.login, 'password': password, 'csrf_token': csrf})
+        self.assertEqual(urlsplit(response.url).path, '/client-setup')
+        self.assertIn('Welcome, Mira', html.fromstring(response.content).text_content())
+        # Signing in ends the link.
+        token = parse_qs(parts.query)['token'][0]
+        self.assertFalse(person.user_id.partner_id._get_partner_from_token(token))
 
     def test_first_answer_renders_a_revision_and_saves(self):
         self.authenticate(None, None)

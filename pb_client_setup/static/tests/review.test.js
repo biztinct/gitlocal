@@ -2078,6 +2078,33 @@ test("Plan can save, rename and remove a mix without a page reload", async () =>
     expect(calls).toEqual([["save_set", false, "New mix"], ["rename_set", 3, "Updated mix"], ["delete_set", 3, false]]);
 });
 
+test("A new sign-in link shows next to its person and goes away with the next change", async () => {
+    const people = [{ id: 4, name: "Ari Lake", sent: true }, { id: 5, name: "Kim Moss", sent: false }];
+    const calls = [];
+    onRpc("pb.cs.plan", "read_plan", () => setPage({ people, can_make_link: true }));
+    onRpc("pb.cs.plan", "change_plan", () => setPage({ people, can_make_link: true }));
+    onRpc("pb.cs.plan", "new_sign_in_link", ({ args }) => {
+        calls.push(args);
+        return setPage({ people, can_make_link: true, new_link: { id: 4, name: "Ari Lake", url: "https://example.invalid/a", hours: 24, emailed: false } });
+    });
+    const ui = await mountWithCleanup(SetupPlan);
+    expect(".cs-sent").toHaveCount(1);
+    await contains(".cs-sent [aria-label='New sign-in link for Ari Lake']").click();
+    expect(calls).toEqual([[4]]);
+    expect(".cs-new-link input").toHaveValue("https://example.invalid/a");
+    expect(".cs-new-link").toHaveText(/does not send email/);
+    await ui.change("main", 4);
+    await animationFrame();
+    expect(".cs-new-link").toHaveCount(0);
+});
+
+test("Only an administrator sees the new sign-in link button", async () => {
+    onRpc("pb.cs.plan", "read_plan", () => setPage({ people: [{ id: 4, name: "Ari Lake", sent: true }] }));
+    await mountWithCleanup(SetupPlan);
+    expect(".cs-sent").toHaveCount(1);
+    expect(".cs-sent button").toHaveCount(0);
+});
+
 test("Set name errors keep the typed name and return focus", async () => {
     onRpc("pb.cs.plan", "read_plan", () => setPage({
         sets: [{ id: 2, name: "Orchid mix", topics: 9, questions: 103 }],

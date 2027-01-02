@@ -165,7 +165,11 @@ class ClientWelcome(http.Controller):
 
 class ClientSignup(AuthSignupHome):
     def do_signup(self, qcontext, do_login=True):
+        partner = request.env['res.partner'].sudo()._get_partner_from_token(qcontext.get('token') or '')
         result = super().do_signup(qcontext, do_login=do_login)
+        if partner:
+            # They have just chosen their own password, so do not ask for another one.
+            partner.user_ids.filtered(lambda u: u._has_group(CLIENT_GROUP)).pb_must_change_password = False
         if do_login and request.session.uid and request.env.user._has_group(CLIENT_GROUP):
             # The standard form has validated the token, set the password and completed sign-in.
             # Finish before the website account page and its generic welcome email.

@@ -208,7 +208,18 @@
             </div></details>
             <button class="pbgs-btn pbgs-btn--out" t-att-disabled="state.busy" t-on-click="send"><t t-out="icon('send')"/> Send</button>
             <button t-if="state.plan.live" class="pbgs-btn" t-att-disabled="state.busy" t-on-click="remind">Send reminder</button>
-            <div t-foreach="state.plan.people.filter(p => p.sent)" t-as="p" t-key="p.id"><t t-esc="p.name"/> · Invitation sent</div>
+            <div t-foreach="state.plan.people.filter(p => p.sent)" t-as="p" t-key="p.id" class="cs-sent">
+              <div><t t-esc="p.name"/> · Invitation sent</div>
+              <button t-if="state.plan.can_make_link" class="cs-link" t-att-disabled="state.busy" t-att-aria-label="linkLabel(p)" t-on-click="() => this.newLink(p)">New sign-in link</button>
+              <div t-if="state.plan.new_link?.id === p.id" class="cs-new-link pbgs-col" role="status">
+                <b>The new link is ready</b>
+                <span t-if="state.plan.new_link.emailed">We are emailing it to them too. You can also copy it and send it yourself.</span>
+                <span t-else="">This site does not send email. Copy the link and send it to them yourself.</span>
+                <input type="text" readonly="readonly" aria-label="New sign-in link" t-att-value="state.plan.new_link.url" t-on-focus="ev => ev.target.select()"/>
+                <button class="pbgs-btn pbgs-btn--sm" t-on-click="copyLink">Copy link</button>
+                <small>It works for <t t-esc="state.plan.new_link.hours"/> hours. Only send it to this person: anyone who has it can choose their password. Their old password works until they choose a new one.</small>
+              </div>
+            </div>
           </section>
           <section t-if="state.plan.pay_files?.length" class="pbgs-card pbgs-col pbgs-pad">
             <h3>Pay from your files</h3>
