@@ -3270,6 +3270,23 @@ function mountAnswers() {
     const restore = find("[data-usual-restore]");
     restore?.addEventListener("click", () => submitUsual(restore.dataset.area,
         [{id: Number(question), token: restore.dataset.token}], "usual_restore"));
+    function confirmReplacement(button, submit) {
+        const prompt = button.nextElementSibling;
+        button.hidden = true;
+        prompt.hidden = false;
+        const keep = prompt.querySelector("[data-keep-answer]");
+        keep.focus();
+        function restore() {
+            prompt.hidden = true;
+            button.hidden = false;
+            button.focus();
+        }
+        keep.onclick = restore;
+        prompt.querySelector("[data-replace]").onclick = () => {
+            restore();
+            submit();
+        };
+    }
     const ai = find("[data-payai]");
     if (ai) {
         const status = ai.querySelector("[data-ai-status]");
@@ -3285,6 +3302,7 @@ function mountAnswers() {
             for (const item of items) {
                 const card = ai.querySelector("[data-ai-template]").content.firstElementChild.cloneNode(true);
                 card.dataset.item = item.id;
+                if (item.replace) card.dataset.replaceRevision = item.revision;
                 card.querySelector("[data-ai-preview]").textContent = item.text;
                 for (const proof of item.proof) {
                     const label = document.createElement("small");
@@ -3297,7 +3315,7 @@ function mountAnswers() {
             }
         }
         drawDrafts(JSON.parse(drafts.dataset.initial));
-        async function ask(action, form, card) {
+        async function ask(action, form, card, replace = false) {
             const output = action === "explain" && words ? words :
                 action === "follow" ? ai.querySelector("[data-ai-reply]") : status;
             const buttons = form ? [...form.querySelectorAll("button")] :
@@ -3318,7 +3336,8 @@ function mountAnswers() {
                 const start = revision;
                 data.set("action", action);
                 data.set("question", question);
-                data.set("revision", start);
+                data.set("revision", replace ? card.dataset.replaceRevision : start);
+                if (replace) data.set("replace", "1");
                 data.set("csrf_token", csrf);
                 data.set("item", card?.dataset.item || ai.dataset.last || "0");
                 if (action === "fill") drafts.classList.add("cs-ai-reading");
@@ -3379,7 +3398,13 @@ function mountAnswers() {
         });
         ai.addEventListener("click", event => {
             const button = event.target.closest("[data-ai-action]");
-            if (button) ask(button.dataset.aiAction, null, button.closest("[data-item]"));
+            if (!button) return;
+            const card = button.closest("[data-item]");
+            if (button.dataset.aiAction === "use" && card.dataset.replaceRevision) {
+                confirmReplacement(button, () => ask("use", null, card, true));
+            } else {
+                ask(button.dataset.aiAction, null, card);
+            }
         });
         const keep = ai.querySelector("[data-ai-keep]");
         keep?.addEventListener("click", () => submitUsual(keep.dataset.area, [selection(keep)]));
@@ -3464,7 +3489,7 @@ function mountAnswers() {
         find("[data-detected]").hidden = true;
         if (extra.length) { mark(); await save(); }
     });
-    async function readWords(button, row) {
+    async function readWords(button, row, replace = false) {
         if (!(await saveDetails())) return;
         const data = new FormData();
         data.set("csrf_token", csrf);
@@ -3472,6 +3497,10 @@ function mountAnswers() {
             data.set("item", row.dataset.found);
             data.set("revision", row.dataset.version);
             data.set("action", button.dataset.decision);
+            if (replace) {
+                data.set("replace", "1");
+                data.set("answer_revision", button.dataset.revision);
+            }
             data.set("statement", row.querySelector("[data-reword]").value);
         } else {
             data.set("revision", revision);
@@ -3500,7 +3529,12 @@ function mountAnswers() {
     }
     for (const button of all("[data-decision]")) button.addEventListener("click", () => {
         const row = button.closest("[data-found]");
+        if (button.dataset.decision === "accept" && button.dataset.revision) {
+            return confirmReplacement(button, () => readWords(button, row, true));
+        }
         if (button.dataset.decision === "reword") {
+            const prompt = row.querySelector("[data-replace-answer]");
+            if (prompt) prompt.hidden = true;
             const text = row.querySelector("[data-result-text]");
             if (text) text.hidden = true;
             row.querySelector("textarea").hidden = false;

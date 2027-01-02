@@ -1745,7 +1745,7 @@ class TestPayRead(HttpCase):
             with self.assertRaises(AccessError):
                 self.admin.pay_file_help(1, 1, 'test')
 
-    def test_pay_help_off_has_no_extra_pay_review_queries(self):
+    def test_pay_help_off_only_checks_for_history(self):
         u, _ = self._save()
         self.admin.save_payai_settings(dict(self.plan._payai_settings(), enabled=False))
         self.assertTrue(self.plan.payai_off)
@@ -1761,7 +1761,7 @@ class TestPayRead(HttpCase):
         with patch.object(type(self.plan), '_pay_help_panel', return_value=None):
             baseline = count()
         with patch.object(type(self.plan), '_connection', side_effect=AssertionError('Unexpected connection')):
-            self.assertEqual(count(), baseline)
+            self.assertEqual(count(), baseline + 1)
 
     def test_pay_help_preview_setting_reservation_and_explicit_role(self):
         for n in range(3):
@@ -1799,12 +1799,23 @@ class TestPayRead(HttpCase):
             self.assertEqual((audit.pay_file, audit.pay_mode, audit.pay_bytes, audit.requested_by),
                              (u.id, 'hidden', next_preview['size'], self.admin.env.user))
             self.assertTrue(audit.pay_digest and not audit.explanation)
+            self.assertTrue(result['history'][0]['ok'])
             new = self.admin.pay_file_help(*args, approval=next_preview['approval'])['preview']
             provider.assert_called_once()
             provider.return_value = None
             failed = self.admin.pay_file_help(*args, approval=new['approval'])
             self.assertTrue(failed['error'])
             self.assertEqual(failed['left'], 1)
+            self.assertFalse(failed['history'][0]['ok'])
+            provider.return_value = 'No valid columns here.'
+            preview = self.admin.pay_file_help(*args)['preview']
+            rejected = self.admin.pay_file_help(*args, approval=preview['approval'])
+            self.assertIn('used one read', rejected['error'])
+            self.assertEqual(rejected['left'], 0)
+            self.assertFalse(rejected['history'][0]['ok'])
+            self.admin.save_payai_settings(dict(self.plan._payai_settings(), enabled=False))
+            self.assertEqual(self.admin.pay_review(u.id)['payai'], dict(left=0, history=rejected['history']))
+            self.assertFalse(self.manager.pay_review(u.id)['payai'])
             self.admin.pay_review(u.id, u.revision, 'role', key=key, role='earning', token=draft['token'])
             self.assertFalse(self._item('Fuel')['review_role'])
             self.assertEqual(self._item('Fuel')['role'], 'earning')

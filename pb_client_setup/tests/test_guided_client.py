@@ -2119,7 +2119,14 @@ class TestGuidedClient(HttpCase):
         cookie = [item.value for item in self.opener.cookies if item.name == 'session_id'][-1]
         self.browser_js(self.page_url, """
             (async () => {
-                const payday = document.querySelector('[data-time-row="2"] [data-box=pay_date]');
+                const row = () => document.querySelector('[data-time-row="2"]');
+                document.querySelector("[data-usual-edit]")?.click();
+                for (let i = 0; i < 250 && !row()?.getBoundingClientRect().height; i++) {
+                    await new Promise(resolve => setTimeout(resolve, 40));
+                }
+                const payday = row().querySelector("[data-box=pay_date]");
+                const month = row().querySelector(".cs-leave-name strong").textContent;
+                if (document.documentElement.scrollWidth > innerWidth) throw Error("Page is wider than the screen");
                 payday.value = "2072-01-10";
                 payday.dispatchEvent(new Event("input", {bubbles: true}));
                 const submit = document.querySelector("[data-pack-submit]");
@@ -2129,7 +2136,7 @@ class TestGuidedClient(HttpCase):
                     const error = document.querySelector(".cs-box-error[aria-live]");
                     if (error && error === document.activeElement && error.getBoundingClientRect().top >= 0 &&
                         error.getBoundingClientRect().bottom <= innerHeight) {
-                        if (!error.textContent.includes("Row 3") || payday.getAttribute("aria-invalid") !== "true" ||
+                        if (!error.textContent.startsWith(month + ":") || payday.getAttribute("aria-invalid") !== "true" ||
                             payday.getAttribute("aria-errormessage") !== error.id) throw Error("Wrong row or field");
                         console.log("test successful");
                         return;

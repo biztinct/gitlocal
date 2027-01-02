@@ -7152,8 +7152,8 @@ msgstr "Anda mengubah kalimatnya. Masukkan jawaban yang sesuai di formulir."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/reading.py:0
-msgid "Check the existing answer in the form first."
-msgstr "Periksa dulu jawaban yang ada di formulir."
+msgid "Check the existing answer in the form. If you cannot change it there, ask the Payobook team."
+msgstr "Periksa jawaban yang ada di formulir. Jika Anda tidak bisa mengubahnya di sana, hubungi tim Payobook."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -13217,7 +13217,7 @@ msgstr "Di pengaturan saat ini"
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0 model_terms:ir.ui.view,arch_db:pb_client_setup.replace_answer
 msgid "Keep my answer"
 msgstr "Pertahankan jawaban saya"
 
@@ -18948,7 +18948,7 @@ msgstr "lalu"
 #. module: pb_client_setup
 #. odoo-javascript
 #. odoo-python
-#: code:addons/pb_client_setup/static/src/answers_page.js:0 model_terms:ir.ui.view,arch_db:pb_client_setup.answers model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__kept code:addons/pb_client_setup/models/pay_read.py:0
+#: code:addons/pb_client_setup/static/src/answers_page.js:0 model_terms:ir.ui.view,arch_db:pb_client_setup.answers model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__kept code:addons/pb_client_setup/models/pay_read.py:0 code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Saved"
 msgstr "Tersimpan"
 
@@ -29838,20 +29838,20 @@ msgstr "%s bulan sudah diperiksa"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
-msgid "1 person checked"
-msgstr "1 orang sudah diperiksa"
+msgid "1 pay line checked"
+msgstr "1 baris gaji diperiksa"
 
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
-msgid "1 person to check"
-msgstr "1 orang perlu diperiksa"
+msgid "1 pay line to check"
+msgstr "1 baris gaji perlu diperiksa"
 
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
-msgid "Checked %s of %s people"
-msgstr "Sudah memeriksa %s dari %s orang"
+msgid "%s of %s pay lines checked"
+msgstr "%s dari %s baris gaji diperiksa"
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -30410,8 +30410,8 @@ msgstr "Jangan unggah daftar karyawan atau lembar gaji di sini. PayAI akan melew
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
-msgid "For ordinary files, PayAI skips staff lists and pay sheets. Pay amounts and personal details stay here."
-msgstr "Untuk berkas biasa, PayAI melewati daftar karyawan dan lembar gaji. Jumlah gaji dan data pribadi tetap di sini."
+msgid "PayAI always hides names, staff numbers, bank details and ID numbers. It sends pay amounts only if you choose Include pay figures."
+msgstr "PayAI selalu menyembunyikan nama, nomor karyawan, detail bank, dan nomor identitas. PayAI hanya mengirim jumlah gaji jika Anda memilih Sertakan angka gaji."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -30876,3 +30876,36 @@ msgstr "Orang ini perlu masuk dan memilih kata sandi sendiri terlebih dahulu."
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 msgid "Managers must choose their own password before you can select them."
 msgstr "Manajer harus memilih kata sandi sendiri sebelum Anda dapat memilihnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Choose Replace my answer to use this suggestion."
+msgstr "Pilih Ganti jawaban saya untuk menggunakan saran ini."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.replace_answer
+msgid "You already have an answer. Replace it with this?"
+msgstr "Anda sudah punya jawaban. Ganti dengan jawaban ini?"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.replace_answer
+msgid "Replace my answer"
+msgstr "Ganti jawaban saya"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "A new explanation uses one read."
+msgstr "Penjelasan baru memakai satu kali baca."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "No usable reply"
+msgstr "Tidak ada balasan yang bisa digunakan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "With this change %s of %s pay lines match."
+msgstr "Dengan perubahan ini, %s dari %s baris gaji cocok."

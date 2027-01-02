@@ -181,6 +181,10 @@ class Document(models.Model):
         items = plan._inventory(person, lookup=True) if accepted or written.filtered('evidence') else {}
         by_answer = {a.id: row for (_, a, _, _), row in zip(form, rows)}
         by_question = {a.question_id.id: a for _, a, _, _ in form}
+        targets = (written.target_id & questions).filtered(lambda q: q.id not in by_question)
+        if targets:
+            by_question.update({a.question_id.id: a for a in plan.env['pb.cs.answer'].search([
+                ('plan_id', '=', plan.id), ('question_id', 'in', targets.ids)])})
         for entry in accepted:
             if (not entry.accepted_id.staff_entered and entry.accepted_revision == entry.accepted_id.revision
                     and plan._evidence_current(entry, items)):
@@ -203,6 +207,8 @@ class Document(models.Model):
                 if existing and existing._matches_plain_suggestion(entry):
                     rows[-1].update(proposal=False, already_answered=True, note=self.env._('Already answered this way.'))
                 elif adapter:
+                    if existing and (plan._read_has_answer(existing) or existing.file_ids):
+                        rows[-1]['replace_revision'] = existing.revision
                     rows[-1]['note'] = self.env._('Draft in: %(place)s', place=adapter.label)
                     rows[-1]['preview'] = adapter.preview(entry.proposal)
                     if isinstance(adapter, Pack) and adapter.name == 'late':
@@ -271,7 +277,7 @@ class Document(models.Model):
 
     @api.model
     def _change_document(self, action, token, number='', statement='', area=0, source='', kind='manual',
-                         *, review_recipient=None):
+                         *, review_recipient=None, replace=False, answer_revision=None):
         plan, person = self._document_actor(changing=True)
         doc = self._document(plan, person)
         if token != doc['token']:
@@ -292,7 +298,8 @@ class Document(models.Model):
             plan.env['pb.cs.line'].create({'plan_id': plan.id, 'area_id': area, 'author_id': self.env.uid,
                 'statement': statement, 'source': source, 'quote': statement, 'kind': kind})
         elif action in ('edit', 'drop', 'accept') and row and row['entry'] and row.get('proof'):
-            self._decide_proposal(row['entry'], row['revision'], action, statement)
+            self._decide_proposal(row['entry'], row['revision'], action, statement,
+                                  replace=replace, answer_revision=answer_revision)
         elif action in ('edit', 'drop') and row and row['entry']:
             entry = plan.env['pb.cs.line'].browse(row['entry'])
             record(row, entry.statement)

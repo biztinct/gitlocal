@@ -15,10 +15,14 @@ export async function payaiSubmit(panel, thread) {
             panel.threads = await this.orm.call("pb.cs.plan", "answer_payai_message", [thread.id, thread.reply]);
             this.notify.add(_t("Reply sent."), {type: "success"});
         } else {
+            panel.saved = false;
             const values = {...panel.values, setup: Number(panel.values.setup), live: Number(panel.values.live)};
             const updated = await this.orm.call("pb.cs.plan", "save_payai_settings", [values]);
             Object.assign(panel, {values: updated.values, usage: updated.usage, history: updated.history});
-            this.notify.add(_t("PayAI settings saved."), {type: "success"});
+            panel.saved = true;
+            setTimeout(() => {
+                if (panel.values.version === updated.values.version) panel.saved = false;
+            }, 2500);
         }
     } catch (error) {
         this.state.error = error.data?.message || _t("The plan changed. Reload it and try again.");

@@ -404,6 +404,7 @@ class TestPayaiReader(unittest.TestCase):
         labels = controller.split("data['ai_labels'] = dict(", 1)[1].split("data['payai_drafts_json']", 1)[0]
         strings.update(re.findall(r"request.env._\('([^']+)'\)", labels))
         for path, query in [('views/answers.xml', './/*[@data-payai]'),
+                            ('views/requirements.xml', './/*[@id="replace_answer"]'),
                             ('static/src/review.xml', './/*[@t-name="pb_client_setup.PayaiPanel"]')]:
             root = ElementTree.parse(ROOT / path).find(query)
             strings.update(t.strip() for t in root.itertext() if t.strip() and t.strip() != '·')

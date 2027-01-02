@@ -7152,8 +7152,8 @@ msgstr "Bạn đã sửa nội dung. Hãy nhập câu trả lời tương ứng 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/reading.py:0
-msgid "Check the existing answer in the form first."
-msgstr "Trước tiên, hãy kiểm tra câu trả lời hiện tại trong biểu mẫu."
+msgid "Check the existing answer in the form. If you cannot change it there, ask the Payobook team."
+msgstr "Hãy kiểm tra câu trả lời hiện có trong biểu mẫu. Nếu bạn không thể sửa ở đó, hãy hỏi đội ngũ Payobook."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -13217,7 +13217,7 @@ msgstr "Hiện có trong cài đặt"
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0 model_terms:ir.ui.view,arch_db:pb_client_setup.replace_answer
 msgid "Keep my answer"
 msgstr "Giữ câu trả lời của tôi"
 
@@ -18948,7 +18948,7 @@ msgstr "sau đó"
 #. module: pb_client_setup
 #. odoo-javascript
 #. odoo-python
-#: code:addons/pb_client_setup/static/src/answers_page.js:0 model_terms:ir.ui.view,arch_db:pb_client_setup.answers model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__kept code:addons/pb_client_setup/models/pay_read.py:0
+#: code:addons/pb_client_setup/static/src/answers_page.js:0 model_terms:ir.ui.view,arch_db:pb_client_setup.answers model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_upload__state__kept code:addons/pb_client_setup/models/pay_read.py:0 code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Saved"
 msgstr "Đã lưu"
 
@@ -29838,20 +29838,20 @@ msgstr "Đã kiểm tra %s tháng"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
-msgid "1 person checked"
-msgstr "Đã kiểm tra 1 người"
+msgid "1 pay line checked"
+msgstr "Đã kiểm tra 1 dòng lương"
 
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
-msgid "1 person to check"
-msgstr "Cần kiểm tra 1 người"
+msgid "1 pay line to check"
+msgstr "Cần kiểm tra 1 dòng lương"
 
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/pay_review.js:0
-msgid "Checked %s of %s people"
-msgstr "Đã kiểm tra %s trong số %s người"
+msgid "%s of %s pay lines checked"
+msgstr "Đã kiểm tra %s trong số %s dòng lương"
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -30410,8 +30410,8 @@ msgstr "Không tải danh sách nhân viên hoặc bảng lương lên đây. Pa
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
-msgid "For ordinary files, PayAI skips staff lists and pay sheets. Pay amounts and personal details stay here."
-msgstr "Với tệp thông thường, PayAI bỏ qua danh sách nhân viên và bảng lương. Số tiền lương và thông tin cá nhân được giữ tại đây."
+msgid "PayAI always hides names, staff numbers, bank details and ID numbers. It sends pay amounts only if you choose Include pay figures."
+msgstr "PayAI luôn ẩn tên, mã nhân viên, thông tin ngân hàng và số giấy tờ tùy thân. PayAI chỉ gửi số tiền lương khi bạn chọn Gửi thêm số liệu tính lương."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -30876,3 +30876,36 @@ msgstr "Người này cần đăng nhập và tự chọn mật khẩu trước.
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 msgid "Managers must choose their own password before you can select them."
 msgstr "Bạn chỉ có thể chọn người quản lý sau khi họ tự chọn mật khẩu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Choose Replace my answer to use this suggestion."
+msgstr "Chọn Thay câu trả lời của tôi để dùng gợi ý này."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.replace_answer
+msgid "You already have an answer. Replace it with this?"
+msgstr "Bạn đã có câu trả lời. Bạn có muốn thay bằng câu trả lời này không?"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.replace_answer
+msgid "Replace my answer"
+msgstr "Thay câu trả lời của tôi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "A new explanation uses one read."
+msgstr "Mỗi lần giải thích mới dùng một lượt đọc."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.xml:0
+msgid "No usable reply"
+msgstr "Không có phản hồi dùng được"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/pay_review.js:0
+msgid "With this change %s of %s pay lines match."
+msgstr "Sau khi thay đổi, %s trong số %s dòng lương khớp."

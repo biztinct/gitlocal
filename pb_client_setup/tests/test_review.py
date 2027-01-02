@@ -308,6 +308,25 @@ class TestReview(TransactionCase):
         self.assertEqual(row['kind'], 'updated')
         self.assertEqual(row['value']['choice'], 'both')
 
+    def test_document_replacement_checks_the_answer_revision_too(self):
+        answer = self.answer('plain', dict(choice='both', words=''))
+        line = self._plain_line()
+        doc = self.service._document(self.plan, self.plan.env['pb.cs.contact'])
+        item = next(r for r in doc['lines'] if r['entry'] == line.id)
+        self.assertEqual(item['replace_revision'], answer.revision)
+        with self.assertRaises(UserError):
+            self.service._decide_proposal(line.id, line.revision, 'accept', answer_revision=answer.revision)
+        with self.assertRaises(UserError):
+            self.service._decide_proposal(line.id, line.revision, 'accept', replace=True,
+                                           answer_revision=answer.revision - 1)
+        self.assertFalse(line.accepted_id)
+        self.assertEqual(answer.value['choice'], 'both')
+        self.service._change_document('accept', doc['token'], item['number'], replace=True,
+                                      answer_revision=item['replace_revision'])
+        self.assertEqual(line.accepted_id, answer)
+        self.assertEqual(answer.value['choice'], 'clock')
+        self.assertEqual(answer.revision, item['replace_revision'] + 1)
+
     def test_equal_plain_suggestion_keeps_saved_decision(self):
         answer = self.answer('plain', dict(choice='both', words=''))
         self.change('accept', answer)

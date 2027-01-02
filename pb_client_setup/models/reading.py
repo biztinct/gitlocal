@@ -923,7 +923,34 @@ class ReadService(models.Model):
                           'quote': ref['quote']})
         return proof
 
-    def _accept_proposal(self, entry, person):
+    def _read_has_answer(self, answer):
+        return bool(answer and (answer.value or answer.guided_input or answer.fill_upload_id or answer.usual_kept))
+
+    def _read_locked_message(self):
+        return self.env._('Check the existing answer in the form. If you cannot change it there, ask the Payobook team.')
+
+    def _check_read_answer(self, question, person, answer, replace, revision):
+        # Reuse the form's actor, scope, delegation and write checks under the plan lock.
+        plan, actor, _, _, current = self.sudo(False)._answer_for(question.id, changing=True)
+        if plan != self or actor.id != (person.id if person else False) or current != answer:
+            raise AccessError(self.env._('This question is not assigned to you.'))
+        if revision != (answer.revision or 0):
+            raise UserError(self.env._('Someone has changed this answer. Open it again to see their changes.'))
+        if not answer:
+            return
+        decision = answer._current_requirement()
+        pack = question._pack()
+        if (answer.state in ('skipped', 'talk') or answer.released_current or answer._start_created()
+                or decision.decision in ('accepted', 'updated', 'pending') or decision.released_reviewed
+                or self._pack_pending_edit(answer)):
+            raise UserError(self._read_locked_message())
+        if pack and (self._pack_confirmed(answer, pack) or answer._pack_request_sent()
+                     or self._pack_client_view(question, answer)['readonly']):
+            raise UserError(self._read_locked_message())
+        if self._read_has_answer(answer) and replace is not True:
+            raise UserError(self.env._('Choose Replace my answer to use this suggestion.'))
+
+    def _accept_proposal(self, entry, person, *, replace=False, answer_revision=None):
         # The actor already acquired the plan lock and checked the revision.
         q = entry.target_id
         if (not entry.evidence or not q or not entry.proposal or q.bank_key in _PRIVATE_FILES
@@ -941,8 +968,8 @@ class ReadService(models.Model):
             raise UserError(self.env._('Already answered this way.'))
         clarification_only = (entry.from_question_id == q and answer.clarification_revision == answer.revision
                               and answer.clarification and not answer.value)
-        if (answer.state == 'talk' and not clarification_only) or answer.state == 'skipped' or answer.file_ids:
-            raise UserError(self.env._('Check the existing answer in the form first.'))
+        if (answer.state == 'talk' and not clarification_only) or answer.state == 'skipped':
+            raise UserError(self._read_locked_message())
         pack = q._pack()
         if pack:
             try:
@@ -959,17 +986,17 @@ class ReadService(models.Model):
         else:
             value = q._clean_answer(entry.proposal)
         if pack and answer and self._pack_confirmed(answer, pack):
-            raise UserError(self.env._('Check the existing answer in the form first.'))
+            raise UserError(self._read_locked_message())
         unchanged = answer.value and answer._same_value(value)
-        if answer.value and not unchanged:
-            if not pack and (q.editor == 'late' or q.shape == 'path'):
+        if replace or answer.file_ids or (answer.value and not unchanged):
+            if not replace and not answer.file_ids and not pack and (q.editor == 'late' or q.shape == 'path'):
                 current = answer.value.get('rows', [])
                 extra = [r for r in value['rows'] if r not in current]
                 if not extra:
                     raise UserError(self.env._('This rule is already in the form.'))
                 value = q._clean_answer({'rows': current + extra})
             else:
-                raise UserError(self.env._('Check the existing answer in the form first.'))
+                self._check_read_answer(q, person, answer, replace, answer_revision)
         if not value or not adapter_for(self.env, q):
             raise UserError(self.env._('Check this requirement in the form.'))
         values = dict(value=value, answered_by=self.env.uid, revision=(answer.revision or 0) + 1, state='answered')
@@ -1004,10 +1031,14 @@ class ReadService(models.Model):
         else:
             answer = self.env['pb.cs.answer'].create(dict(values, plan_id=self.id, question_id=q.id,
                                                           current_value_key=value_key(value)))
+        if answer.file_ids:
+            file_keys = {'f%s' % file.id for file in answer.file_ids}
+            entry.evidence = [dict(ref, revision=answer.revision) if ref['key'] in file_keys else ref
+                              for ref in entry.evidence]
         entry.write({'accepted_id': answer.id, 'accepted_revision': answer.revision})
 
     @api.model
-    def _decide_proposal(self, item, revision, action, statement=''):
+    def _decide_proposal(self, item, revision, action, statement='', *, replace=False, answer_revision=None):
         plan, person = self._document_actor(changing=True)
         check_credentials(self.env, statement)
         entry = plan._written(person).filtered(lambda r: r.id == item and r.evidence)
@@ -1015,7 +1046,7 @@ class ReadService(models.Model):
             raise AccessError(self.env._('Open the document again before deciding.'))
         if action == 'accept':
             if entry.target_id:
-                plan._accept_proposal(entry, person)
+                plan._accept_proposal(entry, person, replace=replace, answer_revision=answer_revision)
             else:
                 entry.write({'confirmed': True})
         elif action in ('edit', 'drop') or (action == 'reply' and entry.kind == 'ask'):

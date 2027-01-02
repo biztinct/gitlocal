@@ -415,8 +415,11 @@
                   <div class="cs-controls">
                     <button t-if="item['row'].kind == 'ask'" type="button" class="pbgs-btn" data-reply="">Answer this</button>
                     <span t-elif="item['same_answer']">Already answered this way.</span>
-                    <span t-elif="item['existing']">Compare this with your answer above. Edit the form to make changes.</span>
-                    <button t-else="" type="button" class="pbgs-btn pbgs-btn--pri" data-decision="accept"><t t-if="item['row'].target_id">Use in form</t><t t-else="">Keep in requirements</t></button>
+                    <t t-else="">
+                      <button type="button" class="pbgs-btn pbgs-btn--pri" data-decision="accept"
+                              t-att-data-revision="answer.revision if item['existing'] else None"><t t-if="item['row'].target_id">Use in form</t><t t-else="">Keep in requirements</t></button>
+                      <t t-if="item['existing']" t-call="pb_client_setup.replace_answer"/>
+                    </t>
                     <button type="button" class="cs-link" data-decision="reword">Edit</button>
                     <button type="button" class="cs-link" data-decision="drop">Not quite</button>
                     <button type="button" class="pbgs-btn" data-decision="edit" hidden="hidden">Save</button>
@@ -441,7 +444,7 @@
               <p t-if="payai['reason']" t-out="payai['reason']"/>
               <t t-set="can_ask" t-value="not locked or (live and current.band == 'later' and can_reply)"/>
               <details data-ai-explain="">
-                <summary>Explain this question</summary>
+                <summary><span>Explain this question</span> <small t-if="not payai['reason']">A new explanation uses one read.</small></summary>
                 <div class="cs-controls">
                   <button type="button" data-help="detail" class="cs-link" aria-controls="cs-detail" aria-expanded="false">Details</button>
                   <button type="button" data-help="example" class="cs-link" aria-controls="cs-example" aria-expanded="false" t-out="example_label"/>
@@ -467,7 +470,6 @@
               </details>
               <div class="cs-ai-fill">
                 <t t-if="payai['file_reason'] or not can_ask">
-                  <b t-out="ai_labels['fill']"/>
                   <p t-if="payai['file_reason'] and payai['file_reason'] != payai['reason']" t-out="payai['file_reason']"/>
                   <p t-elif="not can_ask">The person assigned to this question can answer it.</p>
                 </t>
@@ -485,6 +487,7 @@
                     </div>
                     <div class="cs-controls">
                       <button type="button" class="pbgs-btn pbgs-btn--sm" data-ai-action="use" t-out="ai_labels['use']"/>
+                      <t t-call="pb_client_setup.replace_answer"/>
                       <button type="button" class="cs-link" data-ai-action="drop"><span>Not right</span></button>
                     </div>
                   </article>

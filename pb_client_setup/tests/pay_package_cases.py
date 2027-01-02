@@ -381,7 +381,7 @@ class ServiceCases(unittest.TestCase):
                 with self.subTest(group=group, cause=cause), self.assertRaises(PermissionError):
                     service.pay_file_help(1, 2, 'old', cause=cause, run=6)
 
-    def test_show_send_change_settings_refuse_old_token_and_hide_history(self):
+    def test_preview_and_rejected_send_uses_one_read(self):
         from unittest.mock import MagicMock, Mock
         service = self.model()
         service.id = 51
@@ -462,10 +462,13 @@ class ServiceCases(unittest.TestCase):
         reply = dict(column='C', role='earning', item='bonus', sentence='A bonus for Elmwood Reed.')
         service._payai_call = lambda *args, **kwargs: (rejected, json.dumps(dict(columns=[reply])))
         refused = ask(preview['approval'])
-        self.assertEqual((refused['error'], refused['left']), ('rejected', 5))
-        self.assertFalse(rejected.ok or rejected.charged)
+        self.assertEqual((refused['error'], refused['left']), ('rejected', 4))
+        self.assertFalse(rejected.ok)
+        self.assertTrue(rejected.charged)
         service.payai_off = True
         self.assertIsNone(service._pay_help_panel())
+        service._pay_help_history = lambda: [dict(id=12, ok=False)]
+        self.assertEqual(service._pay_help_panel(), dict(left=0, history=[dict(id=12, ok=False)]))
         service.payai_off = False
         service.env.user.share = True
         self.assertIsNone(service._pay_help_panel())

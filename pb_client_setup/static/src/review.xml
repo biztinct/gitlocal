@@ -4,9 +4,9 @@
       <div class="cs-controls"><h2>PayAI</h2><span t-esc="panel.usage"/></div>
       <details t-if="panel.values">
         <summary>PayAI during set-up</summary>
-        <form class="pbgs-col" t-on-submit.prevent="() => this.payaiSubmit(panel)">
+        <form class="pbgs-col" t-on-input="() => panel.saved = false" t-on-submit.prevent="() => this.payaiSubmit(panel)">
           <label class="cs-controls"><input type="checkbox" t-model="panel.values.enabled"/> PayAI help during set-up</label>
-          <p>For ordinary files, PayAI skips staff lists and pay sheets. Pay amounts and personal details stay here.</p>
+          <p>PayAI always hides names, staff numbers, bank details and ID numbers. It sends pay amounts only if you choose Include pay figures.</p>
           <fieldset class="pbgs-col">
             <legend>What PayAI may read in pay files</legend>
             <label class="cs-area">
@@ -29,7 +29,10 @@
               <label>After go-live<input type="number" min="0" max="9999" required="required" t-model="panel.values.live"/></label>
             </div>
           </fieldset>
-          <div><button class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.busy">Save PayAI settings</button></div>
+          <div class="cs-controls">
+            <button class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.busy">Save PayAI settings</button>
+            <span role="status" t-if="panel.saved">Saved</span>
+          </div>
         </form>
         <details t-if="panel.history.length">
           <summary>Changes to PayAI settings</summary>

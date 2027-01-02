@@ -121,6 +121,8 @@ class Plan(models.Model):
             return self.env._('Your site is live. PayAI can only read questions under Can wait.')
         if files and question and (question.bank_key in _PRIVATE_FILES or local_pay_answer(question)
                                    or question.adapter_key in _LOCAL_ANSWERS):
+            if question.adapter_key == 'days_off':
+                return self._explain_only()
             return self.env._('These details stay on your site. Enter the answer yourself or ask the Payobook team.')
         if state is None:
             state = self._payai_state()
@@ -171,14 +173,25 @@ class Plan(models.Model):
         return data
 
     def _payai_names(self):
-        names = self.contact_ids.mapped('name') + [self.company_id.name, self.env.user.name]
+        builtins = self.env['res.users'].sudo().with_context(active_test=False)
+        for key in ('base.public_user', 'base.template_portal_user_id', 'base.template_portal_user',
+                    'base.default_user', 'base.user_root'):
+            user = self.env.ref(key, raise_if_not_found=False)
+            if user and user._name == 'res.users':
+                builtins |= user
+        names = self.with_context(active_test=False).contact_ids.mapped('name') + [self.company_id.name]
+        if self.env.user not in builtins:
+            names.append(self.env.user.name)
         for model, field in [('hr.employee', 'company_id'), ('res.users', 'company_ids'),
                              ('res.partner', 'company_id')]:
             if model in self.env:
                 records = self.env[model].sudo().with_context(active_test=False)
                 domain = [(field, 'in', self.company_id.ids)]
                 if model == 'res.partner':
-                    domain = ['|', *domain, ('commercial_partner_id', '=', self.company_id.partner_id.id)]
+                    domain = [('id', 'not in', builtins.partner_id.ids), '|', *domain,
+                              ('commercial_partner_id', '=', self.company_id.partner_id.id)]
+                elif model == 'res.users':
+                    domain.append(('id', 'not in', builtins.ids))
                 names.extend(records.search(domain).mapped('name'))
         uploads = self.env['pb.cs.upload'].sudo().search([
             ('plan_id', '=', self.id), ('kind', '=', 'people'), ('current', '=', True)])
@@ -216,13 +229,13 @@ class Plan(models.Model):
                                       sorted((k, v.pattern) for k, v in masker.phrases.items())])
         return masker
 
-    def _payai_prepared(self, question, stamp, masker):
+    def _payai_prepared(self, question, stamp, masker, *, action=None):
         self._payai_lock_fresh()
         if self.env.context.get('cs_reader_cursor') is _OWN_CURSOR:
             plan, person = self.sudo(False)._answer_actor()
             if plan != self or question not in plan._question_scope(person):
                 raise AccessError(self.env._('This question is not assigned to you.'))
-        if self._payai_stamp(question) != stamp or masker.identities != self._payai_names():
+        if self._payai_stamp(question, action) != stamp or masker.identities != self._payai_names():
             raise UserError(self.env._('The answer changed while PayAI was reading. Try again.'))
 
     def _payai_people_band(self):
@@ -239,17 +252,19 @@ class Plan(models.Model):
             action=action, outcome=outcome, charged=outcome == 'reserved',
             ok=outcome in ('done', 'cached', 'empty'), **values))
 
-    def _payai_stamp(self, question):
+    def _payai_stamp(self, question, action=None):
         if not question:
             return (self._is_live(), self._payai_settings()['version'])
+        scope = (self._is_live(), self._payai_settings()['version'], question.write_date,
+                 self.company_id.country_id.id, question.name, question.detail, question.example,
+                 question.band, question.adapter_key, question.bank_key, self.mode, self.main_contact_id.id)
+        if action == 'explain':
+            return scope
         answer = self.env['pb.cs.answer'].sudo().search([
             ('plan_id', '=', self.id), ('question_id', '=', question.id)], limit=1)
         edit = self._pack_pending_edit(answer) if answer else None
-        return (self._is_live(), self._payai_settings()['version'], question.write_date,
-                self.company_id.country_id.id, question.name, question.detail, question.example,
-                question.band, question.adapter_key, question.bank_key, tuple(answer.file_ids.ids),
-                answer.id, answer.revision, answer.delegated_to.id, edit.id if edit else 0,
-                edit.revision if edit else 0, self.mode, self.main_contact_id.id)
+        return scope + (tuple(answer.file_ids.ids), answer.id, answer.revision, answer.delegated_to.id,
+                        edit.id if edit else 0, edit.revision if edit else 0)
 
     def _payai_lock_fresh(self):
         # Extraction and the network call can both leave an old snapshot open.
@@ -272,7 +287,7 @@ class Plan(models.Model):
 
     def _payai_call(self, question, action, config, messages, **values):
         """Caller has locked the plan. Reserve before releasing it, then read a fresh snapshot."""
-        stamp = self._payai_stamp(question)
+        stamp = self._payai_stamp(question, action)
         if not self._payai_settings()['enabled'] or not self._remaining_reads():
             raise UserError(self._payai_reason(question))
         reading = self._payai_log(question, action, 'reserved', model_used=self._reading_model(config) if hasattr(config, 'provider_type') else '',
@@ -299,7 +314,7 @@ class Plan(models.Model):
             current = plan == self and (not question or question in plan._question_scope(person))
         except (AccessError, UserError):
             current = False
-        if not current or stamp != self._payai_stamp(question):
+        if not current or stamp != self._payai_stamp(question, action):
             reading.outcome = 'changed'
             if split and action == 'words':
                 # The guided editor raises to cancel its draft on this branch.
@@ -354,7 +369,7 @@ class Plan(models.Model):
         if looks_private(material):
             self._payai_log(question, action, 'blocked')
             return dict(error=self.env._('Remove the password or key and try again.'))
-        stamp = self._payai_stamp(question)
+        stamp = self._payai_stamp(question, action)
         masker = self._payai_masker()
         body = masker.clean(material)
         if follow:
@@ -365,7 +380,7 @@ class Plan(models.Model):
                     'This looks like personal or pay details. PayAI does not read those here. Ask the Payobook team instead.'))
         body.update(language=language, country=country, people=people)
         messages = masker.request(_HELP, body)
-        self._payai_prepared(question, stamp, masker)
+        self._payai_prepared(question, stamp, masker, action=action)
         reading, reply = self._payai_call(question, action, self._connection(), messages)
         if not isinstance(reply, str) or not reply or len(reply) > 4000 or looks_private(reply) or re.search(r'odoo|[<>\x00-\x08{}]', reply, re.I):
             return dict(error=self._payai_error(reading))
@@ -463,8 +478,11 @@ class Plan(models.Model):
         # The page already resolved the usual choice with its shared cache.
         state = self._payai_state()
         file_reason = self._payai_reason(question, files=True, state=state)
-        if not file_reason and not self._card_format(question, cache):
-            file_reason = self._explain_only()
+        if not file_reason:
+            shape = self._card_format(question, cache)
+            if not shape or (shape.public and not question._optional_preview(
+                    lambda: shape.request(self._payai_language(), {}, self._payai_masker()))):
+                file_reason = self._explain_only()
         saved = ''
         if state['enabled'] and not state['left'] and (not self._is_live() or question.band == 'later'):
             saved = self._saved_explanation(self._explanation_material(question)[-1])
@@ -486,7 +504,7 @@ class Plan(models.Model):
         return dict(result, remaining=plan._payai_left(state) if state['enabled'] else '')
 
     @api.model
-    def _payai_action(self, key, revision, action, text='', item=0):
+    def _payai_action(self, key, revision, action, text='', item=0, *, replace=False):
         self = self.with_context(cs_payai_start=monotonic())
         plan, person, _, question, answer = self._answer_for(key)
         if not key or action not in ('explain', 'follow', 'fill', 'usual', 'ask', 'close', 'use', 'drop'):
@@ -517,7 +535,7 @@ class Plan(models.Model):
         if action == 'fill':
             return self._read_collection(key, revision, card=True)
         if action in ('use', 'drop'):
-            return plan._payai_decide(question, person, answer, action, item)
+            return plan._payai_decide(question, person, answer, action, item, replace=replace, revision=revision)
         last = plan._team_events(question, person)[-1:]
         if (last.id or 0) != item or action == 'close' and last.action != 'team_reply':
             raise UserError(self.env._('This question changed. Open it again.'))
@@ -538,8 +556,8 @@ class Plan(models.Model):
         return dict(ok=True, revision=answer.revision or 0)
 
     def _payai_empty(self, warnings=()):
-        return dict(drafts=[], message='\n'.join(warnings) or self.env._(
-            'PayAI found no answer. Try the explanation, check the usual choice or ask the Payobook team.'))
+        message = self.env._('PayAI found no answer. Try the explanation, check the usual choice or ask the Payobook team.')
+        return dict(drafts=[], message='\n'.join([message, *warnings]))
 
     def _payai_place(self, label):
         kind, _, number = label.partition(' ')
@@ -569,24 +587,27 @@ class Plan(models.Model):
 
     def _payai_drafts(self, question, person, answer):
         lines, items = self._payai_lines(question, person, answer)
-        return [dict(id=line.id, text=self._payai_preview(question, line), proof=self._proof(line, items, self._document_types()))
+        replacing = bool(lines and not self._is_live() and self._read_has_answer(answer))
+        return [dict(id=line.id, revision=line.card_revision, replace=replacing,
+                     text=self._payai_preview(question, line), proof=self._proof(line, items, self._document_types()))
                 for line in lines]
 
-    def _payai_decide(self, question, person, answer, action, item):
+    def _payai_decide(self, question, person, answer, action, item, *, replace, revision):
         lines, _ = self._payai_lines(question, person, answer)
         line = lines.filtered(lambda row: row.id == item)
         if not line:
             raise UserError(self.env._('This question changed. Open it again.'))
-        self._payai_log(question, action, 'done')
         if action == 'drop':
+            self._payai_log(question, action, 'done')
             line.write(dict(dropped=True, revision=line.revision + 1))
             return dict(ok=True)
         if self._is_live():
             # Live answers use the existing change request form. Never change history.
+            if replace:
+                raise UserError(self._read_locked_message())
+            self._payai_log(question, action, 'done')
             return dict(draft=self._payai_preview(question, line))
-        if (answer.state == 'skipped' or answer.value or answer.guided_input or answer.fill_upload_id
-                or answer.released_current or answer.usual_kept or self._pack_pending_edit(answer)):
-            raise UserError(self.env._('Check the existing answer in the form first.'))
+        self._check_read_answer(question, person, answer, replace, revision)
         payload = line.proposal or line.guided_proposal
         check_credentials(self.env, payload)
         service = self.sudo(False)
@@ -607,4 +628,5 @@ class Plan(models.Model):
             line.evidence = [dict(ref, revision=row.revision) if ref['key'].startswith('f') else ref
                              for ref in line.evidence]
         line.write(dict(accepted_id=row.id, accepted_revision=row.revision))
+        self._payai_log(question, action, 'done')
         return dict(ok=True)

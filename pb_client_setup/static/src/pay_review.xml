@@ -38,6 +38,7 @@
               <b t-esc="h.file"/> · <t t-esc="h.who"/> · <t t-esc="h.when"/> ·
               <t t-if="h.mode === 'formulas'">Formulas and headings only</t><t t-else="">Include pay figures</t>
               · <t t-esc="bytes(h.size)"/>
+              <strong t-if="!h.ok">No usable reply</strong>
             </p>
           </details>
           <p t-if="state.data.item and !reading" class="pbgs-hint">Save the month for this file in Start pack first.</p>
@@ -572,7 +573,7 @@
                 <p t-if="state.trial?.id === c.id" role="status">
                   <t t-if="state.trial.failed">This rule could not be worked out.</t>
                   <t t-elif="state.trial.total === 1 and state.trial.checked === 1" t-esc="monthResult(state.trial)"/>
-                  <t t-elif="state.trial.checked === state.trial.total">With this change <t t-esc="amount(state.trial.matched)"/> of <t t-esc="amount(state.trial.total)"/> people match.</t>
+                  <t t-elif="state.trial.checked === state.trial.total" t-esc="trialResult(state.trial)"/>
                   <t t-else="" t-esc="checked(state.trial.checked, state.trial.total)"/>
                 </p>
               </t>

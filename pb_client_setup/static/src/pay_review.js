@@ -163,8 +163,12 @@ export class PayReview extends Component {
     }
 
     checked(count, total) {
-        if (total === 1) return count ? _t("1 person checked") : _t("1 person to check");
-        return _t("Checked %s of %s people", this.amount(count), this.amount(total));
+        if (total === 1) return count ? _t("1 pay line checked") : _t("1 pay line to check");
+        return _t("%s of %s pay lines checked", this.amount(count), this.amount(total));
+    }
+
+    trialResult(trial) {
+        return _t("With this change %s of %s pay lines match.", this.amount(trial.matched), this.amount(trial.total));
     }
 
     evidence(item) {

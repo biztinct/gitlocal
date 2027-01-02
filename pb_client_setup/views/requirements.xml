@@ -1,4 +1,11 @@
 <odoo>
+  <template id="replace_answer">
+    <div data-replace-answer="" hidden="hidden">
+      <p>You already have an answer. Replace it with this?</p>
+      <button type="button" class="pbgs-btn pbgs-btn--pri" data-replace="">Replace my answer</button>
+      <button type="button" class="pbgs-btn" data-keep-answer="">Keep my answer</button>
+    </div>
+  </template>
   <template id="journey"><nav class="cs-journey" aria-label="Set-up steps">
           <a t-if="journey['previous']" class="cs-link" data-question-link="" t-att-href="journey['previous']['url']">← Back</a>
           <div>
@@ -246,7 +253,9 @@
                 <span t-if="not line.get('already_answered')" t-out="line['note']"/>
                 <t t-if="line.get('proposal') and not live">
                   <p t-out="line['preview']"/>
-                  <button class="pbgs-btn pbgs-btn--sm" data-action="accept">Right</button>
+                  <button class="pbgs-btn pbgs-btn--sm" data-action="accept"
+                          t-att-data-revision="line.get('replace_revision')">Right</button>
+                  <t t-if="line.get('replace_revision')" t-call="pb_client_setup.replace_answer"/>
                 </t>
                 <p t-foreach="line['comments']" t-as="comment"><b t-out="comment[0]"/> · <t t-out="comment[1]"/></p>
               </div>

@@ -99,6 +99,24 @@
             }
             const { toggle, action, jump } = button.dataset;
             const line = button.closest(".cs-line");
+            if (action === "accept" && button.dataset.revision) {
+                button.hidden = true;
+                button.nextElementSibling.hidden = false;
+                button.nextElementSibling.querySelector("[data-keep-answer]").focus();
+                return;
+            }
+            const prompt = button.closest("[data-replace-answer]");
+            if (prompt) {
+                const accept = prompt.previousElementSibling;
+                prompt.hidden = true;
+                accept.hidden = false;
+                accept.focus();
+                if (button.hasAttribute("data-replace")) {
+                    submit({action: "accept", number: line.dataset.number, replace: "1",
+                        answer_revision: accept.dataset.revision});
+                }
+                return;
+            }
             if (jump) {
                 for (const key of Object.keys(filters)) filter(key, "all");
                 const target = all(".cs-line").find(row => row.dataset.number === jump);

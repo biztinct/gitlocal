@@ -24,7 +24,7 @@ class PayHelp(models.Model):
     _inherit = 'pb.cs.plan'
 
     # Prefetched with pay_draft_id. Opening pay review with help switched off
-    # does not look up events, usage, connections or history.
+    # only needs the previous reads, without a usage or connection check.
     payai_events = fields.One2many('pb.cs.document.event', 'plan_id',
         domain=[('action', '=', 'payai_settings')], groups='base.group_system')
     payai_off = fields.Boolean(compute='_compute_payai_off', store=True, groups='base.group_system')
@@ -45,17 +45,18 @@ class PayHelp(models.Model):
             ('plan_id', '=', self.id), ('pay_file', '>', 0)], order='id desc', limit=5)
         files = {u.id: u.name for u in self.env['pb.cs.upload'].sudo().search([
             ('plan_id', '=', self.id), ('id', 'in', rows.mapped('pay_file')), ('kind', '=', 'pay')])} if rows else {}
-        return [dict(id=r.id, who=r.requested_by.name, when=self._payai_when(r.create_date),
+        return [dict(id=r.id, who=r.requested_by.name, when=self._payai_when(r.create_date), ok=r.ok,
                      file=files.get(r.pay_file, self.env._('Removed file')), mode=r.pay_mode, size=r.pay_bytes)
                 for r in rows]
 
     def _pay_help_panel(self):
-        if not self or self.payai_off or not self._pay_help_admin():
+        if not self or not self._pay_help_admin():
             return None
-        state = self._payai_state()
-        if not state['enabled']:
+        history = self._pay_help_history()
+        state = self._payai_state() if not self.payai_off else dict(enabled=False, left=0)
+        if not state['enabled'] and not history:
             return None
-        return dict(left=state['left'], history=self._pay_help_history())
+        return dict(left=state['left'], history=history)
 
     @api.model
     def _pay_help_actor(self):
@@ -197,12 +198,12 @@ class PayHelp(models.Model):
             if self._pay_help_actor() != plan or plan._pay_help_scope(*scope)[0] != reading:
                 raise AccessError()
         except (AccessError, UserError):
-            audit.write(dict(outcome='changed', ok=False, charged=False))
+            audit.write(dict(outcome='changed', ok=False))
             return dict(error=self.env._('The draft changed. Check it again.'))
         checked = pay_package.checked_reply(reply, body, masker) if audit.outcome == 'done' else None
         if not checked and audit.outcome != 'failed':
             outcome = 'changed' if audit.outcome == 'changed' else 'rejected'
-            audit.write(dict(outcome=outcome, ok=False, charged=False))
+            audit.write(dict(outcome=outcome, ok=False))
         result = dict(left=plan._remaining_reads(), history=plan._pay_help_history())
         if audit.outcome == 'changed':
             return dict(result, error=self.env._('The details changed. Ask PayAI again to see the new preview.'))

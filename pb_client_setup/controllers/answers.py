@@ -537,7 +537,7 @@ class ClientAnswers(http.Controller):
                 data['found'].append({'row': line, 'proof': plan._proof(line, proof_items, plan._document_types()),
                                       'same_answer': answer._matches_plain_suggestion(line),
                                       'existing': bool(line.target_id == current and
-                                      (answer.value or answer.file_ids)), 'preview': adapter.preview(line.proposal) if adapter else '', 'label': request.env._('Fits: %(topic)s', topic=line.target_id.name)
+                                      (plan._read_has_answer(answer) or answer.file_ids)), 'preview': adapter.preview(line.proposal) if adapter else '', 'label': request.env._('Fits: %(topic)s', topic=line.target_id.name)
                     if line.target_id else {'todo': request.env._("We can't do this yet: on the to-do list"),
                     'ask': request.env._('Question for the client'),
                     'manual': request.env._('We can do this: draft ready for checking')}[line.kind]})
@@ -652,7 +652,7 @@ class ClientAnswers(http.Controller):
         return words if words and len(words) <= 48 else request.env._('Answered')
 
     @http.route('/client-setup/payai', type='http', auth='user', methods=['POST'], sitemap=False)
-    def payai(self, question, revision, action, text='', item=0):
+    def payai(self, question, revision, action, text='', item=0, replace=''):
         try:
             service = self._start()
             args = (self._integer(question), self._integer(revision), action, text, self._integer(item))
@@ -663,7 +663,7 @@ class ClientAnswers(http.Controller):
                     try:
                         with request.env.cr.savepoint():
                             request.env.cr.execute("SET LOCAL lock_timeout = '3s'")
-                            result = service._payai_action(*args)
+                            result = service._payai_action(*args, replace=replace == '1')
                             if action in ('ask', 'close', 'use') and 'draft' not in result and 'error' not in result:
                                 return self._updated_answers(question, result)
                         break

@@ -159,6 +159,44 @@ class TestPayai(HelpFixture, TransactionCase):
         self.assertFalse(answer._awaiting_confirmation())
         self.assertEqual(answer.state, 'answered')
 
+    def test_replace_requires_confirmation_and_current_private_draft(self):
+        answer = self.client._save_answer(self.question.id, 0, 'save', {'words': 'Every Tuesday.'})
+        self.upload()
+        draft, = self.ask('fill')['drafts']
+        self.assertTrue(draft['replace'])
+        args = (self.question.id, draft['revision'], 'use')
+        self.assertEqual(draft['revision'], answer.revision)
+        with self.assertRaises(UserError):
+            self.client._payai_action(*args, item=draft['id'])
+        self.plan.area_ids.filtered(lambda a: a.area_id == self.question.area_id).owner_id = self.other
+        with self.assertRaises((AccessError, UserError)):
+            self.guest._payai_action(*args, item=draft['id'], replace=True)
+        self.assertEqual(answer.value, {'words': 'Every Tuesday.'})
+        self.assertTrue(self.client._payai_action(*args, item=draft['id'], replace=True)['ok'])
+        self.assertEqual(answer.value, {'words': 'Review every Monday.'})
+        self.assertEqual(answer.state, 'open')
+        self.assertTrue(answer._awaiting_confirmation())
+        self.assertEqual(answer.revision, draft['revision'] + 1)
+
+    def test_replacement_refuses_moved_and_locked_answers(self):
+        answer = self.client._save_answer(self.question.id, 0, 'save', {'words': 'Every Tuesday.'})
+        self.upload()
+        draft, = self.ask('fill')['drafts']
+        self.client._save_answer(self.question.id, answer.revision, 'save', {'words': 'Every Wednesday.'})
+        with self.assertRaises(UserError):
+            self.client._payai_action(self.question.id, draft['revision'], 'use', item=draft['id'], replace=True)
+        with self.assertRaises(UserError):
+            self.client._payai_action(self.question.id, answer.revision, 'use', item=draft['id'], replace=True)
+        draft, = self.ask('fill')['drafts']
+        decision = self.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=answer.revision))
+        for state in ('pending', 'accepted', 'updated', False):
+            decision.decision = state
+            answer.released_current = not state
+            with self.assertRaises(UserError):
+                self.client._payai_action(self.question.id, draft['revision'], 'use', item=draft['id'], replace=True)
+            self.assertEqual(answer.value, {'words': 'Every Wednesday.'})
+            self.assertEqual(answer.revision, draft['revision'])
+
     def test_missing_proof_and_changed_answer(self):
         self.upload()
         first, = self.ask('fill')['drafts']
@@ -167,14 +205,46 @@ class TestPayai(HelpFixture, TransactionCase):
         with self.assertRaises(UserError):
             self.ask('use', item=first['id'])
 
+    def test_explanation_survives_autosave_but_drafts_do_not(self):
+        self.upload()
+        reply = self.provider.return_value
+
         def change(*args):
             self.client._save_answer(self.question.id, 0, 'save', {'words': 'My decision.'})
-            return 'A stale explanation.'
+            return 'Choose the day for each review.'
 
         self.provider.side_effect = change
-        self.assertIn('changed', self.ask('explain')['error'])
-        self.assertFalse(self.env['pb.cs.read'].search_count([
-            ('plan_id', '=', self.plan.id), ('cache_key', '!=', False)]))
+        self.assertEqual(self.ask('explain')['text'], 'Choose the day for each review.')
+        self.assertEqual(self.ask('explain')['text'], 'Choose the day for each review.')
+        self.provider.assert_called_once()
+
+        def change_again(*args):
+            self.client._save_answer(self.question.id, 1, 'save', {'words': 'My new decision.'})
+            return reply
+
+        self.provider.side_effect = change_again
+        self.assertIn('changed', self.ask('fill')['error'])
+        self.assertFalse(self.env['pb.cs.line'].search_count([('plan_id', '=', self.plan.id), ('card_draft', '=', True)]))
+
+    def test_builtin_accounts_and_real_names(self):
+        public = self.env.ref('base.public_user')
+        plan = self.env['pb.cs.plan'].with_company(public.company_id)._admin_plan()
+        names = plan._payai_names()
+        for key in ('base.public_user', 'base.user_root', 'base.template_portal_user_id', 'base.default_user'):
+            builtin = self.env.ref(key, raise_if_not_found=False)
+            if builtin and builtin._name == 'res.users':
+                self.assertNotIn(builtin.name, names)
+        self.assertEqual(plan._payai_masker().clean('Public holiday'), 'Public holiday')
+        plan = self.plan
+        rates = plan.env.ref('pb_client_setup.q_wf_11')
+        self.assertFalse(plan._payai_card(rates, plan.main_contact_id, plan.env['pb.cs.answer'], None)['file_reason'])
+        self.env['res.partner'].create(dict(name='Public Example', company_id=plan.company_id.id, active=False))
+        masker = plan._payai_masker()
+        self.assertIn('Public Example', masker.identities)
+        self.assertNotIn('Public', masker.clean('Public Example'))
+        self.assertTrue(plan._payai_card(rates, plan.main_contact_id, plan.env['pb.cs.answer'], None)['file_reason'])
+        self.assertIn('cannot fill', plan._payai_reason(plan.env.ref('pb_client_setup.q_wf_05'), files=True))
+        self.provider.assert_not_called()
 
     def pending_people(self):
         return self.env['pb.cs.upload'].create(dict(
@@ -294,9 +364,16 @@ class TestPayai(HelpFixture, TransactionCase):
         row = self.client._attach_answer_file(self.question.id, 0, 'Rule.txt', b'rule ' * 1000)
         self.provider.return_value = '{"requirements":[]}'
         result = self.ask('fill')
+        self.assertTrue(result['message'].startswith('PayAI found no answer.'))
         self.assertIn('Handbook.docx (too long)', result['message'])
         self.assertEqual(list(json.loads(self.provider.call_args.args[-1][1]['content'])['sources']),
                          ['document_1'])
+        self.provider.return_value = json.dumps(dict(requirements=[dict(
+            source='document_1', kind='draft', topic='leave', quote='This is not in the file.',
+            statement='Check the date.', payload={})]))
+        refused = self.ask('fill')
+        self.assertFalse(refused['drafts'])
+        self.assertEqual(refused['message'], result['message'])
 
     @staticmethod
     def large_handbook():
@@ -636,7 +713,8 @@ class TestPayaiHttp(HelpFixture, HttpCase):
                 text = card.text_content()
                 for english in ('In simple words', 'PayAI is reading', 'PayAI draft', 'Use this',
                                 'PayAI reads the shared files', 'Fill it from my files', 'Try again',
-                                'Ask about this question only', 'PayAI reads left today'):
+                                'Ask about this question only', 'PayAI reads left today', 'Replace my answer',
+                                'Keep my answer', 'A new explanation uses one read.'):
                     self.assertNotIn(english, text)
                 self.assertIn('Dùng nội dung này' if lang == 'vi_VN' else 'Gunakan ini', text)
                 self.assertTrue(card.xpath('.//*[@data-ai-action="explain"]'))
@@ -695,8 +773,9 @@ class TestPayaiHttp(HelpFixture, HttpCase):
         url = '/client-setup/answers?question=%s' % self.question.id
         doc = html.fromstring(self.url_open(url).content)
         card, = doc.xpath('//*[@data-payai]')
-        self.assertEqual(card.xpath('.//summary/text()'),
+        self.assertEqual(card.xpath('.//summary/span/text() | .//summary/text()[normalize-space()]'),
                          ['Explain this question', 'What most companies choose', 'Ask the Payobook team'])
+        self.assertIn('uses one read', card.xpath('.//*[@data-ai-explain]/summary')[0].text_content())
         self.assertTrue(card.xpath('.//*[@data-ai-action="fill"]'))
         self.assertTrue(card.xpath('.//*[@data-ai-keep]'))
         data = dict(csrf_token=self.csrf, action='explain', question=self.question.id, revision=0)
