@@ -274,7 +274,7 @@ has its own security review and the owner's yes.
 - After: `pb_client_setup.client_apply` is set on no database, scheduled-job counts unchanged, sign-in
   pages 200, the pay page sends a visitor to sign-in, no errors in the log since the start.
 
-## 10. Stages 4 and 5 — built and checked together, `pb_client_setup` 19.0.22.0.0
+## 10. Stages 4 and 5 — built, checked, RELEASED (2 January 2027, 3:55–4:08 pm Sydney), `pb_client_setup` 19.0.22.0.0
 
 Briefs: `SELFSERVE_S4_HANDOVER.md`, `SELFSERVE_S4_TASK3.md`, `SELFSERVE_S4_SENDBACK_1.md`,
 `SELFSERVE_S5_HANDOVER.md`. Reports: `SELFSERVE_S4_REPORT.md`, `SELFSERVE_S5_REPORT.md`.
@@ -323,13 +323,30 @@ plan page's "Review application" marks; every page counts the same questions.
 5. Removing an exception and adding it again brings back the earlier sign-off (stage 3).
 6. One person may be both the contact and the client's administrator.
 7. No signed-in walk on a live site.
-8. **Our team cannot give a contact a fresh sign-in link or password from the plan.** Naming the
-   contact again is refused, "Send" skips people already invited but still says the invitations
-   are ready, and Access Studio does not list contacts. Only the Users screen works. Older than
-   this release; it is the next follow-up.
-9. After a password is changed by someone else, the first sign-in in a browser that still holds
-   the old session fails with a reference number; the second works. General sign-in page, older
-   behaviour not checked on the live version.
+8. Our team cannot give a contact a fresh sign-in link from the plan. Fixed in the follow-up,
+   `pb_client_setup` 19.0.22.1.0 (section 10.2).
+9. After a password is changed by someone else, the first sign-in failed when the browser still
+   held the old session. Fixed in the follow-up (`biz_access`, section 10.2).
 10. Small: one old date style in the review ("01/02/2027"); "Keep as it is"/"Remove" in the
     administrator's After column where our team sees "Not set yet"; person lists under "People
     and topics" have no arrow.
+
+### 10.1 Release record
+
+- One combined release with the PayAI window and help videos batch 7, run by the PayAI window
+  session after the owner approved all three: `pbrel-20270102-045553-9304` at `4642b3b1d`, risky
+  tier, RESULT OK on six databases, 714 s down, 746 s total.
+- After: version 19.0.22.0.0 on six databases, all 185 files identical to the commit,
+  `pb_client_setup.client_apply` set nowhere, no plan with a client administrator, scheduled-job
+  counts unchanged (71, 49, 58, 102, 99, 101), set-up pages send a visitor to sign-in, no client
+  set-up errors in the log. No signed-in walk on a live site.
+
+### 10.2 Follow-up (built, not released)
+
+- **New sign-in link.** A full administrator presses "New sign-in link" next to an invited
+  contact. The link lasts 24 hours, ends at the next sign-in and ends an unused invitation; it is
+  emailed where the site has a mail server and can always be copied. "Send" now says when
+  everyone is already invited.
+- **First sign-in after an ended session** (`biz_access/models/ir_http.py`): the framework renews
+  an ended session after the page is drawn, so the sign-in form carried a key for the old one. It
+  is now renewed before, for page loads only. Affects every sign-in: needs the server clone.
