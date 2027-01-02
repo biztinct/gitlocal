@@ -78,6 +78,27 @@ class HelpFixture:
 
 @tagged('post_install', '-at_install')
 class TestPayai(HelpFixture, TransactionCase):
+    def test_shared_connection_from_another_company(self):
+        configs = self.env['payroll.ai.config'].search([])
+        configs.write({'is_active': False})
+        self.assertFalse(self.plan._payai_state()['enabled'])
+        owner = self.env['res.company'].create({'name': 'Cedar Holding'})
+        shared, own = [self.env['payroll.ai.config'].create(dict(
+            company_id=company.id, purpose=purpose, provider_type='ollama', is_active=True))
+            for company, purpose in ((owner, 'doc_ocr'), (self.company, 'insights'))]
+        own.is_active = False
+        # A connection kept for reading pictures never answers questions.
+        self.assertFalse(self.plan._connection())
+        shared.purpose = 'insights'
+        self.assertEqual(self.client._answer_actor()[0]._connection(), shared)
+        self.assertIn('text', self.ask('explain'))
+        own.is_active = True
+        self.assertEqual(self.plan._connection(), own)
+        own.is_active = False
+        settings = self.plan._payai_settings()
+        with patch.object(type(self.plan), '_payai_settings', return_value=dict(settings, enabled=False)):
+            self.assertFalse(self.plan._payai_state()['enabled'])
+
     def test_cache_scope_language_and_no_follow_up_retention(self):
         self.client._save_answer(self.question.id, 0, 'save', {'words': 'Secret answer about lunch.'})
         self.client._attach_answer_file(self.question.id, 1, 'Secret file.txt', b'No file in explanations.')

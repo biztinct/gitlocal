@@ -173,14 +173,19 @@ class ReadService(models.Model):
     _inherit = 'pb.cs.plan'
 
     def _connection(self):
+        """This company's connection, else one shared by another company.
+
+        PayAI chat does the same, and the settings screen promises it.
+        """
         configs = self.env['payroll.ai.config'].sudo().with_company(self.company_id)
-        base = [('company_id', '=', self.company_id.id), ('is_active', '=', True),
-                ('provider_type', '!=', 'tesseract')]
-        for purpose in ('client_setup', 'insights'):
-            found = configs.search(base + [('purpose', '=', purpose)], limit=1)
-            if found:
-                return found
-        return configs.search(base + [('purpose', '!=', 'doc_ocr')], limit=1)
+        usable = [('is_active', '=', True), ('provider_type', '!=', 'tesseract')]
+        for scope in ([('company_id', '=', self.company_id.id)], []):
+            for purpose in ([('purpose', '=', 'client_setup')], [('purpose', '=', 'insights')],
+                            [('purpose', '!=', 'doc_ocr')]):
+                found = configs.search(usable + scope + purpose, limit=1)
+                if found:
+                    return found
+        return configs.browse()
 
     def _remaining_reads(self):
         used, limit = self._payai_usage()
