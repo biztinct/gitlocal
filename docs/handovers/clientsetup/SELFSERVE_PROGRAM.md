@@ -225,3 +225,51 @@ smallest amount when the opened question is only just out of sight.
 - Stage 3 continues on branch `selfserve-s3b` (worktree `selfserve-s2`), which starts from the
   released stage 2 code plus the stand-alone pay-file reader (`ac11ec642`).
 
+## 9. Stage 3 — built, checked, RELEASED (2 January 2027, 11:09–11:12 am Sydney)
+
+Built by Codex (gpt-6.3-astra, high; one session, eleven send-backs), checked by independent
+Claude reviews after each round and by five browser walks; the last faults were fixed by the
+orchestrator (see "Checker's fixes after send-back 11" in `SELFSERVE_S3_REPORT.md`).
+`pb_client_setup` 19.0.21.0.0, `pb_hr_fullandfinal` 19.0.1.4.3 (files only: code and code translations, no upgrade).
+
+**Pay from your files.** The client uploads past pay months. The site reads them, our
+administrator confirms which column is what, pay rules are proposed in plain words, and every
+person in every month is calculated again and compared with the client's own number. Differences
+are fixed or noted as exceptions; sign-off saves one new pay scheme in DRAFT. The client sees a
+card with counts and the questions meant for them.
+
+Design rule: until sign-off nothing about the draft exists in any pay-engine table. Nothing on
+this page switches a pay scheme on. No file, name or amount goes to the AI service; the setting
+"what PayAI may read" is stored but nothing acts on it yet (stage 4, task 3).
+
+**New owner decision, 2 January 2027 (replaces the switched-off design of section 8):** answers
+are applied by the client's own administrator, signed in to the site, not by the contact. Brief:
+`SELFSERVE_S5_HANDOVER.md`. `pb_client_setup.client_apply` stays off everywhere until that build
+has its own security review and the owner's yes.
+
+### Open items
+
+1. Three old test failures, all in the switched-off path and present in stage 2 as released:
+   `TestClientApply.test_agency_invite_cannot_send_contact_link`,
+   `TestClientApply.test_manager_cannot_strip_or_restore_group_or_switch_account_type`,
+   `TestGuidedClient.test_forced_password_page_reachable_for_client`. Stage 5 removes that path.
+2. The faults found in walk 5 were fixed and tested, but the page was not walked again after.
+3. "Open the pay scheme" after sign-off was not followed in a browser.
+4. Removing an exception and adding it again brings back the earlier sign-off.
+5. No signed-in walk on a live site.
+
+### 9.x Release record
+
+- Server clone (from p0clone), same code: upgrade zero errors; 907 wider tests, 4 failures: the
+  three of open item 1, and `TestClientApply.test_confirmation_private_once_no_message_no_password_reuse`,
+  a test-tool difference (the server's framework names level 25 "INFO", so `assertLogs(level='INFO')`
+  misses level 20). 86 pay tests and 19 usual-choice tests pass on the local copy. Clone removed by
+  hand, deploy note written.
+- Upgrading `pb_hr_fullandfinal` re-checks about 100 dependants (114 s a database on the clone, 12 to
+  24 minutes in all). Its change needs no upgrade, so its version stayed 19.0.1.4.3, its files were
+  copied and only `pb_client_setup` was upgraded (24 s a database).
+- Released 11:09–11:12 am Sydney, risky tier, `pbrel-20270102-000915-19037` at `82a8f0e51`, RESULT
+  OK on six databases, 154 s down, 169 s total. Owner approved on the question card about 10:15 am.
+- After: `pb_client_setup.client_apply` is set on no database, scheduled-job counts unchanged, sign-in
+  pages 200, the pay page sends a visitor to sign-in, no errors in the log since the start.
+
