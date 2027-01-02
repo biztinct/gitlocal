@@ -1,7 +1,7 @@
 /** @odoo-module **/
 import { describe, expect, getFixture, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
-import { contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
+import { allowTranslations, contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 import { approvalChoice, companyControl, keepListPlace, limitHelp, moneyPreview, setupControl, timeControl, updateAnswerStatus, watchSecretHint } from "@pb_client_setup/answers_page";
 import { SetupPlan } from "@pb_client_setup/plan";
@@ -231,7 +231,7 @@ test("a failed accepted answer can still be checked", async () => {
 test("a note that needs an HR manager has no draft action", async () => {
     const reason = "Ask an HR manager to check the daily travel allowance.";
     await openReview([draft(1, {kind: "manual", pack: false, blocked: reason, read_only: true, issue: ""})]);
-    expect(".cs-table").toHaveText(/Ask an HR manager/);
+    expect(".cs-settings-table").toHaveText(/Ask an HR manager/);
     expect(".cs-table button:contains('Check the draft')").toHaveCount(0);
 });
 
@@ -298,9 +298,9 @@ test("each warning must be ticked before the individual save", async () => {
     expect(".cs-ack").toHaveCount(2);
     expect(".cs-draft-check button:contains('Confirm and save to settings')").toHaveAttribute("aria-disabled", "true");
     expect(".cs-tick-help").toHaveText("Tick the boxes above first.");
-    expect(".cs-draft-check button:contains('Confirm and save to settings')").toBeDisabled();
+    expect(".cs-draft-check button:contains('Confirm and save to settings')").not.toBeEnabled();
     await contains(".cs-ack:contains('First warning') input").click();
-    expect(".cs-draft-check button:contains('Confirm and save to settings')").toBeDisabled();
+    expect(".cs-draft-check button:contains('Confirm and save to settings')").not.toBeEnabled();
     await contains(".cs-ack:contains('Second warning') input").click();
     expect(".cs-tick-help").toHaveCount(0);
     expect(".cs-draft-check button:contains('Confirm and save to settings')").toHaveAttribute("aria-disabled", "false");
@@ -432,9 +432,9 @@ test("leave allowance shows only changed cells and its acknowledgement before sa
     expect(".cs-leave-review-cell").toHaveCount(1);
     expect(".cs-leave-review-cell").toHaveText(/Days each year.*Before.*10.*After.*12/s);
     expect(".cs-draft-check").toHaveText(/First month.*December 2026/s);
-    expect(".cs-draft-check button:contains('Confirm and save to settings')").toBeDisabled();
+    expect(".cs-draft-check button:contains('Confirm and save to settings')").not.toBeEnabled();
     await contains(".cs-ack input").click();
-    expect(".cs-draft-check button:contains('Confirm and save to settings')").not.toBeDisabled();
+    expect(".cs-draft-check button:contains('Confirm and save to settings')").toBeEnabled();
 });
 
 test("changed leave cells retain document and long-service notes before saving", async () => {
@@ -451,7 +451,7 @@ test("changed leave cells retain document and long-service notes before saving",
     expect(".cs-leave-review-cell").toHaveCount(1);
     expect(".cs-draft-check").toHaveText(new RegExp(reminder.replaceAll(".", "\\.")));
     expect(".cs-draft-check").toHaveText(new RegExp(steps.replaceAll(".", "\\.")));
-    expect(".cs-draft-check button:contains('Confirm and save to settings')").not.toBeDisabled();
+    expect(".cs-draft-check button:contains('Confirm and save to settings')").toBeEnabled();
 });
 
 test("leave kinds show undo notes outside change cards and the read-back banner stacks its lines", async () => {
@@ -511,7 +511,7 @@ test("shared tick follows only the exact single-person warning, with separate sa
     await animationFrame();
     expect(".cs-ack:contains('Only one') input").toBeChecked();
     expect(".cs-ack:contains('Waiting') input").not.toBeChecked();
-    expect(".cs-draft-check button:contains('Confirm and save')").toBeDisabled();
+    expect(".cs-draft-check button:contains('Confirm and save')").not.toBeEnabled();
     for (const item of rows.slice(2)) expect(ui.confirmationsIncomplete(item)).toBe(true);
     expect(ui.confirmationsIncomplete({...rows[0], revision: 2})).toBe(true);
     expect(ui.state.checked).toEqual([]);
@@ -597,7 +597,7 @@ test("holder undo explains the required tick and has no empty example", async ()
         confirmations: [{code: "waiting", message: "Requests already waiting can move to these people straight away."}]})]);
     await contains("button:contains('View saved answer')").click();
     const undo = ".cs-draft-check button:contains('Undo this change')";
-    expect(undo).toBeDisabled();
+    expect(undo).not.toBeEnabled();
     expect(undo).toHaveAttribute("aria-disabled", "true");
     expect(".cs-tick-help").toHaveText("Tick the box above first.");
     expect(".cs-example-review").toHaveCount(0);
@@ -633,7 +633,7 @@ test("time review compares repeated group lines, previews and waits for the warn
     await control("Run it").click();
     expect(".cs-example-review [role=status]").toHaveText("45 minutes of overtime");
     const save = ".cs-draft-check button:contains('Confirm and save to settings')";
-    expect(save).toBeDisabled();
+    expect(save).not.toBeEnabled();
     expect(".cs-tick-help").toHaveText("Tick the box above first.");
     await contains(".cs-ack input").click();
     expect(save).toBeEnabled();
@@ -671,7 +671,7 @@ test("a matched employee can be picked again before save", async () => {
     await check();
     await control("Choose the people again").click();
     expect(".cs-match").toHaveText(/Choose one employee for each name first/);
-    expect(".cs-match button:contains('Use these people')").toBeDisabled();
+    expect(".cs-match button:contains('Use these people')").not.toBeEnabled();
 });
 
 test("time notes are outside the settings comparison", async () => {
@@ -793,6 +793,8 @@ test("saving and undoing focus the result even when the row moves", async () => 
     panel.style.overflowY = "auto";
     const outer = panel.parentElement;
     for (const action of ["apply", "undo"]) {
+        // Let the previous result finish drawing, as a person's next press would.
+        await animationFrame();
         panel.scrollTop = 0;
         const outside = [outer.scrollTop, window.scrollY];
         await ui.load(action, 1);
@@ -830,7 +832,7 @@ test("choosing again keeps each still active match selected", async () => {
     await check();
     await control("Choose the people again").click();
     expect(".cs-match select:first").toHaveValue("31");
-    expect(".cs-match button:contains('Use these people')").toBeDisabled();
+    expect(".cs-match button:contains('Use these people')").not.toBeEnabled();
 });
 
 // Sample controller response. The server test checks it against the shared grammar.
@@ -1322,7 +1324,7 @@ test("tax years compare each scheme and open the separate statutory screen only 
     const ui = await openReview([row]);
     await check();
     expect(".cs-time-review").toHaveText(/Office · INR.*January.*April/s);
-    expect(".cs-draft-check button:contains('Confirm and save')").toBeDisabled();
+    expect(".cs-draft-check button:contains('Confirm and save')").not.toBeEnabled();
     let opened;
     ui.action = {doAction: async action => { opened = action; }};
     await control("Tax tables and funds").click();
@@ -1478,7 +1480,7 @@ test("group access undo needs the tick naming the person and company", async () 
     await contains("button:contains('View saved answer')").click();
     const undo = ".cs-draft-check button:contains('Undo this change')";
     expect(".cs-ack").toHaveText(message);
-    expect(undo).toBeDisabled();
+    expect(undo).not.toBeEnabled();
     await contains(".cs-ack input").click();
     expect(undo).toHaveAttribute("aria-disabled", "false");
 });
@@ -1667,7 +1669,7 @@ test("a yearly claim limit needs its own tick and opens Expense settings", async
     const ui = await openReview([row]);
     await check();
     expect(".cs-time-review").toHaveText(/SGD 1,200/);
-    expect(".cs-draft-check button:contains('Confirm')").toBeDisabled();
+    expect(".cs-draft-check button:contains('Confirm')").not.toBeEnabled();
     let target;
     ui.action = {doAction: async (action, options) => { target = [action, options.additionalContext]; }};
     await control("Open in settings").click();
@@ -1875,19 +1877,21 @@ test("course reminders ask for delays only when switched on", () => {
 });
 
 test("kept and already empty fields stay unchanged and a new item has a Before value", () => {
+    allowTranslations();
     const rows = SetupReview.prototype.comparison.call({state: {}}, {
         kind: "draft", pack: "company_details", unchanged: [0, 1],
         before_lines: [["Email", "kept@example.invalid"], ["Website", "Not set yet"]],
         after_lines: [["Email", "Keep as it is"], ["Website", "Remove"], ["Phone", "654321"]],
     });
     expect(rows.map(row => row.changed)).toEqual([false, false, true]);
-    expect(rows[2].before).toBe("Not set yet");
+    expect(String(rows[2].before)).toBe("Not set yet");
 });
 
 test("a removed joining task has an explicit result", () => {
+    allowTranslations();
     const rows = SetupReview.prototype.comparison.call({state: {}}, {pack: "joining_list",
         before_lines: [["Prepare desk", "HR"]], after_lines: []});
-    expect(rows[0].after).toBe("Removed");
+    expect(String(rows[0].after)).toBe("Removed");
 });
 
 test("joining tasks keep the original kind and edited title when moved", async () => {
@@ -1929,13 +1933,13 @@ for (const [pack, code, message] of [
         const save = ".cs-draft-check button:contains('Confirm and save to settings')";
         expect(".cs-ack").toHaveCount(confirmations.length);
         for (const [index, warning] of confirmations.entries()) {
-            expect(save).toBeDisabled();
+            expect(save).not.toBeEnabled();
             const label = document.querySelectorAll(".cs-ack")[index];
             expect(label.textContent.trim()).toBe(warning.message);
             label.querySelector("input").click();
             await animationFrame();
         }
-        expect(save).not.toBeDisabled();
+        expect(save).toBeEnabled();
         await contains(save).click();
         expect(sent).toEqual({confirm: confirmations.map(item => item.code)});
     });
@@ -2060,11 +2064,11 @@ test("Plan can save, rename and remove a mix without a page reload", async () =>
     });
     await mountWithCleanup(SetupPlan);
     await contains(".cs-sets button:contains('Save this mix')").click();
-    await contains(".cs-sets input").edit("New mix");
+    await contains(".cs-sets input").edit("New mix", {confirm: false});
     await contains(".cs-sets [type=submit]").click();
     expect(".cs-set-status").toHaveText("New mix");
     await contains(".cs-set button:contains('Rename')").click();
-    await contains(".cs-sets input").edit("Updated mix");
+    await contains(".cs-sets input").edit("Updated mix", {confirm: false});
     await contains(".cs-sets [type=submit]").click();
     expect(".cs-set-status").toHaveText("Updated mix");
     await contains(".cs-set button:contains('Delete')").click();
@@ -2151,7 +2155,7 @@ test("The chosen administrator checks one answer and sees the saved count at pho
     expect(".cs-manager .cs-draft-check").toHaveText(/10.*12/s);
     await contains(".cs-manager .cs-ack input").click();
     await contains(".cs-manager input[type=password]").edit("example");
-    expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth + 1);
+    expect(root.scrollWidth).toBeLessThan(root.clientWidth + 2);
     await control("Use this on our site").click();
     expect(".cs-manager").toHaveText(/1 of 2 questions are in use/);
     expect(".cs-manager input[type=password]").toHaveCount(0);
