@@ -5,11 +5,12 @@ from datetime import datetime, timedelta
 
 _WINDOW = timedelta(minutes=15)
 _TEAM_ONLY = {'site_brand', 'people_scope', 'hiring_people', 'payai_actions', 'policy_questions',
-              'other_name_account', 'pay_change_alert', 'sheet_details', 'self_service_time'}
+              'other_name_account', 'pay_change_alert', 'sheet_details', 'self_service_time',
+              'approval_holders', 'approval_cover'}
 
 
 def permitted(mode, key, pack):
-    if key in ('WS-19', 'CO-05') or pack.private_current or pack.name in _TEAM_ONLY:
+    if key in ('WS-19', 'CO-05', 'AP-50', 'AP-56', 'AR-03', 'AR-04') or pack.private_current or pack.name in _TEAM_ONLY:
         return False
     # A new subclass must declare its own sensitivity.
     level = type(pack).__dict__.get('sensitivity')

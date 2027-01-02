@@ -25,7 +25,21 @@ def migrate(cr, version):
         WHERE table_name = 'pb_cs_plan' AND column_name = 'apply_mode'
     """)
     if cr.fetchone():
-        cr.execute("""
-            UPDATE pb_cs_plan SET apply_mode = 'team', apply_mode_user_id = NULL,
-                apply_mode_date = NULL, apply_reset_reason = NULL
-        """)
+        _end_permissions(cr)
+
+
+def _end_permissions(cr):
+    cr.execute("""
+        INSERT INTO pb_settings_source
+             (company_id, step_ref, origin, sentence, author_id, answered_on, reader_group_id,
+              create_uid, create_date, write_uid, write_date)
+        SELECT company_id, 'client_setup/apply_mode', 'manual',
+               'Permission ended when Client set-up was updated.', 1, CURRENT_DATE,
+               (SELECT res_id FROM ir_model_data WHERE module = 'base' AND name = 'group_system'),
+               1, NOW() AT TIME ZONE 'UTC', 1, NOW() AT TIME ZONE 'UTC'
+          FROM pb_cs_plan WHERE apply_mode IN ('everyday', 'all')
+    """)
+    cr.execute("""
+        UPDATE pb_cs_plan SET apply_mode = 'team', apply_mode_user_id = NULL,
+            apply_mode_date = NULL, apply_reset_reason = NULL
+    """)

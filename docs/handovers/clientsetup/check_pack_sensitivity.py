@@ -83,6 +83,8 @@ def check():
     assert all(table[key] == 'pay' for key in ('shifts', 'days_off', 'review_scores'))
     assert table['review_date'] == 'access' and table['leave_past_dates'] == 'everyday'
     assert packs['people_scope'][3:] == (True, True)
+    reserved = {'AP-50', 'AP-56', 'AR-03', 'AR-04'}
+    assert reserved <= set().union(*questions.values())
     for key, (name, sensitivity, own, shared, private) in packs.items():
         pack = type(name, (ns['Pack'],), dict(name=name, sensitivity=sensitivity, own_rights=own, shared=shared,
                                                     private_current=private))()
@@ -95,10 +97,17 @@ def check():
                     plan = SimpleNamespace(apply_mode=mode, _client_apply_on=lambda: True, env={'res.company': companies},
                                            company_id=SimpleNamespace(id=1))
                     assert ns['_allows_application'](plan, SimpleNamespace(bank_key=bank_key), pack) == (
-                        sensitivity in allowed and not private and key != 'self_service_time' and not (shared and peers)), (key, mode, peers)
+                        sensitivity in allowed and not private and key != 'self_service_time'
+                        and bank_key not in reserved and not (shared and peers)), (key, mode, peers)
                 pack.private_current = True
                 assert not ns['_allows_application'](plan, SimpleNamespace(bank_key=bank_key), pack)
                 pack.private_current = private
+    route = type('Route', (ns['Pack'],), dict(name='approval_route', sensitivity='approvals',
+                                            private_current=False, shared=False))()
+    plan = SimpleNamespace(apply_mode='all', _client_apply_on=lambda: True)
+    for process in ('roles', 'support', 'hiring_cover', 'expense'):
+        question = SimpleNamespace(bank_key='EX', process_key=process)
+        assert ns['_allows_application'](plan, question, route) == (process == 'expense')
     # Attribution must never become an extra public parameter or guard.
     for source, method in [('packs', 'apply'), ('review', 'change_review'), ('plan', 'change_plan'),
                            ('client_apply', 'use_answer')]:
@@ -114,12 +123,15 @@ def check():
         messages = [node.args[0].value for node in ast.walk(tree)
                     if isinstance(node, ast.Call) and getattr(node.func, 'attr', None) == '_']
         resets = ['The account was archived.', 'The company changed.', 'The site went live.',
+                  'Your sign-in details changed. Ask the Payobook team to switch this on again.',
+                  'The person who gave permission can no longer manage this site.',
                   'Our team now fills in the answers.', 'The chosen administrator gave up permission.',
                   'This person became a full administrator.', 'The Payobook team stopped this permission.',
                   'This person no longer qualifies as a Client Set-up Manager.',
                   'Five incorrect passwords. Ask the Payobook team to switch this on again.']
         for ref, texts in [('code:addons/pb_client_setup/' + source, messages),
                            ('code:addons/pb_client_setup/models/plan.py', resets),
+                           ('code:addons/pb_client_setup/models/review.py', ['Payobook team']),
                            ('code:addons/pb_client_setup/static/src/plan.xml', ['Save choice', 'Stop this']),
                            ('code:addons/pb_client_setup/static/src/review.xml',
                             ['Use this on our site', 'Check answer', 'Your password', 'Send back',
@@ -128,9 +140,10 @@ def check():
             for text in texts:
                 entry = po.find(text)
                 assert entry and entry.translated() and ref in dict(entry.occurrences), (lang, ref, text)
-    effective = Counter('team' if packs[key][4] or key == 'self_service_time' else value for key, value in table.items())
+    effective = Counter('team' if packs[key][4] or key == 'self_service_time' or bank_key in reserved
+                        else table[key] for key, keys in questions.items() for bank_key in keys)
     print(len(packs), 'packs,', sum(map(len, questions.values())), 'visible questions in three modes.')
-    print('Declared', Counter(table.values()), 'One active company', effective)
+    print('Declared', Counter(table.values()), 'Questions on a single-company site', effective)
 
 
 if __name__ == '__main__':

@@ -312,6 +312,8 @@ class TestApprovalRoute(TransactionCase):
         owner = self.service.with_user(admin).with_context(allowed_company_ids=self.company.ids)
         client = application_client(self, owner=owner)
         answer, card = application_offer(self, client, self.question, steps('manager'))
+        self.assertIn('Undo puts the old steps back', str(card['change_notes']))
+        self.assertNotIn('Undo puts the old steps back', str(card['comparison_after_lines']))
         self.assertTrue(any('Only one person' in item['message'] for item in card['confirmations']))
         apply_offer(self, answer, card)
         self.assertNotEqual(self.pack.current(self.company)['version'], self.initial['version'])

@@ -123,7 +123,8 @@ class TestRosterPacks(TimePackCase, TransactionCase):
             pack = self.pack(key)
             value = dict(rows=[dict(changes, audience='departments', departments=dept.ids)])
             answer, card = application_offer(self, client, pack.question, value)
-            self.assertFalse(card['before_lines'])
+            self.assertEqual(card['before_lines'], [('', 'Current settings cover one person.')]
+                             if key == 'wf_04' or employee.pb_attendance_category else [('', 'Not set yet')])
             self.assertNotIn(employee.name, str(card))
             self.assertNotIn('Private earlier week', str(card))
             self.assertIn(dept.name, str(card['after_lines']))

@@ -2147,6 +2147,24 @@ test("The chosen administrator checks one answer and sees the saved count at pho
     expect(".cs-manager input[type=password]").toHaveCount(0);
 });
 
+test("A changed review closes the comparison and offers Reload", async () => {
+    const message = "This changed while you were reading. Read it again.";
+    onRpc("pb.cs.plan", "review_settings", () => review([
+        {id: 7, revision: 3, question_name: "When do you pay staff?", pack: "payday",
+            kind: "draft", token: "offer", before_lines: [["Day", "10"]], after_lines: [["Day", "12"]],
+            can_send_back: true, confirmations: []},
+    ], {admin: false, manager: true, password: true, total: 1}));
+    onRpc("pb.cs.plan", "change_review", () => ({error: message}));
+    await mountWithCleanup(SetupReview);
+    await contains(".cs-manager button:contains('Check answer')").click();
+    await contains(".cs-manager textarea").edit("Check the date");
+    await control("Send back").click();
+    expect(".cs-review [role=alert] span").toHaveText(message);
+    expect(".cs-review input[type=password]").toHaveCount(0);
+    await contains(".cs-review [role=alert] button:contains('Reload')").click();
+    expect(".cs-manager").toHaveCount(1);
+});
+
 test("The review can show only settings applied by the client", async () => {
     const label = "Applied by the client: Ari Lake, Jan 1, 2027";
     await openReview([draft(1, { kind: "updated", client_application: label }), draft(2, { kind: "updated" })]);

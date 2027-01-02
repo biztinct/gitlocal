@@ -33771,8 +33771,8 @@ msgstr "Administrator klien, semua pertanyaan"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/plan.xml:0
-msgid "No one qualifies yet. Choose an active Client Set-up Manager in this company who has signed in at least once and is not a full administrator."
-msgstr "Belum ada yang memenuhi syarat. Pilih pengelola penyiapan klien yang aktif di perusahaan ini, sudah pernah masuk, dan tidak memiliki hak administrator penuh."
+msgid "No one qualifies yet. Choose an active Client Set-up Manager in this company who has a password and has signed in at least once. Full administrators cannot be chosen."
+msgstr "Belum ada yang memenuhi syarat. Pilih Manajer Pengaturan Klien yang aktif di perusahaan ini, memiliki kata sandi dan sudah masuk setidaknya sekali. Administrator penuh tidak dapat dipilih."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -33953,3 +33953,33 @@ msgstr "Muat ulang untuk memeriksa apakah perubahan sudah disimpan."
 #: code:addons/pb_client_setup/models/plan.py:0
 msgid "This sign-in check cannot be exported."
 msgstr "Pemeriksaan masuk ini tidak dapat diekspor."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Your sign-in details changed. Ask the Payobook team to switch this on again."
+msgstr "Detail masuk Anda berubah. Minta tim Payobook untuk mengaktifkannya kembali."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The person who gave permission can no longer manage this site."
+msgstr "Orang yang memberi izin tidak lagi dapat mengelola situs ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Current settings cover one person."
+msgstr "Pengaturan saat ini berlaku untuk satu orang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Current settings cover %(count)s people."
+msgstr "Pengaturan saat ini berlaku untuk %(count)s orang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Payobook team"
+msgstr "Tim Payobook"

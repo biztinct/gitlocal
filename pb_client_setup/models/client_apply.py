@@ -2,11 +2,10 @@
 import json
 import logging
 
-from psycopg2 import OperationalError
-
 from odoo import api, fields, models, tools
 from odoo.exceptions import AccessDenied, ConcurrencyError, UserError
 from odoo.http import request
+from odoo.service.model import MAX_TRIES_ON_CONCURRENCY_FAILURE, PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 
 from ..apply_policy import confirmed, matches, needs_password, permitted, recent_failures
 from .packs import Pack, SchemeHistory
@@ -22,7 +21,9 @@ class ClientApply(models.Model):
     _inherit = 'pb.cs.plan'
 
     def _allows_application(self, question, pack):
-        if not self._client_apply_on() or not isinstance(pack, Pack) or not permitted(self.apply_mode, question.bank_key, pack):
+        if (not self._client_apply_on() or not isinstance(pack, Pack)
+                or getattr(question, 'process_key', None) in ('roles', 'support', 'hiring_cover')
+                or not permitted(self.apply_mode, question.bank_key, pack)):
             return False
         return not pack.shared or not self.env['res.company'].sudo().with_context(active_test=False).search_count(
             [('id', '!=', self.company_id.id)], limit=1)
@@ -81,9 +82,20 @@ class ClientApply(models.Model):
             return dict(already=True), ()
         before = info['before']
         display = source if pack.name in ('company_details', 'joiner_note') else payload
-        lines = pack.client_lines(display, company) + pack.client_extra_lines(company, display)
+        approval = pack.name in ('approval_route', 'approval_holders', 'approval_cover')
+        extra = pack.extra_lines if approval else pack.client_extra_lines
+        lines = pack.client_lines(display, company) + extra(company, display)
         if pack.name in ('week_people', 'late_groups'):
-            previous = []
+            state = (before or {}).get('previous', {})
+            count = sum(bool(item) if pack.name == 'week_people' else bool(item.get('group'))
+                        for item in state.values())
+            if count == 1:
+                summary = self.env._('Current settings cover one person.')
+            elif count:
+                summary = self.env._('Current settings cover %(count)s people.', count=count)
+            else:
+                summary = self.env._('Not set yet')
+            previous = [('', summary)]
         elif before is None:
             previous = [('', self.env._('Not set yet'))]
         elif pack.name in ('company_details', 'joiner_note'):
@@ -96,8 +108,10 @@ class ClientApply(models.Model):
                  for i, group in enumerate(pack.review_cells(company, before, payload))]
         warnings = pack.confirmation(payload, company)
         details = dict(before_lines=previous, after_lines=lines, change_cells=cells,
-                       change_notes=pack.review_notes(payload, lines) if cells else [],
+                       change_notes=pack.review_notes(payload, lines) if cells or approval else [],
                        confirmations=[dict(code=str(i), message=w['message']) for i, w in enumerate(warnings)])
+        if approval and details['change_notes']:
+            details['comparison_after_lines'] = lines[:-len(details['change_notes'])]
         # Bind the underlying codes and values, including those we cannot show.
         data = [company.id, self.id, self.apply_user_id.id, self.apply_mode, self.env.uid,
                 self.apply_guard['grant'], answer.id, answer.revision, answer.question_id.id, pack.name,
@@ -146,7 +160,7 @@ class ClientApply(models.Model):
         if not self._signed_in_manager() or answer.plan_id != self:
             raise ApplicationRefusal(help_needed)
         owner = self.apply_mode_user_id
-        if not owner.active or owner.share or self.company_id not in owner.company_ids:
+        if not self._giver_eligible():
             raise ApplicationRefusal(help_needed)
         admin = self.with_context({}, allowed_company_ids=self.company_id.ids, lang=self.env.lang).with_user(owner.id)
         if (admin.env.su or not admin.env.user.has_group('base.group_system')
@@ -177,41 +191,83 @@ class ClientApply(models.Model):
                 raise ApplicationRefusal(help_needed)
             return dict(saved=True)
 
+    def _check_application(self):
+        self._lock_for_change()
+        user = self.apply_user_id
+        check = self._sign_in_check(user) if user else False
+        if not check or not matches((self.apply_guard or {}).get('check'), check):
+            reason = 'sign-in'
+        elif not self._giver_eligible():
+            reason = 'giver'
+        elif self._is_live():
+            reason = 'live'
+        elif self.mode != 'client':
+            reason = 'mode'
+        else:
+            reason = self._ineligible(user)
+            if not reason and self.env['pb.cs.contact'].search_count([('user_id', '=', user.id)], limit=1):
+                reason = 'role'
+        if reason:
+            self._revoke_application(reason)
+            return dict(stopped=True, error=self._end_reason(reason))
+
+    def _run_application(self, operation=None):
+        """Keep a permission ending even when the requested action cannot go ahead."""
+        message = self.env._('The Payobook team needs to help with this one.')
+        if (not self or not self.apply_user_id or not self._client_apply_on()
+                or (operation is not None and self.apply_user_id.id != self.env.uid)):
+            return dict(error=message)
+        try:
+            with self.env.cr.savepoint():
+                refusal = self._check_application()
+                if operation is None:
+                    # Other reviewers keep their usual view, even if a grant just ended.
+                    return {}
+                if refusal:
+                    return refusal
+                if not self._signed_in_manager():
+                    return dict(error=message)
+                return operation()
+        except ApplicationRefusal as error:
+            return dict(error=str(error))
+        except (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
+            if request:
+                request._cs_retries = getattr(request, '_cs_retries', 0) + 1
+                if request._cs_retries < MAX_TRIES_ON_CONCURRENCY_FAILURE:
+                    raise
+            return dict(error=self.env._('This changed while you were reading. Read it again.'))
+        except Exception as error:
+            _logger.warning('Client setting change failed (%s)', type(error).__name__)
+            return dict(error=message)
+
     @api.model
     def use_answer(self, answer_id, revision, ticks, token, password=None):
         message = self.env._('The Payobook team needs to help with this one.')
         if self.env.su or not self._client_apply_on():
             return dict(error=message)
         try:
-            with self.env.cr.savepoint():
-                service = self.with_context({'allowed_company_ids': [self.env.company.id], 'lang': self.env.lang})
-                plan = service._review_plan()
-                if not plan or plan.apply_user_id.id != self.env.uid:
-                    return dict(error=message)
-                plan._lock_for_change()
-                if not plan._signed_in_manager():
-                    return dict(error=message)
-                # Return normally so the attempt and a fifth-strike revocation
-                # survive the RPC transaction, even with a bad answer ID.
-                error = plan._password_check(password)
-                if error:
-                    return error
-                if type(answer_id) is not int or not 0 < answer_id <= 2147483647:
-                    return dict(error=message)
-                answer = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('id', '=', answer_id)], limit=1)
-                if (not answer or type(revision) is not int or answer.revision != revision
-                        or answer.question_id not in plan._question_scope(plan.main_contact_id)):
-                    return dict(error=self.env._('This changed while you were reading. Read it again.'))
-                result = plan._application_operation(answer, press=(token, ticks))
-            request.session['cs_last_press'] = dict(grant=plan.apply_guard['grant'], at=fields.Datetime.to_string(fields.Datetime.now()))
-            return result
-        except ApplicationRefusal as error:
-            return dict(error=str(error))
-        except (ConcurrencyError, OperationalError):
-            raise
-        except Exception as error:
-            _logger.warning('Client setting change failed (%s)', type(error).__name__)
+            service = self.with_context({'allowed_company_ids': [self.env.company.id], 'lang': self.env.lang})
+            plan = service._review_plan(checking=True)
+        except UserError:
             return dict(error=message)
+
+        def press():
+            error = plan._password_check(password)
+            if error:
+                return error
+            if type(answer_id) is not int or not 0 < answer_id <= 2147483647:
+                return dict(error=message)
+            answer = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('id', '=', answer_id)], limit=1)
+            if (not answer or type(revision) is not int or answer.revision != revision
+                    or answer.question_id not in plan._question_scope(plan.main_contact_id)):
+                return dict(error=self.env._('This changed while you were reading. Read it again.'))
+            return plan._application_operation(answer, press=(token, ticks))
+
+        result = plan._run_application(press)
+        if result.get('saved'):
+            request.session['cs_last_press'] = dict(grant=plan.apply_guard['grant'],
+                                                    at=fields.Datetime.to_string(fields.Datetime.now()))
+        return result
 
     def _manager_review(self, service, lines, check_id):
         rows = []
@@ -224,8 +280,13 @@ class ClientApply(models.Model):
             if source['kind'] == 'draft' and self._allows_application(q, adapter):
                 row.update(pack=adapter.name, can_send_back=True)
                 if check_id == answer.id:
-                    details = q._optional_read(lambda: self._application_operation(answer))
-                    row.update(details or dict(help_needed=True))
+                    try:
+                        with self.env.cr.savepoint():
+                            row.update(self._application_operation(answer))
+                    except (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
+                        raise
+                    except Exception:
+                        row.update(help_needed=True)
             elif source['kind'] not in ('updated', 'ask'):
                 row['team'] = True
             rows.append(row)

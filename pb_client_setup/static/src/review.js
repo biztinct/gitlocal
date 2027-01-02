@@ -203,12 +203,22 @@ export class SetupReview extends Component {
         // A new tab can lose the requested section and show the last one used.
         return this.openTarget(row.link.action, row.link.context, Boolean(row.link.context?.pb_lens));
     }
+    receiveReview(data) {
+        if (data.error) {
+            this.select(null);
+            this.state.data = null;
+            this.state.error = data.error;
+            return false;
+        }
+        this.state.data = data;
+        return true;
+    }
     async checkDraft(row) {
         if (this.state.busy) return;
         this.select(row);
         this.state.busy = true;
         try {
-            this.state.data = await this.orm.call("pb.cs.plan", "review_settings", [row.id]);
+            if (!this.receiveReview(await this.orm.call("pb.cs.plan", "review_settings", [row.id]))) return;
             this.state.checked = this.state.checked.filter(id => this.selectable.some(item => item.id === id));
             const refreshed = this.state.data.rows.find(item => item.id === row.id);
             this.state.example = this.exampleDefaults(refreshed);
@@ -252,7 +262,7 @@ export class SetupReview extends Component {
                 return;
             }
             this.select(null);
-            this.state.data = await this.orm.call("pb.cs.plan", "review_settings", []);
+            if (!this.receiveReview(await this.orm.call("pb.cs.plan", "review_settings", []))) return;
             requestAnimationFrame(() => this.focusInReview(this.progress.el));
         } catch {
             this.select(null);
@@ -467,7 +477,7 @@ export class SetupReview extends Component {
         const checkAction = this.state.selected === id && ["apply", "undo", "send_back", "resolve_people", "rematch_people"].includes(action);
         try {
             const args = action ? [this.state.data.token, action, id, value] : [];
-            this.state.data = await this.orm.call("pb.cs.plan", action ? "change_review" : "review_settings", args);
+            if (!this.receiveReview(await this.orm.call("pb.cs.plan", action ? "change_review" : "review_settings", args))) return;
             this.state.checked = [];
             for (const key of Object.keys(this.state.shared)) {
                 const draft = this.packDrafts.find(item => item.id === Number(key));

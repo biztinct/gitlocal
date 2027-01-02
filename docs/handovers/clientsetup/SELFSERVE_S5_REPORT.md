@@ -1,21 +1,35 @@
 # S5 · A client administrator can use confirmed answers
 
-Built in the selfserve-s5 worktree against efe224261. The feature defaults to off. No site or database was opened or changed. No commit, push or deployment was made.
+Updated in the selfserve-s5 worktree from 560e80f3e. The feature defaults to off. This update was checked offline. No site or database was opened or changed. This work remains uncommitted and has not been pushed or deployed.
 
 ## What changed
 
 - In Client set-up, a full administrator can open the plan, choose **Who turns answers into settings?**, select an eligible person and press **Save choice**. Our team checks all by default. The other choices allow everyday questions or all eligible questions. The plan shows who was chosen and when. Only the team sees who gave permission.
-- The list checks the company, role, active internal account and previous sign-in. Full administrators and contacts cannot be chosen. The server checks the signed-in person again for each change. Ordinary writes, imports, copies and defaults cannot give permission.
-- The chosen manager can press **Stop this**. Permission also ends when the account no longer qualifies, the site goes live, the team takes over the answers, the feature is switched off or five passwords are wrong within 15 minutes. The plan shows the reason and time. Restoring the role alone does not restore permission.
+- The list checks the company, role, active internal account, password and previous sign-in. Full administrators and contact accounts cannot be chosen. One person can still use separate contact and administrator accounts. The server checks the signed-in person again for each change. Ordinary writes, imports, copies and defaults cannot give permission.
+- The chosen manager can press **Stop this**. Permission also ends when sign-in details change, either administrator no longer qualifies, the site goes live, the team takes over the answers, the feature is switched off or five passwords are wrong within 15 minutes. The plan shows the reason and time. Reviewing or saving checks the permission again. Once it ends, the team must make a new choice.
 - Contacts still submit answers. A confirmed answer says who will check it. The note disappears once the change is in use. The contact confirmation page, link, mail, password checks for applying answers and related account tracking are gone.
 - In **Configure**, the chosen manager can check an answer, compare the current and proposed settings, tick the required boxes and press **Use this on our site**. They can also send it back with a note. The review counts questions in use and identifies work for the team. English, Vietnamese and Indonesian wording is included.
-- The manager enters their own password on the first press and after 15 minutes without a successful press. A new permission or session requires the password again. The server checks the exact answer, revision, company, permission, current settings, proposed settings and warnings against the preview. One operation uses the granting administrator’s usual rights. The team keeps the history and undo controls.
-- Version 19.0.22.0.0 includes an upgrade script that switches the feature off, resets old choices and drops 11 old plan columns and one old undo column. Existing records of who applied a setting are retained. The script has not run.
+- The manager enters their own password on the first press and after 15 minutes without a successful press. A new permission or session requires the password again. The server checks the exact answer, revision, company, permission, current settings, proposed settings and warnings against the preview. One operation uses the granting administrator’s usual rights. The team keeps the history and undo controls. Other readers see “Payobook team” for the person who gave permission, even when the feature is off.
+- Version 19.0.22.0.0 includes an upgrade script that switches the feature off, records the end of each old permission, resets old choices and drops 11 old plan columns and one old undo column. Existing records of who applied a setting are retained. The script has not run.
+
+## Questions the team handles
+
+I checked the question list and approval routes for decisions about access, role holders and cover. **All questions** still leaves the following decisions with Payobook.
+
+| Questions | Decision |
+| --- | --- |
+| AP-50, AP-56 | Who approves giving someone access, handing it over or allowing support access. |
+| AR-03, AR-04 | Who holds an approval role, who is the backup and who can stand in. |
+| HI-01, AP-20 | Recruiters, hiring leads, their cover and who approves that cover. HI-01 already stays with the team. AP-20 has no active settings pack. |
+| WS-03, WS-19, WS-20 | Workspace responsibility, permanent roles and access role owners. None can be applied by the client administrator. |
+| PE-05, CM-03 | Reporting lines, HR responsibility and the person who receives staff questions. These are already outside client changes. |
+
+The approval review includes the extra notes about what changes and what can be undone. Current working weeks and late groups show how many people have settings without listing their names. An old review asks the reader to check again. If simultaneous changes still conflict after automatic retries, the page gives a short message.
 
 ## Scope and size
 
-- Whole pb_client_setup module against efe224261, including new files, tests and translations — 3,915 lines removed, 1,569 added, 2,346 fewer lines overall.
-- Module excluding tests and translations — 1,387 lines removed, 604 added, 783 fewer lines overall.
+- Whole pb_client_setup module against efe224261, including new files, tests and translations — 3,914 lines removed, 1,941 added, 1,973 fewer lines overall.
+- Module excluding tests and translations — 1,390 lines removed, 742 added, 648 fewer lines overall.
 - Counts exclude the two handover test scripts and this report.
 - I left staff clock and project access with Payobook because it can give people system access. I counted archived companies when checking for shared settings. For named roster assignments, the preview omits previous people’s names. These choices limit what the client can change or see.
 
@@ -23,21 +37,22 @@ Built in the selfserve-s5 worktree against efe224261. The feature defaults to of
 
 | Check | Result |
 | --- | --- |
-| Permission rules | 5 tests passed, covering the three choices, protected settings, exact ticks, changed previews, password timing and the rolling failure window. |
-| Setting types and translations | 71 types and 130 visible questions checked across all three choices. Passed. |
+| Permission rules | 6 tests passed, covering the three choices, protected settings, exact ticks, changed previews, password timing and the rolling failure window. |
+| Setting types and translations | 71 types and 130 visible questions passed across all three choices. On a single-company site, 30 questions stay with the team even in the widest choice. |
 | Set-up packs | 15 tests passed. |
 | Usual choices and question bands | 149 decisions in three languages and 353 question entries passed. |
-| JavaScript with simulated calls | Saving and stopping the choice, required ticks, one press, password clearing and review refresh passed. This did not render a screen. |
+| Simulated review checks | The order of checks, five reasons for ending permission, a valid action and the last retry response passed with simulated records. |
+| JavaScript with simulated calls | A changed review, clearing the password, reloading and an ended permission passed. Earlier plain checks covered saving and stopping the choice, required ticks and review refresh. No screen was rendered. |
 | Source checks | 133 Python files and 16 XML files passed. JavaScript syntax and whitespace checks passed. Both translation files passed with existing warnings about missing catalogue header details. |
-| Answer page queue | Could not start because jsdom is missing. No dependencies were installed. |
+| Answer page queue | The earlier run could not start because jsdom is missing. No dependencies were installed. |
 
 ## What still needs checking
 
 The change needs a separate test run before anyone enables it. The following checks were outside this build’s limits.
 
-- Run the upgrade on an older test copy. Check that old grants are gone, history remains, the switch is off and the old contact path is unreachable.
+- Run the upgrade on an older test copy. Check that each old permission has one ending in the history, earlier activity remains, the switch is off and the old contact path is unreachable.
 - Run the account, direct request and setting tests. The new cases include the chosen manager, a second manager, a contact, an HR manager, another company’s manager and the full administrator. They cover the main plan, review and save calls and attempts to call private methods. Coverage of every method and role combination has not been established.
-- Verify real sign-in, idle time, five failed passwords across sessions, loss and restoration of roles, going live, stale answers, simultaneous changes, send-back, saved values, attribution, rollback and undo. Inspect actual responses for private names, links, hidden values and technical errors.
+- Verify real sign-in, changed sign-in details, both administrators’ eligibility, idle time, five failed passwords across sessions, loss and restoration of roles, going live, stale answers, simultaneous changes and retries, sending an old page back, saved values, attribution, rollback and undo. Inspect actual responses for private names, links, hidden values and technical errors.
 - Compare database query counts and screens with efe224261 while the switch is off. The added query test compares warmed calls with the switch check bypassed and a user write with the inherited method. It cannot prove equality to the parent revision. With the feature on, certain role and company edits lock all plans in order to prevent a simultaneous grant. Check the cost on a busy site.
 - Run the screen tests and inspect the plan, contact note and review at 390 px and wider sizes. Check keyboard focus, contrast, translations, empty, loading and error states, tables, approval routes, the last row and the progress count. No browser, screenshots or visual measurements were used here.
 

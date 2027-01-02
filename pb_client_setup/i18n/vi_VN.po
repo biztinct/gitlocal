@@ -33430,8 +33430,8 @@ msgstr "Quản trị viên của khách hàng, tất cả câu hỏi"
 #. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/plan.xml:0
-msgid "No one qualifies yet. Choose an active Client Set-up Manager in this company who has signed in at least once and is not a full administrator."
-msgstr "Chưa có ai đủ điều kiện. Hãy chọn người quản lý thiết lập khách hàng đang hoạt động tại công ty này, đã đăng nhập ít nhất một lần và không có toàn quyền quản trị."
+msgid "No one qualifies yet. Choose an active Client Set-up Manager in this company who has a password and has signed in at least once. Full administrators cannot be chosen."
+msgstr "Chưa có ai đủ điều kiện. Hãy chọn người quản lý thiết lập khách hàng đang hoạt động tại công ty này, có mật khẩu và đã đăng nhập ít nhất một lần. Không thể chọn người có toàn quyền quản trị."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -33612,3 +33612,33 @@ msgstr "Tải lại để kiểm tra xem thay đổi đã được lưu chưa."
 #: code:addons/pb_client_setup/models/plan.py:0
 msgid "This sign-in check cannot be exported."
 msgstr "Không thể xuất thông tin kiểm tra đăng nhập này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Your sign-in details changed. Ask the Payobook team to switch this on again."
+msgstr "Thông tin đăng nhập của bạn đã thay đổi. Hãy nhờ đội ngũ Payobook bật lại quyền này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "The person who gave permission can no longer manage this site."
+msgstr "Người đã cấp quyền không còn có thể quản lý trang này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Current settings cover one person."
+msgstr "Các cài đặt hiện tại áp dụng cho một người."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/client_apply.py:0
+msgid "Current settings cover %(count)s people."
+msgstr "Các cài đặt hiện tại áp dụng cho %(count)s người."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Payobook team"
+msgstr "Đội ngũ Payobook"

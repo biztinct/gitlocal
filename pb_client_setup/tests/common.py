@@ -77,7 +77,7 @@ def application_client(case, mode='all', owner=None):
 
 def preview(case, answer):
     plan = case.reviewer._review_plan()
-    return plan._application_operation(answer.with_env(plan.env))
+    return plan._run_application(lambda: plan._application_operation(answer.with_env(plan.env)))
 
 
 def application_offer(case, client, question, value):

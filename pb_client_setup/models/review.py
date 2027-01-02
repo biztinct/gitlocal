@@ -128,11 +128,17 @@ class Review(models.Model):
     _inherit = 'pb.cs.plan'
 
     @api.model
-    def _review_plan(self, changing=False, *, returning=False):
+    def _review_plan(self, changing=False, *, returning=False, checking=False):
         user = self.env.user
-        if user.share or not user.has_group('base.group_user'):
+        external = user.share or not user.has_group('base.group_user')
+        if external and not (checking and self._client_apply_on()):
             raise AccessError(self.env._('You cannot open this review.'))
         plan = self.sudo().with_context(active_test=True).search([('company_id', '=', self.env.company.id)], limit=1)
+        if checking and not self.env.su and plan and plan.apply_user_id.id == user.id and plan._client_apply_on():
+            # Recheck the chosen account under lock, even if it has just lost its role.
+            return plan.with_context({'allowed_company_ids': self.env.company.ids, 'lang': self.env.lang})
+        if external:
+            raise AccessError(self.env._('You cannot open this review.'))
         if not user.has_group('base.group_system') and not (
                 self._can_manage_plan() and (not changing or returning)):
             if (not plan or plan.mode != 'analyst' or plan.analyst_id.id != user.id
@@ -1265,21 +1271,20 @@ class Review(models.Model):
 
     @api.model
     def review_settings(self, check_id=False, person_search=''):
-        plan = self._review_plan()
-        if plan and plan.apply_user_id.id == self.env.uid and plan._client_apply_on():
-            self = self.with_context({'allowed_company_ids': [self.env.company.id], 'lang': self.env.lang,
-                                      'tz': self.env.user.tz or 'UTC'})
-            plan = self._review_plan()
-            if not self.env.su and plan._signed_in_manager():
-                try:
-                    with self.env.cr.savepoint():
-                        lines, _ = self._review_lines(plan, record_matches=False)
-                        return plan._manager_review(self, lines, check_id)
-                except OperationalError:
-                    raise
-                except Exception as error:
-                    _logger.warning('Could not open the company review (%s)', type(error).__name__)
-            raise AccessError(self.env._('The Payobook team needs to help with this one.'))
+        plan = self._review_plan(checking=True)
+        if not self.env.su and plan and plan.apply_user_id.id == self.env.uid and plan._client_apply_on():
+            service = self.with_context({'allowed_company_ids': self.env.company.ids, 'lang': self.env.lang,
+                                         'tz': self.env.user.tz or 'UTC'})
+
+            def review():
+                lines, _ = service._review_lines(plan, record_matches=False)
+                return plan._manager_review(service, lines, check_id)
+
+            return plan._run_application(review)
+        if plan and plan.apply_user_id and plan._client_apply_on():
+            error = plan._run_application()
+            if error:
+                return error
         lines, skipped = self._review_lines(plan)
         if check_id:
             for row, answer, requirement, pack in lines:
@@ -1363,9 +1368,17 @@ class Review(models.Model):
         # must never provide approval-engine flags, defaults or a different company.
         self = self.with_context({'allowed_company_ids': [self.env.company.id], 'lang': self.env.lang,
                                   'tz': self.env.user.tz or 'UTC'})
-        plan = self._review_plan(changing=True, returning=action == 'send_back')
+        returning = action == 'send_back'
+        plan = self._review_plan(changing=True, returning=returning, checking=returning)
+        if returning and not self.env.su and plan.apply_user_id.id == self.env.uid and plan._client_apply_on():
+            return plan._run_application(lambda: self._change_review(plan, token, action, answer_id, value))
+        return self._change_review(plan, token, action, answer_id, value)
+
+    def _change_review(self, plan, token, action, answer_id, value):
         lines, skipped = self._review_lines(plan)
         if token != self._review_token(plan, lines):
+            if action == 'send_back' and plan._client_apply_on():
+                return dict(error=self.env._('This changed while you were reading. Read it again.'))
             raise UserError(self.env._('These answers have changed. Open the review again.'))
         if action == 'update':
             ready = {row['id'] for row, *_ in lines if (row['kind'] == 'set' and not row.get('individual_only')) or (
@@ -1718,12 +1731,13 @@ class Review(models.Model):
     def _application_history(self, saved):
         enabled = self._client_apply_on()
         when = self._review_datetime(saved.applied_at) if enabled else format_date(self.env, saved.applied_at)
-        if not saved.permission_user_id or (enabled and not self.env.user.has_group('base.group_system')):
+        if not saved.permission_user_id:
             return self.env._('Applied by the client: %(name)s, %(date)s',
                               name=saved.applied_by.name, date=when)
         return self.env._('Applied by the client: %(name)s, %(date)s. Permission given by %(admin)s.',
                           name=saved.applied_by.name, date=when,
-                          admin=saved.permission_user_id.name)
+                          admin=(saved.permission_user_id.name if self.env.user.has_group('base.group_system')
+                                 else self.env._('Payobook team')))
 
     @api.model
     def _review_source(self, saved, adapter, payload):

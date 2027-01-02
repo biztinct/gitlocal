@@ -1,9 +1,10 @@
+import json
 from uuid import uuid4
 
 from markupsafe import Markup
 from psycopg2.errors import UniqueViolation
 
-from odoo import Command, api, fields, models
+from odoo import Command, api, fields, models, tools
 from odoo.exceptions import AccessError, ConcurrencyError, UserError, ValidationError
 from odoo.tools import email_normalize, format_datetime
 
@@ -205,6 +206,12 @@ class SetupPlan(models.Model):
                 row['apply_guard'] = False
         return rows
 
+    @api.model
+    def _read_group(self, domain, groupby=(), aggregates=(), having=(), offset=0, limit=None, order=None):
+        if any('apply_guard' in spec for spec in (*groupby, *aggregates)):
+            raise AccessError(self.env._('This sign-in check cannot be exported.'))
+        return super()._read_group(domain, groupby, aggregates, having, offset, limit, order)
+
     def _export_rows(self, fields, *, _is_toplevel_call=True):
         if any(path and path[0] == 'apply_guard' for path in fields):
             raise AccessError(self.env._('This sign-in check cannot be exported.'))
@@ -244,15 +251,40 @@ class SetupPlan(models.Model):
             return 'role'
         return False
 
+    def _giver_eligible(self):
+        owner = self.apply_mode_user_id.sudo()
+        return (owner and owner.active and not owner.share and owner._has_group('base.group_system')
+                and self.company_id in owner.company_ids)
+
+    def _sign_in_check(self, user):
+        user.ensure_one()
+        user.flush_recordset(['login', 'partner_id'])
+        user.partner_id.flush_recordset(['email'])
+        # Read and lock both rows together. Keep the stored values out of the record cache.
+        self.env.cr.execute("""
+            SELECT u.id, u.login, p.id, p.email, u.password, to_jsonb(u)->>'totp_secret'
+              FROM res_users u JOIN res_partner p ON p.id = u.partner_id
+             WHERE u.id = %s FOR SHARE OF u, p
+        """, [user.id])
+        row = self.env.cr.fetchone()
+        return tools.hmac(self.sudo().env, 'client-setup-sign-in', json.dumps(row)) if row and row[4] else False
+
     def _eligible_managers(self):
         users = self.env['res.users'].sudo().with_context({}, active_test=True).search([
             ('company_ids', 'in', self.company_id.ids), ('share', '=', False),
             ('id', 'in', self.env.ref(_MANAGER).sudo().all_user_ids.ids)], order='name, id')
         contacts = self.env['pb.cs.contact'].sudo().search([('user_id', 'in', users.ids)]).user_id
-        return (users - contacts).filtered(lambda u: not self._ineligible(u))
+        candidates = (users - contacts).filtered(lambda u: not self._ineligible(u))
+        if not candidates:
+            return candidates
+        self.env.cr.execute("SELECT id FROM res_users WHERE id IN %s AND COALESCE(password, '') <> ''",
+                            [tuple(candidates.ids)])
+        return candidates & candidates.browse([row[0] for row in self.env.cr.fetchall()])
 
     def _end_reason(self, reason):
         return {
+            'sign-in': self.env._('Your sign-in details changed. Ask the Payobook team to switch this on again.'),
+            'giver': self.env._('The person who gave permission can no longer manage this site.'),
             'archived': self.env._('The account was archived.'),
             'company': self.env._('The company changed.'),
             'role': self.env._('This person no longer qualifies as a Client Set-up Manager.'),
@@ -296,11 +328,12 @@ class SetupPlan(models.Model):
         if self.mode != 'client' or value not in ('everyday', 'all') or type(target) is not int:
             raise UserError(self.env._('Choose who turns answers into settings.'))
         user = self._eligible_managers().filtered(lambda u: u.id == target)
-        if not user:
+        check = user and self._sign_in_check(user)
+        if not check:
             raise UserError(self.env._('Choose a Client Set-up Manager who has signed in to this company.'))
         self._log_apply_mode(value, user)
         super().write(dict(_TEAM, apply_mode=value, apply_user_id=user.id, apply_mode_user_id=owner.id,
-                           apply_mode_date=fields.Datetime.now(), apply_guard={'grant': uuid4().hex}))
+                           apply_mode_date=fields.Datetime.now(), apply_guard={'grant': uuid4().hex, 'check': check}))
 
     @api.constrains('main_contact_id', 'analyst_id', 'company_id')
     def _check_people(self):

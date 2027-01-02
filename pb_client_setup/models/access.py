@@ -18,6 +18,8 @@ def _check_grants(env, reason=None):
         plan._lock_for_change()
         if plan.apply_user_id:
             why = reason or plan._ineligible(plan.apply_user_id)
+            if not why and not plan._giver_eligible():
+                why = 'giver'
             if why:
                 plan._revoke_application(why)
 

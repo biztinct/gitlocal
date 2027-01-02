@@ -108,7 +108,7 @@
             </div>
             <p t-if="state.mode === 'everyday'">Our team still checks pay, who approves what and who can see what.</p>
             <t t-if="state.plan.can_change_apply_mode">
-              <p t-if="!state.plan.apply_people.length" class="pbgs-hint">No one qualifies yet. Choose an active Client Set-up Manager in this company who has signed in at least once and is not a full administrator.</p>
+              <p t-if="!state.plan.apply_people.length" class="pbgs-hint">No one qualifies yet. Choose an active Client Set-up Manager in this company who has a password and has signed in at least once. Full administrators cannot be chosen.</p>
               <label t-elif="state.mode !== 'team'" class="pbgs-col">Client’s administrator
                 <select t-model="state.person" t-att-disabled="state.busy">
                   <option value="">Choose a person</option>

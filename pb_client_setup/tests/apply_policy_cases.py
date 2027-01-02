@@ -36,6 +36,16 @@ class PermissionCases(TestCase):
                           'self_service_time', 'other_name_account', 'pay_change_alert', 'sheet_details'):
             self.assertFalse(policy.permitted('all', 'EX', pack))
 
+    def test_approval_choices_reserved_for_the_team(self):
+        for mode in ('team', 'everyday', 'all'):
+            for key in ('AP-50', 'AP-56', 'AR-03', 'AR-04'):
+                self.assertFalse(policy.permitted(mode, key, Example()))
+            for name in ('approval_holders', 'approval_cover'):
+                pack = Example()
+                pack.name = name
+                self.assertFalse(policy.permitted(mode, 'EX', pack))
+        self.assertTrue(policy.permitted('all', 'AP-11', Example()))
+
     def test_only_the_reviewed_token_and_exact_ticks(self):
         for token in (None, [], 1, True, 'new', 'ä'):
             self.assertFalse(policy.matches(token, 'old'))

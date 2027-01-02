@@ -1,7 +1,12 @@
 """Signed-in company administrator, review and direct method boundaries."""
+from base64 import b32encode
 from datetime import timedelta
-from secrets import token_urlsafe
+from pathlib import Path
+from runpy import run_path
+from secrets import token_bytes, token_urlsafe
 from unittest.mock import patch
+
+from psycopg2.errors import SerializationFailure
 
 from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
@@ -30,6 +35,8 @@ class TestClientApply(TransactionCase):
         cls.plan = cls.service._admin_plan()
         cls.plan.area_ids.write({'enabled': True})
         cls.backup = cls.person('backup', cls.manager_group)
+        cls.backup.password = token_urlsafe(28)
+        cls.without_password = cls.person('no-password', cls.manager_group)
         cls.hr = cls.person('hr', cls.env.ref('hr.group_hr_manager'))
         cls.foreign = cls.person('foreign', cls.manager_group, cls.other)
         cls.new = cls.person('new', cls.manager_group, login=False)
@@ -61,7 +68,7 @@ class TestClientApply(TransactionCase):
         self.assertIn(self.chosen.name, page['apply_notice'])
         self.assertIn(self.grantor.name, page['apply_notice'])
         self.assertFalse(self.reviewer.read_plan()['apply_people'])
-        for key in (False, True, str(self.chosen.id), self.new.id, self.hr.id, self.foreign.id,
+        for key in (False, True, str(self.chosen.id), self.new.id, self.without_password.id, self.hr.id, self.foreign.id,
                     self.grantor.id, self.contact.env.uid):
             with self.assertRaises(UserError):
                 self.service.change_plan('apply_mode', key, 'all')
@@ -148,6 +155,140 @@ class TestClientApply(TransactionCase):
         self.params.set_param('pb_settings.live', False)
         check('live')
 
+    def _ending(self, result, reason):
+        self.assertTrue(result['stopped'])
+        self.assertEqual(self.plan.apply_mode, 'team')
+        self.assertEqual(self.plan.apply_reset_reason, reason)
+        self.assertFalse(self.plan.apply_user_id or self.plan.apply_guard)
+        self.assertTrue(self.plan.apply_ended_at)
+        log = self.env['pb.settings.source'].sudo().search([
+            ('company_id', '=', self.company.id), ('step_ref', '=', 'client_setup/apply_mode')],
+            order='id desc', limit=1)
+        self.assertIn(result['error'], log.sentence)
+        self.assertFalse(self.answer._current_requirement())
+
+    def test_sign_in_details_changed(self):
+        message = 'Your sign-in details changed. Ask the Payobook team to switch this on again.'
+        self.chosen.partner_id.email = 'new-details@example.invalid'
+        result = self.reviewer.review_settings(self.answer.id)
+        self.assertEqual(result['error'], message)
+        self._ending(result, 'sign-in')
+        self.chosen.partner_id.email = False
+        self.assertFalse(self.reviewer.review_settings().get('manager'))
+        self.service.change_plan('apply_mode', self.chosen.id, 'everyday')
+        self.chosen.login = 'revised-login@example.invalid'
+        self._ending(self.reviewer.use_answer(*self.args), 'sign-in')
+        self.service.change_plan('apply_mode', self.chosen.id, 'everyday')
+        page = self.reviewer.review_settings()
+        self.chosen.password = token_urlsafe(28)
+        self._ending(self.reviewer.change_review(page['token'], 'send_back', self.answer.id,
+                                                {'reason': 'Check this'}), 'sign-in')
+        self.assertEqual(self.answer.state, 'answered')
+
+    def test_team_review_also_checks_the_current_account(self):
+        partner = self.env['res.partner'].create({'name': 'Example account', 'email': self.chosen.partner_id.email})
+        self.chosen.partner_id = partner
+        self.assertIn('rows', self.service.review_settings())
+        self.assertEqual(self.plan.apply_reset_reason, 'sign-in')
+        self.assertFalse(self.plan.apply_user_id)
+
+    def test_new_sign_in_details_need_a_new_choice(self):
+        if 'totp_secret' not in self.chosen._fields:
+            self.skipTest('Two-step sign-in is not installed.')
+        self.chosen.sudo().write({'totp_secret': b32encode(token_bytes(20)).decode()})
+        self._ending(self.reviewer.use_answer(*self.args, password=self.password), 'sign-in')
+
+    def test_private_check_stays_on_the_server(self):
+        self.assertTrue(self.plan.apply_guard.get('check'))
+        self.assertFalse(self.plan.read(['apply_guard'])[0]['apply_guard'])
+        self.assertNotIn('apply_guard', self.plan.copy_data()[0])
+        for operation in (lambda: self.plan.export_data(['apply_guard']),
+                          lambda: self.plan._read_group([], ['apply_guard']),
+                          lambda: self.plan._read_group([], [], ['apply_guard:array_agg'])):
+            with self.assertRaises(AccessError):
+                operation()
+        for page in (self.service.read_plan(), self.reviewer.read_plan(),
+                     self.reviewer.review_settings(self.answer.id)):
+            self.assertFalse(self.plan.apply_guard['check'] in str(page))
+
+    def test_eligibility_checked_when_opening_and_saving(self):
+        for review in (True, False):
+            with patch.object(access, '_check_grants'):
+                self.chosen.write({'group_ids': [Command.unlink(self.manager_group.id)]})
+            result = self.reviewer.review_settings() if review else self.reviewer.use_answer(*self.args)
+            self._ending(result, 'role')
+            self.chosen.write({'group_ids': [Command.link(self.manager_group.id)]})
+            self.assertFalse(self.reviewer.review_settings().get('manager'))
+            self.service.change_plan('apply_mode', self.chosen.id, 'everyday')
+
+    def test_person_giving_permission_must_still_qualify(self):
+        with patch.object(access, '_check_grants'):
+            self.grantor.active = False
+        self._ending(self.reviewer.review_settings(), 'giver')
+        self.grantor.active = True
+        notice = self.service.read_plan()['apply_notice']
+        self.assertIn('can no longer manage this site', notice)
+        self.service.change_plan('apply_mode', self.chosen.id, 'everyday')
+        with patch.object(access, '_check_grants'):
+            self.grantor.write({'group_ids': [Command.unlink(self.system.id)]})
+        self._ending(self.reviewer.use_answer(*self.args, password=self.password), 'giver')
+        self.grantor.write({'group_ids': [Command.link(self.system.id)]})
+        self.assertFalse(self.plan.apply_user_id)
+
+    def test_team_reviews_access_roles_and_cover(self):
+        keys = {'AP-50', 'AP-56', 'AR-03', 'AR-04'}
+        questions = self.env['pb.cs.question'].search([('bank_key', 'in', list(keys))])
+        self.assertEqual(set(questions.mapped('bank_key')), keys)
+        for mode in ('team', 'everyday', 'all'):
+            self.service.change_plan('apply_mode', self.chosen.id, mode)
+            for question in questions:
+                self.assertFalse(self.plan._allows_application(question, question._pack()), question.bank_key)
+
+    def test_history_uses_the_team_name_for_other_readers(self):
+        apply_offer(self, self.answer, self.card)
+        saved = self.answer._current_requirement()
+        for switch in ('1', '0'):
+            self.params.set_param('pb_client_setup.client_apply', switch)
+            self.assertIn(self.grantor.name, self.service._application_history(saved))
+            for actor in (self.reviewer, self.contact, self.service.with_user(self.hr)):
+                sentence = actor._application_history(saved)
+                self.assertIn('Payobook team', sentence)
+                self.assertNotIn(self.grantor.name, sentence)
+
+    def test_busy_request_has_a_plain_last_reply(self):
+        with patch.object(type(self.plan), '_lock_for_change', side_effect=SerializationFailure('busy')):
+            for _ in range(client_apply.MAX_TRIES_ON_CONCURRENCY_FAILURE - 1):
+                with self.assertRaises(SerializationFailure):
+                    self.reviewer.use_answer(*self.args, password=self.password)
+            result = self.reviewer.use_answer(*self.args, password=self.password)
+        self.assertEqual(result, {'error': 'This changed while you were reading. Read it again.'})
+        self.assertFalse(self.answer._current_requirement())
+
+    def test_send_back_requires_the_current_review(self):
+        page = self.reviewer.review_settings(self.answer.id)
+        self.contact._save_answer(self.q.id, self.answer.revision, 'confirm',
+                                  dict(phone='654321', email='', website=''))
+        result = self.reviewer.change_review(page['token'], 'send_back', self.answer.id, {'reason': 'Check'})
+        self.assertEqual(result, {'error': 'This changed while you were reading. Read it again.'})
+        self.assertEqual(self.answer.state, 'answered')
+
+    def test_upgrade_records_each_ending_once(self):
+        upgrade = Path(__file__).resolve().parents[1] / 'migrations' / '19.0.22.0.0' / 'pre-migration.py'
+        end = run_path(str(upgrade))['_end_permissions']
+        other = self.env['pb.cs.plan'].create({'company_id': self.other.id})
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE pb_cs_plan SET apply_mode = 'all' WHERE id = %s", [other.id])
+        for _ in range(2):
+            end(self.env.cr)
+        for plan in (self.plan, other):
+            plan.invalidate_recordset()
+            self.assertEqual(plan.apply_mode, 'team')
+            self.assertFalse(plan.apply_mode_user_id)
+            self.assertEqual(self.env['pb.settings.source'].sudo().search_count([
+                ('company_id', '=', plan.company_id.id), ('step_ref', '=', 'client_setup/apply_mode'),
+                ('sentence', '=', 'Permission ended when Client set-up was updated.'),
+                ('reader_group_id', '=', self.system.id)]), 1)
+
     def test_session_and_company_cannot_be_forged(self):
         with patch.object(client_apply, 'request', None):
             self.assertIn('error', self.reviewer.use_answer(*self.args, password=self.password))
@@ -178,7 +319,9 @@ class TestClientApply(TransactionCase):
             for question in self.plan._plan_questions():
                 pack = question._pack()
                 allowed = bool(pack and not pack.private_current and not pack.shared
-                    and question.bank_key not in ('WS-19', 'CO-05') and pack.name != 'self_service_time'
+                    and question.bank_key not in ('WS-19', 'CO-05', 'AP-50', 'AP-56', 'AR-03', 'AR-04')
+                    and question.process_key not in ('roles', 'support', 'hiring_cover')
+                    and pack.name not in ('self_service_time', 'approval_holders', 'approval_cover')
                     and (mode == 'everyday' and type(pack).__dict__.get('sensitivity') == 'everyday'
                          or mode == 'all' and type(pack).__dict__.get('sensitivity') in ('everyday', 'access', 'pay', 'approvals')))
                 self.assertEqual(self.plan._allows_application(question, pack), allowed, question.bank_key)
