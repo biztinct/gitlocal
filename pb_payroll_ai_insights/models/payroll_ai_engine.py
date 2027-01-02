@@ -5,7 +5,7 @@ from odoo.exceptions import AccessError, UserError
 import json
 import logging
 
-from ..headcount import is_location_headcount_request
+from ..headcount import headcount_grouping
 from .ai_redaction import (
     generic_scrub, redact_names, redact_text, restore_deep, restore_names,
 )
@@ -431,8 +431,9 @@ class PayrollAIEngine(models.Model):
         mapping = self._conversation_mapping(context)
 
         try:
-            if is_location_headcount_request(message):
-                return self._location_headcount_chart(context)
+            grouping = headcount_grouping(message)
+            if grouping:
+                return self._headcount_chart(grouping, message, context)
             provider = self._get_provider()
 
             # Step 1: Classify intent
@@ -478,8 +479,14 @@ class PayrollAIEngine(models.Model):
                 'intent': 'error',
             }
 
-    def _location_headcount_chart(self, context):
-        data = self.env['payroll.data.query']._query_location_headcount(context)
+    def _headcount_chart(self, grouping, message, context):
+        """How many people per work location or department: our own count, drawn
+        directly. No outside AI, and no pay record is read."""
+        Query = self.env['payroll.data.query']
+        if grouping == 'location':
+            data, key = Query._query_location_headcount(context), 'work_location'
+        else:
+            data, key = Query._query_headcount_data(message, context), 'department'
         answer = {'intent': 'payroll_data', 'chart': None, 'insights': [],
                   'follow_up_questions': []}
         if data.get('access_refused'):
@@ -488,14 +495,22 @@ class PayrollAIEngine(models.Model):
         if not rows:
             return dict(answer, response=_('There are no active employees in this selection.'))
         counts = [row['headcount'] for row in rows]
+        total = sum(counts)
+        if grouping == 'location':
+            title = data['title']
+            text = _('Active employees by work location. Total: %(count)s', count=total)
+        else:
+            title = _('Employees by department')
+            text = _('Active employees by department. Total: %(count)s. Largest: %(name)s, with %(most)s.',
+                     count=f'{total:,}', name=rows[0]['department'], most=f'{counts[0]:,}')
         chart = self.env['payroll.chart.schema'].build_chart_config(
-            'bar', data['title'], [row['work_location'] for row in rows],
+            'bar', title, [row[key] for row in rows],
             [{'label': _('Employees'), 'data': counts}],
             {'scales': {'y': {'ticks': {'precision': 0}}}},
         )
-        return dict(answer, chart=chart,
-                    response=_('Active employees by work location. Total: %(count)s',
-                               count=sum(counts)))
+        return dict(answer, chart=chart, response=text,
+                    **{name: data[name] for name in ('drilldown_model', 'drilldown_kind', 'drilldown_keys')
+                       if name in data})
 
     # ------------------------------------------------ the conversation table
     @api.model

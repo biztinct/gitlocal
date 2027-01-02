@@ -89,7 +89,7 @@ class TestPayaiPrivacyRequests(TransactionCase):
         if 'hr.formula.config' not in self.env:
             self.skipTest('the formula module is not installed on this database')
         Config = self.env['hr.formula.config']
-        for name in ('schemes_for_employee', 'component_scope_for_employee',
+        for name in ('schemes_for_employee', 'schemes_for_employees', 'component_scope_for_employee',
                      'component_rule_codes'):
             if not hasattr(Config, name):
                 continue

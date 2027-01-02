@@ -51,13 +51,19 @@ pb.stub = (spec) => {
             if (name === "onWillUpdateProps") {
                 return (fn) => pb.hookCtx.current && pb.hookCtx.current.update.push(fn);
             }
+            if (name === "onPatched") {
+                return (fn) => pb.hookCtx.current && pb.hookCtx.current.patched.push(fn);
+            }
+            if (name === "useEffect") {
+                return (fn, deps) => pb.hookCtx.current && pb.hookCtx.current.effects.push({ fn, deps });
+            }
             return inner[name];
         },
     });
 };
 
 function mountFull(Cls, props = {}, env = {}) {
-    const hooks = { willStart: [], mounted: [], unmount: [], update: [] };
+    const hooks = { willStart: [], mounted: [], unmount: [], update: [], patched: [], effects: [] };
     pb.hookCtx.current = hooks;
     const comp = new Cls(props, env);
     comp.setup();
@@ -69,6 +75,11 @@ function mountFull(Cls, props = {}, env = {}) {
 function unmount(comp) {
     for (const fn of comp.__hooks.unmount) { fn(); }
 }
+function patchProps(comp, next) {
+    for (const update of comp.__hooks.update) update(next);
+    comp.props = next;
+    for (const patched of comp.__hooks.patched) patched();
+}
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
 // ---- the server
@@ -77,19 +88,31 @@ let ormLog = [];
 let routeAnswer = () => ({ route: "note", why: "smalltalk", note: { en: "Hi", vi: "Chào", key: "smalltalk" } });
 let sendAnswer = () => ({ session_id: 7, response: "Here is PayAI's answer.", intent: "general" });
 let historyRows = [];
+let runResult;
+let confirmTask;
+let openHistory;
+let startChat = () => ({ session_id: 7, last: { id: 7 } });
+let helperStatus;
+let noteAnswer;
 
 pb.rpc = async (_route, params) => {
     const { method, args, kwargs } = params;
     rpcLog.push({ method, args, kwargs });
+    if (method === "rpc_start_chat") return startChat();
+    if (method === "rpc_open_chat") return openHistory ? openHistory(args[0]) : { session_id: args[0], messages: historyRows };
+    if (method === "rpc_past_chats") return { chats: [{ id: 7, at: new Date().toISOString(), title: "Pay run" }] };
+    if (method === "rpc_confirm_task") return confirmTask?.();
     if (method === "rpc_helper_status") {
+        if (helperStatus) return helperStatus;
         return { session_id: 7, voice: { available: false, ask: false, consent: "unset", copy: {} },
                  can_answer: true, can_act: true, voice_go_ahead: false, icon_url: false };
     }
     if (method === "rpc_get_history") { return { session_id: 7, messages: historyRows }; }
     if (method === "rpc_send_message") { return sendAnswer(args, kwargs); }
-    if (method === "rpc_note_turn") { return { session_id: 7, message_id: rpcLog.length }; }
+    if (method === "rpc_note_turn") return noteAnswer || { session_id: args[0], message_id: rpcLog.length };
     if (method === "rpc_register_doors") { return { session_id: 7 }; }
-    if (method === "rpc_clear_history") { return true; }
+    if (method === "rpc_delete_chat") { return true; }
+    if (method === "rpc_task_result") { runResult = args; return { card: { kind: "plan", task_id: 90, state: "done" } }; }
     if (method === "rpc_transcribe_voice") { return { text: transcript }; }
     return null;
 };
@@ -142,10 +165,12 @@ const routes = () => ormLog.filter((c) => c.model === "learn.helper" && c.method
 
 // ------------------------------------------------------------------ load
 const runtime = await load("@pb_learn/engine/runtime");
-const coachMod = await load("@pb_learn/coach/coach", ["@pb_learn/engine/runtime", "@pb_learn/engine/glossary"]);
+const coachMod = await load("@pb_learn/coach/coach", ["@pb_learn/engine/runtime", "@pb_learn/engine/glossary", "@pb_learn/coach/guide_panel"]);
 const chatMod = await load("@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat");
+const chartModule = "@pb_payroll_ai_insights/components/chart_renderer/";
+const { ChatChart, ChartRenderer } = await load(chartModule + "chart_renderer", [chartModule + "chart_facts"]);
 await load("@pb_payai_actions/js/chat_patch",
-           ["@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat", "@pb_hub/js/hub_nav"]);
+           ["@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat", "@pb_hub/js/hub_nav", "@pb_payrun_wizard/js/run_driver"]);
 await load("@pb_payai_actions/js/coach_patch",
            ["@pb_learn/coach/coach", "@pb_payai_actions/js/chat_patch",
             "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat",
@@ -488,8 +513,10 @@ async function storeSuite() {
     reset();
     const again = makeChat(host);
     await again._historyReady;
-    check(rpcs("rpc_get_history").length === 0 && rpcs("rpc_helper_status").length === 1,
-          "re-open: one status call, no history call");
+    check(rpcs("rpc_start_chat").length === 1 && rpcs("rpc_helper_status").length === 1
+          && again.state.messages.length === 0, "re-opening starts a clean session");
+    await again.api.openChat(again.state.lastChat.id);
+    check(!rpcs("rpc_open_chat").length, "go back uses the page memory for the same chat");
     const g = again.state.messages.find((m) => m.kind === "guide");
     check(g && g.answer && g.answer.key === "approve", "re-open: the full guide answer is still there (not a marker)");
     unmount(again);
@@ -505,7 +532,9 @@ async function storeSuite() {
     ];
     const fresh = makeChat(host);
     await fresh._historyReady;
-    check(rpcs("rpc_get_history").length === 1, "a fresh page load reads the history once");
+    check(fresh.state.messages.length === 0, "a fresh page also opens clean");
+    await fresh.api.openChat(fresh.state.lastChat.id);
+    check(rpcs("rpc_open_chat").length === 1, "go back uses the server when page memory is empty");
     const marker = fresh.state.messages.find((m) => m.kind === "marker");
     check(marker && marker.mkind === "guide" && marker.key === "approve" && marker.card === null,
           "a helper_note row comes back as a marker, its card dropped");
@@ -526,6 +555,10 @@ async function queueSuite() {
     _resetPageMemory();
     reset();
     const host = makeHost();
+    let start;
+    let status;
+    startChat = () => new Promise((resolve) => { start = resolve; });
+    helperStatus = new Promise((resolve) => { status = resolve; });
     host.state.moment = { kind: "first", watch: "" };
     host._momentAct("c-fvexplain");
     await tick(5);
@@ -536,7 +569,16 @@ async function queueSuite() {
     host._payaiOpenHook("open the runs board");
     routeAnswer = () => ({ route: "payai", why: "command" });
     const chat = makeChat(host);
+    check(String(chat.greeting()).includes("How can I help?"), "greeting shows while the session starts");
+    check(rpcs("rpc_start_chat").length === 1 && !rpcs("rpc_helper_status").length
+        && !routes().length, "the session starts before status and the queue waits");
+    start({ session_id: 7 });
+    await tick();
+    check(rpcs("rpc_helper_status")[0].args[0] === 7 && !routes().length, "the status uses the new session and still holds the queue");
+    status({ can_act: true, can_answer: true });
     await chat._historyReady;
+    startChat = () => ({ session_id: 7, last: { id: 7 } });
+    helperStatus = undefined;
     await tick(30);
     const explains = chat.state.messages.filter((m) => m.kind === "guide" && m.answer.source_kind === "screen");
     check(explains.length === 1, "after attach: the Explain answer appears once", JSON.stringify(kinds(chat)));
@@ -560,25 +602,17 @@ async function shellSuite() {
     chat.state.status.can_act = false;
     check(chat.bannerText === CONTENT.chrome.honestAsk.en, "… or only answer");
     chat.state.status.can_act = true;
-    const ctx = String(chat.contextCard());
-    check(/Not sure what to ask\?/.test(ctx), "the context card asks 'Not sure what to ask?'");
-    check(/data-act="c-suggest"/.test(ctx) && /What can you do\?/.test(ctx), "… with the screen's questions and What can you do?");
-    check(/data-act="c-practise-here"/.test(ctx), "… and Let me practise this (payruns has a Try)");
-    check(!/Your next step/.test(ctx) && !/c-continue/.test(ctx), "no Your next step");
-    check(String(host.bodyHTML).length > 0, "the guide-only stream still renders");
-    // More menu
-    host._attach(chat.api);
+    host.state.chatChrome.canAct = true;
+    host._showPanel("questions");
+    const ctx = String(host.windowPanelBody);
+    check(/data-act="c-suggest"/.test(ctx) && /What can you do\?/.test(ctx), "Questions lists the screen's questions and capability");
+    check(String(host.localGreeting).includes("How can I help?"), "the guide-only stream opens with the greeting");
+    host._showPanel("practise");
+    check(String(host.windowPanelBody).includes('data-act="c-practice"'), "Practise includes Open practice mode");
     host.menu.open = true;
-    let menu = String(host.menuHTML);
-    check(/data-act="c-readaloud"/.test(menu) === Boolean(chat.ttsSupported), "More: read answers aloud (when the device can speak)");
-    check(/data-act="c-practice"/.test(menu), "More: Open practice mode");
-    check(!/c-clear/.test(menu), "More: no Clear while the conversation is empty");
-    routeAnswer = () => ({ route: "note", why: "smalltalk", note: { en: "Hi", vi: "Chào", key: "smalltalk" } });
-    chat.state.inputText = "hi";
-    await chat.submitComposer();
-    host.menu.tick += 1;
-    menu = String(host.menuHTML);
-    check(/data-act="c-clear"/.test(menu), "More: Clear conversation once there is one");
+    const menu = String(host.menuHTML);
+    check(/data-act="c-readaloud"/.test(menu) === Boolean(chat.ttsSupported), "More: read answers aloud when supported");
+    check(!/c-clear|c-practice/.test(menu), "More keeps practice and clear out of the menu");
     // Escape ladder
     let stopped = 0;
     const esc = () => host._onKey({ key: "Escape", target: { tagName: "DIV" }, stopPropagation() { stopped += 1; }, preventDefault() {} });
@@ -586,6 +620,8 @@ async function shellSuite() {
     host.menu.open = true;
     esc();
     check(host.menu.open === false && host.state.open === true && stopped === 1, "Escape 1: closes the menu only");
+    esc();
+    check(!host.state.panel && host.state.open, "Escape closes the panel after the menu");
     chat.state.isRecording = true;
     let cancelled = 0;
     chat._stopRecording = () => { cancelled += 1; chat.state.isRecording = false; };
@@ -593,15 +629,15 @@ async function shellSuite() {
     check(cancelled === 1 && host.state.open === true && chat._recCancelled === true, "Escape 2: cancels the recording, the drawer stays");
     esc();
     check(host.state.open === false, "Escape 3: closes the drawer");
-    // clear: confirm, then empty
+    const reopened = makeChat(host);
     host.state.open = true;
+    await reopened._historyReady;
+    reopened.state.messages.push({ id: 10, role: "user", content: "Hello" });
     reset();
     host.onClick({ target: fakeTarget({ act: "c-clear" }), preventDefault() {} });
-    check(host.menu.confirm === true && /clearConvConfirm|Plans waiting for you stop working/.test(String((host.menu.open = true, host.menuHTML))),
-          "Clear asks first: 'Plans waiting for you stop working.'");
-    host.onClick({ target: fakeTarget({ act: "c-clear-yes" }), preventDefault() {} });
     await tick(5);
-    check(rpcs("rpc_clear_history").length === 1 && chat.state.messages.length === 0, "… then clears the conversation");
+    check(rpcs("rpc_start_chat").length === 1 && reopened.state.messages.length === 0
+          && reopened.state.chatNote === "chatCleared", "one press starts a new chat and shows a note");
     // the figures rule (Q2)
     check(chat._readable({ intent: "payroll_data", response: "Net pay is 12,000,000" }) === CONTENT.chrome.figuresOnScreen.en,
           "a pay-figures answer is never read aloud, only 'they are on screen'");
@@ -686,8 +722,8 @@ async function leftoverSuite() {
         const later = makeChat(host);
         await later._historyReady;
         await tick(30);
-        check(routes().length === 0 && rpcs("rpc_send_message").length === 0 && host._queue.length === 0,
-              "… unmounted before attach: the queue is emptied, nothing sent later");
+        check(routes().length === 1 && rpcs("rpc_send_message").length === 1 && host._queue.length === 0,
+              "… accepted during startup: sent once in the chat that closed");
         // and a ⌘K sentence that WAS waited for is still sent once
         reset();
         host._payaiOpenHook("open the runs board");
@@ -700,14 +736,6 @@ async function leftoverSuite() {
     {
         const { host, chat } = await openChat();
         reset();
-        host.state.screen = "runpayroll";   // two scenarios to practise here
-        host._practiseHere();
-        await tick(5);
-        const chipsTurn = chat.state.messages.filter((m) => m.kind === "practice").slice(-1)[0];
-        check(chipsTurn && chipsTurn.practice && chipsTurn.practice.chips && chipsTurn.practice.chips.length >= 2,
-              "4. Let me practise this draws the practice chips");
-        check(rpcs("rpc_note_turn").filter((c) => c.args[1] === "practice").length === 1,
-              "… and writes a practice marker", JSON.stringify(rpcs("rpc_note_turn").map((c) => c.args.slice(1, 3))));
         host.state.screen = "payruns";
         reset();
         host.showMe("no-such-control");
@@ -920,8 +948,714 @@ async function reviewSuite() {
     }
 }
 
+async function raceSuite() {
+    console.log("Clean window session races");
+    for (const change of ["clear", "open", "close"]) {
+        const { host, chat } = await openChat();
+        let reply;
+        sendAnswer = () => new Promise((resolve) => { reply = resolve; });
+        const sent = chat.sendMessage({ text: "One question" });
+        await tick();
+        check(rpcs("rpc_send_message").at(-1).args[1] === 7, `${change}: the question uses its own session`);
+        check(chat.api.busy() && !await chat.api.openChat(40), `${change}: history is disabled while answering`);
+        if (change === "clear") {
+            startChat = () => ({ session_id: 40, last: { id: 7 } });
+            await chat.clearHistory();
+        } else if (change === "open") {
+            // A new window can switch among other chats while the old chat answers.
+            host.close();
+            unmount(chat);
+            host.openHelper();
+            startChat = () => ({ session_id: 41 });
+            const next = makeChat(host);
+            await next._historyReady;
+            await next.api.openChat(40);
+            check(next.state.sessionId === 40, "a different chat can open in a new window");
+            host.close();
+            unmount(next);
+        } else {
+            host.close();
+            unmount(chat);
+        }
+        reply({ session_id: 99, response: "Late answer" });
+        await sent;
+        check(chat.state.sessionId === (change === "clear" ? 40 : 7)
+            && !chat.state.messages.some((m) => m.content === "Late answer"), `${change}: no late reply or session overwrite`);
+        if (change === "clear") unmount(chat);
+        startChat = () => ({ session_id: 7, last: { id: 7 } });
+    }
+
+    {
+        const { chat } = await openChat();
+        let finish;
+        noteAnswer = new Promise((resolve) => { finish = resolve; });
+        const pending = chat.api.pushNote({ en: "Only in this chat", key: "smalltalk" });
+        await tick();
+        check(chat.api.busy() && rpcs("rpc_note_turn").at(-1).args[0] === 7, "a note holds the history controls and uses its own session");
+        startChat = () => ({ session_id: 42 });
+        await chat.clearHistory();
+        finish({ session_id: 70 });
+        await pending;
+        check(chat.state.sessionId === 42 && !chat.state.messages.length, "a late note cannot restore an earlier session");
+        noteAnswer = undefined;
+        unmount(chat);
+    }
+
+    const host = makeHost();
+    host.state.open = true;
+    startChat = () => null;
+    const chat = makeChat(host);
+    reset();
+    await chat.sendMessage({ text: "Try this" });
+    check(rpcs("rpc_start_chat").length === 1 && !rpcs("rpc_send_message").length
+        && chat.state.chatNote === "chatStartFailed", "failed startup is retried before sending and reports a failure");
+    startChat = () => ({ session_id: 51 });
+    sendAnswer = () => ({ session_id: 52, response: "Recovered" });
+    await chat.sendMessage({ text: "Try again" });
+    check(rpcs("rpc_send_message").at(-1).args[1] === 51 && chat.state.sessionId === 52,
+        "retry sends with the new id and adopts a replacement id from the current reply");
+    startChat = () => ({ session_id: 53 });
+    check((await chat.api.deleteChat(52)).active && chat.state.sessionId === 53 && !chat.state.messages.length,
+        "deleting the chat on show starts a clean window");
+    check(rpcs("rpc_delete_chat").at(-1).args[0] === 52, "deletion targets just the chosen chat");
+    unmount(chat);
+
+    const searchHost = makeHost();
+    searchHost.state.open = true;
+    const requests = new Map();
+    searchHost._api = { pastChats: (query) => new Promise((resolve) => requests.set(query, resolve)) };
+    searchHost._showPanel("past");
+    searchHost._searchPast({ target: { value: "pay" } });
+    searchHost._searchPast({ target: { value: "pay run" } });
+    await tick(270);
+    check(requests.has("pay run") && !requests.has("pay"), "past chat search debounces typing");
+    requests.get("pay run")({ chats: [{ id: 7, title: "<b>December</b>", at: new Date().toISOString() }], more: true });
+    await tick();
+    requests.get("")({ chats: [{ id: 6, title: "Older search response" }] });
+    await tick();
+    check(searchHost.state.past.rows[0].id === 7 && searchHost.state.past.more
+        && searchHost.pastGroups[0].key === "pastToday", "a slow search cannot replace the newer results");
+    searchHost.onClick({ target: fakeTarget({ act: "c-past-delete", id: "7" }), preventDefault() {} });
+    check(searchHost.state.past.confirm === 7, "delete first asks within the chosen row");
+    searchHost.onClick({ target: fakeTarget({ act: "c-past-keep", id: "7" }), preventDefault() {} });
+    check(searchHost.state.past.confirm === null, "Keep dismisses the request without deleting");
+    for (const file of ["ai_insight_chat.js", "ai_insight_chat_full.js"]) {
+        const source = fs.readFileSync(path.join(ROOT, "pb_payroll_ai_insights/static/src/components/ai_insight_chat", file), "utf-8");
+        check(!source.includes("rpc_clear_history"), `${file} never calls the old destructive clear`);
+    }
+}
+
+async function closeFixSuite() {
+    console.log("Fix round 1: closing and reopening");
+    startChat = () => ({ session_id: 7, last: { id: 7 } });
+    {
+        const host = makeHost();
+        let releaseOld;
+        let releaseNew;
+        const sent = [];
+        const oldApi = { sendText: () => new Promise((resolve) => { releaseOld = resolve; }) };
+        const newApi = {
+            sendText: (text) => {
+                sent.push(text);
+                if (text === "first") return new Promise((resolve) => { releaseNew = resolve; });
+            },
+        };
+        host.openHelper({ text: "old", send: true });
+        host._attach(oldApi);
+        host.close();
+        host.openHelper({ text: "first", send: true });
+        host._attach(newApi);
+        check(sent.join() === "first", "1: a new window can send while the old report is unresolved");
+        host._detach(oldApi);
+        releaseOld();
+        await tick();
+        host.openHelper({ text: "second", send: true });
+        check(sent.join() === "first", "1: completion of the old queue does not unlock the new one");
+        releaseNew?.();
+        await tick();
+        check(sent.join() === "first,second", "1: the new queue resumes in order");
+        host.close();
+    }
+    for (const settlesWithError of [false, true]) {
+        const { host, chat } = await openChat();
+        reset();
+        let route;
+        let finish;
+        let fail;
+        routeAnswer = () => new Promise((resolve) => { route = resolve; });
+        sendAnswer = () => new Promise((resolve, reject) => { finish = resolve; fail = reject; });
+        chat.state.inputText = "Ask before the router replies";
+        const request = chat.submitComposer();
+        await tick();
+        host.close();
+        unmount(chat);
+        startChat = () => ({ session_id: 40, last: { id: 12 } });
+        host.openHelper();
+        const reopened = makeChat(host);
+        await reopened._historyReady;
+        host._showPanel("past");
+        await tick();
+        check(reopened.state.lastChat?.id === 7 && reopened.greeting().includes(CONTENT.chrome.chatLastPending.en),
+            "2–3: the last chat is named and the waiting message replaces its link");
+        check(host.pastGroups[0].rows[0].pending && !await reopened.api.openChat(7),
+            "3: the pending row is disabled and cannot open");
+        route({ route: "payai" });
+        await tick();
+        check(rpcs("rpc_send_message").at(-1)?.args[1] === 7,
+            "1: closing during the routing check still sends the question to its original chat");
+        historyRows = [{ id: 112, role: "assistant", content: "Reply read from the server" }];
+        if (settlesWithError) fail?.(new Error("Request failed"));
+        else finish?.({ session_id: 7, message_id: 112, response: "Reply read from the server" });
+        await Promise.race([request, tick(50)]);
+        await tick();
+        check(!host.pastGroups[0].rows[0].pending && rpcs("rpc_past_chats").length === 2
+            && reopened.greeting().includes(CONTENT.chrome.chatBack.en), "3: an answer or error restores the link and refreshes Past chats");
+        check(!reopened.state.messages.length && !rpcs("rpc_open_chat").length,
+            "2: settlement does not reload the open window");
+        await reopened.api.openChat(7);
+        check(reopened.state.sessionId === 7 && reopened.state.messages[0]?.content === "Reply read from the server"
+            && rpcs("rpc_open_chat").length === 1, "2: opening a formerly pending chat reads only the server version");
+        host.close();
+        unmount(reopened);
+        startChat = () => ({ session_id: 7, last: { id: 7 } });
+        sendAnswer = () => ({ session_id: 7, response: "Done" });
+    }
+    {
+        const { host, chat } = await openChat();
+        reset();
+        let route;
+        routeAnswer = () => new Promise((resolve) => { route = resolve; });
+        const requested = chat.sendText("How do I approve?");
+        await tick();
+        host.close();
+        unmount(chat);
+        route({ route: "guide", answer: ANSWERS.approve });
+        await requested;
+        check(rpcs("rpc_note_turn").at(-1)?.args.join("|").startsWith("7|guide|approve|")
+            && !chat.state.messages.some((m) => m.kind === "guide"),
+            "1: the guide marker is saved in the original chat without drawing after close");
+    }
+    for (const confirm of [true, false]) {
+        _resetPageMemory();
+        historyRows = [];
+        const host = makeHost();
+        host.state.open = true;
+        let sync;
+        let reply;
+        const steps = [];
+        const task = confirm ? 90 : 91;
+        const rawOrm = { call: async (_model, method) => {
+            steps.push(method);
+            if (method === "sync_plan") return new Promise((resolve) => { sync = resolve; });
+            if (method === "prepare_run") return { run_id: 5, emp_ids: [4] };
+            if (method === "compute_batch") return { computed: 1 };
+            return {};
+        } };
+        rawOrm.silent = rawOrm;
+        const chat = mountFull(AiInsightChatEmbedded,
+            { helper: host.helper, lang: "en", screen: "payruns" }, { services: { orm: rawOrm } });
+        await chat._historyReady;
+        const drive = { task_id: task, kind: "plan", state: "running", actions: [], drive: { vals: {} } };
+        let requested;
+        if (confirm) {
+            confirmTask = () => new Promise((resolve) => { reply = (card) => resolve({ card }); });
+            const plan = chat._pushMessage({ id: task, role: "assistant", card: {
+                task_id: task, kind: "plan", state: "planned", actions: [{ id: "do" }],
+            } });
+            requested = chat.payaiDo(plan);
+        } else {
+            sendAnswer = () => new Promise((resolve) => { reply = (card) => resolve({ session_id: 7, card }); });
+            requested = chat.sendMessage({ text: "Run now" });
+        }
+        await tick();
+        host.close();
+        unmount(chat);
+        reply?.(drive);
+        await Promise.race([requested, tick(50)]);
+        await tick();
+        check(steps.join() === "sync_plan", `1: a late ${confirm ? "Do it" : "send"} reply starts the run once`);
+        const running = { task_id: task, kind: "plan", state: "running", actions: [] };
+        historyRows = [{ id: task, role: "assistant", card: running }];
+        startChat = () => ({ session_id: 40 });
+        host.openHelper();
+        const reopened = makeChat(host);
+        await reopened._historyReady;
+        check(await reopened.api.openChat(7), "4: a running pay run does not lock its chat");
+        const card = reopened.state.messages[0]?.card;
+        check(card?.state === "running" && !reopened.payaiShownCard?.(card)?.actions.length && !reopened.api.busy(),
+            "4: the reopened run shows its running state without a new Do it");
+        sendAnswer = () => ({ session_id: 7, response: "Your answer while payroll runs" });
+        await reopened.sendMessage({ text: "How does leave work?" });
+        check(reopened.state.messages.at(-1)?.content === "Your answer while payroll runs",
+            "4: the person can ask another question while the run is waiting");
+        reopened._receiveChatCard?.(drive);
+        await reopened.clearHistory();
+        check(!reopened.state.messages.length && await reopened.api.openChat(7),
+            "4: Clear chat and Past chats stay available until the run finishes");
+        sync?.({ steps: [] });
+        await tick(15);
+        check(steps.join() === "sync_plan,prepare_run,compute_batch,get_summary"
+            && runResult?.[1] === 5 && reopened.payaiShownCard?.(card)?.state === "done",
+            "4: payroll finishes once and its open card shows the result by task ID");
+        host.close();
+        unmount(reopened);
+        startChat = () => ({ session_id: 7, last: { id: 7 } });
+    }
+    {
+        const { host, chat } = await openChat();
+        chat.state.inputText = "Keep my old draft";
+        startChat = () => null;
+        await chat.clearHistory();
+        check(chat.state.inputText === "Keep my old draft", "6: a failed Clear restores an empty box's old draft");
+        let open;
+        openHistory = () => new Promise((resolve) => { open = resolve; });
+        const changing = chat.api.openChat(41);
+        await tick();
+        check(chat.state.inputText === "", "7: opening history empties the old draft before the request");
+        chat.state.inputText = "A draft typed while opening";
+        open({ session_id: 41, messages: [] });
+        await changing;
+        check(chat.state.inputText === "A draft typed while opening", "7: opening history keeps the newly typed draft");
+        openHistory = undefined;
+        host.close();
+        unmount(chat);
+        startChat = () => ({ session_id: 7, last: { id: 7 } });
+    }
+    {
+        const { host, chat } = await openChat();
+        let start;
+        startChat = () => new Promise((resolve) => { start = resolve; });
+        chat.state.inputText = "old draft";
+        let focused = 0;
+        chat.inputRef.el = { value: "", focus: () => { focused++; } };
+        const done = chat.clearHistory();
+        check(chat.state.inputText === "", "6: Clear empties the box as soon as it is pressed");
+        chat.state.inputText = "next draft";
+        await chat.submitComposer();
+        check(chat.state.inputText === "next draft", "6: Enter during the switch keeps the draft");
+        start({ session_id: 54 });
+        await done;
+        check(chat.state.inputText === "next draft" && chat.state.sessionId === 54,
+            "6: the new session leaves newly typed words in place");
+        check(focused > 0, "10: Clear focuses the composer without a report panel");
+        host.close();
+        unmount(chat);
+        startChat = () => ({ session_id: 7, last: { id: 7 } });
+    }
+    const chatSource = fs.readFileSync(path.join(ROOT, "pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.js"), "utf8");
+    const styles = ["coach.scss", "guide.scss"].map((file) =>
+        fs.readFileSync(path.join(ROOT, "pb_learn/static/src/coach", file), "utf8")).join("");
+    check(!chatSource.includes("msg.live") && !/lrn-gpulse|lrn-ctx|lrn-cline/.test(styles),
+        "11: the former live card branch and its styles are gone");
+}
+
+async function bigWindowFaults() {
+    const host = makeHost();
+    host.chatAllowed = false;
+    host.state.open = true;
+    host.state.lastTurns = [{ kind: "note", note: { en: "An older chat" } }];
+    let route;
+    routeAnswer = () => new Promise((resolve) => { route = resolve; });
+    const pendingGuide = host.ask("How do I approve?");
+    host.close();
+    host.openHelper();
+    route({ route: "guide", answer: ANSWERS.approve });
+    await pendingGuide;
+    await host._goBack();
+    check(host.state.turns.some((turn) => turn.text === "How do I approve?")
+        && host.state.turns.some((turn) => turn.kind === "guide"),
+    "C2 B: close saves the latest guide-only chat and its late answer");
+    host.close();
+
+    const { chat } = await openChat();
+    const actions = [() => chat.payaiDo(plan), () => chat.payaiTypedDo(plan, "go"), () => chat.payaiUndo(plan)];
+    const plan = chat._pushMessage({ role: "assistant", card: { task_id: 300, kind: "plan" } });
+    let finishClear;
+    startChat = () => new Promise((resolve) => { finishClear = resolve; });
+    const clearing = chat.clearHistory();
+    for (const act of actions) {
+        await act();
+        check(!plan.card.busy, "C2 C: an action during Clear does not lock its card");
+        delete plan.card.busy;
+    }
+    finishClear(null);
+    await clearing;
+    check(!chat.api.busy(), "C2 C: failed Clear leaves the chat controls available");
+
+    const original = { state: "running", task_id: 300 };
+    const shown = { state: "done", task_id: 300, undo: { can: true } };
+    chat.payaiRuns[300] = shown;
+    chat.payaiUndoExpired({ card: original });
+    check(!shown.undo.can && !original.undo, "C2 D: countdown updates the visible result card");
+
+    _resetPageMemory();
+    let finishOldStart;
+    startChat = () => new Promise((resolve) => { finishOldStart = resolve; });
+    const oldHost = makeHost();
+    oldHost.state.open = true;
+    const old = makeChat(oldHost);
+    const accepted = old.sendMessage({ text: "Earlier question" });
+    oldHost.close();
+    unmount(old);
+    startChat = () => ({ session_id: 52 });
+    const newHost = makeHost();
+    newHost.state.open = true;
+    const newer = makeChat(newHost);
+    await newer._historyReady;
+    newer._pushMessage({ role: "assistant", content: "Newer chat" });
+    newHost.close();
+    unmount(newer);
+    finishOldStart({ session_id: 51 });
+    await accepted;
+    startChat = () => ({ session_id: 53 });
+    newHost.openHelper();
+    const reopened = makeChat(newHost);
+    await reopened._historyReady;
+    check(reopened.api.lastChat()?.id === 52, "C2 E: late startup keeps the newer saved chat first");
+    newHost.close();
+    unmount(reopened);
+    startChat = () => ({ session_id: 7, last: { id: 7 } });
+}
+
+async function bigWindowSuite() {
+    const { host, chat } = await openChat();
+    reset();
+    const config = { type: "bar", data: { labels: Array.from({ length: 30 }, (_, i) => `Department ${i}`),
+        datasets: [{ data: Array.from({ length: 30 }, (_, i) => i) }] } };
+    const message = chat._pushMessage({ id: 700, role: "assistant", content: "Departments", chart: config });
+    let tail;
+    const stream = { scrollTop: 20, scrollHeight: 350, clientHeight: 200,
+        style: { setProperty: (_key, value) => { tail = value; }, removeProperty: () => { tail = null; } },
+        getBoundingClientRect: () => ({ top: 100 }) };
+    const selectedChart = { closest: () => stream, getBoundingClientRect: () => ({ top: 300 }) };
+    const view = mountFull(ChatChart, { message, resizeWindow: host.helper.resizeChart, big: false },
+        { bus: { trigger: noop } });
+    view.chartRef.el = selectedChart;
+    const box = { value: "Draft to keep", focus: noop, setSelectionRange: noop };
+    chat.inputRef.el = box;
+    const api = chat.api;
+    chat.state.inputText = "Draft to keep";
+    chat.state.isRecording = true;
+    document.activeElement = box;
+    host.drawerRef.el = { contains: (el) => el === box, focus: () => { throw Error("Focus left the composer"); },
+        querySelector: () => null };
+    const resize = host.__hooks.effects.find(({ fn }) => fn.toString().includes("_afterResize")).fn;
+    view.expand();
+    patchProps(view, { ...view.props, big: host.state.big });
+    resize();
+    check(host.state.big && view.large && stream.scrollTop === 220 && tail === "70px",
+        "C2: Expand makes the chosen chart large and puts it at the top of the stream");
+    check(host._api === api && chat.inputRef.el === box && document.activeElement === box
+        && chat.state.inputText === "Draft to keep" && chat.state.isRecording && !rpcs("rpc_start_chat").length,
+    "C2: resizing keeps the chat instance, typing box, focus, draft and microphone");
+    let tabbedToFirst = false;
+    const first = { focus: () => { tabbedToFirst = true; }, tabIndex: 0, matches: () => false,
+        closest: () => null, getClientRects: () => [1] };
+    const last = { ...first, focus: noop };
+    host.drawerRef.el.querySelectorAll = () => [first, last];
+    document.activeElement = last;
+    host._onKey({ key: "Tab", preventDefault: noop });
+    check(tabbedToFirst, "C2: Tab stays within the expanded window");
+    document.activeElement = box;
+
+    let creates = 0;
+    let destroys = 0;
+    globalThis.Chart = class {
+        constructor(_ctx, config) { this.config = config; creates++; }
+        destroy() { destroys++; }
+    };
+    const renderer = mountFull(ChartRenderer, { chartConfig: config, facts: true, compact: false, large: true,
+        showToolbar: true, onTypeChange: (type) => view.changeType(type), beforeNavigate: host.helper.collapseWindow });
+    renderer.canvasRef.el = { getContext: () => ({}) };
+    renderer.renderChart();
+    check(renderer.plotWidth === 1620 && renderer.chartInstance.config.data.labels.length === 30,
+        "C2: the large chart uses a wide plot with all categories");
+    renderer.switchChartType("line");
+    patchProps(renderer, renderer.props);
+    const originalRpc = pb.rpc;
+    let pinnedConfig;
+    let finishPin;
+    pb.rpc = async (url, params) => {
+        if (params.method !== "rpc_add_widget") return originalRpc(url, params);
+        pinnedConfig = params.args[0];
+        return new Promise((resolve) => { finishPin = resolve; });
+    };
+    const pinning = view.pin();
+    view.expand();
+    patchProps(view, { ...view.props, big: host.state.big });
+    patchProps(renderer, { ...renderer.props, large: false, compact: true, showToolbar: false });
+    patchProps(renderer, renderer.props);
+    const visibleAfterCollapse = stream.scrollTop;
+    resize();
+    check(!view.large && view.view.pinning && pinnedConfig?.type === "line"
+        && renderer.chartInstance.config.type === "line" && creates === 3 && destroys === 2
+        && stream.scrollTop === visibleAfterCollapse + 200,
+    "C2: Collapse preserves chart type and pin progress, repositions the chart and redraws once");
+    finishPin(true);
+    await pinning;
+    await view.pin();
+    check(view.view.pinned && !view.view.pinning, "C2: pin success survives resizing");
+    pb.rpc = originalRpc;
+
+    // The header's button: the turn being read stays where it was.
+    let turnTop = 130;
+    const reading = { scrollTop: 500, getBoundingClientRect: () => ({ top: 100 }) };
+    const turn = { isConnected: true, getBoundingClientRect: () => ({ top: turnTop, bottom: turnTop + 50 }) };
+    reading.querySelectorAll = () => [{ getBoundingClientRect: () => ({ top: 0, bottom: 90 }) }, turn];
+    host.drawerRef.el.querySelector = () => reading;
+    host._setWindowSize(true);
+    turnTop = 430;                      // a chart above it grew by 300
+    resize();
+    check(reading.scrollTop === 800, "C2: Expand keeps the turn being read in place");
+    host.drawerRef.el.querySelector = () => null;
+    for (const kind of ["show", "fill"]) {
+        host.state.big = true;
+        try { host._fieldAct(kind, "none"); } catch { /* no such field on this page */ }
+        check(!host.state.big, `C2: a field's "${kind}" shows the page first`);
+    }
+
+    host._setWindowSize(true);
+    chat.state.isRecording = false;
+    chat.state.inputText = "Show total headcount";
+    routeAnswer = () => ({ route: "payai" });
+    sendAnswer = () => ({ session_id: 7, response: "Here is the new chart", chart: config });
+    await chat.submitComposer();
+    check(host.state.big && chat.state.messages.at(-1)?.chart === config
+        && routes().at(-1)?.args[0] === "Show total headcount" && rpcs("rpc_send_message").at(-1)?.args[1] === 7,
+    "C2: asking while big uses the same route and appends the chart to the same chat");
+    startChat = () => ({ session_id: 54 });
+    await chat.clearHistory();
+    await chat.api.openChat(57);
+    check(host.state.big && chat.state.sessionId === 57, "C2: Clear chat and Past chats keep the size");
+    startChat = () => ({ session_id: 7, last: { id: 7 } });
+
+    host.menu.open = true;
+    host.state.panel = "questions";
+    chat.state.isRecording = true;
+    chat._stopRecording = () => { chat.state.isRecording = false; };
+    const esc = () => host._onKey({ key: "Escape", target: { tagName: "DIV" }, stopPropagation: noop, preventDefault: noop });
+    esc();
+    check(!host.menu.open && chat.state.isRecording && host.state.panel && host.state.big, "C2: Escape closes More first");
+    esc();
+    check(!chat.state.isRecording && host.state.panel && host.state.big, "C2: Escape cancels recording before the panel");
+    esc();
+    check(!host.state.panel && host.state.big, "C2: Escape closes the panel before collapsing");
+    esc();
+    check(!host.state.big && host.state.open, "C2: Escape collapses before closing the window");
+
+    const originalAction = pb.services.action.doAction;
+    const screensOpened = [];
+    pb.services.action.doAction = (action) => { screensOpened.push([action, host.state.big]); };
+    host.bundle.screens[0].navs = ["example.screen"];
+    host._setWindowSize(true);
+    host._openScreen("payruns");
+    host._setWindowSize(true);
+    renderer.state.people = { action: "example.people" };
+    renderer.openPeople();
+    check(JSON.stringify(screensOpened) === JSON.stringify([["example.screen", false], ["example.people", false]]),
+        "C2: a screen link and See the people both collapse the window before opening");
+    pb.services.action.doAction = originalAction;
+
+    const inline = mountFull(ChatChart, { message });
+    let inlineScrolled = false;
+    inline.chartRef.el = { scrollIntoView() { inlineScrolled = true; } };
+    inline.expand();
+    patchProps(inline, inline.props);
+    check(inline.large && inlineScrolled, "C2: a chart on the full page expands in place");
+    unmount(renderer);
+    check(creates === destroys, "C2: closing the chart destroys its final canvas instance");
+    delete globalThis.Chart;
+    host.close();
+    unmount(chat);
+    document.activeElement = null;
+
+    host.chatAllowed = false;
+    host.openHelper({ text: "Guide draft" });
+    const press = (dataset) => host.onClick({ target: fakeTarget({ act: "c-resize", ...dataset }), preventDefault: noop });
+    press({});
+    check(host.state.big && !host.chat && host.state.question === "Guide draft", "C2: guide-only users can expand with a draft");
+    press({ backdrop: "yes" });
+    check(!host.state.big && host.state.question === "Guide draft", "C2: pressing the dimmed page collapses without losing the guide draft");
+    press({});
+    host.close();
+    host.openHelper();
+    check(!host.state.big, "C2: each opening starts at the normal size");
+    host.close();
+}
+
+async function browserWalkFixes() {
+    const { host, chat } = await openChat();
+    reset();
+    const originalChart = globalThis.Chart;
+    globalThis.Chart = class {
+        constructor(_context, config) { this.config = config; }
+        destroy() {}
+    };
+    const chart = { type: "bar", data: { labels: ["Finance", "Customer support"], datasets: [{ data: [4, 8] }] },
+        options: { scales: { x: { ticks: { color: "green" } }, y: { beginAtZero: true }, r: { min: 0 } },
+            plugins: { title: { display: true, text: "Employees by department" } } } };
+    for (const large of [false, true]) {
+        const renderer = mountFull(ChartRenderer, { chartConfig: chart, facts: true, large, compact: !large, showToolbar: large });
+        renderer.canvasRef.el = { getContext: () => ({}) };
+        renderer.renderChart();
+        for (const type of ["pie", "doughnut", "polarArea", "radar", "line", "bar"]) {
+            renderer.switchChartType(type);
+            patchProps(renderer, renderer.props);
+            const { scales = {}, plugins } = renderer.chartInstance.config.options;
+            const cartesian = ["line", "bar"].includes(type);
+            const radial = ["polarArea", "radar"].includes(type);
+            check(cartesian ? scales.x?.ticks?.color === "green" && scales.y?.beginAtZero
+                : Object.keys(scales).join() === (radial ? "r" : ""),
+            `Browser walk 1: ${type} has only its own axes in the ${large ? "big" : "small"} chart`);
+            check(renderer.showTitle && renderer.title === chart.options.plugins.title.text && !plugins.title.display,
+                `Browser walk 8: ${type} has a single HTML title that can wrap`);
+        }
+        unmount(renderer);
+    }
+    globalThis.Chart = originalChart;
+
+    const frames = [];
+    const originalFrame = globalThis.requestAnimationFrame;
+    globalThis.requestAnimationFrame = (fn) => frames.push(fn);
+    const stream = { scrollTop: 770, scrollHeight: 1000, clientHeight: 210, isConnected: true,
+        getBoundingClientRect: () => ({ top: 0 }) };
+    host.drawerRef.el = { querySelector: () => stream, contains: () => true };
+    host._setWindowSize(true);
+    stream.scrollHeight = 1300;
+    host._afterResize();
+    stream.scrollHeight = 1550;
+    frames.shift()?.();
+    check(stream.scrollTop === 1550, "Browser walk 2: Expand sticks to the end after redraw");
+    stream.scrollTop = 1340;
+    host.collapseWindow();
+    stream.scrollHeight = 920;
+    host._afterResize();
+    frames.shift()?.();
+    check(stream.scrollTop === 920, "Browser walk 2: Collapse also stays at the end");
+    // The button under a chart: that chart comes to the top, also from the end.
+    stream.scrollTop = 710;
+    stream.style = { setProperty() {}, removeProperty() {} };
+    stream.querySelectorAll = () => [];
+    host._setWindowSize(true, { closest: () => stream, getBoundingClientRect: () => ({ top: -120 }) });
+    host._afterResize();
+    check(stream.scrollTop === 590 && !frames.length, "C2: Expand under a chart puts it at the top, also from the end of the chat");
+    host.collapseWindow();
+    host._afterResize();
+    frames.length = 0;
+    globalThis.requestAnimationFrame = originalFrame;
+
+    host.drawerRef.el = null;
+    host.state.big = true;
+    host.state.panel = "gfields";
+    let tour;
+    const startScenario = host.startScenario.bind(host);
+    host._watchStep = () => ({ scenario: "sc_payrun", key: "payrun" });
+    host.startScenario = (...args) => { tour = [host.state.panel, args]; return startScenario(...args); };
+    host._fieldAct("watch", "field");
+    check(!host.state.big && tour?.[0] === "" && tour?.[1][0] === "sc_payrun",
+        "Browser walk 3: Show me closes Fields before the tour starts");
+
+    const box = { style: {}, value: "Two\nlines", scrollHeight: 52, focus: noop };
+    chat.inputRef.el = box;
+    const effect = chat.__hooks.effects.find(({ fn }) => fn.toString().includes("_resizeBox"));
+    const observeBox = () => { box.value = chat.state.inputText; effect.fn(...effect.deps()); };
+    chat.state.inputText = box.value;
+    observeBox();
+    check(box.style.height === "54px", "Browser walk 7: the draft still grows to fit its text");
+    routeAnswer = () => ({ route: "payai" });
+    sendAnswer = () => ({ session_id: 7, response: "{}" });
+    await chat.submitComposer();
+    observeBox();
+    check(box.style.height === "", "Browser walk 7: sending restores the empty height");
+    chat.state.inputText = "Two\nlines";
+    observeBox();
+    await chat.clearHistory();
+    observeBox();
+    check(box.style.height === "", "Browser walk 7: clearing restores the empty height");
+    chat.state.inputText = "Two\nlines";
+    observeBox();
+    await chat.api.openChat(99);
+    observeBox();
+    check(box.style.height === "", "Browser walk 7: opening past history restores the empty height");
+
+    const full = Object.create(fullMod.AiInsightChatFull.prototype);
+    for (const text of [null, "", "  ", "{}", "{ \n }", "[]", "[ ]"]) {
+        check(JSON.stringify(chat.richOf(text)).includes(CONTENT.chrome.noAnswer.en)
+            && JSON.stringify(full.richOf(text)).includes(CONTENT.chrome.noAnswer.en),
+        `Browser walk 11: ${JSON.stringify(text)} shows the plain fallback in both chats`);
+    }
+    check(!chat.richOf("", { chart: {} }).length && !full.richOf("{}", { chart: {} }).length
+        && chat.richOf("Words", { chart: {} }).length, "a chart without words gets no 'no answer' above it");
+    check(chat._readable({ response: "{}" }) === CONTENT.chrome.noAnswer.en, "an empty answer is read aloud as the plain sentence");
+    patchProps(chat, { ...chat.props, lang: "vi" });
+    check(JSON.stringify(chat.richOf("[]")).includes(CONTENT.chrome.noAnswer.vi)
+        && JSON.stringify(chat.richOf("There are [3] results.")).includes("There are [3] results."),
+    "Browser walk 11: the fallback is bilingual and leaves ordinary answers intact");
+    host.close();
+    unmount(chat);
+
+    host.chatAllowed = false;
+    host.openHelper();
+    const guideBox = { style: {}, value: "Two\nlines", scrollHeight: 52, focus: noop };
+    host.inputRef.el = guideBox;
+    const guideEffect = host.__hooks.effects.find(({ fn }) => fn.toString().includes("_grow"));
+    host.state.turns = [{ kind: "note", note: { en: "Saved guide reply" } }];
+    for (const action of [() => host._clearConversation(), () => host._goBack()]) {
+        host.state.question = guideBox.value = "Two\nlines";
+        guideEffect.fn(...guideEffect.deps());
+        await action();
+        guideBox.value = host.state.question;
+        guideEffect.fn(...guideEffect.deps());
+        check(!guideBox.style.height && !host.state.question, "Browser walk 7: changing guide chats resets the guide composer");
+    }
+    host.close();
+
+    let focuses = 0;
+    const opener = { isConnected: true, focus: () => focuses++ };
+    host.toggle({ currentTarget: opener });
+    host.close();
+    await tick();
+    check(focuses === 1, "Browser walk 10: Close focuses the actual Ask PayAI launcher");
+    host.toggle({ currentTarget: opener });
+    opener.isConnected = false;
+    host.close();
+    await tick();
+    check(focuses === 1, "Browser walk 10: a removed launcher is left alone");
+
+    const file = (name) => fs.readFileSync(path.join(ROOT, name), "utf8");
+    const coach = file("pb_learn/static/src/coach/coach.scss");
+    const guide = file("pb_learn/static/src/coach/guide.scss");
+    const chatStyle = file("pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat.scss");
+    const chartStyle = file("pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.scss");
+    const reports = file("pb_payai_reports/static/src/report_page.scss");
+    check(/\.lrn-langbtn\s*\{[^}]*white-space: nowrap/.test(guide), "Browser walk 4: language names are kept on one line");
+    // Figures follow the companies ticked at the top: every call that counts sends them.
+    for (const [name, method] of [["chart_renderer/chart_renderer.js", "rpc_chart_bar"],
+        ["ai_insight_chat/ai_insight_chat_full.js", "rpc_send_message"], ["ai_dashboard/ai_dashboard.js", "rpc_get_dashboard"]]) {
+        const code = file("pb_payroll_ai_insights/static/src/components/" + name);
+        check(/kwargs: \{ context: \{ \.\.\.\(user\.context/.test(code.split(`"${method}"`)[1].slice(0, 160)),
+            `${method} sends the ticked companies`);
+    }
+    const token = file("biz_theme/static/src/scss/vu_tokens.scss").match(/--vuf-muted: #([0-9A-F]{6})/i)[1];
+    const linear = token.match(/../g).map((byte) => {
+        const value = parseInt(byte, 16) / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    const contrast = 1.05 / (0.05 + 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]);
+    check(contrast >= 4.5 && (coach.match(/::placeholder \{ color: var\(--vuf-muted/g) || []).length >= 2
+        && chatStyle.includes("::placeholder { color: var(--vuf-muted"),
+    "Browser walk 5: search and both composers use the opaque, high-contrast placeholder color");
+    const prompts = ["askAny", "askAnyNoAct", "askPlaceholder"].flatMap((key) => Object.values(CONTENT.chrome[key]));
+    check(prompts.every((item) => item.length <= 25), "Browser walk 6: both languages use short prompts");
+    check([coach, chatStyle, chartStyle, reports].every((sheet) => /min-(?:block-size|height): 40px(?: !important)?;\s*min-(?:inline-size|width): 40px/.test(sheet)),
+        "Browser walk 9: menus, chat, charts and reports all set phone touch targets");
+    check(/\.lrn-drawer:not\(\.lrn-big\)\s*\{[^}]*--lrn-sheet-h/.test(coach)
+        && coach.includes("inset: var(--lrn-vv-top, 0px) 0 auto") && coach.includes("var(--lrn-vvh, 100dvh)"),
+    "Browser walk 12: the full-screen phone rules stay separate from the small sheet gaps");
+}
+
 for (const suite of [spokenSuite, dispatchSuite, bypassSuite, langSuite, storeSuite, queueSuite, shellSuite,
-                     leftoverSuite, reviewSuite]) {
+                     leftoverSuite, reviewSuite, raceSuite, closeFixSuite, bigWindowFaults, bigWindowSuite, browserWalkFixes]) {
     try {
         await suite();
     } catch (e) {

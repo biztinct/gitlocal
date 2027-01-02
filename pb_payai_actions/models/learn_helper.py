@@ -88,9 +88,9 @@ class LearnHelper(models.AbstractModel):
                 found = Conv.sudo().browse(int(session_id)).exists()
             except (TypeError, ValueError):
                 found = Conv.sudo().browse()
-            if found and found.user_id != self.env.user:
-                return Conv.browse()
-            conv = Conv.browse(found.id) if found else Conv.browse()
+            # Gone and somebody else's answer alike: nothing. The next send
+            # starts a clean chat for both (`_session_or_own`).
+            return Conv.browse(found.id) if found and found.user_id == self.env.user else Conv.browse()
         if not conv:
             conv = Conv.search([('user_id', '=', self.env.user.id),
                                 ('state', '=', 'active')],

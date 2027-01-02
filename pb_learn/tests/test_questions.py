@@ -209,7 +209,7 @@ class TestQuestionMining(TransactionCase):
             src = fh.read()
         body = src.split('async _maybeStore(')[1].split('\n    async ')[0]
         self.assertLess(
-            body.index('collect_questions'), body.index('this.orm.call('),
+            body.index('collect_questions'), body.index('orm.call('),
             "the drawer asks the server before checking the flag it was "
             "already given")
 

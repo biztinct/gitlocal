@@ -6,7 +6,7 @@
        helper drawer's Ask tab). It draws only what the server sent: the
        client never decides a tier or a right. -->
   <t t-name="pb_payai_actions.Card">
-    <t t-set="card" t-value="msg.card"/>
+    <t t-set="card" t-value="this.payaiShownCard(msg.card)"/>
     <div t-attf-class="payai-card payai-card--{{ card.kind }} payai-tier--{{ card.tier }} {{ this.payaiCompact(card) ? 'is-compact' : '' }} {{ card.state ? 'is-' + card.state : '' }} {{ card.superseded ? 'is-superseded' : '' }} {{ card.busy ? 'is-busy' : '' }}"
          role="group" t-att-aria-label="card.title" t-att-aria-busy="card.state === 'running' ? 'true' : 'false'">
       <div class="payai-card__head">

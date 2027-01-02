@@ -1,6 +1,5 @@
 import { markup, onWillUnmount, useEffect, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
 import { AiInsightChat, AiInsightChatEmbedded } from "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat";
 import { AiInsightChatFull } from "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat_full";
@@ -8,11 +7,20 @@ import { ReportPage } from "./report_page";
 import { requestChartExplanation } from "./chart_explain_patch";
 
 // Each patch needs its own super chain. The helper inherits the floating chat.
+function restoreReport(message) {
+    if (message.intent === "payai_report") {
+        if (message.card?.kind === "report" && message.card.report_id) {
+            message.reportId = message.card.report_id;
+        }
+        message.card = null;
+    }
+}
+
 function reportChat(full) {
     return {
         setup() {
             super.setup(...arguments);
-            this.reportOrm = useService("orm").silent;
+            this.reportOrm = this.env.services.orm.silent;
             this.reportFull = full;
             this.report = useState({ page: null, pending: "", error: "" });
             this.reportLabels = {
@@ -22,11 +30,10 @@ function reportChat(full) {
                 explain: _t("Explain this report"),
             };
             this.reportTurn = 0;
-            // A protected service call can stay unresolved once its owner
-            // unmounts. Hand an undecided question back to chat immediately.
+            // Embedded requests keep running with their original chat.
             onWillUnmount(() => {
                 this.reportChatUnmounted = true;
-                this.finishReportCheck?.(false);
+                if (!this.constructor.embedded) this.finishReportCheck?.(false);
                 this.reportTurn++;
             });
         },
@@ -35,8 +42,8 @@ function reportChat(full) {
             return Boolean(this.deskState?.case);
         },
 
-        async reportCall(method, args, model = "pb.payai.report") {
-            return this.reportOrm.call(model, method, args, this._rpcContext?.() || {});
+        async reportCall(method, args, model = "pb.payai.report", work) {
+            return this.reportOrm.call(model, method, args, work?.kwargs || this._rpcContext?.() || {});
         },
 
         /** Saved report turns come back as ordinary messages with their
@@ -44,14 +51,7 @@ function reportChat(full) {
          *  the PayAI plan-card template never sees it. */
         async _loadHistory() {
             await super._loadHistory(...arguments);
-            for (const m of this.state.messages || []) {
-                if (m.intent === "payai_report") {
-                    if (m.card?.kind === "report" && m.card.report_id) {
-                        m.reportId = m.card.report_id;
-                    }
-                    m.card = null;
-                }
-            }
+            for (const m of this.state.messages || []) restoreReport(m);
         },
 
         reportMessage(role, content, extra = {}, scroll = true) {
@@ -106,15 +106,15 @@ function reportChat(full) {
             }
             const own = !full && typeof opts?.text === "string";
             const text = (own ? opts.text : this.state.inputText).trim();
-            if (!text || this.state.isLoading) {
+            if (!text || this.state.isLoading || this.state.switchingChat) {
                 return;
             }
             if (!own) {
                 this.state.inputText = "";
             }
-            return this.routeReport(text, opts?.spoken, () => {
+            return this.routeReport(text, opts?.spoken, (work) => {
                 if (!full) {
-                    return super.sendMessage({ ...opts, text, pushPerson: false });
+                    return super.sendMessage({ ...opts, text, pushPerson: false, work });
                 }
                 // The full chat only reads the box. Keep anything newly
                 // typed during the check for the person's next question.
@@ -127,60 +127,80 @@ function reportChat(full) {
         },
 
         async routeReport(text, spoken, ordinary, drawsTurn = full) {
-            if (this.report.page) {
-                return this.askReport(text, spoken);
-            }
-            this._collapseContext?.();
-            this.state.showSuggestions = false;
-            const bubble = this.reportMessage("user", text, { spoken: !!spoken });
+            if (this.state.switchingChat || this.state.isLoading) return;
+            if (this.report.page) return this.askReport(text, spoken);
+            if (!this.constructor.embedded) return this.checkReportRoute(text, spoken, ordinary, drawsTurn);
+            const version = this._chatVersion;
             this.state.isLoading = true;
-            // Both leaving and a failed check choose ordinary chat. Only an
-            // explicit history clear discards the question. First answer wins.
+            try {
+                await this._runAnswer((work) => this.checkReportRoute(text, spoken, ordinary, drawsTurn, work));
+            } finally {
+                if (this._chatIsCurrent(version)) this.state.isLoading = false;
+            }
+        },
+
+        async checkReportRoute(text, spoken, ordinary, drawsTurn, work) {
+            const version = this._chatVersion;
+            const visible = () => work ? work.visible() : this._chatIsCurrent(version) && !this.reportChatUnmounted;
+            const blocked = () => (!work || visible()) && this.reportBlocked;
+            let bubble;
+            if (visible()) {
+                this._collapseContext?.();
+                this.state.showSuggestions = false;
+                bubble = this.reportMessage("user", text, { spoken: !!spoken });
+                this.state.isLoading = true;
+            }
+            // Closing the report view or a failed check chooses ordinary chat.
             const closed = new Promise((resolve) => { this.finishReportCheck = resolve; });
             const finishCheck = this.finishReportCheck;
-            const chart = !this.reportBlocked && this.state.messages.findLast(
+            const chart = !blocked() && this.state.messages.findLast(
                 (message) => message.chart && Number.isInteger(message.id) && message.id > 0
             );
             const check = async () => {
                 if (chart) {
-                    const wantsInsight = await this.reportCall("rpc_wants_insight", [text]).catch(() => false);
-                    if (this.finishReportCheck !== finishCheck || this.reportBlocked) {
+                    const wantsInsight = await this.reportCall("rpc_wants_insight", [text], undefined, work).catch(() => false);
+                    if (this.finishReportCheck !== finishCheck || blocked()) {
                         return false;
                     }
                     if (wantsInsight && this.state.messages.includes(chart)) {
                         return chart;
                     }
                 }
-                return this.reportCall("rpc_is_report", [text]).catch(() => false);
+                return this.reportCall("rpc_is_report", [text], undefined, work).catch(() => false);
             };
             const requested = await Promise.race([closed, check()]);
-            this.finishReportCheck = null;
-            this.state.isLoading = false;
+            if (this.finishReportCheck === finishCheck) this.finishReportCheck = null;
+            if (visible()) this.state.isLoading = false;
+            else if (!work) return;
             if (requested === null) {
                 return;
             }
-            if (chart && requested === chart && !this.reportBlocked) {
-                return this.explainChartTurn(chart, text);
+            if (chart && requested === chart && !blocked()) {
+                return this.explainChartTurn(chart, text, work);
             }
-            if (requested && !this.reportBlocked) {
-                return this.askReport(text, spoken, bubble);
+            if (requested && !blocked()) {
+                return this.askReport(text, spoken, bubble, work);
             }
             // The full chat and helper router draw their own user turn
             // synchronously. Replace the preview in that same render.
-            if (drawsTurn || this.reportBlocked) {
+            if (visible() && (drawsTurn || this.reportBlocked)) {
                 const index = this.state.messages.indexOf(bubble);
                 if (index !== -1) {
                     this.state.messages.splice(index, 1);
                 }
             }
-            if (this.reportBlocked) {
+            if (visible() && this.reportBlocked) {
                 return this.deskAsk(text, { spoken });
             }
-            return ordinary();
+            return ordinary(work);
         },
 
-        async explainChartTurn(chart, text) {
+        async explainChartTurn(chart, text, work) {
+            if (work && !work.visible()) {
+                return requestChartExplanation(this.env, chart, text, work.kwargs);
+            }
             const turn = ++this.reportTurn;
+            const version = this._chatVersion;
             const messages = this.state.messages;
             this.chartTurnPending = true;
             this.state.isLoading = true;
@@ -189,9 +209,9 @@ function reportChat(full) {
             if (!full) {
                 this.state.voiceHint = this.state.voiceError = "";
             }
-            const note = await requestChartExplanation(this.env, chart, text, this._rpcContext?.() || {});
+            const note = await requestChartExplanation(this.env, chart, text, work?.kwargs || this._rpcContext?.() || {});
             const mounted = !this.reportChatUnmounted;
-            if (!this.chartTurnPending || (mounted && turn !== this.reportTurn)) {
+            if (!mounted || !this._chatIsCurrent(version) || !this.chartTurnPending || turn !== this.reportTurn) {
                 return;
             }
             this.chartTurnPending = false;
@@ -200,12 +220,12 @@ function reportChat(full) {
                 return;
             }
             this.reportMessage("assistant", note || _t("I have explained the chart above."), {}, mounted);
-            if (note || !mounted) {
+            if (note) {
                 return;
             }
             // Let the stream render and finish its usual bottom scroll first.
             setTimeout(() => {
-                if (turn === this.reportTurn && !this.reportBlocked && this.state.messages.includes(chart)) {
+                if (this._chatIsCurrent(version) && turn === this.reportTurn && !this.reportBlocked && this.state.messages.includes(chart)) {
                     const explanation = this.chatBodyRef.el?.querySelector(
                         `[data-par-chart-id="${chart.id}"]`
                     );
@@ -214,9 +234,9 @@ function reportChat(full) {
             }, 120);
         },
 
-        askReport(text, spoken = false, bubble) {
+        askReport(text, spoken = false, bubble, work) {
             const id = this.report.page?.report_id;
-            return this.loadReport("rpc_ask", id ? [text, id] : [text], spoken, bubble);
+            return this.loadReport("rpc_ask", id ? [text, id] : [text], spoken, bubble, work);
         },
 
         openReport(id) {
@@ -234,44 +254,50 @@ function reportChat(full) {
             }
         },
 
-        async loadReport(method, args, spoken, bubble) {
-            if (this.reportBlocked || this.state.isLoading) {
-                return;
+        async loadReport(method, args, spoken, bubble, work) {
+            if (!work && (this.reportBlocked || this.state.isLoading || this.state.switchingChat)) return;
+            const addsTurn = method === "rpc_explain" || method === "rpc_ask";
+            if (!work && addsTurn && this.constructor.embedded) {
+                this.state.isLoading = true;
+                const version = this._chatVersion;
+                try {
+                    return await this._runAnswer((started) => this.loadReport(method, args, spoken, bubble, started));
+                } finally {
+                    if (this._chatIsCurrent(version)) this.state.isLoading = false;
+                }
             }
-            const turn = ++this.reportTurn;
-            this.state.isLoading = true;
-            this.report.pending = method;
-            this.report.error = "";
+            const version = work?.version ?? this._chatVersion;
+            const show = !work || work.visible();
+            const turn = show ? ++this.reportTurn : null;
+            const ownsPanel = () => show && this._chatIsCurrent(version)
+                && turn === this.reportTurn && !this.reportChatUnmounted;
+            const current = () => ownsPanel() && (!work || work.visible());
+            if (show) {
+                this.props.helper?.collapseWindow?.();
+                this.state.isLoading = true;
+                this.report.pending = method;
+                this.report.error = "";
+            }
             const explain = method === "rpc_explain";
-            const addsTurn = explain || method === "rpc_ask";
             try {
-                if (addsTurn) {
-                    // A late history response replaces the message array.
-                    await this._historyReady;
-                    if (turn !== this.reportTurn || this.reportBlocked) {
-                        return;
-                    }
+                if (addsTurn && !work && (!await this._ensureSession(version) || !current())) return;
+                if (addsTurn && current()) {
                     this._stopSpeaking?.();
                     this._dropKeptAudio?.();
                     this._collapseContext?.();
-                    if (!full) {
-                        this.state.voiceHint = this.state.voiceError = "";
-                    }
+                    if (!full) this.state.voiceHint = this.state.voiceError = "";
                     this.state.showSuggestions = false;
                     if (!explain && (!bubble || !this.state.messages.includes(bubble))) {
                         this.reportMessage("user", args[0], { spoken: !!spoken });
                     }
                 }
-                // The server keeps report turns in this person's own chat.
-                const sent = addsTurn
-                    ? [args[0], args[1] ?? null, this.state.sessionId || null] : args;
-                const result = await this.reportCall(method, sent);
-                if (turn !== this.reportTurn || this.reportBlocked) {
-                    return;
-                }
+                const session = work?.id || this.state.sessionId;
+                const sent = addsTurn ? [args[0], args[1] ?? null, session] : args;
+                const result = await this.reportCall(method, sent, undefined, work);
+                if (!current() || this.reportBlocked) return;
                 // Only an answer that is still wanted may name the chat: a
                 // late one must not bring back a chat the person just cleared.
-                if (addsTurn && result.session_id && !this.state.sessionId) {
+                if (addsTurn && result.session_id) {
                     this.state.sessionId = result.session_id;
                 }
                 if (!result.ok) {
@@ -299,11 +325,11 @@ function reportChat(full) {
                     this.reportMessage("assistant", text, { reportId: result.report_id });
                 }
             } catch {
-                if (turn === this.reportTurn) {
+                if (current()) {
                     this.reportRefusal([_t("I could not get the report. Please try again.")]);
                 }
             } finally {
-                if (turn === this.reportTurn) {
+                if (ownsPanel()) {
                     this.report.pending = "";
                     this.state.isLoading = false;
                 }
@@ -351,25 +377,17 @@ patch(AiInsightChatEmbedded.prototype, {
         }, () => [this.reportBlocked]);
     },
 
-    closePanel() {
-        this.finishReportCheck?.(false);
-        return super.closePanel(...arguments);
-    },
-
     // Check before the guide can claim a typed question or suggestion.
     _routeAndDispatch(text, options) {
         if (this.reportBlocked) {
             return super._routeAndDispatch(...arguments);
         }
-        return this.routeReport(text, options.spoken, () => super._routeAndDispatch(text, options), true);
+        return this.routeReport(text, options.spoken, (work) => super._routeAndDispatch(text, { ...options, work }), true);
     },
 
-    clearHistory() {
-        // The helper skips its parent entirely for a local-only session.
-        if (!this.state.sessionId) {
-            this.finishReportCheck?.(null);
-            this.closeReport();
-        }
-        return super.clearHistory(...arguments);
+    async _loadHistory() {
+        const chat = await super._loadHistory(...arguments);
+        for (const message of chat.messages) restoreReport(message);
+        return chat;
     },
 });

@@ -21,7 +21,7 @@ import logging
 
 from odoo import api, models
 
-from ..headcount import is_location_headcount_request
+from ..headcount import headcount_grouping
 
 _logger = logging.getLogger(__name__)
 
@@ -33,7 +33,7 @@ class LearnHelper(models.AbstractModel):
 
     @api.model
     def route(self, text, screen_key=None, lang='en', session_id=None):
-        if is_location_headcount_request(text) and self.env.user.has_group(PAYAI_USER_GROUP):
+        if headcount_grouping(text) and self.env.user.has_group(PAYAI_USER_GROUP):
             pending = self._route_payai_state(text, session_id)
             return pending or self._out('payai', 'data', ask_only=True)
         return super().route(text, screen_key=screen_key, lang=lang, session_id=session_id)

@@ -121,7 +121,7 @@ class TestPayaiP2(TransactionCase):
         self._patches = [
             patch.object(Wizard, '_eligible_employees', eligible),
             patch.object(Wizard, '_scheme_population',
-                         lambda self_, config_id, base: (list(base), [])),
+                         lambda self_, config_id, base, **kw: (list(base), [])),
             patch.object(self.registry['payroll.ai.config'], 'get_active_config',
                          lambda self_, *a, **k: self_.browse()),
         ]
@@ -268,7 +268,7 @@ class TestPayaiP2(TransactionCase):
         # wizard's scheme card counts them.
         Wizard = self.registry['pb.payrun.wizard']
         with patch.object(Wizard, '_scheme_population',
-                          lambda self_, config_id, base: (list(base)[:1], list(base)[1:])):
+                          lambda self_, config_id, base, **kw: (list(base)[:1], list(base)[1:])):
             preview = self.env['pb.payrun.wizard'].with_user(self.officer).scheme_preview(
                 {'formula_config_id': self.retail_end.id, 'date_start': JUNE[0],
                  'date_end': JUNE[1]})

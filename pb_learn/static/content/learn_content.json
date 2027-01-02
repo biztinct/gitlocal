@@ -22,12 +22,12 @@
       "vi": "PayAI đang trả lời"
     },
     "askAny": {
-      "en": "Ask a question, or tell me what to do…",
-      "vi": "Đặt câu hỏi, hoặc bảo tôi cần làm gì…"
+      "en": "Ask or give a task…",
+      "vi": "Hỏi hoặc giao việc…"
     },
     "askAnyNoAct": {
-      "en": "Ask about this screen or your pay figures…",
-      "vi": "Hỏi về màn hình hoặc số liệu lương…"
+      "en": "Ask about work or pay…",
+      "vi": "Hỏi về công việc, lương…"
     },
     "askPayData": {
       "en": "Ask about your pay data",
@@ -68,10 +68,6 @@
     "canAnswer": {
       "en": "What I can answer here",
       "vi": "Những gì tôi trả lời được ở đây"
-    },
-    "canDoSub": {
-      "en": "Things I can do for you",
-      "vi": "Những việc tôi làm giúp bạn được"
     },
     "cancelAct": {
       "en": "Go back",
@@ -177,6 +173,34 @@
       "en": "Not on your path",
       "vi": "Không thuộc lộ trình của bạn"
     },
+    "chatBack": {
+      "en": "Go back to your last chat",
+      "vi": "Quay lại cuộc trò chuyện trước"
+    },
+    "chatClearFailed": {
+      "en": "Could not clear the chat. Try again.",
+      "vi": "Chưa dọn được cửa sổ. Hãy thử lại."
+    },
+    "chatCleared": {
+      "en": "Chat cleared. You can find it in Past chats.",
+      "vi": "Đã dọn cửa sổ. Bạn có thể tìm lại trong Cuộc trò chuyện trước."
+    },
+    "chatClearedGuide": {
+      "en": "Chat cleared.",
+      "vi": "Đã dọn cửa sổ."
+    },
+    "chatLastPending": {
+      "en": "PayAI is still answering in your last chat",
+      "vi": "PayAI vẫn đang trả lời trong cuộc trò chuyện trước"
+    },
+    "chatOpenFailed": {
+      "en": "Could not open this chat. Try again.",
+      "vi": "Chưa mở được cuộc trò chuyện này. Hãy thử lại."
+    },
+    "chatStartFailed": {
+      "en": "Could not start a new chat. Try again.",
+      "vi": "Chưa mở được cuộc trò chuyện mới. Hãy thử lại."
+    },
     "check": {
       "en": "Understanding check",
       "vi": "Kiểm tra hiểu bài"
@@ -188,22 +212,6 @@
     "checklist": {
       "en": "Before doing this for real, always check",
       "vi": "Trước khi làm thật, luôn kiểm tra"
-    },
-    "clearConv": {
-      "en": "Clear conversation",
-      "vi": "Xoá cuộc trò chuyện"
-    },
-    "clearConvConfirm": {
-      "en": "Clear this conversation? Plans waiting for you stop working.",
-      "vi": "Xoá cuộc trò chuyện này? Các kế hoạch đang chờ bạn sẽ không dùng được nữa."
-    },
-    "clearConvNo": {
-      "en": "Keep it",
-      "vi": "Giữ lại"
-    },
-    "clearConvYes": {
-      "en": "Clear it",
-      "vi": "Xoá"
     },
     "close": {
       "en": "Close",
@@ -224,10 +232,6 @@
     "commitImport": {
       "en": "Commit import",
       "vi": "Ghi vào hệ thống"
-    },
-    "commonQ": {
-      "en": "A common question here",
-      "vi": "Câu hỏi hay gặp ở đây"
     },
     "composedAgain": {
       "en": "Composed from the guide — ask again to see it.",
@@ -308,10 +312,6 @@
     "doOrHow": {
       "en": "Do you want me to do it, or see how it works?",
       "vi": "Bạn muốn tôi làm luôn, hay xem cách làm?"
-    },
-    "earlierN": {
-      "en": "Earlier · {n} answers",
-      "vi": "Trước đó · {n} câu trả lời"
     },
     "employees": {
       "en": "employees",
@@ -528,14 +528,6 @@
     "fieldsLink": {
       "en": "Fields",
       "vi": "Các trường"
-    },
-    "fieldsQ": {
-      "en": "What do the fields mean?",
-      "vi": "Các trường này nghĩa là gì?"
-    },
-    "fieldsSub": {
-      "en": "{n} fields, each explained",
-      "vi": "{n} trường, trường nào cũng có giải thích"
     },
     "figuresOnScreen": {
       "en": "Here are the figures you asked for — they are on screen.",
@@ -869,10 +861,6 @@
       "en": "This tab is not open to you. If you need it, ask your administrator. Here is what it is for.",
       "vi": "Tab này chưa mở với bạn. Nếu cần, hãy hỏi quản trị viên. Đây là công dụng của nó."
     },
-    "hubTabGone": {
-      "en": "That tab is not open to you here, so I did not move.",
-      "vi": "Tab đó không mở được với bạn ở đây, nên tôi chưa chuyển trang."
-    },
     "hubTabs": {
       "en": "Tabs on this page",
       "vi": "Các tab trên trang này"
@@ -908,10 +896,6 @@
     "lessonsWord": {
       "en": "lessons",
       "vi": "bài"
-    },
-    "letMePractise": {
-      "en": "Let me practise this",
-      "vi": "Cho tôi thực hành việc này"
     },
     "libAllDone": {
       "en": "Everything on your path is done",
@@ -1413,10 +1397,6 @@
       "en": "Motion on",
       "vi": "Bật chuyển động"
     },
-    "movedTo": {
-      "en": "You moved to {screen}",
-      "vi": "Bạn đã chuyển sang {screen}"
-    },
     "msDoneB": {
       "en": "Next come the government reports for the month.",
       "vi": "Tiếp theo là các báo cáo gửi cơ quan nhà nước của tháng."
@@ -1497,14 +1477,6 @@
       "en": "Need review",
       "vi": "Cần xem xét"
     },
-    "needsYouMany": {
-      "en": "{n} things need you",
-      "vi": "{n} việc đang cần bạn"
-    },
-    "needsYouOne": {
-      "en": "{n} thing needs you",
-      "vi": "{n} việc đang cần bạn"
-    },
     "next": {
       "en": "Next",
       "vi": "Tiếp theo"
@@ -1524,10 +1496,6 @@
     "noViVoice": {
       "en": "This device has no Vietnamese voice, so answers are shown, not read.",
       "vi": "Thiết bị này không có giọng đọc tiếng Việt, nên câu trả lời chỉ hiển thị, không đọc to."
-    },
-    "notSure": {
-      "en": "Not sure what to ask?",
-      "vi": "Chưa biết nên hỏi gì?"
     },
     "notVisible": {
       "en": "Not in your menu",
@@ -1585,10 +1553,6 @@
       "en": "Optional",
       "vi": "Tuỳ chọn"
     },
-    "orAsk": {
-      "en": "Or ask",
-      "vi": "Hoặc hỏi"
-    },
     "orbHint": {
       "en": "PayAI: help for this screen. Press ? on any screen.",
       "vi": "PayAI: trợ giúp cho màn hình này. Bấm ? ở bất kỳ màn hình nào."
@@ -1612,6 +1576,70 @@
     "overall": {
       "en": "Overall",
       "vi": "Tiến độ chung"
+    },
+    "pastAnswerPending": {
+      "en": "Still answering",
+      "vi": "Đang trả lời"
+    },
+    "pastChats": {
+      "en": "Past chats",
+      "vi": "Cuộc trò chuyện trước"
+    },
+    "pastDelete": {
+      "en": "Delete",
+      "vi": "Xoá"
+    },
+    "pastDeleteConfirm": {
+      "en": "Delete this chat? You cannot get it back.",
+      "vi": "Xoá cuộc trò chuyện này? Bạn sẽ không thể lấy lại."
+    },
+    "pastDeleteFailed": {
+      "en": "Could not delete this chat. Try again.",
+      "vi": "Chưa xoá được cuộc trò chuyện này. Hãy thử lại."
+    },
+    "pastEarlier": {
+      "en": "Earlier",
+      "vi": "Trước đó"
+    },
+    "pastEmpty": {
+      "en": "No past chats yet.",
+      "vi": "Chưa có cuộc trò chuyện trước nào."
+    },
+    "pastKeep": {
+      "en": "Keep",
+      "vi": "Giữ lại"
+    },
+    "pastLimit": {
+      "en": "Showing the latest 50. Search to find older ones.",
+      "vi": "Đang hiện 50 cuộc trò chuyện mới nhất. Hãy tìm để xem những cuộc cũ hơn."
+    },
+    "pastLoadFailed": {
+      "en": "Could not load past chats.",
+      "vi": "Chưa tải được các cuộc trò chuyện trước."
+    },
+    "pastLoading": {
+      "en": "Loading past chats…",
+      "vi": "Đang tải các cuộc trò chuyện trước…"
+    },
+    "pastNoMatch": {
+      "en": "No chat matches that.",
+      "vi": "Không tìm thấy cuộc trò chuyện phù hợp."
+    },
+    "pastSearch": {
+      "en": "Search past chats",
+      "vi": "Tìm cuộc trò chuyện trước"
+    },
+    "pastToday": {
+      "en": "Today",
+      "vi": "Hôm nay"
+    },
+    "pastWeek": {
+      "en": "Last 7 days",
+      "vi": "7 ngày qua"
+    },
+    "pastYesterday": {
+      "en": "Yesterday",
+      "vi": "Hôm qua"
     },
     "pinDashboard": {
       "en": "Pin to dashboard",
@@ -1929,10 +1957,6 @@
       "en": "Screen guide",
       "vi": "Hướng dẫn"
     },
-    "screenGuideSub": {
-      "en": "What this screen is for, and how to use it",
-      "vi": "Màn hình này để làm gì, và cách dùng"
-    },
     "search": {
       "en": "Search any screen, field, term or task",
       "vi": "Tìm màn hình, trường, thuật ngữ hay việc cần làm"
@@ -2041,10 +2065,6 @@
       "en": "Suggested for this screen",
       "vi": "Gợi ý cho màn hình này"
     },
-    "suggestedQs": {
-      "en": "Suggested questions",
-      "vi": "Câu hỏi gợi ý"
-    },
     "swCollectBody": {
       "en": "Keeps questions for 180 days so we can see what the lessons miss. Each person also agrees in PayAI. Names and amounts are removed first.",
       "vi": "Lưu câu hỏi trong 180 ngày để biết bài học còn thiếu gì. Mỗi người cũng phải đồng ý trong PayAI. Tên riêng và số tiền được loại bỏ trước."
@@ -2066,8 +2086,8 @@
       "vi": "Câu trả lời soạn từ tài liệu hướng dẫn"
     },
     "swGuideBody": {
-      "en": "Adds the Screen guide button to PayAI: what each screen is for, and what needs you right now. Each column also gets an (i) that explains it.",
-      "vi": "Thêm nút Hướng dẫn vào PayAI: mỗi màn hình để làm gì, và việc gì đang cần bạn. Mỗi cột cũng có một nút (i) giải thích cột đó."
+      "en": "Adds the Guide icon above the PayAI typing box. It explains each screen and what needs your help. Each column gets its own help icon.",
+      "vi": "Thêm biểu tượng Hướng dẫn phía trên ô nhập của PayAI. Bạn sẽ biết màn hình dùng để làm gì và việc nào cần làm. Mỗi cột có biểu tượng trợ giúp riêng."
     },
     "swGuideTitle": {
       "en": "Screen guide and field cards",
@@ -2309,13 +2329,69 @@
       "en": "Why it matters",
       "vi": "Vì sao quan trọng"
     },
+    "windowClear": {
+      "en": "Clear chat",
+      "vi": "Xoá khỏi cửa sổ"
+    },
+    "windowCollapse": {
+      "en": "Collapse",
+      "vi": "Thu gọn"
+    },
+    "windowExpand": {
+      "en": "Expand",
+      "vi": "Mở rộng"
+    },
+    "windowFields": {
+      "en": "Fields",
+      "vi": "Các trường"
+    },
+    "windowGuide": {
+      "en": "Guide",
+      "vi": "Hướng dẫn"
+    },
+    "windowNoFields": {
+      "en": "No fields are explained on this screen yet.",
+      "vi": "Chưa có trường nào được giải thích trên màn hình này."
+    },
+    "windowNoGuide": {
+      "en": "There is no guide for this screen yet.",
+      "vi": "Chưa có hướng dẫn cho màn hình này."
+    },
+    "windowNoPractice": {
+      "en": "There is nothing to practise on this screen yet.",
+      "vi": "Chưa có bài thực hành cho màn hình này."
+    },
+    "windowNoQuestions": {
+      "en": "There are no suggested questions for this screen yet.",
+      "vi": "Chưa có câu hỏi gợi ý cho màn hình này."
+    },
+    "windowNoTodo": {
+      "en": "Nothing needs your help on this screen.",
+      "vi": "Màn hình này không có việc cần bạn làm."
+    },
+    "windowPractise": {
+      "en": "Practise",
+      "vi": "Thực hành"
+    },
+    "windowQuestions": {
+      "en": "Questions",
+      "vi": "Câu hỏi"
+    },
+    "windowTodo": {
+      "en": "To do",
+      "vi": "Cần làm"
+    },
+    "windowTools": {
+      "en": "Help for this screen",
+      "vi": "Trợ giúp cho màn hình này"
+    },
+    "windowWaiting": {
+      "en": "{n} waiting",
+      "vi": "{n} việc đang chờ"
+    },
     "youAreHere": {
       "en": "You are here",
       "vi": "Bạn đang ở đây"
-    },
-    "youAreOn": {
-      "en": "You are on {screen}.",
-      "vi": "Bạn đang ở {screen}."
     },
     "yourJourney": {
       "en": "Help",
@@ -15091,8 +15167,8 @@
             "vi": "Nút PayAI ở góc dưới bên phải."
           },
           "means": {
-            "en": "It opens PayAI on any screen, and so does the ? key. It knows which page and tab you are on. The Screen guide button at the top of PayAI says what the screen is for.",
-            "vi": "Nó mở PayAI trên bất kỳ màn hình nào, phím ? cũng vậy. Nó biết bạn đang ở trang và tab nào. Nút Hướng dẫn ở phía trên PayAI cho biết màn hình này để làm gì."
+            "en": "It opens PayAI on any screen, and so does the ? key. It knows which page and tab you are on. The Guide icon above the typing box explains what the screen is for.",
+            "vi": "Nó mở PayAI trên bất kỳ màn hình nào, phím ? cũng vậy. Nó biết bạn đang ở trang và tab nào. Biểu tượng Hướng dẫn phía trên ô nhập cho biết công dụng của màn hình."
           },
           "modes": [
             "watch"
@@ -35281,8 +35357,8 @@
               },
               "lines": [],
               "look": {
-                "en": "The Screen guide button at the top of PayAI says what the screen is for.",
-                "vi": "Nút Hướng dẫn ở phía trên PayAI cho biết màn hình này để làm gì."
+                "en": "The Guide icon above the typing box explains what the screen is for.",
+                "vi": "Biểu tượng Hướng dẫn phía trên ô nhập cho biết công dụng của màn hình."
               },
               "means": {
                 "en": "The guide starts with one line about the screen. What you can do here comes next. Press Lesson, Fields or Where this fits to open more.",
@@ -47637,5 +47713,5 @@
       }
     }
   ],
-  "version": "d86982bd4fdb"
+  "version": "fab3e21bd756"
 }

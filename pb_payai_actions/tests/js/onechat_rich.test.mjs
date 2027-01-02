@@ -183,12 +183,12 @@ const place = (src, cls) => {
 };
 for (const [src, cls] of [[xml, "payai-msg-text"], [xml, "payai-embed-text"], [fullXml, "payai-full-msg-text"]]) {
     const div = place(src, cls);
-    check(/richOf\(msg\.content\)/.test(div) && /t-call="pb_payroll_ai_insights\.RichText"/.test(div),
+    check(/richOf\(msg\.content, msg\)/.test(div) && /t-call="pb_payroll_ai_insights\.RichText"/.test(div),
           `${cls}: a PayAI answer is drawn through RichText`, div);
-    check(/t-if="msg\.role === 'user'" t-esc="msg\.content"/.test(div) && !/t-out/.test(div),
+    check(/t-if="msg\.role === 'user'" t-esc="brandText\(msg\.content\)"/.test(div) && !/t-out/.test(div),
           `${cls}: what the person typed stays plain text`);
 }
-check(!/t-esc="msg\.content"\/>/.test(place(xml, "payai-embed-text").replace(/t-if="msg\.role === 'user'" t-esc="msg\.content"\/>/, "")),
+check(!/t-esc="brandText\(msg\.content\)"\/>/.test(place(xml, "payai-embed-text").replace(/t-if="msg\.role === 'user'" t-esc="brandText\(msg\.content\)"\/>/, "")),
       "the one chat no longer prints the raw answer with its stars");
 const cards = fs.readFileSync(path.join(ROOT, "pb_payai_actions", "static", "src", "xml", "cards.xml"), "utf-8");
 check(/hasclass\('payai-embed-text'\)/.test(cards) && /<div class="payai-embed-text"/.test(xml)

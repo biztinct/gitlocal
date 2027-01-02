@@ -1,9 +1,9 @@
 /** @odoo-module **/
 
-import { Component, reactive, useRef, useState, onMounted, onWillUnmount, onPatched, onWillUpdateProps } from "@odoo/owl";
+import { Component, useRef, useState, onMounted, onWillUnmount, onPatched, onWillUpdateProps } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
+import { user } from "@web/core/user";
 import { rpc } from "@web/core/network/rpc";
-import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
 import { barFacts, compactConfig, shortLabel } from "./chart_facts";
 
@@ -14,6 +14,11 @@ export const PAYAI_COLORS = [
     "#ec4899", "#f97316", "#14b8a6", "#64748b", "#a78bfa", "#4ade80",
 ];
 const PER_LABEL_TYPES = ["bar", "pie", "doughnut", "polarArea"];
+
+function chartTitle(chart) {
+    const text = chart?.options?.plugins?.title?.text;
+    return String(Array.isArray(text) ? text.join(" ") : text || "").replace(/\bodoo\b/gi, "Payobook");
+}
 
 /** A chart with ONE set of figures gets a colour per label on the types that
  *  draw a shape per label (bar, pie, ring, polar) and one colour on the rest
@@ -71,8 +76,10 @@ export class ChartRenderer extends Component {
         onTypeChange: { type: Function, optional: true },
         facts: { type: Boolean, optional: true },
         compact: { type: Boolean, optional: true },
+        large: { type: Boolean, optional: true },
         drillKind: { type: String, optional: true },
         drillKeys: { type: Object, optional: true },
+        beforeNavigate: { type: Function, optional: true },
     };
 
     setup() {
@@ -102,11 +109,12 @@ export class ChartRenderer extends Component {
         onMounted(() => {
             this.renderChart();
             // Watch for container resize (e.g., from Gridstack drag/resize)
-            this._setupResizeObserver();
+            if (!this.props.facts) this._setupResizeObserver();
         });
 
         onPatched(() => {
-            if (!this.props.facts || this.renderedConfig !== this.props.chartConfig) {
+            if (!this.props.facts || this.renderedConfig !== this.props.chartConfig ||
+                    this.renderedSize !== this.props.large || this.renderedType !== this.state.currentType) {
                 this.renderChart();
             }
         });
@@ -115,8 +123,10 @@ export class ChartRenderer extends Component {
             if (this.props.facts && (next.chartConfig?.data !== this.props.chartConfig?.data ||
                 next.chartConfig?.type !== this.props.chartConfig?.type ||
                 next.drillKind !== this.props.drillKind || next.drillKeys !== this.props.drillKeys)) {
-                this.clearSelection();
+                this.clearSelection(false);
                 this.state.currentType = next.chartConfig?.type || "bar";
+            } else if (next.large !== this.props.large) {
+                this.clearSelection(false);
             }
         });
 
@@ -144,20 +154,24 @@ export class ChartRenderer extends Component {
     }
 
     get title() {
-        const text = this.props.chartConfig?.options?.plugins?.title?.text;
-        return (Array.isArray(text) ? text.join(" ") : text) || _t("Chart details");
+        return chartTitle(this.props.chartConfig) || _t("Chart details");
+    }
+
+    get showTitle() {
+        const title = this.props.chartConfig?.options?.plugins?.title;
+        return Boolean(title?.text && title.display !== false);
     }
 
     get caption() {
         if (!this.props.compact) return "";
-        const { shown, total } = compactConfig(this.props.chartConfig);
+        const { shown, total } = compactConfig({ ...this.props.chartConfig, type: this.state.currentType });
         return shown < total
             ? _t("Top %(shown)s of %(total)s. Open the full chart to see all.", { shown, total })
             : "";
     }
 
     get factsHint() {
-        const type = this.showToolbar ? this.state.currentType : this.props.chartConfig?.type;
+        const type = this.state.currentType;
         if (type === "bar") return _t("Click a bar to see more");
         if (type === "pie" || type === "doughnut") return _t("Click a slice to see more");
         return "";
@@ -182,14 +196,24 @@ export class ChartRenderer extends Component {
     }
 
     get plotStyle() {
-        const chart = this.props.chartConfig;
+        const chart = { ...this.props.chartConfig, type: this.state.currentType };
         const compacted = this.props.compact ? compactConfig(chart) : null;
         const plot = compacted?.config || chart;
+        const styles = [];
         if (plot?.type === "bar" && plot.options?.indexAxis === "y") {
             const labels = Array.isArray(plot.data?.labels) ? plot.data.labels.length : 0;
-            return `min-height: ${(compacted?.shown ?? labels) * 24 + 56}px`;
+            styles.push(`min-height: ${(compacted?.shown ?? labels) * 24 + 56}px`);
         }
-        return "";
+        if (this.plotWidth) styles.push(`min-width: ${this.plotWidth}px`);
+        return styles.join("; ");
+    }
+
+    get plotWidth() {
+        const chart = this.props.chartConfig;
+        if (this.props.large && chart?.options?.indexAxis !== "y" && ["bar", "line"].includes(this.state.currentType)) {
+            return Math.min((chart?.data?.labels?.length || 0) * 54, 12000);
+        }
+        return 0;
     }
 
     _setupResizeObserver() {
@@ -211,10 +235,10 @@ export class ChartRenderer extends Component {
     }
 
     switchChartType(newType) {
-        if (this.props.facts && newType !== this.state.currentType) this.clearSelection();
+        if (this.props.facts && newType !== this.state.currentType) this.clearSelection(false);
         this.state.currentType = newType;
         this.props.onTypeChange?.(newType);
-        this.renderChart();
+        if (!this.props.facts) this.renderChart();
     }
 
     renderChart() {
@@ -235,10 +259,18 @@ export class ChartRenderer extends Component {
             }
 
             // Apply selected chart type if toolbar is showing
-            if (this.showToolbar && this.state.currentType) {
+            if ((this.showToolbar || this.props.facts) && this.state.currentType) {
                 config.type = this.state.currentType;
             }
 
+            if (["pie", "doughnut", "polarArea", "radar"].includes(config.type)) {
+                // A set's own "bar" or "line" does not fit a round chart.
+                for (const set of config.data?.datasets || []) delete set.type;
+                // Nor do x/y axes; only a spoke chart has a scale of its own.
+                const radial = config.options?.scales?.r;
+                if (config.options) delete config.options.scales;
+                if (radial && ["polarArea", "radar"].includes(config.type)) config.options.scales = { r: radial };
+            }
             colourByLabel(config);
 
             // Ensure responsive options
@@ -264,6 +296,8 @@ export class ChartRenderer extends Component {
             // Create new Chart instance
             this.chartInstance = new Chart(ctx, config);
             this.renderedConfig = this.props.chartConfig;
+            this.renderedSize = this.props.large;
+            this.renderedType = this.state.currentType;
         } catch (error) {
             console.error("ChartRenderer: Failed to render chart:", error);
         }
@@ -273,7 +307,8 @@ export class ChartRenderer extends Component {
         const { config, shown, total } = this.props.compact
             ? compactConfig(source) : { config: source };
         const options = config.options;
-        if (shown < total && options.plugins?.title) {
+        if (this.props.large !== undefined) options.animation = false;
+        if (options.plugins?.title) {
             options.plugins = { ...options.plugins, title: { ...options.plugins.title, display: false } };
         }
         if (["bar", "line"].includes(config.type)) {
@@ -284,7 +319,7 @@ export class ChartRenderer extends Component {
                 ...category.ticks,
                 callback(value) {
                     // Room for the name grows with the chart: about 18 letters in the
-                    // narrow drawer, up to 60 on the full page and in the dialog.
+                    // narrow drawer, up to 60 in the large chart.
                     return shortLabel(this.getLabelForValue(value),
                         Math.max(18, Math.min(60, Math.floor(this.chart.width / 12))));
                 },
@@ -366,7 +401,7 @@ export class ChartRenderer extends Component {
         try {
             const result = await rpc("/web/dataset/call_kw", {
                 model: "payroll.ai.conversation", method: "rpc_chart_bar",
-                args: [drillKind, drillKeys[info.label]], kwargs: {},
+                args: [drillKind, drillKeys[info.label]], kwargs: { context: { ...(user.context || {}) } },
             }, { silent: true });
             if (this.peopleRequest === request && result?.action && result.count > 0) {
                 this.state.people = result;
@@ -376,11 +411,11 @@ export class ChartRenderer extends Component {
         }
     }
 
-    clearSelection() {
+    clearSelection(redraw = true) {
         this.peopleRequest = null;
         this.state.selection = null;
         this.state.people = null;
-        this.chartInstance?.update("none");
+        if (redraw) this.chartInstance?.update("none");
     }
 
     closeFacts() {
@@ -389,7 +424,10 @@ export class ChartRenderer extends Component {
     }
 
     openPeople() {
-        if (this.state.people) this.actionService.doAction(this.state.people.action);
+        if (this.state.people) {
+            this.props.beforeNavigate?.();
+            this.actionService.doAction(this.state.people.action);
+        }
     }
 
     onFactsKeydown(event) {
@@ -469,41 +507,39 @@ export class ChartRenderer extends Component {
 }
 
 
-class ChartDetail extends Component {
-    static template = "pb_payroll_ai_insights.ChartDetail";
-    static components = { Dialog, ChartRenderer };
-    static props = { message: Object, analysis: Array, view: Object, close: Function };
+export class ChatChart extends Component {
+    static template = "pb_payroll_ai_insights.ChatChart";
+    static components = { ChartRenderer };
+    static props = {
+        message: Object,
+        big: { type: Boolean, optional: true },
+        resizeWindow: { type: Function, optional: true },
+        beforeNavigate: { type: Function, optional: true },
+    };
 
     setup() {
-        this.view = useState(this.props.view);
+        this.chartRef = useRef("chart");
+        this.view = useState({ large: false, type: this.props.message.chart.type || "bar",
+            pinned: false, pinning: false, error: "" });
+        onPatched(() => {
+            if (this._scrollChart) {
+                this._scrollChart = false;
+                this.chartRef.el?.scrollIntoView({ block: "start", inline: "nearest" });
+            }
+        });
     }
 
-    get title() {
-        const text = this.props.message.chart.options?.plugins?.title?.text;
-        return (Array.isArray(text) ? text.join(" ") : text) || _t("Chart details");
+    get large() {
+        return this.props.resizeWindow ? Boolean(this.props.big) : this.view.large;
     }
 
-    get config() {
-        return { ...this.props.message.chart, type: this.view.type };
-    }
-
-    get detailConfig() {
-        const chart = this.config;
-        const options = chart.options || {};
-        const plugins = options.plugins || {};
-        return { ...chart, options: { ...options, plugins: { ...plugins,
-            title: { ...plugins.title, display: false } } } };
-    }
-
-    get plotWidth() {
-        const chart = this.config;
-        const labels = chart.data?.labels || [];
-        // Let dense category charts scroll within the plot, keeping navigation
-        // and the analysis within the viewport even on a phone.
-        if (chart.options?.indexAxis !== "y" && ["bar", "line"].includes(chart.type)) {
-            return Math.min(labels.length * 54, 12000);
+    expand() {
+        if (this.props.resizeWindow) {
+            this.props.resizeWindow(this.chartRef.el);
+        } else {
+            this._scrollChart = true;
+            this.view.large = !this.view.large;
         }
-        return 0;
     }
 
     changeType(type) {
@@ -515,8 +551,10 @@ class ChartDetail extends Component {
         this.view.pinning = true;
         this.view.error = "";
         try {
+            const config = { ...this.props.message.chart, type: this.view.type };
+            const title = chartTitle(config) || _t("Chart details");
             await rpc("/web/dataset/call_kw", { model: "payroll.ai.dashboard",
-                method: "rpc_add_widget", args: [this.config, this.title], kwargs: {} }, { silent: true });
+                method: "rpc_add_widget", args: [config, title], kwargs: { context: { ...(user.context || {}) } } }, { silent: true });
             this.view.pinned = true;
             this.env.bus.trigger("payai:chart-pinned");
         } catch {
@@ -524,23 +562,5 @@ class ChartDetail extends Component {
         } finally {
             this.view.pinning = false;
         }
-    }
-}
-
-export class ChatChart extends Component {
-    static template = "pb_payroll_ai_insights.ChatChart";
-    static components = { ChartRenderer };
-    static props = { message: Object, analysis: Array };
-
-    setup() {
-        this.dialog = useService("dialog");
-        this.expandRef = useRef("expand");
-        this.view = reactive({ type: this.props.message.chart.type || "bar",
-            pinned: false, pinning: false, error: "" });
-    }
-
-    expand() {
-        this.dialog.add(ChartDetail, { message: this.props.message, analysis: this.props.analysis,
-            view: this.view }, { onClose: () => this.expandRef.el?.focus({ preventScroll: true }) });
     }
 }

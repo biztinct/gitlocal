@@ -444,7 +444,7 @@ class TestExplainScreen(TransactionCase):
         with open(os.path.join(base, 'static', 'src', 'coach', 'coach.js'),
                   encoding='utf-8') as fh:
             coach = fh.read()
-        body = coach.split('async explainScreen()')[1].split('\n    async ')[0]
+        body = coach.split('async explainScreen(')[1].split('\n    async ')[0]
         self.assertNotIn('_maybeStore', body,
                          "explain-this-screen feeds the question miner")
         self.assertNotIn('learn.question', body)
@@ -524,7 +524,7 @@ class TestExplainScreen(TransactionCase):
         self.assertIn('self.env.uid', body)
 
     def test_07b_the_new_chrome_ships_in_both_languages(self):
-        for key in ('explainScreen', 'explainHint', 'screenAnswer', 'notSure'):
+        for key in ('explainScreen', 'explainHint', 'screenAnswer'):
             pair = self.tree['chrome'].get(key)
             self.assertTrue(pair, "no chrome string for %s" % key)
             self.assertTrue(pair['en'] and pair['vi'])

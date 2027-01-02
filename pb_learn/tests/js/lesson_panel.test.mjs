@@ -251,9 +251,9 @@ async function drawerSuite() {
     // PAYAI CALM P1 — the lesson row lives on the Screen guide card in the
     // chat (it was the Understand section above it).
     // PAYAI DESK P1 — inside its Lesson fold.
-    const turn = host._pushCard("gcard");
+    host._guideCard("gcard");
     host.state.gCard = Object.assign({}, host.state.gCard, { fold: "lesson" });
-    const before = host._turnHTML(turn, {});
+    const before = host.windowPanelBody;
     check(before.includes('data-act="c-lpstart"') && before.includes(runtime.esc(T("lpStart"))),
           "the Screen guide card offers Start the lesson");
     const btn = { dataset: { act: "c-lpstart" }, closest: () => null };

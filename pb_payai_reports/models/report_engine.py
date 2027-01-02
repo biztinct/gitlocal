@@ -7,6 +7,7 @@ from odoo import api, fields, models
 from odoo.tools.misc import format_date
 
 from .report_access import REACH_PATHS, ReportAccessRefused
+from .report_measures import Budget
 from ..reports.assemble import aggregate, assemble, detail_page
 from ..reports.catalogue import MEASURES, describe
 from ..reports.periods import local_time, period_of
@@ -120,7 +121,7 @@ class ReportEngine(models.AbstractModel):
         clean, notes = self._clean(plan['filters'])
         plan['filters'] = clean
         notes.extend(plan['notes'])
-        results, budget = {}, {}
+        results, budget = {}, Budget()
         provider = self.env['pb.payai.report.measures']
 
         def read(measure, groups, period):

@@ -41,6 +41,8 @@ import functools
 import json
 import logging
 
+from ..headcount import is_headcount_question
+
 _logger = logging.getLogger(__name__)
 
 # The groups that may see ONE NAMED PERSON's pay. Not a claim about the ORM —
@@ -423,8 +425,7 @@ class PayrollDataQuery(models.Model):
         elif any(kw in msg_lower for kw in ['salary', 'wage', 'compensation', 'ctc', 'earning',
                                              'salary distribution']):
             return self._query_salary_data(msg_lower, context)
-        elif any(kw in msg_lower for kw in ['headcount', 'employee count', 'how many employee',
-                                             'number of employee', 'staff count']):
+        elif is_headcount_question(msg_lower):
             if 'work location' in msg_lower or 'work-location' in msg_lower:
                 return self._query_location_headcount(context)
             return self._query_headcount_data(msg_lower, context)
@@ -692,20 +693,22 @@ class PayrollDataQuery(models.Model):
         """
         Config = self.env.get('hr.formula.config')
         if Config is None or not employees \
-                or not hasattr(Config, 'schemes_for_employee'):
+                or not hasattr(Config, 'schemes_for_employees'):
             return {}
-        out = {}
-        for employee in employees:
-            try:
-                found = Config.schemes_for_employee(employee)
-            except Exception:       # noqa: BLE001 — an answer is better than
-                # a traceback in a chat box.
-                _logger.debug('PayAI: scheme lookup failed for employee %s',
-                              employee.id, exc_info=True)
-                found = None
-            if found:
-                out[employee.id] = found[:1]
-        return out
+        try:
+            found = Config.schemes_for_employees(employees)
+        except Exception:       # noqa: BLE001 — an answer is better than
+            # a traceback in a chat box. One person's bad record must not take
+            # everybody's scheme away: ask again person by person.
+            _logger.warning('PayAI: scheme lookup failed', exc_info=True)
+            found = {}
+            for employee in employees:
+                try:
+                    found[employee.id] = Config.schemes_for_employee(employee)
+                except Exception:       # noqa: BLE001
+                    _logger.debug('PayAI: scheme lookup failed for employee %s',
+                                  employee.id, exc_info=True)
+        return {employee_id: schemes[:1] for employee_id, schemes in found.items() if schemes}
 
     def _sc_narrow(self, records, schemes, context):
         """Apply a `scheme` / `country` filter from the caller's context."""
@@ -777,7 +780,8 @@ class PayrollDataQuery(models.Model):
         if context.get('department_id'):
             domain.append(('department_id', '=', context['department_id']))
 
-        contracts = Contract.search(domain)
+        contracts = Contract.search_fetch(
+            domain, ['employee_id', 'department_id', 'company_id', 'wage'])
         group_by = self._sc_group_by(message, context)
         schemes = self._sc_schemes_for(contracts.mapped('employee_id'))
         contracts = self._sc_narrow(contracts, schemes, context)
@@ -870,7 +874,7 @@ class PayrollDataQuery(models.Model):
         # left out: nobody can say which of them was clicked.
         keys, twice = {}, set()
         for group in groups:
-            dept_name = group['department_id'][1] if group['department_id'] else 'Unassigned'
+            dept_name = group['department_id'][1] if group['department_id'] else _('Unassigned')
             result.append({
                 'department': dept_name,
                 'headcount': group['department_id_count'],

@@ -1484,13 +1484,9 @@
    "P": {
     "route": "payai",
     "why": "data",
-    "ask_only": false
+    "ask_only": true
    },
-   "B": {
-    "route": "miss",
-    "why": "no_payai",
-    "note": "noPayai"
-   },
+   "B": null,
    "state": null
   },
   {

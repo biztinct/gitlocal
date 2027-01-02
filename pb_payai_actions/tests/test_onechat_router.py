@@ -255,6 +255,22 @@ class TestOneChatRouter(_RouterMixin, p3._P3Case):
         self.assertEqual(self._task(card).state, 'expired')
         self.assertFalse(session.sudo().message_ids)
 
+    def test_a_clean_chat_keeps_the_screens_and_the_old_plan(self):
+        """CLEANWIN: opening the window clean loses neither what PayAI may
+        open nor the plan waiting in the chat before; deleting that chat
+        stops the plan."""
+        Conv = self.env['payroll.ai.conversation'].with_user(self.officer)
+        card, session = self._send(self.officer, PLAN_JUNE)
+        Conv.rpc_register_doors(session.id, [{'id': 'payhub_runs', 'label': 'Runs', 'sublabel': 'Pay', 'kind': 'lens'}])
+        clean = Conv.browse(Conv.rpc_start_chat()['session_id'])
+        self.assertNotEqual(clean, session)
+        self.assertEqual([r['id'] for r in clean.sudo().payai_doors()], ['payhub_runs'])
+        self.assertEqual(self._task(card).state, 'planned')
+        task = self._task(card)
+        Conv.rpc_delete_chat(session.id)
+        self.assertEqual(task.state, 'expired')
+        self.assertFalse(task.session_id)
+
     def test_the_access_lists_stay_equal(self):
         self.assertEqual(intent_mod.ACCESS_LEARN, gate.ACCESS_LEARN)
 

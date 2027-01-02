@@ -584,9 +584,9 @@ class TestCoach(TransactionCase):
         self.assertIn('this.state.lang', label,
                       "langLabel reads RT.lang, which OWL cannot observe — the "
                       "drawer will not re-render on a language flip")
-        drawer = body(coach, 'get bodyHTML() {', '\n    /**')
+        drawer = body(coach, 'get windowPanelBody() {', '\n    }')
         self.assertIn('this.state.lang', drawer,
-                      "bodyHTML never reads state.lang, so the answer blocks "
+                      "the panels do not read state.lang, so they "
                       "keep the old language until a page reload")
 
         # The mechanism is journey.js's, and it has to stay that way — if the

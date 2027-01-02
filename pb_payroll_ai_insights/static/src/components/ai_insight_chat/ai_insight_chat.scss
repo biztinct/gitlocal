@@ -776,7 +776,7 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
     }
 
     &::placeholder {
-        color: $text-muted;
+        color: var(--vuf-muted, #6B7280); opacity: 1;
     }
 }
 
@@ -1019,6 +1019,7 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 12px;
+    padding-block-end: calc(12px + var(--payai-chart-tail, 0px));
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -1241,6 +1242,7 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
         min-height: 40px;
         max-height: 120px;
         padding: 9px 12px;
+        background: var(--vuf-surface, #fff);
         border: 1px solid #E4E1F2;
         border-radius: 12px;
         font: inherit;
@@ -1249,6 +1251,7 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
         outline: none;
 
         &:focus { border-color: #5A4BB0; box-shadow: 0 0 0 3px rgba(90, 75, 176, .14); }
+        &::placeholder { color: var(--vuf-muted, #6B7280); opacity: 1; }
     }
     .payai-recording-indicator { flex: 1; }
 }
@@ -1279,6 +1282,10 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
 
 @media (max-width: 640px) {
     .payai-embed-icon { width: 44px; height: 44px; }
+    .payai-followup-chip, .payai-embed-btn {
+        min-block-size: 40px;
+        min-inline-size: 40px;
+    }
 }
 
 // -----------------------------------------------------------------------------
