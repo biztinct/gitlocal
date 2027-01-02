@@ -98,7 +98,8 @@ class TestClientApply(TransactionCase):
         model = self.env['pb.cs.plan'].with_context(default_apply_mode='all',
             default_apply_user_id=self.chosen.id, default_apply_guard={'grant': 'forged'})
         self.assertFalse(set(model.default_get(list(_TEAM))) & _TEAM.keys())
-        copy = self.plan.sudo().with_context(model.env.context).copy({'company_id': self.other.id})
+        copy = self.plan.sudo().with_context(model.env.context).copy({
+            'company_id': self.other.id, 'main_contact_id': False, 'analyst_id': False})
         self.assertEqual(copy.apply_mode, 'team')
         self.assertFalse(copy.apply_user_id or copy.apply_guard)
         result = self.service.load(['.id', 'apply_mode'], [[str(self.plan.id), 'all']])
