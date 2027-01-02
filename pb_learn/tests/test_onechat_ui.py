@@ -104,11 +104,12 @@ class TestOneChatUI(TransactionCase):
         chunks = key.split('stopPropagation')[1:]
         self.assertGreaterEqual(len(chunks), 3, 'the menu and recording rungs are missing')
         for chunk in chunks:
-            self.assertTrue(any(w in chunk[:220] for w in ('Exit(', 'exitLesson(', 'onLeave(', 'close(', '_closePanel(')))
+            self.assertTrue(any(w in chunk[:220] for w in ('Exit(', 'exitLesson(', 'onLeave(', 'close(', '_closePanel(', 'collapseWindow(')))
         self.assertLess(key.index('this.menu.open'), key.index('isRecording'),
                         'the menu closes before a recording is cancelled')
         self.assertLess(key.index('this.menu.open'), key.index('this.state.panel'))
-        self.assertLess(key.index('this.state.panel'), key.index('isRecording'))
+        self.assertLess(key.index('isRecording'), key.index('this.state.panel'))
+        self.assertLess(key.index('this.state.panel'), key.index('this.collapseWindow()'))
         self.assertLess(key.index('isRecording'), key.rindex('this.close()'))
 
     def test_01b_the_voice_discard_order_is_untouched(self):

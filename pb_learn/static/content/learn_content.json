@@ -2333,6 +2333,14 @@
       "en": "Clear chat",
       "vi": "Xoá khỏi cửa sổ"
     },
+    "windowCollapse": {
+      "en": "Collapse",
+      "vi": "Thu gọn"
+    },
+    "windowExpand": {
+      "en": "Expand",
+      "vi": "Mở rộng"
+    },
     "windowFields": {
       "en": "Fields",
       "vi": "Các trường"
@@ -47705,5 +47713,5 @@
       }
     }
   ],
-  "version": "26de9bcbd6e7"
+  "version": "d4f41a0b24ef"
 }

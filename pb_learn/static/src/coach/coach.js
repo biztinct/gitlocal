@@ -115,7 +115,7 @@ export const COACH_ACTIONS = new Set([
     "c-practice",
     // Chat chips, panel controls and the header menu.
     "c-say", "c-choice", "c-extra", "c-again",
-    "c-more", "c-readaloud", "c-clear", "c-usevoice", "c-panel", "c-panel-close", "c-past-open", "c-past-back",
+    "c-more", "c-readaloud", "c-clear", "c-usevoice", "c-panel", "c-panel-close", "c-past-open", "c-past-back", "c-resize",
     "c-past-delete", "c-past-keep", "c-past-confirm", "c-past-retry",
     // LEARN v3 — the moment card above the helper button: a milestone note,
     // the month-end nudge, or a first-visit note. Each either opens something
@@ -284,11 +284,15 @@ export class CoachHost extends Component {
         // "Playing · step N of M" redraws as it moves.
         this.scState = useState(this.sc.state);
         this.inputRef = useRef("input");
+        this.drawerRef = useRef("drawer");
+        this._localRequests = new WeakMap();
 
         this.state = useState({
             open: false,
             panel: "",
             lastTurns: [],
+            lastLocalPending: false,
+            big: false,
             chatNote: "",
             guideAsking: false,
             chatChrome: { hasTurns: false, busy: false, canAct: false, recording: false, banner: "" },
@@ -382,6 +386,9 @@ export class CoachHost extends Component {
 
         this.bundle = null;
         this._onKey = this._onKey.bind(this);
+        this._keepBigFocus = (ev) => {
+            if (this.state.big) this._keepDrawerFocus(ev.target);
+        };
         this._onViewport = this._onViewport.bind(this);
         // Whether this person may use the PayAI chat, asked once. A chat whose
         // every question fails on an access rule is a dead end; without it the
@@ -498,7 +505,8 @@ export class CoachHost extends Component {
         // LEARNREV P2 — docked: the page makes room on the right (coach.scss,
         // ≥ 1280 px only). Follows open / the person's choice / the switch.
         useEffect(() => { this._syncDock(); },
-                  () => [this.state.open, this.state.dock, this.guideOn]);
+                  () => [this.state.open, this.state.dock, this.guideOn, this.state.big]);
+        useEffect(() => this._afterResize(), () => [this.state.big]);
         onMounted(() => {
             this._resolveScreen();
             // CAPTURE PHASE, and it is not a style choice. "document, not
@@ -510,6 +518,7 @@ export class CoachHost extends Component {
             // capture ever since. The removal has to match the phase or the
             // listener is never removed at all.
             document.addEventListener("keydown", this._onKey, true);
+            document.addEventListener("focusin", this._keepBigFocus, true);
             // ONECHAT OC2 — the phone's keyboard. `visualViewport` is the
             // only honest measure of what is left above it (a plain `vh`
             // includes the part the keyboard covers), so the bottom sheet
@@ -539,6 +548,7 @@ export class CoachHost extends Component {
         });
         onWillUnmount(() => {
             document.removeEventListener("keydown", this._onKey, true);
+            document.removeEventListener("focusin", this._keepBigFocus, true);
             if (window.visualViewport) {
                 window.visualViewport.removeEventListener("resize", this._onViewport);
             }
@@ -641,7 +651,11 @@ export class CoachHost extends Component {
     // ------------------------------------------------------------- behaviour
     _onKey(ev) {
         // A dialog above the helper owns its Escape and arrow keys.
-        if (document.querySelector(".o_dialog:not(.o_inactive_modal) .modal")) return;
+        if (this._dialogAbove()) return;
+        if (this.state.big && ev.key === "Tab") {
+            this._keepTabInDrawer(ev);
+            return;
+        }
         const typing = /^(INPUT|TEXTAREA)$/.test(ev.target.tagName)
             || ev.target.isContentEditable;
         // LEARNREV P4 — a lesson in the panel: ← → move it, as in the Journey.
@@ -678,12 +692,6 @@ export class CoachHost extends Component {
             if (glossaryOpen() || fieldCardOpen()) {
                 return;
             }
-            // CHATLOOK — a bar picked in a chat chart is a rung too: Escape
-            // puts the pick down (the chart's own listener does it) and the
-            // drawer stays open.
-            if (ev.target?.closest?.(".payai-chart-live")?.querySelector(".payai-chart-close")) {
-                return;
-            }
             // ONECHAT OC2 — two rungs above "close the drawer", in this
             // order. An open More menu closes first, and focus goes back to
             // its button. Then a recording in progress is CANCELLED (nothing
@@ -698,15 +706,23 @@ export class CoachHost extends Component {
                 this._focusMore();
                 return;
             }
+            if (this._api?.isRecording?.()) {
+                ev.stopPropagation();
+                this._api.cancelRecording();
+                this.menu.close();
+                return;
+            }
             if (this.state.panel) {
                 ev.stopPropagation();
                 this._closePanel();
                 return;
             }
-            if (this._api?.isRecording?.()) {
+            if (this.state.big) {
                 ev.stopPropagation();
-                this._api.cancelRecording();
-                this.menu.close();
+                this.collapseWindow();
+                return;
+            }
+            if (ev.target?.closest?.(".payai-chart-live")?.querySelector(".payai-chart-close")) {
                 return;
             }
             // LEARNREV P4 — a lesson playing in the panel is the next rung:
@@ -925,6 +941,7 @@ export class CoachHost extends Component {
             }
         }
         if (!this.state.open) {
+            this.state.big = false;
             this.state.open = true;
             this.state.chatNote = "";
             if (!this.chat) this._focusComposer();
@@ -1001,6 +1018,7 @@ export class CoachHost extends Component {
     async _showGuideAnswer(load, kind) {
         if (this.state.guideAsking) return;
         const api = this._api;
+        const local = !api && this._localChatWork();
         const version = api ? api.version() : this._chatVersion;
         this.state.guideAsking = true;
         try {
@@ -1009,14 +1027,11 @@ export class CoachHost extends Component {
                 await api.pushGuide(load, { kind });
                 return;
             }
-            const answer = await load();
-            if (!this._sameChat(api, version) || (!answer && kind !== "explain")) return;
-            if (answer) {
-                this._pushTurn({ kind: "guide", answer });
-            } else {
-                this._pushTurn({ kind: "note", note: this._pair("coachNoScreen") });
-            }
+            const answer = await load(local);
+            if (answer || kind === "explain") local.push(answer ? { kind: "guide", answer }
+                : { kind: "note", note: this._pair("coachNoScreen") });
         } finally {
+            if (local) this._finishLocalChatWork(local);
             if (this._sameChat(api, version)) this.state.guideAsking = false;
         }
     }
@@ -1059,6 +1074,8 @@ export class CoachHost extends Component {
                 markup(this._inLang(lang, () => this._turnHTML(turn, opts || {}))),
             greeting: (last, busy, lang, pending) => markup(this._inLang(lang, () => this._greeting(last, busy, pending))),
             closePanel: () => this._closePanel(false),
+            resizeChart: (chart) => this._setWindowSize(!this.state.big, chart),
+            collapseWindow: () => this.collapseWindow(),
             updateChrome: (chrome) => {
                 if (chrome.recording && !this.state.chatChrome.recording) this._closePanel(false);
                 this.state.chatChrome = chrome;
@@ -1269,12 +1286,36 @@ export class CoachHost extends Component {
     }
 
     _saveLocalChat() {
-        if (this.state.turns.length) {
-            if (!this.chatBusy) this.state.lastTurns = this.state.turns.filter((turn) => turn.kind !== "consent");
+        const pending = this._localRequests.has(this.state.turns);
+        if (this.state.turns.length || pending) {
+            this._dropConsent();
+            this.state.lastTurns = this.state.turns;
+            this.state.lastLocalPending = pending;
             this.state.turns = [];
         }
         this._chatVersion++;
         this.state.busy = false;
+    }
+
+    _localChatWork() {
+        const turns = this.state.turns;
+        this._localRequests.set(turns, (this._localRequests.get(turns) || 0) + 1);
+        const work = { turns, screen: this.state.screen, lang: RT.lang,
+            visible: () => this.state.open && this.state.turns === turns,
+            push: (turn) => {
+                turns.push({ id: this._turnId(), ...turn });
+                if (work.visible()) this._scrollFallback();
+            } };
+        return work;
+    }
+
+    _finishLocalChatWork(work) {
+        const remaining = this._localRequests.get(work.turns) - 1;
+        if (remaining) this._localRequests.set(work.turns, remaining);
+        else {
+            this._localRequests.delete(work.turns);
+            if (this.state.lastTurns === work.turns) this.state.lastLocalPending = false;
+        }
     }
 
     _focusComposer() {
@@ -1283,6 +1324,59 @@ export class CoachHost extends Component {
             if (this._api) this._api.focus();
             else this.inputRef.el?.focus();
         }, 30);
+    }
+
+    _setWindowSize(big, chart = null) {
+        if (!this.state.open || big === this.state.big) return false;
+        this._resizeChart = chart;
+        this.state.big = big;
+        return true;
+    }
+
+    collapseWindow() {
+        return this._setWindowSize(false);
+    }
+
+    _afterResize() {
+        const chart = this._resizeChart;
+        this._resizeChart = null;
+        const stream = chart?.closest(".payai-embed-body");
+        this._chartStream?.style.removeProperty("--payai-chart-tail");
+        this._chartStream = stream;
+        if (stream) {
+            const top = stream.scrollTop + chart.getBoundingClientRect().top - stream.getBoundingClientRect().top;
+            const shortfall = top + stream.clientHeight - stream.scrollHeight;
+            // A chart at the end still needs room to reach the top.
+            if (shortfall > 0) stream.style.setProperty("--payai-chart-tail", `${Math.ceil(shortfall)}px`);
+            stream.scrollTop = top;
+        }
+        if (this.state.big) this._keepDrawerFocus(document.activeElement);
+    }
+
+    _keepDrawerFocus(target) {
+        const drawer = this.drawerRef.el;
+        if (drawer && !drawer.contains(target) && !this._dialogAbove()) {
+            drawer.focus({ preventScroll: true });
+        }
+    }
+
+    _dialogAbove() {
+        return document.querySelector(".o_dialog:not(.o_inactive_modal) .modal")
+            || [...document.querySelectorAll("dialog[open]")].some((dialog) => dialog.matches(":modal"));
+    }
+
+    _keepTabInDrawer(ev) {
+        const drawer = this.drawerRef.el;
+        if (!drawer) return;
+        const controls = [...drawer.querySelectorAll("button, a[href], input, textarea, select, [tabindex]")]
+            .filter((el) => el.tabIndex >= 0 && !el.matches(":disabled") && !el.closest("[inert]") && el.getClientRects().length);
+        const first = controls[0];
+        const last = controls.at(-1);
+        const active = document.activeElement;
+        if (!controls.includes(active) || active === (ev.shiftKey ? first : last)) {
+            ev.preventDefault();
+            (ev.shiftKey ? last || drawer : first || drawer).focus();
+        }
     }
 
     _clearConversation() {
@@ -1315,7 +1409,7 @@ export class CoachHost extends Component {
     }
 
     get localGreeting() {
-        return this._stable("hello", this._greeting(this.state.lastTurns.length, this.chatBusy));
+        return this._stable("hello", this._greeting(this.state.lastTurns.length, this.chatBusy, this.state.lastLocalPending));
     }
 
     get localChatNote() {
@@ -1505,7 +1599,7 @@ export class CoachHost extends Component {
     async _goBack(id) {
         const api = this._api;
         if (!api) {
-            if (this.chatBusy || !this.state.lastTurns.length) return;
+            if (this.chatBusy || this.state.lastLocalPending || !this.state.lastTurns.length) return;
             this.state.turns = this.state.lastTurns;
             this.state.lastTurns = [];
             this.state.chatNote = "";
@@ -1700,6 +1794,7 @@ export class CoachHost extends Component {
     }
 
     close() {
+        this.collapseWindow();
         this._closePanel(false);
         this._api?.leave?.();
         this._api = null;
@@ -1793,6 +1888,7 @@ export class CoachHost extends Component {
         this.state.question = "";
         this._closePanel(false);
         const version = this._chatVersion;
+        const work = this._localChatWork();
         this._markScreen();
         this.state.turns.push({ id: this._turnId(), kind: "person", text: q, screen: this.state.screen });
         this._scrollFallback();
@@ -1803,10 +1899,11 @@ export class CoachHost extends Component {
                 kwargs.context = { pb_guide_args: guideArgs };
             }
             const r = await (this.env.services?.orm || this.orm).call("learn.helper", "route", [q], kwargs);
-            if (this._sameChat(null, version)) await this._fallbackDispatch(q, r || {});
+            await this._fallbackDispatch(q, r || {}, work);
         } catch {
-            if (this._sameChat(null, version)) this._pushTurn({ kind: "note", note: this._pair("routeFailed") });
+            work.push({ kind: "note", note: this._pair("routeFailed") });
         } finally {
+            this._finishLocalChatWork(work);
             if (this._sameChat(null, version)) {
                 this.state.busy = false;
                 this._scrollFallback();
@@ -1815,38 +1912,38 @@ export class CoachHost extends Component {
         }
     }
 
-    async _fallbackDispatch(q, r) {
+    async _fallbackDispatch(q, r, work) {
         const route = r.route;
         if (route === "guide" && r.answer) {
-            this._pushTurn({ kind: "guide", answer: r.answer, lead: r.lead || null });
-            await this._onGuideAnswer(q, r.answer);
+            work.push({ kind: "guide", answer: r.answer, lead: r.lead || null });
+            await this._onGuideAnswer(q, r.answer, work);
         } else if (route === "explain") {
-            await this._explainInto();
+            const answer = await this.explainScreen(work);
+            work.push(answer ? { kind: "guide", answer } : { kind: "note", note: this._pair("coachNoScreen") });
         } else if (route === "practice") {
             if (r.answer) {
-                this._pushTurn({ kind: "guide", answer: r.answer });
+                work.push({ kind: "guide", answer: r.answer });
             }
             const p = r.practice || {};
-            this._pushTurn({ kind: "practice", practice: p, note: r.note || null });
+            work.push({ kind: "practice", practice: p, note: r.note || null });
             if (p.key && (p.mode === "try" || !r.note)) {
-                const version = this._chatVersion;
                 setTimeout(() => {
-                    if (this._sameChat(null, version)) this.startScenario(p.key, p.mode, "");
+                    if (work.visible()) this.startScenario(p.key, p.mode, "");
                 }, PRACTICE_BEAT_MS);
             }
         } else if (route === "choose") {
             const choices = (r.choices || []).filter((c) => c.route !== "payai");
-            this._pushTurn({ kind: "choose", note: r.note || null, choices });
+            work.push({ kind: "choose", note: r.note || null, choices });
         } else if (route === "miss" && r.answer && !r.note) {
-            this._pushTurn({ kind: "guide", answer: r.answer });
-            await this._onGuideAnswer(q, r.answer);
+            work.push({ kind: "guide", answer: r.answer });
+            await this._onGuideAnswer(q, r.answer, work);
         } else {
             // A note (small talk, nothing waiting, no assistant here) — or a
             // PayAI route, which this stream cannot take: say so plainly.
             const note = r.note || this._pair("noPayai");
-            this._pushTurn({ kind: "note", note, suggest: r.suggest || [] });
+            work.push({ kind: "note", note, suggest: r.suggest || [] });
             if (route === "miss") {
-                await this._onGuideAnswer(q, r.answer || { matched: false });
+                await this._onGuideAnswer(q, r.answer || { matched: false }, work);
             }
         }
     }
@@ -1888,7 +1985,7 @@ export class CoachHost extends Component {
         // returns before any RPC at all — which is what makes "with the flag
         // off the Coach behaves exactly as it did in Phase C" true of the
         // NETWORK as well as of the answer. A stale bundle fails closed.
-        if (!this.bundle?.collect_questions) {
+        if (!this.bundle?.collect_questions || (work && !work.visible())) {
             return;
         }
         const api = this._api;
@@ -1992,7 +2089,10 @@ export class CoachHost extends Component {
         if (this._api) {
             this._api.dropTurns("consent");
         } else {
-            this.state.turns = this.state.turns.filter((t) => t.kind !== "consent");
+            const turns = this.state.turns;
+            for (let i = turns.length - 1; i >= 0; i--) {
+                if (turns[i].kind === "consent") turns.splice(i, 1);
+            }
         }
     }
 
@@ -2053,13 +2153,14 @@ export class CoachHost extends Component {
      *    3. else the lesson map, and the drawer says so in a note and stays
      *       open — never a silent landing at the top. Hubs (`hub_*`) land here. */
     openLesson(answer, station) {
+        const collapsed = this.collapseWindow();
         // PAYAI DESK P1 — the Screen guide card names its own station
         // (`doors.station`), the one whose name and minutes it shows.
         const known = !!station && ((this.bundle && this.bundle.stations) || []).some((s) => s.key === station);
         const key = known ? station : this._lessonStationFor(this.state.screen, answer);
         if (key) {
             openLearn(this.action, `station:${key}`);
-            this.close();
+            if (!collapsed) this.close();
             return;
         }
         this._pushTurn({ kind: "note", note: Object.assign({}, NO_LESSON_NOTE) });
@@ -2119,6 +2220,7 @@ export class CoachHost extends Component {
      *  change" by opening the walkthrough on the salary breakdown rather than
      *  on the board it starts from. */
     async startScenario(key, mode, stepKey) {
+        this.collapseWindow();
         if (this.state.lp) {
             this._lpExit();
         }
@@ -2624,6 +2726,7 @@ export class CoachHost extends Component {
      *  drawer's body; the chat stays mounted behind it (a draft or a
      *  recording survives) until Leave, Finish or "Ask a question". */
     startPanelLesson(stationKey, at) {
+        this.collapseWindow();
         const stations = (this.bundle && this.bundle.stations) || [];
         const st = stations.find((s) => s.key === stationKey);
         const lesson = st && (st.lessons || [])[0];
@@ -2970,6 +3073,7 @@ export class CoachHost extends Component {
     _guideAct(index) {
         const item = (((this.state.guide || {}).right_now || {}).items || [])[index];
         let go = item && item.action;
+        if (go) this.collapseWindow();
         if (go && go.focus === "this_week") {
             // One press, one arrival: the Time screen applies this name once,
             // however often it is mounted again (time_hub.js `_arrival`).
@@ -3001,6 +3105,7 @@ export class CoachHost extends Component {
         if (!open || !open.xmlid) {
             return;
         }
+        this.collapseWindow();
         runAction({ kind: "open", xmlid: open.xmlid, lens: open.lens, lens_key: open.lens_key },
                   { action: this.action, openHub });
     }
@@ -3012,6 +3117,7 @@ export class CoachHost extends Component {
         if (!s) {
             return;
         }
+        this.collapseWindow();
         for (const place of s.places || []) {
             const [tag, lens] = String(place).split(":");
             const hub = hubScreenOf(screens, tag);
@@ -3033,7 +3139,7 @@ export class CoachHost extends Component {
         // LEARNREV P4 (S10) — "the Guide exists here": the Library hides the
         // corner launcher over its rows (coach.scss, body.lrn-on-library).
         document.body.classList.toggle("lrn-guide-on", !!this.guideOn);
-        const on = !!(this.guideOn && this.state.open && this.state.dock === "dock");
+        const on = !!(this.guideOn && this.state.open && !this.state.big && this.state.dock === "dock");
         if (on) {
             const nav = document.querySelector(".o_main_navbar");
             const top = nav ? Math.max(0, Math.round(nav.getBoundingClientRect().bottom)) : 0;
@@ -3045,7 +3151,7 @@ export class CoachHost extends Component {
         // PLAINWORDS P1 (S6) — one side panel at a time: a pinned help card
         // docked on the right gives way when PayAI docks (and docks again
         // when PayAI leaves the side).
-        syncHelpDock();
+        if (!this.state.big) syncHelpDock();
     }
 
     _toggleDock() {
@@ -3288,6 +3394,7 @@ export class CoachHost extends Component {
      *  further: the deep link is what the Journey reads, so there is exactly
      *  one place that knows how to build a practice view. */
     openPractice() {
+        this.collapseWindow();
         openLearn(this.action, "practice");
         this.close();
     }
@@ -3558,7 +3665,9 @@ export class CoachHost extends Component {
         ev.preventDefault();
         const holder = el.closest("[data-turn]");
         const turnId = holder ? holder.dataset.turn : "";
-        if (act === "c-panel") {
+        if (act === "c-resize") {
+            this._setWindowSize(el.dataset.backdrop ? false : !this.state.big);
+        } else if (act === "c-panel") {
             const kind = el.dataset.panelOpen;
             if (this.state.panel === kind) this._closePanel();
             else if (kind === "gcard" && !this.guideOn) this._guideCard("gcard");

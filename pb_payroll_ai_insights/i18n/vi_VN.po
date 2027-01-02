@@ -1839,12 +1839,6 @@ msgstr "Mở rộng biểu đồ"
 #. module: pb_payroll_ai_insights
 #. odoo-javascript
 #: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
-msgid "Analysis"
-msgstr "Phân tích"
-
-#. module: pb_payroll_ai_insights
-#. odoo-javascript
-#: code:addons/pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml:0
 msgid "Collapse"
 msgstr "Thu gọn"
 

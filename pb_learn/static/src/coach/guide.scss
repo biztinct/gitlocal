@@ -1242,8 +1242,8 @@ body.lrn-on-library.lrn-guide-on .lrn-fab { display: none; }
     transition: top .2s, left .2s, width .2s, height .2s;
 }
 // A floating Guide that would sit on the control moves to the other side.
-body.lrn-pspot-flip .lrn-drawer:not(.lrn-dockable),
-body.lrn-pspot-flip:not(.lrn-docked) .lrn-drawer { right: auto; left: 22px; }
+body.lrn-pspot-flip .lrn-drawer:not(.lrn-dockable, .lrn-big),
+body.lrn-pspot-flip:not(.lrn-docked) .lrn-drawer:not(.lrn-big) { right: auto; left: 22px; }
 
 @media (prefers-reduced-motion: reduce) {
     .lrn-lp { animation: none; }

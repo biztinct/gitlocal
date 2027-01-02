@@ -67,7 +67,8 @@ const methods = () => calls.map(({ method }) => method);
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 async function checkChat(Chat, embedded) {
-    const chat = await mount(Chat, { helper: { screenLabelPair: () => ({}) }, lang: "en" },
+    let big = embedded;
+    const chat = await mount(Chat, { helper: { screenLabelPair: () => ({}), collapseWindow: () => { big = false; } }, lang: "en" },
         { services: { orm } });
     if (embedded) chat._onMountLoad();
     else chat._historyReady = chat._loadHistory();
@@ -90,7 +91,11 @@ async function checkChat(Chat, embedded) {
     }
 
     calls.length = 0;
-    answer = (method) => method === "rpc_is_report" || page;
+    answer = (method) => {
+        if (method === "rpc_is_report") return true;
+        assert.equal(big, false, "the big window collapses before showing a report");
+        return page;
+    };
     await send("Team report");
     assert.deepEqual(methods(), ["rpc_is_report", "rpc_ask"]);
     assert.deepEqual(calls[1].args, ["Team report", null, 4]);
@@ -120,6 +125,8 @@ async function checkChat(Chat, embedded) {
     assert.equal(calls.at(-1).method, "rpc_refresh");
     assert.deepEqual(calls.at(-1).args, [7]);
     assert.equal(chat.report.page.html, page.html);
+    await chat.reportCall("rpc_status", [23], "biz.report.job");
+    assert.equal(calls.at(-1).model, "biz.report.job");
 
     let finish;
     answer = () => new Promise((resolve) => { finish = resolve; });
@@ -311,7 +318,7 @@ async function checkTypedChart(Chat, ChatChart) {
         chat.state.voiceHint = "Old hint";
         chat.state.voiceError = "Old error";
         newest.explainNote = "Old refusal";
-        const button = await mount(ChatChart, { message: newest, analysis: [] }, { services: { orm } });
+        const button = await mount(ChatChart, { message: newest }, { services: { orm } });
         let finish;
         answer = (method) => {
             if (method === "rpc_wants_insight") {
@@ -396,7 +403,7 @@ async function checkChartButton(ChatChart) {
     unmounts.length = 0;
     calls.length = 0;
     const message = { id: 27, chart: { type: "bar" }, explained: [explained.insights[0]] };
-    const view = await mount(ChatChart, { message, analysis: [] }, { services: { orm } });
+    const view = await mount(ChatChart, { message }, { services: { orm } });
     assert.equal(view.chartExplainLabel, "Explain again");
     assert.deepEqual(view.chartInsightGroups.map(({ kind }) => kind), ["check"]);
     assert.deepEqual(calls, []);
@@ -424,7 +431,7 @@ async function checkChartButton(ChatChart) {
     assert.equal(message.explainNote, "I could not explain this chart this time. Please try again.");
     assert.deepEqual(message.explained, explained.insights);
 
-    const unsaved = await mount(ChatChart, { message: { id: "c12", chart: message.chart }, analysis: [] },
+    const unsaved = await mount(ChatChart, { message: { id: "c12", chart: message.chart } },
         { services: { orm } });
     assert.equal(unsaved.canExplainChart, false);
     assert.equal(unsaved.chartExplainLabel, "Explain this chart");
@@ -512,7 +519,7 @@ async function checkChartDrawerClose(Chat, ChatChart, resetPageMemory) {
         chat._onMountLoad();
         await chat._historyReady;
         chat.state.messages = [message];
-        const view = await mount(ChatChart, { message, analysis: [] }, { services: { orm } });
+        const view = await mount(ChatChart, { message }, { services: { orm } });
         let finish;
         answer = (method) => method === "rpc_wants_insight" || new Promise((resolve) => { finish = resolve; });
         chat.state.inputText = "What stands out?";

@@ -42,8 +42,8 @@ function reportChat(full) {
             return Boolean(this.deskState?.case);
         },
 
-        async reportCall(method, args, work) {
-            return this.reportOrm.call("pb.payai.report", method, args, work?.kwargs || this._rpcContext?.() || {});
+        async reportCall(method, args, model = "pb.payai.report", work) {
+            return this.reportOrm.call(model, method, args, work?.kwargs || this._rpcContext?.() || {});
         },
 
         /** Saved report turns come back as ordinary messages with their
@@ -158,7 +158,7 @@ function reportChat(full) {
             );
             const check = async () => {
                 if (chart) {
-                    const wantsInsight = await this.reportCall("rpc_wants_insight", [text], work).catch(() => false);
+                    const wantsInsight = await this.reportCall("rpc_wants_insight", [text], undefined, work).catch(() => false);
                     if (this.finishReportCheck !== finishCheck || blocked()) {
                         return false;
                     }
@@ -166,7 +166,7 @@ function reportChat(full) {
                         return chart;
                     }
                 }
-                return this.reportCall("rpc_is_report", [text], work).catch(() => false);
+                return this.reportCall("rpc_is_report", [text], undefined, work).catch(() => false);
             };
             const requested = await Promise.race([closed, check()]);
             if (this.finishReportCheck === finishCheck) this.finishReportCheck = null;
@@ -273,6 +273,7 @@ function reportChat(full) {
                 && turn === this.reportTurn && !this.reportChatUnmounted;
             const current = () => ownsPanel() && (!work || work.visible());
             if (show) {
+                this.props.helper?.collapseWindow?.();
                 this.state.isLoading = true;
                 this.report.pending = method;
                 this.report.error = "";
@@ -292,7 +293,7 @@ function reportChat(full) {
                 }
                 const session = work?.id || this.state.sessionId;
                 const sent = addsTurn ? [args[0], args[1] ?? null, session] : args;
-                const result = await this.reportCall(method, sent, work);
+                const result = await this.reportCall(method, sent, undefined, work);
                 if (!current() || this.reportBlocked) return;
                 // Only an answer that is still wanted may name the chat: a
                 // late one must not bring back a chat the person just cleared.

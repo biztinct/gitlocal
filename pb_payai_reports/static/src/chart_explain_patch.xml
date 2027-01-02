@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates xml:space="preserve">
     <t t-inherit="pb_payroll_ai_insights.ChatChart" t-inherit-mode="extension">
-        <xpath expr="//button[hasclass('payai-expand-chart')]" position="after">
+        <xpath expr="//div[hasclass('payai-chart-actions')]" position="after">
             <div class="par-chart-explanation" t-att-data-par-chart-id="canExplainChart ? props.message.id : false">
                 <button t-if="canExplainChart" type="button" class="par-chart-explain"
                         t-att-disabled="!!props.message.explaining"

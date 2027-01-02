@@ -1,10 +1,7 @@
 /* =============================================================================
    Payobook Coach — launcher + drawer.
 
-   The drawer deliberately has NO backdrop and NO dimming. You open it because
-   you are stuck on the screen behind it, so that screen stays readable and
-   clickable the whole time. It also never covers the middle of the viewport,
-   where the thing being explained usually is.
+   The normal drawer leaves the page available. The expanded drawer covers it.
    ========================================================================== */
 
 .lrn-coachhost {
@@ -1245,6 +1242,38 @@ body.lrn-one-helper {
 
 @container (height < 480px) {
     .lrn-window-tools button > span { display: none; }
+}
+
+.lrn-window-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 27, 46, .35);
+}
+
+.lrn-coachhost:has(> .lrn-window-backdrop) { z-index: 1054; }
+
+body.lrn-one-helper .lrn-drawer.lrn-big {
+    --lrn-dw: min(1320px, 94vw);
+    --lrn-dh: 92vh;
+    inset: 4vh 0 auto;
+    margin-inline: auto;
+    width: var(--lrn-dw);
+    height: var(--lrn-dh);
+    max-height: var(--lrn-dh);
+
+    :is(.lrn-turn, .payai-embed-text, .payai-embed-insights) { max-width: 90ch; }
+    .payai-embed-msg.ai { min-width: 0; }
+}
+
+@media (max-width: 640px) {
+    .lrn-drawer:not(.lrn-big) .lrn-size { display: none; }
+
+    body.lrn-one-helper .lrn-drawer.lrn-big {
+        --lrn-dw: 100%;
+        --lrn-dh: var(--lrn-vvh, 100dvh);
+        inset: auto 0 var(--lrn-kb, 0px);
+        border-radius: 0;
+    }
 }
 
 @media (max-width: 600px) {

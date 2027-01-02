@@ -49,8 +49,11 @@
              month-end nudge, or "first time on this screen". -->
         <div class="lrn-momenthost" t-if="state.moment and !state.open" t-out="momentHTML"/>
 
-        <aside class="lrn-drawer" t-if="state.open" role="dialog"
-               t-att-class="{ 'lrn-still': isStill, 'lrn-has-chat': !!chat, 'lrn-has-guide': guideShown, 'lrn-dockable': guideOn and state.dock === 'dock', 'lrn-lp-on': lpFront, 'lrn-lp-paused': lpPaused }"
+        <div class="lrn-window-backdrop" t-if="state.open and state.big" aria-hidden="true"
+             data-act="c-resize" data-backdrop="yes"/>
+        <aside class="lrn-drawer" t-if="state.open" t-ref="drawer" role="dialog" tabindex="-1"
+               t-att-aria-modal="state.big ? 'true' : undefined"
+               t-att-class="{ 'lrn-big': state.big, 'lrn-still': isStill, 'lrn-has-chat': !!chat, 'lrn-has-guide': guideShown, 'lrn-dockable': !state.big and guideOn and state.dock === 'dock', 'lrn-lp-on': lpFront, 'lrn-lp-paused': lpPaused }"
                t-att-aria-label="coachName">
             <header class="lrn-dhead">
                 <span class="lrn-dtitle">
@@ -84,6 +87,11 @@
                     </button>
                     <t t-out="menuHTML"/>
                 </span>
+                <button type="button" class="lrn-btn sm ghost lrn-hbtn lrn-size" data-act="c-resize"
+                        t-att-aria-label="_word(state.big ? 'windowCollapse' : 'windowExpand')"
+                        t-att-title="_word(state.big ? 'windowCollapse' : 'windowExpand')">
+                    <svg class="lrn-ic" aria-hidden="true"><use t-att-href="state.big ? '#lrn-i-minimize-2' : '#lrn-i-maximize-2'"/></svg>
+                </button>
                 <button class="lrn-btn sm ghost lrn-hbtn" data-act="c-close"
                         t-att-aria-label="closeLabel" t-att-title="closeLabel">
                     <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-x"/></svg>
@@ -98,7 +106,7 @@
             <div t-if="lpFront" class="lrn-guide lrn-lpane" t-out="lpPaneHTML"/>
             <t t-if="chat">
                 <t t-component="chat.Component" helper="helper" lang="state.lang"
-                   screen="state.screen || ''" close="closeHelper" panelOpen="!!state.panel" helperWait="state.guideAsking">
+                   screen="state.screen || ''" close="closeHelper" panelOpen="!!state.panel" helperWait="state.guideAsking" big="state.big">
                     <t t-set-slot="panel"><t t-call="pb_learn.WindowPanel"/></t>
                     <t t-set-slot="tools"><t t-out="windowTools"/></t>
                 </t>

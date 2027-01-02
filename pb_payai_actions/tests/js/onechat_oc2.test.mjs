@@ -51,13 +51,19 @@ pb.stub = (spec) => {
             if (name === "onWillUpdateProps") {
                 return (fn) => pb.hookCtx.current && pb.hookCtx.current.update.push(fn);
             }
+            if (name === "onPatched") {
+                return (fn) => pb.hookCtx.current && pb.hookCtx.current.patched.push(fn);
+            }
+            if (name === "useEffect") {
+                return (fn, deps) => pb.hookCtx.current && pb.hookCtx.current.effects.push({ fn, deps });
+            }
             return inner[name];
         },
     });
 };
 
 function mountFull(Cls, props = {}, env = {}) {
-    const hooks = { willStart: [], mounted: [], unmount: [], update: [] };
+    const hooks = { willStart: [], mounted: [], unmount: [], update: [], patched: [], effects: [] };
     pb.hookCtx.current = hooks;
     const comp = new Cls(props, env);
     comp.setup();
@@ -68,6 +74,11 @@ function mountFull(Cls, props = {}, env = {}) {
 }
 function unmount(comp) {
     for (const fn of comp.__hooks.unmount) { fn(); }
+}
+function patchProps(comp, next) {
+    for (const update of comp.__hooks.update) update(next);
+    comp.props = next;
+    for (const patched of comp.__hooks.patched) patched();
 }
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
@@ -156,6 +167,8 @@ const routes = () => ormLog.filter((c) => c.model === "learn.helper" && c.method
 const runtime = await load("@pb_learn/engine/runtime");
 const coachMod = await load("@pb_learn/coach/coach", ["@pb_learn/engine/runtime", "@pb_learn/engine/glossary", "@pb_learn/coach/guide_panel"]);
 const chatMod = await load("@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat");
+const chartModule = "@pb_payroll_ai_insights/components/chart_renderer/";
+const { ChatChart, ChartRenderer } = await load(chartModule + "chart_renderer", [chartModule + "chart_facts"]);
 await load("@pb_payai_actions/js/chat_patch",
            ["@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat", "@pb_hub/js/hub_nav", "@pb_payrun_wizard/js/run_driver"]);
 await load("@pb_payai_actions/js/coach_patch",
@@ -1236,8 +1249,224 @@ async function closeFixSuite() {
         "11: the former live card branch and its styles are gone");
 }
 
+async function bigWindowFaults() {
+    const host = makeHost();
+    host.chatAllowed = false;
+    host.state.open = true;
+    host.state.lastTurns = [{ kind: "note", note: { en: "An older chat" } }];
+    let route;
+    routeAnswer = () => new Promise((resolve) => { route = resolve; });
+    const pendingGuide = host.ask("How do I approve?");
+    host.close();
+    host.openHelper();
+    route({ route: "guide", answer: ANSWERS.approve });
+    await pendingGuide;
+    await host._goBack();
+    check(host.state.turns.some((turn) => turn.text === "How do I approve?")
+        && host.state.turns.some((turn) => turn.kind === "guide"),
+    "C2 B: close saves the latest guide-only chat and its late answer");
+    host.close();
+
+    const { chat } = await openChat();
+    const actions = [() => chat.payaiDo(plan), () => chat.payaiTypedDo(plan, "go"), () => chat.payaiUndo(plan)];
+    const plan = chat._pushMessage({ role: "assistant", card: { task_id: 300, kind: "plan" } });
+    let finishClear;
+    startChat = () => new Promise((resolve) => { finishClear = resolve; });
+    const clearing = chat.clearHistory();
+    for (const act of actions) {
+        await act();
+        check(!plan.card.busy, "C2 C: an action during Clear does not lock its card");
+        delete plan.card.busy;
+    }
+    finishClear(null);
+    await clearing;
+    check(!chat.api.busy(), "C2 C: failed Clear leaves the chat controls available");
+
+    const original = { state: "running", task_id: 300 };
+    const shown = { state: "done", task_id: 300, undo: { can: true } };
+    chat.payaiRuns[300] = shown;
+    chat.payaiUndoExpired({ card: original });
+    check(!shown.undo.can && !original.undo, "C2 D: countdown updates the visible result card");
+
+    _resetPageMemory();
+    let finishOldStart;
+    startChat = () => new Promise((resolve) => { finishOldStart = resolve; });
+    const oldHost = makeHost();
+    oldHost.state.open = true;
+    const old = makeChat(oldHost);
+    const accepted = old.sendMessage({ text: "Earlier question" });
+    oldHost.close();
+    unmount(old);
+    startChat = () => ({ session_id: 52 });
+    const newHost = makeHost();
+    newHost.state.open = true;
+    const newer = makeChat(newHost);
+    await newer._historyReady;
+    newer._pushMessage({ role: "assistant", content: "Newer chat" });
+    newHost.close();
+    unmount(newer);
+    finishOldStart({ session_id: 51 });
+    await accepted;
+    startChat = () => ({ session_id: 53 });
+    newHost.openHelper();
+    const reopened = makeChat(newHost);
+    await reopened._historyReady;
+    check(reopened.api.lastChat()?.id === 52, "C2 E: late startup keeps the newer saved chat first");
+    newHost.close();
+    unmount(reopened);
+    startChat = () => ({ session_id: 7, last: { id: 7 } });
+}
+
+async function bigWindowSuite() {
+    const { host, chat } = await openChat();
+    reset();
+    const config = { type: "bar", data: { labels: Array.from({ length: 30 }, (_, i) => `Department ${i}`),
+        datasets: [{ data: Array.from({ length: 30 }, (_, i) => i) }] } };
+    const message = chat._pushMessage({ id: 700, role: "assistant", content: "Departments", chart: config });
+    let tail;
+    const stream = { scrollTop: 20, scrollHeight: 350, clientHeight: 200,
+        style: { setProperty: (_key, value) => { tail = value; }, removeProperty: () => { tail = null; } },
+        getBoundingClientRect: () => ({ top: 100 }) };
+    const selectedChart = { closest: () => stream, getBoundingClientRect: () => ({ top: 300 }) };
+    const view = mountFull(ChatChart, { message, resizeWindow: host.helper.resizeChart, big: false },
+        { bus: { trigger: noop } });
+    view.chartRef.el = selectedChart;
+    const box = { value: "Draft to keep", focus: noop, setSelectionRange: noop };
+    chat.inputRef.el = box;
+    const api = chat.api;
+    chat.state.inputText = "Draft to keep";
+    chat.state.isRecording = true;
+    document.activeElement = box;
+    host.drawerRef.el = { contains: (el) => el === box, focus: () => { throw Error("Focus left the composer"); } };
+    const resize = host.__hooks.effects.find(({ fn }) => fn.toString().includes("_afterResize")).fn;
+    view.expand();
+    patchProps(view, { ...view.props, big: host.state.big });
+    resize();
+    check(host.state.big && view.large && stream.scrollTop === 220 && tail === "70px",
+        "C2: Expand makes the chosen chart large and puts it at the top of the stream");
+    check(host._api === api && chat.inputRef.el === box && document.activeElement === box
+        && chat.state.inputText === "Draft to keep" && chat.state.isRecording && !rpcs("rpc_start_chat").length,
+    "C2: resizing keeps the chat instance, typing box, focus, draft and microphone");
+    let tabbedToFirst = false;
+    const first = { focus: () => { tabbedToFirst = true; }, tabIndex: 0, matches: () => false,
+        closest: () => null, getClientRects: () => [1] };
+    const last = { ...first, focus: noop };
+    host.drawerRef.el.querySelectorAll = () => [first, last];
+    document.activeElement = last;
+    host._onKey({ key: "Tab", preventDefault: noop });
+    check(tabbedToFirst, "C2: Tab stays within the expanded window");
+    document.activeElement = box;
+
+    let creates = 0;
+    let destroys = 0;
+    globalThis.Chart = class {
+        constructor(_ctx, config) { this.config = config; creates++; }
+        destroy() { destroys++; }
+    };
+    const renderer = mountFull(ChartRenderer, { chartConfig: config, facts: true, compact: false, large: true,
+        showToolbar: true, onTypeChange: (type) => view.changeType(type), beforeNavigate: host.helper.collapseWindow });
+    renderer.canvasRef.el = { getContext: () => ({}) };
+    renderer.renderChart();
+    check(renderer.plotWidth === 1620 && renderer.chartInstance.config.data.labels.length === 30,
+        "C2: the large chart uses a wide plot with all categories");
+    renderer.switchChartType("line");
+    patchProps(renderer, renderer.props);
+    const originalRpc = pb.rpc;
+    let pinnedConfig;
+    let finishPin;
+    pb.rpc = async (url, params) => {
+        if (params.method !== "rpc_add_widget") return originalRpc(url, params);
+        pinnedConfig = params.args[0];
+        return new Promise((resolve) => { finishPin = resolve; });
+    };
+    const pinning = view.pin();
+    view.expand();
+    patchProps(view, { ...view.props, big: host.state.big });
+    patchProps(renderer, { ...renderer.props, large: false, compact: true, showToolbar: false });
+    patchProps(renderer, renderer.props);
+    const visibleAfterCollapse = stream.scrollTop;
+    resize();
+    check(!view.large && view.view.pinning && pinnedConfig?.type === "line"
+        && renderer.chartInstance.config.type === "line" && creates === 3 && destroys === 2
+        && stream.scrollTop === visibleAfterCollapse + 200,
+    "C2: Collapse preserves chart type and pin progress, repositions the chart and redraws once");
+    finishPin(true);
+    await pinning;
+    await view.pin();
+    check(view.view.pinned && !view.view.pinning, "C2: pin success survives resizing");
+    pb.rpc = originalRpc;
+
+    host._setWindowSize(true);
+    chat.state.isRecording = false;
+    chat.state.inputText = "Show total headcount";
+    routeAnswer = () => ({ route: "payai" });
+    sendAnswer = () => ({ session_id: 7, response: "Here is the new chart", chart: config });
+    await chat.submitComposer();
+    check(host.state.big && chat.state.messages.at(-1)?.chart === config
+        && routes().at(-1)?.args[0] === "Show total headcount" && rpcs("rpc_send_message").at(-1)?.args[1] === 7,
+    "C2: asking while big uses the same route and appends the chart to the same chat");
+    startChat = () => ({ session_id: 54 });
+    await chat.clearHistory();
+    await chat.api.openChat(57);
+    check(host.state.big && chat.state.sessionId === 57, "C2: Clear chat and Past chats keep the size");
+    startChat = () => ({ session_id: 7, last: { id: 7 } });
+
+    host.menu.open = true;
+    host.state.panel = "questions";
+    chat.state.isRecording = true;
+    chat._stopRecording = () => { chat.state.isRecording = false; };
+    const esc = () => host._onKey({ key: "Escape", target: { tagName: "DIV" }, stopPropagation: noop, preventDefault: noop });
+    esc();
+    check(!host.menu.open && chat.state.isRecording && host.state.panel && host.state.big, "C2: Escape closes More first");
+    esc();
+    check(!chat.state.isRecording && host.state.panel && host.state.big, "C2: Escape cancels recording before the panel");
+    esc();
+    check(!host.state.panel && host.state.big, "C2: Escape closes the panel before collapsing");
+    esc();
+    check(!host.state.big && host.state.open, "C2: Escape collapses before closing the window");
+
+    const originalAction = pb.services.action.doAction;
+    const screensOpened = [];
+    pb.services.action.doAction = (action) => { screensOpened.push([action, host.state.big]); };
+    host.bundle.screens[0].navs = ["example.screen"];
+    host._setWindowSize(true);
+    host._openScreen("payruns");
+    host._setWindowSize(true);
+    renderer.state.people = { action: "example.people" };
+    renderer.openPeople();
+    check(JSON.stringify(screensOpened) === JSON.stringify([["example.screen", false], ["example.people", false]]),
+        "C2: a screen link and See the people both collapse the window before opening");
+    pb.services.action.doAction = originalAction;
+
+    const inline = mountFull(ChatChart, { message });
+    let inlineScrolled = false;
+    inline.chartRef.el = { scrollIntoView() { inlineScrolled = true; } };
+    inline.expand();
+    patchProps(inline, inline.props);
+    check(inline.large && inlineScrolled, "C2: a chart on the full page expands in place");
+    unmount(renderer);
+    check(creates === destroys, "C2: closing the chart destroys its final canvas instance");
+    delete globalThis.Chart;
+    host.close();
+    unmount(chat);
+    document.activeElement = null;
+
+    host.chatAllowed = false;
+    host.openHelper({ text: "Guide draft" });
+    const press = (dataset) => host.onClick({ target: fakeTarget({ act: "c-resize", ...dataset }), preventDefault: noop });
+    press({});
+    check(host.state.big && !host.chat && host.state.question === "Guide draft", "C2: guide-only users can expand with a draft");
+    press({ backdrop: "yes" });
+    check(!host.state.big && host.state.question === "Guide draft", "C2: pressing the dimmed page collapses without losing the guide draft");
+    press({});
+    host.close();
+    host.openHelper();
+    check(!host.state.big, "C2: each opening starts at the normal size");
+    host.close();
+}
+
 for (const suite of [spokenSuite, dispatchSuite, bypassSuite, langSuite, storeSuite, queueSuite, shellSuite,
-                     leftoverSuite, reviewSuite, raceSuite, closeFixSuite]) {
+                     leftoverSuite, reviewSuite, raceSuite, closeFixSuite, bigWindowFaults, bigWindowSuite]) {
     try {
         await suite();
     } catch (e) {

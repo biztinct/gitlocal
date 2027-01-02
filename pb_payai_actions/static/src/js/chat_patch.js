@@ -568,7 +568,8 @@ patch(AiInsightChat.prototype, {
         } else if (act.id === "learn" && !auto) {
             const scenario = (this.env.services || {})["learn.scenario"];
             if (scenario && typeof scenario.begin === "function") {
-                if (!this.constructor.embedded) { this.closePanel(); }
+                if (this.constructor.embedded) this.props.helper?.collapseWindow?.();
+                else this.closePanel();
                 // begin() answers false (never throws) for a key it does not
                 // know: say so instead of a button that silently does nothing.
                 Promise.resolve(scenario.begin(act.scenario || "sc_payrun", act.mode || "watch"))
@@ -602,7 +603,7 @@ patch(AiInsightChat.prototype, {
     /** Do it → the server re-checks everything, then answers with the card
      *  that replaces this one (running, result, refusal or a fresh plan). */
     async payaiDo(msg) {
-        if (!msg.card || msg.card.busy || PAY_RUNS[msg.card.task_id]) { return; }
+        if (this.state.switchingChat || !msg.card || msg.card.busy || PAY_RUNS[msg.card.task_id]) { return; }
         msg.card.busy = true;
         await this._payaiTaskCall(msg, "rpc_confirm_task", ["tap"]);
     },
@@ -614,7 +615,7 @@ patch(AiInsightChat.prototype, {
     },
 
     async payaiTypedDo(msg, word, note) {
-        if (!msg.card || msg.card.busy || PAY_RUNS[msg.card.task_id]) { return; }
+        if (this.state.switchingChat || !msg.card || msg.card.busy || PAY_RUNS[msg.card.task_id]) { return; }
         msg.card.busy = true;
         msg.card.typed_error = "";
         await this._payaiTaskCall(msg, "rpc_confirm_task", ["typed", word, note || ""]);
@@ -623,13 +624,14 @@ patch(AiInsightChat.prototype, {
     /** design-5: the countdown hit 0:00. Only hides the button — the server
      *  stays the judge of what is too late. */
     payaiUndoExpired(msg) {
-        if (!msg.card || !msg.card.undo || !msg.card.undo.can) { return; }
-        msg.card.undo = { ...msg.card.undo, can: false, label: "",
+        const card = msg.card && this.payaiShownCard(msg.card);
+        if (!card?.undo?.can) { return; }
+        card.undo = { ...card.undo, can: false, label: "",
             note: _t("The ten minutes are up. It can still be changed on the screen.") };
     },
 
     payaiUndo(msg) {
-        if (!msg.card || msg.card.busy) { return; }
+        if (this.state.switchingChat || !msg.card || msg.card.busy) { return; }
         msg.card.busy = true;
         this._payaiTaskCall(msg, "rpc_task_undo");
     },
@@ -772,9 +774,8 @@ patch(AiInsightChat.prototype, {
         const palette = this._payaiPalette();
         // The floating pill steps aside so the screen it opened is visible;
         // the drawer sits beside the screen and stays.
-        if (!this.constructor.embedded) {
-            this.closePanel();
-        }
+        if (this.constructor.embedded) this.props.helper?.collapseWindow?.();
+        else this.closePanel();
         try {
             if (act.hub && (act.hub.tag || act.hub.xmlid)) {
                 Promise.resolve(openHub(this.actionService, {

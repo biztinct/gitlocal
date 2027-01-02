@@ -1019,6 +1019,7 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 12px;
+    padding-block-end: calc(12px + var(--payai-chart-tail, 0px));
     display: flex;
     flex-direction: column;
     gap: 10px;

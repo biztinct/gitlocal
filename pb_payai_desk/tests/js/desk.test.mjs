@@ -492,6 +492,9 @@ check(t.log.slice(1).join() === "payai:x,marker:guide:changeroute" && t.chat.sta
 t = await talk();
 check(t.kinds() === "user,desk" && t.log.join() === "marker:note:deskAsked" && t.chat.placeholder === say("placeholder", "en"),
       "a case is open: the Desk answers, PayAI is not asked", t.log.join());
+t.chat.state.isLoading = true;
+t.chat._discarded = true;
+check(!t.one.desk.chatBusy(), "C2 A: closed chats no longer keep the Desk waiting");
 t = await talk({}, { answering: true });
 check(t.log.join().startsWith("payai:"), "an answer to PayAI's own card is not taken by the Desk");
 

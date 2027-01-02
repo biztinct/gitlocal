@@ -243,8 +243,8 @@ class ReportPageHygiene(unittest.TestCase):
         self.assertEqual(xpath.get('position'), 'after')
         host = ROOT.parent / 'pb_payroll_ai_insights/static/src/components/chart_renderer/chart_renderer.xml'
         chart = ET.parse(host).find("t[@t-name='pb_payroll_ai_insights.ChatChart']")
-        anchor = re.fullmatch(r"//button\[hasclass\('([^']+)'\)\]", xpath.get('expr')).group(1)
-        self.assertEqual(len(chart.findall(f"button[@class='{anchor}']")), 1)
+        anchor = re.fullmatch(r"//div\[hasclass\('([^']+)'\)\]", xpath.get('expr')).group(1)
+        self.assertEqual(len(chart.findall(f".//div[@class='{anchor}']")), 1)
         button = xpath.find('.//button')
         self.assertEqual(button.get('t-if'), 'canExplainChart')
         self.assertEqual(button.get('t-att-disabled'), '!!props.message.explaining')

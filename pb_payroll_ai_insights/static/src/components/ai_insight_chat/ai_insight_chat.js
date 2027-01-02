@@ -1082,7 +1082,7 @@ export class AiInsightChat extends Component {
         // LEARN REFRESH step 2: a walkthrough of the real screens, in Watch
         // mode — the second shape the server's whitelist emits.
         if (action.type === "open_walkthrough" && action.walkthrough) {
-            this.closePanel();
+            if (!this.props.helper?.collapseWindow?.()) this.closePanel();
             Promise.resolve(
                 openHub(this.actionService, {
                     xmlid: "pb_learn.action_learn_hub",
@@ -1098,7 +1098,7 @@ export class AiInsightChat extends Component {
         if (action.type !== "open_lesson" || !action.lesson) {
             return;
         }
-        this.closePanel();
+        if (!this.props.helper?.collapseWindow?.()) this.closePanel();
         // `doAction` is ASYNC — it returns a promise and rejects, it does not
         // throw. A synchronous try/catch around it catches nothing, which is
         // exactly what shipped and what this replaces. The failure is live
@@ -1158,9 +1158,13 @@ export class AiInsightChat extends Component {
             return run(work);
         });
         if (work.id) return start();
+        const revision = pageChatRevision;
         work.id = await this._answerSession(work.version, ready);
         if (work.id) {
-            if (this.constructor.embedded && this._discarded) lastPageChat = work.id;
+            if (this.constructor.embedded && this._discarded && revision === pageChatRevision) {
+                lastPageChat = work.id;
+                pageChatRevision++;
+            }
             return start();
         }
     }
@@ -2058,6 +2062,7 @@ registry.category("main_components").add("AiInsightChat", {
 // Closing or clearing keeps the most recent visible chat for this page.
 let pageChat = null;
 let lastPageChat = null;
+let pageChatRevision = 0;
 const answering = new Map();
 const answerListeners = new Set();
 let TURN_SEQ = 0;
@@ -2083,6 +2088,7 @@ export async function trackChatAnswer(id, run) {
 export function _resetPageMemory() {
     pageChat = null;
     lastPageChat = null;
+    pageChatRevision++;
 }
 
 function rawOf(x) {
@@ -2121,7 +2127,7 @@ function rawOf(x) {
 export class AiInsightChatEmbedded extends AiInsightChat {
     static template = "pb_payroll_ai_insights.AiInsightChatEmbedded";
     static embedded = true;
-    static props = ["helper?", "lang?", "screen?", "close?", "panelOpen?", "helperWait?", "slots?"];
+    static props = ["helper?", "lang?", "screen?", "close?", "panelOpen?", "helperWait?", "big?", "slots?"];
 
     setup() {
         super.setup();
@@ -2169,6 +2175,7 @@ export class AiInsightChatEmbedded extends AiInsightChat {
         const id = this.state.sessionId;
         if (!id || (!this.state.messages.length && !answering.has(id))) return;
         lastPageChat = id;
+        pageChatRevision++;
         if (answering.has(id) || this._replyPending()
                 || this.state.messages.some((m) => this._payaiRunActive?.(m.card))) {
             pageChat = null;
@@ -2285,7 +2292,10 @@ export class AiInsightChatEmbedded extends AiInsightChat {
             if (this._chatIsCurrent(version)) this.state.switchingChat = false;
         }
         if (pageChat?.id === id) pageChat = null;
-        if (lastPageChat === id) lastPageChat = null;
+        if (lastPageChat === id) {
+            lastPageChat = null;
+            pageChatRevision++;
+        }
         if (!this._chatIsCurrent(version)) return false;
         if (this.state.lastChat?.id === id) this.state.lastChat = null;
         const active = this.state.sessionId === id;
@@ -2882,6 +2892,7 @@ export class AiInsightChatEmbedded extends AiInsightChat {
                 return;
             }
             if (force || !this.state.awayFromBottom) {
+                if (force) el.style?.removeProperty("--payai-chart-tail");
                 el.scrollTop = el.scrollHeight;
                 this.state.awayFromBottom = false;
             }

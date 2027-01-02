@@ -73,43 +73,36 @@
     }
 }
 
-.payai-expand-chart, .payai-detail-secondary, .payai-detail-primary {
+.payai-expand-chart, .payai-detail-primary {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     min-height: 36px; padding: 6px 13px; border-radius: 9px; border: 1px solid #cbc2ee;
     font: 600 14px/1.4 Inter, system-ui, sans-serif; background: #fff; color: #4a3d96;
     &:hover { background: #edeaf8; }
     &:focus-visible { outline: 2px solid #5a4bb0; outline-offset: 2px; }
 }
-.payai-expand-chart { margin: 5px 0 0; }
 .payai-detail-primary {
     background: #5a4bb0; border-color: #5a4bb0; color: white;
     &:hover { background: #4a3d96; }
     &:disabled { background: #edeaf8; color: #4a3d96; border-color: #cbc2ee; }
 }
-.modal-dialog:has(> .payai-chart-detail) { width: 94vw; max-width: 1320px; }
-.payai-chart-detail {
-    font-family: Inter, system-ui, sans-serif; color: #1e1b2e;
-    .modal-header .modal-title { white-space: normal; overflow-wrap: anywhere; }
-    .modal-body { min-width: 0; }
-    .payai-detail-scroll { overflow-x: auto; container-type: inline-size; border: 1px solid #e2e8f0; border-radius: 12px; }
+.payai-chart-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.payai-pin-status { color: #374151; }
+
+.payai-chart-large {
+    min-width: 0;
+    .payai-detail-scroll { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px; }
     .payai-detail-scroll:focus-visible { outline: 2px solid #5a4bb0; outline-offset: 2px; }
-    .payai-detail-plot { height: clamp(300px, 48vh, 530px); display: flex; }
-    .payai-chart-toolbar { position: sticky; left: 0; width: 100cqi; max-width: 100%; justify-content: flex-start; }
+    .payai-chart-live .payai-detail-plot { height: clamp(300px, 48vh, 530px); }
+    .payai-chart-toolbar { justify-content: flex-start; flex-wrap: wrap; }
     .payai-chart-type-btn { color: #475569; }
     .payai-chart-type-btn.active, .payai-chart-type-btn:hover { color: #4a3d96; background: #edeaf8; }
-    .payai-chart-type-btn:focus-visible { outline: 2px solid #5a4bb0; }
-    .payai-detail-analysis { margin: 20px 0 0; overflow-wrap: anywhere; line-height: 1.55; }
-    .payai-detail-analysis h3 { font-size: 18px; font-weight: 700; }
-    .payai-detail-analysis ul { padding-left: 1.35em; }
-    .payai-detail-analysis li + li { margin-top: 5px; }
-    .payai-pin-status { color: #374151; margin-right: auto; }
-    .payai-pin-status:empty { display: none; }
-    .modal-footer { justify-content: flex-end !important; }
-}
-@media (max-width: 767px) {
-    .modal-dialog:has(> .payai-chart-detail) { width: 100%; }
-    .payai-chart-detail .modal-header .oi-arrow-left { width: 40px; flex: 0 0 40px; }
-    .payai-chart-detail .payai-detail-plot { height: 340px; }
 }
 
 .payai-chart-live {
@@ -165,16 +158,4 @@
     font-size: 19px;
     line-height: 1;
     &:hover { background: #e4dff6; }
-}
-
-// The plot may scroll across, while the controls and selected facts stay at the left.
-.payai-chart-detail {
-    .payai-detail-plot { height: auto; }
-    .payai-chart-live .payai-chart-wrapper { height: clamp(300px, 48vh, 530px); }
-    .payai-chart-selection, .payai-drilldown-hint {
-        position: sticky;
-        left: 0;
-        width: 100cqi;
-        max-width: 100%;
-    }
 }
